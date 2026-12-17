@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
+import { uploadImage } from 'src/lib/database/cloudinary';
 import { hasModulePermission } from 'src/lib/middleware/developer';
 import {
     deleteDeveloperTheme,
@@ -56,11 +57,22 @@ export async function PATCH(request: any, context: any) {
             return NextResponse.json({ success: false, error: 'Invalid theme id' }, { status: 400 });
         }
         const body = await request.json();
+        let nextImage = body.image !== undefined ? body.image : body.preview_image;
+        let nextImageId = body.image_id;
+
+        if (typeof body.imageFile === 'string' && body.imageFile.startsWith('data:image/')) {
+            const up = await uploadImage(body.imageFile, 'saas/themes', { resource_type: 'image' });
+            nextImage = up?.secure_url || up?.url || nextImage;
+            nextImageId = up?.publicId || up?.id || nextImageId;
+        }
+
         const theme = await updateDeveloperTheme(themeId, {
             name: body.name,
             category: body.category,
             description: body.description,
-            preview_image: body.preview_image,
+            image: nextImage,
+            image_id: nextImageId,
+            preview_image: nextImage,
             status: body.status,
             is_published: body.is_published,
             is_active: body.is_active,

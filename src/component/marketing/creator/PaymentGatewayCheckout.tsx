@@ -4,6 +4,12 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import LoadingScreen from 'src/component/common/LoadingScreen';
 import useTranslation from 'next-translate/useTranslation';
+import {
+  PAYSTATION_CATALOG_CURRENCIES,
+  getCurrencySymbol,
+  getPackageMonthlyRate,
+  normalizePaystationCurrency,
+} from 'src/lib/paystation/currencies';
 
 export default function PaymentGatewayCheckout({
   creatorId,
@@ -13,6 +19,10 @@ export default function PaymentGatewayCheckout({
 }: any) {
   const { t } = useTranslation('common');
   const [payment, setPayment] = useState<any>(null);
+  const [selectedCurrency, setSelectedCurrency] = useState<string>('BDT');
+  const [allowedCurrencies, setAllowedCurrencies] = useState<string[]>(
+    PAYSTATION_CATALOG_CURRENCIES.map((c) => c.code)
+  );
   const [loading, setLoading] = useState<boolean>(() => Boolean(creatorId && paymentId));
   const [paying, setPaying] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
@@ -33,8 +43,12 @@ export default function PaymentGatewayCheckout({
         if (typeof data.merchantConfigured === 'boolean') {
           setMerchantConfigured(data.merchantConfigured);
         }
+        if (Array.isArray(data.allowedCurrencies) && data.allowedCurrencies.length > 0) {
+          setAllowedCurrencies(data.allowedCurrencies.map((c: any) => String(c).toUpperCase()));
+        }
         if (data.success && data.payment) {
           setPayment(data.payment);
+          setSelectedCurrency(normalizePaystationCurrency(data.payment.currency, 'BDT'));
           if (['successful', 'completed', 'paid'].includes(String(data.payment.status || '').toLowerCase())) {
             setPaymentSuccess(true);
             setConfirmedTxnId(data.payment.transaction_id || '');
@@ -70,12 +84,19 @@ export default function PaymentGatewayCheckout({
           creatorId: Number(creatorId),
           paymentId: Number(payment.id),
           purchaseId: payment.purchase_id ? Number(payment.purchase_id) : null,
+          currency: selectedCurrency,
         }),
       });
 
       const data = await res.json();
       if (typeof data.merchantConfigured === 'boolean') {
         setMerchantConfigured(data.merchantConfigured);
+      }
+      if (data.success && (data.activated || data.settled)) {
+        setPaymentSuccess(true);
+        if (onSuccess) onSuccess(payment);
+        setPaying(false);
+        return;
       }
       if (data.success && data.gatewayUrl) {
         window.location.href = data.gatewayUrl;
@@ -129,17 +150,22 @@ export default function PaymentGatewayCheckout({
   }
 
   const isYearly = String(payment?.billing_interval || payment?.billing_cycle || '').toLowerCase() === 'yearly';
-  const displayAmount = Number(payment?.amount || 0);
-  const displayCurrency = String(payment?.currency || 'BDT').toUpperCase();
-  const currencySymbols: Record<string, string> = {
-    BDT: '৳',
-    USD: '$',
-    EUR: '€',
-    GBP: '£',
-    AUD: 'A$',
-    CAD: 'C$',
-  };
-  const currencySymbol = currencySymbols[displayCurrency] || '';
+  const isTrialOrder = Boolean(payment?.is_trial) || String(payment?.billing_cycle || '').toLowerCase() === 'trial';
+  const storedCurrency = normalizePaystationCurrency(payment?.currency, 'BDT');
+  const displayCurrency = !isTrialOrder && payment?.package_id ? selectedCurrency : storedCurrency;
+  const currencySymbol = getCurrencySymbol(displayCurrency);
+
+  let displayAmount = Number(payment?.amount || 0);
+  if (!isTrialOrder && payment?.package_id && displayCurrency !== storedCurrency) {
+    const monthlyRate = getPackageMonthlyRate(payment, displayCurrency);
+    if (monthlyRate > 0) {
+      const base = isYearly ? monthlyRate * 12 : monthlyRate;
+      const origBase = Number(payment?.base_amount || 0);
+      const origDisc = Number(payment?.discount_amount || 0);
+      const discRatio = origBase > 0 && origDisc > 0 ? Math.min(1, origDisc / origBase) : 0;
+      displayAmount = Math.max(0, Number((base * (1 - discRatio)).toFixed(2)));
+    }
+  }
 
   return (
     <div className="space-y-3 text-xs text-slate-800">
@@ -177,7 +203,19 @@ export default function PaymentGatewayCheckout({
         </div>
       </div>
 
-      {!merchantConfigured ? (
+      {displayAmount <= 0 ? (
+        <div className="p-3 rounded bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <span className="text-[11px] text-slate-600">{t("Zero-balance invoice ready for instant activation.")}</span>
+          <button
+            type="button"
+            onClick={handlePayOnlinePaystation}
+            disabled={paying}
+            className="px-4 py-1.5 rounded bg-primary hover:bg-primary/90 text-white font-medium cursor-pointer disabled:opacity-50"
+          >
+            {paying ? t('Activating...') : t('Activate Free Plan →')}
+          </button>
+        </div>
+      ) : !merchantConfigured ? (
         <div className="p-3.5 rounded bg-secondary/5 border border-secondary/30 space-y-2.5">
           <div className="space-y-1">
             <h4 className="text-xs font-semibold text-slate-900">
@@ -214,6 +252,38 @@ export default function PaymentGatewayCheckout({
               ))}
             </div>
           </div>
+
+          {!isTrialOrder && Boolean(payment?.package_id) && allowedCurrencies.length > 1 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200">
+              <span className="text-[11px] font-medium text-slate-700">{t("Currency")}:</span>
+              <div className="flex flex-wrap gap-1">
+                {allowedCurrencies.map((code) => {
+                  const active = displayCurrency === code;
+                  const disabled = code !== storedCurrency && getPackageMonthlyRate(payment, code) <= 0;
+                  return (
+                    <button
+                      key={code}
+                      type="button"
+                      disabled={disabled || paying}
+                      onClick={() => {
+                        setError('');
+                        setSelectedCurrency(code);
+                      }}
+                      className={`px-2 py-0.5 rounded border text-[10px] font-mono transition-colors ${
+                        active
+                          ? 'bg-slate-900 border-slate-900 text-white font-semibold cursor-pointer'
+                          : disabled
+                          ? 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed'
+                          : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer'
+                      }`}
+                    >
+                      {code} ({getCurrencySymbol(code)})
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           <div className="flex flex-wrap items-center justify-end gap-2 pt-1 border-t border-slate-200">
             {typeof onClose === 'function' && (

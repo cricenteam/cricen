@@ -1259,6 +1259,11 @@
     "Write inside": "İçine yaz:",
     "Column": "Sütun",
     "Drop or tap an element to add here": "Buraya eklemek için bir öğeyi bırakın veya dokunun",
-    "Text Block": "Metin Bloğu"
+    "Text Block": "Metin Bloğu",
+    "Your one-time free trial has already been claimed. Please choose any paid plan below to continue or upgrade.": "Tek seferlik ücretsiz deneme süreniz zaten kullanıldı. Devam etmek veya yükseltmek için aşağıdan ücretli bir plan seçin.",
+    "{{days}}-Day Free Trial": "{{days}} Günlük Ücretsiz Deneme",
+    "One-time starter trial period. Upgrade to any paid plan afterward.": "Tek seferlik başlangıç deneme süresi. Ardından ücretli bir plana yükseltin.",
+    "Trial Already Used — Choose Paid Plan": "Deneme Kullanıldı — Ücretli Plan Seçin",
+    "Start Free Trial": "Ücretsiz Denemeyi Başlat"
   }
 }

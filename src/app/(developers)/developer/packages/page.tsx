@@ -317,6 +317,8 @@ export default function AdminPackagesPage() {
                           {pkg.is_public === false ? (<span className="px-1.5 py-0.2 rounded text-[9px] font-medium bg-secondary/10 dark:bg-secondary/90 text-secondary dark:text-secondary border border-secondary/25">
                               {t("Custom Plan")}</span>) : (<span className="px-1.5 py-0.2 rounded text-[9px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
                               {t("Public")}</span>)}
+                          {pkg.is_trial && (<span className="px-1.5 py-0.2 rounded text-[9px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
+                              {t("Trial")} ({Number(pkg.trial_days || 14)}d)</span>)}
                           {pkg.is_popular && (<span className="px-1.5 py-0.2 rounded text-[9px] font-medium bg-secondary/10 dark:bg-secondary/90 text-secondary dark:text-secondary border border-secondary/25">
                               {t("Popular")}</span>)}
                         </div>

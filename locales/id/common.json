@@ -1259,6 +1259,11 @@
     "Write inside": "Tulis di dalam",
     "Column": "Kolom",
     "Drop or tap an element to add here": "Letakkan atau ketuk elemen untuk ditambahkan di sini",
-    "Text Block": "Blok Teks"
+    "Text Block": "Blok Teks",
+    "Your one-time free trial has already been claimed. Please choose any paid plan below to continue or upgrade.": "Uji coba gratis satu kali Anda sudah digunakan. Silakan pilih paket berbayar di bawah ini untuk melanjutkan atau melakukan upgrade.",
+    "{{days}}-Day Free Trial": "Uji Coba Gratis {{days}} Hari",
+    "One-time starter trial period. Upgrade to any paid plan afterward.": "Masa uji coba awal satu kali. Lakukan upgrade ke paket berbayar setelahnya.",
+    "Trial Already Used — Choose Paid Plan": "Uji Coba Sudah Digunakan — Pilih Paket Berbayar",
+    "Start Free Trial": "Mulai Uji Coba Gratis"
   }
 }

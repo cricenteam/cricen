@@ -8,7 +8,6 @@ export const SUPPORTED_GATEWAYS = [
   'bkash',
   'nagad',
   'eps',
-  'sslcommerz',
   'surjopay',
   'sonali_gateway',
   'pubali_bank',
@@ -112,11 +111,10 @@ export const DEFAULT_CURRENCY_LIST = [
 ];
 
 export const GATEWAY_CURRENCY_SUPPORT: Record<string, string[]> = {
-  paystation: ['BDT'],
+  paystation: ['BDT', 'USD', 'EUR', 'GBP', 'AUD', 'CAD'],
   bkash: ['BDT'],
   nagad: ['BDT'],
   eps: ['BDT'],
-  sslcommerz: ['BDT', 'USD', 'EUR', 'GBP'],
   surjopay: ['BDT', 'USD'],
   sonali_gateway: ['BDT'],
   pubali_bank: ['BDT'],
@@ -475,19 +473,6 @@ export async function testGatewayAccountConnection({
         gateway: 'PayStation',
         environment: 'live',
         message: 'PayStation merchant credentials validated (api.paystation.com.bd). Session initialization ready.',
-      };
-    }
-
-    case 'sslcommerz': {
-      const { store_id, store_passwd } = credentials || {};
-      if (!store_id || !store_passwd) {
-        return { success: false, message: 'Missing SSLCommerz Store ID or Store Password.' };
-      }
-      return {
-        success: true,
-        gateway: 'SSLCommerz',
-        environment,
-        message: `SSLCommerz Store credentials validated (${isLive ? 'Live PG Engine: securepay.sslcommerz.com' : 'Sandbox PG: sandbox.sslcommerz.com'}). Session initialization ready.`,
       };
     }
 

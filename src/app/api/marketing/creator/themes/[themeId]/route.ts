@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
+import { uploadImage } from 'src/lib/database/cloudinary';
 import { getCreatorSession } from 'src/lib/middleware/creator';
 import {
     deleteCreatorTheme,
@@ -41,10 +42,22 @@ export async function PATCH(request: any, context: any) {
         const params = await context.params;
         const themeId = Number(params?.themeId);
         const body = await request.json();
+        let nextImage = body.image !== undefined ? body.image : body.preview_image;
+        let nextImageId = body.image_id;
+
+        if (typeof body.imageFile === 'string' && body.imageFile.startsWith('data:image/')) {
+            const up = await uploadImage(body.imageFile, `saas/creator-themes/${creator.id}`, { resource_type: 'image' });
+            nextImage = up?.secure_url || up?.url || nextImage;
+            nextImageId = up?.publicId || up?.id || nextImageId;
+        }
+
         const theme = await updateCreatorTheme(themeId, Number(creator.id), {
             name: body.name,
             category: body.category,
             description: body.description,
+            image: nextImage,
+            image_id: nextImageId,
+            preview_image: nextImage,
             website_id: body.website_id !== undefined ? (body.website_id ? Number(body.website_id) : null) : undefined,
             design_tokens: body.design_tokens,
             navbar_data: body.navbar_data,

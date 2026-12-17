@@ -55,7 +55,7 @@ const Main = () => {
             />
           </div>
 
-          <div className="w-full sm:col-span-2 lg:col-span-1 grid grid-cols-2 gap-4">
+          <div className="w-full sm:col-span-2 lg:col-span-1 hidden md:grid grid-cols-2 gap-4">
             {CORE_PILLARS.map((item) => {
               const Icon = item.icon;
               return (
@@ -63,7 +63,7 @@ const Main = () => {
                   key={item.label}
                   className="p-4 sm:p-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md hover:border-secondary dark:hover:border-secondary-dark transition-all flex items-center gap-3"
                 >
-                  <div className="w-9 h-9 rounded-xl bg-secondary/10 text-secondary dark:text-secondary-dark flex items-center justify-center text-lg shrink-0">
+                  <div className="w-9 h-9 rounded-xl text-secondary dark:text-secondary-dark flex items-center justify-center text-lg shrink-0">
                     <Icon />
                   </div>
                   <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">

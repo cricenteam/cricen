@@ -79,6 +79,8 @@ export async function GET(request: any, context: any) {
             favicon: website.favicon || '',
             favicon_id: website.favicon_id || '',
             theme: website.theme || 'default',
+            font_family: website.font_family || 'Inter',
+            heading_font: website.heading_font || website.font_family || 'Inter',
             primary_color: website.primary_color || '#1e40af',
             secondary_color: website.secondary_color || '#0ea5e9',
             is_maintenance_mode: Boolean(website.is_maintenance_mode),
@@ -224,8 +226,10 @@ export async function PUT(request: any, context: any) {
            instagram_url = COALESCE($21, instagram_url),
            youtube_url = COALESCE($22, youtube_url),
            linkedin_url = COALESCE($23, linkedin_url),
+           font_family = COALESCE($24, font_family),
+           heading_font = COALESCE($25, heading_font),
            updated_at = CURRENT_TIMESTAMP
-       WHERE id = $24
+       WHERE id = $26
        RETURNING *`, [
             data.name !== undefined ? String(data.name).trim() : null,
             data.institution_type !== undefined ? String(data.institution_type).trim() : null,
@@ -250,6 +254,8 @@ export async function PUT(request: any, context: any) {
             data.instagram_url !== undefined ? String(data.instagram_url).trim() : null,
             data.youtube_url !== undefined ? String(data.youtube_url).trim() : null,
             data.linkedin_url !== undefined ? String(data.linkedin_url).trim() : null,
+            data.font_family !== undefined ? String(data.font_family).trim() : null,
+            data.heading_font !== undefined ? String(data.heading_font).trim() : null,
             website.id,
         ]);
         const updatedWebsite = webRes.rows[0];

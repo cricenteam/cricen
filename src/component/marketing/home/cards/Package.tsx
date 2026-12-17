@@ -31,6 +31,7 @@ export default function Package({
     isWishlisted = false,
     onToggleWishlist,
     wishlistLoading = false,
+    trialUsed = false,
 }: any) {
   const { t } = useTranslation('common');
     if (!pkg) return null;
@@ -44,8 +45,11 @@ export default function Package({
         CAD: 'C$',
     };
     const symbol = currencySymbols[String(currency).toUpperCase()] || '$';
-    const isYearly = billingCycle === 'YEARLY';
+    const isTrial = Boolean(pkg.is_trial) || Number(pkg.bdt_per_month ?? 0) === 0;
+    const trialDays = Number(pkg.trial_days || 14);
+    const isYearly = !isTrial && billingCycle === 'YEARLY';
     const isPopular = Boolean(pkg.is_popular ?? pkg.popular);
+    const trialBlocked = isTrial && Boolean(trialUsed);
 
     const maxStudents = Number(pkg.max_students ?? pkg.maxStudents ?? 0);
     const maxTeachers = Number(pkg.max_teachers ?? pkg.maxTeachers ?? 0);
@@ -80,6 +84,11 @@ export default function Package({
                     <BiSolidHeart className="text-xs text-white" />
                     <span>{t("In Your Wishlist")}</span>
                 </div>
+            ) : isTrial ? (
+                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-semibold uppercase tracking-wider shadow-lg flex items-center gap-1.5 z-20">
+                    <BiTime className="text-xs text-white" />
+                    <span>{t("{{days}}-Day Free Trial", { days: trialDays })}</span>
+                </div>
             ) : isPopular ? (
                 <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-linear-to-r from-primary to-primary-dark text-white text-[11px] font-semibold uppercase tracking-wider shadow-lg flex items-center gap-1.5 z-20">
                     <BiStar className="text-sm fill-current text-white" />
@@ -87,28 +96,30 @@ export default function Package({
                 </div>
             ) : null}
 
-            <button
-                type="button"
-                onClick={(e: any) => {
-                    e.preventDefault();
-                    if (onToggleWishlist) onToggleWishlist(pkg.id);
-                }}
-                disabled={wishlistLoading}
-                title={isWishlisted ? t('Remove from your saved wishlist') : t('Save package to wishlist')}
-                className={`absolute top-6 right-6 p-2 rounded-2xl border transition-all cursor-pointer z-20 ${
-                    isWishlisted
-                        ? 'bg-secondary/10 border-secondary/30 text-secondary shadow-xs'
-                        : 'bg-white/80 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-400 hover:text-secondary hover:border-secondary/40 hover:bg-secondary/5'
-                }`}
-            >
-                {wishlistLoading ? (
-                    <div className="loader loader-sm" />
-                ) : isWishlisted ? (
-                    <BiSolidHeart className="text-base text-secondary animate-scale-up" />
-                ) : (
-                    <BiHeart className="text-base" />
-                )}
-            </button>
+            {!trialBlocked && (
+                <button
+                    type="button"
+                    onClick={(e: any) => {
+                        e.preventDefault();
+                        if (onToggleWishlist) onToggleWishlist(pkg.id);
+                    }}
+                    disabled={wishlistLoading}
+                    title={isWishlisted ? t('Remove from your saved wishlist') : t('Save package to wishlist')}
+                    className={`absolute top-6 right-6 p-2 rounded-2xl border transition-all cursor-pointer z-20 ${
+                        isWishlisted
+                            ? 'bg-secondary/10 border-secondary/30 text-secondary shadow-xs'
+                            : 'bg-white/80 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-400 hover:text-secondary hover:border-secondary/40 hover:bg-secondary/5'
+                    }`}
+                >
+                    {wishlistLoading ? (
+                        <div className="loader loader-sm" />
+                    ) : isWishlisted ? (
+                        <BiSolidHeart className="text-base text-secondary animate-scale-up" />
+                    ) : (
+                        <BiHeart className="text-base" />
+                    )}
+                </button>
+            )}
 
             <div className="space-y-6">
                 <div className="pr-10">
@@ -134,14 +145,22 @@ export default function Package({
                 <div className="pt-1 border-t border-slate-100 dark:border-slate-800/80">
                     <div className="flex items-baseline gap-1.5 flex-wrap">
                         <span className="text-4xl font-semibold text-slate-900 dark:text-white font-mono tracking-tight">
-                            {symbol}{Number(price).toLocaleString()}
+                            {isTrial ? t('Free') : `${symbol}${Number(price).toLocaleString()}`}
                         </span>
                         <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                            {isYearly ? t('/ year') : t('/ month')}
+                            {isTrial
+                                ? `/ ${trialDays} ${t('days')}`
+                                : isYearly
+                                  ? t('/ year')
+                                  : t('/ month')}
                         </span>
                     </div>
                     <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
-                        {isYearly ? t('Billed annually with full feature access') : t('Billed monthly, cancel anytime')}
+                        {isTrial
+                            ? t('One-time starter trial period. Upgrade to any paid plan afterward.')
+                            : isYearly
+                              ? t('Billed annually with full feature access')
+                              : t('Billed monthly, cancel anytime')}
                     </p>
                 </div>
 
@@ -208,7 +227,11 @@ export default function Package({
             </div>
 
             <div className="pt-7">
-                {isWishlisted ? (
+                {trialBlocked ? (
+                    <div className="w-full py-3 px-4 rounded-xl font-semibold text-xs text-center bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+                        {t("Trial Already Used — Choose Paid Plan")}
+                    </div>
+                ) : isWishlisted ? (
                     <Link
                         href="/creator/checkout"
                         className="w-full py-3 px-4 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer bg-primary hover:bg-primary-dark text-white "
@@ -224,7 +247,7 @@ export default function Package({
                         }}
                         disabled={wishlistLoading}
                         className={`w-full py-3 px-4 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer ${
-                            isPopular
+                            isPopular || isTrial
                                 ? 'bg-primary hover:bg-primary-dark text-white'
                                 : 'bg-slate-900 hover:bg-slate-800 dark:bg-white/10 dark:hover:bg-white/20 text-white border border-slate-800 dark:border-white/10 hover:border-secondary/40'
                         }`}
@@ -234,7 +257,7 @@ export default function Package({
                         ) : (
                             <>
                                 <BiHeart className="text-base" />
-                                <span>{pkg.cta ? t(pkg.cta) : t('Add to Wishlist')}</span>
+                                <span>{isTrial ? t('Start Free Trial') : (pkg.cta ? t(pkg.cta) : t('Add to Wishlist'))}</span>
                             </>
                         )}
                     </button>

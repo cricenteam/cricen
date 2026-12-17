@@ -21,12 +21,11 @@ const CURRENCIES = [
     { code: 'SGD', symbol: 'S$', label: 'SGD ($) - Singapore Dollar' },
 ];
 const KNOWN_GATEWAYS = [
-    { code: 'paystation', name: 'PayStation Merchant Gateway', category: 'aggregator', supported_currencies: ['BDT'] },
+    { code: 'paystation', name: 'PayStation Merchant Gateway', category: 'aggregator', supported_currencies: ['BDT', 'USD', 'EUR', 'GBP', 'AUD', 'CAD'] },
     { code: 'bkash', name: 'bKash Tokenized Checkout', category: 'mobile_banking', supported_currencies: ['BDT'] },
     { code: 'nagad', name: 'Nagad Direct Gateway', category: 'mobile_banking', supported_currencies: ['BDT'] },
     { code: 'stripe', name: 'Stripe Payments', category: 'card_international', supported_currencies: ['USD', 'EUR', 'BDT', 'GBP', 'CAD', 'AUD', 'SGD'] },
     { code: 'paypal', name: 'PayPal', category: 'card_international', supported_currencies: ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'SGD'] },
-    { code: 'sslcommerz', name: 'SSLCommerz Payment Gateway', category: 'aggregator', supported_currencies: ['BDT', 'USD', 'EUR', 'GBP'] },
     { code: 'paddle', name: 'Paddle Billing', category: 'card_international', supported_currencies: ['USD', 'EUR', 'GBP'] },
     { code: 'sonali_gateway', name: 'Sonali Bank e-Payment Gateway', category: 'banking_portal', supported_currencies: ['BDT'] },
     { code: 'surjopay', 'name': 'Shurjopay (SurjoPay)', category: 'aggregator', supported_currencies: ['BDT'] },

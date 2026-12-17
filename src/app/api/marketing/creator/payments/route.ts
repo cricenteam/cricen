@@ -1,8 +1,16 @@
 import { NextResponse } from 'next/server';
 import { queryDb, withTransaction } from 'src/lib/database/db';
 import { getCreatorSession } from 'src/lib/middleware/creator';
-import { initiatePaystationPayment, processSuccessfulPayment, getPaystationConfig, getPublicMerchantGatewayStatus } from 'src/lib/paystation/gateway';
-import { USD_TO_BDT_RATE } from 'src/lib/database/secret';
+import { checkRateLimit, getClientIp } from 'src/lib/security/shield';
+import {
+  assertAllowedPaystationCurrency,
+  getAllowedPaystationCurrencies,
+  getPaystationConfig,
+  getPublicMerchantGatewayStatus,
+  initiatePaystationPayment,
+  resolveAuthoritativePackagePricing,
+} from 'src/lib/paystation/gateway';
+import { getCreatorTrialState, isTrialPackage, activateZeroBalancePackageOrder } from 'src/lib/packages/trialService';
 
 export async function GET(request: any) {
   try {
@@ -33,6 +41,8 @@ export async function GET(request: any) {
             p.slug AS package_slug, 
             p.tagline AS package_tagline,
             p.description AS package_description,
+            COALESCE(p.is_trial, FALSE) AS is_trial,
+            COALESCE(p.trial_days, 0) AS trial_days,
             p.bdt_per_month,
             p.usd_per_month,
             p.eur_per_month,
@@ -65,12 +75,13 @@ export async function GET(request: any) {
         return NextResponse.json({ success: false, error: 'Payment record not found' }, { status: 404 });
       }
 
-      const psConfig = getPaystationConfig();
+      const [psConfig, allowedCurrencies] = [getPaystationConfig(), await getAllowedPaystationCurrencies()];
       return NextResponse.json({
         success: true,
         payment: singleRes.rows[0],
         mode: psConfig.mode,
         merchantConfigured: psConfig.isConfigured,
+        allowedCurrencies,
         supportPath: `/creator/${creatorId}/tickets`,
       });
     }
@@ -93,16 +104,18 @@ export async function GET(request: any) {
       [creatorId]
     );
 
-    const gatewayStatus = getPublicMerchantGatewayStatus();
+    const allowedCurrencies = await getAllowedPaystationCurrencies();
+    const gatewayStatus = getPublicMerchantGatewayStatus(allowedCurrencies);
     return NextResponse.json({
       success: true,
       payments: listRes.rows,
       merchantConfigured: gatewayStatus.merchantConfigured,
       mode: gatewayStatus.mode,
+      allowedCurrencies,
       supportPath: `/creator/${creatorId}/tickets`,
     });
   } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    return NextResponse.json({ success: false, error: error.message }, { status: error?.status || 500 });
   }
 }
 
@@ -118,6 +131,18 @@ export async function handlePaymentsAction(body: any, sessionCreator: any, reque
   }
 
   if (action === 'pay_invoice' || action === 'pay' || action === 'initiate_payment') {
+    const rate = await checkRateLimit({
+      ip: getClientIp(request),
+      identifier: String(creatorId),
+      action: 'creator_pay_invoice',
+      maxAttempts: 25,
+      windowSeconds: 300,
+      blockDurationSeconds: 300,
+    });
+    if (!rate.isAllowed) {
+      return NextResponse.json({ success: false, error: rate.error || 'Too many payment attempts. Please wait briefly.' }, { status: 429 });
+    }
+
     const paymentId = Number(body.paymentId);
     if (!paymentId) {
       return NextResponse.json({ success: false, error: 'Payment ID is required' }, { status: 400 });
@@ -127,7 +152,10 @@ export async function handlePaymentsAction(body: any, sessionCreator: any, reque
       `SELECT pay.*, 
           COALESCE(pay.package_id, pu.package_id) AS package_id,
           COALESCE(pay.billing_cycle, pu.billing_cycle, 'monthly') AS billing_cycle,
-          p.name AS package_name, 
+          pu.website_id,
+          p.name AS package_name,
+          COALESCE(p.is_trial, FALSE) AS is_trial,
+          COALESCE(p.trial_days, 0) AS trial_days,
           p.bdt_per_month,
           p.usd_per_month,
           p.eur_per_month,
@@ -162,6 +190,97 @@ export async function handlePaymentsAction(body: any, sessionCreator: any, reque
       });
     }
 
+    const cycleRaw = String(payment.billing_cycle || '').toLowerCase();
+    const billingCycleNormalized: 'monthly' | 'yearly' | 'trial' =
+      cycleRaw === 'yearly' ? 'yearly' : cycleRaw === 'trial' ? 'trial' : 'monthly';
+    const isTrialOrder = isTrialPackage(payment) || billingCycleNormalized === 'trial';
+    const invoiceCurrency = String(payment.currency || 'BDT').toUpperCase().trim();
+    const requestedCurrRaw = body.currency ? String(body.currency).trim() : null;
+    const { currency: targetCurrency } = isTrialOrder
+      ? { currency: invoiceCurrency || 'BDT' }
+      : await assertAllowedPaystationCurrency(requestedCurrRaw || invoiceCurrency);
+
+    let finalAmount = Number(payment.amount ?? 0);
+    let finalCurrency = targetCurrency;
+
+    if (!isTrialOrder && requestedCurrRaw && targetCurrency !== invoiceCurrency) {
+      if (!payment.package_id) {
+        return NextResponse.json(
+          { success: false, error: `Cannot switch currency for non-package invoice #${payment.id}.` },
+          { status: 400 }
+        );
+      }
+      let linkedPromo: any = null;
+      if (payment.promo_id) {
+        const promoRes = await queryDb(`SELECT * FROM promos WHERE id = $1 AND is_active = TRUE LIMIT 1`, [Number(payment.promo_id)]);
+        linkedPromo = promoRes.rows[0] || null;
+      }
+      const repriced = resolveAuthoritativePackagePricing({
+        pkg: payment,
+        currency: targetCurrency,
+        billingCycle: billingCycleNormalized,
+        promo: linkedPromo,
+      });
+      finalAmount = repriced.totalAmount;
+      finalCurrency = repriced.currency;
+
+      await queryDb(
+        `UPDATE payments
+         SET amount = $1, base_amount = $2, discount_amount = $3, currency = $4, updated_at = CURRENT_TIMESTAMP
+         WHERE id = $5 AND creator_id = $6 AND status NOT IN ('successful', 'completed', 'paid')`,
+        [repriced.totalAmount, repriced.baseAmount, repriced.discountAmount, repriced.currency, payment.id, creatorId]
+      );
+      if (payment.purchase_id) {
+        await queryDb(
+          `UPDATE purchases
+           SET total_amount = $1, base_amount = $2, discount_amount = $3, currency = $4, updated_at = CURRENT_TIMESTAMP
+           WHERE id = $5 AND creator_id = $6 AND status != 'completed'`,
+          [repriced.totalAmount, repriced.baseAmount, repriced.discountAmount, repriced.currency, payment.purchase_id, creatorId]
+        ).catch(() => {});
+      }
+    }
+
+    if (finalAmount <= 0 || isTrialOrder) {
+      if (isTrialOrder) {
+        const trialState = await getCreatorTrialState(creatorId);
+        if (!trialState.isEligibleForTrial) {
+          return NextResponse.json({
+            success: false,
+            code: 'TRIAL_ALREADY_USED',
+            error: 'Your one-time free trial has already been used. Please upgrade to a paid package.',
+          }, { status: 403 });
+        }
+      }
+      const activated = await activateZeroBalancePackageOrder({
+        creatorId,
+        packageId: Number(payment.package_id),
+        websiteId: payment.website_id ? Number(payment.website_id) : null,
+        promoId: payment.promo_id ? Number(payment.promo_id) : null,
+        baseAmount: Number(payment.base_amount || 0),
+        discountAmount: Number(payment.discount_amount || 0),
+        billingCycle: isTrialOrder ? 'trial' : String(payment.billing_cycle || 'monthly'),
+        notes: isTrialOrder ? `Activated 1-time free trial for ${payment.package_name || 'Plan'}` : `Zero-balance invoice activation (${payment.invoice_no})`,
+      });
+      await queryDb(
+        `UPDATE payments SET status = 'successful', payment_gateway = COALESCE(payment_gateway, 'free'), payment_date = COALESCE(payment_date, CURRENT_TIMESTAMP), updated_at = CURRENT_TIMESTAMP WHERE id = $1 AND creator_id = $2`,
+        [payment.id, creatorId]
+      ).catch(() => {});
+      if (payment.purchase_id && Number(payment.purchase_id) !== Number(activated.purchase?.id)) {
+        await queryDb(`UPDATE purchases SET status = 'completed', updated_at = CURRENT_TIMESTAMP WHERE id = $1 AND creator_id = $2`, [payment.purchase_id, creatorId]).catch(() => {});
+      }
+      return NextResponse.json({
+        success: true,
+        settled: true,
+        activated: true,
+        isTrial: isTrialOrder,
+        paymentId: activated.payment.id,
+        purchaseId: activated.purchase.id,
+        subscriptionId: activated.subscription?.id || null,
+        redirectUrl: `/creator/${creatorId}/subscription`,
+        message: isTrialOrder ? 'Your free trial has been activated!' : 'Your zero-balance subscription has been activated!',
+      });
+    }
+
     const psConfig = getPaystationConfig();
     if (!psConfig.isConfigured) {
       return NextResponse.json(
@@ -174,31 +293,6 @@ export async function handlePaymentsAction(body: any, sessionCreator: any, reque
         },
         { status: 503 }
       );
-    }
-
-    const isYearly = String(payment.billing_cycle || '').toLowerCase() === 'yearly';
-    const rawCurrency = String(payment.currency || body.currency || 'BDT').toUpperCase();
-    const monthlyBdt = Number(payment.bdt_per_month ?? 0);
-    const calculatedBdt = isYearly ? monthlyBdt * 12 : monthlyBdt;
-    let finalAmount = Number(payment.amount) > 0 ? Number(payment.amount) : calculatedBdt;
-    const finalCurrency = 'BDT';
-
-    if (rawCurrency !== 'BDT') {
-      if (rawCurrency === 'USD' && Number(payment.amount) > 0) {
-        finalAmount = Number((Number(payment.amount) * USD_TO_BDT_RATE).toFixed(2));
-      } else if (calculatedBdt > 0) {
-        finalAmount = Number(calculatedBdt.toFixed(2));
-      }
-      await queryDb(
-        `UPDATE payments SET amount = $1, currency = 'BDT', updated_at = CURRENT_TIMESTAMP WHERE id = $2 AND creator_id = $3 AND status NOT IN ('successful', 'completed', 'paid')`,
-        [finalAmount, payment.id, creatorId]
-      );
-      if (payment.purchase_id) {
-        await queryDb(
-          `UPDATE purchases SET total_amount = $1, currency = 'BDT', updated_at = CURRENT_TIMESTAMP WHERE id = $2 AND creator_id = $3 AND status != 'completed'`,
-          [finalAmount, payment.purchase_id, creatorId]
-        ).catch(() => {});
-      }
     }
 
     const psSession = await initiatePaystationPayment({
@@ -244,7 +338,7 @@ export async function POST(request: any) {
     const body = await request.json();
     return await handlePaymentsAction(body, sessionCreator, request);
   } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    return NextResponse.json({ success: false, error: error.message }, { status: error?.status || 500 });
   }
 }
 
@@ -312,6 +406,6 @@ export async function DELETE(request: any) {
 
     return NextResponse.json({ success: true, deletedId: paymentId, message: 'Unpaid invoice deleted successfully.' });
   } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    return NextResponse.json({ success: false, error: error.message }, { status: error?.status || 500 });
   }
 }

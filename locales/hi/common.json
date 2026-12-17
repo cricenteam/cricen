@@ -1259,6 +1259,11 @@
     "Write inside": "अंदर लिखें",
     "Column": "कॉलम",
     "Drop or tap an element to add here": "यहाँ जोड़ने के लिए कोई तत्व ड्रॉप या टैप करें",
-    "Text Block": "टेक्स्ट ब्लॉक"
+    "Text Block": "टेक्स्ट ब्लॉक",
+    "Your one-time free trial has already been claimed. Please choose any paid plan below to continue or upgrade.": "आपका एक-बार का निःशुल्क ट्रायल पहले ही उपयोग किया जा चुका है। जारी रखने या अपग्रेड करने के लिए नीचे कोई सशुल्क प्लान चुनें।",
+    "{{days}}-Day Free Trial": "{{days}}-दिवसीय निःशुल्क ट्रायल",
+    "One-time starter trial period. Upgrade to any paid plan afterward.": "एक-बार की शुरुआती ट्रायल अवधि। इसके बाद किसी भी सशुल्क प्लान में अपग्रेड करें।",
+    "Trial Already Used — Choose Paid Plan": "ट्रायल उपयोग हो चुका — सशुल्क प्लान चुनें",
+    "Start Free Trial": "निःशुल्क ट्रायल शुरू करें"
   }
 }

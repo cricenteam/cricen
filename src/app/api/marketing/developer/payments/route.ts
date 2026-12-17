@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { queryDb, withTransaction } from 'src/lib/database/db';
 import { hasModulePermission } from 'src/lib/middleware/developer';
-import { processSuccessfulPayment } from 'src/lib/paystation/gateway';
+import { assertAllowedPaystationCurrency, processSuccessfulPayment } from 'src/lib/paystation/gateway';
 
 export async function GET(request: any) {
   try {
@@ -95,7 +95,7 @@ export async function POST(request: any) {
       const packageId = Number(data.package_id);
       const billingCycle: 'monthly' | 'yearly' = String(data.billing_cycle || 'monthly').toLowerCase() === 'yearly' ? 'yearly' : 'monthly';
       const amount = Number(data.amount || 0);
-      const currency = 'BDT';
+      const { currency } = await assertAllowedPaystationCurrency(data.currency || 'BDT');
       const paymentMethod = String(data.payment_method || 'manual_payment');
       const transactionId = data.transaction_id || `MANUAL-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
       const manualNotes = data.manual_payment_notes || data.notes || 'Manual payment taken by developer';

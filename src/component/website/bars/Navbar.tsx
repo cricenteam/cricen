@@ -108,7 +108,7 @@ const Navbar = () => {
               <span>{isDark ? `☀ ${t('controls.light')}` : `☾ ${t('controls.dark')}`}</span>
             </button>
 
-            <div className="hidden lg:flex items-center gap-2 pl-1">
+            <div className="hidden md:flex items-center gap-2 pl-1">
               <Link href={tenantUrl('/auth/student')} className="px-2.5 py-1 rounded-md text-xs font-semibold text-white/90 hover:text-white hover:bg-white/15 transition-all">
                 {t('nav.studentPortal')}
               </Link>

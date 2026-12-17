@@ -22,6 +22,7 @@ import {
 import { checkDomainAvailability, checkCustomDomainAvailability } from "./check-domain/route";
 import { buildAcademicConfigPayload } from "../../../../../lib/modules/academicConfig";
 import { setWebsiteContextCache } from "../../../../../lib/redis/redisClient";
+import { normalizeWebsiteFont } from "../../../../../lib/themes/fonts";
 
 export const dynamic = "force-dynamic";
 
@@ -1900,6 +1901,16 @@ export async function handleWebsitesAction(body: any, sessionCreator: any, reque
       updates.push(`default_language = $${idx++}`);
       values.push(allowedLang);
     }
+    const rawFontFamily = body.font_family ?? body.fontFamily;
+    if (rawFontFamily !== undefined) {
+      updates.push(`font_family = $${idx++}`);
+      values.push(normalizeWebsiteFont(rawFontFamily, 'Inter'));
+    }
+    const rawHeadingFont = body.heading_font ?? body.headingFont;
+    if (rawHeadingFont !== undefined) {
+      updates.push(`heading_font = $${idx++}`);
+      values.push(normalizeWebsiteFont(rawHeadingFont, rawFontFamily ? normalizeWebsiteFont(rawFontFamily, 'Inter') : 'Inter'));
+    }
     if (body.maintenance_message !== undefined) {
       updates.push(`maintenance_message = $${idx++}`);
       values.push(String(body.maintenance_message).trim());
@@ -1998,6 +2009,8 @@ export async function handleWebsitesAction(body: any, sessionCreator: any, reque
       website: {
         ...updated,
         default_language: updated.default_language || 'en',
+        font_family: updated.font_family || 'Inter',
+        heading_font: updated.heading_font || updated.font_family || 'Inter',
         is_published: updated.status === "active" && !updated.is_maintenance_mode,
         theme_config: {
           primaryColor: updated.primary_color || "#1e40af",

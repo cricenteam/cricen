@@ -298,6 +298,8 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
            COALESCE(w.maintenance_message, 'Our campus portal is temporarily under scheduled maintenance. Please check back shortly.') AS maintenance_message,
            COALESCE(w.currency, 'BDT') AS currency,
            COALESCE(NULLIF(LOWER(TRIM(w.default_language)), ''), 'en') AS default_language,
+           COALESCE(NULLIF(TRIM(w.font_family), ''), 'Inter') AS font_family,
+           COALESCE(NULLIF(TRIM(w.heading_font), ''), NULLIF(TRIM(w.font_family), ''), 'Inter') AS heading_font,
            w.logo, w.logo_id, w.favicon, w.favicon_id,
            (w.status = 'active') AS is_active,
            (w.status = 'active' AND NOT COALESCE(w.is_maintenance_mode, FALSE)) AS is_published

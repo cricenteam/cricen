@@ -221,9 +221,22 @@ export default function CreatorThemesPage() {
                                 return (
                                     <div key={ct.id} className="bg-white border border-slate-200 rounded p-4 flex flex-col justify-between gap-4">
                                         <div className="space-y-2.5">
-                                            <div className="h-24 rounded p-3 flex flex-col justify-between text-white border border-slate-200" style={{ background: `linear-gradient(135deg, ${tokens.primaryColor || '#1e40af'}, ${tokens.secondaryColor || '#0f172a'})` }}>
-                                                <div className="flex items-center justify-between">
-                                                    <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-black/25">
+                                            <div
+                                                className="relative h-32 rounded overflow-hidden p-3 flex flex-col justify-between text-white border border-slate-200"
+                                                style={{ background: `linear-gradient(135deg, ${tokens.primaryColor || '#1e40af'}, ${tokens.secondaryColor || '#0f172a'})` }}
+                                            >
+                                                {(ct.image || ct.preview_image) && (
+                                                    <>
+                                                        <img
+                                                            src={ct.image || ct.preview_image}
+                                                            alt={ct.name}
+                                                            className="absolute inset-0 w-full h-full object-cover"
+                                                        />
+                                                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/35 to-slate-950/45" />
+                                                    </>
+                                                )}
+                                                <div className="relative z-10 flex items-center justify-between">
+                                                    <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-black/45 backdrop-blur-xs">
                                                         {ct.source_theme_name ? `From ${ct.source_theme_name}` : 'Custom Theme'}
                                                     </span>
                                                     {ct.is_active && (
@@ -231,7 +244,7 @@ export default function CreatorThemesPage() {
                                                             {__t("Live on Site")}</span>
                                                     )}
                                                 </div>
-                                                <div className="text-sm font-semibold truncate">{ct.name}</div>
+                                                <div className="relative z-10 text-sm font-semibold truncate">{ct.name}</div>
                                             </div>
 
                                             <div className="flex flex-wrap gap-1.5 text-[10px] font-mono text-slate-600">
@@ -325,9 +338,22 @@ export default function CreatorThemesPage() {
                                 return (
                                     <div key={t.id} className="bg-white border border-slate-200 rounded p-4 flex flex-col justify-between gap-4">
                                         <div className="space-y-2.5">
-                                            <div className="h-28 rounded p-3.5 flex flex-col justify-between text-white border border-slate-200" style={{ background: `linear-gradient(135deg, ${tokens.primaryColor || '#1e40af'}, ${tokens.secondaryColor || '#0f172a'})` }}>
-                                                <div className="flex items-center justify-between gap-2">
-                                                    <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-black/25">
+                                            <div
+                                                className="relative h-36 rounded overflow-hidden p-3.5 flex flex-col justify-between text-white border border-slate-200"
+                                                style={{ background: `linear-gradient(135deg, ${tokens.primaryColor || '#1e40af'}, ${tokens.secondaryColor || '#0f172a'})` }}
+                                            >
+                                                {(t.image || t.preview_image) && (
+                                                    <>
+                                                        <img
+                                                            src={t.image || t.preview_image}
+                                                            alt={t.name}
+                                                            className="absolute inset-0 w-full h-full object-cover"
+                                                        />
+                                                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/35 to-slate-950/45" />
+                                                    </>
+                                                )}
+                                                <div className="relative z-10 flex items-center justify-between gap-2">
+                                                    <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-black/45 backdrop-blur-xs">
                                                         {t.category || 'Academic'}
                                                     </span>
                                                     <div className="flex items-center gap-1">
@@ -335,11 +361,11 @@ export default function CreatorThemesPage() {
                                                             <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-primary text-white">
                                                                 {__t("Default")}</span>
                                                         )}
-                                                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/20">
+                                                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-black/45 backdrop-blur-xs">
                                                             {t.pages_count ?? 0} {__t("Pages")}</span>
                                                     </div>
                                                 </div>
-                                                <div className="text-sm font-semibold truncate">{t.name}</div>
+                                                <div className="relative z-10 text-sm font-semibold truncate">{t.name}</div>
                                             </div>
 
                                             <p className="text-slate-600 line-clamp-2 min-h-[2rem]">

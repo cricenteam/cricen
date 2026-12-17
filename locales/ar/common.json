@@ -1259,6 +1259,11 @@
     "Write inside": "اكتب داخل",
     "Column": "العمود",
     "Drop or tap an element to add here": "أفلت أو انقر على عنصر لإضافته هنا",
-    "Text Block": "كتلة نصية"
+    "Text Block": "كتلة نصية",
+    "Your one-time free trial has already been claimed. Please choose any paid plan below to continue or upgrade.": "لقد تم استخدام الفترة التجريبية المجانية لمرة واحدة بالفعل. يرجى اختيار أي باقة مدفوعة أدناه للمتابعة أو الترقية.",
+    "{{days}}-Day Free Trial": "تجربة مجانية لمدة {{days}} يومًا",
+    "One-time starter trial period. Upgrade to any paid plan afterward.": "فترة تجريبية أولية لمرة واحدة. يمكنك الترقية إلى أي باقة مدفوعة بعد ذلك.",
+    "Trial Already Used — Choose Paid Plan": "تم استخدام التجربة — اختر باقة مدفوعة",
+    "Start Free Trial": "ابدأ التجربة المجانية"
   }
 }

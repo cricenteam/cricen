@@ -66,6 +66,22 @@ const Sidebar = () => {
         { label: 'Members', href: '/teacher/clubs/members' },
         { label: 'News', href: '/teacher/clubs/news' },
     ];
+    useEffect(() => {
+        setTeacherSidebar(false);
+    }, [pathname, setTeacherSidebar]);
+    useEffect(() => {
+        if (!teacherSidebar) return;
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') setTeacherSidebar(false);
+        };
+        const prevOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        document.addEventListener('keydown', onKeyDown);
+        return () => {
+            document.body.style.overflow = prevOverflow;
+            document.removeEventListener('keydown', onKeyDown);
+        };
+    }, [teacherSidebar, setTeacherSidebar]);
     return (<>
       {teacherSidebar && (<div className="fixed inset-0 top-14 bg-slate-950/60 backdrop-blur-xs z-30 md:hidden transition-opacity" onClick={() => setTeacherSidebar(false)}/>)}
 

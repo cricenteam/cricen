@@ -8,7 +8,14 @@ import {
     invalidateSubscriptionModulesCache,
     invalidateWebsiteModulesCache,
 } from 'src/lib/redis/redisClient';
-import { upsertUnpaidPackageOrder, getPublicMerchantGatewayStatus } from 'src/lib/paystation/gateway';
+import {
+    assertAllowedPaystationCurrency,
+    getAllowedPaystationCurrencies,
+    upsertUnpaidPackageOrder,
+    getPublicMerchantGatewayStatus,
+    resolveAuthoritativePackagePricing,
+} from 'src/lib/paystation/gateway';
+import { getCreatorTrialState } from 'src/lib/packages/trialService';
 export async function GET(request: any) {
     try {
         const sessionCreator = await getCreatorSession(request);
@@ -29,6 +36,7 @@ export async function GET(request: any) {
          AND pu.package_id IS NOT NULL
          AND NOT EXISTS (SELECT 1 FROM subscriptions s WHERE s.purchase_id = pu.id)`, [creatorId]).catch(() => { });
         const subsRes = await queryDb(`SELECT s.id, s.creator_id, s.package_id, s.purchase_id, s.website_id, s.status,
+              COALESCE(s.is_trial, FALSE) AS is_trial,
               s.current_period_start, s.current_period_end,
               s.current_period_start AS period_start,
               s.current_period_end AS period_end,
@@ -37,9 +45,15 @@ export async function GET(request: any) {
               p.name AS package_name, 
               p.slug AS package_slug, 
               p.tagline AS package_tagline,
-              p.description AS package_description, 
+              p.description AS package_description,
+              COALESCE(p.is_trial, FALSE) AS package_is_trial,
+              COALESCE(p.trial_days, 0) AS trial_days, 
               COALESCE(p.bdt_per_month, 0) AS bdt_per_month,
               COALESCE(p.usd_per_month, 0) AS usd_per_month,
+              COALESCE(p.eur_per_month, 0) AS eur_per_month,
+              COALESCE(p.gbp_per_month, 0) AS gbp_per_month,
+              COALESCE(p.aud_per_month, 0) AS aud_per_month,
+              COALESCE(p.cad_per_month, 0) AS cad_per_month,
               COALESCE(pu.total_amount, p.bdt_per_month, 0) AS price,
               (COALESCE(pu.total_amount, p.bdt_per_month, 0) * 100)::int AS price_in_cents, 
               COALESCE(pu.currency, 'BDT') AS currency, 
@@ -111,7 +125,9 @@ export async function GET(request: any) {
         });
         const activeSubscriptions = allSubscriptions.filter((s: any) => s.is_active);
         const activeSub = activeSubscriptions[0] || allSubscriptions[0] || null;
-        const gatewayStatus = getPublicMerchantGatewayStatus();
+        const allowedCurrencies = await getAllowedPaystationCurrencies();
+        const gatewayStatus = getPublicMerchantGatewayStatus(allowedCurrencies);
+        const trialState = await getCreatorTrialState(creatorId);
         return NextResponse.json({
             success: true,
             activeSubscription: activeSub,
@@ -120,7 +136,9 @@ export async function GET(request: any) {
             subscriptions: allSubscriptions,
             daysRemaining: activeSub?.daysRemaining || 0,
             hasActivePackage: activeSubscriptions.length > 0,
+            trialState,
             merchantConfigured: gatewayStatus.merchantConfigured,
+            allowedCurrencies,
             mode: gatewayStatus.mode,
             supportPath: `/creator/${creatorId}/tickets`,
         });
@@ -148,7 +166,7 @@ export async function handleSubscriptionsAction(body: any, sessionCreator: any) 
     if (action === 'renew' || action === 'renew_subscription') {
         const subId = Number(body.subscriptionId || body.id);
         const packageId = Number(body.packageId || 0);
-        let queryText = 'SELECT s.*, p.name AS package_name, p.slug AS package_slug, p.bdt_per_month, p.usd_per_month, p.eur_per_month, p.gbp_per_month, p.aud_per_month, p.cad_per_month FROM subscriptions s JOIN packages p ON s.package_id = p.id WHERE s.creator_id = $1';
+        let queryText = 'SELECT s.*, p.name AS package_name, p.slug AS package_slug, COALESCE(p.is_trial, FALSE) AS package_is_trial, p.bdt_per_month, p.usd_per_month, p.eur_per_month, p.gbp_per_month, p.aud_per_month, p.cad_per_month FROM subscriptions s JOIN packages p ON s.package_id = p.id WHERE s.creator_id = $1';
         const params: any[] = [creatorId];
         if (subId) {
             queryText += ' AND s.id = $2 LIMIT 1';
@@ -166,11 +184,23 @@ export async function handleSubscriptionsAction(body: any, sessionCreator: any) 
         if (!sub) {
             return NextResponse.json({ success: false, error: 'Subscription record not found.' }, { status: 404 });
         }
+        if (sub.is_trial || sub.package_is_trial || Number(sub.bdt_per_month ?? 0) === 0) {
+            return NextResponse.json({
+                success: false,
+                code: 'TRIAL_UPGRADE_ONLY',
+                error: 'Free trial plans are limited to one period and cannot be renewed. Please upgrade to a paid package.',
+            }, { status: 400 });
+        }
         const isYearly = String(body.billingCycle || sub.billing_cycle || '').toLowerCase() === 'yearly';
         const billingCycle: 'monthly' | 'yearly' = isYearly ? 'yearly' : 'monthly';
-        const currency = 'BDT';
-        const monthlyRate = Number(sub.bdt_per_month ?? 0);
-        const baseAmount = Number((isYearly ? monthlyRate * 12 : monthlyRate).toFixed(2));
+        const { currency } = await assertAllowedPaystationCurrency(body.currency || sub.currency || 'BDT');
+        const pricing = resolveAuthoritativePackagePricing({
+            pkg: sub,
+            currency,
+            billingCycle,
+            promo: null,
+        });
+        const baseAmount = pricing.baseAmount;
         const creatorRes = await queryDb(`SELECT email, phone FROM creators WHERE id = $1 LIMIT 1`, [creatorId]);
         const creatorRow = creatorRes.rows[0] || {};
         const { purchase, payment } = await upsertUnpaidPackageOrder({
@@ -234,6 +264,6 @@ export async function POST(request: any) {
     }
     catch (error: any) {
         console.error('Subscriptions POST API error:', error);
-        return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+        return NextResponse.json({ success: false, error: error.message }, { status: error?.status || 500 });
     }
 }

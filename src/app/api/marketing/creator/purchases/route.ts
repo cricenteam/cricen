@@ -1,7 +1,18 @@
 import { NextResponse } from 'next/server';
 import { queryDb, withTransaction } from 'src/lib/database/db';
 import { getCreatorSession } from 'src/lib/middleware/creator';
-import { upsertUnpaidPackageOrder, getPublicMerchantGatewayStatus } from 'src/lib/paystation/gateway';
+import {
+    assertAllowedPaystationCurrency,
+    getAllowedPaystationCurrencies,
+    upsertUnpaidPackageOrder,
+    getPublicMerchantGatewayStatus,
+    resolveAuthoritativePackagePricing,
+} from 'src/lib/paystation/gateway';
+import {
+    activateZeroBalancePackageOrder,
+    getCreatorTrialState,
+    isTrialPackage,
+} from 'src/lib/packages/trialService';
 export async function GET(request: any) {
     try {
         const sessionCreator = await getCreatorSession(request);
@@ -39,11 +50,13 @@ export async function GET(request: any) {
             if (singleRes.rows.length === 0) {
                 return NextResponse.json({ success: false, error: 'Purchase not found.' }, { status: 404 });
             }
-            const gatewayStatus = getPublicMerchantGatewayStatus();
+            const allowedCurrencies = await getAllowedPaystationCurrencies();
+            const gatewayStatus = getPublicMerchantGatewayStatus(allowedCurrencies);
             return NextResponse.json({
                 success: true,
                 purchase: singleRes.rows[0],
                 merchantConfigured: gatewayStatus.merchantConfigured,
+                allowedCurrencies,
                 mode: gatewayStatus.mode,
                 supportPath: `/creator/${creatorId}/tickets`,
             });
@@ -75,11 +88,13 @@ export async function GET(request: any) {
        ) pay ON TRUE
        WHERE pu.creator_id = $1
        ORDER BY pu.id DESC`, [creatorId]).catch(() => ({ rows: [] }));
-        const gatewayStatus = getPublicMerchantGatewayStatus();
+        const allowedCurrencies = await getAllowedPaystationCurrencies();
+        const gatewayStatus = getPublicMerchantGatewayStatus(allowedCurrencies);
         return NextResponse.json({
             success: true,
             purchases: res.rows,
             merchantConfigured: gatewayStatus.merchantConfigured,
+            allowedCurrencies,
             mode: gatewayStatus.mode,
             supportPath: `/creator/${creatorId}/tickets`,
         });
@@ -117,10 +132,35 @@ export async function handlePurchasesAction(body: any, sessionCreator: any) {
         if (!pkg) {
             return NextResponse.json({ success: false, error: 'Selected package does not exist or is inactive' }, { status: 404 });
         }
-        const isYearly = billingCycle === 'yearly';
-        const currency = 'BDT';
-        const monthlyRate = Number(pkg.bdt_per_month ?? 0);
-        const baseAmount = Number((isYearly ? monthlyRate * 12 : monthlyRate).toFixed(2));
+        const trialPkg = isTrialPackage(pkg);
+        if (trialPkg) {
+            if (subscriptionId) {
+                return NextResponse.json({
+                    success: false,
+                    code: 'TRIAL_UPGRADE_ONLY',
+                    error: 'You cannot switch or upgrade an existing subscription to a free trial package. Please choose a paid plan.',
+                }, { status: 403 });
+            }
+            const trialState = await getCreatorTrialState(creatorId);
+            if (!trialState.isEligibleForTrial) {
+                return NextResponse.json({
+                    success: false,
+                    code: 'TRIAL_ALREADY_USED',
+                    error: 'Your one-time free trial has already been used. Please choose a paid plan to upgrade.',
+                }, { status: 403 });
+            }
+        }
+        const effectiveCycle: 'monthly' | 'yearly' | 'trial' = trialPkg ? 'trial' : billingCycle;
+        const { currency } = trialPkg
+            ? { currency: 'BDT' }
+            : await assertAllowedPaystationCurrency(body.currency || 'BDT');
+        const rawPricing = resolveAuthoritativePackagePricing({
+            pkg,
+            currency,
+            billingCycle: effectiveCycle,
+            promo: null,
+        });
+        const baseAmount = rawPricing.baseAmount;
         let promoId: number | null = null;
         let discountAmount = 0;
         if (promoCode) {
@@ -154,6 +194,34 @@ export async function handlePurchasesAction(body: any, sessionCreator: any) {
         }
         const totalAmount = Math.max(0, Number((baseAmount - discountAmount).toFixed(2)));
         const purchaseNotes = notes || `Package checkout (${pkg.name}${subdomain ? ` - ${subdomain}` : ''}${websiteName ? ` / ${websiteName}` : ''})`;
+        if (totalAmount === 0 && Boolean(body.activateZeroBalance)) {
+            const activated = await activateZeroBalancePackageOrder({
+                creatorId,
+                packageId,
+                subscriptionId,
+                websiteId,
+                promoId,
+                baseAmount,
+                discountAmount,
+                billingCycle: effectiveCycle,
+                notes: purchaseNotes,
+            });
+            return NextResponse.json({
+                success: true,
+                zeroBalance: true,
+                activated: true,
+                isTrial: trialPkg,
+                paymentId: activated.payment.id,
+                purchaseId: activated.purchase.id,
+                subscriptionId: activated.subscription?.id || null,
+                payment: activated.payment,
+                purchase: activated.purchase,
+                subscription: activated.subscription,
+                package: pkg,
+                redirectUrl: `/creator/${creatorId}/subscription`,
+                message: trialPkg ? 'Free trial activated successfully.' : 'Order activated with zero balance.',
+            });
+        }
         const creatorRes = await queryDb(`SELECT email, phone FROM creators WHERE id = $1 LIMIT 1`, [creatorId]);
         const creatorRow = creatorRes.rows[0] || {};
         const { purchase, payment, overwritten } = await upsertUnpaidPackageOrder({
@@ -161,13 +229,13 @@ export async function handlePurchasesAction(body: any, sessionCreator: any) {
             packageId,
             subscriptionId,
             websiteId,
-            billingCycle,
+            billingCycle: effectiveCycle,
             currency,
             baseAmount,
             discountAmount,
             totalAmount,
             promoId,
-            paymentMethod,
+            paymentMethod: totalAmount === 0 ? 'free' : paymentMethod,
             payerEmail: creatorRow.email || null,
             payerPhone: creatorRow.phone || null,
             notes: purchaseNotes,
@@ -176,6 +244,8 @@ export async function handlePurchasesAction(body: any, sessionCreator: any) {
         return NextResponse.json({
             success: true,
             overwritten,
+            zeroBalance: totalAmount === 0,
+            isTrial: trialPkg,
             merchantConfigured: gatewayStatus.merchantConfigured,
             supportPath: `/creator/${creatorId}/tickets`,
             message: overwritten ? 'Updated your existing unpaid order. Ready for payment.' : 'Order created successfully. Ready for payment.',
@@ -281,7 +351,7 @@ export async function POST(request: any) {
     }
     catch (error: any) {
         console.error('Purchases POST API error:', error);
-        return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+        return NextResponse.json({ success: false, error: error.message }, { status: error?.status || 500 });
     }
 }
 

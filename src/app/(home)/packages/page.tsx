@@ -8,16 +8,12 @@ import { SITE_MAIL, SITE_CONTACT } from 'src/lib/database/secret';
 import LoadingScreen from 'src/component/common/LoadingScreen';
 import { Context } from 'src/component/helper/Context';
 import useTranslation from 'next-translate/useTranslation';
+import { getPackageMonthlyRate } from 'src/lib/paystation/currencies';
 export default function PackagesPage() {
   const { t } = useTranslation('common');
     const router = useRouter();
-    const { setCurrency: setContextCurrency } = useContext<any>(Context) || {};
-    const currency = 'BDT';
-    const handleSelectCurrency = () => {
-        if (typeof setContextCurrency === 'function') {
-            setContextCurrency('BDT');
-        }
-    };
+    const { currency: contextCurrency } = useContext<any>(Context) || {};
+    const currency = String(contextCurrency || 'BDT').toUpperCase();
     const [billingCycle, setBillingCycle] = useState<any>('MONTHLY');
     const [packages, setPackages] = useState<any>([]);
     const [loading, setLoading] = useState<any>(true);
@@ -113,8 +109,7 @@ export default function PackagesPage() {
     };
     const sortedPackages = useMemo(() => {
         const getPrice = (pkg: any) => {
-            const currKey = `${currency.toLowerCase()}_per_month`;
-            const monthlyRate = Number(pkg[currKey] ?? pkg.bdt_per_month ?? 0);
+            const monthlyRate = getPackageMonthlyRate(pkg, currency);
             return billingCycle === 'YEARLY' ? monthlyRate * 12 : monthlyRate;
         };
         return [...(packages || [])]
@@ -141,16 +136,6 @@ export default function PackagesPage() {
           {t("Predictable subscription tiers designed for schools, academies, colleges, and training institutes. Every plan includes automated student records, dedicated portal isolation, and instant subdomain provisioning.")}</p>
 
         <div className="pt-4 flex flex-wrap items-center justify-center gap-3">
-          <div className="bg-white dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-800 inline-flex items-center gap-1.5 text-xs font-semibold shadow-xs">
-            <button
-              type="button"
-              onClick={handleSelectCurrency}
-              className="px-3 py-1.5 rounded-xl transition-all cursor-pointer font-semibold bg-secondary text-white shadow-xs"
-            >
-              BDT (৳)
-            </button>
-          </div>
-
           <div className="bg-white dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-800 inline-flex items-center gap-2 text-xs font-semibold shadow-xs">
             <button type="button" onClick={() => setBillingCycle('MONTHLY')} className={`px-4 py-1.5 rounded-xl transition-all cursor-pointer ${billingCycle === 'MONTHLY'
             ? 'bg-secondary text-white shadow-md shadow-secondary/25'
@@ -177,28 +162,22 @@ export default function PackagesPage() {
             <span>{t("Refresh Plans")}</span>
           </button>
         </div>) : (<div className="space-y-6">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400 px-1">
-            <span>
-              {sortedPackages.length === 1
-                ? t('Showing {{count}} available plan (arranged from lowest to highest)', { count: 1 })
-                : t('Showing {{count}} available plans (arranged from lowest to highest)', { count: sortedPackages.length })}
-            </span>
-            <button type="button" onClick={fetchPackages} className="flex items-center gap-1 hover:text-secondary transition-colors cursor-pointer">
-              <BiRefresh className="text-sm"/>
-              <span>{t("Refresh")}</span>
-            </button>
-          </div>
+          {creator?.has_used_trial && (
+            <div className="p-3 rounded-2xl bg-secondary/10 border border-secondary/25 text-secondary text-xs font-medium text-center">
+              {t("Your one-time free trial has already been claimed. Please choose any paid plan below to continue or upgrade.")}
+            </div>
+          )}
 
           <div className={`grid gap-8 grid-cols-1 sm:grid-cols-2 md:grid-cols-3`}>
             {sortedPackages.map((pkg: any, idx: any) => {
-                const currKey = `${currency.toLowerCase()}_per_month`;
-                const monthlyRate = Number(pkg[currKey] ?? pkg.bdt_per_month ?? 0);
-                const price = billingCycle === 'YEARLY' ? monthlyRate * 12 : monthlyRate;
+                const isTrial = Boolean(pkg.is_trial) || Number(pkg.bdt_per_month ?? 0) === 0;
+                const monthlyRate = isTrial ? 0 : getPackageMonthlyRate(pkg, currency);
+                const price = !isTrial && billingCycle === 'YEARLY' ? monthlyRate * 12 : monthlyRate;
                 const hasExplicitPopular = sortedPackages.some((p: any) => Boolean(p.is_popular));
                 const isPopular = hasExplicitPopular
                     ? Boolean(pkg.is_popular)
                     : sortedPackages.length >= 3 && idx === 1;
-                return (<Package key={pkg.id} pkg={{ ...pkg, popular: isPopular }} price={price} billingCycle={billingCycle} currency={currency} isWishlisted={wishlistIds.includes(Number(pkg.id))} onToggleWishlist={handleToggleWishlist} wishlistLoading={wishlistLoadingId === Number(pkg.id)}/>);
+                return (<Package key={pkg.id} pkg={{ ...pkg, popular: isPopular }} price={price} billingCycle={billingCycle} currency={currency} trialUsed={Boolean(creator?.has_used_trial)} isWishlisted={wishlistIds.includes(Number(pkg.id))} onToggleWishlist={handleToggleWishlist} wishlistLoading={wishlistLoadingId === Number(pkg.id)}/>);
             })}
           </div>
         </div>)}

@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { generateToken } from 'src/lib/utils/random';
 import useTranslation from 'next-translate/useTranslation';
+import { PAYSTATION_CATALOG_CURRENCIES } from 'src/lib/paystation/currencies';
 export default function PaymentForm({ onSuccess, onCancel }: any) {
   const { t } = useTranslation('common');
     const [formData, setFormData] = useState<any>({
@@ -114,7 +115,11 @@ export default function PaymentForm({ onSuccess, onCancel }: any) {
           <div>
             <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">{t("Currency")}</label>
             <select value={formData.currency} onChange={(e: any) => setFormData({ ...formData, currency: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary">
-              <option value="BDT">BDT (৳ Taka)</option>
+              {PAYSTATION_CATALOG_CURRENCIES.map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.code} ({c.symbol} {c.name})
+                </option>
+              ))}
             </select>
           </div>
 

@@ -25,7 +25,7 @@ export default function LearnerShell({ children }: { children: React.ReactNode }
           const data = await res.json();
           setLearner(data.learner || null);
         }
-      } catch {}
+      } catch { }
     };
     loadProfile();
   }, [getApiEndpoint]);
@@ -52,13 +52,31 @@ export default function LearnerShell({ children }: { children: React.ReactNode }
     { label: 'Courses', href: '/learner' },
     { label: 'Payments', href: '/learner/payments' },
     { label: 'Discussions', href: '/learner/course-chat' },
-    { label: 'Catalog', href: '/courses' },
+    { label: 'Courses', href: '/courses' },
     { label: 'Profile', href: '/learner/profile' },
   ];
 
+  useEffect(() => {
+    setSidebarOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSidebarOpen(false);
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [sidebarOpen]);
+
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col transition-colors">
-      <nav className="fixed top-0 left-0 right-0 h-14 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-4 md:px-6 z-30">
+      <nav className="fixed top-0 left-0 right-0 h-14 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-4 md:px-6 z-40">
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -104,9 +122,8 @@ export default function LearnerShell({ children }: { children: React.ReactNode }
           />
         )}
         <aside
-          className={`fixed md:sticky top-14 z-30 h-[calc(100vh-3.5rem)] w-60 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col justify-between transition-transform duration-200 md:translate-x-0 overflow-y-auto ${
-            sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-          }`}
+          className={`fixed md:sticky top-14 z-30 h-[calc(100vh-3.5rem)] w-60 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col justify-between transition-transform duration-200 md:translate-x-0 overflow-y-auto ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+            }`}
         >
           <div className="p-3 space-y-1">
             <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider px-2.5 pt-2 pb-1">
@@ -123,11 +140,10 @@ export default function LearnerShell({ children }: { children: React.ReactNode }
                     key={l.href}
                     href={target}
                     onClick={() => setSidebarOpen(false)}
-                    className={`px-2.5 py-2 rounded text-xs transition-colors ${
-                      active
+                    className={`px-2.5 py-2 rounded text-xs transition-colors ${active
                         ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white font-semibold'
                         : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium'
-                    }`}
+                      }`}
                   >
                     {l.label}
                   </Link>

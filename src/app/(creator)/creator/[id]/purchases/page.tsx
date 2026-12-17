@@ -5,6 +5,12 @@ import { useCreator } from '../layout';
 import PaymentGatewayCheckout from 'src/component/marketing/creator/PaymentGatewayCheckout';
 import LoadingScreen from 'src/component/common/LoadingScreen';
 import useTranslation from 'next-translate/useTranslation';
+import {
+    PAYSTATION_CATALOG_CURRENCIES,
+    getCurrencySymbol,
+    getPackageMonthlyRate,
+    normalizePaystationCurrency,
+} from 'src/lib/paystation/currencies';
 export default function CreatorPurchasesPage() {
   const { t } = useTranslation('common');
     const { creatorId, activeSubscription, packages = [], stats = {}, refetch, } = useCreator();
@@ -24,6 +30,10 @@ export default function CreatorPurchasesPage() {
     const [deleteError, setDeleteError] = useState<string>('');
     const [deleteSuccess, setDeleteSuccess] = useState<string>('');
     const [merchantConfigured, setMerchantConfigured] = useState<boolean>(true);
+    const [renewalCurrency, setRenewalCurrency] = useState<string>('BDT');
+    const [allowedCurrencies, setAllowedCurrencies] = useState<string[]>(
+        PAYSTATION_CATALOG_CURRENCIES.map((c) => c.code)
+    );
     const daysRemaining = stats?.daysRemaining || 0;
     const isPlanActive = Boolean(activeSubscription && (stats?.hasActivePackage || daysRemaining > 0));
     const handleDeletePurchase = async (purchaseId: number) => {
@@ -60,6 +70,9 @@ export default function CreatorPurchasesPage() {
             if (typeof json.merchantConfigured === 'boolean') {
                 setMerchantConfigured(json.merchantConfigured);
             }
+            if (Array.isArray(json.allowedCurrencies) && json.allowedCurrencies.length > 0) {
+                setAllowedCurrencies(json.allowedCurrencies.map((c: any) => String(c).toUpperCase()));
+            }
             if (json.success && Array.isArray(json.purchases)) {
                 setPurchasesList(json.purchases);
             }
@@ -79,6 +92,9 @@ export default function CreatorPurchasesPage() {
             if (typeof json.merchantConfigured === 'boolean') {
                 setMerchantConfigured(json.merchantConfigured);
             }
+            if (Array.isArray(json.allowedCurrencies) && json.allowedCurrencies.length > 0) {
+                setAllowedCurrencies(json.allowedCurrencies.map((c: any) => String(c).toUpperCase()));
+            }
             if (json.success && Array.isArray(json.purchases)) {
                 setPurchasesList(json.purchases);
             }
@@ -93,18 +109,18 @@ export default function CreatorPurchasesPage() {
             isMounted = false;
         };
     }, [creatorId]);
-    const renewalCurrency = 'BDT';
+    const renewalCurrencySymbol = getCurrencySymbol(renewalCurrency);
     const isYearly = renewalCycle === 'yearly';
+    const isActiveTrial = Boolean(activeSubscription?.is_trial || activeSubscription?.package_is_trial || Number(activeSubscription?.bdt_per_month ?? 0) === 0);
     const upgradeCandidates = (packages || []).filter(
-        (pkg: any) => Number(pkg.id) !== Number(activeSubscription?.package_id)
+        (pkg: any) => Number(pkg.id) !== Number(activeSubscription?.package_id) && !pkg.is_trial && Number(pkg.bdt_per_month ?? 0) > 0
     );
     const effectiveTargetPackage = modalMode === 'upgrade'
         ? (upgradeCandidates.find((p: any) => Number(p.id) === Number(selectedPackageId)) || upgradeCandidates[0] || activeSubscription)
         : activeSubscription;
-    const pkgBdtPrice = isYearly
-        ? Number(effectiveTargetPackage?.bdt_per_month || 0) * 12
-        : Number(effectiveTargetPackage?.bdt_per_month || 0);
-    const activeRenewalTotal = pkgBdtPrice;
+    const monthlyRenewalRate = getPackageMonthlyRate(effectiveTargetPackage, renewalCurrency);
+    const activeRenewalTotal = isYearly ? Number((monthlyRenewalRate * 12).toFixed(2)) : monthlyRenewalRate;
+    const renewalRateMissing = Boolean(effectiveTargetPackage && monthlyRenewalRate <= 0);
     const handleStartRenewalPayment = async () => {
         setCreatingOrder(true);
         setRenewalError('');
@@ -138,7 +154,12 @@ export default function CreatorPurchasesPage() {
             if (typeof json.merchantConfigured === 'boolean') {
                 setMerchantConfigured(json.merchantConfigured);
             }
-            if (json.success && json.payment?.id) {
+            if (Array.isArray(json.allowedCurrencies) && json.allowedCurrencies.length > 0) {
+                setAllowedCurrencies(json.allowedCurrencies.map((c: any) => String(c).toUpperCase()));
+            }
+            if (json.success && json.activated && json.zeroBalance) {
+                await handlePaymentCompleted();
+            } else if (json.success && json.payment?.id) {
                 setActivePaymentId(json.payment.id);
             }
             else {
@@ -173,7 +194,7 @@ export default function CreatorPurchasesPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          {activeSubscription && (<button type="button" onClick={() => {
+          {activeSubscription && !isActiveTrial && (<button type="button" onClick={() => {
                 setModalMode('renew');
                 setSelectedPackageId(Number(activeSubscription.package_id));
                 setRenewalModalOpen(true);
@@ -256,7 +277,7 @@ export default function CreatorPurchasesPage() {
             </div>
 
             <div className="flex flex-col gap-2">
-              <button type="button" onClick={() => {
+              {!isActiveTrial && (<button type="button" onClick={() => {
                 setModalMode('renew');
                 setSelectedPackageId(Number(activeSubscription.package_id));
                 setRenewalModalOpen(true);
@@ -264,7 +285,7 @@ export default function CreatorPurchasesPage() {
                 setRenewalError('');
                 setRenewalSuccess('');
             }} className="w-full py-2 px-3 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-center transition-colors cursor-pointer">
-                {t("Renew Plan Duration")}</button>
+                {t("Renew Plan Duration")}</button>)}
               {upgradeCandidates.length > 0 ? (<button type="button" onClick={() => {
                     setModalMode('upgrade');
                     setSelectedPackageId(Number(upgradeCandidates[0].id));
@@ -403,13 +424,14 @@ export default function CreatorPurchasesPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {upgradeCandidates.map((pkg: any) => {
                         const isPicked = Number(effectiveTargetPackage?.id) === Number(pkg.id);
-                        const rate = isYearly ? Number(pkg.bdt_per_month || 0) * 12 : Number(pkg.bdt_per_month || 0);
+                        const pkgRate = getPackageMonthlyRate(pkg, renewalCurrency);
+                        const rate = isYearly ? Number((pkgRate * 12).toFixed(2)) : pkgRate;
                         return (<button key={pkg.id} type="button" onClick={() => setSelectedPackageId(Number(pkg.id))} className={`p-2.5 rounded border text-left cursor-pointer transition-colors ${isPicked
                                 ? 'border-slate-900 bg-slate-50 text-slate-900 font-semibold'
                                 : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}>
                             <div className="flex items-center justify-between gap-2">
                               <span className="text-xs font-semibold text-slate-900">{pkg.name}</span>
-                              <span className="font-mono text-xs text-slate-900">৳{rate.toLocaleString()}</span>
+                              <span className="font-mono text-xs text-slate-900">{renewalCurrencySymbol}{rate.toLocaleString()} {renewalCurrency}</span>
                             </div>
                             <span className="block text-[10px] text-slate-500 mt-0.5 truncate">
                               {pkg.max_students} {t("students ·")}{' '}{pkg.max_teachers} {t("teachers ·")}{' '}{pkg.max_staff} {t("staff")}</span>
@@ -440,15 +462,42 @@ export default function CreatorPurchasesPage() {
               <div>
                 <label className="block text-[11px] font-medium text-slate-700 mb-1.5">
                   {t("Billing Currency & Payment Gateway")}</label>
-                <div className="grid grid-cols-1 gap-2">
-                  <button type="button" onClick={() => setRenewalGateway('paystation')} className="p-3 rounded-xl border border-secondary bg-secondary/10 ring-1 ring-secondary/30 font-semibold text-slate-900 text-left cursor-pointer">
+                <div className="space-y-2">
+                  <div className="flex flex-wrap gap-1.5">
+                    {allowedCurrencies.map((code) => {
+                      const active = normalizePaystationCurrency(renewalCurrency) === code;
+                      const rate = getPackageMonthlyRate(effectiveTargetPackage, code);
+                      const disabled = rate <= 0;
+                      return (
+                        <button
+                          key={code}
+                          type="button"
+                          disabled={disabled}
+                          onClick={() => {
+                            setRenewalError('');
+                            setRenewalCurrency(code);
+                          }}
+                          className={`px-2.5 py-1 rounded border text-[11px] font-mono transition-colors ${
+                            active
+                              ? 'bg-slate-900 border-slate-900 text-white font-semibold cursor-pointer'
+                              : disabled
+                              ? 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed'
+                              : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer'
+                          }`}
+                        >
+                          {code} ({getCurrencySymbol(code)})
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <button type="button" onClick={() => setRenewalGateway('paystation')} className="w-full p-3 rounded-xl border border-secondary bg-secondary/10 ring-1 ring-secondary/30 font-semibold text-slate-900 text-left cursor-pointer">
                     <div className="flex items-center justify-between">
                       <div>
                         <span className="block text-xs font-semibold text-slate-900">{t("PayStation Payment Gateway")}</span>
-                        <span className="block text-[10px] text-slate-500">bKash, Nagad, Rocket, Bank Cards, &amp; Net Banking (BDT)</span>
+                        <span className="block text-[10px] text-slate-500">bKash, Nagad, Rocket, Bank Cards, &amp; International Cards ({renewalCurrency})</span>
                       </div>
                       <span className="font-mono text-xs font-bold text-slate-900">
-                        ৳{activeRenewalTotal.toLocaleString()} {t("BDT")}</span>
+                        {renewalCurrencySymbol}{activeRenewalTotal.toLocaleString()} {renewalCurrency}</span>
                     </div>
                   </button>
                 </div>
@@ -470,14 +519,14 @@ export default function CreatorPurchasesPage() {
                 <div className="flex justify-between border-t border-slate-200 pt-1 font-semibold text-slate-900">
                   <span>{t("Payable Total")}{":"}</span>
                   <span>
-                    ৳{activeRenewalTotal.toLocaleString()} {t("BDT")}</span>
+                    {renewalCurrencySymbol}{activeRenewalTotal.toLocaleString()} {renewalCurrency}</span>
                 </div>
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
                 <button type="button" onClick={() => setRenewalModalOpen(false)} className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium">
                   {t("Cancel")}</button>
-                <button type="button" onClick={handleStartRenewalPayment} disabled={creatingOrder} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium cursor-pointer disabled:opacity-50">
+                <button type="button" onClick={handleStartRenewalPayment} disabled={creatingOrder || renewalRateMissing} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium cursor-pointer disabled:opacity-50">
                   {creatingOrder
                     ? 'Creating Invoice...'
                     : merchantConfigured

@@ -53,24 +53,36 @@ export async function POST(request: any) {
     const action = body.action || 'reconcile';
 
     if (action === 'reconcile') {
-      const currencies = ['BDT', 'USD'];
+      const distinctCurRes = await queryDb(`
+        SELECT DISTINCT UPPER(code) AS cur FROM currencies WHERE COALESCE(is_active, TRUE) = TRUE
+        UNION
+        SELECT DISTINCT UPPER(currency) AS cur FROM payments WHERE currency IS NOT NULL
+        UNION
+        SELECT DISTINCT UPPER(currency) AS cur FROM withdraws WHERE currency IS NOT NULL
+        UNION
+        SELECT DISTINCT UPPER(currency) AS cur FROM cashflows WHERE currency IS NOT NULL
+      `);
+      const currencies = distinctCurRes.rows
+        .map((r: any) => String(r.cur || '').trim().toUpperCase())
+        .filter(Boolean);
+      const effectiveCurrencies = currencies.length > 0 ? currencies : ['BDT', 'USD', 'EUR', 'GBP', 'AUD', 'CAD'];
       const results: any[] = [];
 
-      for (const cur of currencies) {
+      for (const cur of effectiveCurrencies) {
         const paySum = await queryDb(
-          `SELECT COALESCE(SUM(amount), 0) AS total FROM payments WHERE currency = $1 AND status IN ('successful', 'completed')`,
+          `SELECT COALESCE(SUM(amount), 0) AS total FROM payments WHERE UPPER(currency) = $1 AND LOWER(status) IN ('successful', 'completed', 'paid')`,
           [cur]
         );
         const withSum = await queryDb(
-          `SELECT COALESCE(SUM(amount), 0) AS total FROM withdraws WHERE currency = $1 AND status IN ('approved', 'processed')`,
+          `SELECT COALESCE(SUM(amount), 0) AS total FROM withdraws WHERE UPPER(currency) = $1 AND LOWER(status) IN ('approved', 'processed')`,
           [cur]
         );
         const adjInflow = await queryDb(
-          `SELECT COALESCE(SUM(amount), 0) AS total FROM cashflows WHERE currency = $1 AND flow_type = 'inflow' AND reference_type IN ('manual_adjustment', 'manual_entry')`,
+          `SELECT COALESCE(SUM(amount), 0) AS total FROM cashflows WHERE UPPER(currency) = $1 AND LOWER(flow_type) = 'inflow' AND reference_type IN ('manual_adjustment', 'manual_entry')`,
           [cur]
         );
         const adjOutflow = await queryDb(
-          `SELECT COALESCE(SUM(amount), 0) AS total FROM cashflows WHERE currency = $1 AND flow_type = 'outflow' AND reference_type IN ('manual_adjustment', 'manual_entry')`,
+          `SELECT COALESCE(SUM(amount), 0) AS total FROM cashflows WHERE UPPER(currency) = $1 AND LOWER(flow_type) = 'outflow' AND reference_type IN ('manual_adjustment', 'manual_entry')`,
           [cur]
         );
 

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { getCreatorSession } from 'src/lib/middleware/creator';
 import { fetchCreatorWishlist, invalidateWishlistCache } from 'src/lib/redis/redisClient';
+import { getCreatorTrialState, isTrialPackage } from 'src/lib/packages/trialService';
 export async function GET(request: any) {
     try {
         const sessionCreator = await getCreatorSession(request);
@@ -34,6 +35,8 @@ export async function GET(request: any) {
                   p.max_storage_mb,
                   1 AS max_websites,
                   p.is_popular,
+                  p.is_trial,
+                  p.trial_days,
                   p.is_active,
                   p.features
            FROM wishlists w
@@ -76,11 +79,12 @@ export async function POST(request: any) {
         if (!packageId) {
             return NextResponse.json({ success: false, error: 'Package ID is required.' }, { status: 400 });
         }
-        const pkgCheck = await queryDb('SELECT id, name FROM packages WHERE id = $1', [packageId]);
+        const pkgCheck = await queryDb('SELECT id, name, is_trial, trial_days, bdt_per_month FROM packages WHERE id = $1', [packageId]);
         if (pkgCheck.rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Package not found.' }, { status: 404 });
         }
-        const pkgName = pkgCheck.rows[0].name;
+        const pkgRow = pkgCheck.rows[0];
+        const pkgName = pkgRow.name;
         const existing = await queryDb('SELECT id, package_id FROM wishlists WHERE creator_id = $1 LIMIT 1', [creatorId]);
         const isCurrentPackageWishlisted = existing.rows.length > 0 && Number(existing.rows[0].package_id) === packageId;
         if (action === 'toggle' && isCurrentPackageWishlisted) {
@@ -93,6 +97,16 @@ export async function POST(request: any) {
                 packageId,
                 message: `Removed "${pkgName}" from your wishlist.`,
             });
+        }
+        if (isTrialPackage(pkgRow)) {
+            const trialState = await getCreatorTrialState(creatorId);
+            if (!trialState.isEligibleForTrial) {
+                return NextResponse.json({
+                    success: false,
+                    code: 'TRIAL_ALREADY_USED',
+                    error: 'Your one-time free trial has already been used. Please upgrade or choose a paid plan instead.',
+                }, { status: 403 });
+            }
         }
         await queryDb('DELETE FROM wishlists WHERE creator_id = $1', [creatorId]);
         await queryDb(`INSERT INTO wishlists (creator_id, package_id)

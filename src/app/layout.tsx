@@ -46,7 +46,7 @@ export default function RootLayout({ children }: any) {
             `,
         }}/>
       </head>
-      <body className="min-h-full w-full overflow-x-hidden" suppressHydrationWarning>
+      <body className="min-h-full w-full overflow-x-clip" suppressHydrationWarning>
         <ContextProvider>
           <ToastProvider />
           <main>{children}</main>

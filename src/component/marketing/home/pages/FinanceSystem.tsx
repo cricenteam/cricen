@@ -14,7 +14,7 @@ const SUMMARY_CARDS = [
   {
     icon: <BiCreditCard />,
     title: '10 Domestic & Global Gateways',
-    desc: 'Connect PayStation, bKash, Nagad, EPS, SSLCommerz, shurjoPay, Sonali Bank, Pubali Bank & Bangla QR, Stripe, PayPal, and Paddle.',
+    desc: 'Connect PayStation, bKash, Nagad, EPS, shurjoPay, Sonali Bank, Pubali Bank & Bangla QR, Stripe, PayPal, and Paddle.',
   },
   {
     icon: <BiLockAlt />,

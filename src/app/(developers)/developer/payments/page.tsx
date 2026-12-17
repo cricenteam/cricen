@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import PaymentForm from 'src/component/marketing/developer/forms/PaymentForm';
 import LoadingScreen from 'src/component/common/LoadingScreen';
 import useTranslation from 'next-translate/useTranslation';
+import { getCurrencySymbol } from 'src/lib/paystation/currencies';
 export default function AdminPaymentsPage() {
   const { t } = useTranslation('common');
     const [payments, setPayments] = useState<any>([]);
@@ -275,7 +276,7 @@ export default function AdminPaymentsPage() {
                 : (p.payment_gateway || p.payment_method || '—');
             const numAmount = Number(p.amount !== undefined ? p.amount : (Number(p.amount_in_cents || 0) / 100));
             const curr = String(p.currency || 'BDT').toUpperCase();
-            const sym = curr === 'BDT' ? '৳' : '$';
+            const sym = getCurrencySymbol(curr);
             const formattedAmount = `${sym}${numAmount.toFixed(2)} ${curr}`;
             return (<tr key={p.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
                       <td className="py-3 font-mono font-bold text-slate-400">#{p.id}</td>

@@ -51,6 +51,22 @@ const Sidebar = () => {
         { label: 'Notices', href: '/student/notices' },
         { label: 'Profile', href: '/student/profile' },
     ];
+    useEffect(() => {
+        setStudentSidebar(false);
+    }, [pathname, setStudentSidebar]);
+    useEffect(() => {
+        if (!studentSidebar) return;
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') setStudentSidebar(false);
+        };
+        const prevOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        document.addEventListener('keydown', onKeyDown);
+        return () => {
+            document.body.style.overflow = prevOverflow;
+            document.removeEventListener('keydown', onKeyDown);
+        };
+    }, [studentSidebar, setStudentSidebar]);
     return (<>
       {studentSidebar && (<div className="fixed inset-0 top-14 bg-slate-950/60 backdrop-blur-xs z-30 md:hidden transition-opacity" onClick={() => setStudentSidebar(false)}/>)}
 

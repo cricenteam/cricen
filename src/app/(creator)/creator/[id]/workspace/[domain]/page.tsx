@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useCreator } from '../../layout';
 import LoadingScreen from 'src/component/common/LoadingScreen';
 import { SUPPORTED_LANGUAGES } from 'src/lib/i18n/dictionaries';
+import { WEBSITE_FONT_OPTIONS, getWebsiteFontStack, buildGoogleFontsStylesheetUrl } from 'src/lib/themes/fonts';
 import useTranslation from 'next-translate/useTranslation';
 const INSTITUTION_TYPES = [
     { value: 'school', label: 'School' },
@@ -68,6 +69,8 @@ export default function WebsiteManagePage() {
     const [primaryColor, setPrimaryColor] = useState<any>('#1e40af');
     const [secondaryColor, setSecondaryColor] = useState<any>('#0ea5e9');
     const [theme, setTheme] = useState<any>('default');
+    const [fontFamily, setFontFamily] = useState<string>('Inter');
+    const [headingFont, setHeadingFont] = useState<string>('Inter');
     const [logo, setLogo] = useState<any>('');
     const [logoId, setLogoId] = useState<any>('');
     const [favicon, setFavicon] = useState<any>('');
@@ -385,6 +388,8 @@ export default function WebsiteManagePage() {
                 setPrimaryColor(w.primary_color || '#1e40af');
                 setSecondaryColor(w.secondary_color || '#0ea5e9');
                 setTheme(w.theme || 'default');
+                setFontFamily(w.font_family || 'Inter');
+                setHeadingFont(w.heading_font || w.font_family || 'Inter');
                 setLogo(w.logo || '');
                 setLogoId(w.logo_id || '');
                 setFavicon(w.favicon || '');
@@ -740,6 +745,8 @@ export default function WebsiteManagePage() {
                 primary_color: primaryColor,
                 secondary_color: secondaryColor,
                 theme: theme,
+                font_family: fontFamily,
+                heading_font: headingFont,
                 logo: logoPreview || logo.trim(),
                 logo_id: logoId,
                 favicon: faviconPreview || favicon.trim(),
@@ -4596,6 +4603,69 @@ export default function WebsiteManagePage() {
                 <option value="classic">{__t("Classic University Blue")}</option>
               </select>
             </div>
+
+            {(() => {
+              const previewFontsUrl = buildGoogleFontsStylesheetUrl([fontFamily, headingFont]);
+              const activeBodyOpt = WEBSITE_FONT_OPTIONS.find((f) => f.value === fontFamily);
+              const activeHeadingOpt = WEBSITE_FONT_OPTIONS.find((f) => f.value === headingFont);
+              return (
+                <div className="space-y-3 pt-2 border-t border-slate-100">
+                  {previewFontsUrl && <link rel="stylesheet" href={previewFontsUrl} />}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <label className="block text-xs font-medium text-slate-700">
+                        {__t("Website Body Font")}
+                      </label>
+                      <select
+                        value={fontFamily}
+                        onChange={(e: any) => setFontFamily(e.target.value)}
+                        className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"
+                      >
+                        {WEBSITE_FONT_OPTIONS.map((f) => (
+                          <option key={`body-${f.value}`} value={f.value}>
+                            {f.category}: {f.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="space-y-1">
+                      <label className="block text-xs font-medium text-slate-700">
+                        {__t("Heading Display Font")}
+                      </label>
+                      <select
+                        value={headingFont}
+                        onChange={(e: any) => setHeadingFont(e.target.value)}
+                        className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"
+                      >
+                        {WEBSITE_FONT_OPTIONS.map((f) => (
+                          <option key={`heading-${f.value}`} value={f.value}>
+                            {f.category}: {f.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                  <div className="p-3 rounded border border-slate-200 bg-slate-50 space-y-1">
+                    <div className="flex items-center justify-between text-[10px] uppercase font-semibold text-slate-400">
+                      <span>{__t("Live Typography Preview")}</span>
+                      <span className="font-mono">{headingFont} / {fontFamily}</span>
+                    </div>
+                    <p
+                      className="text-sm font-bold text-slate-900"
+                      style={{ fontFamily: getWebsiteFontStack(headingFont) }}
+                    >
+                      {activeHeadingOpt?.sampleText || `${website?.name || 'Campus Portal'} — Shaping Future Leaders`}
+                    </p>
+                    <p
+                      className="text-xs text-slate-600 leading-relaxed"
+                      style={{ fontFamily: getWebsiteFontStack(fontFamily) }}
+                    >
+                      {activeBodyOpt?.sampleText || 'Admissions, academic routines, examination results, and student portal experiences rendered seamlessly in your selected typeface.'}
+                    </p>
+                  </div>
+                </div>
+              );
+            })()}
 
             <div className="pt-2 border-t border-slate-100 flex justify-end">
               <button type="button" onClick={handleSave} disabled={saving} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs cursor-pointer disabled:opacity-50">

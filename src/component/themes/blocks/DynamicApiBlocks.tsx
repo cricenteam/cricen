@@ -903,10 +903,10 @@ function DynamicDetailRecordRenderer(props: any) {
                                 {bodyText}
                             </div>
                         )}
-                        {displayItem.file_url && (
+                        {(displayItem.file_url || displayItem.pdf_url || displayItem.attachment_url) && (
                             <div className="pt-2">
                                 <a
-                                    href={displayItem.file_url}
+                                    href={displayItem.file_url || displayItem.pdf_url || displayItem.attachment_url}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-primary-dark"
@@ -916,6 +916,9 @@ function DynamicDetailRecordRenderer(props: any) {
                         )}
                     </article>
                 )}
+                {typeof FooterSlot === 'function' ? (
+                    <FooterSlot minEmptyHeight={props.puck?.isEditing ? 24 : 0} collisionAxis="y" className="flex flex-col gap-2" />
+                ) : null}
             </div>
         </div>
     );

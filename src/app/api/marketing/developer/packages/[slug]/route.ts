@@ -186,6 +186,18 @@ export async function PUT(request: any, { params }: any) {
         const isAvailableTeacherPanel = data.is_available_teacher_panel !== undefined
             ? Boolean(data.is_available_teacher_panel)
             : (current.is_available_teacher_panel !== undefined ? Boolean(current.is_available_teacher_panel) : true);
+        const isAvailableStaffPanel = data.is_available_staff_panel !== undefined
+            ? Boolean(data.is_available_staff_panel)
+            : (current.is_available_staff_panel !== undefined ? Boolean(current.is_available_staff_panel) : true);
+        const isAvailableOfficerPanel = data.is_available_officer_panel !== undefined
+            ? Boolean(data.is_available_officer_panel)
+            : (current.is_available_officer_panel !== undefined ? Boolean(current.is_available_officer_panel) : true);
+        const isAvailableApplicantPanel = data.is_available_applicant_panel !== undefined
+            ? Boolean(data.is_available_applicant_panel)
+            : (current.is_available_applicant_panel !== undefined ? Boolean(current.is_available_applicant_panel) : true);
+        const isAvailableLearnerPanel = data.is_available_learner_panel !== undefined
+            ? Boolean(data.is_available_learner_panel)
+            : (current.is_available_learner_panel !== undefined ? Boolean(current.is_available_learner_panel) : true);
         const isAvailableCustomDomain = data.is_available_custom_domain !== undefined
             ? Boolean(data.is_available_custom_domain)
             : (current.is_available_custom_domain !== undefined ? Boolean(current.is_available_custom_domain) : false);
@@ -207,6 +219,10 @@ export async function PUT(request: any, { params }: any) {
         const isPopular = data.is_popular !== undefined ? Boolean(data.is_popular) : Boolean(current.is_popular);
         const isPublic = data.is_public !== undefined ? Boolean(data.is_public) : (current.is_public !== undefined ? Boolean(current.is_public) : true);
         const isActive = data.is_active !== undefined ? Boolean(data.is_active) : Boolean(current.is_active);
+        const isTrial = data.is_trial !== undefined ? Boolean(data.is_trial) : Boolean(current.is_trial);
+        const trialDays = data.trial_days !== undefined
+            ? (isTrial ? Math.max(1, Number(data.trial_days) || 14) : Math.max(0, Number(data.trial_days) || 0))
+            : (isTrial ? Math.max(1, Number(current.trial_days ?? 14) || 14) : Math.max(0, Number(current.trial_days ?? 0) || 0));
         const gracePeriod = data.grace_period !== undefined ? Math.max(0, Number(data.grace_period)) : (current.grace_period !== undefined ? Number(current.grace_period) : 3);
         const sortOrder = data.sort_order !== undefined ? Number(data.sort_order) || 0 : (current.sort_order || 0);
         let featuresJson = current.features ? JSON.stringify(current.features) : '[]';
@@ -234,27 +250,40 @@ export async function PUT(request: any, { params }: any) {
            max_storage_mb = $16,
            is_available_student_panel = $17,
            is_available_teacher_panel = $18,
-           is_available_custom_domain = $19,
-           is_sms_allowed = $20,
-           monthly_sms_limit = $21,
-           monthly_mail_limit = $22,
-           is_course_allowed = $23,
-           max_courses = $24,
-           features = $25::jsonb,
-           is_popular = $26,
-           is_public = $27,
-           is_active = $28,
-           grace_period = $29,
-           sort_order = $30,
+           is_available_staff_panel = $19,
+           is_available_officer_panel = $20,
+           is_available_applicant_panel = $21,
+           is_available_learner_panel = $22,
+           is_available_custom_domain = $23,
+           is_sms_allowed = $24,
+           monthly_sms_limit = $25,
+           monthly_mail_limit = $26,
+           is_course_allowed = $27,
+           max_courses = $28,
+           features = $29::jsonb,
+           is_popular = $30,
+           is_public = $31,
+           is_active = $32,
+           is_trial = $33,
+           trial_days = $34,
+           grace_period = $35,
+           sort_order = $36,
            updated_at = CURRENT_TIMESTAMP
-       WHERE id = $31`, [
+       WHERE id = $37`, [
             name, newSlug, shortDescription, tagline, description,
-            bdtPerMonth, usdPerMonth, eurPerMonth, gbpPerMonth, audPerMonth, cadPerMonth,
+            isTrial ? 0 : bdtPerMonth,
+            isTrial ? 0 : usdPerMonth,
+            isTrial ? 0 : eurPerMonth,
+            isTrial ? 0 : gbpPerMonth,
+            isTrial ? 0 : audPerMonth,
+            isTrial ? 0 : cadPerMonth,
             discountPercentage,
             maxStudents, maxTeachers, maxStaff, maxStorageMb,
-            isAvailableStudentPanel, isAvailableTeacherPanel, isAvailableCustomDomain,
+            isAvailableStudentPanel, isAvailableTeacherPanel,
+            isAvailableStaffPanel, isAvailableOfficerPanel, isAvailableApplicantPanel, isAvailableLearnerPanel,
+            isAvailableCustomDomain,
             isSmsAllowed, monthlySmsLimit, monthlyMailLimit, isCourseAllowed, maxCourses,
-            featuresJson, isPopular, isPublic, isActive, gracePeriod, sortOrder,
+            featuresJson, isPopular, isPublic, isActive, isTrial, trialDays, gracePeriod, sortOrder,
             current.id
         ]);
         if (data.home_module_ids !== undefined || data.home_modules !== undefined) {

@@ -13,13 +13,13 @@ export default function CreatorPaymentInvoicePage({ params }: any) {
     const [merchantConfigured, setMerchantConfigured] = useState<boolean>(true);
     const [loading, setLoading] = useState<any>(true);
     const [error, setError] = useState<any>('');
-    const [sslStatus, setSslStatus] = useState<string>('');
+    const [gatewayReturnStatus, setGatewayReturnStatus] = useState<string>('');
     useEffect(() => {
         if (typeof window !== 'undefined') {
             const sp = new URLSearchParams(window.location.search);
-            const st = sp.get('status') || '';
+            const st = sp.get('payment') || sp.get('status') || '';
             if (st)
-                setSslStatus(st);
+                setGatewayReturnStatus(st);
         }
     }, []);
     useEffect(() => {
@@ -145,7 +145,7 @@ export default function CreatorPaymentInvoicePage({ params }: any) {
         </div>
       </div>
 
-      {sslStatus === 'success' && isCompleted && (<div className="p-4 rounded-2xl bg-primary/10 border border-primary/25 text-primary flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      {gatewayReturnStatus === 'success' && isCompleted && (<div className="p-4 rounded-2xl bg-primary/10 border border-primary/25 text-primary flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <p className="font-bold text-sm">{t("Payment Verified & Completed")}</p>
             <p className="text-xs text-primary">{t("Your transaction is confirmed and your subscription is now active.")}</p>
@@ -241,7 +241,7 @@ export default function CreatorPaymentInvoicePage({ params }: any) {
               <div className="flex justify-between">
                 <span>{t("Payment Gateway")}{":"}</span>
                 <strong className="text-slate-800 font-mono uppercase">
-                  {['sslcommerz', 'paystation'].includes(String(payment.payment_method || '').toLowerCase()) ? 'PayStation Online' : (payment.payment_method || 'PayStation Online')}
+                  {String(payment.payment_method || '').toLowerCase() === 'paystation' ? 'PayStation Online' : (payment.payment_method || 'PayStation Online')}
                 </strong>
               </div>
               <div className="flex justify-between">

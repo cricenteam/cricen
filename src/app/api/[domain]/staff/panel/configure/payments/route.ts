@@ -12,7 +12,6 @@ const VALID_GATEWAYS = [
   "bkash",
   "nagad",
   "eps",
-  "sslcommerz",
   "surjopay",
   "sonali_gateway",
   "sonali_payment",

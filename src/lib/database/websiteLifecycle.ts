@@ -47,6 +47,21 @@ export async function syncExpiredSubscriptionsAndMaintenance() {
        RETURNING s.id, s.creator_id, s.website_id, s.package_id, s.billing_cycle, s.current_period_end`
     );
 
+    await queryDb(
+      `UPDATE package_trials pt
+       SET status = 'expired',
+           updated_at = CURRENT_TIMESTAMP
+       WHERE pt.status = 'active'
+         AND (
+           pt.expires_at <= CURRENT_TIMESTAMP
+           OR EXISTS (
+             SELECT 1 FROM subscriptions s
+             WHERE s.id = pt.subscription_id
+               AND LOWER(COALESCE(s.status, '')) IN ('inactive', 'expired', 'cancelled')
+           )
+         )`
+    ).catch(() => {});
+
     for (const sub of expiredRes.rows || []) {
       const endDateStr = sub.current_period_end
         ? new Date(sub.current_period_end).toISOString().slice(0, 10)

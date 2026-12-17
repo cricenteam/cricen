@@ -5,7 +5,6 @@ import * as bkashGateway from './bkash';
 import * as nagadGateway from './nagad';
 import * as epsGateway from './eps';
 import * as paystationGateway from './paystation';
-import * as sslcommerzGateway from './sslcommerz';
 import * as surjopayGateway from './surjopay';
 import * as sonaliGateway from './sonali';
 import * as pubaliGateway from './pubali';
@@ -23,7 +22,6 @@ export const GATEWAY_DRIVERS: Record<string, any> = {
   bkash: bkashGateway,
   nagad: nagadGateway,
   eps: epsGateway,
-  sslcommerz: sslcommerzGateway,
   surjopay: surjopayGateway,
   sonali_gateway: sonaliGateway,
   sonali_payment: sonaliGateway,
@@ -351,15 +349,6 @@ export async function verifyPaymentResponse({
       body,
     });
   }
-  if (gatewayCode === 'sslcommerz' && typeof driver.verifyPayment === 'function') {
-    return await driver.verifyPayment({
-      credentials: plainCredentials,
-      environment,
-      valId: valId || query.val_id,
-      tranId: tranId || query.tran_id,
-      query,
-    });
-  }
   if (gatewayCode === 'surjopay' && typeof driver.verifyPayment === 'function') {
     return await driver.verifyPayment({
       credentials: plainCredentials,
@@ -504,7 +493,7 @@ export function validateTransactionIntegrity({
     return { valid: false, validationStatus: 'failed', reason: verification?.error || 'Gateway verification failed.' };
   }
 
-  // Risk check (SSLCommerz risk_level === '1')
+  // Gateway transaction risk flag check
   if (String(verification.riskLevel || '') === '1') {
     return { valid: false, validationStatus: 'flagged_risk', reason: 'Gateway flagged transaction as risky.' };
   }

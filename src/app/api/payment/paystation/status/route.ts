@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { getCreatorSession } from 'src/lib/middleware/creator';
+import { checkRateLimit, getClientIp } from 'src/lib/security/shield';
 import {
+  getAllowedPaystationCurrencies,
   getPublicMerchantGatewayStatus,
   processSuccessfulPayment,
   verifyAndResolvePaystationPayment,
@@ -15,6 +17,17 @@ async function checkAndSyncStatus(request: any, invoiceInput?: string | null, pa
   }
 
   const creatorId = Number(sessionCreator.id);
+  const rate = await checkRateLimit({
+    ip: getClientIp(request),
+    identifier: String(creatorId),
+    action: 'paystation_status',
+    maxAttempts: 40,
+    windowSeconds: 180,
+    blockDurationSeconds: 180,
+  });
+  if (!rate.isAllowed) {
+    return NextResponse.json({ success: false, error: rate.error || 'Too many status requests.' }, { status: 429 });
+  }
   let paymentRow: any = null;
 
   if (paymentIdInput) {
@@ -45,7 +58,8 @@ async function checkAndSyncStatus(request: any, invoiceInput?: string | null, pa
     });
   }
 
-  const gatewayStatus = getPublicMerchantGatewayStatus();
+  const allowedCurrencies = await getAllowedPaystationCurrencies();
+  const gatewayStatus = getPublicMerchantGatewayStatus(allowedCurrencies);
   if (!gatewayStatus.merchantConfigured) {
     return NextResponse.json(
       {

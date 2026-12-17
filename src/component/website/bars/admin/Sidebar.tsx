@@ -575,7 +575,7 @@ const Sidebar = ({ allowedModules = null, allowedPaths = null, isDevAdmin = fals
             }))}
             </div>) : (<>
               <div className="pt-0.5">
-                <Link href="/staff-panel" onClick={closeMobile} className={`flex items-center justify-between w-full px-2.5 py-1.5 rounded text-xs transition-colors cursor-pointer ${isDashboardActive
+                <Link href={getStaffUrl('/staff-panel')} onClick={closeMobile} className={`flex items-center justify-between w-full px-2.5 py-1.5 rounded text-xs transition-colors cursor-pointer ${isDashboardActive
                 ? 'bg-primary/10 text-primary dark:text-primary-light font-semibold border-l-2 border-primary'
                 : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 font-medium'}`}>
                   <span className="flex items-center gap-2">

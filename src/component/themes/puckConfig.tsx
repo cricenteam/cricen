@@ -4,6 +4,7 @@ import { Config, Viewports } from '@puckeditor/core';
 import { ThemeSurface } from 'src/lib/themes/types';
 import { useTenantTheme } from 'src/component/themes/TenantThemeContext';
 import { calculateColorShades } from 'src/lib/utils/colors';
+import { getWebsiteFontStack, buildGoogleFontsStylesheetUrl } from 'src/lib/themes/fonts';
 import {
     NavbarHeaderBlock,
     NavbarAnnouncementBlock,
@@ -167,9 +168,7 @@ const ALL_COMPONENTS = {
 };
 
 function buildCanvasFontStack(font?: string): string {
-    if (font === 'serif') return 'Georgia, Cambria, "Times New Roman", Times, serif';
-    if (font === 'mono') return 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
-    return 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    return getWebsiteFontStack(font, 'Inter');
 }
 
 function ThemeRootCanvas({
@@ -182,14 +181,21 @@ function ThemeRootCanvas({
     editorPreview?: boolean;
 }) {
     const { designTokens, cardStyles, previewDarkMode } = useTenantTheme();
-    const primaryShades = calculateColorShades(designTokens?.primaryColor, '#1e3a8a');
+    const primaryShades = calculateColorShades(designTokens?.primaryColor, '#1e40af');
     const secondaryShades = calculateColorShades(designTokens?.secondaryColor, '#0f172a');
-    const headingStack = buildCanvasFontStack(designTokens?.headingFont);
-    const bodyStack = buildCanvasFontStack(designTokens?.bodyFont);
+    const hasExplicitHeadingFont = Boolean(designTokens?.headingFont && designTokens.headingFont !== 'sans');
+    const hasExplicitBodyFont = Boolean(designTokens?.bodyFont && designTokens.bodyFont !== 'sans');
+    const headingStack = hasExplicitHeadingFont
+        ? buildCanvasFontStack(designTokens?.headingFont)
+        : `var(--website-font-heading, ${buildCanvasFontStack(designTokens?.headingFont)})`;
+    const bodyStack = hasExplicitBodyFont
+        ? buildCanvasFontStack(designTokens?.bodyFont)
+        : `var(--website-font-body, ${buildCanvasFontStack(designTokens?.bodyFont)})`;
+    const fontsUrl = editorPreview ? buildGoogleFontsStylesheetUrl([designTokens?.bodyFont, designTokens?.headingFont]) : null;
     const customCss = [designTokens?.customCss || '', cardStyles?.customCss || ''].filter(Boolean).join('\n');
 
     const scopedCss = `
-      :root, .tenant-home-theme-scope {
+      .tenant-home-theme-scope {
         --primary: ${primaryShades.base};
         --primary-light: ${primaryShades.light};
         --primary-dark: ${primaryShades.dark};
@@ -205,6 +211,16 @@ function ThemeRootCanvas({
         --theme-radius: ${designTokens?.borderRadius || '16px'};
         --theme-btn-radius: ${designTokens?.buttonRadius || '12px'};
         font-family: ${bodyStack};
+      }
+      html.dark .tenant-home-theme-scope,
+      .tenant-home-theme-scope.dark {
+        --theme-bg: #020617;
+        --theme-surface: #0f172a;
+        --theme-text: #f1f5f9;
+        --theme-muted: #94a3b8;
+        --theme-border: #1e293b;
+        background-color: #020617;
+        color: #f1f5f9;
       }
       .tenant-home-theme-scope h1,
       .tenant-home-theme-scope h2,
@@ -245,6 +261,7 @@ function ThemeRootCanvas({
                 ['--secondary-dark' as any]: secondaryShades.dark,
             }}
         >
+            {fontsUrl && <link rel="stylesheet" href={fontsUrl} />}
             <style dangerouslySetInnerHTML={{ __html: scopedCss }} />
             {children}
         </div>

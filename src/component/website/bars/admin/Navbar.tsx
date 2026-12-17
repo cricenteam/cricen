@@ -66,7 +66,7 @@ const Navbar = ({ staffUser = null, isCreatorAdmin = false, websiteId = null }: 
         </button>
 
         <div className="flex items-center gap-2">
-          <Link href="/staff-panel" className="flex items-center gap-2 text-slate-900 dark:text-white hover:text-primary dark:hover:text-primary-light transition-colors">
+          <Link href={typeof tenantUrl === 'function' ? tenantUrl('/staff-panel') : '/staff-panel'} className="flex items-center gap-2 text-slate-900 dark:text-white hover:text-primary dark:hover:text-primary-light transition-colors">
             <span className="w-7 h-7 rounded bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
               <FiLayout className="w-3.5 h-3.5"/>
             </span>
@@ -94,7 +94,7 @@ const Navbar = ({ staffUser = null, isCreatorAdmin = false, websiteId = null }: 
           resolveLink={(raw) => (raw && typeof tenantUrl === 'function' ? tenantUrl(raw) : raw || null)}
         />
 
-        <Link href="/staff-panel/staff-profile" className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors">
+        <Link href={typeof tenantUrl === 'function' ? tenantUrl('/staff-panel/staff-profile') : '/staff-panel/staff-profile'} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors">
           <FiUser className="w-3.5 h-3.5 text-primary"/>
           <span className="max-w-[120px] truncate">{staff ? staff.name : 'Staff Profile'}</span>
         </Link>

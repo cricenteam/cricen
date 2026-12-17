@@ -1259,6 +1259,11 @@
     "Write inside": "Write inside",
     "Column": "Column",
     "Drop or tap an element to add here": "Drop or tap an element to add here",
-    "Text Block": "Text Block"
+    "Text Block": "Text Block",
+    "Your one-time free trial has already been claimed. Please choose any paid plan below to continue or upgrade.": "Your one-time free trial has already been claimed. Please choose any paid plan below to continue or upgrade.",
+    "{{days}}-Day Free Trial": "{{days}}-Day Free Trial",
+    "One-time starter trial period. Upgrade to any paid plan afterward.": "One-time starter trial period. Upgrade to any paid plan afterward.",
+    "Trial Already Used — Choose Paid Plan": "Trial Already Used — Choose Paid Plan",
+    "Start Free Trial": "Start Free Trial"
   }
 }

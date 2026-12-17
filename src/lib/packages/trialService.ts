@@ -1,0 +1,386 @@
+import { queryDb, withTransaction } from 'src/lib/database/db';
+import {
+    invalidateCreatorCache,
+    invalidateSubscriptionModulesCache,
+    invalidateWebsiteModulesCache,
+    invalidateWishlistCache,
+} from 'src/lib/redis/redisClient';
+
+export function isTrialPackage(pkg: any): boolean {
+    if (!pkg) return false;
+    return Boolean(pkg.is_trial) || Number(pkg.bdt_per_month ?? -1) === 0;
+}
+
+export function getTrialDurationDays(pkg: any): number {
+    const raw = Number(pkg?.trial_days || 0);
+    return raw > 0 ? Math.max(1, raw) : 14;
+}
+
+export async function syncExpiredPackageTrials(): Promise<void> {
+    await queryDb(
+        `UPDATE package_trials pt
+         SET status = 'expired',
+             updated_at = CURRENT_TIMESTAMP
+         WHERE pt.status = 'active'
+           AND (
+             pt.expires_at <= CURRENT_TIMESTAMP
+             OR EXISTS (
+               SELECT 1 FROM subscriptions s
+               WHERE s.id = pt.subscription_id
+                 AND LOWER(COALESCE(s.status, '')) IN ('inactive', 'expired', 'cancelled')
+             )
+           )`
+    ).catch(() => {});
+}
+
+export async function getCreatorTrialState(creatorId: number) {
+    if (!creatorId) {
+        return {
+            hasUsedTrial: false,
+            isEligibleForTrial: true,
+            trial: null,
+            activeTrial: false,
+            expiredTrial: false,
+        };
+    }
+
+    await syncExpiredPackageTrials();
+
+    const [trialRes, creatorRes, subTrialRes] = await Promise.all([
+        queryDb(
+            `SELECT pt.*, p.name AS package_name, p.slug AS package_slug
+             FROM package_trials pt
+             LEFT JOIN packages p ON pt.package_id = p.id
+             WHERE pt.creator_id = $1
+             LIMIT 1`,
+            [creatorId]
+        ).catch(() => ({ rows: [] })),
+        queryDb(
+            `SELECT has_used_trial, trial_used_at FROM creators WHERE id = $1 LIMIT 1`,
+            [creatorId]
+        ).catch(() => ({ rows: [] })),
+        queryDb(
+            `SELECT s.id, s.package_id, s.status, s.current_period_start, s.current_period_end, p.name AS package_name
+             FROM subscriptions s
+             JOIN packages p ON s.package_id = p.id
+             WHERE s.creator_id = $1
+               AND (s.is_trial = TRUE OR p.is_trial = TRUE OR COALESCE(p.bdt_per_month, 0) = 0)
+             ORDER BY s.id DESC
+             LIMIT 1`,
+            [creatorId]
+        ).catch(() => ({ rows: [] })),
+    ]);
+
+    const trial = trialRes.rows[0] || null;
+    const creatorRow = creatorRes.rows[0] || null;
+    const legacyTrialSub = subTrialRes.rows[0] || null;
+
+    const hasUsedTrial = Boolean(trial || creatorRow?.has_used_trial || legacyTrialSub);
+    const activeTrial = Boolean(
+        trial &&
+            trial.status === 'active' &&
+            trial.expires_at &&
+            new Date(trial.expires_at) > new Date()
+    );
+    const expiredTrial = Boolean(
+        hasUsedTrial && !activeTrial && (!trial || trial.status === 'expired' || (trial.expires_at && new Date(trial.expires_at) <= new Date()))
+    );
+
+    return {
+        hasUsedTrial,
+        isEligibleForTrial: !hasUsedTrial,
+        trial:
+            trial ||
+            (legacyTrialSub
+                ? {
+                      creator_id: creatorId,
+                      package_id: legacyTrialSub.package_id,
+                      package_name: legacyTrialSub.package_name,
+                      subscription_id: legacyTrialSub.id,
+                      started_at: legacyTrialSub.current_period_start,
+                      expires_at: legacyTrialSub.current_period_end,
+                      status:
+                          legacyTrialSub.current_period_end && new Date(legacyTrialSub.current_period_end) <= new Date()
+                              ? 'expired'
+                              : legacyTrialSub.status,
+                  }
+                : null),
+        activeTrial,
+        expiredTrial,
+    };
+}
+
+export async function assertCreatorTrialEligibility(
+    txQuery: (text: string, params?: any[]) => Promise<any>,
+    creatorId: number,
+    pkg: any,
+    subscriptionId?: number | null
+) {
+    if (!isTrialPackage(pkg)) return;
+
+    if (subscriptionId) {
+        const err: any = new Error(
+            'Free trial packages are available only once for a single trial period and cannot be renewed or selected as an upgrade target. Please upgrade to a paid plan.'
+        );
+        err.status = 403;
+        err.code = 'TRIAL_UPGRADE_ONLY';
+        throw err;
+    }
+
+    const creatorLock = await txQuery(
+        `SELECT id, has_used_trial FROM creators WHERE id = $1 FOR UPDATE`,
+        [creatorId]
+    );
+    const hasFlag = Boolean(creatorLock.rows[0]?.has_used_trial);
+
+    const existingTrialRes = await txQuery(
+        `SELECT id, status FROM package_trials WHERE creator_id = $1 FOR UPDATE`,
+        [creatorId]
+    );
+    const existingSubTrial = await txQuery(
+        `SELECT s.id
+         FROM subscriptions s
+         JOIN packages p ON s.package_id = p.id
+         WHERE s.creator_id = $1
+           AND (s.is_trial = TRUE OR p.is_trial = TRUE OR COALESCE(p.bdt_per_month, 0) = 0)
+         LIMIT 1`,
+        [creatorId]
+    );
+
+    if (hasFlag || existingTrialRes.rows.length > 0 || existingSubTrial.rows.length > 0) {
+        const err: any = new Error(
+            'You have already used your one-time free trial. After your trial period, please upgrade to a paid package.'
+        );
+        err.status = 403;
+        err.code = 'TRIAL_ALREADY_USED';
+        throw err;
+    }
+}
+
+export async function activateZeroBalancePackageOrder({
+    creatorId,
+    packageId,
+    subscriptionId = null,
+    websiteId = null,
+    promoId = null,
+    baseAmount = 0,
+    discountAmount = 0,
+    billingCycle = 'monthly',
+    notes,
+}: {
+    creatorId: number;
+    packageId: number;
+    subscriptionId?: number | null;
+    websiteId?: number | null;
+    promoId?: number | null;
+    baseAmount?: number;
+    discountAmount?: number;
+    billingCycle?: string;
+    notes?: string;
+}) {
+    const result = await withTransaction(async (txQuery) => {
+        const pkgRes = await txQuery(`SELECT * FROM packages WHERE id = $1 AND is_active = TRUE LIMIT 1`, [packageId]);
+        const pkg = pkgRes.rows[0];
+        if (!pkg) {
+            const err: any = new Error('Selected package not found or inactive.');
+            err.status = 404;
+            throw err;
+        }
+
+        const creatorRes = await txQuery(
+            `SELECT id, email, phone, has_used_trial FROM creators WHERE id = $1 FOR UPDATE`,
+            [creatorId]
+        );
+        const creatorRow = creatorRes.rows[0];
+        if (!creatorRow) {
+            const err: any = new Error('Creator account not found.');
+            err.status = 404;
+            throw err;
+        }
+
+        const trialPkg = isTrialPackage(pkg);
+        if (trialPkg) {
+            await assertCreatorTrialEligibility(txQuery, creatorId, pkg, subscriptionId);
+        }
+
+        const days = trialPkg
+            ? getTrialDurationDays(pkg)
+            : String(billingCycle || '').toLowerCase() === 'yearly'
+              ? 365
+              : 30;
+        const resolvedCycle = trialPkg
+            ? 'trial'
+            : String(billingCycle || '').toLowerCase() === 'yearly'
+              ? 'yearly'
+              : 'monthly';
+
+        const now = new Date();
+        const periodEnd = new Date(now.getTime() + days * 24 * 60 * 60 * 1000);
+        const purchaseCode = `PUR-${Date.now().toString(36).toUpperCase()}-${Math.floor(1000 + Math.random() * 9000)}`;
+        const txId = `${trialPkg ? 'TRIAL' : 'FREE'}-${Date.now().toString(36).toUpperCase()}-${Math.floor(1000 + Math.random() * 9000)}`;
+        const orderNotes = notes || (trialPkg ? `Free trial (${days} days) for ${pkg.name}` : `Zero-balance activation (${pkg.name})`);
+
+        const puRes = await txQuery(
+            `INSERT INTO purchases (
+                creator_id, package_id, website_id, promo_id, purchase_code, billing_cycle,
+                currency, base_amount, discount_amount, tax_amount, total_amount,
+                status, period_start, period_end, notes
+             ) VALUES (
+                $1, $2, $3, $4, $5, $6,
+                'BDT', $7, $8, 0.00, 0.00,
+                'completed', $9, $10, $11
+             ) RETURNING *`,
+            [
+                creatorId,
+                packageId,
+                websiteId || null,
+                promoId || null,
+                purchaseCode,
+                resolvedCycle,
+                Number(baseAmount || 0),
+                Number(discountAmount || 0),
+                now,
+                periodEnd,
+                orderNotes,
+            ]
+        );
+        const purchase = puRes.rows[0];
+
+        const payMethod = trialPkg ? 'free_trial' : 'zero_balance';
+        const payRes = await txQuery(
+            `INSERT INTO payments (
+                purchase_id, creator_id, package_id, promo_id, billing_cycle, invoice_no, transaction_id,
+                amount, base_amount, discount_amount, currency, payment_method, payment_gateway,
+                gateway_order_id, payer_email, payer_phone, status, payment_date, gateway_response
+             ) VALUES (
+                $1, $2, $3, $4, $5, $6, $7,
+                0.00, $8, $9, 'BDT', $10, 'system',
+                $7, $11, $12, 'successful', $13, $14::jsonb
+             ) RETURNING *`,
+            [
+                purchase.id,
+                creatorId,
+                packageId,
+                promoId || null,
+                resolvedCycle,
+                purchaseCode,
+                txId,
+                Number(baseAmount || 0),
+                Number(discountAmount || 0),
+                payMethod,
+                creatorRow.email || null,
+                creatorRow.phone || null,
+                now,
+                JSON.stringify({ zero_balance: true, is_trial: trialPkg, trial_days: trialPkg ? days : 0 }),
+            ]
+        );
+        const payment = payRes.rows[0];
+
+        await txQuery(
+            `INSERT INTO payment_transactions (
+                payment_id, creator_id, transaction_id, amount, currency,
+                payment_gateway, payment_method, gateway_transaction_id, gateway_order_id,
+                status, paid_at
+             ) VALUES ($1, $2, $3, 0.00, 'BDT', 'system', $4, $3, $3, 'successful', $5)`,
+            [payment.id, creatorId, txId, payMethod, now]
+        );
+
+        if (promoId) {
+            await txQuery(
+                `INSERT INTO promo_usages (promo_id, creator_id, payment_id, purchase_id, discount_amount)
+                 VALUES ($1, $2, $3, $4, $5)`,
+                [promoId, creatorId, payment.id, purchase.id, Number(discountAmount || 0)]
+            );
+        }
+
+        let subscription: any = null;
+        if (!trialPkg && subscriptionId) {
+            const subRes = await txQuery(
+                `SELECT * FROM subscriptions WHERE id = $1 AND creator_id = $2 FOR UPDATE`,
+                [subscriptionId, creatorId]
+            );
+            if (subRes.rows.length > 0) {
+                const existingSub = subRes.rows[0];
+                const isUpgrade = Number(existingSub.package_id) !== Number(packageId);
+                const oldEnd = existingSub.current_period_end ? new Date(existingSub.current_period_end) : now;
+                const baseDate = isUpgrade || oldEnd < now ? now : oldEnd;
+                const newEnd = new Date(baseDate.getTime() + days * 24 * 60 * 60 * 1000);
+                const upd = await txQuery(
+                    `UPDATE subscriptions
+                     SET package_id = $1,
+                         purchase_id = $2,
+                         payment_id = $3,
+                         status = 'active',
+                         billing_cycle = $4,
+                         is_trial = FALSE,
+                         current_period_end = $5,
+                         cancel_at_period_end = FALSE,
+                         updated_at = CURRENT_TIMESTAMP
+                     WHERE id = $6
+                     RETURNING *`,
+                    [packageId, purchase.id, payment.id, resolvedCycle, newEnd, existingSub.id]
+                );
+                subscription = upd.rows[0];
+            }
+        }
+
+        if (!subscription) {
+            const insSub = await txQuery(
+                `INSERT INTO subscriptions (
+                    creator_id, package_id, website_id, purchase_id, payment_id,
+                    status, billing_cycle, is_trial,
+                    current_period_start, current_period_end, cancel_at_period_end
+                 ) VALUES ($1, $2, $3, $4, $5, 'active', $6, $7, $8, $9, FALSE)
+                 RETURNING *`,
+                [
+                    creatorId,
+                    packageId,
+                    websiteId || null,
+                    purchase.id,
+                    payment.id,
+                    resolvedCycle,
+                    trialPkg,
+                    now,
+                    periodEnd,
+                ]
+            );
+            subscription = insSub.rows[0];
+        }
+
+        let trialRecord: any = null;
+        if (trialPkg) {
+            const tRes = await txQuery(
+                `INSERT INTO package_trials (
+                    creator_id, package_id, website_id, subscription_id,
+                    trial_days, started_at, expires_at, status
+                 ) VALUES ($1, $2, $3, $4, $5, $6, $7, 'active')
+                 RETURNING *`,
+                [creatorId, packageId, websiteId || null, subscription.id, days, now, periodEnd]
+            );
+            trialRecord = tRes.rows[0];
+            await txQuery(
+                `UPDATE creators
+                 SET has_used_trial = TRUE,
+                     trial_used_at = $1,
+                     updated_at = CURRENT_TIMESTAMP
+                 WHERE id = $2`,
+                [now, creatorId]
+            );
+        }
+
+        await txQuery(`DELETE FROM wishlists WHERE creator_id = $1`, [creatorId]);
+
+        return { purchase, payment, subscription, trialRecord, package: pkg, isTrial: trialPkg };
+    });
+
+    await Promise.all([
+        invalidateCreatorCache(creatorId).catch(() => {}),
+        invalidateWishlistCache(creatorId).catch(() => {}),
+        result.subscription?.id
+            ? invalidateSubscriptionModulesCache(Number(result.subscription.id)).catch(() => {})
+            : Promise.resolve(),
+        websiteId ? invalidateWebsiteModulesCache(Number(websiteId)).catch(() => {}) : Promise.resolve(),
+    ]);
+
+    return result;
+}

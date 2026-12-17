@@ -475,7 +475,7 @@ function NavbarLinksRenderer({ puck, navItems = [], ...layoutProps }: any) {
     const guardEditClick = (e: React.MouseEvent) => {
         if (isEditing) e.preventDefault();
     };
-    const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+    const [openDropdownIdx, setOpenDropdownIdx] = useState<number | null>(null);
     const wrapCls = resolveItemWrapperClasses(layoutProps, 'flex items-center gap-1 flex-wrap');
 
     return (
@@ -492,12 +492,21 @@ function NavbarLinksRenderer({ puck, navItems = [], ...layoutProps }: any) {
                     <div
                         key={`${item.label}-${idx}`}
                         className="relative"
-                        onMouseEnter={() => hasDropdown && setOpenDropdown(item.group)}
-                        onMouseLeave={() => hasDropdown && setOpenDropdown(null)}
+                        onMouseEnter={() => hasDropdown && setOpenDropdownIdx(idx)}
+                        onMouseLeave={() => hasDropdown && setOpenDropdownIdx((prev) => (prev === idx ? null : prev))}
                     >
                         <Link
                             draggable={false}
-                            onClick={guardEditClick}
+                            onClick={(e) => {
+                                if (isEditing) {
+                                    e.preventDefault();
+                                    return;
+                                }
+                                if (hasDropdown && openDropdownIdx !== idx) {
+                                    e.preventDefault();
+                                    setOpenDropdownIdx(idx);
+                                }
+                            }}
                             href={nav.resolveHref(displayHref)}
                             className="px-2.5 py-1.5 rounded-md text-xs font-semibold inline-flex items-center gap-1 hover:bg-black/10 transition-colors whitespace-nowrap"
                         >
@@ -505,7 +514,7 @@ function NavbarLinksRenderer({ puck, navItems = [], ...layoutProps }: any) {
                             {hasDropdown && <FiChevronDown className="w-3 h-3 opacity-80" />}
                         </Link>
 
-                        {hasDropdown && openDropdown === item.group && (
+                        {hasDropdown && openDropdownIdx === idx && (
                             <div className={`absolute left-0 top-full pt-1 z-50 ${isAcademicPrimary ? 'w-[min(24rem,calc(100vw-2rem))] sm:w-[440px]' : 'w-52'}`}>
                                 <div className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl overflow-hidden">
                                     {item.group === 'about' && (
@@ -680,7 +689,11 @@ export const NavbarActionsElement: ComponentConfig<any> = {
                             if (isEditing) e.preventDefault();
                         }}
                         href={nav.resolveHref('/auth/access')}
-                        className="hidden md:inline-flex px-3 py-1.5 rounded-lg text-xs font-bold shadow-xs bg-white text-slate-900 hover:bg-white/90 transition-colors"
+                        style={{
+                            backgroundColor: 'var(--nav-login-bg, #ffffff)',
+                            color: 'var(--nav-login-text, #0f172a)',
+                        }}
+                        className="hidden md:inline-flex px-3 py-1.5 rounded-lg text-xs font-bold shadow-xs hover:opacity-90 transition-opacity"
                     >
                         Login
                     </Link>
@@ -876,7 +889,7 @@ function NavbarHeaderRenderer({
     const guardEditClick = (e: React.MouseEvent) => {
         if (isEditing) e.preventDefault();
     };
-    const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+    const [openDropdownIdx, setOpenDropdownIdx] = useState<number | null>(null);
     const isMinimal = variant === 'minimal';
     const isGlass = variant === 'glass';
     const resolvedBg = isMinimal
@@ -890,18 +903,24 @@ function NavbarHeaderRenderer({
         <header
             ref={puck?.dragRef}
             className={`w-full z-40 transition-colors ${!isEditing && sticky ? 'sticky top-0' : 'relative'} ${isMinimal
-                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border-b border-slate-200 dark:border-slate-800'
+                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border-b border-slate-200 dark:border-slate-800 shadow-xs'
                     : isGlass
                         ? 'text-white backdrop-blur-md border-b border-white/20 shadow-sm'
                         : 'text-white border-b border-white/15 shadow-md'
                 }`}
             style={{
-                backgroundColor: isMinimal ? undefined : resolvedBg,
+                backgroundColor: isMinimal
+                    ? undefined
+                    : isGlass && resolvedBg && !resolvedBg.includes('rgba') && !resolvedBg.includes('hsla')
+                      ? `color-mix(in srgb, ${resolvedBg} 82%, transparent)`
+                      : resolvedBg,
                 color: isMinimal ? undefined : resolvedText,
+                ['--nav-login-bg' as any]: isMinimal ? 'var(--primary)' : '#ffffff',
+                ['--nav-login-text' as any]: isMinimal ? '#ffffff' : '#0f172a',
             }}
         >
-            {typeof TopSlot === 'function' ? (
-                <TopSlot minEmptyHeight={20} collisionAxis="y" className="chrome-slot-row w-full" style={{ width: '100%', height: 'auto' }} />
+            {(!showAnnouncementBar || isEditing) && typeof TopSlot === 'function' ? (
+                <TopSlot minEmptyHeight={isEditing ? 20 : 0} collisionAxis="y" className="chrome-slot-row w-full" style={{ width: '100%', height: 'auto' }} />
             ) : null}
 
             {showAnnouncementBar && announcementText && (
@@ -949,7 +968,7 @@ function NavbarHeaderRenderer({
 
                     {typeof CenterSlot === 'function' ? (
                         <CenterSlot
-                            minEmptyHeight={variant === 'compact' ? 28 : 16}
+                            minEmptyHeight={isEditing ? (variant === 'compact' ? 28 : 16) : 0}
                             collisionAxis="dynamic"
                             className="chrome-slot-inline flex items-center gap-2 flex-wrap"
                             style={{ width: 'auto', height: 'auto', minWidth: isEditing ? (variant === 'compact' ? 100 : 28) : 0 }}
@@ -977,9 +996,9 @@ function NavbarHeaderRenderer({
                     )}
 
                     <div className="flex items-center gap-2 shrink-0 flex-wrap">
-                        {typeof RightSlot === 'function' ? (
+                        {(!hasLegacyRow1 || isEditing) && typeof RightSlot === 'function' ? (
                             <RightSlot
-                                minEmptyHeight={28}
+                                minEmptyHeight={isEditing ? 28 : 0}
                                 collisionAxis="dynamic"
                                 className="chrome-slot-inline flex items-center gap-2 flex-wrap"
                                 style={{ width: 'auto', height: 'auto' }}
@@ -1051,9 +1070,9 @@ function NavbarHeaderRenderer({
 
                 {(typeof BottomSlot === 'function' || (variant !== 'compact' && hasLegacyLinks)) && (
                     <nav className={`hidden md:flex items-center min-h-11 py-1.5 border-t gap-2 relative ${isMinimal ? 'border-slate-200 dark:border-slate-800' : 'border-white/15'}`}>
-                        {typeof BottomSlot === 'function' ? (
+                        {(!hasLegacyLinks || isEditing) && typeof BottomSlot === 'function' ? (
                             <BottomSlot
-                                minEmptyHeight={28}
+                                minEmptyHeight={isEditing ? 28 : 0}
                                 collisionAxis="dynamic"
                                 className="chrome-slot-row w-full flex items-center gap-1 sm:gap-1.5 flex-wrap"
                                 style={{ width: '100%', height: 'auto' }}
@@ -1075,19 +1094,30 @@ function NavbarHeaderRenderer({
                                             <div
                                                 key={`${item.label}-${idx}`}
                                                 className="relative"
-                                                onMouseEnter={() => hasDropdown && setOpenDropdown(item.group)}
-                                                onMouseLeave={() => hasDropdown && setOpenDropdown(null)}
+                                                onMouseEnter={() => hasDropdown && setOpenDropdownIdx(idx)}
+                                                onMouseLeave={() => hasDropdown && setOpenDropdownIdx((prev) => (prev === idx ? null : prev))}
                                             >
                                                 <Link
+                                                    draggable={false}
+                                                    onClick={(e) => {
+                                                        if (isEditing) {
+                                                            e.preventDefault();
+                                                            return;
+                                                        }
+                                                        if (hasDropdown && openDropdownIdx !== idx) {
+                                                            e.preventDefault();
+                                                            setOpenDropdownIdx(idx);
+                                                        }
+                                                    }}
                                                     href={nav.resolveHref(displayHref)}
-                                                    className={`px-2.5 py-1.5 rounded-md text-xs font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap ${isMinimal ? 'hover:bg-slate-100' : 'hover:bg-white/15'
+                                                    className={`px-2.5 py-1.5 rounded-md text-xs font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap ${isMinimal ? 'hover:bg-slate-100 dark:hover:bg-slate-800' : 'hover:bg-white/15'
                                                         }`}
                                                 >
                                                     <span>{displayLabel}</span>
                                                     {hasDropdown && <FiChevronDown className="w-3 h-3 opacity-80" />}
                                                 </Link>
 
-                                                {hasDropdown && openDropdown === item.group && (
+                                                {hasDropdown && openDropdownIdx === idx && (
                                                     <div className={`absolute left-0 top-full pt-1 z-50 ${isAcademicPrimary ? 'w-[min(24rem,calc(100vw-2rem))] sm:w-[440px]' : 'w-52'}`}>
                                                         <div className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl overflow-hidden">
                                                             {item.group === 'about' && (
@@ -1502,8 +1532,8 @@ export const FooterLayoutBlock: ComponentConfig<any> = {
 
         return (
             <footer ref={puck?.dragRef} className="w-full border-t border-white/10 transition-colors" style={{ backgroundColor: resolvedBg, color: textColor }}>
-                {typeof TopSlot === 'function' ? (
-                    <TopSlot minEmptyHeight={20} collisionAxis="y" className="chrome-slot-row w-full" style={{ width: '100%', height: 'auto' }} />
+                {(!showSocialBar || isEditing) && typeof TopSlot === 'function' ? (
+                    <TopSlot minEmptyHeight={isEditing ? 20 : 0} collisionAxis="y" className="chrome-slot-row w-full" style={{ width: '100%', height: 'auto' }} />
                 ) : null}
 
                 {showSocialBar && (
@@ -1575,9 +1605,9 @@ export const FooterLayoutBlock: ComponentConfig<any> = {
                         </div>
                     ) : null}
 
-                    {typeof MainSlot === 'function' ? (
+                    {(!hasLegacyMain || isEditing) && typeof MainSlot === 'function' ? (
                         <MainSlot
-                            minEmptyHeight={64}
+                            minEmptyHeight={isEditing ? 64 : 0}
                             collisionAxis="dynamic"
                             className={variant === 'centered' ? 'chrome-slot-row text-center max-w-2xl mx-auto flex flex-col items-center gap-6' : 'chrome-slot-row grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8'}
                             style={{ width: '100%', height: 'auto' }}
@@ -1587,8 +1617,8 @@ export const FooterLayoutBlock: ComponentConfig<any> = {
                     <div className="pt-6 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs opacity-85">
                         {copyrightSuffix ? <p>&copy; {new Date().getFullYear()} {nav.schoolName}. {copyrightSuffix}</p> : null}
                         <div className="flex items-center gap-3 flex-wrap w-full">
-                            {typeof BottomSlot === 'function' ? (
-                                <BottomSlot minEmptyHeight={28} collisionAxis="dynamic" className="chrome-slot-row flex items-center gap-2 flex-wrap w-full" style={{ width: '100%', height: 'auto' }} />
+                            {(!hasLegacyMain || isEditing) && typeof BottomSlot === 'function' ? (
+                                <BottomSlot minEmptyHeight={isEditing ? 28 : 0} collisionAxis="dynamic" className="chrome-slot-row flex items-center gap-2 flex-wrap w-full" style={{ width: '100%', height: 'auto' }} />
                             ) : (
                                 <>
                                     {nav.isPathAllowed('/policies') && <Link href={nav.resolveHref('/policies')} className="hover:underline">Policies</Link>}
@@ -1872,6 +1902,7 @@ export const SidebarDrawerBlock: ComponentConfig<any> = {
         onCloseDrawer,
     }: any) => {
         const nav = useSafeTenantNav();
+        const isEditing = Boolean(puck?.isEditing);
         const isDarkSurface = surfaceStyle === 'dark';
         const closeFn = onCloseDrawer || (() => nav.setSidebar(false));
         const hasLegacySections = Array.isArray(sections) && sections.length > 0;
@@ -1887,8 +1918,8 @@ export const SidebarDrawerBlock: ComponentConfig<any> = {
                     } ${drawerBox.className}`}
             >
                 <div className="flex flex-col flex-1 min-h-0">
-                    {typeof HeaderSlot === 'function' ? (
-                        <HeaderSlot minEmptyHeight={40} collisionAxis="y" className="w-full" />
+                    {(!hasLegacySections || isEditing) && typeof HeaderSlot === 'function' ? (
+                        <HeaderSlot minEmptyHeight={isEditing ? 40 : 0} collisionAxis="y" className="w-full" />
                     ) : (
                         <div
                             className="px-5 py-4 text-white flex items-center justify-between"
@@ -1933,8 +1964,8 @@ export const SidebarDrawerBlock: ComponentConfig<any> = {
                     )}
 
                     <nav className="py-2 space-y-2 flex-1 min-h-0 overflow-y-auto">
-                        {typeof BodySlot === 'function' ? (
-                            <BodySlot minEmptyHeight={80} collisionAxis="y" className="flex flex-col gap-2" />
+                        {(!hasLegacySections || isEditing) && typeof BodySlot === 'function' ? (
+                            <BodySlot minEmptyHeight={isEditing ? 80 : 0} collisionAxis="y" className="flex flex-col gap-2" />
                         ) : null}
 
                         {hasLegacySections && (
@@ -1979,8 +2010,8 @@ export const SidebarDrawerBlock: ComponentConfig<any> = {
                 </div>
 
                 <div>
-                    {typeof FooterSlot === 'function' ? (
-                        <FooterSlot minEmptyHeight={40} collisionAxis="y" className="w-full" />
+                    {(!showPortalFooter || isEditing) && typeof FooterSlot === 'function' ? (
+                        <FooterSlot minEmptyHeight={isEditing ? 40 : 0} collisionAxis="y" className="w-full" />
                     ) : null}
 
                     {showPortalFooter && (

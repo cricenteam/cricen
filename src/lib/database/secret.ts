@@ -332,6 +332,12 @@ export const PAYSTATION_IS_LIVE =
   Boolean(PAYSTATION_MERCHANT_ID && PAYSTATION_PASSWORD);
 export const PAYSTATION_CHARGE_FOR_CUSTOMER =
   cleanEnv(process.env.PAYSTATION_CHARGE_FOR_CUSTOMER) === '1' ? 1 : 0;
+export const PAYSTATION_ALLOWED_CURRENCIES: string[] = (
+  cleanEnv(process.env.PAYSTATION_ALLOWED_CURRENCIES) || 'BDT,USD,EUR,GBP,AUD,CAD'
+)
+  .split(',')
+  .map((c) => c.trim().toUpperCase())
+  .filter(Boolean);
 
 export const USD_TO_BDT_RATE = parseFloat(process.env.USD_TO_BDT_RATE || '120');
 

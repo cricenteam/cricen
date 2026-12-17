@@ -1,4 +1,5 @@
 import pool, { queryDb } from '../database/db';
+import { deleteImage } from '../database/cloudinary';
 import { invalidateWebsiteCache } from '../middleware/websiteResolver';
 import {
     DEFAULT_CARD_STYLES,
@@ -174,7 +175,9 @@ export async function createDeveloperTheme(input: {
     slug?: string;
     category?: string;
     description?: string;
-    preview_image?: string;
+    image?: string | null;
+    image_id?: string | null;
+    preview_image?: string | null;
     starterKey?: string;
     developerId?: number | null;
 }): Promise<ThemeRecord> {
@@ -209,23 +212,28 @@ export async function createDeveloperTheme(input: {
     const footerData = useBlank ? DEFAULT_STARTER_FOOTER_DATA : sourceTemplate.footer_data;
     const sidebarData = useBlank ? DEFAULT_STARTER_SIDEBAR_DATA : sourceTemplate.sidebar_data;
 
+    const coverImage = (input.image || input.preview_image || '').trim() || null;
+    const coverImageId = (input.image_id || '').trim() || null;
+
     const client = await pool.connect();
     try {
         await client.query('BEGIN');
         const insertTheme = await client.query(
             `INSERT INTO themes (
-                name, slug, category, description, preview_image,
+                name, slug, category, description, image, image_id, preview_image,
                 status, is_published, is_active, is_default,
                 created_by_developer_id, updated_by_developer_id,
                 design_tokens, navbar_data, footer_data, sidebar_data, card_styles
-            ) VALUES ($1,$2,$3,$4,$5,'draft',FALSE,TRUE,FALSE,$6,$6,$7,$8,$9,$10,$11)
+            ) VALUES ($1,$2,$3,$4,$5,$6,$7,'draft',FALSE,TRUE,FALSE,$8,$8,$9,$10,$11,$12,$13)
             RETURNING *`,
             [
                 input.name.trim(),
                 finalSlug,
                 (input.category || sourceTemplate.category || 'Academic').trim(),
                 input.description?.trim() || sourceTemplate.description || '',
-                input.preview_image?.trim() || null,
+                coverImage,
+                coverImageId,
+                coverImage,
                 input.developerId || null,
                 JSON.stringify(designTokens),
                 JSON.stringify(navbarData),
@@ -306,6 +314,8 @@ export async function updateDeveloperTheme(
         name?: string;
         category?: string;
         description?: string | null;
+        image?: string | null;
+        image_id?: string | null;
         preview_image?: string | null;
         status?: 'draft' | 'published' | 'archived';
         is_published?: boolean;
@@ -320,6 +330,9 @@ export async function updateDeveloperTheme(
         developerId?: number | null;
     }
 ): Promise<ThemeRecord | null> {
+    const prevRes = await queryDb(`SELECT image_id FROM themes WHERE id = $1 LIMIT 1`, [themeId]);
+    const oldImageId: string | null = prevRes.rows[0]?.image_id || null;
+
     const fields: string[] = [];
     const values: any[] = [];
     const pushField = (col: string, val: any, json = false) => {
@@ -330,7 +343,12 @@ export async function updateDeveloperTheme(
     if (updates.name !== undefined) pushField('name', updates.name.trim());
     if (updates.category !== undefined) pushField('category', updates.category.trim());
     if (updates.description !== undefined) pushField('description', updates.description);
-    if (updates.preview_image !== undefined) pushField('preview_image', updates.preview_image);
+    const resolvedCover = updates.image !== undefined ? updates.image : updates.preview_image;
+    if (resolvedCover !== undefined) {
+        pushField('image', resolvedCover);
+        pushField('preview_image', resolvedCover);
+    }
+    if (updates.image_id !== undefined) pushField('image_id', updates.image_id);
     if (updates.is_active !== undefined) pushField('is_active', Boolean(updates.is_active));
     if (updates.is_featured !== undefined) pushField('is_featured', Boolean(updates.is_featured));
     if (updates.design_tokens !== undefined) pushField('design_tokens', updates.design_tokens, true);
@@ -383,6 +401,12 @@ export async function updateDeveloperTheme(
         );
         await client.query('COMMIT');
         if (!res.rows.length) return null;
+        if (updates.image_id !== undefined && oldImageId && oldImageId !== updates.image_id) {
+            const sharedCheck = await queryDb(`SELECT 1 FROM creator_themes WHERE image_id = $1 LIMIT 1`, [oldImageId]);
+            if (!sharedCheck.rows.length) {
+                await deleteImage(oldImageId).catch(() => {});
+            }
+        }
         await invalidateWebsiteCache().catch(() => {});
         return getDeveloperThemeWithPages(themeId);
     } catch (err) {
@@ -394,12 +418,19 @@ export async function updateDeveloperTheme(
 }
 
 export async function deleteDeveloperTheme(themeId: number): Promise<boolean> {
-    const checkRes = await queryDb(`SELECT id, is_default FROM themes WHERE id = $1 LIMIT 1`, [themeId]);
+    const checkRes = await queryDb(`SELECT id, is_default, image_id FROM themes WHERE id = $1 LIMIT 1`, [themeId]);
     if (!checkRes.rows.length) return false;
     if (checkRes.rows[0].is_default) {
         throw new Error('Cannot delete the default theme. Set another published theme as default first.');
     }
+    const oldImageId: string | null = checkRes.rows[0].image_id || null;
     const res = await queryDb(`DELETE FROM themes WHERE id = $1 RETURNING id`, [themeId]);
+    if (res.rows.length > 0 && oldImageId) {
+        const sharedCheck = await queryDb(`SELECT 1 FROM creator_themes WHERE image_id = $1 LIMIT 1`, [oldImageId]);
+        if (!sharedCheck.rows.length) {
+            await deleteImage(oldImageId).catch(() => {});
+        }
+    }
     return res.rows.length > 0;
 }
 
@@ -611,10 +642,10 @@ export async function extractDeveloperThemeForCreator(params: {
         const insertRes = await client.query(
             `INSERT INTO creator_themes (
                 creator_id, website_id, source_theme_id,
-                name, slug, category, description, preview_image,
+                name, slug, category, description, image, image_id, preview_image,
                 design_tokens, navbar_data, footer_data, sidebar_data, card_styles,
                 is_active
-            ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
+            ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)
             RETURNING id`,
             [
                 params.creatorId,
@@ -624,7 +655,9 @@ export async function extractDeveloperThemeForCreator(params: {
                 slug,
                 source.category || 'Academic',
                 source.description || '',
-                source.preview_image || null,
+                source.image || source.preview_image || null,
+                source.image_id || null,
+                source.image || source.preview_image || null,
                 JSON.stringify(source.design_tokens || DEFAULT_DESIGN_TOKENS),
                 JSON.stringify(normalizePuckData(source.navbar_data)),
                 JSON.stringify(normalizePuckData(source.footer_data)),
@@ -711,6 +744,9 @@ export async function updateCreatorTheme(
         name?: string;
         category?: string;
         description?: string | null;
+        image?: string | null;
+        image_id?: string | null;
+        preview_image?: string | null;
         website_id?: number | null;
         design_tokens?: ThemeDesignTokens;
         navbar_data?: any;
@@ -732,6 +768,12 @@ export async function updateCreatorTheme(
     if (updates.name !== undefined) pushField('name', updates.name.trim());
     if (updates.category !== undefined) pushField('category', updates.category.trim());
     if (updates.description !== undefined) pushField('description', updates.description);
+    const resolvedCover = updates.image !== undefined ? updates.image : updates.preview_image;
+    if (resolvedCover !== undefined) {
+        pushField('image', resolvedCover);
+        pushField('preview_image', resolvedCover);
+    }
+    if (updates.image_id !== undefined) pushField('image_id', updates.image_id);
     if (updates.website_id !== undefined) pushField('website_id', updates.website_id);
     if (updates.design_tokens !== undefined) pushField('design_tokens', updates.design_tokens, true);
     if (updates.navbar_data !== undefined) pushField('navbar_data', normalizePuckData(updates.navbar_data), true);
@@ -745,6 +787,15 @@ export async function updateCreatorTheme(
             `UPDATE creator_themes SET ${fields.join(', ')}, updated_at = CURRENT_TIMESTAMP WHERE id = $${values.length - 1} AND creator_id = $${values.length}`,
             values
         );
+        if (updates.image_id !== undefined && existing.image_id && existing.image_id !== updates.image_id) {
+            const [tRef, cRef] = await Promise.all([
+                queryDb(`SELECT 1 FROM themes WHERE image_id = $1 LIMIT 1`, [existing.image_id]),
+                queryDb(`SELECT 1 FROM creator_themes WHERE image_id = $1 AND id != $2 LIMIT 1`, [existing.image_id, creatorThemeId]),
+            ]);
+            if (!tRef.rows.length && !cRef.rows.length) {
+                await deleteImage(existing.image_id).catch(() => {});
+            }
+        }
     }
 
     if (existing.is_active && existing.website_id) {
@@ -980,6 +1031,15 @@ export async function deleteCreatorTheme(creatorThemeId: number, creatorId: numb
         await invalidateWebsiteCache(existing.website_id);
     }
     const res = await queryDb(`DELETE FROM creator_themes WHERE id = $1 AND creator_id = $2 RETURNING id`, [creatorThemeId, creatorId]);
+    if (res.rows.length > 0 && existing.image_id) {
+        const [tRef, cRef] = await Promise.all([
+            queryDb(`SELECT 1 FROM themes WHERE image_id = $1 LIMIT 1`, [existing.image_id]),
+            queryDb(`SELECT 1 FROM creator_themes WHERE image_id = $1 LIMIT 1`, [existing.image_id]),
+        ]);
+        if (!tRef.rows.length && !cRef.rows.length) {
+            await deleteImage(existing.image_id).catch(() => {});
+        }
+    }
     return res.rows.length > 0;
 }
 

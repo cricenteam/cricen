@@ -2,12 +2,13 @@ export type TenantPaymentGatewayCode =
   | 'paystation'
   | 'bkash'
   | 'nagad'
-  | 'rocket'
-  | 'upay'
-  | 'sslcommerz'
-  | 'shurjopay'
-  | 'aamarpay'
-  | 'uddokapay';
+  | 'eps'
+  | 'surjopay'
+  | 'sonali_gateway'
+  | 'pubali_bank'
+  | 'stripe'
+  | 'paypal'
+  | 'paddle';
 
 export interface TenantPaymentConfig {
   id: string;

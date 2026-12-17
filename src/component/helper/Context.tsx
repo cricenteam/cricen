@@ -118,11 +118,16 @@ export const ContextProvider = ({ children }: any) => {
 
     const CURRENCY_SYMBOLS: Record<string, string> = {
         BDT: '৳',
+        USD: '$',
+        EUR: '€',
+        GBP: '£',
+        AUD: 'A$',
+        CAD: 'C$',
     };
 
     const setCurrency = useCallback((newCode: string) => {
-        const requested = String(newCode || 'BDT').toUpperCase();
-        const code = requested === 'BDT' ? 'BDT' : 'BDT';
+        const requested = String(newCode || 'BDT').toUpperCase().trim();
+        const code = CURRENCY_SYMBOLS[requested] ? requested : 'BDT';
         setCurrencyState(code);
         setCurrencySymbol(CURRENCY_SYMBOLS[code] || '৳');
         try {
@@ -131,27 +136,37 @@ export const ContextProvider = ({ children }: any) => {
     }, []);
 
     useEffect(() => {
+        let initialStored = 'BDT';
+        try {
+            const saved = String(localStorage.getItem('preferred_currency') || '').toUpperCase().trim();
+            if (CURRENCY_SYMBOLS[saved]) {
+                initialStored = saved;
+            }
+        } catch {}
+        setCurrencyState(initialStored);
+        setCurrencySymbol(CURRENCY_SYMBOLS[initialStored] || '৳');
+
         async function loadCurrencies() {
             try {
                 const res = await fetch('/api/marketing/currencies');
                 const data = await res.json();
                 if (data.success && Array.isArray(data.currencies) && data.currencies.length > 0) {
-                    const supported = data.currencies.filter((c: any) => String(c.code || '').toUpperCase() === 'BDT');
-                    const activeList = supported.length > 0 ? supported : [{ id: 1, code: 'BDT', name: 'Bangladeshi Taka', symbol: '৳', is_default: true }];
+                    const activeList = data.currencies.filter((c: any) => String(c.code || '').trim());
                     setCurrencies(activeList);
-                    const defaultCurr = activeList[0];
-                    setCurrencyState(defaultCurr.code);
-                    setCurrencySymbol(defaultCurr.symbol || '৳');
-                    try {
-                        localStorage.setItem('preferred_currency', defaultCurr.code);
-                    } catch (_: any) {}
+                    const matched = activeList.find((c: any) => String(c.code || '').toUpperCase() === initialStored);
+                    const chosen = matched || activeList.find((c: any) => c.is_default) || activeList[0];
+                    if (chosen) {
+                        const code = String(chosen.code).toUpperCase();
+                        setCurrencyState(code);
+                        setCurrencySymbol(chosen.symbol || CURRENCY_SYMBOLS[code] || '৳');
+                        try {
+                            localStorage.setItem('preferred_currency', code);
+                        } catch (_: any) {}
+                    }
                 }
             } catch (_: any) {
-                setCurrencyState('BDT');
-                setCurrencySymbol('৳');
-                try {
-                    localStorage.setItem('preferred_currency', 'BDT');
-                } catch {}
+                setCurrencyState(initialStored);
+                setCurrencySymbol(CURRENCY_SYMBOLS[initialStored] || '৳');
             }
         }
         loadCurrencies();

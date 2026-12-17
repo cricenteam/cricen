@@ -1259,6 +1259,11 @@
     "Write inside": "ভেতরে লিখুন",
     "Column": "কলাম",
     "Drop or tap an element to add here": "এখানে যোগ করতে কোনো এলিমেন্ট ড্রপ বা ট্যাপ করুন",
-    "Text Block": "টেক্সট ব্লক"
+    "Text Block": "টেক্সট ব্লক",
+    "Your one-time free trial has already been claimed. Please choose any paid plan below to continue or upgrade.": "আপনার এককালীন ফ্রি ট্রায়াল ইতিমধ্যেই ব্যবহার করা হয়েছে। চালিয়ে যেতে বা আপগ্রেড করতে নিচের যেকোনো পেইড প্ল্যান বেছে নিন।",
+    "{{days}}-Day Free Trial": "{{days}} দিনের ফ্রি ট্রায়াল",
+    "One-time starter trial period. Upgrade to any paid plan afterward.": "এককালীন স্টার্টার ট্রায়াল সময়কাল। এরপর যেকোনো পেইড প্ল্যানে আপগ্রেড করুন।",
+    "Trial Already Used — Choose Paid Plan": "ট্রায়াল ব্যবহৃত হয়েছে — পেইড প্ল্যান বেছে নিন",
+    "Start Free Trial": "ফ্রি ট্রায়াল শুরু করুন"
   }
 }

@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Context } from 'src/component/helper/Context';
 import LoadingScreen from 'src/component/common/LoadingScreen';
 import { THEME_STARTER_BLUEPRINTS } from 'src/lib/themes/presets';
-import { FiEdit3, FiGlobe, FiLayout, FiPlus, FiStar, FiTrash2 } from 'react-icons/fi';
+import { FiEdit3, FiGlobe, FiImage, FiLayout, FiPlus, FiStar, FiTrash2, FiUploadCloud } from 'react-icons/fi';
 import useTranslation from 'next-translate/useTranslation';
 
 function getModulePermissions(user: any, moduleKey: string | string[]) {
@@ -50,6 +50,9 @@ export default function DeveloperThemesPage() {
     const [newCategory, setNewCategory] = useState('Academic');
     const [newDescription, setNewDescription] = useState('');
     const [starterKey, setStarterKey] = useState('default');
+    const [newImage, setNewImage] = useState('');
+    const [newImageId, setNewImageId] = useState('');
+    const [uploadingCover, setUploadingCover] = useState(false);
     const [submitting, setSubmitting] = useState(false);
 
     const fetchThemes = async () => {
@@ -89,9 +92,48 @@ export default function DeveloperThemesPage() {
         });
     }, [themes, statusFilter, searchTerm]);
 
+    const handleCoverUpload = async (file: File | null) => {
+        if (!file) return;
+        try {
+            setUploadingCover(true);
+            setError('');
+            const fd = new FormData();
+            fd.append('file', file);
+            if (newImageId) fd.append('old_image_id', newImageId);
+            const res = await fetch('/api/marketing/developer/themes/upload', {
+                method: 'POST',
+                body: fd,
+            });
+            const json = await res.json();
+            if (!res.ok || !json.success || !json.image || !json.image_id) {
+                throw new Error(json?.error || 'Failed to upload theme cover image');
+            }
+            setNewImage(json.image);
+            setNewImageId(json.image_id);
+        } catch (err: any) {
+            setError(err.message || 'Cover image upload failed');
+        } finally {
+            setUploadingCover(false);
+        }
+    };
+
+    const handleClearCover = async () => {
+        if (newImageId) {
+            fetch(`/api/marketing/developer/themes/upload?image_id=${encodeURIComponent(newImageId)}`, {
+                method: 'DELETE',
+            }).catch(() => {});
+        }
+        setNewImage('');
+        setNewImageId('');
+    };
+
     const handleCreateTheme = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!canCreate || !newName.trim()) return;
+        if (!newImage || !newImageId) {
+            setError(__t('Please upload a cover image to Cloudinary before creating a theme.'));
+            return;
+        }
         try {
             setSubmitting(true);
             setError('');
@@ -103,6 +145,9 @@ export default function DeveloperThemesPage() {
                     category: newCategory.trim() || 'Academic',
                     description: newDescription.trim(),
                     starterKey,
+                    image: newImage,
+                    image_id: newImageId,
+                    preview_image: newImage,
                 }),
             });
             const json = await res.json();
@@ -110,6 +155,8 @@ export default function DeveloperThemesPage() {
             setShowCreateForm(false);
             setNewName('');
             setNewDescription('');
+            setNewImage('');
+            setNewImageId('');
             router.push(`/developer/themes/builder/${json.theme.id}`);
         } catch (err: any) {
             setError(err.message || 'Failed to create theme');
@@ -262,20 +309,76 @@ export default function DeveloperThemesPage() {
                             </select>
                         </div>
                     </div>
-                    <div>
-                        <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">{__t("Description")}</label>
-                        <textarea
-                            rows={2}
-                            value={newDescription}
-                            onChange={(e) => setNewDescription(e.target.value)}
-                            placeholder={__t("Describe the layout, card style, and intended institutions...")}
-                            className="w-full border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 bg-white dark:bg-slate-950"
-                        />
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
+                        <div>
+                            <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">{__t("Description")}</label>
+                            <textarea
+                                rows={3}
+                                value={newDescription}
+                                onChange={(e) => setNewDescription(e.target.value)}
+                                placeholder={__t("Describe the layout, card style, and intended institutions...")}
+                                className="w-full border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 bg-white dark:bg-slate-950"
+                            />
+                        </div>
+                        <div>
+                            <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">
+                                {__t("Cover Image (Cloudinary)")} <span className="text-secondary">*</span>
+                            </label>
+                            {newImage ? (
+                                <div className="flex items-center gap-3 p-2 rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950">
+                                    <img
+                                        src={newImage}
+                                        alt="Theme cover preview"
+                                        className="w-24 h-16 object-cover rounded border border-slate-200 dark:border-slate-800 shrink-0"
+                                    />
+                                    <div className="min-w-0 flex-1 space-y-1">
+                                        <div className="text-[11px] font-mono text-slate-500 truncate">{newImageId}</div>
+                                        <div className="flex items-center gap-2">
+                                            <label className="px-2 py-1 rounded bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-medium cursor-pointer">
+                                                {uploadingCover ? __t('Uploading...') : __t('Replace')}
+                                                <input
+                                                    type="file"
+                                                    accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+                                                    className="hidden"
+                                                    disabled={uploadingCover}
+                                                    onChange={(e) => handleCoverUpload(e.target.files?.[0] || null)}
+                                                />
+                                            </label>
+                                            <button
+                                                type="button"
+                                                onClick={handleClearCover}
+                                                className="px-2 py-1 rounded border border-secondary/30 text-secondary cursor-pointer"
+                                            >
+                                                {__t("Remove")}
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            ) : (
+                                <label className="flex items-center justify-center gap-2 p-4 rounded border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-primary text-slate-600 dark:text-slate-300 cursor-pointer bg-slate-50 dark:bg-slate-950">
+                                    {uploadingCover ? (
+                                        <span>{__t("Uploading cover image to Cloudinary...")}</span>
+                                    ) : (
+                                        <>
+                                            <FiUploadCloud className="w-4 h-4 text-primary" />
+                                            <span>{__t("Upload Theme Cover Image (PNG, JPG, WEBP)")}</span>
+                                        </>
+                                    )}
+                                    <input
+                                        type="file"
+                                        accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+                                        className="hidden"
+                                        disabled={uploadingCover}
+                                        onChange={(e) => handleCoverUpload(e.target.files?.[0] || null)}
+                                    />
+                                </label>
+                            )}
+                        </div>
                     </div>
                     <div className="flex justify-end gap-2">
                         <button type="button" onClick={() => setShowCreateForm(false)} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 cursor-pointer">
                             {__t("Cancel")}</button>
-                        <button type="submit" disabled={submitting} className="px-4 py-1.5 rounded bg-primary hover:bg-primary text-white font-semibold cursor-pointer disabled:opacity-50">
+                        <button type="submit" disabled={submitting || uploadingCover || !newImage || !newImageId} className="px-4 py-1.5 rounded bg-primary hover:bg-primary text-white font-semibold cursor-pointer disabled:opacity-50">
                             {submitting ? 'Creating...' : 'Create & Open Puck Studio'}
                         </button>
                     </div>
@@ -323,9 +426,22 @@ export default function DeveloperThemesPage() {
                         return (
                             <div key={t.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 flex flex-col justify-between gap-4">
                                 <div className="space-y-2.5">
-                                    <div className="h-24 rounded border border-slate-200 dark:border-slate-700 p-3 flex flex-col justify-between text-white" style={{ background: `linear-gradient(135deg, ${tokens.primaryColor || '#1e40af'}, ${tokens.secondaryColor || '#0f172a'})` }}>
-                                        <div className="flex items-center justify-between gap-2">
-                                            <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-black/25">
+                                    <div
+                                        className="relative h-36 rounded overflow-hidden border border-slate-200 dark:border-slate-700 p-3 flex flex-col justify-between text-white"
+                                        style={{ background: `linear-gradient(135deg, ${tokens.primaryColor || '#1e40af'}, ${tokens.secondaryColor || '#0f172a'})` }}
+                                    >
+                                        {(t.image || t.preview_image) && (
+                                            <>
+                                                <img
+                                                    src={t.image || t.preview_image}
+                                                    alt={t.name}
+                                                    className="absolute inset-0 w-full h-full object-cover"
+                                                />
+                                                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/35 to-slate-950/45" />
+                                            </>
+                                        )}
+                                        <div className="relative z-10 flex items-center justify-between gap-2">
+                                            <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-black/45 backdrop-blur-xs">
                                                 {t.category || 'Academic'}
                                             </span>
                                             <div className="flex items-center gap-1">
@@ -338,7 +454,12 @@ export default function DeveloperThemesPage() {
                                                 </span>
                                             </div>
                                         </div>
-                                        <div className="font-semibold text-sm truncate">{t.name}</div>
+                                        <div className="relative z-10 flex items-center justify-between gap-2">
+                                            <div className="font-semibold text-sm truncate">{t.name}</div>
+                                            {!(t.image || t.preview_image) && (
+                                                <FiImage className="w-3.5 h-3.5 text-white/70 shrink-0" title={__t("No cover image")} />
+                                            )}
+                                        </div>
                                     </div>
 
                                     <p className="text-slate-600 dark:text-slate-400 line-clamp-2 min-h-[2rem]">

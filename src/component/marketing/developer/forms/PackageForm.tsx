@@ -82,6 +82,8 @@ function buildInitialFormData(initialData: any) {
         is_course_allowed: Boolean(initialData?.is_course_allowed),
         max_courses: initialData?.max_courses ?? 0,
         grace_period: initialData?.grace_period !== undefined ? Number(initialData.grace_period) : 3,
+        is_trial: Boolean(initialData?.is_trial),
+        trial_days: initialData?.trial_days !== undefined ? Number(initialData.trial_days) : 14,
         is_popular: Boolean(initialData?.is_popular),
         is_public: initialData?.is_public !== undefined ? Boolean(initialData.is_public) : true,
         is_active: initialData?.is_active !== undefined ? Boolean(initialData.is_active) : true,
@@ -294,6 +296,8 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
             is_course_allowed: Boolean(formData.is_course_allowed),
             max_courses: formData.is_course_allowed ? Math.max(0, parseInt(formData.max_courses, 10) || 0) : 0,
             grace_period: Math.max(0, parseInt(formData.grace_period, 10) || 3),
+            is_trial: Boolean(formData.is_trial),
+            trial_days: formData.is_trial ? Math.max(1, parseInt(formData.trial_days, 10) || 14) : 0,
             sort_order: parseInt(formData.sort_order, 10) || 0,
             is_popular: Boolean(formData.is_popular),
             is_public: Boolean(formData.is_public),
@@ -826,6 +830,56 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
             </div>
 
             <div className="space-y-2 pt-1">
+              <label className="flex items-start gap-2 cursor-pointer p-2 bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-700">
+                <input
+                  type="checkbox"
+                  checked={Boolean(formData.is_trial)}
+                  onChange={(e: any) => {
+                    const checked = e.target.checked;
+                    setFormData((prev: any) => ({
+                      ...prev,
+                      is_trial: checked,
+                      trial_days: checked ? (Number(prev.trial_days) > 0 ? prev.trial_days : 14) : 0,
+                      ...(checked
+                        ? {
+                            bdt_per_month: '0.00',
+                            usd_per_month: '0.00',
+                            eur_per_month: '0.00',
+                            gbp_per_month: '0.00',
+                            aud_per_month: '0.00',
+                            cad_per_month: '0.00',
+                            discount_percentage: '0',
+                          }
+                        : {}),
+                    }));
+                  }}
+                  className="mt-0.5 rounded border-slate-300 cursor-pointer"
+                />
+                <div className="flex flex-col flex-1 gap-1.5">
+                  <span className="text-xs font-medium text-slate-800 dark:text-slate-200">
+                    {t("Free 1-Time Trial Package (Zero Balance)")}
+                  </span>
+                  <span className="text-[10px] text-slate-500 font-normal">
+                    {t("Available only once per creator for one period; after expiry they can only upgrade to a paid plan.")}
+                  </span>
+                  {formData.is_trial && (
+                    <div className="flex items-center gap-2 pt-1">
+                      <label className="text-[11px] font-medium text-slate-700 dark:text-slate-300">
+                        {t("Trial Period (Days)")}:
+                      </label>
+                      <input
+                        type="number"
+                        min="1"
+                        max="365"
+                        value={formData.trial_days ?? 14}
+                        onChange={(e: any) => setFormData({ ...formData, trial_days: e.target.value })}
+                        className="w-20 bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-xs font-mono"
+                      />
+                    </div>
+                  )}
+                </div>
+              </label>
+
               <label className="flex items-start gap-2 cursor-pointer p-2 bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-700">
                 <input type="checkbox" checked={formData.is_public} onChange={(e: any) => setFormData({ ...formData, is_public: e.target.checked })} className="mt-0.5 rounded border-slate-300 cursor-pointer"/>
                 <div className="flex flex-col">

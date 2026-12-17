@@ -3,16 +3,102 @@ import {
   PAYSTATION_PASSWORD,
   PAYSTATION_IS_LIVE,
   PAYSTATION_CHARGE_FOR_CUSTOMER,
-  USD_TO_BDT_RATE,
+  PAYSTATION_ALLOWED_CURRENCIES,
   getBaseUrl,
 } from '../database/secret';
 import { queryDb, withTransaction } from '../database/db';
 import {
+  normalizePaystationCurrency,
+  getPackageMonthlyRate,
+  PAYSTATION_CATALOG_CURRENCIES,
+} from './currencies';
+import {
+  invalidateCreatorCache,
   invalidateSubscriptionModulesCache,
   invalidateWebsiteModulesCache,
+  invalidateWishlistCache,
 } from '../redis/redisClient';
 
 const PAYSTATION_LIVE_BASE_URL = 'https://api.paystation.com.bd';
+const ALLOWED_CODE_SET = new Set(PAYSTATION_CATALOG_CURRENCIES.map((c) => c.code));
+
+export async function getAllowedPaystationCurrencies(): Promise<string[]> {
+  try {
+    const res = await queryDb(
+      `SELECT UPPER(code) AS code FROM currencies WHERE is_active = TRUE ORDER BY is_default DESC, id ASC`
+    );
+    const dbCodes = res.rows
+      .map((r: any) => String(r.code || '').toUpperCase().trim())
+      .filter((code: string) => ALLOWED_CODE_SET.has(code as any));
+    if (dbCodes.length > 0) {
+      const configured = new Set(PAYSTATION_ALLOWED_CURRENCIES);
+      const intersected = dbCodes.filter((code: string) => configured.has(code));
+      if (intersected.length > 0) return intersected;
+      return dbCodes;
+    }
+  } catch {
+    // Fallback to environment allowed list
+  }
+  return [...PAYSTATION_ALLOWED_CURRENCIES];
+}
+
+export async function assertAllowedPaystationCurrency(currencyInput?: string | null): Promise<{
+  currency: string;
+  allowedCurrencies: string[];
+}> {
+  const allowedCurrencies = await getAllowedPaystationCurrencies();
+  const normalized = normalizePaystationCurrency(currencyInput, allowedCurrencies[0] || 'BDT');
+  if (!allowedCurrencies.includes(normalized)) {
+    const err = new Error(
+      `Currency "${normalized}" is not enabled for PayStation payments. Allowed currencies: ${allowedCurrencies.join(', ')}.`
+    ) as any;
+    err.status = 400;
+    err.code = 'UNSUPPORTED_CURRENCY';
+    throw err;
+  }
+  return { currency: normalized, allowedCurrencies };
+}
+
+export function resolveAuthoritativePackagePricing({
+  pkg,
+  currency,
+  billingCycle,
+  promo,
+}: {
+  pkg: any;
+  currency: string;
+  billingCycle: 'monthly' | 'yearly' | 'trial';
+  promo?: any | null;
+}) {
+  const isTrial = Boolean(pkg?.is_trial) || Number(pkg?.bdt_per_month ?? -1) === 0 || billingCycle === 'trial';
+  const normalizedCurrency = normalizePaystationCurrency(currency, 'BDT');
+  const effectiveCycle: 'monthly' | 'yearly' | 'trial' = isTrial ? 'trial' : billingCycle;
+  const monthlyRate = isTrial ? 0 : getPackageMonthlyRate(pkg, normalizedCurrency);
+
+  if (!isTrial && (!Number.isFinite(monthlyRate) || monthlyRate <= 0)) {
+    const err = new Error(
+      `Pricing for "${pkg?.name || 'Selected plan'}" is not configured in ${normalizedCurrency}. Please choose another currency.`
+    ) as any;
+    err.status = 400;
+    err.code = 'CURRENCY_PRICE_NOT_CONFIGURED';
+    throw err;
+  }
+
+  const baseAmount = Number((effectiveCycle === 'yearly' ? monthlyRate * 12 : monthlyRate).toFixed(2));
+  const discountPct = promo ? Number(promo.discount_percentage || 0) : 0;
+  const discountAmount = promo ? Number(((baseAmount * discountPct) / 100).toFixed(2)) : 0;
+  const totalAmount = Math.max(0, Number((baseAmount - discountAmount).toFixed(2)));
+
+  return {
+    currency: normalizedCurrency,
+    billingCycle: effectiveCycle,
+    monthlyRate,
+    baseAmount,
+    discountAmount,
+    totalAmount,
+    isTrial,
+  };
+}
 
 export function getPaystationConfig() {
   const merchantId = String(PAYSTATION_MERCHANT_ID || '').trim();
@@ -31,13 +117,14 @@ export function getPaystationConfig() {
   };
 }
 
-export function getPublicMerchantGatewayStatus() {
+export function getPublicMerchantGatewayStatus(allowedCurrencies: string[] = PAYSTATION_ALLOWED_CURRENCIES) {
   const cfg = getPaystationConfig();
   return {
     merchantConfigured: cfg.isConfigured,
     gateway: 'paystation',
     mode: cfg.mode,
     isLive: cfg.isLive,
+    allowedCurrencies,
   };
 }
 
@@ -142,7 +229,7 @@ export async function upsertUnpaidPackageOrder({
   packageId: number;
   subscriptionId?: number | null;
   websiteId?: number | null;
-  billingCycle: 'monthly' | 'yearly';
+  billingCycle: 'monthly' | 'yearly' | 'trial' | string;
   currency: string;
   baseAmount: number;
   discountAmount: number;
@@ -340,12 +427,14 @@ export async function initiatePaystationPayment(params: PaystationInitiateParams
     request,
   } = params;
 
-  const normalizedCurrency = 'BDT';
-  let bdtAmount = Number(amount);
-  if (String(currency).toUpperCase() === 'USD' && bdtAmount > 0) {
-    bdtAmount = Number((bdtAmount * USD_TO_BDT_RATE).toFixed(2));
+  const { currency: normalizedCurrency } = await assertAllowedPaystationCurrency(currency);
+  const rawAmount = Number(amount);
+  if (!Number.isFinite(rawAmount) || rawAmount <= 0) {
+    const err = new Error('Invalid payment amount for PayStation checkout.') as any;
+    err.status = 400;
+    throw err;
   }
-  const formattedAmount = Math.max(1, Number(bdtAmount.toFixed(2)));
+  const formattedAmount = Number(rawAmount.toFixed(2));
   const origin = getBaseUrl(request);
 
   // PayStation requires a unique invoice_number per attempt (duplicate returns status_code 1008)
@@ -359,6 +448,8 @@ export async function initiatePaystationPayment(params: PaystationInitiateParams
   const initMeta = {
     ...(prevMeta.target_subscription_id ? { target_subscription_id: prevMeta.target_subscription_id } : {}),
     initiated_invoice_number: invoiceNumber,
+    initiated_currency: normalizedCurrency,
+    initiated_amount: formattedAmount,
     initiated_at: new Date().toISOString(),
   };
 
@@ -408,6 +499,7 @@ export async function initiatePaystationPayment(params: PaystationInitiateParams
     },
     body: JSON.stringify(payload),
     cache: 'no-store',
+    signal: AbortSignal.timeout(15000),
   });
 
   const data = await response.json().catch(() => ({} as any));
@@ -461,6 +553,7 @@ export async function verifyPaystationTransactionStatus(invoiceNumber: string) {
       invoice_number: cleanInvoice,
     }),
     cache: 'no-store',
+    signal: AbortSignal.timeout(15000),
   });
 
   const payload = await res.json().catch(() => ({} as any));
@@ -468,6 +561,7 @@ export async function verifyPaystationTransactionStatus(invoiceNumber: string) {
   const apiStatus = String(payload?.status || '').toLowerCase();
   const txData = payload?.data && typeof payload.data === 'object' ? payload.data : {};
   const trxStatus = String(txData?.trx_status || '').trim().toLowerCase();
+  const reportedCurrency = txData?.currency ? String(txData.currency).toUpperCase().trim() : null;
 
   if (!res.ok || statusCode !== '200' || apiStatus !== 'success') {
     return {
@@ -476,11 +570,11 @@ export async function verifyPaystationTransactionStatus(invoiceNumber: string) {
       statusCode,
       trxStatus: trxStatus || 'failed',
       invoiceNumber: cleanInvoice,
-      trxId: txData?.trx_id || null,
+      trxId: txData?.trx_id ? String(txData.trx_id) : null,
       amount: Number(txData?.payment_amount || 0),
-      currency: 'BDT',
-      paymentMethod: txData?.payment_method || null,
-      payerMobileNo: txData?.payer_mobile_no || null,
+      currency: reportedCurrency,
+      paymentMethod: txData?.payment_method ? String(txData.payment_method) : null,
+      payerMobileNo: txData?.payer_mobile_no ? String(txData.payer_mobile_no) : null,
       raw: payload,
     };
   }
@@ -496,7 +590,7 @@ export async function verifyPaystationTransactionStatus(invoiceNumber: string) {
     invoiceNumber: String(txData?.invoice_number || cleanInvoice),
     trxId: txData?.trx_id ? String(txData.trx_id) : null,
     amount: Number(txData?.payment_amount || 0),
-    currency: 'BDT',
+    currency: reportedCurrency,
     paymentMethod: txData?.payment_method ? String(txData.payment_method) : null,
     payerMobileNo: txData?.payer_mobile_no ? String(txData.payer_mobile_no) : null,
     raw: payload,
@@ -506,10 +600,16 @@ export async function verifyPaystationTransactionStatus(invoiceNumber: string) {
 export async function verifyAndResolvePaystationPayment(
   verification: Awaited<ReturnType<typeof verifyPaystationTransactionStatus>>,
   hintedPaymentId?: number | null,
-  hintedInvoiceNumber?: string | null
+  hintedInvoiceNumber?: string | null,
+  hintedTrxId?: string | null
 ) {
   if (!verification.isSuccess) {
     throw new Error(`PayStation verification returned status "${verification.trxStatus || 'failed'}".`);
+  }
+
+  const cleanHintTrx = hintedTrxId ? String(hintedTrxId).trim() : '';
+  if (cleanHintTrx && verification.trxId && cleanHintTrx !== verification.trxId) {
+    throw new Error('Callback transaction ID does not match verified PayStation transaction.');
   }
 
   const resolvedInvoice = verification.invoiceNumber || String(hintedInvoiceNumber || '').trim();
@@ -542,8 +642,21 @@ export async function verifyAndResolvePaystationPayment(
 
   const expectedAmount = Number(paymentRow.amount || 0);
   const paidAmount = Number(verification.amount || 0);
-  if (paidAmount > 0 && paidAmount + 0.05 < expectedAmount) {
-    throw new Error(`Paid amount mismatch: expected ${expectedAmount} BDT, received ${paidAmount} BDT.`);
+  const expectedCurrency = String(paymentRow.currency || 'BDT').toUpperCase().trim();
+  const paidCurrency = verification.currency ? String(verification.currency).toUpperCase().trim() : null;
+  const initiatedMetaCurr =
+    paymentRow.gateway_response && typeof paymentRow.gateway_response === 'object' && paymentRow.gateway_response.initiated_currency
+      ? String(paymentRow.gateway_response.initiated_currency).toUpperCase().trim()
+      : null;
+
+  if (initiatedMetaCurr && initiatedMetaCurr !== expectedCurrency) {
+    throw new Error(`Currency lock mismatch: initiated ${initiatedMetaCurr}, invoice ${expectedCurrency}.`);
+  }
+  if (paidCurrency && paidCurrency !== expectedCurrency) {
+    throw new Error(`Currency mismatch: expected ${expectedCurrency}, received ${paidCurrency}.`);
+  }
+  if (expectedAmount > 0 && (!Number.isFinite(paidAmount) || paidAmount <= 0 || paidAmount + 0.05 < expectedAmount)) {
+    throw new Error(`Paid amount mismatch: expected ${expectedAmount} ${expectedCurrency}, received ${paidAmount} ${paidCurrency || expectedCurrency}.`);
   }
 
   if (verification.trxId) {
@@ -718,8 +831,9 @@ export async function processSuccessfulPayment({
 
     let purchase: any = null;
     let resolvedPackageId = payment.package_id ? Number(payment.package_id) : null;
-    let resolvedCycle = String(payment.billing_cycle || 'monthly').toLowerCase() === 'yearly' ? 'yearly' : 'monthly';
-    const days = resolvedCycle === 'yearly' ? 365 : 30;
+    const rawPayCycle = String(payment.billing_cycle || 'monthly').toLowerCase();
+    let resolvedCycle = rawPayCycle === 'yearly' ? 'yearly' : rawPayCycle === 'trial' ? 'trial' : 'monthly';
+    let days = resolvedCycle === 'yearly' ? 365 : 30;
     let periodStart = new Date();
     let periodEnd = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
 
@@ -728,8 +842,10 @@ export async function processSuccessfulPayment({
       purchase = puRes.rows[0] || null;
       if (purchase) {
         resolvedPackageId = resolvedPackageId || Number(purchase.package_id);
-        resolvedCycle = String(purchase.billing_cycle || resolvedCycle).toLowerCase() === 'yearly' ? 'yearly' : 'monthly';
+        const rawPuCycle = String(purchase.billing_cycle || resolvedCycle).toLowerCase();
+        resolvedCycle = rawPuCycle === 'yearly' ? 'yearly' : rawPuCycle === 'trial' ? 'trial' : 'monthly';
         const puDays = resolvedCycle === 'yearly' ? 365 : 30;
+        days = puDays;
         periodStart = purchase.period_start ? new Date(purchase.period_start) : new Date();
         periodEnd = purchase.period_end ? new Date(purchase.period_end) : new Date(periodStart.getTime() + puDays * 24 * 60 * 60 * 1000);
 
@@ -765,13 +881,14 @@ export async function processSuccessfulPayment({
              SET package_id = $1,
                  purchase_id = COALESCE($2, purchase_id),
                  status = 'active',
+                 is_trial = CASE WHEN $6 = 'trial' THEN TRUE ELSE FALSE END,
                  billing_cycle = $3,
                  current_period_end = $4,
                  cancel_at_period_end = FALSE,
                  updated_at = CURRENT_TIMESTAMP
              WHERE id = $5
              RETURNING *`,
-            [resolvedPackageId, finalPurchaseId || null, resolvedCycle, extendedEnd, subscription.id]
+            [resolvedPackageId, finalPurchaseId || null, resolvedCycle, extendedEnd, subscription.id, resolvedCycle]
           );
           subscription = updSub.rows[0];
         }
@@ -786,13 +903,14 @@ export async function processSuccessfulPayment({
         const updSub = await txQuery(
           `UPDATE subscriptions
            SET status = 'active',
+               is_trial = CASE WHEN $5 = 'trial' THEN TRUE ELSE FALSE END,
                billing_cycle = $1,
                current_period_start = COALESCE(current_period_start, $2),
                current_period_end = COALESCE(current_period_end, $3),
                updated_at = CURRENT_TIMESTAMP
            WHERE id = $4
            RETURNING *`,
-          [resolvedCycle, periodStart, periodEnd, subscription.id]
+          [resolvedCycle, periodStart, periodEnd, subscription.id, resolvedCycle]
         );
         subscription = updSub.rows[0];
       } else if (!subscription && purchase?.website_id) {
@@ -811,12 +929,13 @@ export async function processSuccessfulPayment({
              SET package_id = $1,
                  purchase_id = COALESCE($2, purchase_id),
                  status = 'active',
+                 is_trial = CASE WHEN $6 = 'trial' THEN TRUE ELSE FALSE END,
                  billing_cycle = $3,
                  current_period_end = $4,
                  updated_at = CURRENT_TIMESTAMP
              WHERE id = $5
              RETURNING *`,
-            [resolvedPackageId, finalPurchaseId || null, resolvedCycle, extendedEnd, subscription.id]
+            [resolvedPackageId, finalPurchaseId || null, resolvedCycle, extendedEnd, subscription.id, resolvedCycle]
           );
           subscription = updSub.rows[0];
         }
@@ -835,22 +954,23 @@ export async function processSuccessfulPayment({
           const updSub = await txQuery(
             `UPDATE subscriptions
              SET status = 'active',
+                 is_trial = CASE WHEN $5 = 'trial' THEN TRUE ELSE FALSE END,
                  purchase_id = COALESCE($1, purchase_id),
                  billing_cycle = $2,
                  current_period_end = $3,
                  updated_at = CURRENT_TIMESTAMP
              WHERE id = $4
              RETURNING *`,
-            [finalPurchaseId || null, resolvedCycle, extendedEnd, subscription.id]
+            [finalPurchaseId || null, resolvedCycle, extendedEnd, subscription.id, resolvedCycle]
           );
           subscription = updSub.rows[0];
         } else {
           const insSub = await txQuery(
             `INSERT INTO subscriptions (
-              creator_id, package_id, website_id, purchase_id, status, billing_cycle,
+              creator_id, package_id, website_id, purchase_id, status, is_trial, billing_cycle,
               current_period_start, current_period_end, cancel_at_period_end
             ) VALUES (
-              $1, $2, $3, $4, 'active', $5, $6, $7, FALSE
+              $1, $2, $3, $4, 'active', $8, $5, $6, $7, FALSE
             ) RETURNING *`,
             [
               payment.creator_id,
@@ -860,6 +980,7 @@ export async function processSuccessfulPayment({
               resolvedCycle,
               periodStart,
               periodEnd,
+              resolvedCycle === 'trial',
             ]
           );
           subscription = insSub.rows[0];
@@ -882,7 +1003,22 @@ export async function processSuccessfulPayment({
          WHERE subscription_id = $1`,
         [subscription.id]
       );
+
+      if (resolvedCycle !== 'trial' && resolvedPackageId) {
+        await txQuery(
+          `UPDATE package_trials
+           SET status = 'upgraded',
+               upgraded_to_package_id = $1,
+               upgraded_at = CURRENT_TIMESTAMP,
+               updated_at = CURRENT_TIMESTAMP
+           WHERE creator_id = $2
+             AND status IN ('active', 'expired')`,
+          [resolvedPackageId, payment.creator_id]
+        ).catch(() => {});
+      }
     }
+
+    await txQuery(`DELETE FROM wishlists WHERE creator_id = $1`, [payment.creator_id]).catch(() => {});
 
     if (!wasAlreadyPaid && finalAmount > 0) {
       const existingCf = await txQuery(
@@ -890,22 +1026,25 @@ export async function processSuccessfulPayment({
         [payment.id]
       );
       if (existingCf.rows.length === 0) {
-        const lastCf = await txQuery(`SELECT balance_after FROM cashflows ORDER BY id DESC LIMIT 1`);
+        const lastCf = await txQuery(
+          `SELECT balance_after FROM cashflows WHERE currency = $1 ORDER BY id DESC LIMIT 1 FOR UPDATE`,
+          [finalCurrency]
+        );
         const prevBalance = Number(lastCf.rows[0]?.balance_after || 0);
-        const amountBdt = finalCurrency === 'USD' ? finalAmount * USD_TO_BDT_RATE : finalAmount;
-        const newBalance = Number((prevBalance + amountBdt).toFixed(2));
+        const newBalance = Number((prevBalance + finalAmount).toFixed(2));
 
         await txQuery(
           `INSERT INTO cashflows (
             title, category, flow_type, amount, currency, balance_after,
             reference_type, reference_id, creator_id, developer_id, payment_method, metadata
           ) VALUES (
-            $1, 'subscription', 'inflow', $2, 'BDT', $3,
-            'payment', $4, $5, $6, $7, $8::jsonb
+            $1, 'subscription', 'inflow', $2, $3, $4,
+            'payment', $5, $6, $7, $8, $9::jsonb
           )`,
           [
             `Subscription Payment (${payment.invoice_no || finalTxId})`,
-            amountBdt,
+            finalAmount,
+            finalCurrency,
             newBalance,
             payment.id,
             payment.creator_id,
@@ -918,6 +1057,16 @@ export async function processSuccessfulPayment({
               payment_gateway: finalPaymentGateway,
             }),
           ]
+        );
+
+        await txQuery(
+          `INSERT INTO platform_balances (currency, total_revenue, available_balance, pending_balance, total_withdrawn)
+           VALUES ($1, $2, $2, 0.00, 0.00)
+           ON CONFLICT (currency) DO UPDATE
+           SET total_revenue = platform_balances.total_revenue + EXCLUDED.total_revenue,
+               available_balance = platform_balances.available_balance + EXCLUDED.available_balance,
+               updated_at = CURRENT_TIMESTAMP`,
+          [finalCurrency, finalAmount]
         );
       }
     }
@@ -939,6 +1088,10 @@ export async function processSuccessfulPayment({
     await Promise.all(
       linkedSitesRes.rows.map((w: any) => invalidateWebsiteModulesCache(w.id).catch(() => {}))
     );
+  }
+  if (result.payment?.creator_id) {
+    await invalidateCreatorCache(Number(result.payment.creator_id)).catch(() => {});
+    await invalidateWishlistCache(Number(result.payment.creator_id)).catch(() => {});
   }
 
   return result;

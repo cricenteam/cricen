@@ -10,6 +10,7 @@ export async function POST(request: any) {
   try {
     const params = await extractPaystationParams(request);
     const invoiceNumber = String(params.invoice_number || params.invoiceNumber || '').trim();
+    const trxIdHint = String(params.trx_id || params.trxId || '').trim() || null;
 
     if (!invoiceNumber) {
       return NextResponse.json({ success: false, error: 'Missing invoice_number in IPN payload' }, { status: 400 });
@@ -24,7 +25,7 @@ export async function POST(request: any) {
       }, { status: 200 });
     }
 
-    const resolution = await verifyAndResolvePaystationPayment(verification, null, invoiceNumber);
+    const resolution = await verifyAndResolvePaystationPayment(verification, null, invoiceNumber, trxIdHint);
     const result = await processSuccessfulPayment({
       paymentId: resolution.paymentId,
       purchaseId: resolution.purchaseId || undefined,

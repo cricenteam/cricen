@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ActionBar, Puck, useGetPuck } from '@puckeditor/core';
 import '@puckeditor/core/puck.css';
+import { WEBSITE_FONT_OPTIONS } from 'src/lib/themes/fonts';
 import {
     FiAlignCenter,
     FiAlignLeft,
@@ -205,6 +206,9 @@ export default function PuckThemeStudio({
     const [themeName, setThemeName] = useState('');
     const [themeCategory, setThemeCategory] = useState('Academic');
     const [themeDescription, setThemeDescription] = useState('');
+    const [themeImage, setThemeImage] = useState('');
+    const [themeImageId, setThemeImageId] = useState('');
+    const [uploadingCover, setUploadingCover] = useState(false);
     const [status, setStatus] = useState<'draft' | 'published' | 'archived'>('draft');
     const [isPublished, setIsPublished] = useState(false);
     const [isDefault, setIsDefault] = useState(false);
@@ -282,6 +286,8 @@ export default function PuckThemeStudio({
             setThemeName(t.name || '');
             setThemeCategory(t.category || 'Academic');
             setThemeDescription(t.description || '');
+            setThemeImage(t.image || t.preview_image || '');
+            setThemeImageId(t.image_id || '');
             setStatus(t.status || (t.is_published ? 'published' : 'draft'));
             setIsPublished(Boolean(t.is_published));
             setIsDefault(Boolean(t.is_default));
@@ -514,6 +520,9 @@ export default function PuckThemeStudio({
                     name: themeName,
                     category: themeCategory,
                     description: themeDescription,
+                    image: themeImage || null,
+                    image_id: themeImageId || null,
+                    preview_image: themeImage || null,
                     design_tokens: designTokens,
                     card_styles: cardStyles,
                     navbar_data: navbarData,
@@ -1510,11 +1519,29 @@ export default function PuckThemeStudio({
                                         <select
                                             value={designTokens.headingFont || 'sans'}
                                             onChange={(e) => setDesignTokens({ ...designTokens, headingFont: e.target.value })}
-                                            className="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white"
+                                            className="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white max-w-[160px]"
                                         >
-                                            <option value="sans">{__t("Sans")}</option>
+                                            <option value="sans">{__t("Website Default / Sans")}</option>
                                             <option value="serif">{__t("Serif")}</option>
                                             <option value="mono">{__t("Mono")}</option>
+                                            {WEBSITE_FONT_OPTIONS.map((f) => (
+                                                <option key={`tk-h-${f.value}`} value={f.value}>{f.value}</option>
+                                            ))}
+                                        </select>
+                                    </label>
+                                    <label className="flex items-center gap-2">
+                                        <span className="text-slate-300">{__t("Body Font")}{":"}</span>
+                                        <select
+                                            value={designTokens.bodyFont || 'sans'}
+                                            onChange={(e) => setDesignTokens({ ...designTokens, bodyFont: e.target.value })}
+                                            className="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white max-w-[160px]"
+                                        >
+                                            <option value="sans">{__t("Website Default / Sans")}</option>
+                                            <option value="serif">{__t("Serif")}</option>
+                                            <option value="mono">{__t("Mono")}</option>
+                                            {WEBSITE_FONT_OPTIONS.map((f) => (
+                                                <option key={`tk-b-${f.value}`} value={f.value}>{f.value}</option>
+                                            ))}
                                         </select>
                                     </label>
                                     <label className="flex items-center gap-2">
@@ -1568,6 +1595,52 @@ export default function PuckThemeStudio({
                                             className="text-[10px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 hover:text-white cursor-pointer"
                                         >
                                             {__t("Reset")}</button>
+                                    </label>
+                                    <label className="flex items-center gap-2">
+                                        <span className="text-slate-300">{__t("Cover Image")}{":"}</span>
+                                        {themeImage && (
+                                            <img
+                                                src={themeImage}
+                                                alt="Cover"
+                                                className="w-10 h-7 object-cover rounded border border-slate-600"
+                                            />
+                                        )}
+                                        <label className="px-2 py-1 rounded bg-slate-900 border border-slate-700 text-white cursor-pointer hover:border-primary">
+                                            {uploadingCover ? __t('Uploading...') : themeImage ? __t('Change Cover') : __t('Upload Cover')}
+                                            <input
+                                                type="file"
+                                                accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+                                                className="hidden"
+                                                disabled={uploadingCover || !canEdit}
+                                                onChange={async (e) => {
+                                                    const file = e.target.files?.[0];
+                                                    if (!file) return;
+                                                    try {
+                                                        setUploadingCover(true);
+                                                        const fd = new FormData();
+                                                        fd.append('file', file);
+                                                        const endpoint = mode === 'developer'
+                                                            ? '/api/marketing/developer/themes/upload'
+                                                            : '/api/marketing/creator/themes/upload';
+                                                        const upRes = await fetch(endpoint, { method: 'POST', body: fd });
+                                                        const upJson = await upRes.json();
+                                                        if (!upRes.ok || !upJson.success) {
+                                                            throw new Error(upJson?.error || 'Upload failed');
+                                                        }
+                                                        setThemeImage(upJson.image);
+                                                        setThemeImageId(upJson.image_id);
+                                                        await saveThemePayload(
+                                                            { image: upJson.image, image_id: upJson.image_id, preview_image: upJson.image },
+                                                            'Cover image uploaded and saved.'
+                                                        );
+                                                    } catch (err: any) {
+                                                        flash(err?.message || 'Cover upload failed', true);
+                                                    } finally {
+                                                        setUploadingCover(false);
+                                                    }
+                                                }}
+                                            />
+                                        </label>
                                     </label>
                                     <button
                                         type="button"

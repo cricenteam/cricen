@@ -133,6 +133,7 @@ export async function getCreatorSession(request?: any): Promise<any> {
       const res = await query(
         `SELECT id, name, email, phone, country, city, address,
                 is_active, email_verified, two_factor_enabled,
+                has_used_trial, trial_used_at,
                 last_login_at, created_at
          FROM creators
          WHERE id = $1 LIMIT 1`,

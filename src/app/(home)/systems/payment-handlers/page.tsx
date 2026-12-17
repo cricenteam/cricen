@@ -42,16 +42,9 @@ const GATEWAY_INTEGRATIONS = [
   {
     name: 'PayStation Payment Gateway',
     category: 'Payment Aggregator',
-    currencies: ['BDT'],
+    currencies: ['BDT', 'USD', 'EUR', 'GBP', 'AUD', 'CAD'],
     setupNeeds: 'Merchant ID & Merchant Password',
-    desc: 'Delivers fast, multi-channel hosted checkout supporting bKash, Nagad, Rocket, Upay, and bank cards alongside real-time server transaction verification.',
-  },
-  {
-    name: 'SSLCommerz Payment Gateway',
-    category: 'Payment Aggregator',
-    currencies: ['BDT', 'USD', 'EUR', 'GBP'],
-    setupNeeds: 'Store ID & Store Password',
-    desc: 'Delivers multi-channel hosted checkout covering local and international cards alongside mobile banking, paired with server validation and automated risk screening.',
+    desc: 'Delivers fast, multi-channel hosted checkout supporting bKash, Nagad, Rocket, Upay, and international/domestic cards in multiple currencies alongside real-time server transaction verification.',
   },
   {
     name: 'shurjoPay Merchant Gateway',

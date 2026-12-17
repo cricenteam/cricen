@@ -33,6 +33,11 @@ export const DEFAULT_STARTER_NAVBAR_DATA: PuckDataShape = {
             type: 'NavbarHeaderBlock',
             props: {
                 id: 'navbar-main-1',
+                topSlot: [],
+                leftSlot: [],
+                centerSlot: [],
+                rightSlot: [],
+                bottomSlot: [],
                 variant: 'classic',
                 sticky: true,
                 showAnnouncementBar: true,
@@ -69,6 +74,9 @@ export const DEFAULT_STARTER_FOOTER_DATA: PuckDataShape = {
             type: 'FooterLayoutBlock',
             props: {
                 id: 'footer-main-1',
+                topSlot: [],
+                mainSlot: [],
+                bottomSlot: [],
                 variant: 'columns',
                 showSocialBar: true,
                 showContactDetails: true,
@@ -107,6 +115,9 @@ export const DEFAULT_STARTER_SIDEBAR_DATA: PuckDataShape = {
             type: 'SidebarDrawerBlock',
             props: {
                 id: 'sidebar-main-1',
+                headerSlot: [],
+                bodySlot: [],
+                footerSlot: [],
                 position: 'right',
                 surfaceStyle: 'clean',
                 showQuickActions: true,

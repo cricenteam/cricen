@@ -99,7 +99,8 @@ async function handleCallback(request: any) {
     const resolution = await verifyAndResolvePaystationPayment(
       verification,
       existingPayment?.id ? Number(existingPayment.id) : null,
-      invoiceNumber
+      invoiceNumber,
+      trxIdHint
     );
 
     const processed = await processSuccessfulPayment({

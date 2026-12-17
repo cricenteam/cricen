@@ -1,12 +1,17 @@
 import { appendQueryParams } from './urlHelper';
 
 const PAYSTATION_BASE_URL = 'https://api.paystation.com.bd';
+const DEFAULT_PAYSTATION_CURRENCIES = ['BDT', 'USD', 'EUR', 'GBP', 'AUD', 'CAD'];
 
 function resolveCreds(credentials: any = {}) {
   const merchantId = String(credentials.merchant_id || credentials.merchantId || '').trim();
   const password = String(credentials.password || '').trim();
   const chargeForCustomer = String(credentials.charge_for_customer ?? credentials.pay_with_charge ?? '0') === '1' ? '1' : '0';
-  return { merchantId, password, chargeForCustomer };
+  const rawAllowed = String(credentials.allowed_currencies || '').trim();
+  const allowedCurrencies = rawAllowed
+    ? rawAllowed.split(',').map((c) => c.trim().toUpperCase()).filter(Boolean)
+    : DEFAULT_PAYSTATION_CURRENCIES;
+  return { merchantId, password, chargeForCustomer, allowedCurrencies };
 }
 
 export async function testConnection(credentials: any = {}, _environment = 'live'): Promise<any> {
@@ -35,7 +40,7 @@ export async function createPayment({
   payerEmail,
   payerPhone,
 }: any): Promise<any> {
-  const { merchantId, password, chargeForCustomer } = resolveCreds(credentials);
+  const { merchantId, password, chargeForCustomer, allowedCurrencies } = resolveCreds(credentials);
   if (!merchantId || !password) {
     return {
       success: false,
@@ -45,15 +50,23 @@ export async function createPayment({
   }
 
   const normalizedCurrency = String(currency || 'BDT').toUpperCase().trim();
-  if (normalizedCurrency !== 'BDT') {
+  if (!allowedCurrencies.includes(normalizedCurrency)) {
     return {
       success: false,
       gateway: 'paystation',
-      error: `PayStation only processes BDT transactions (received ${normalizedCurrency}). Please assign a multi-currency gateway or switch invoice currency to BDT.`,
+      error: `PayStation is not enabled for currency "${normalizedCurrency}". Allowed currencies: ${allowedCurrencies.join(', ')}.`,
     };
   }
 
-  const formattedAmount = Math.max(1, Number(Number(amount || 0).toFixed(2)));
+  const numericAmount = Number(amount || 0);
+  if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+    return {
+      success: false,
+      gateway: 'paystation',
+      error: 'Invalid payment amount for PayStation transaction.',
+    };
+  }
+  const formattedAmount = Number(numericAmount.toFixed(2));
   const cleanRef = String(invoiceRef || 'INV').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32) || 'INV';
   // PayStation rejects duplicate invoice_number with status_code 1008; append millisecond suffix per attempt
   const invoiceNumber = `PS-${cleanRef}-${Date.now()}`;
@@ -63,7 +76,7 @@ export async function createPayment({
     merchantId,
     password,
     invoice_number: invoiceNumber,
-    currency: 'BDT',
+    currency: normalizedCurrency,
     payment_amount: formattedAmount,
     pay_with_charge: chargeForCustomer,
     reference: String(invoiceRef || invoiceNumber).slice(0, 64),
@@ -201,7 +214,7 @@ export async function checkStatus({
       invoiceNumber: txData?.invoice_number ? String(txData.invoice_number) : cleanInvoice,
       tranId: txData?.invoice_number ? String(txData.invoice_number) : cleanInvoice,
       amount: txData?.payment_amount ? Number(txData.payment_amount) : null,
-      currency: 'BDT',
+      currency: txData?.currency ? String(txData.currency).toUpperCase().trim() : null,
       paymentMethod: txData?.payment_method ? String(txData.payment_method) : null,
       payerMobileNo: txData?.payer_mobile_no ? String(txData.payer_mobile_no) : null,
       raw: payload,

@@ -9,6 +9,7 @@ import {
     SUPPORTED_LANGUAGES,
     SupportedLocale,
 } from 'src/lib/i18n/dictionaries';
+import { buildGoogleFontsStylesheetUrl, getWebsiteFontStack } from 'src/lib/themes/fonts';
 export const TenantWebsiteContext = createContext<any>(null);
 export function useTenantWebsite() {
     const context = useContext<any>(TenantWebsiteContext);
@@ -207,9 +208,26 @@ export function TenantWebsiteProvider({ children, initialWebsite = null, slug: p
         root.style.setProperty('--secondary', colorTheme.secondary);
         root.style.setProperty('--secondary-light', colorTheme.secondaryLight);
         root.style.setProperty('--secondary-dark', colorTheme.secondaryDark);
+        const bodyFont = website?.font_family || 'Inter';
+        const headingFont = website?.heading_font || bodyFont;
+        root.style.setProperty('--website-font-body', getWebsiteFontStack(bodyFont, 'Inter'));
+        root.style.setProperty('--website-font-heading', getWebsiteFontStack(headingFont, bodyFont));
+        const fontsUrl = buildGoogleFontsStylesheetUrl([bodyFont, headingFont]);
+        if (fontsUrl) {
+            let linkEl = document.getElementById('tenant-google-fonts') as HTMLLinkElement | null;
+            if (!linkEl) {
+                linkEl = document.createElement('link');
+                linkEl.id = 'tenant-google-fonts';
+                linkEl.rel = 'stylesheet';
+                document.head.appendChild(linkEl);
+            }
+            if (linkEl.href !== fontsUrl) {
+                linkEl.href = fontsUrl;
+            }
+        }
         return () => {
         };
-    }, [colorTheme]);
+    }, [colorTheme, website?.font_family, website?.heading_font]);
     const [sidebar, setSidebar] = useState<any>(false);
     const [adminSidebar, setAdminSidebar] = useState<any>(false);
     const [teacherSidebar, setTeacherSidebar] = useState<any>(false);

@@ -9,6 +9,7 @@ import SubscribeForm from './SubscribeForm';
 import { CgFacebook, CgInstagram, CgMoon, CgSun, CgYoutube } from 'react-icons/cg';
 import { FaWhatsapp } from 'react-icons/fa';
 import Image from 'next/image';
+import { PAYSTATION_CATALOG_CURRENCIES } from 'src/lib/paystation/currencies';
 const Footer = () => {
   const {
     theme = 'light',
@@ -181,17 +182,11 @@ const Footer = () => {
               onChange={(e) => typeof setCurrency === 'function' && setCurrency(e.target.value)}
               className=" text-slate-200 text-sm rounded px-2.5 py-1 focus:outline-none  cursor-pointer"
             >
-              {currencies && currencies.length > 0 ? (
-                currencies
-                  .filter((c: any) => String(c.code || '').toUpperCase() === 'BDT')
-                  .map((c: any) => (
-                    <option key={c.code} value={c.code} className="bg-slate-900 text-white">
-                      {c.code} ({c.symbol}) 
-                    </option>
-                  ))
-              ) : (
-                <option value="BDT" className="bg-slate-900 text-white">{t("BDT (৳) - Bangladeshi Taka")}</option>
-              )}
+              {(currencies && currencies.length > 0 ? currencies : PAYSTATION_CATALOG_CURRENCIES).map((c: any) => (
+                <option key={c.code} value={c.code} className="bg-slate-900 text-white">
+                  {c.code} ({c.symbol})
+                </option>
+              ))}
             </select>
           </div>
 

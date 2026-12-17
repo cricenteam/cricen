@@ -72,6 +72,10 @@ export default function PublicThemePreviewPage() {
         () => calculateColorShades(theme?.design_tokens?.secondaryColor, '#0f172a'),
         [theme?.design_tokens?.secondaryColor]
     );
+    const initialPreviewTheme = useMemo(
+        () => (theme ? { ...theme, creator_id: 0, is_active: true } : null),
+        [theme]
+    );
 
     const previewWebsiteContextValue = useMemo(() => {
         return {
@@ -82,6 +86,8 @@ export default function PublicThemePreviewPage() {
                 institution_type: theme?.category || 'Educational Institution',
                 primary_color: primaryShades.base,
                 secondary_color: secondaryShades.base,
+                font_family: theme?.design_tokens?.bodyFont || 'Inter',
+                heading_font: theme?.design_tokens?.headingFont || 'Inter',
                 contact_phone: '+880 1700-000000',
                 contact_email: 'admissions@campus.edu',
                 address: '120 Academic Avenue, Knowledge Park',
@@ -257,7 +263,7 @@ export default function PublicThemePreviewPage() {
                     }}
                 >
                     <TenantWebsiteContext.Provider value={previewWebsiteContextValue}>
-                        <TenantThemeProvider initialTheme={{ ...theme, creator_id: 0, is_active: true }}>
+                        <TenantThemeProvider initialTheme={initialPreviewTheme} previewDarkMode={darkPreview}>
                             <ThemedNavbarRenderer data={theme.navbar_data} />
                             <ThemedSidebarRenderer
                                 data={theme.sidebar_data}

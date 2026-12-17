@@ -23,7 +23,7 @@ const HomeLayout = async ({ children, params }: any) => {
   return (
     <CampusHomeWrapper>
       <TenantThemeProvider initialTheme={activeTheme} domainSlug={resolvedParams?.domain || ''}>
-        <div className="relative min-h-screen w-full flex flex-col justify-between overflow-x-hidden bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors">
+        <div className="relative min-h-screen w-full flex flex-col justify-between overflow-x-clip bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors">
           <Navbar />
           <Sidebar />
           <main className="w-full flex-1 flex flex-col">

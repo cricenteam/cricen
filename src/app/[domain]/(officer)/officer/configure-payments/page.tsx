@@ -22,7 +22,6 @@ const GATEWAY_NAMES: Record<string, string> = {
   bkash: 'bKash Tokenized Checkout',
   nagad: 'Nagad Merchant Checkout',
   eps: 'Easy Payment System (EPS)',
-  sslcommerz: 'SSLCommerz Payment Gateway',
   surjopay: 'shurjoPay Merchant Gateway',
   sonali_gateway: 'Sonali Bank e-Payment Gateway',
   pubali_bank: 'Pubali Bank E-Payment & Bangla QR',
@@ -36,7 +35,6 @@ const GATEWAY_BADGES: Record<string, string> = {
   bkash: 'bg-primary/10 text-primary border-primary/20',
   nagad: 'bg-secondary/10 text-secondary-dark border-secondary/20',
   eps: 'bg-primary/10 text-primary border-primary/20',
-  sslcommerz: 'bg-primary/10 text-primary border-primary/20',
   surjopay: 'bg-secondary/10 text-secondary-dark border-secondary/20',
   sonali_gateway: 'bg-primary/10 text-primary border-primary/20',
   pubali_bank: 'bg-secondary/10 text-secondary-dark border-secondary/20',
@@ -983,7 +981,7 @@ export default function ConfigurePaymentsPage() {
             <div className="bg-white dark:bg-slate-900 rounded-xl p-10 text-center border border-dashed border-slate-300 dark:border-slate-700 space-y-3">
               <h3 className="text-sm font-bold text-slate-800 dark:text-white">{__t("No Merchant Gateway Accounts Configured")}</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-                {__t("Connect your institutional merchant accounts for PayStation, bKash, Nagad, EPS, SSLCommerz, shurjoPay, Sonali Bank, Pubali Bank, Stripe, PayPal, or Paddle.")}</p>
+                {__t("Connect your institutional merchant accounts for PayStation, bKash, Nagad, EPS, shurjoPay, Sonali Bank, Pubali Bank, Stripe, PayPal, or Paddle.")}</p>
               <button
                 type="button"
                 onClick={() => handleOpenCreateAccount('bkash')}

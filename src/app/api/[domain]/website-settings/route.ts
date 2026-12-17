@@ -3,6 +3,7 @@ import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest, invalidateWebsiteCache } from 'src/lib/middleware/creator';
 import { SCHOOL_NAME, LOGO_URL, META_TITLE, META_DESCRIPTION } from 'src/lib/database/secret';
 import { uploadImage, deleteImage } from 'src/lib/database/cloudinary';
+import { normalizeWebsiteFont } from 'src/lib/themes/fonts';
 export async function GET(request: any, context: any) {
     try {
         const website = await resolveWebsiteFromRequest(request, context);
@@ -43,6 +44,8 @@ export async function GET(request: any, context: any) {
             primary_color: website.primary_color || '#1e40af',
             secondary_color: website.secondary_color || '#0ea5e9',
             theme: website.theme || 'default',
+            font_family: website.font_family || 'Inter',
+            heading_font: website.heading_font || website.font_family || 'Inter',
             institution_type: website.institution_type || 'School',
             eiin_number: website.eiin_number || '',
             is_maintenance_mode: Boolean(website.is_maintenance_mode),
@@ -152,10 +155,12 @@ export async function PUT(request: any, context: any) {
            instagram_url = COALESCE($19, instagram_url),
            youtube_url = COALESCE($20, youtube_url),
            linkedin_url = COALESCE($21, linkedin_url),
-           is_maintenance_mode = COALESCE($22, is_maintenance_mode),
-           maintenance_message = COALESCE($23, maintenance_message),
+           is_maintenance_mode = COALESCE($17, is_maintenance_mode),
+           maintenance_message = COALESCE($18, maintenance_message),
+           font_family = COALESCE($19, font_family),
+           heading_font = COALESCE($20, heading_font),
            updated_at = CURRENT_TIMESTAMP
-       WHERE id = $24
+       WHERE id = $21
        RETURNING *`, [
             body.school_name || body.name || null,
             body.contact_phone || null,
@@ -180,6 +185,12 @@ export async function PUT(request: any, context: any) {
             body.linkedin_url !== undefined ? String(body.linkedin_url).trim() : null,
             body.is_maintenance_mode !== undefined ? Boolean(body.is_maintenance_mode) : null,
             body.maintenance_message !== undefined ? String(body.maintenance_message).trim() : null,
+            (body.font_family !== undefined || body.fontFamily !== undefined)
+                ? normalizeWebsiteFont(body.font_family ?? body.fontFamily, 'Inter')
+                : null,
+            (body.heading_font !== undefined || body.headingFont !== undefined)
+                ? normalizeWebsiteFont(body.heading_font ?? body.headingFont, 'Inter')
+                : null,
             websiteId,
         ]);
         const updated = res.rows[0];

@@ -1259,6 +1259,11 @@
     "Write inside": "Escribir dentro de",
     "Column": "Columna",
     "Drop or tap an element to add here": "Suelta o toca un elemento para añadirlo aquí",
-    "Text Block": "Bloque de texto"
+    "Text Block": "Bloque de texto",
+    "Your one-time free trial has already been claimed. Please choose any paid plan below to continue or upgrade.": "Tu prueba gratuita única ya ha sido reclamada. Elige cualquier plan de pago a continuación para continuar o actualizar.",
+    "{{days}}-Day Free Trial": "Prueba gratuita de {{days}} días",
+    "One-time starter trial period. Upgrade to any paid plan afterward.": "Período de prueba inicial único. Actualiza a cualquier plan de pago después.",
+    "Trial Already Used — Choose Paid Plan": "Prueba ya utilizada — Elige un plan de pago",
+    "Start Free Trial": "Iniciar prueba gratuita"
   }
 }

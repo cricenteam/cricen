@@ -5,6 +5,12 @@ import { useCreator } from '../layout';
 import Link from 'next/link';
 import LoadingScreen from 'src/component/common/LoadingScreen';
 import useTranslation from 'next-translate/useTranslation';
+import {
+    PAYSTATION_CATALOG_CURRENCIES,
+    getCurrencySymbol,
+    getPackageMonthlyRate,
+    normalizePaystationCurrency,
+} from 'src/lib/paystation/currencies';
 function SubscriptionContent() {
   const { t } = useTranslation('common');
     const { creatorId, creator, subscriptions = [], activeSubscription, activeSubscriptions = [], packages = [], websites = [], stats = {}, refetch, } = useCreator();
@@ -27,7 +33,21 @@ function SubscriptionContent() {
     const [upgradeSub, setUpgradeSub] = useState<any>(null);
     const [upgradeTargetId, setUpgradeTargetId] = useState<number | null>(null);
     const [upgradeCycle, setUpgradeCycle] = useState<'monthly' | 'yearly'>('monthly');
+    const [selectedCurrency, setSelectedCurrency] = useState<string>('BDT');
+    const [allowedCurrencies, setAllowedCurrencies] = useState<string[]>(
+        PAYSTATION_CATALOG_CURRENCIES.map((c) => c.code)
+    );
     const [upgrading, setUpgrading] = useState<boolean>(false);
+    useEffect(() => {
+        fetch('/api/marketing/currencies')
+            .then((res) => res.json())
+            .then((data) => {
+                if (Array.isArray(data?.allowedCurrencies) && data.allowedCurrencies.length > 0) {
+                    setAllowedCurrencies(data.allowedCurrencies.map((c: any) => String(c).toUpperCase()));
+                }
+            })
+            .catch(() => {});
+    }, []);
     const [renewMsg, setRenewMsg] = useState<any>('');
     const [renewErr, setRenewErr] = useState<any>('');
     const handleStartUpgrade = async () => {
@@ -48,7 +68,7 @@ function SubscriptionContent() {
                     websiteId: upgradeSub?.website_id ? Number(upgradeSub.website_id) : null,
                     paymentMethod: 'paystation',
                     billingCycle: upgradeCycle,
-                    currency: 'BDT',
+                    currency: selectedCurrency,
                     notes: `Package upgrade/change to ${targetPkg?.name || `Package #${upgradeTargetId}`}`,
                 }),
             });
@@ -82,7 +102,7 @@ function SubscriptionContent() {
                     websiteId: sub?.website_id ? Number(sub.website_id) : null,
                     paymentMethod: 'paystation',
                     billingCycle: sub.billing_interval || sub.billing_cycle || 'monthly',
-                    currency: 'BDT',
+                    currency: normalizePaystationCurrency(sub.currency || selectedCurrency, 'BDT'),
                     notes: `Subscription renewal for ${sub.package_name || 'package'}`,
                 }),
             });
@@ -273,21 +293,32 @@ function SubscriptionContent() {
                         <span className="text-[10px] text-slate-500 capitalize bg-slate-100 px-2 py-0.5 rounded font-mono">
                           {sub.billing_interval || sub.billing_cycle || 'monthly'}
                         </span>
+                        {(sub.is_trial || sub.package_is_trial || Number(sub.bdt_per_month ?? 0) === 0) && (
+                          <span className="text-[9px] font-semibold px-2 py-0.5 rounded border uppercase tracking-wider bg-emerald-500/10 text-emerald-700 border-emerald-500/25">
+                            {t("Trial Plan")} ({Number(sub.trial_days || 14)}d)
+                          </span>
+                        )}
                       </div>
                       <p className="text-[11px] text-slate-500">
-                        {sub.package_tagline || sub.package_description || 'Full Educational SaaS Multi-Tenant Platform'}
+                        {sub.package_tagline || sub.package_description || 'Full Educational SaaS Platform'}
                       </p>
                     </div>
 
                     <div className="flex items-center gap-2 flex-wrap">
-                      <button type="button" disabled={renewingSubId === sub.id} onClick={() => handleRenew(sub)} className="px-2.5 py-1 rounded border border-primary/30 bg-primary/5 text-primary hover:bg-primary/10 font-medium text-xs transition-colors cursor-pointer inline-flex items-center gap-1 disabled:opacity-50">
-                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                        </svg>
-                        {renewingSubId === sub.id ? 'Renewing...' : 'Renew Package'}
-                      </button>
-                      {(packages || []).some((p: any) => Number(p.id) !== Number(sub.package_id)) && (<button type="button" onClick={() => {
-                        const candidates = (packages || []).filter((p: any) => Number(p.id) !== Number(sub.package_id));
+                      {!(sub.is_trial || sub.package_is_trial || Number(sub.bdt_per_month ?? 0) === 0) ? (
+                        <button type="button" disabled={renewingSubId === sub.id} onClick={() => handleRenew(sub)} className="px-2.5 py-1 rounded border border-primary/30 bg-primary/5 text-primary hover:bg-primary/10 font-medium text-xs transition-colors cursor-pointer inline-flex items-center gap-1 disabled:opacity-50">
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                          </svg>
+                          {renewingSubId === sub.id ? 'Renewing...' : 'Renew Package'}
+                        </button>
+                      ) : (
+                        <span className="px-2 py-0.5 rounded bg-secondary/10 border border-secondary/25 text-secondary text-[10px] font-medium">
+                          {t("One-Time Trial · Upgrade Only")}
+                        </span>
+                      )}
+                      {(packages || []).some((p: any) => Number(p.id) !== Number(sub.package_id) && !p.is_trial && Number(p.bdt_per_month ?? 0) > 0) && (<button type="button" onClick={() => {
+                        const candidates = (packages || []).filter((p: any) => Number(p.id) !== Number(sub.package_id) && !p.is_trial && Number(p.bdt_per_month ?? 0) > 0);
                         setUpgradeSub(sub);
                         setUpgradeTargetId(candidates[0]?.id ? Number(candidates[0].id) : null);
                         setUpgradeCycle((sub.billing_interval || sub.billing_cycle || 'monthly').toLowerCase() === 'yearly' ? 'yearly' : 'monthly');
@@ -423,15 +454,16 @@ function SubscriptionContent() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-              {(packages || []).filter((p: any) => Number(p.id) !== Number(upgradeSub.package_id)).map((pkg: any) => {
+              {(packages || []).filter((p: any) => Number(p.id) !== Number(upgradeSub.package_id) && !p.is_trial && Number(p.bdt_per_month ?? 0) > 0).map((pkg: any) => {
                     const isPicked = Number(upgradeTargetId) === Number(pkg.id);
-                    const rate = upgradeCycle === 'yearly' ? Number(pkg.bdt_per_month || 0) * 12 : Number(pkg.bdt_per_month || 0);
+                    const pkgRate = getPackageMonthlyRate(pkg, selectedCurrency);
+                    const rate = upgradeCycle === 'yearly' ? Number((pkgRate * 12).toFixed(2)) : pkgRate;
                     return (<button key={pkg.id} type="button" onClick={() => setUpgradeTargetId(Number(pkg.id))} className={`p-3 rounded border text-left cursor-pointer transition-colors ${isPicked
                             ? 'border-slate-900 bg-slate-50 font-semibold text-slate-900'
                             : 'border-slate-200 text-slate-700 hover:bg-slate-50'}`}>
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-semibold text-slate-900">{pkg.name}</span>
-                      <span className="font-mono font-semibold text-slate-900">৳{rate.toLocaleString()} {t("BDT")}</span>
+                      <span className="font-mono font-semibold text-slate-900">{getCurrencySymbol(selectedCurrency)}{rate.toLocaleString()} {selectedCurrency}</span>
                     </div>
                     <span className="block text-[10px] text-slate-500 mt-1">
                       {pkg.max_students} {t("students ·")}{' '}{pkg.max_teachers} {t("teachers ·")}{' '}{pkg.max_staff} {t("staff")}</span>
@@ -440,13 +472,37 @@ function SubscriptionContent() {
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
-              <div className="inline-flex rounded border border-slate-200 p-0.5 bg-slate-50">
-                <button type="button" onClick={() => setUpgradeCycle('monthly')} className={`px-3 py-1 rounded text-[11px] font-medium cursor-pointer ${upgradeCycle === 'monthly' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600'}`}>
-                  Monthly (30d)
-                </button>
-                <button type="button" onClick={() => setUpgradeCycle('yearly')} className={`px-3 py-1 rounded text-[11px] font-medium cursor-pointer ${upgradeCycle === 'yearly' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600'}`}>
-                  Yearly (365d)
-                </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="inline-flex rounded border border-slate-200 p-0.5 bg-slate-50">
+                  <button type="button" onClick={() => setUpgradeCycle('monthly')} className={`px-3 py-1 rounded text-[11px] font-medium cursor-pointer ${upgradeCycle === 'monthly' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600'}`}>
+                    Monthly (30d)
+                  </button>
+                  <button type="button" onClick={() => setUpgradeCycle('yearly')} className={`px-3 py-1 rounded text-[11px] font-medium cursor-pointer ${upgradeCycle === 'yearly' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600'}`}>
+                    Yearly (365d)
+                  </button>
+                </div>
+
+                {allowedCurrencies.length > 1 && (
+                  <div className="flex flex-wrap items-center gap-1">
+                    {allowedCurrencies.map((code) => {
+                      const active = selectedCurrency === code;
+                      return (
+                        <button
+                          key={code}
+                          type="button"
+                          onClick={() => setSelectedCurrency(code)}
+                          className={`px-2 py-1 rounded border text-[10px] font-mono cursor-pointer transition-colors ${
+                            active
+                              ? 'bg-slate-900 border-slate-900 text-white font-semibold'
+                              : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-100'
+                          }`}
+                        >
+                          {code} ({getCurrencySymbol(code)})
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
               <div className="flex items-center gap-2">

@@ -99,6 +99,9 @@ const Sidebar = () => {
     const navBg = primaryColor || website?.primary_color || '#A2AB73';
     const closeSidebar = () => setSidebar(false);
     useEffect(() => {
+        setSidebar(false);
+    }, [pathname, setSidebar]);
+    useEffect(() => {
         const handleKeyDown = (e: any) => {
             if (e.key === 'Escape')
                 closeSidebar();

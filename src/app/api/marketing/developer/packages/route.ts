@@ -237,6 +237,8 @@ export async function POST(request: any) {
         const isPopular = Boolean(data.is_popular);
         const isPublic = data.is_public !== undefined ? Boolean(data.is_public) : true;
         const isActive = data.is_active !== undefined ? Boolean(data.is_active) : true;
+        const isTrial = Boolean(data.is_trial);
+        const trialDays = isTrial ? Math.max(1, Number(data.trial_days ?? 14) || 14) : Math.max(0, Number(data.trial_days ?? 0) || 0);
         const gracePeriod = data.grace_period !== undefined ? Math.max(0, Number(data.grace_period)) : 3;
         const sortOrder = Number(data.sort_order) || 0;
         const rawFeaturesInput = data.package_features !== undefined ? data.package_features : data.features;
@@ -274,7 +276,7 @@ export async function POST(request: any) {
         is_available_staff_panel, is_available_officer_panel, is_available_applicant_panel, is_available_learner_panel,
         is_available_custom_domain,
         is_sms_allowed, monthly_sms_limit, monthly_mail_limit, is_course_allowed, max_courses,
-        features, is_popular, is_public, is_active, grace_period, sort_order
+        features, is_popular, is_public, is_active, is_trial, trial_days, grace_period, sort_order
       ) VALUES (
         $1, $2, $3, $4, $5,
         $6, $7, $8, $9, $10, $11,
@@ -284,18 +286,23 @@ export async function POST(request: any) {
         $19, $20, $21, $22,
         $23,
         $24, $25, $26, $27, $28,
-        $29::jsonb, $30, $31, $32, $33, $34
+        $29::jsonb, $30, $31, $32, $33, $34, $35, $36
       )
       RETURNING *`, [
             name, slug, shortDescription, tagline, description,
-            bdtPerMonth, usdPerMonth, eurPerMonth, gbpPerMonth, audPerMonth, cadPerMonth,
+            isTrial ? 0 : bdtPerMonth,
+            isTrial ? 0 : usdPerMonth,
+            isTrial ? 0 : eurPerMonth,
+            isTrial ? 0 : gbpPerMonth,
+            isTrial ? 0 : audPerMonth,
+            isTrial ? 0 : cadPerMonth,
             discountPercentage,
             maxStudents, maxTeachers, maxStaff, maxStorageMb,
             isAvailableStudentPanel, isAvailableTeacherPanel,
             isAvailableStaffPanel, isAvailableOfficerPanel, isAvailableApplicantPanel, isAvailableLearnerPanel,
             isAvailableCustomDomain,
             isSmsAllowed, monthlySmsLimit, monthlyMailLimit, isCourseAllowed, maxCourses,
-            features, isPopular, isPublic, isActive, gracePeriod, sortOrder
+            features, isPopular, isPublic, isActive, isTrial, trialDays, gracePeriod, sortOrder
         ]);
         const newPackage = res.rows[0];
         if (homeModuleIds.length > 0) {
@@ -426,6 +433,10 @@ export async function PUT(request: any) {
         const isPopular = data.is_popular !== undefined ? Boolean(data.is_popular) : Boolean(current.is_popular);
         const isPublic = data.is_public !== undefined ? Boolean(data.is_public) : (current.is_public !== undefined ? Boolean(current.is_public) : true);
         const isActive = data.is_active !== undefined ? Boolean(data.is_active) : Boolean(current.is_active);
+        const isTrial = data.is_trial !== undefined ? Boolean(data.is_trial) : Boolean(current.is_trial);
+        const trialDays = data.trial_days !== undefined
+            ? (isTrial ? Math.max(1, Number(data.trial_days) || 14) : Math.max(0, Number(data.trial_days) || 0))
+            : (isTrial ? Math.max(1, Number(current.trial_days ?? 14) || 14) : Math.max(0, Number(current.trial_days ?? 0) || 0));
         const gracePeriod = data.grace_period !== undefined ? Math.max(0, Number(data.grace_period)) : (current.grace_period !== undefined ? Number(current.grace_period) : 3);
         const sortOrder = data.sort_order !== undefined ? Number(data.sort_order) || 0 : (current.sort_order || 0);
         let featuresJson = current.features ? JSON.stringify(current.features) : '[]';
@@ -467,19 +478,26 @@ export async function PUT(request: any) {
            is_popular = $30,
            is_public = $31,
            is_active = $32,
-           grace_period = $33,
-           sort_order = $34,
+           is_trial = $33,
+           trial_days = $34,
+           grace_period = $35,
+           sort_order = $36,
            updated_at = CURRENT_TIMESTAMP
-       WHERE id = $35`, [
+       WHERE id = $37`, [
             name, slug, shortDescription, tagline, description,
-            bdtPerMonth, usdPerMonth, eurPerMonth, gbpPerMonth, audPerMonth, cadPerMonth,
+            isTrial ? 0 : bdtPerMonth,
+            isTrial ? 0 : usdPerMonth,
+            isTrial ? 0 : eurPerMonth,
+            isTrial ? 0 : gbpPerMonth,
+            isTrial ? 0 : audPerMonth,
+            isTrial ? 0 : cadPerMonth,
             discountPercentage,
             maxStudents, maxTeachers, maxStaff, maxStorageMb,
             isAvailableStudentPanel, isAvailableTeacherPanel,
             isAvailableStaffPanel, isAvailableOfficerPanel, isAvailableApplicantPanel, isAvailableLearnerPanel,
             isAvailableCustomDomain,
             isSmsAllowed, monthlySmsLimit, monthlyMailLimit, isCourseAllowed, maxCourses,
-            featuresJson, isPopular, isPublic, isActive, gracePeriod, sortOrder,
+            featuresJson, isPopular, isPublic, isActive, isTrial, trialDays, gracePeriod, sortOrder,
             Number(id)
         ]);
         if (data.home_module_ids !== undefined || data.home_modules !== undefined) {

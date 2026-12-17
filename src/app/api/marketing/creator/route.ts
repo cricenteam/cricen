@@ -8,6 +8,7 @@ import { handlePurchasesAction } from './purchases/route';
 import { handleSubscriptionsAction } from './subscriptions/route';
 import { handleProfileAction } from './profile/route';
 import { handleSupportAction } from './support/route';
+import { getCreatorTrialState } from 'src/lib/packages/trialService';
 export async function GET(request: any) {
     try {
         const { searchParams } = new URL(request.url);
@@ -45,6 +46,7 @@ export async function GET(request: any) {
          AND NOT EXISTS (SELECT 1 FROM subscriptions s WHERE s.purchase_id = pu.id)`, [creatorId]).catch(() => { });
         const [allSubsRes, pendingSubRes, pendingPurchaseRes, websitesRes, paymentsRes, packagesRes, ticketsRes, purchasesRes, updatesRes,] = await Promise.all([
             queryDb(`SELECT s.id, s.creator_id, s.package_id, s.purchase_id, s.status,
+                COALESCE(s.is_trial, FALSE) AS is_trial,
                 s.current_period_start, s.current_period_end,
                 s.current_period_start AS period_start,
                 s.current_period_end AS period_end,
@@ -54,7 +56,9 @@ export async function GET(request: any) {
                 p.slug AS package_slug, 
                 p.tagline AS package_tagline,
                 p.short_description AS package_short_description,
-                p.description AS package_description, 
+                p.description AS package_description,
+                COALESCE(p.is_trial, FALSE) AS package_is_trial,
+                COALESCE(p.trial_days, 0) AS trial_days, 
                 COALESCE(p.bdt_per_month, 0) AS bdt_per_month,
                 COALESCE(p.usd_per_month, 0) AS usd_per_month,
                 COALESCE(p.eur_per_month, 0) AS eur_per_month,
@@ -174,7 +178,7 @@ export async function GET(request: any) {
                   ),
                   '[]'::json
                 ) AS package_features,
-                p.is_popular, p.is_active, p.grace_period, p.sort_order
+                p.is_popular, p.is_trial, p.trial_days, p.is_active, p.grace_period, p.sort_order
          FROM packages p
          WHERE p.is_active = TRUE AND p.is_public = TRUE
          ORDER BY p.sort_order ASC, p.bdt_per_month ASC, p.id ASC`).catch(() => ({ rows: [] })),
@@ -272,9 +276,11 @@ export async function GET(request: any) {
         }
         const maxWebsitesTotal = activeSubscriptions.reduce((acc: any, s: any) => acc + (s.websitesAllowed || 1), 0);
         const availableWebsiteSlots = activeSubscriptions.reduce((acc: any, s: any) => acc + Math.max(0, (s.websitesAllowed || 1) - (s.websitesUsed || 0)), 0);
+        const trialState = await getCreatorTrialState(creatorId);
         return NextResponse.json({
             success: true,
             creator,
+            trialState,
             redirectUrl,
             activeSubscription: activeSub,
             activeSubscriptions,

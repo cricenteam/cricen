@@ -216,6 +216,8 @@ CREATE TABLE IF NOT EXISTS packages (
     is_popular BOOLEAN DEFAULT FALSE,
     is_public BOOLEAN DEFAULT TRUE,
     is_active BOOLEAN DEFAULT TRUE,
+    is_trial BOOLEAN NOT NULL DEFAULT FALSE,
+    trial_days INT NOT NULL DEFAULT 0 CHECK (trial_days >= 0),
     grace_period INT DEFAULT 3,
     sort_order INT DEFAULT 0,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
@@ -332,6 +334,8 @@ CREATE TABLE IF NOT EXISTS creators (
     failed_login_attempts INT DEFAULT 0,
     locked_until TIMESTAMPTZ,
     is_active BOOLEAN DEFAULT TRUE,
+    has_used_trial BOOLEAN NOT NULL DEFAULT FALSE,
+    trial_used_at TIMESTAMPTZ,
     last_login_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
@@ -493,6 +497,8 @@ CREATE TABLE IF NOT EXISTS websites (
     eiin_number VARCHAR(100),
     status VARCHAR(50) NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'pending', 'suspended', 'expired', 'archived')),
     theme VARCHAR(100) DEFAULT 'default',
+    font_family VARCHAR(120) NOT NULL DEFAULT 'Inter',
+    heading_font VARCHAR(120) DEFAULT 'Inter',
     primary_color VARCHAR(50) DEFAULT '#1e40af',
     secondary_color VARCHAR(50) DEFAULT '#0ea5e9',
     logo TEXT,
@@ -647,7 +653,7 @@ CREATE TABLE IF NOT EXISTS purchases (
     package_id BIGINT REFERENCES packages(id) ON DELETE SET NULL,
     promo_id BIGINT REFERENCES promos(id) ON DELETE SET NULL,
     purchase_code VARCHAR(100) UNIQUE NOT NULL,
-    billing_cycle VARCHAR(50) NOT NULL DEFAULT 'monthly' CHECK (billing_cycle IN ('monthly', 'yearly', 'lifetime', 'custom')),
+    billing_cycle VARCHAR(50) NOT NULL DEFAULT 'monthly' CHECK (billing_cycle IN ('monthly', 'yearly', 'lifetime', 'trial', 'custom')),
     currency VARCHAR(10) NOT NULL DEFAULT 'BDT',
     base_amount DECIMAL(12, 2) NOT NULL DEFAULT 0.00 CHECK (base_amount >= 0.00),
     discount_amount DECIMAL(12, 2) NOT NULL DEFAULT 0.00 CHECK (discount_amount >= 0.00),
@@ -677,7 +683,7 @@ CREATE TABLE IF NOT EXISTS payments (
     creator_id BIGINT NOT NULL REFERENCES creators(id) ON DELETE CASCADE,
     package_id BIGINT REFERENCES packages(id) ON DELETE SET NULL,
     promo_id BIGINT REFERENCES promos(id) ON DELETE SET NULL,
-    billing_cycle VARCHAR(50) NOT NULL DEFAULT 'monthly' CHECK (billing_cycle IN ('monthly', 'yearly', 'lifetime', 'custom')),
+    billing_cycle VARCHAR(50) NOT NULL DEFAULT 'monthly' CHECK (billing_cycle IN ('monthly', 'yearly', 'lifetime', 'trial', 'custom')),
     invoice_no VARCHAR(100),
     transaction_id VARCHAR(100) UNIQUE NOT NULL,
     amount DECIMAL(12, 2) NOT NULL CHECK (amount >= 0.00),
@@ -771,7 +777,8 @@ CREATE TABLE IF NOT EXISTS subscriptions (
     payment_id BIGINT REFERENCES payments(id) ON DELETE SET NULL,
     purchase_id BIGINT REFERENCES purchases(id) ON DELETE CASCADE,
     status VARCHAR(50) NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'inactive', 'suspended', 'trailing', 'past_due', 'cancelled', 'expired')),
-    billing_cycle VARCHAR(50) NOT NULL DEFAULT 'monthly' CHECK (billing_cycle IN ('monthly', 'yearly', 'lifetime', 'custom')),
+    billing_cycle VARCHAR(50) NOT NULL DEFAULT 'monthly' CHECK (billing_cycle IN ('monthly', 'yearly', 'lifetime', 'trial', 'custom')),
+    is_trial BOOLEAN NOT NULL DEFAULT FALSE,
     current_period_start TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     current_period_end TIMESTAMPTZ,
     cancel_at_period_end BOOLEAN DEFAULT FALSE,
@@ -787,6 +794,30 @@ CREATE INDEX IF NOT EXISTS idx_subscriptions_package ON subscriptions(package_id
 CREATE INDEX IF NOT EXISTS idx_subscriptions_status ON subscriptions(status);
 CREATE OR REPLACE TRIGGER update_subscriptions_updated_at
     BEFORE UPDATE ON subscriptions
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- ----------------------------------------------------------------------------
+-- 16.3. PACKAGE TRIALS TABLE (One-Time Per Creator Free Trial Tracking)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS package_trials (
+    id BIGSERIAL PRIMARY KEY,
+    creator_id BIGINT NOT NULL UNIQUE REFERENCES creators(id) ON DELETE CASCADE,
+    package_id BIGINT NOT NULL REFERENCES packages(id) ON DELETE CASCADE,
+    website_id BIGINT REFERENCES websites(id) ON DELETE SET NULL,
+    subscription_id BIGINT REFERENCES subscriptions(id) ON DELETE SET NULL,
+    trial_days INT NOT NULL DEFAULT 14 CHECK (trial_days >= 1),
+    started_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    expires_at TIMESTAMPTZ NOT NULL,
+    status VARCHAR(30) NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'expired', 'upgraded', 'cancelled')),
+    upgraded_to_package_id BIGINT REFERENCES packages(id) ON DELETE SET NULL,
+    upgraded_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_package_trials_creator ON package_trials(creator_id);
+CREATE INDEX IF NOT EXISTS idx_package_trials_status ON package_trials(status, expires_at);
+CREATE OR REPLACE TRIGGER update_package_trials_updated_at
+    BEFORE UPDATE ON package_trials
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ----------------------------------------------------------------------------

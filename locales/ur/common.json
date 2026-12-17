@@ -1259,6 +1259,11 @@
     "Write inside": "اندر لکھیں",
     "Column": "کالم",
     "Drop or tap an element to add here": "یہاں شامل کرنے کے لیے کوئی عنصر ڈراپ یا ٹیپ کریں",
-    "Text Block": "ٹیکسٹ بلاک"
+    "Text Block": "ٹیکسٹ بلاک",
+    "Your one-time free trial has already been claimed. Please choose any paid plan below to continue or upgrade.": "آپ کا ایک بار کا مفت ٹرائل پہلے ہی استعمال ہو چکا ہے۔ جاری رکھنے یا اپ گریڈ کرنے کے لیے نیچے کوئی بھی پیڈ پلان منتخب کریں۔",
+    "{{days}}-Day Free Trial": "{{days}} دن کا مفت ٹرائل",
+    "One-time starter trial period. Upgrade to any paid plan afterward.": "ایک بار کا ابتدائی ٹرائل دورانیہ۔ اس کے بعد کسی بھی پیڈ پلان پر اپ گریڈ کریں۔",
+    "Trial Already Used — Choose Paid Plan": "ٹرائل استعمال ہو چکا — پیڈ پلان منتخب کریں",
+    "Start Free Trial": "مفت ٹرائل شروع کریں"
   }
 }

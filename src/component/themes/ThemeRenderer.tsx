@@ -1,5 +1,6 @@
 'use client';
-import React from 'react';
+import React, { useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 import { Render } from '@puckeditor/core';
 import { FULL_THEME_PUCK_CONFIG, getPuckConfigForSurface } from './puckConfig';
 import { PuckDataShape } from 'src/lib/themes/types';
@@ -44,10 +45,33 @@ export function ThemedSidebarRenderer({
     isOpen: boolean;
     onClose: () => void;
 }) {
+    const pathname = usePathname();
+
+    useEffect(() => {
+        if (isOpen) onClose();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [pathname]);
+
+    useEffect(() => {
+        if (!isOpen) return;
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') onClose();
+        };
+        const prevOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        document.addEventListener('keydown', onKeyDown);
+        return () => {
+            document.body.style.overflow = prevOverflow;
+            document.removeEventListener('keydown', onKeyDown);
+        };
+    }, [isOpen, onClose]);
+
     if (!isOpen) return null;
     const normalized = migrateLegacyZonesToSlots(data);
-    const firstBlock = normalized.content?.[0];
-    const position = firstBlock?.props?.position === 'left' ? 'left' : 'right';
+    const drawerBlock = (normalized.content || []).find(
+        (b: any) => b?.type === 'SidebarDrawerBlock' || b?.props?.position
+    ) || normalized.content?.[0];
+    const position = drawerBlock?.props?.position === 'left' ? 'left' : 'right';
 
     const injectedData: PuckDataShape = {
         ...normalized,
@@ -61,7 +85,7 @@ export function ThemedSidebarRenderer({
     };
 
     return (
-        <div className={`fixed inset-0 z-50 md:hidden flex ${position === 'left' ? 'justify-start' : 'justify-end'}`}>
+        <div className={`fixed inset-0 z-50 flex ${position === 'left' ? 'justify-start' : 'justify-end'}`}>
             <div
                 className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"
                 onClick={onClose}

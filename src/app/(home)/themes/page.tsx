@@ -143,13 +143,23 @@ export default function PublicThemesPage() {
                                 >
                                     <div>
                                         <div
-                                            className="h-36 p-5 flex flex-col justify-between text-white"
+                                            className="relative h-44 p-5 flex flex-col justify-between text-white overflow-hidden"
                                             style={{
                                                 background: `linear-gradient(135deg, ${primaryShades.base}, ${secondaryShades.base})`,
                                             }}
                                         >
-                                            <div className="flex items-center justify-between gap-2">
-                                                <span className="text-[10px] uppercase tracking-wider font-bold px-2.5 py-0.5 rounded-full bg-black/25">
+                                            {(t.image || t.preview_image) && (
+                                                <>
+                                                    <img
+                                                        src={t.image || t.preview_image}
+                                                        alt={t.name}
+                                                        className="absolute inset-0 w-full h-full object-cover"
+                                                    />
+                                                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-slate-950/45" />
+                                                </>
+                                            )}
+                                            <div className="relative z-10 flex items-center justify-between gap-2">
+                                                <span className="text-[10px] uppercase tracking-wider font-bold px-2.5 py-0.5 rounded-full bg-black/45 backdrop-blur-xs">
                                                     {__t(t.category || 'Academic')}
                                                 </span>
                                                 <div className="flex items-center gap-1.5">
@@ -157,11 +167,11 @@ export default function PublicThemesPage() {
                                                         <span className="inline-flex items-center gap-1 text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-white text-slate-900">
                                                             <FiStar className="w-3 h-3" /> {__t("Default")}</span>
                                                     )}
-                                                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-black/25">
+                                                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-black/45 backdrop-blur-xs">
                                                         {t.pages_count ?? 0} {__t("Pages")}</span>
                                                 </div>
                                             </div>
-                                            <h2 className="text-lg font-semibold tracking-tight truncate">{t.name}</h2>
+                                            <h2 className="relative z-10 text-lg font-semibold tracking-tight truncate">{t.name}</h2>
                                         </div>
 
                                         <div className="p-5 space-y-3">

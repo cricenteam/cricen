@@ -6,14 +6,12 @@ import Link from 'next/link';
 import LoadingScreen from 'src/component/common/LoadingScreen';
 import { Context } from 'src/component/helper/Context';
 import useTranslation from 'next-translate/useTranslation';
-
-const CURRENCY_OPTIONS = [
-  { code: 'BDT', symbol: '৳', label: 'BDT (৳)' },
-];
-
-const DEFAULT_CURRENCY_SYMBOLS: Record<string, string> = {
-  BDT: '৳',
-};
+import {
+  PAYSTATION_CATALOG_CURRENCIES,
+  getCurrencySymbol,
+  getPackageMonthlyRate,
+  normalizePaystationCurrency,
+} from 'src/lib/paystation/currencies';
 
 function formatStorageLimit(mb: number) {
   if (!mb || mb <= 0) return '5 GB';
@@ -29,6 +27,8 @@ function CheckoutContent() {
   const router = useRouter();
   const context = useContext<any>(Context) || {};
   const contextCurrency = context.currency;
+  const setContextCurrency = context.setCurrency;
+  const [availableCurrencies, setAvailableCurrencies] = useState<any[]>(PAYSTATION_CATALOG_CURRENCIES);
 
   const [creator, setCreator] = useState<any>(null);
   const [checkingAuth, setCheckingAuth] = useState<boolean>(true);
@@ -64,13 +64,30 @@ function CheckoutContent() {
   }, []);
 
   useEffect(() => {
-    setSavedCurrency('BDT');
+    let initialCurr = contextCurrency ? normalizePaystationCurrency(contextCurrency, 'BDT') : 'BDT';
     try {
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('preferred_currency', 'BDT');
+      if (typeof window !== 'undefined' && !contextCurrency) {
+        const stored = localStorage.getItem('preferred_currency');
+        if (stored) initialCurr = normalizePaystationCurrency(stored, 'BDT');
       }
     } catch {}
+    setSavedCurrency(initialCurr);
   }, [contextCurrency]);
+
+  useEffect(() => {
+    fetch('/api/marketing/currencies')
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.success && Array.isArray(data.currencies) && data.currencies.length > 0) {
+          setAvailableCurrencies(data.currencies);
+          setSavedCurrency((prev) => {
+            const exists = data.currencies.some((c: any) => String(c.code).toUpperCase() === prev);
+            return exists ? prev : String(data.currencies[0].code || 'BDT').toUpperCase();
+          });
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     async function initCheckout() {
@@ -122,24 +139,31 @@ function CheckoutContent() {
   }, []);
 
   const handleCurrencyChange = (curr: string) => {
-    setSavedCurrency(curr);
+    const normalized = normalizePaystationCurrency(curr, 'BDT');
+    setSavedCurrency(normalized);
+    if (typeof setContextCurrency === 'function') {
+      setContextCurrency(normalized);
+    }
     try {
       if (typeof window !== 'undefined') {
-        localStorage.setItem('preferred_currency', curr);
+        localStorage.setItem('preferred_currency', normalized);
       }
     } catch {}
   };
 
   const activeCurrency = savedCurrency || 'BDT';
-  const currencySymbol = DEFAULT_CURRENCY_SYMBOLS[activeCurrency] || '৳';
+  const currencySymbol = getCurrencySymbol(activeCurrency);
 
   const selectedPkg =
     wishlistPackages.find((p: any) => Number(p.package_id || p.id) === selectedPkgId) ||
     (wishlistPackages.length > 0 ? wishlistPackages[0] : null);
 
-  const isYearly = billingCycle === 'YEARLY';
-  const currKey = `${activeCurrency.toLowerCase()}_per_month`;
-  const monthlyRate = Number(selectedPkg ? selectedPkg[currKey] ?? selectedPkg.bdt_per_month ?? 0 : 0);
+  const isTrialPkg = Boolean(selectedPkg?.is_trial) || (selectedPkg ? Number(selectedPkg.bdt_per_month ?? -1) === 0 : false);
+  const trialDays = Number(selectedPkg?.trial_days || 14);
+  const trialAlreadyUsed = Boolean(creator?.has_used_trial);
+  const isYearly = !isTrialPkg && billingCycle === 'YEARLY';
+  const monthlyRate = isTrialPkg ? 0 : getPackageMonthlyRate(selectedPkg, activeCurrency);
+  const currencyUnconfiguredForPlan = Boolean(selectedPkg && !isTrialPkg && monthlyRate <= 0);
   const baseAmount = Number((isYearly ? monthlyRate * 12 : monthlyRate).toFixed(2));
 
   const discountPercentage = appliedPromo ? Number(appliedPromo.discount_percentage || 0) : 0;
@@ -147,6 +171,7 @@ function CheckoutContent() {
     ? Number(((baseAmount * discountPercentage) / 100).toFixed(2))
     : 0;
   const finalAmount = Math.max(0, Number((baseAmount - discountAmount).toFixed(2)));
+  const isZeroBalance = isTrialPkg || (!currencyUnconfiguredForPlan && finalAmount <= 0);
 
   const applyCode = async (rawCode: string) => {
     const cleanCode = rawCode.trim().toUpperCase();
@@ -227,16 +252,20 @@ function CheckoutContent() {
         body: JSON.stringify({
           creatorId: creator.id,
           packageId: Number(selectedPkg.package_id || selectedPkg.id),
-          billingCycle: billingCycle.toLowerCase(),
+          billingCycle: isTrialPkg ? 'trial' : billingCycle.toLowerCase(),
           currency: activeCurrency,
           promoCode: appliedPromo?.code || null,
-          createOnly: true,
+          createOnly: !isZeroBalance,
         }),
       });
 
       const data = await res.json();
       if (typeof data.merchantConfigured === 'boolean') {
         setMerchantConfigured(data.merchantConfigured);
+      }
+      if (data.success && (data.activated || data.settled) && data.redirectUrl) {
+        router.push(data.redirectUrl);
+        return;
       }
       if (data.success && data.paymentId) {
         router.push(`/creator/${creator.id}/payments/${data.paymentId}/pay`);
@@ -355,12 +384,12 @@ function CheckoutContent() {
                     {t("Subscription Checkout")}</h1>
                   <span
                     className={`px-2 py-0.5 rounded border text-[10px] font-medium ${
-                      merchantConfigured
+                      isZeroBalance || merchantConfigured
                         ? 'bg-primary/10 border-primary/20 text-primary'
                         : 'bg-secondary/10 border-secondary/30 text-secondary'
                     }`}
                   >
-                    {merchantConfigured ? 'Online Payment Ready' : 'Support Assisted Settlement'}
+                    {isTrialPkg ? `${trialDays}-Day Free Trial` : isZeroBalance ? 'Free Activation' : merchantConfigured ? 'Online Payment Ready' : 'Support Assisted Settlement'}
                   </span>
                 </div>
                 <p className="text-slate-500 text-xs mt-0.5">
@@ -402,7 +431,8 @@ function CheckoutContent() {
                     {wishlistPackages.map((pkg: any) => {
                       const pkgIdNumber = Number(pkg.package_id || pkg.id);
                       const isSelected = selectedPkgId === pkgIdNumber;
-                      const itemMonthly = Number(pkg[currKey] ?? pkg.bdt_per_month ?? 0);
+                      const itemIsTrial = Boolean(pkg.is_trial) || Number(pkg.bdt_per_month ?? -1) === 0;
+                      const itemMonthly = itemIsTrial ? 0 : getPackageMonthlyRate(pkg, activeCurrency);
                       const itemPrice = isYearly ? itemMonthly * 12 : itemMonthly;
 
                       return (
@@ -490,6 +520,14 @@ function CheckoutContent() {
                     <div className="space-y-1.5">
                       <label className="block text-[11px] font-medium text-slate-700">
                         {t("Billing Cycle")}</label>
+                      {isTrialPkg ? (
+                        <div className="p-2.5 rounded border border-slate-900 bg-slate-50 text-slate-900 font-semibold">
+                          <span className="block text-xs">{trialDays}-{t("Day Free Trial")}</span>
+                          <span className="block text-[10px] text-slate-500 mt-0.5 font-normal">
+                            {t("One-time trial period · upgrade to a paid plan afterward")}
+                          </span>
+                        </div>
+                      ) : (
                       <div className="grid grid-cols-2 gap-2">
                         <button
                           type="button"
@@ -516,17 +554,37 @@ function CheckoutContent() {
                           <span className="block text-[10px] text-slate-500 mt-0.5 font-normal">{t("365 Days Term")}</span>
                         </button>
                       </div>
+                      )}
                     </div>
 
                     <div className="space-y-1.5">
                       <label className="block text-[11px] font-medium text-slate-700">
                         {t("Billing Currency")}</label>
-                      <div className="p-2.5 rounded border border-slate-200 bg-slate-50 flex items-center justify-between">
-                        <span className="font-mono font-semibold text-slate-900">
-                          BDT (৳)
-                        </span>
-                        <span className="text-[10px] text-slate-500">{t("Bangladeshi Taka")}</span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {availableCurrencies.map((c: any) => {
+                          const code = String(c.code || 'BDT').toUpperCase();
+                          const active = activeCurrency === code;
+                          return (
+                            <button
+                              key={code}
+                              type="button"
+                              onClick={() => handleCurrencyChange(code)}
+                              className={`px-2.5 py-2 rounded border text-[11px] font-mono cursor-pointer transition-colors ${
+                                active
+                                  ? 'border-slate-900 bg-slate-900 text-white font-semibold'
+                                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                              }`}
+                            >
+                              {code} ({c.symbol || getCurrencySymbol(code)})
+                            </button>
+                          );
+                        })}
                       </div>
+                      {currencyUnconfiguredForPlan && (
+                        <p className="text-[11px] text-secondary font-medium pt-1">
+                          {t("This plan does not have a rate configured in")} {activeCurrency}. {t("Please choose another currency.")}
+                        </p>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -611,7 +669,7 @@ function CheckoutContent() {
                   <div className="flex justify-between text-slate-600">
                     <span>{t("Term")}</span>
                     <span className="font-medium text-slate-900 capitalize">
-                      {isYearly ? 'Yearly (365 days)' : 'Monthly (30 days)'}
+                      {isTrialPkg ? `${trialDays}-Day Free Trial` : isYearly ? 'Yearly (365 days)' : 'Monthly (30 days)'}
                     </span>
                   </div>
                   <div className="flex justify-between text-slate-600">
@@ -638,7 +696,32 @@ function CheckoutContent() {
                   </div>
                 </div>
 
-                {!merchantConfigured ? (
+                {isTrialPkg && trialAlreadyUsed ? (
+                  <div className="p-3.5 rounded bg-secondary/10 border border-secondary/30 space-y-2">
+                    <p className="text-[11px] font-medium text-secondary leading-relaxed">
+                      {t("Your one-time free trial has already been used. Please choose a paid plan to upgrade your workspace.")}
+                    </p>
+                    <Link
+                      href="/packages"
+                      className="block w-full py-2 px-4 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs text-center transition-colors"
+                    >
+                      {t("Browse Paid Packages")}
+                    </Link>
+                  </div>
+                ) : isZeroBalance ? (
+                  <div className="space-y-2">
+                    <button
+                      type="submit"
+                      disabled={loading}
+                      className="w-full py-2.5 px-4 rounded bg-primary hover:bg-primary/90 text-white font-medium text-xs transition-colors cursor-pointer disabled:opacity-50"
+                    >
+                      {loading ? t('Activating...') : isTrialPkg ? t('Activate {{days}}-Day Free Trial →', { days: trialDays }) : t('Activate Free Plan Now →')}
+                    </button>
+                    <p className="text-[11px] text-slate-500 text-center leading-relaxed">
+                      {t("Instant activation with zero payment due. Limited to one trial per creator account.")}
+                    </p>
+                  </div>
+                ) : !merchantConfigured ? (
                   <div className="p-3.5 rounded bg-secondary/5 border border-secondary/30 space-y-2.5">
                     <div className="space-y-1">
                       <h3 className="text-xs font-semibold text-slate-900">
@@ -649,7 +732,7 @@ function CheckoutContent() {
                     <div className="flex flex-col gap-2">
                       <button
                         type="submit"
-                        disabled={loading}
+                        disabled={loading || currencyUnconfiguredForPlan}
                         className="w-full py-2 px-4 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs transition-colors cursor-pointer disabled:opacity-50"
                       >
                         {loading ? 'Creating Invoice...' : 'Generate Invoice & View Support Details →'}
@@ -665,7 +748,7 @@ function CheckoutContent() {
                   <div className="space-y-2">
                     <button
                       type="submit"
-                      disabled={loading}
+                      disabled={loading || currencyUnconfiguredForPlan}
                       className="w-full py-2.5 px-4 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs transition-colors cursor-pointer disabled:opacity-50"
                     >
                       {loading ? 'Preparing Checkout...' : 'Proceed to Payment →'}

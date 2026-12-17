@@ -87,6 +87,8 @@ export interface ThemeRecord {
     slug: string;
     category: string;
     description?: string | null;
+    image?: string | null;
+    image_id?: string | null;
     preview_image?: string | null;
     status: 'draft' | 'published' | 'archived';
     is_published: boolean;
@@ -123,6 +125,8 @@ export interface CreatorThemeRecord {
     slug: string;
     category: string;
     description?: string | null;
+    image?: string | null;
+    image_id?: string | null;
     preview_image?: string | null;
     design_tokens: ThemeDesignTokens;
     navbar_data: PuckDataShape;

@@ -3,6 +3,7 @@ import { queryDb } from 'src/lib/database/db';
 import { getCreatorSession } from 'src/lib/middleware/creator';
 import { fetchPromoByCode } from 'src/lib/redis/redisClient';
 import { checkRateLimit, getClientIp } from 'src/lib/security/shield';
+import { getPackageMonthlyRate, normalizePaystationCurrency } from 'src/lib/paystation/currencies';
 
 export async function POST(request: any) {
   try {
@@ -28,7 +29,7 @@ export async function POST(request: any) {
     const creatorId = sessionCreator?.id ? Number(sessionCreator.id) : null;
     const packageId = body.packageId ? Number(body.packageId) : null;
     const billingCycle = String(body.billingCycle || 'monthly').toLowerCase() === 'yearly' ? 'yearly' : 'monthly';
-    const currency = String(body.currency || 'BDT').toUpperCase();
+    const currency = normalizePaystationCurrency(body.currency, 'BDT');
 
     if (!rawCode) {
       return NextResponse.json(
@@ -121,8 +122,8 @@ export async function POST(request: any) {
       if (pkgRes.rows.length > 0) {
         const pkg = pkgRes.rows[0];
         const isYearly = billingCycle === 'yearly';
-        const monthlyRate = Number(pkg.bdt_per_month ?? 0);
-        baseAmount = isYearly ? monthlyRate * 12 : monthlyRate;
+        const monthlyRate = getPackageMonthlyRate(pkg, currency);
+        baseAmount = Number((isYearly ? monthlyRate * 12 : monthlyRate).toFixed(2));
         const discountPct = Number(promo.discount_percentage || 0);
         discountAmount = Number(((baseAmount * discountPct) / 100).toFixed(2));
         finalAmount = Math.max(0, Number((baseAmount - discountAmount).toFixed(2)));
@@ -131,6 +132,7 @@ export async function POST(request: any) {
 
     return NextResponse.json({
       success: true,
+      currency,
       promo: {
         id: Number(promo.id),
         name: promo.name,

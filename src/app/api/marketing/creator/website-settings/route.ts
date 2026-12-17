@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { getCreatorSession, invalidateWebsiteCache } from 'src/lib/middleware/creator';
+import { normalizeWebsiteFont } from 'src/lib/themes/fonts';
 export async function GET(request: any) {
     try {
         const sessionCreator = await getCreatorSession(request);
@@ -79,6 +80,14 @@ export async function POST(request: any) {
         if (body.theme) {
             websiteUpdates.push(`theme = $${wIdx++}`);
             websiteValues.push(body.theme);
+        }
+        if (body.font_family !== undefined || body.fontFamily !== undefined) {
+            websiteUpdates.push(`font_family = $${wIdx++}`);
+            websiteValues.push(normalizeWebsiteFont(body.font_family ?? body.fontFamily, 'Inter'));
+        }
+        if (body.heading_font !== undefined || body.headingFont !== undefined) {
+            websiteUpdates.push(`heading_font = $${wIdx++}`);
+            websiteValues.push(normalizeWebsiteFont(body.heading_font ?? body.headingFont, 'Inter'));
         }
         if (body.is_published !== undefined) {
             websiteUpdates.push(`status = $${wIdx++}`);

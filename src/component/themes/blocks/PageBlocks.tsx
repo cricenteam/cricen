@@ -584,8 +584,8 @@ function HeroCampusRenderer({
                     </>
                 )}
 
-                {typeof ContentSlot === 'function' ? (
-                    <ContentSlot minEmptyHeight={72} collisionAxis="y" className="w-full flex flex-col gap-5" />
+                {(!hasLegacyContent || puck?.isEditing) && typeof ContentSlot === 'function' ? (
+                    <ContentSlot minEmptyHeight={puck?.isEditing ? 72 : 0} collisionAxis="y" className="w-full flex flex-col gap-5" />
                 ) : null}
             </div>
         </section>
@@ -727,8 +727,8 @@ export const FeatureHighlightsBlock: ComponentConfig<any> = {
                             {description && <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{description}</p>}
                         </div>
                     )}
-                    {typeof HeaderSlot === 'function' ? (
-                        <HeaderSlot minEmptyHeight={40} collisionAxis="y" className="flex flex-col gap-2 max-w-2xl mx-auto" />
+                    {(!hasLegacyHeader || puck?.isEditing) && typeof HeaderSlot === 'function' ? (
+                        <HeaderSlot minEmptyHeight={puck?.isEditing ? 40 : 0} collisionAxis="y" className="flex flex-col gap-2 max-w-2xl mx-auto" />
                     ) : null}
                     {hasLegacyCards && (
                         <div className={`grid ${getResponsiveGridClass(columnsMobile, columnsTablet, columnsDesktop)} gap-5`}>
@@ -753,8 +753,8 @@ export const FeatureHighlightsBlock: ComponentConfig<any> = {
                             ))}
                         </div>
                     )}
-                    {typeof ContentSlot === 'function' ? (
-                        <ContentSlot minEmptyHeight={80} collisionAxis="y" className="w-full flex flex-col gap-6" />
+                    {(!hasLegacyCards || puck?.isEditing) && typeof ContentSlot === 'function' ? (
+                        <ContentSlot minEmptyHeight={puck?.isEditing ? 80 : 0} collisionAxis="y" className="w-full flex flex-col gap-6" />
                     ) : null}
                 </div>
             </section>
@@ -847,8 +847,8 @@ export const SplitShowcaseBlock: ComponentConfig<any> = {
                                 )}
                             </div>
                         )}
-                        {typeof LeftSlot === 'function' ? (
-                            <LeftSlot minEmptyHeight={80} collisionAxis="y" className="flex flex-col gap-3" />
+                        {(!hasLegacyLeft || puck?.isEditing) && typeof LeftSlot === 'function' ? (
+                            <LeftSlot minEmptyHeight={puck?.isEditing ? 80 : 0} collisionAxis="y" className="flex flex-col gap-3" />
                         ) : null}
                     </div>
 
@@ -861,8 +861,8 @@ export const SplitShowcaseBlock: ComponentConfig<any> = {
                                 <img draggable={false} src={imageUrl} alt={title || 'Showcase'} className="w-full h-full object-cover" />
                             </div>
                         )}
-                        {typeof RightSlot === 'function' ? (
-                            <RightSlot minEmptyHeight={80} collisionAxis="y" className="flex flex-col gap-4" />
+                        {(!hasLegacyRight || puck?.isEditing) && typeof RightSlot === 'function' ? (
+                            <RightSlot minEmptyHeight={puck?.isEditing ? 80 : 0} collisionAxis="y" className="flex flex-col gap-4" />
                         ) : null}
                     </div>
                 </div>
@@ -927,8 +927,8 @@ export const AdmissionCtaBlock: ComponentConfig<any> = {
                                 {description && <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{description}</p>}
                             </>
                         )}
-                        {typeof LeftSlot === 'function' ? (
-                            <LeftSlot minEmptyHeight={48} collisionAxis="y" className="flex flex-col gap-2" />
+                        {(!hasLegacyLeft || puck?.isEditing) && typeof LeftSlot === 'function' ? (
+                            <LeftSlot minEmptyHeight={puck?.isEditing ? 48 : 0} collisionAxis="y" className="flex flex-col gap-2" />
                         ) : null}
                     </div>
                     <div className="shrink-0 w-full md:w-auto">
@@ -946,8 +946,8 @@ export const AdmissionCtaBlock: ComponentConfig<any> = {
                                 )}
                             </div>
                         )}
-                        {typeof RightSlot === 'function' ? (
-                            <RightSlot minEmptyHeight={44} collisionAxis="dynamic" className="flex flex-wrap items-center gap-3" />
+                        {(!hasLegacyRight || puck?.isEditing) && typeof RightSlot === 'function' ? (
+                            <RightSlot minEmptyHeight={puck?.isEditing ? 44 : 0} collisionAxis="dynamic" className="flex flex-wrap items-center gap-3" />
                         ) : null}
                     </div>
                 </div>
@@ -1497,8 +1497,8 @@ function FaqAccordionRenderer({ puck, HeaderSlot, ItemsSlot, heading, items = []
         <section ref={puck?.dragRef} style={box.style} className={`w-full py-14 px-4 sm:px-6 lg:px-8 ${box.className}`}>
             <div className="max-w-4xl mx-auto space-y-6">
                 {heading && <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white text-center">{heading}</h2>}
-                {typeof HeaderSlot === 'function' ? (
-                    <HeaderSlot minEmptyHeight={32} collisionAxis="y" className="flex flex-col gap-2" />
+                {(!heading || puck?.isEditing) && typeof HeaderSlot === 'function' ? (
+                    <HeaderSlot minEmptyHeight={puck?.isEditing ? 32 : 0} collisionAxis="y" className="flex flex-col gap-2" />
                 ) : null}
                 {Array.isArray(items) && items.length > 0 && (
                     <div className="space-y-3">
@@ -1528,8 +1528,8 @@ function FaqAccordionRenderer({ puck, HeaderSlot, ItemsSlot, heading, items = []
                         })}
                     </div>
                 )}
-                {typeof ItemsSlot === 'function' ? (
-                    <ItemsSlot minEmptyHeight={48} collisionAxis="y" className="flex flex-col gap-3" />
+                {(!(Array.isArray(items) && items.length > 0) || puck?.isEditing) && typeof ItemsSlot === 'function' ? (
+                    <ItemsSlot minEmptyHeight={puck?.isEditing ? 48 : 0} collisionAxis="y" className="flex flex-col gap-3" />
                 ) : null}
             </div>
         </section>
@@ -1592,8 +1592,8 @@ export const ContactStripBlock: ComponentConfig<any> = {
                                 </div>
                             </>
                         )}
-                        {typeof LeftSlot === 'function' ? (
-                            <LeftSlot minEmptyHeight={40} collisionAxis="y" className="flex flex-col gap-2" />
+                        {(!heading || puck?.isEditing) && typeof LeftSlot === 'function' ? (
+                            <LeftSlot minEmptyHeight={puck?.isEditing ? 40 : 0} collisionAxis="y" className="flex flex-col gap-2" />
                         ) : null}
                     </div>
                     <div className="shrink-0 flex flex-wrap items-center gap-3">
@@ -1610,8 +1610,8 @@ export const ContactStripBlock: ComponentConfig<any> = {
                                 <FiArrowRight className="w-3.5 h-3.5" />
                             </Link>
                         )}
-                        {typeof RightSlot === 'function' ? (
-                            <RightSlot minEmptyHeight={36} collisionAxis="dynamic" className="flex flex-wrap items-center gap-2" />
+                        {(!ctaLabel || puck?.isEditing) && typeof RightSlot === 'function' ? (
+                            <RightSlot minEmptyHeight={puck?.isEditing ? 36 : 0} collisionAxis="dynamic" className="flex flex-wrap items-center gap-2" />
                         ) : null}
                     </div>
                 </div>
@@ -1677,7 +1677,7 @@ export const ImageBannerBlock: ComponentConfig<any> = {
                     <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/70 to-transparent text-white space-y-2">
                         {caption && <div className="text-sm font-semibold">{caption}</div>}
                         {typeof OverlaySlot === 'function' ? (
-                            <OverlaySlot minEmptyHeight={24} collisionAxis="y" className="flex flex-col gap-2" />
+                            <OverlaySlot minEmptyHeight={puck?.isEditing ? 24 : 0} collisionAxis="y" className="flex flex-col gap-2" />
                         ) : null}
                     </div>
                 </div>
@@ -1848,10 +1848,10 @@ function DesktopAppDownloadRenderer({
             >
                 <div className={isCentered ? 'max-w-2xl space-y-4 w-full' : 'lg:col-span-7 space-y-4'}>
                     {typeof HeaderSlot === 'function' ? (
-                        <HeaderSlot minEmptyHeight={48} collisionAxis="y" className="flex flex-col gap-3" />
+                        <HeaderSlot minEmptyHeight={isEditing ? 48 : 0} collisionAxis="y" className="flex flex-col gap-3" />
                     ) : null}
                     {typeof FeaturesSlot === 'function' ? (
-                        <FeaturesSlot minEmptyHeight={36} collisionAxis="y" className="grid grid-cols-1 gap-2 pt-1" />
+                        <FeaturesSlot minEmptyHeight={isEditing ? 36 : 0} collisionAxis="y" className="grid grid-cols-1 gap-2 pt-1" />
                     ) : null}
                 </div>
 
@@ -1906,7 +1906,7 @@ function DesktopAppDownloadRenderer({
                             </span>
                         </a>
                         {typeof ActionsSlot === 'function' ? (
-                            <ActionsSlot minEmptyHeight={28} collisionAxis="dynamic" className="flex flex-wrap items-center gap-2" />
+                            <ActionsSlot minEmptyHeight={isEditing ? 28 : 0} collisionAxis="dynamic" className="flex flex-wrap items-center gap-2" />
                         ) : null}
                     </div>
 
