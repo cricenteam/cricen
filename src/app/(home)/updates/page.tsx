@@ -10,7 +10,7 @@ function stripHtml(html: any) {
   return html.replace(/<[^>]*>?/gm, ' ').replace(/\s+/g, ' ').trim();
 }
 export default function UpdatesPage() {
-  const { t } = useTranslation('common');
+  const { t, lang } = useTranslation('common');
   const [updates, setUpdates] = useState<any>([]);
   const [loading, setLoading] = useState<any>(true);
   const [search, setSearch] = useState<any>('');
@@ -25,11 +25,11 @@ export default function UpdatesPage() {
         setUpdates(data.updates);
       }
       else {
-        setError(data?.error || 'Failed to load platform updates.');
+        setError(data?.error ? t(data.error) : t('Failed to load platform updates.'));
       }
     }
     catch (err: any) {
-      setError(err.message || 'Error fetching changelog updates.');
+      setError(err.message || t('Error fetching changelog updates.'));
     }
     finally {
       setLoading(false);
@@ -46,13 +46,13 @@ export default function UpdatesPage() {
           setUpdates(data.updates);
         }
         else {
-          setError(data?.error || 'Failed to load platform updates.');
+          setError(data?.error ? t(data.error) : t('Failed to load platform updates.'));
         }
       })
       .catch((err: any) => {
         if (!isMounted)
           return;
-        setError(err.message || 'Error fetching changelog updates.');
+        setError(err.message || t('Error fetching changelog updates.'));
       })
       .finally(() => {
         if (isMounted)
@@ -100,7 +100,9 @@ export default function UpdatesPage() {
           <h2 className="text-xl font-semibold text-slate-900 dark:text-white flex items-center gap-2">
             <BiBell className="text-secondary text-2xl" /> {t("All Releases")}</h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            {t("Showing")}{' '}{filteredUpdates.length} {t("product update")}{filteredUpdates.length === 1 ? '' : 's'}
+            {filteredUpdates.length === 1
+              ? t('Showing {{count}} product update', { count: 1 })
+              : t('Showing {{count}} product updates', { count: filteredUpdates.length })}
           </p>
         </div>
 
@@ -123,12 +125,12 @@ export default function UpdatesPage() {
           <BiBell />
         </div>
         <h3 className="text-base font-semibold text-slate-800 dark:text-slate-200">
-          {search ? 'No Matching Updates Found' : 'No Updates Published Yet'}
+          {search ? t('No Matching Updates Found') : t('No Updates Published Yet')}
         </h3>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 max-w-sm mx-auto leading-relaxed">
           {search
-            ? `No updates matched "${search}". Try checking for typos or searching a different keyword.`
-            : 'Exciting features and system updates will be announced here soon.'}
+            ? t('No updates matched "{{query}}". Try checking for typos or searching a different keyword.', { query: search })
+            : t('Exciting features and system updates will be announced here soon.')}
         </p>
         {search && (<button type="button" onClick={() => setSearch('')} className="mt-4 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors cursor-pointer">
           {t("Clear Search Filter")}</button>)}
@@ -136,7 +138,7 @@ export default function UpdatesPage() {
         {filteredUpdates.map((item: any) => {
           const releaseDateVal = item.release_date || item.created_at;
           const formattedDate = releaseDateVal
-            ? new Date(releaseDateVal).toLocaleDateString('en-US', {
+            ? new Date(releaseDateVal).toLocaleDateString(lang || 'en', {
               month: 'short',
               day: 'numeric',
               year: 'numeric',
@@ -147,7 +149,7 @@ export default function UpdatesPage() {
           return (<article key={item.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-secondary/50 rounded-2xl p-6 sm:p-7 shadow-xs hover:shadow-md transition-all space-y-3.5 group">
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <span className="inline-block px-2.5 py-0.5 rounded-full bg-secondary/10 text-secondary font-mono font-semibold text-xs border border-secondary/20">
-                {item.version || 'Release'}
+                {item.version || t('Release')}
               </span>
 
               {formattedDate && (<div className="flex items-center gap-1.5 text-xs text-slate-400 font-semibold">
@@ -163,7 +165,7 @@ export default function UpdatesPage() {
             </h3>
 
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              {summaryText || 'Click to view full release notes and feature improvements.'}
+              {summaryText || t('Click to view full release notes and feature improvements.')}
             </p>
 
             <div className="pt-2 flex items-center justify-between border-t border-slate-100 dark:border-slate-800/80">

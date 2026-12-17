@@ -95,8 +95,8 @@ export default function SystemsPanelsPage() {
                     <Icon />
                   </div>
                   <div>
-                    <h2 className="text-base font-semibold text-slate-900 dark:text-white">{panel.title}</h2>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">{panel.audience}</p>
+                    <h2 className="text-base font-semibold text-slate-900 dark:text-white">{t(panel.title)}</h2>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">{t(panel.audience)}</p>
                   </div>
                 </div>
 
@@ -104,7 +104,7 @@ export default function SystemsPanelsPage() {
                   {panel.points.map((point) => (
                     <li key={point} className="flex items-start gap-2">
                       <span className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" />
-                      <span>{point}</span>
+                      <span>{t(point)}</span>
                     </li>
                   ))}
                 </ul>

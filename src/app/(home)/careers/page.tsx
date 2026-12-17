@@ -191,8 +191,8 @@ export default function CareersPage() {
                 <div className="w-12 h-12 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-100 dark:border-slate-700 flex items-center justify-center text-primary text-2xl">
                   <Icon />
                 </div>
-                <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{perk.title}</h3>
-                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{perk.desc}</p>
+                <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{t(perk.title)}</h3>
+                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{t(perk.desc)}</p>
               </div>
             );
           })}
@@ -223,10 +223,10 @@ export default function CareersPage() {
               >
                 <div className="absolute -left-2.25 top-1 w-4 h-4 rounded-full bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-600 group-hover:border-primary group-hover:bg-primary/10 transition-all duration-300" />
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-primary block mb-1">
-                  0{idx + 1} • {team.focus}
+                  0{idx + 1} • {t(team.focus)}
                 </span>
-                <h3 className="text-2xl font-semibold text-slate-900 dark:text-white mb-2">{team.name}</h3>
-                <p className="text-base text-slate-500 dark:text-slate-400 leading-relaxed">{team.details}</p>
+                <h3 className="text-2xl font-semibold text-slate-900 dark:text-white mb-2">{t(team.name)}</h3>
+                <p className="text-base text-slate-500 dark:text-slate-400 leading-relaxed">{t(team.details)}</p>
               </div>
             ))}
           </div>
@@ -246,8 +246,8 @@ export default function CareersPage() {
             {HIRING_PROCESS.map((item) => (
               <div key={item.step} className="p-6 rounded-3xl bg-white/5 border border-white/10 space-y-2">
                 <span className="text-xs font-mono font-bold text-primary-light">{t("STEP")}{' '}{item.step}</span>
-                <h3 className="text-base font-semibold text-white">{item.title}</h3>
-                <p className="text-xs text-slate-300 leading-relaxed">{item.desc}</p>
+                <h3 className="text-base font-semibold text-white">{t(item.title)}</h3>
+                <p className="text-xs text-slate-300 leading-relaxed">{t(item.desc)}</p>
               </div>
             ))}
           </div>

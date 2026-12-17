@@ -101,7 +101,7 @@ const Footer = () => {
             </li>
             <li>
               <Link href={creator?.id ? `/creator/${creator.id}/workspace` : '/creator/login'} className=" transition-colors">
-                {creator?.id ? 'Manage Workspace' : 'Creator Studio Login'}
+                {creator?.id ? t('Manage Workspace') : t('Creator Studio Login')}
               </Link>
             </li>
           </ul>
@@ -139,14 +139,14 @@ const Footer = () => {
         </div>
       </div>
       <div className="space-y-1 flex flex-col items-center justify-center">
-        <Image src={'/icon.png'} alt='cricen logo' width={500} height={500} className='w-20 md:w-48 lg:w-60'/>
+        <Image src={'/icon.png'} alt={`${SITE_NAME} ${t('Logo')}`} width={500} height={500} className='w-20 md:w-48 lg:w-60'/>
         <Link href="/" className="text-6xl sm:text-[130px] lg:text-[250px] uppercase font-semibold tracking-tight text-white hover:text-slate-200 transition-colors inline-block">
           {SITE_NAME}
         </Link>
       </div>
       <div className="w-full flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-white pt-2">
         <p className="text-center md:text-left font-normal">
-          {t("&copy")}{";"}{' '}{new Date().getFullYear()} {SITE_NAME}. {t('footer.allRightsReserved')}
+          &copy; {new Date().getFullYear()} {SITE_NAME}. {t('footer.allRightsReserved')}
         </p>
         <div className='w-auto flex flex-row items-center text-base sm:text-xl md:text-3xl justify-center gap-4'>
           <Link href={WA_LINK} className=" transition-colors">

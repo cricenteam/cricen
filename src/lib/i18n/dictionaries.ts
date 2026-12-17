@@ -358,7 +358,7 @@ function translateCore(trimmed: string, locale: SupportedLocale, depth = 0): str
 export function translateUiPhrase(rawText: string, locale: SupportedLocale): string | null {
   if (!rawText || locale === 'en') return null;
   const trimmed = rawText.replace(/\s+/g, ' ').trim();
-  if (!trimmed || trimmed.length < 2 || trimmed.length > 260) return null;
+  if (!trimmed || trimmed.length < 2 || trimmed.length > 800) return null;
   if (!/[a-zA-Z]{2,}/.test(trimmed)) return null;
 
   const translated = translateCore(trimmed, locale);

@@ -21,11 +21,11 @@ export default function FaqsPage() {
         setFaqs(data.faqs);
       }
       else {
-        setError(data?.error || 'Failed to load FAQs.');
+        setError(data?.error ? t(data.error) : t('Failed to load FAQs.'));
       }
     }
     catch (err: any) {
-      setError(err.message || 'Error fetching frequently asked questions.');
+      setError(err.message || t('Error fetching frequently asked questions.'));
     }
     finally {
       setLoading(false);
@@ -42,13 +42,13 @@ export default function FaqsPage() {
           setFaqs(data.faqs);
         }
         else {
-          setError(data?.error || 'Failed to load FAQs.');
+          setError(data?.error ? t(data.error) : t('Failed to load FAQs.'));
         }
       })
       .catch((err: any) => {
         if (!isMounted)
           return;
-        setError(err.message || 'Error fetching frequently asked questions.');
+        setError(err.message || t('Error fetching frequently asked questions.'));
       })
       .finally(() => {
         if (isMounted)
@@ -95,7 +95,9 @@ export default function FaqsPage() {
           <h2 className="text-xl font-semibold text-slate-900 dark:text-white flex items-center gap-2">
             <BiHelpCircle className="text-primary text-2xl" /> {t("Help & Support Answers")}</h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            {t("Showing")}{' '}{filteredFaqs.length} {t("frequently asked question")}{filteredFaqs.length === 1 ? '' : 's'}
+            {filteredFaqs.length === 1
+              ? t('Showing {{count}} frequently asked question', { count: 1 })
+              : t('Showing {{count}} frequently asked questions', { count: filteredFaqs.length })}
           </p>
         </div>
 
@@ -118,12 +120,12 @@ export default function FaqsPage() {
           <BiHelpCircle />
         </div>
         <h3 className="text-base font-semibold text-slate-800 dark:text-slate-100">
-          {search ? 'No Matching Answers Found' : 'No FAQs Published Yet'}
+          {search ? t('No Matching Answers Found') : t('No FAQs Published Yet')}
         </h3>
         <p className="text-xs text-slate-500 mt-1.5 max-w-sm mx-auto leading-relaxed">
           {search
-            ? `No question or answer matched "${search}". Try searching with different keywords or reach out to our team.`
-            : 'Help center answers will appear here soon.'}
+            ? t('No question or answer matched "{{query}}". Try searching with different keywords or reach out to our team.', { query: search })
+            : t('Help center answers will appear here soon.')}
         </p>
         {search && (<button type="button" onClick={() => setSearch('')} className="mt-4 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors cursor-pointer">
           {t("Clear Search Filter")}</button>)}

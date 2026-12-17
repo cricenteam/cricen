@@ -39,7 +39,7 @@ export default function PublicThemePreviewPage() {
             .then((json) => {
                 if (cancelled) return;
                 if (!json?.success || !json.theme) {
-                    setError(json?.error || 'Theme not found');
+                    setError(json?.error ? t(json.error) : t('Theme not found'));
                     return;
                 }
                 setTheme(json.theme);
@@ -48,7 +48,7 @@ export default function PublicThemePreviewPage() {
                 if (homePg) setSelectedSlug(homePg.slug);
             })
             .catch((err) => {
-                if (!cancelled) setError(err?.message || 'Failed to load theme');
+                if (!cancelled) setError(err?.message || t('Failed to load theme'));
             })
             .finally(() => {
                 if (!cancelled) setLoading(false);
@@ -127,7 +127,7 @@ export default function PublicThemePreviewPage() {
     if (error || !theme) {
         return (
             <div className="max-w-xl mx-auto px-4 py-20 text-center space-y-4">
-                <h1 className="text-lg font-semibold text-slate-900 dark:text-white">{error || 'Theme not found'}</h1>
+                <h1 className="text-lg font-semibold text-slate-900 dark:text-white">{error || t('Theme not found')}</h1>
                 <Link
                     href="/themes"
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-white text-xs font-semibold"
@@ -164,7 +164,7 @@ export default function PublicThemePreviewPage() {
                                 )}
                             </div>
                             <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                                {theme.category} {t("&bull")}{";"}{' '}{pages.length} {t("Pages")}</span>
+                                {theme.category ? t(theme.category) : ''} • {pages.length} {t("Pages")}</span>
                         </div>
                     </div>
 
@@ -217,7 +217,7 @@ export default function PublicThemePreviewPage() {
                             title={t("Toggle Light / Dark Mode Preview")}
                         >
                             {darkPreview ? <FiSun className="w-3.5 h-3.5" /> : <FiMoon className="w-3.5 h-3.5" />}
-                            <span>{darkPreview ? 'Light' : 'Dark'}</span>
+                            <span>{darkPreview ? t('Light') : t('Dark')}</span>
                         </button>
 
                         <button
@@ -234,7 +234,7 @@ export default function PublicThemePreviewPage() {
                             href={creator?.id ? `/creator/${creator.id}/workspace` : '/creator/login'}
                             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-secondary hover:bg-secondary-dark text-white font-semibold transition-colors"
                         >
-                            <span>{creator?.id ? 'Apply in Workspace' : 'Login to Use'}</span>
+                            <span>{creator?.id ? t('Apply in Workspace') : t('Login to Use')}</span>
                             <FiExternalLink className="w-3 h-3" />
                         </Link>
                     </div>

@@ -13,7 +13,7 @@ function extractYoutubeId(url: any) {
     return match && match[2].length === 11 ? match[2] : null;
 }
 export default function TutorialsPage() {
-  const { t } = useTranslation('common');
+  const { t, lang } = useTranslation('common');
     const [tutorials, setTutorials] = useState<any>([]);
     const [loading, setLoading] = useState<any>(true);
     const [search, setSearch] = useState<any>('');
@@ -28,11 +28,11 @@ export default function TutorialsPage() {
                 setTutorials(data.tutorials);
             }
             else {
-                setError(data?.error || 'Failed to load video tutorials.');
+                setError(data?.error ? t(data.error) : t('Failed to load video tutorials.'));
             }
         }
         catch (err: any) {
-            setError(err.message || 'Error fetching tutorials.');
+            setError(err.message || t('Error fetching tutorials.'));
         }
         finally {
             setLoading(false);
@@ -49,13 +49,13 @@ export default function TutorialsPage() {
                 setTutorials(data.tutorials);
             }
             else {
-                setError(data?.error || 'Failed to load video tutorials.');
+                setError(data?.error ? t(data.error) : t('Failed to load video tutorials.'));
             }
         })
             .catch((err: any) => {
             if (!isMounted)
                 return;
-            setError(err.message || 'Error fetching tutorials.');
+            setError(err.message || t('Error fetching tutorials.'));
         })
             .finally(() => {
             if (isMounted)
@@ -99,7 +99,9 @@ export default function TutorialsPage() {
             <h2 className="text-xl font-semibold text-slate-900 dark:text-white flex items-center gap-2">
               <BiVideo className="text-secondary text-2xl"/> {t("Video Masterclasses")}</h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              {t("Showing")}{' '}{filteredTutorials.length} {t("video tutorial")}{filteredTutorials.length === 1 ? '' : 's'}
+              {filteredTutorials.length === 1
+                ? t('Showing {{count}} video tutorial', { count: 1 })
+                : t('Showing {{count}} video tutorials', { count: filteredTutorials.length })}
             </p>
           </div>
 
@@ -122,12 +124,12 @@ export default function TutorialsPage() {
               <BiVideo />
             </div>
             <h3 className="text-base font-semibold text-slate-800 dark:text-slate-100">
-              {search ? 'No Matching Tutorials' : 'No Video Guides Found'}
+              {search ? t('No Matching Tutorials') : t('No Video Guides Found')}
             </h3>
             <p className="text-xs text-slate-500 mt-1.5 max-w-sm mx-auto leading-relaxed">
               {search
-                ? `No video tutorials matched "${search}". Try checking for typos or searching a different keyword.`
-                : 'New step-by-step masterclasses are being recorded and will appear here shortly.'}
+                ? t('No video tutorials matched "{{query}}". Try checking for typos or searching a different keyword.', { query: search })
+                : t('New step-by-step masterclasses are being recorded and will appear here shortly.')}
             </p>
             {search && (<button type="button" onClick={() => setSearch('')} className="mt-4 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors cursor-pointer">
                 {t("Clear Search Filter")}</button>)}
@@ -139,16 +141,16 @@ export default function TutorialsPage() {
                     ? `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`
                     : null;
                 const formattedDate = tut.created_at
-                    ? new Date(tut.created_at).toLocaleDateString('en-US', {
+                    ? new Date(tut.created_at).toLocaleDateString(lang || 'en', {
                         month: 'short',
                         day: 'numeric',
                         year: 'numeric',
                     })
                     : null;
-                return (<a key={tut.id} href={videoLink} target="_blank" rel="noopener noreferrer" className="group rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800/80 hover:border-secondary/40 transition-all duration-300 shadow-xs hover:shadow-xl hover:-translate-y-1 flex flex-col justify-between overflow-hidden cursor-pointer" title={`Watch "${tut.title}" on YouTube`}>
+                return (<a key={tut.id} href={videoLink} target="_blank" rel="noopener noreferrer" className="group rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800/80 hover:border-secondary/40 transition-all duration-300 shadow-xs hover:shadow-xl hover:-translate-y-1 flex flex-col justify-between overflow-hidden cursor-pointer" title={t('Watch "{{title}}" on YouTube', { title: tut.title })}>
                   <div>
                     <div className="relative aspect-16/10 overflow-hidden bg-slate-900 flex items-center justify-center">
-                      {thumbUrl ? (<Image src={thumbUrl} alt={tut.title || 'Tutorial video cover'} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-cover group-hover:scale-105 transition-transform duration-500"/>) : (<div className="w-full h-full bg-linear-to-br from-slate-900 via-slate-800 to-slate-950 flex flex-col items-center justify-center text-slate-400 p-6 text-center">
+                      {thumbUrl ? (<Image src={thumbUrl} alt={tut.title || t('Tutorial video cover')} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-cover group-hover:scale-105 transition-transform duration-500"/>) : (<div className="w-full h-full bg-linear-to-br from-slate-900 via-slate-800 to-slate-950 flex flex-col items-center justify-center text-slate-400 p-6 text-center">
                           <BiVideo className="text-4xl text-slate-500 mb-2"/>
                           <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
                             {t("YouTube Guide")}</span>

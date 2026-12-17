@@ -65,7 +65,7 @@ function splitContentByImages(content: any, imageCount: any) {
   }
 }
 export default function SingleBlogPage({ params }: any) {
-  const { t } = useTranslation('common');
+  const { t, lang } = useTranslation('common');
   const unwrappedParams: any = use(params);
   const slug = unwrappedParams?.slug;
   const [blog, setBlog] = useState<any>(null);
@@ -86,11 +86,11 @@ export default function SingleBlogPage({ params }: any) {
           setBlog(data.blog);
         }
         else {
-          setError(data.error || 'Article not found or unpublished.');
+          setError(data.error ? t(data.error) : t('Article not found or unpublished.'));
         }
       }
       catch (err: any) {
-        setError(err.message || 'Failed to load article.');
+        setError(err.message || t('Failed to load article.'));
       }
       finally {
         setLoading(false);
@@ -116,7 +116,7 @@ export default function SingleBlogPage({ params }: any) {
         </div>
         <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{t("Article Unavailable")}</h2>
         <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-          {error || 'The requested article could not be found or has not been published.'}
+          {error || t('The requested article could not be found or has not been published.')}
         </p>
         <Link href="/blogs" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors cursor-pointer">
           <BiArrowBack /> {t("Back to Articles Directory")}</Link>
@@ -142,13 +142,13 @@ export default function SingleBlogPage({ params }: any) {
   const imageCount = images.length;
   const contentChunks = splitContentByImages(blog.content, imageCount);
   const publishedDate = blog.published_at
-    ? new Date(blog.published_at).toLocaleDateString('en-US', {
+    ? new Date(blog.published_at).toLocaleDateString(lang || 'en', {
       month: 'long',
       day: 'numeric',
       year: 'numeric',
     })
     : blog.created_at
-      ? new Date(blog.created_at).toLocaleDateString('en-US', {
+      ? new Date(blog.created_at).toLocaleDateString(lang || 'en', {
         month: 'long',
         day: 'numeric',
         year: 'numeric',
@@ -160,7 +160,7 @@ export default function SingleBlogPage({ params }: any) {
       <div className="max-w-4xl mx-auto text-center space-y-2">
 
         <p className="text-lg sm:text-2xl font-medium text-white dark:text-white leading-relaxed tracking-tight">
-          {t("&ldquo")}{";"}{blog.summary || blog.excerpt}{t("&rdquo")}{";"}</p>
+          &ldquo;{blog.summary || blog.excerpt}&rdquo;</p>
       </div>
     </section>)}
 
@@ -182,7 +182,7 @@ export default function SingleBlogPage({ params }: any) {
 
           <button type="button" onClick={handleShare} className="self-start sm:self-auto px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer shrink-0" title={t("Share article link")}>
             {copied ? <BiCheck className="text-primary text-base" /> : <BiShareAlt className="text-base" />}
-            <span>{copied ? 'Link Copied!' : 'Share Article'}</span>
+            <span>{copied ? t('Link Copied!') : t('Share Article')}</span>
           </button>
         </div>
       </section>
@@ -192,7 +192,7 @@ export default function SingleBlogPage({ params }: any) {
           <div
             className={`relative rounded-2xl overflow-hidden bg-slate-950 border border-slate-200/80 dark:border-slate-800 shadow-sm cursor-pointer group ${selectedZoomImage === idx ? 'aspect-auto min-h-[420px] sm:min-h-[620px]' : 'aspect-16/10'}`}
             onClick={() => setSelectedZoomImage(selectedZoomImage === idx ? null : idx)}
-            title={selectedZoomImage === idx ? 'Click to collapse image' : 'Click to expand image inline'}
+            title={selectedZoomImage === idx ? t('Click to collapse image') : t('Click to expand image inline')}
           >
             <Image src={img.url} alt={img.title || blog.title || `Article Image ${idx + 1}`} fill priority={idx === 0} sizes="(max-width: 1200px) 100vw, 1200px" className={`${selectedZoomImage === idx ? 'object-contain' : 'object-cover group-hover:scale-[1.02]'} transition-transform duration-300`} />
             {img.caption && (<div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 text-xs text-white">

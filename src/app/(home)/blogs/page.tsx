@@ -21,11 +21,11 @@ export default function BlogsPage() {
                 setBlogs(data.blogs);
             }
             else {
-                setError(data?.error || 'Failed to load blog articles.');
+                setError(data?.error ? t(data.error) : t('Failed to load blog articles.'));
             }
         }
         catch (err: any) {
-            setError(err.message || 'Error fetching blog articles.');
+            setError(err.message || t('Error fetching blog articles.'));
         }
         finally {
             setLoading(false);
@@ -42,13 +42,13 @@ export default function BlogsPage() {
                 setBlogs(data.blogs);
             }
             else {
-                setError(data?.error || 'Failed to load blog articles.');
+                setError(data?.error ? t(data.error) : t('Failed to load blog articles.'));
             }
         })
             .catch((err: any) => {
             if (!isMounted)
                 return;
-            setError(err.message || 'Error fetching blog articles.');
+            setError(err.message || t('Error fetching blog articles.'));
         })
             .finally(() => {
             if (isMounted)
@@ -96,7 +96,9 @@ export default function BlogsPage() {
             <h2 className="text-xl font-semibold text-slate-900 dark:text-white flex items-center gap-2">
               <BiBookOpen className="text-primary text-2xl"/> {t("Latest Articles")}</h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              {t("Showing")}{' '}{filteredBlogs.length} {t("published article")}{filteredBlogs.length === 1 ? '' : 's'}
+              {filteredBlogs.length === 1
+                ? t('Showing {{count}} published article', { count: 1 })
+                : t('Showing {{count}} published articles', { count: filteredBlogs.length })}
             </p>
           </div>
 
@@ -119,12 +121,12 @@ export default function BlogsPage() {
               <BiBookOpen />
             </div>
             <h3 className="text-base font-semibold text-slate-800 dark:text-slate-100">
-              {search ? 'No Matching Articles' : 'No Published Articles Found'}
+              {search ? t('No Matching Articles') : t('No Published Articles Found')}
             </h3>
             <p className="text-xs text-slate-500 mt-1.5 max-w-sm mx-auto leading-relaxed">
               {search
-                ? `No articles matched "${search}". Try checking for typos or searching a different term.`
-                : 'Articles published in the developer portal will appear here.'}
+                ? t('No articles matched "{{query}}". Try checking for typos or searching a different term.', { query: search })
+                : t('Articles published in the developer portal will appear here.')}
             </p>
             {search && (<button type="button" onClick={() => setSearch('')} className="mt-4 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors cursor-pointer">
                 {t("Clear Search Filter")}</button>)}

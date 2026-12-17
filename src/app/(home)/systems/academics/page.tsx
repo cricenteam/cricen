@@ -213,9 +213,7 @@ export default function AcademicsPage() {
             variants={fadeUp}
             className="text-lg text-slate-500 dark:text-slate-400 leading-relaxed mb-14 max-w-4xl"
           >
-            From admissions and hierarchy setup to curriculum mapping, weekly timetables, attendance tracking,
-            examinations, promotions, and alumni archives—every institutional portal adapts dynamically with complete
-            tenant isolation.
+            {t('From admissions and hierarchy setup to curriculum mapping, weekly timetables, attendance tracking, examinations, promotions, and alumni archives—every institutional portal adapts dynamically with complete tenant isolation.')}
           </motion.p>
 
           <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-4">
@@ -249,8 +247,8 @@ export default function AcademicsPage() {
               <div className="p-3 bg-slate-50 dark:bg-slate-800/80 rounded-xl w-fit border border-slate-100 dark:border-slate-700">
                 {value.icon}
               </div>
-              <h2 className="text-xl font-semibold text-slate-900 dark:text-white tracking-tight">{value.title}</h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{value.desc}</p>
+              <h2 className="text-xl font-semibold text-slate-900 dark:text-white tracking-tight">{t(value.title)}</h2>
+              <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{t(value.desc)}</p>
             </motion.div>
           ))}
         </motion.div>
@@ -293,19 +291,19 @@ export default function AcademicsPage() {
                 <div className="absolute -left-2.25 top-1 w-4 h-4 rounded-full bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-600 group-hover:border-primary group-hover:bg-primary/10 transition-all duration-300" />
                 <div className="flex flex-wrap items-center gap-2 mb-2">
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">
-                    0{idx + 1} • {model.audience}
+                    0{idx + 1} • {t(model.audience)}
                   </span>
                   <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-medium">
-                    {t("Primary Anchor")}{":"}{' '}{model.anchor}
+                    {t("Primary Anchor")}{":"}{' '}{t(model.anchor)}
                   </span>
                 </div>
-                <h3 className="text-2xl font-semibold text-slate-900 dark:text-white mb-2">{model.title}</h3>
-                <p className="text-base text-slate-500 dark:text-slate-400 leading-relaxed mb-4">{model.desc}</p>
+                <h3 className="text-2xl font-semibold text-slate-900 dark:text-white mb-2">{t(model.title)}</h3>
+                <p className="text-base text-slate-500 dark:text-slate-400 leading-relaxed mb-4">{t(model.desc)}</p>
                 <div className="flex flex-wrap items-center gap-2 mb-2">
                   {model.flow.map((step, sIdx) => (
                     <React.Fragment key={sIdx}>
                       <span className="px-3 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200">
-                        {step}
+                        {t(step)}
                       </span>
                       {sIdx < model.flow.length - 1 && (
                         <span className="text-slate-400 text-xs font-bold">&rarr;</span>
@@ -313,7 +311,7 @@ export default function AcademicsPage() {
                     </React.Fragment>
                   ))}
                 </div>
-                <p className="text-xs text-slate-400 dark:text-slate-500">{model.rules}</p>
+                <p className="text-xs text-slate-400 dark:text-slate-500">{t(model.rules)}</p>
               </motion.div>
             ))}
           </motion.div>
@@ -353,12 +351,12 @@ export default function AcademicsPage() {
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-secondary">
-                  {domain.badge}
+                  {t(domain.badge)}
                 </span>
                 <FiLayers className="text-slate-400" />
               </div>
-              <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{domain.title}</h3>
-              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{domain.desc}</p>
+              <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{t(domain.title)}</h3>
+              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{t(domain.desc)}</p>
             </div>
           ))}
         </div>
@@ -419,15 +417,15 @@ export default function AcademicsPage() {
               <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
                 <div className="flex items-center gap-2.5">
                   <FiUsers className="text-primary" />
-                  <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{portal.role}</h3>
+                  <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{t(portal.role)}</h3>
                 </div>
-                <span className="text-xs text-slate-500 dark:text-slate-400">{portal.sub}</span>
+                <span className="text-xs text-slate-500 dark:text-slate-400">{t(portal.sub)}</span>
               </div>
               <ul className="space-y-2.5">
                 {portal.points.map((pt, i) => (
                   <li key={i} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
                     <FiCheckCircle className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                    <span>{pt}</span>
+                    <span>{t(pt)}</span>
                   </li>
                 ))}
               </ul>
@@ -464,9 +462,9 @@ export default function AcademicsPage() {
             <div key={svc.title} className="border-t border-slate-200 dark:border-slate-800 pt-6 space-y-2">
               <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white text-base">
                 <FiServer className="w-5 h-5 text-primary shrink-0" />
-                <span>{svc.title}</span>
+                <span>{t(svc.title)}</span>
               </div>
-              <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm leading-relaxed pl-7">{svc.desc}</p>
+              <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm leading-relaxed pl-7">{t(svc.desc)}</p>
             </div>
           ))}
         </div>

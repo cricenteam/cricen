@@ -44,7 +44,7 @@ export default function SystemsOverviewPage() {
           <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-slate-900 dark:text-white leading-tight">
             {t("Unified academic, finance, and portal infrastructure")}</h1>
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-            {t("Every campus provisioned through")}{' '}{SITE_NAME} runs with tenant-isolated data boundaries, configurable academic hierarchies, multi-gateway fee settlement, and dedicated stakeholder portals.
+            {t('Every campus provisioned through {{site}} runs with tenant-isolated data boundaries, configurable academic hierarchies, multi-gateway fee settlement, and dedicated stakeholder portals.', { site: SITE_NAME })}
           </p>
         </div>
 
@@ -60,9 +60,9 @@ export default function SystemsOverviewPage() {
                   <div className="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center text-2xl">
                     <Icon />
                   </div>
-                  <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{item.title}</h2>
+                  <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{t(item.title)}</h2>
                   <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                    {item.description}
+                    {t(item.description)}
                   </p>
                 </div>
 
@@ -70,7 +70,7 @@ export default function SystemsOverviewPage() {
                   href={item.href}
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
                 >
-                  <span>{item.cta}</span>
+                  <span>{t(item.cta)}</span>
                   <BiRightArrowAlt className="text-base" />
                 </Link>
               </div>

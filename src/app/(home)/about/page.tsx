@@ -88,8 +88,8 @@ const AboutPage = () => {
           <div className="p-3 bg-slate-50 dark:bg-slate-800/80 rounded-xl w-fit border border-slate-100 dark:border-slate-700">
             {value.icon}
           </div>
-          <h3 className="text-xl font-semibold text-slate-900 dark:text-white tracking-tight">{value.title}</h3>
-          <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{value.desc}</p>
+          <h3 className="text-xl font-semibold text-slate-900 dark:text-white tracking-tight">{t(value.title)}</h3>
+          <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{t(value.desc)}</p>
         </motion.div>))}
       </motion.div>
     </section>
@@ -119,8 +119,8 @@ const AboutPage = () => {
               {m.value}
               <span className="text-primary">{m.suffix}</span>
             </span>
-            <span className="text-base font-semibold text-slate-800 dark:text-slate-200 mb-1">{m.label}</span>
-            <span className="text-sm text-slate-400 dark:text-slate-500">{m.sub}</span>
+            <span className="text-base font-semibold text-slate-800 dark:text-slate-200 mb-1">{t(m.label)}</span>
+            <span className="text-sm text-slate-400 dark:text-slate-500">{t(m.sub)}</span>
           </motion.div>))}
         </motion.div>
       </div>
@@ -144,8 +144,8 @@ const AboutPage = () => {
         <motion.div className="flex flex-col gap-0" initial="hidden" whileInView="visible" viewport={{ once: false, margin: '-80px' }} variants={stagger}>
           {timeline.map((item: any, idx: any) => (<motion.div key={idx} variants={fadeUp} className="relative pl-10 pb-14 border-l-2 border-slate-200 dark:border-slate-700 last:border-transparent group">
             <div className="absolute -left-2.25 top-1 w-4 h-4 rounded-full bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-600 group-hover:border-primary group-hover:bg-primary/10 transition-all duration-300" />
-            <h3 className="text-2xl font-semibold text-slate-900 dark:text-white mb-3">{item.title}</h3>
-            <p className="text-base text-slate-500 dark:text-slate-400 leading-relaxed">{item.desc}</p>
+            <h3 className="text-2xl font-semibold text-slate-900 dark:text-white mb-3">{t(item.title)}</h3>
+            <p className="text-base text-slate-500 dark:text-slate-400 leading-relaxed">{t(item.desc)}</p>
           </motion.div>))}
         </motion.div>
       </div>
@@ -163,9 +163,9 @@ const AboutPage = () => {
         {managementPillars.map((pillar: any, index: any) => (<motion.div key={index} initial="hidden" whileInView="visible" viewport={{ once: false }} variants={fadeUp} className="border-t border-slate-200 dark:border-slate-800 pt-6 space-y-2">
           <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white text-base">
             {pillar.icon}
-            <span>{pillar.title}</span>
+            <span>{t(pillar.title)}</span>
           </div>
-          <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm leading-relaxed pl-7">{pillar.desc}</p>
+          <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm leading-relaxed pl-7">{t(pillar.desc)}</p>
         </motion.div>))}
       </div>
     </section>

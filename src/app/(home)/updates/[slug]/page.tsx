@@ -6,7 +6,7 @@ import { BiArrowBack, BiCalendar, BiBell, BiCheckCircle, BiLoaderAlt, BiTag, BiL
 import LoadingScreen from 'src/component/common/LoadingScreen';
 import useTranslation from 'next-translate/useTranslation';
 export default function SingleUpdatePage({ params }: any) {
-  const { t } = useTranslation('common');
+  const { t, lang } = useTranslation('common');
   const unwrappedParams: any = use(params);
   const slug = unwrappedParams?.slug;
   const [update, setUpdate] = useState<any>(null);
@@ -27,11 +27,11 @@ export default function SingleUpdatePage({ params }: any) {
           setRecentUpdates(data.recentUpdates || []);
         }
         else {
-          setError(data.error || 'Update not found.');
+          setError(data.error ? t(data.error) : t('Update not found.'));
         }
       }
       catch (err: any) {
-        setError(err.message || 'Failed to load update.');
+        setError(err.message || t('Failed to load update.'));
       }
       finally {
         setLoading(false);
@@ -49,7 +49,7 @@ export default function SingleUpdatePage({ params }: any) {
       </div>
       <h2 className="text-xl font-semibold text-slate-800 dark:text-slate-200">{t("Update Not Found")}</h2>
       <p className="text-xs text-slate-500 max-w-sm">
-        {error || 'The requested product announcement could not be found.'}
+        {error || t('The requested product announcement could not be found.')}
       </p>
       <Link href="/updates" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition-colors">
         <BiArrowBack />
@@ -58,7 +58,7 @@ export default function SingleUpdatePage({ params }: any) {
     </div>);
   }
   const releaseDateVal = update.release_date || update.created_at;
-  const formattedDate = new Date(releaseDateVal).toLocaleDateString('en-US', {
+  const formattedDate = new Date(releaseDateVal).toLocaleDateString(lang || 'en', {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
@@ -74,7 +74,7 @@ export default function SingleUpdatePage({ params }: any) {
         <div className="flex items-center gap-1.5 font-mono text-[11px] text-slate-400">
           <span>{t("Updates")}</span>
           <span>/</span>
-          <span className="text-secondary font-bold">{update.version || 'Release'}</span>
+          <span className="text-secondary font-bold">{update.version || t('Release')}</span>
         </div>
       </div>
 
@@ -113,7 +113,7 @@ export default function SingleUpdatePage({ params }: any) {
         <div className="mt-8 pt-8 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
           <div className="flex items-center gap-2">
             <BiCheckCircle className="text-secondary text-base" />
-            <span>{t("Published by")}{' '}{SITE_NAME} {t("Platform Architecture Team")}</span>
+            <span>{t('Published by {{site}} Platform Architecture Team', { site: SITE_NAME })}</span>
           </div>
 
           <Link href="/updates" className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold transition-colors">
@@ -127,9 +127,9 @@ export default function SingleUpdatePage({ params }: any) {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {recentUpdates.map((rec: any) => (<Link key={rec.id} href={`/updates/${rec.slug || rec.id}`} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-xs hover:border-secondary/40 dark:hover:border-secondary/40 hover:shadow-sm transition-all block group">
             <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1">
-              <span className="font-mono text-secondary font-bold">{rec.version || 'Release'}</span>
+              <span className="font-mono text-secondary font-bold">{rec.version || t('Release')}</span>
               <span>
-                {new Date(rec.release_date || rec.created_at).toLocaleDateString('en-US', {
+                {new Date(rec.release_date || rec.created_at).toLocaleDateString(lang || 'en', {
                   month: 'short',
                   day: 'numeric',
                 })}

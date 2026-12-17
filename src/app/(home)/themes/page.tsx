@@ -110,7 +110,7 @@ export default function PublicThemesPage() {
                                         : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                                 }`}
                             >
-                                {cat}
+                                {cat === 'ALL' ? __t('All') : __t(cat)}
                             </button>
                         ))}
                     </div>
@@ -150,7 +150,7 @@ export default function PublicThemesPage() {
                                         >
                                             <div className="flex items-center justify-between gap-2">
                                                 <span className="text-[10px] uppercase tracking-wider font-bold px-2.5 py-0.5 rounded-full bg-black/25">
-                                                    {t.category || 'Academic'}
+                                                    {__t(t.category || 'Academic')}
                                                 </span>
                                                 <div className="flex items-center gap-1.5">
                                                     {t.is_default && (
@@ -166,7 +166,7 @@ export default function PublicThemesPage() {
 
                                         <div className="p-5 space-y-3">
                                             <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 min-h-[2.25rem]">
-                                                {t.description || 'Complete responsive campus theme with Navbar, Footer, Sidebar, Cards, and all pages.'}
+                                                {t.description || __t('Complete responsive campus theme with Navbar, Footer, Sidebar, Cards, and all pages.')}
                                             </p>
 
                                             <div className="flex items-center justify-between gap-2 pt-1">
@@ -179,7 +179,7 @@ export default function PublicThemesPage() {
                                                     <span className="w-4 h-4 rounded-full border border-slate-300 dark:border-slate-700" style={{ backgroundColor: secondaryShades.dark }} title={__t("Secondary Dark")} />
                                                 </div>
                                                 <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                                                    {t.card_styles?.variant || 'elevated'} {__t("cards")}</span>
+                                                    {__t(t.card_styles?.variant || 'elevated')} {__t("cards")}</span>
                                             </div>
                                         </div>
                                     </div>
@@ -197,7 +197,7 @@ export default function PublicThemesPage() {
                                             className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:border-secondary text-slate-700 dark:text-slate-200 hover:text-secondary dark:hover:text-secondary-light text-xs font-semibold transition-colors"
                                         >
                                             <FiLayers className="w-3.5 h-3.5" />
-                                            <span>{creator?.id ? 'Use Theme' : 'Login'}</span>
+                                            <span>{creator?.id ? __t('Use Theme') : __t('Login')}</span>
                                         </Link>
                                     </div>
                                 </div>

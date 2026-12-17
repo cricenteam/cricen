@@ -5,7 +5,7 @@ import { BiFile, BiSearch, BiTime, BiCheck, BiLoaderAlt, BiCheckShield, BiChevro
 import LoadingScreen from 'src/component/common/LoadingScreen';
 import useTranslation from 'next-translate/useTranslation';
 export default function PoliciesPage() {
-  const { t } = useTranslation('common');
+  const { t, lang } = useTranslation('common');
     const [policies, setPolicies] = useState<any>([]);
     const [loading, setLoading] = useState<any>(true);
     const [openIndex, setOpenIndex] = useState<any>(0);
@@ -95,7 +95,9 @@ export default function PoliciesPage() {
               <span>{t("Official Policies Directory")}</span>
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              {t("Showing")}{' '}{filteredPolicies.length} {t("published document")}{filteredPolicies.length === 1 ? '' : 's'}{". "}{t("Click any policy to view its full details")}{"."}</p>
+              {filteredPolicies.length === 1
+                ? t('Showing {{count}} published document. Click any policy to view its full details.', { count: 1 })
+                : t('Showing {{count}} published documents. Click any policy to view its full details.', { count: filteredPolicies.length })}</p>
           </div>
 
           <button type="button" onClick={fetchPolicies} disabled={loading} className="self-start sm:self-auto flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-slate-900 text-xs font-semibold transition-colors cursor-pointer">
@@ -111,12 +113,12 @@ export default function PoliciesPage() {
               <BiFile />
             </div>
             <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              {searchTerm ? 'No Matching Policies Found' : 'No Policies Published Yet'}
+              {searchTerm ? t('No Matching Policies Found') : t('No Policies Published Yet')}
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
               {searchTerm
-                ? `No policy matched "${searchTerm}". Try searching with different keywords.`
-                : 'Legal compliance documentation will appear here soon.'}
+                ? t('No policy matched "{{query}}". Try searching with different keywords.', { query: searchTerm })
+                : t('Legal compliance documentation will appear here soon.')}
             </p>
             {searchTerm && (<button type="button" onClick={() => setSearchTerm('')} className="mt-2 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer">
                 {t("Clear Search Filter")}</button>)}
@@ -124,7 +126,7 @@ export default function PoliciesPage() {
             {filteredPolicies.map((policy: any, index: any) => {
                 const isOpen = openIndex === index;
                 const formattedDate = policy.updated_at || policy.created_at
-                    ? new Date(policy.updated_at || policy.created_at).toLocaleDateString('en-US', {
+                    ? new Date(policy.updated_at || policy.created_at).toLocaleDateString(lang || 'en', {
                         year: 'numeric',
                         month: 'long',
                         day: 'numeric',

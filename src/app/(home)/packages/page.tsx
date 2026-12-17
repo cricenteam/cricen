@@ -96,11 +96,11 @@ export default function PackagesPage() {
                 else {
                     setWishlistIds([]);
                 }
-                setWishlistToast(data.message || (data.isWishlisted ? 'Package saved to wishlist!' : 'Removed from wishlist.'));
+                setWishlistToast(data.message ? t(data.message) : (data.isWishlisted ? t('Package saved to wishlist!') : t('Removed from wishlist.')));
                 setTimeout(() => setWishlistToast(''), 3500);
             }
             else {
-                setWishlistToast(data.error || 'Failed to update wishlist');
+                setWishlistToast(data.error ? t(data.error) : t('Failed to update wishlist'));
                 setTimeout(() => setWishlistToast(''), 3500);
             }
         }
@@ -179,7 +179,9 @@ export default function PackagesPage() {
         </div>) : (<div className="space-y-6">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400 px-1">
             <span>
-              {t("Showing")}{' '}{sortedPackages.length} {t("available")}{' '}{sortedPackages.length === 1 ? 'plan' : 'plans'} (arranged from lowest to highest)
+              {sortedPackages.length === 1
+                ? t('Showing {{count}} available plan (arranged from lowest to highest)', { count: 1 })
+                : t('Showing {{count}} available plans (arranged from lowest to highest)', { count: sortedPackages.length })}
             </span>
             <button type="button" onClick={fetchPackages} className="flex items-center gap-1 hover:text-secondary transition-colors cursor-pointer">
               <BiRefresh className="text-sm"/>

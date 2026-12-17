@@ -15,7 +15,7 @@ import {
 import useTranslation from 'next-translate/useTranslation';
 
 export default function HomePromos() {
-  const { t } = useTranslation('common');
+  const { t, lang } = useTranslation('common');
   const [promos, setPromos] = useState<any[]>([]);
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [copiedCode, setCopiedCode] = useState<string>('');
@@ -80,7 +80,7 @@ export default function HomePromos() {
       >
         {promos.map((promo: any) => {
           const formattedDate = promo.ending_date
-            ? new Date(promo.ending_date).toLocaleDateString(undefined, {
+            ? new Date(promo.ending_date).toLocaleDateString(lang || undefined, {
               year: 'numeric',
               month: 'short',
               day: 'numeric',
@@ -194,7 +194,7 @@ export default function HomePromos() {
                   ? 'w-6 bg-secondary'
                   : 'w-1.5 bg-slate-700 hover:bg-slate-500'
                   }`}
-                aria-label={`Go to slide ${idx + 1}`}
+                aria-label={`${t('Go to slide')} ${idx + 1}`}
               />
             ))}
           </div>

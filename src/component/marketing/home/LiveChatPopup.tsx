@@ -239,7 +239,7 @@ export default function LiveChatPopup() {
                     device,
                 }),
             });
-            const data = await res.json().catch(() => ({ success: false, error: 'Failed to start chat session.' }));
+            const data = await res.json().catch(() => ({ success: false, error: t('Failed to start chat session.') }));
             if (res.ok && data.success && data.chat) {
                 const deduped = dedupeMessages(data.messages || []);
                 setChatSession(data.chat);
@@ -260,11 +260,11 @@ export default function LiveChatPopup() {
                 }
             }
             else {
-                setChatError(data.error || 'Failed to start live chat session.');
+                setChatError(data.error ? t(data.error) : t('Failed to start live chat session.'));
             }
         }
         catch (err: any) {
-            setChatError(err?.message || 'Unable to connect to live chat.');
+            setChatError(err?.message || t('Unable to connect to live chat.'));
         }
         finally {
             setLoading(false);
@@ -299,7 +299,7 @@ export default function LiveChatPopup() {
                     message: text,
                 }),
             });
-            const data = await res.json().catch(() => ({ success: false, error: 'Failed to send message.' }));
+            const data = await res.json().catch(() => ({ success: false, error: t('Failed to send message.') }));
             if (res.ok && data.success && data.message) {
                 setMessages((prev: any[]) => {
                     const alreadyHasReal = prev.some((m: any) => String(m.id) === String(data.message.id));
@@ -318,7 +318,7 @@ export default function LiveChatPopup() {
                     return next;
                 });
                 setInputMessage(text);
-                setChatError(data.error || 'Failed to send message. Please try again.');
+                setChatError(data.error ? t(data.error) : t('Failed to send message. Please try again.'));
             }
         }
         catch (err: any) {
@@ -328,7 +328,7 @@ export default function LiveChatPopup() {
                 return next;
             });
             setInputMessage(text);
-            setChatError(err?.message || 'Connection error while sending message.');
+            setChatError(err?.message || t('Connection error while sending message.'));
         }
         finally {
             setSending(false);
@@ -441,7 +441,7 @@ export default function LiveChatPopup() {
                         return (<div key={msg.id != null && msg.id !== '' ? String(msg.id) : `idx-${idx}`} className={`flex flex-col ${isVisitor ? 'items-end' : 'items-start'}`}>
                             <div className="flex items-center gap-1 mb-1 px-1">
                                 <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
-                                    {isVisitor ? 'You' : 'Cricen'}
+                                    {isVisitor ? t('You') : 'Cricen'}
                                 </span>
                             </div>
                             <div className={`max-w-[85%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed shadow-2xs ${isVisitor

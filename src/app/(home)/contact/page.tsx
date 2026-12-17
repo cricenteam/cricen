@@ -35,7 +35,7 @@ export default function ContactPage() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ name, email, subject, message }),
             });
-            const data = await res.json().catch(() => ({ success: false, error: 'Failed to send message.' }));
+            const data = await res.json().catch(() => ({ success: false, error: t('Failed to send message.') }));
             if (res.ok && data.success) {
                 setSubmitted(true);
                 setName('');
@@ -44,11 +44,11 @@ export default function ContactPage() {
                 setMessage('');
             }
             else {
-                setError(data.error || 'Failed to submit message.');
+                setError(data.error ? t(data.error) : t('Failed to submit message.'));
             }
         }
         catch (err: any) {
-            setError('A network error occurred. Please try again.');
+            setError(t('A network error occurred. Please try again.'));
         }
         finally {
             setSubmitting(false);
@@ -115,7 +115,7 @@ export default function ContactPage() {
             </div>
 
             <button type="submit" disabled={submitting} className="w-full py-3 rounded-xl bg-secondary hover:opacity-90 disabled:opacity-50  text-xs fontsemibold cursor-pointer text-light transition-all">
-              {submitting ? 'Transmitting Inquiries...' : 'Send Message Now →'}
+              {submitting ? t('Transmitting Inquiries...') : `${t('Send Message Now')} →`}
             </button>
           </form>)}
       </div>

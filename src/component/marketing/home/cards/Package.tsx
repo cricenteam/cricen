@@ -94,7 +94,7 @@ export default function Package({
                     if (onToggleWishlist) onToggleWishlist(pkg.id);
                 }}
                 disabled={wishlistLoading}
-                title={isWishlisted ? 'Remove from your saved wishlist' : 'Save package to wishlist'}
+                title={isWishlisted ? t('Remove from your saved wishlist') : t('Save package to wishlist')}
                 className={`absolute top-6 right-6 p-2 rounded-2xl border transition-all cursor-pointer z-20 ${
                     isWishlisted
                         ? 'bg-secondary/10 border-secondary/30 text-secondary shadow-xs'
@@ -119,7 +119,7 @@ export default function Package({
                         {gracePeriod > 0 && (
                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-medium uppercase tracking-wider bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
                                 <BiTime className="text-xs" />
-                                <span>{gracePeriod}{t("d Grace")}</span>
+                                <span>{t('{{days}}d Grace', { days: gracePeriod })}</span>
                             </span>
                         )}
                     </div>
@@ -137,11 +137,11 @@ export default function Package({
                             {symbol}{Number(price).toLocaleString()}
                         </span>
                         <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                            {isYearly ? '/ year' : '/ month'}
+                            {isYearly ? t('/ year') : t('/ month')}
                         </span>
                     </div>
                     <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
-                        {isYearly ? 'Billed annually with full feature access' : 'Billed monthly, cancel anytime'}
+                        {isYearly ? t('Billed annually with full feature access') : t('Billed monthly, cancel anytime')}
                     </p>
                 </div>
 
@@ -234,7 +234,7 @@ export default function Package({
                         ) : (
                             <>
                                 <BiHeart className="text-base" />
-                                <span>{pkg.cta || 'Add to Wishlist'}</span>
+                                <span>{pkg.cta ? t(pkg.cta) : t('Add to Wishlist')}</span>
                             </>
                         )}
                     </button>

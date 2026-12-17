@@ -105,7 +105,7 @@ export default function PublicReviewsPage() {
         <button type="button" onClick={() => handleFilterChange('ALL')} className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${starFilter === 'ALL'
           ? 'bg-slate-900 text-white shadow-xs'
           : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 hover:bg-slate-50'}`}>
-          All Reviews ({stats.totalApproved})
+          {t('All Reviews')} ({stats.totalApproved})
         </button>
         {[5, 4, 3, 2, 1].map((r: any) => (<button key={r} type="button" onClick={() => handleFilterChange(String(r))} className={`flex items-center gap-1 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${starFilter === String(r)
           ? 'bg-slate-900 text-white shadow-xs'
@@ -116,7 +116,7 @@ export default function PublicReviewsPage() {
       </div>
 
       <span className="text-xs text-slate-400 font-medium">
-        {t("Showing")}{' '}{reviews.length} {t("of")}{' '}{pagination.total || 0} reviews (Page {pagination.page} {t("of")}{' '}{pagination.totalPages || 1})
+        {t('Showing {{shown}} of {{total}} reviews (Page {{page}} of {{totalPages}})', { shown: reviews.length, total: pagination.total || 0, page: pagination.page, totalPages: pagination.totalPages || 1 })}
       </span>
     </div>
 
@@ -125,8 +125,8 @@ export default function PublicReviewsPage() {
       <h3 className="text-base font-bold text-slate-800 dark:text-slate-100">{t("No reviews found")}</h3>
       <p className="text-xs text-slate-500">
         {starFilter !== 'ALL'
-          ? `There are no verified ${starFilter}-star reviews yet.`
-          : 'No approved reviews are available yet.'}
+          ? t('There are no verified {{rating}}-star reviews yet.', { rating: starFilter })
+          : t('No approved reviews are available yet.')}
       </p>
       {starFilter !== 'ALL' && (<button type="button" onClick={() => handleFilterChange('ALL')} className="text-xs font-bold text-slate-900 dark:text-white underline cursor-pointer">
         {t("Show all reviews")}</button>)}
@@ -144,7 +144,7 @@ export default function PublicReviewsPage() {
           </h3>)}
 
           <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed italic">
-            {t("&ldquo")}{";"}{rev.comment || rev.review_text}{t("&rdquo")}{";"}</p>
+            &ldquo;{rev.comment || rev.review_text}&rdquo;</p>
         </div>
 
         <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
@@ -155,7 +155,7 @@ export default function PublicReviewsPage() {
 
             <div className="min-w-0">
               <h4 className="text-xs font-bold text-slate-900 dark:text-white truncate">
-                {rev.creator_name || rev.reviewer_name || 'Verified Client'}
+                {rev.creator_name || rev.reviewer_name || t('Verified Client')}
               </h4>
             </div>
           </div>
@@ -208,7 +208,7 @@ export default function PublicReviewsPage() {
 
     <div className="rounded-3xl bg-primary text-white p-8 sm:p-12 text-center w-full space-y-6 shadow-xl">
       <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight">
-        {t("Ready to Elevate Your Instituion?")}</h2>
+        {t("Ready to Elevate Your Institution?")}</h2>
       <p className="text-xs sm:text-sm  max-w-xl mx-auto leading-relaxed">
         {t("Join thousands of satisfied creators who publish dynamic, high-converting websites in minutes with")}{' '}{SITE_NAME}.
       </p>

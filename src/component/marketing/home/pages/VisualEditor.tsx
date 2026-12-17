@@ -148,7 +148,7 @@ const VisualEditor: React.FC = () => {
           {
             id: `col-${Date.now()}`,
             placeholder: 'Write your text here...',
-            text: 'New text block — click to edit',
+            text: t('New text block — click to edit'),
           },
         ],
       };
@@ -182,16 +182,16 @@ const VisualEditor: React.FC = () => {
       prev.map((el) =>
         el.id === elementId
           ? {
-              ...el,
-              columns: el.columns.map((col) =>
-                col.id === boxId
-                  ? {
-                      ...col,
-                      text: col.text || 'Type your text here...',
-                    }
-                  : col
-              ),
-            }
+            ...el,
+            columns: el.columns.map((col) =>
+              col.id === boxId
+                ? {
+                  ...col,
+                  text: col.text || t('Type your text here...'),
+                }
+                : col
+            ),
+          }
           : el
       )
     );
@@ -216,11 +216,11 @@ const VisualEditor: React.FC = () => {
       prev.map((el) =>
         el.id === elementId
           ? {
-              ...el,
-              columns: el.columns.map((col) =>
-                col.id === boxId ? { ...col, text: value } : col
-              ),
-            }
+            ...el,
+            columns: el.columns.map((col) =>
+              col.id === boxId ? { ...col, text: value } : col
+            ),
+          }
           : el
       )
     );
@@ -240,16 +240,16 @@ const VisualEditor: React.FC = () => {
       prev.map((el) =>
         el.id === id && el.columns.length < 4
           ? {
-              ...el,
-              columns: [
-                ...el.columns,
-                {
-                  id: `col-${Date.now()}-${el.columns.length}`,
-                  placeholder: `Column ${el.columns.length + 1}`,
-                  text: '',
-                },
-              ],
-            }
+            ...el,
+            columns: [
+              ...el.columns,
+              {
+                id: `col-${Date.now()}-${el.columns.length}`,
+                placeholder: `Column ${el.columns.length + 1}`,
+                text: '',
+              },
+            ],
+          }
           : el
       )
     );
@@ -353,9 +353,8 @@ const VisualEditor: React.FC = () => {
                 e.preventDefault()
               }
               onDrop={(e) => handleDrop(e, index)}
-              className={`group bg-slate-50/80 border border-slate-300 rounded p-3 sm:p-4 transition ${
-                draggedIndex === index ? 'opacity-40' : 'opacity-100'
-              }`}
+              className={`group bg-slate-50/80 border border-slate-300 rounded p-3 sm:p-4 transition ${draggedIndex === index ? 'opacity-40' : 'opacity-100'
+                }`}
             >
               {/* Row / Block Header */}
               <div className="flex items-center justify-between gap-2 mb-2.5 sm:mb-3">
@@ -429,20 +428,19 @@ const VisualEditor: React.FC = () => {
                         if (hoveredBoxId === box.id) setHoveredBoxId(null);
                       }}
                       onDrop={(e) => handleBoxDrop(e, el.id, box.id)}
-                      className={`relative bg-white border rounded min-h-[84px] sm:min-h-[104px] p-3 flex flex-col justify-center transition cursor-text ${
-                        isEditing
+                      className={`relative bg-white border rounded min-h-[84px] sm:min-h-[104px] p-3 flex flex-col justify-center transition cursor-text ${isEditing
                           ? 'border-slate-700 ring-2 ring-slate-200'
                           : isHoveredForText
-                          ? 'border-dashed border-slate-700 bg-slate-50'
-                          : 'border-slate-300 hover:border-slate-400'
-                      }`}
+                            ? 'border-dashed border-slate-700 bg-slate-50'
+                            : 'border-slate-300 hover:border-slate-400'
+                        }`}
                     >
                       {isEditing ? (
                         <textarea
                           autoFocus
                           rows={3}
                           value={box.text}
-                          placeholder={`Write inside ${box.placeholder}...`}
+                          placeholder={`${t('Write inside')} ${box.placeholder.startsWith('Column ') ? `${t('Column')} ${box.placeholder.slice(7)}` : t(box.placeholder)}...`}
                           onChange={(e) =>
                             updateBoxText(el.id, box.id, e.target.value)
                           }
@@ -458,7 +456,7 @@ const VisualEditor: React.FC = () => {
                         </div>
                       ) : (
                         <div className="flex items-center justify-center gap-1.5 text-xs text-slate-400">
-                          <span>{box.placeholder}</span>
+                          <span>{box.placeholder.startsWith('Column ') ? `${t('Column')} ${box.placeholder.slice(7)}` : t(box.placeholder)}</span>
                           <FiEdit2 className="w-3 h-3 opacity-60" />
                         </div>
                       )}
@@ -477,11 +475,10 @@ const VisualEditor: React.FC = () => {
             }}
             onDragLeave={() => setIsOverDropZone(false)}
             onDrop={(e) => handleDrop(e, elements.length)}
-            className={`h-20 sm:h-24 rounded border-2 border-dashed flex items-center justify-center text-xs text-center px-4 transition ${
-              isOverDropZone || draggedItem || draggedTextTool
+            className={`h-20 sm:h-24 rounded border-2 border-dashed flex items-center justify-center text-xs text-center px-4 transition ${isOverDropZone || draggedItem || draggedTextTool
                 ? 'border-slate-500 bg-slate-50 text-slate-600 font-medium'
                 : 'border-slate-400 text-slate-400 md:text-transparent'
-            }`}
+              }`}
           >
             {t("Drop or tap an element to add here")}</div>
         </div>

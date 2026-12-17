@@ -55,7 +55,7 @@ export default function HomeNavbar() {
             {t('nav.contact')}
           </Link>
 
-          {creator?.id ? (<Link href={`/creator/${creator.id}`} className="inline-flex items-center justify-center gap-1.5 px-4.5 py-2 rounded-full bg-secondary hover:bg-secondary-dark text-white font-bold text-xs sm:text-sm transition-all duration-200" title="Creator Panel" aria-label="Creator Panel">
+          {creator?.id ? (<Link href={`/creator/${creator.id}`} className="inline-flex items-center justify-center gap-1.5 px-4.5 py-2 rounded-full bg-secondary hover:bg-secondary-dark text-white font-bold text-xs sm:text-sm transition-all duration-200" title={t('Creator Panel')} aria-label={t('Creator Panel')}>
             <BiGridAlt className="text-sm" />
             <span>{t('nav.creatorStudio')}</span>
           </Link>) : (<>

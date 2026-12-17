@@ -254,9 +254,7 @@ export default function PaymentHandlersPage() {
             variants={fadeUp}
             className="text-lg text-slate-500 dark:text-slate-400 leading-relaxed mb-14 max-w-4xl"
           >
-            Every educational portal configures its own domestic and international payment gateways across sandbox and
-            live environments. From frontend checkout modals to server-side driver dispatchers and webhook integrity
-            validators, every payment step stays isolated, auditable, and resilient.
+            {t('Every educational portal configures its own domestic and international payment gateways across sandbox and live environments. From frontend checkout modals to server-side driver dispatchers and webhook integrity validators, every payment step stays isolated, auditable, and resilient.')}
           </motion.p>
 
           <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-4">
@@ -290,8 +288,8 @@ export default function PaymentHandlersPage() {
               <div className="p-3 bg-slate-50 dark:bg-slate-800/80 rounded-xl w-fit border border-slate-100 dark:border-slate-700">
                 {item.icon}
               </div>
-              <h2 className="text-xl font-semibold text-slate-900 dark:text-white tracking-tight">{item.title}</h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{item.desc}</p>
+              <h2 className="text-xl font-semibold text-slate-900 dark:text-white tracking-tight">{t(item.title)}</h2>
+              <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{t(item.desc)}</p>
             </motion.div>
           ))}
         </motion.div>
@@ -334,7 +332,7 @@ export default function PaymentHandlersPage() {
                 <div className="absolute -left-2.25 top-1 w-4 h-4 rounded-full bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-600 group-hover:border-primary group-hover:bg-primary/10 transition-all duration-300" />
                 <div className="flex flex-wrap items-center gap-2 mb-2">
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">
-                    0{idx + 1} • {gw.category}
+                    0{idx + 1} • {t(gw.category)}
                   </span>
                   <div className="flex flex-wrap gap-1.5">
                     {gw.currencies.map((cur) => (
@@ -347,11 +345,11 @@ export default function PaymentHandlersPage() {
                     ))}
                   </div>
                 </div>
-                <h3 className="text-2xl font-semibold text-slate-900 dark:text-white mb-2">{gw.name}</h3>
-                <p className="text-base text-slate-500 dark:text-slate-400 leading-relaxed mb-3">{gw.desc}</p>
+                <h3 className="text-2xl font-semibold text-slate-900 dark:text-white mb-2">{t(gw.name)}</h3>
+                <p className="text-base text-slate-500 dark:text-slate-400 leading-relaxed mb-3">{t(gw.desc)}</p>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
                   <span className="font-semibold text-slate-700 dark:text-slate-200">{t("Merchant Credentials")}{":"}</span>{' '}
-                  {gw.setupNeeds}
+                  {t(gw.setupNeeds)}
                 </p>
               </motion.div>
             ))}
@@ -394,8 +392,8 @@ export default function PaymentHandlersPage() {
                 <FiCreditCard className="text-primary" />
                 <FiGlobe className="text-slate-400" />
               </div>
-              <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{fp.title}</h3>
-              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{fp.desc}</p>
+              <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{t(fp.title)}</h3>
+              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{t(fp.desc)}</p>
             </div>
           ))}
         </div>
@@ -440,8 +438,8 @@ export default function PaymentHandlersPage() {
             ].map((st) => (
               <div key={st.num} className="p-6 rounded-3xl bg-white/5 border border-white/10 space-y-2">
                 <span className="text-xs font-mono font-bold text-primary-light">{t("STAGE")}{' '}{st.num}</span>
-                <h3 className="text-base font-semibold text-white">{st.title}</h3>
-                <p className="text-xs text-slate-300 leading-relaxed">{st.text}</p>
+                <h3 className="text-base font-semibold text-white">{t(st.title)}</h3>
+                <p className="text-xs text-slate-300 leading-relaxed">{t(st.text)}</p>
               </div>
             ))}
           </div>
@@ -466,15 +464,15 @@ export default function PaymentHandlersPage() {
               <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
                 <div className="flex items-center gap-2.5">
                   <FiLayout className="text-primary" />
-                  <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{ui.title}</h3>
+                  <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{t(ui.title)}</h3>
                 </div>
-                <span className="text-xs text-slate-500 dark:text-slate-400">{ui.sub}</span>
+                <span className="text-xs text-slate-500 dark:text-slate-400">{t(ui.sub)}</span>
               </div>
               <ul className="space-y-2.5">
                 {ui.points.map((pt, i) => (
                   <li key={i} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
                     <FiCheckCircle className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                    <span>{pt}</span>
+                    <span>{t(pt)}</span>
                   </li>
                 ))}
               </ul>
@@ -515,9 +513,9 @@ export default function PaymentHandlersPage() {
                 ) : (
                   <FiActivity className="w-5 h-5 text-secondary shrink-0" />
                 )}
-                <span>{svc.title}</span>
+                <span>{t(svc.title)}</span>
               </div>
-              <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm leading-relaxed pl-7">{svc.desc}</p>
+              <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm leading-relaxed pl-7">{t(svc.desc)}</p>
             </div>
           ))}
         </div>
