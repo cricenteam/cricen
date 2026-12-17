@@ -14,7 +14,6 @@ export default function LogoPage() {
     url: cleanOrigin,
     logo: `${cleanOrigin}${LOGO_URL}`,
   };
-
   return (
     <section
       className="min-h-[calc(100vh-8rem)] w-full flex flex-col items-center justify-center px-4 py-24 bg-slate-50 dark:bg-slate-950 transition-colors"
