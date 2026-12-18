@@ -1333,25 +1333,32 @@ export default function SystemManagementPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
               <div className="p-3 rounded border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
-                <span className="text-[10px] font-bold text-slate-400 uppercase">{__t("Max Students")}</span>
+                <span className="text-[10px] font-bold text-slate-400 uppercase">{__t("Active Students")}</span>
                 <p className="text-base font-bold font-mono text-slate-900 dark:text-white mt-0.5">
-                  {website.package_max_students || 'Unlimited'}
+                  {website.headcount ? `${website.headcount.activeStudents} / ${website.headcount.maxStudents}` : (website.package_max_students ?? 'Unlimited')}
                 </p>
               </div>
 
               <div className="p-3 rounded border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
-                <span className="text-[10px] font-bold text-slate-400 uppercase">{__t("Max Teachers")}</span>
+                <span className="text-[10px] font-bold text-slate-400 uppercase">{__t("Teachers")}</span>
                 <p className="text-base font-bold font-mono text-slate-900 dark:text-white mt-0.5">
-                  {website.package_max_teachers || 'Unlimited'}
+                  {website.headcount ? `${website.headcount.activeTeachers} / ${website.headcount.maxTeachers}` : (website.package_max_teachers ?? 'Unlimited')}
                 </p>
               </div>
 
               <div className="p-3 rounded border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
-                <span className="text-[10px] font-bold text-slate-400 uppercase">{__t("Max Staff")}</span>
+                <span className="text-[10px] font-bold text-slate-400 uppercase">{__t("Staff")}</span>
                 <p className="text-base font-bold font-mono text-slate-900 dark:text-white mt-0.5">
-                  {website.package_max_staff || 'Unlimited'}
+                  {website.headcount ? `${website.headcount.activeStaff} / ${website.headcount.maxStaff}` : (website.package_max_staff ?? 'Unlimited')}
+                </p>
+              </div>
+
+              <div className="p-3 rounded border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
+                <span className="text-[10px] font-bold text-slate-400 uppercase">{__t("Officers")}</span>
+                <p className="text-base font-bold font-mono text-slate-900 dark:text-white mt-0.5">
+                  {website.headcount ? `${website.headcount.activeOfficers} / ${website.headcount.maxOfficers}` : (website.package_max_officers ?? '10')}
                 </p>
               </div>
 

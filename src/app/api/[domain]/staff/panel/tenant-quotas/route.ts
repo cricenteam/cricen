@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
 import { getStaffSession } from 'src/lib/middleware/staff';
+import { getWebsiteHeadcountUsageAndLimits } from 'src/lib/database/usageLimiter';
 async function verifyStaffAccess(request: any, context: any) {
     const website = await resolveWebsiteFromRequest(request, context);
     if (!website) {
@@ -35,12 +36,28 @@ export async function GET(request: any, context: any) {
          RETURNING *`, [websiteId]);
             quotasRes = initQuota;
         }
-        const flagsRes = await queryDb(`SELECT * FROM website_feature_flags WHERE website_id = $1 ORDER BY feature_key ASC`, [websiteId]);
+        const [flagsRes, headcount] = await Promise.all([
+            queryDb(`SELECT * FROM website_feature_flags WHERE website_id = $1 ORDER BY feature_key ASC`, [websiteId]),
+            getWebsiteHeadcountUsageAndLimits(websiteId),
+        ]);
         return NextResponse.json({
             success: true,
             domains: domainsRes.rows || [],
             storage_usages: storageRes.rows || [],
-            quotas: quotasRes.rows[0] || null,
+            quotas: {
+                ...(quotasRes.rows[0] || {}),
+                max_students: headcount.maxStudents,
+                max_teachers: headcount.maxTeachers,
+                max_staff: headcount.maxStaff,
+                max_officers: headcount.maxOfficers,
+                active_students: headcount.activeStudents,
+                total_students: headcount.totalStudents,
+                exited_students: headcount.exitedStudents,
+                active_teachers: headcount.activeTeachers,
+                active_staff: headcount.activeStaff,
+                active_officers: headcount.activeOfficers,
+            },
+            headcount,
             feature_flags: flagsRes.rows || [],
         });
     }

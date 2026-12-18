@@ -82,7 +82,29 @@ export async function GET(request: any, context: any) {
 
             let template = null;
             try {
-                if (student.class_id) {
+                if (card?.template_id) {
+                    const issuedTplRes = await queryDb(
+                        `SELECT wt.id, wt.name,
+                                COALESCE(wt.custom_puck_data, st.puck_data) AS puck_data,
+                                COALESCE(wt.custom_puck_back_data, st.puck_back_data) AS puck_back_data,
+                                wt.custom_puck_data, wt.custom_puck_back_data,
+                                COALESCE(wt.custom_html, st.html_content) AS html_content,
+                                COALESCE(wt.custom_html_back, st.html_back_content) AS html_back_content,
+                                COALESCE(wt.custom_css, st.css_content) AS css_content,
+                                COALESCE(wt.dimension_width, st.dimension_width) AS dimension_width,
+                                COALESCE(wt.dimension_height, st.dimension_height) AS dimension_height,
+                                COALESCE(wt.dimension_unit, st.dimension_unit) AS dimension_unit
+                         FROM website_student_id_templates wt
+                         LEFT JOIN system_student_id_templates st ON wt.system_template_id = st.id
+                         WHERE wt.website_id = $1 AND wt.id = $2 AND wt.is_active = TRUE
+                         LIMIT 1`,
+                        [website.id, card.template_id]
+                    );
+                    if (issuedTplRes.rows.length > 0) {
+                        template = issuedTplRes.rows[0];
+                    }
+                }
+                if (!template && student.class_id) {
                     const classTplRes = await queryDb(`SELECT st.id, st.name, st.puck_data, st.puck_back_data,
                       st.html_content, st.html_back_content, st.css_content,
                       st.dimension_width, st.dimension_height, st.dimension_unit

@@ -8,6 +8,8 @@ import { notifyRecipientWithSmsFallback } from 'src/lib/notifications/dispatchCh
 import { buildStudentSetupUrl } from 'src/lib/student/urls';
 import { checkInstitutionEmailAvailability, checkInstitutionPhoneAvailability } from 'src/lib/database/emailUniqueness';
 import { getEnabledAcademicDimensions, getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
+import { checkStudentQuota } from 'src/lib/database/usageLimiter';
+import { computeExitLoginWindow } from 'src/lib/database/studentExitsService';
 import {
     fetchStudentFilterMetadataCache,
     fetchStudentsListCache,
@@ -93,6 +95,7 @@ export async function GET(request: any, context: any) {
         const sessionId = searchParams.get('session_id');
         const semesterId = searchParams.get('semester_id');
         const status = searchParams.get('status');
+        const excludeExited = searchParams.get('exclude_exited') === '1' || searchParams.get('exclude_exited') === 'true';
         const search = searchParams.get('search')?.trim();
         const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10));
         const limit = Math.min(100, Math.max(1, parseInt(searchParams.get('limit') || '50', 10)));
@@ -246,13 +249,16 @@ export async function GET(request: any, context: any) {
             conditions.push(`COALESCE(i.verification_status, 'pending_setup') = $${pIdx++}`);
             values.push(status);
         }
+        if (excludeExited) {
+            conditions.push(`NOT EXISTS (SELECT 1 FROM website_student_exits se WHERE se.website_id = s.website_id AND se.student_id = s.id)`);
+        }
         if (search) {
             conditions.push(`(COALESCE(i.name, i.data->>'name', '') ILIKE $${pIdx} OR COALESCE(i.email, i.data->>'email', '') ILIKE $${pIdx} OR s.registration_no ILIKE $${pIdx} OR COALESCE(i.student_unique_id, '') ILIKE $${pIdx} OR COALESCE(s.roll_no, '') ILIKE $${pIdx} OR COALESCE(i.number, i.phone, i.data->>'number', '') ILIKE $${pIdx})`);
             values.push(`%${search}%`);
             pIdx++;
         }
         const whereClause = conditions.join(' AND ');
-        const listCacheKey = JSON.stringify({ departmentId, classId, sectionId, sessionId, semesterId, status, search, page, limit });
+        const listCacheKey = JSON.stringify({ departmentId, classId, sectionId, sessionId, semesterId, status, excludeExited, search, page, limit });
         const listData = await fetchStudentsListCache(website.id, listCacheKey, async () => {
             const countRes = await queryDb(`SELECT COUNT(*)::int AS total FROM website_students s LEFT JOIN website_student_info i ON s.id = i.student_id WHERE ${whereClause}`, values);
             const totalCount = countRes.rows[0]?.total || 0;
@@ -284,6 +290,7 @@ export async function GET(request: any, context: any) {
              sec.name AS section_name,
              ses.name AS session_name,
              sem.name AS semester_name,
+             ex.exit_type AS exit_type,
              p.image_url AS primary_photo_url,
              g.data AS guardian_data,
              g.data->>'father_name' AS father_name,
@@ -303,6 +310,7 @@ export async function GET(request: any, context: any) {
       LEFT JOIN website_sections sec ON s.section_id = sec.id
       LEFT JOIN website_sessions ses ON s.session_id = ses.id
       LEFT JOIN website_semesters sem ON s.semester_id = sem.id
+      LEFT JOIN website_student_exits ex ON ex.student_id = s.id AND ex.website_id = s.website_id
       LEFT JOIN website_student_guardians g ON g.student_id = s.id
       LEFT JOIN website_student_addresses addr ON addr.student_id = s.id
       LEFT JOIN LATERAL (
@@ -422,6 +430,14 @@ export async function POST(request: any, context: any) {
         const finalSemesterId = academicConfig.use_semester && semester_id ? parseInt(semester_id, 10) : null;
         const finalClassId = academicConfig.use_class && class_id ? parseInt(class_id, 10) : null;
         const finalSectionId = academicConfig.use_section && section_id ? parseInt(section_id, 10) : null;
+        try {
+            await checkStudentQuota(website.id, 1);
+        } catch (quotaErr: any) {
+            return NextResponse.json(
+                { success: false, error: quotaErr.message, quotaExceeded: true },
+                { status: quotaErr.status || 403 }
+            );
+        }
         const scopeErr = await validateScopeOwnership(website.id, {
             department_id: finalDeptId,
             session_id: finalSessionId,
@@ -762,37 +778,91 @@ export async function PUT(request: any, context: any) {
             if (!student_id) {
                 return NextResponse.json({ success: false, error: 'Student ID is required.' }, { status: 400 });
             }
-            const stuInfo = await queryDb(`SELECT id, class_id, section_id, session_id FROM website_students WHERE website_id = $1 AND id = $2 LIMIT 1`, [website.id, student_id]);
+            const stuInfo = await queryDb(
+                `SELECT id, department_id, class_id, section_id, session_id, semester_id FROM website_students WHERE website_id = $1 AND id = $2 LIMIT 1`,
+                [website.id, student_id]
+            );
             if (stuInfo.rows.length === 0) {
                 return NextResponse.json({ success: false, error: 'Student record not found.' }, { status: 404 });
             }
-            await queryDb(`INSERT INTO website_student_info (website_id, student_id, is_active, updated_at)
-         VALUES ($1, $2, $3, CURRENT_TIMESTAMP)
-         ON CONFLICT (student_id) DO UPDATE SET
-           is_active = EXCLUDED.is_active,
-           updated_at = CURRENT_TIMESTAMP`, [website.id, student_id, Boolean(is_active)]);
+            if (is_active) {
+                const exitedCheck = await queryDb(
+                    `SELECT id FROM website_student_exits WHERE website_id = $1 AND student_id = $2 LIMIT 1`,
+                    [website.id, student_id]
+                );
+                if (exitedCheck.rows.length > 0) {
+                    try {
+                        await checkStudentQuota(website.id, 1);
+                    } catch (quotaErr: any) {
+                        return NextResponse.json(
+                            { success: false, error: quotaErr.message, quotaExceeded: true },
+                            { status: quotaErr.status || 403 }
+                        );
+                    }
+                }
+            }
             if (!is_active) {
                 const sRow = stuInfo.rows[0];
                 const staffId = auth.isCreator ? null : (Number(auth.staff?.id || auth.staffSession?.staff_id || auth.staffSession?.id) || null);
-                await queryDb(`INSERT INTO website_student_exits (
-             website_id, student_id, exit_type, exit_date, reason,
-             last_class_id, last_section_id, last_session_id, recorded_by_staff_id
-           )
-           VALUES ($1, $2, 'dropped_out', CURRENT_DATE, $3, $4, $5, $6, $7)`, [
-                    website.id,
-                    student_id,
-                    body.reason || 'Marked as dropped out from Dropout Desk',
-                    sRow?.class_id || null,
-                    sRow?.section_id || null,
-                    sRow?.session_id || null,
-                    staffId,
-                ]);
-            }
-            else {
+                const preset = body.login_duration_preset || '1_year';
+                const exitDate = new Date().toISOString().slice(0, 10);
+                const win = computeExitLoginWindow(preset, exitDate, body.login_allowed_until || null);
+                const canLogin = body.is_login_allowed !== undefined ? Boolean(body.is_login_allowed) && win.isLoginAllowed : win.isLoginAllowed;
+                await queryDb(
+                    `INSERT INTO website_student_exits (
+                       website_id, student_id, exit_type, exit_date, reason,
+                       last_department_id, last_class_id, last_section_id, last_session_id, last_semester_id,
+                       is_login_allowed, login_allowed_until, login_limit_label, recorded_by_staff_id
+                     )
+                     VALUES ($1, $2, 'dropped_out', $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+                     ON CONFLICT (website_id, student_id)
+                     DO UPDATE SET
+                       exit_type = 'dropped_out',
+                       exit_date = EXCLUDED.exit_date,
+                       reason = EXCLUDED.reason,
+                       last_department_id = EXCLUDED.last_department_id,
+                       last_class_id = EXCLUDED.last_class_id,
+                       last_section_id = EXCLUDED.last_section_id,
+                       last_session_id = EXCLUDED.last_session_id,
+                       last_semester_id = EXCLUDED.last_semester_id,
+                       is_login_allowed = EXCLUDED.is_login_allowed,
+                       login_allowed_until = EXCLUDED.login_allowed_until,
+                       login_limit_label = EXCLUDED.login_limit_label,
+                       recorded_by_staff_id = COALESCE(EXCLUDED.recorded_by_staff_id, website_student_exits.recorded_by_staff_id),
+                       updated_at = CURRENT_TIMESTAMP`,
+                    [
+                        website.id,
+                        student_id,
+                        exitDate,
+                        body.reason || 'Marked as dropped out from Dropout Desk',
+                        sRow?.department_id || null,
+                        sRow?.class_id || null,
+                        sRow?.section_id || null,
+                        sRow?.session_id || null,
+                        sRow?.semester_id || null,
+                        canLogin,
+                        win.loginAllowedUntil ? win.loginAllowedUntil.toISOString() : null,
+                        canLogin ? win.loginLimitLabel : 'Login Disabled',
+                        staffId,
+                    ]
+                );
+                await queryDb(
+                    `INSERT INTO website_student_info (website_id, student_id, is_active, updated_at)
+                     VALUES ($1, $2, $3, CURRENT_TIMESTAMP)
+                     ON CONFLICT (student_id) DO UPDATE SET is_active = EXCLUDED.is_active, updated_at = CURRENT_TIMESTAMP`,
+                    [website.id, student_id, canLogin]
+                );
+                if (!canLogin) {
+                    await revokeAllStudentSessions(website.id, student_id).catch(() => {});
+                }
+            } else {
                 await queryDb(`DELETE FROM website_student_exits WHERE website_id = $1 AND student_id = $2 AND exit_type = 'dropped_out'`, [website.id, student_id]);
-            }
-            if (!is_active) {
-                await revokeAllStudentSessions(website.id, student_id).catch(() => {});
+                await queryDb(
+                    `INSERT INTO website_student_info (website_id, student_id, is_active, updated_at)
+                     VALUES ($1, $2, TRUE, CURRENT_TIMESTAMP)
+                     ON CONFLICT (student_id) DO UPDATE SET is_active = TRUE, updated_at = CURRENT_TIMESTAMP`,
+                    [website.id, student_id]
+                );
             }
             await invalidateAllStudentCaches(website.id);
             return NextResponse.json({

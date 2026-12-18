@@ -53,6 +53,7 @@ export async function GET(request: any) {
             COALESCE(p.max_teachers, 0) AS max_teachers,
             COALESCE(p.max_students, 0) AS max_students,
             COALESCE(p.max_staff, 0) AS max_staff,
+            COALESCE(p.max_officers, 10) AS max_officers,
             COALESCE(p.max_storage_mb, 5120) AS max_storage_mb,
             COALESCE(pay.billing_cycle, pu.billing_cycle, 'monthly') AS billing_interval,
             pu.period_start,

@@ -74,7 +74,7 @@ export default function OfficerCoursePaymentsPage() {
     }
     const collectedSummary = Object.entries(totalsByCurrency)
       .map(([curr, amt]) => `${curr} ${amt.toFixed(2)}`)
-      .join(' â€¢ ');
+      .join(' • ');
     return { paidCount, pendingCount, collectedSummary: collectedSummary || '0.00' };
   }, [filtered]);
 
@@ -222,12 +222,12 @@ export default function OfficerCoursePaymentsPage() {
                 <tr key={e.id}>
                   <td className="py-2.5 pr-3">
                     <p className="font-mono font-bold">{e.enrollment_code}</p>
-                    <p className="text-[11px] font-mono text-slate-500">{e.invoice_no || 'â€”'}</p>
+                    <p className="text-[11px] font-mono text-slate-500">{e.invoice_no || '—'}</p>
                   </td>
                   <td className="py-2.5 pr-3">
                     <p className="font-semibold">{e.learner_name}</p>
                     <p className="text-[11px] text-slate-500">
-                      {e.learner_email} {e.student_code ? `â€¢ Student (${e.student_code})` : 'â€¢ Learner'}
+                      {e.learner_email} {e.student_code ? `• Student (${e.student_code})` : '• Learner'}
                     </p>
                   </td>
                   <td className="py-2.5 pr-3 font-medium">{e.course_title}</td>

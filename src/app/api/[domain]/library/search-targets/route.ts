@@ -35,7 +35,13 @@ export async function GET(request: any, context: any) {
         LEFT JOIN website_sessions ses ON ses.id = s.session_id AND ses.website_id = s.website_id
         LEFT JOIN website_classes c ON c.id = s.class_id AND c.website_id = s.website_id
         LEFT JOIN website_sections sec ON sec.id = s.section_id AND sec.website_id = s.website_id
-        WHERE s.website_id = $1 AND s.is_active = TRUE AND COALESCE(s.is_verified, FALSE) = TRUE
+        WHERE s.website_id = $1
+          AND COALESCE(si.is_active, FALSE) = TRUE
+          AND COALESCE(si.is_verified, FALSE) = TRUE
+          AND NOT EXISTS (
+            SELECT 1 FROM website_student_exits se
+            WHERE se.website_id = s.website_id AND se.student_id = s.id
+          )
       `;
             const params = [auth.website.id];
             if (q) {

@@ -498,6 +498,11 @@ function CheckoutContent() {
                                 {Number(pkg.max_staff ?? 0).toLocaleString()} {t("Max")}</span>
                             </div>
                             <div>
+                              <span className="text-[10px] uppercase font-semibold text-slate-400 block">{t("Officers")}</span>
+                              <span className="font-mono font-medium text-slate-800">
+                                {Number(pkg.max_officers ?? 10).toLocaleString()} {t("Max")}</span>
+                            </div>
+                            <div>
                               <span className="text-[10px] uppercase font-semibold text-slate-400 block">{t("Storage")}</span>
                               <span className="font-mono font-medium text-slate-800">
                                 {formatStorageLimit(Number(pkg.max_storage_mb ?? 5120))}

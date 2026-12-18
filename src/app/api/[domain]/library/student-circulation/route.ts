@@ -167,7 +167,8 @@ export async function POST(request: any, context: any) {
                     error: `Book "${book.title}" is currently out of stock or unavailable for circulation.`
                 }, { status: 400 });
             }
-            const stuRes = await client.query(`SELECT s.id, s.registration_no, s.is_active, COALESCE(s.is_verified, FALSE) AS is_verified, COALESCE(si.name, si.data->>'name') AS name
+            const stuRes = await client.query(`SELECT s.id, s.registration_no, COALESCE(si.is_active, FALSE) AS is_active, COALESCE(si.is_verified, FALSE) AS is_verified, COALESCE(si.name, si.data->>'name') AS name,
+                EXISTS (SELECT 1 FROM website_student_exits se WHERE se.website_id = s.website_id AND se.student_id = s.id) AS is_exited
          FROM website_students s
          LEFT JOIN website_student_info si ON si.student_id = s.id AND si.website_id = s.website_id
          WHERE s.id = $1 AND s.website_id = $2`, [student_id, auth.website.id]);
@@ -175,9 +176,9 @@ export async function POST(request: any, context: any) {
                 await client.query('ROLLBACK');
                 return NextResponse.json({ success: false, error: 'Student record not found.' }, { status: 404 });
             }
-            if (!stuRes.rows[0].is_active || !stuRes.rows[0].is_verified) {
+            if (!stuRes.rows[0].is_active || !stuRes.rows[0].is_verified || stuRes.rows[0].is_exited) {
                 await client.query('ROLLBACK');
-                return NextResponse.json({ success: false, error: 'Books can only be issued to active, verified students.' }, { status: 400 });
+                return NextResponse.json({ success: false, error: 'Books can only be issued to active, verified enrolled students.' }, { status: 400 });
             }
             const dupIssue = await client.query(`SELECT id FROM website_book_student_issues
          WHERE website_id = $1 AND book_id = $2 AND student_id = $3 AND status IN ('issued', 'overdue')

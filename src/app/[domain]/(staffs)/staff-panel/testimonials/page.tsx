@@ -3,7 +3,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
-import { exportElementAsJpeg, exportElementAsPdf } from 'src/lib/export/documentExporter';
+import { exportElementAsPdf } from 'src/lib/export/documentExporter';
 import DocumentTemplateRenderer from 'src/component/templates/DocumentTemplateRenderer';
 import { FiSave, FiList, FiTrash2, FiSearch, FiRefreshCw } from 'react-icons/fi';
 import useTranslation from 'next-translate/useTranslation';
@@ -16,13 +16,14 @@ export default function TestimonialPage() {
     const [searchTerm, setSearchTerm] = useState<any>('');
     const [isExporting, setIsExporting] = useState<any>(false);
     const [isSaving, setIsSaving] = useState<any>(false);
+    const [confirmDeleteId, setConfirmDeleteId] = useState<any>(null);
     const [activeTemplate, setActiveTemplate] = useState<any>(null);
     const printDocRef = useRef<any>(null);
     const [testimonialNo, setTestimonialNo] = useState<any>(`TEST-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`);
-    const [examName, setExamName] = useState<any>('Secondary School Certificate (SSC)');
+    const [examName, setExamName] = useState<any>('');
     const [passingYear, setPassingYear] = useState<any>(new Date().getFullYear().toString());
-    const [gpa, setGpa] = useState<any>('5.00 (A+)');
-    const [sessionName, setSessionName] = useState<any>('2024 - 2026');
+    const [gpa, setGpa] = useState<any>('');
+    const [sessionName, setSessionName] = useState<any>('');
     const [conduct, setConduct] = useState<any>('praiseworthy, disciplined and exemplary');
     const [fatherName, setFatherName] = useState<any>('');
     const [motherName, setMotherName] = useState<any>('');
@@ -53,6 +54,20 @@ export default function TestimonialPage() {
         }
         initData();
     }, [getApiEndpoint]);
+    useEffect(() => {
+        const timer = setTimeout(async () => {
+            try {
+                const qs = new URLSearchParams({ limit: '50' });
+                if (searchTerm.trim()) qs.set('search', searchTerm.trim());
+                const stuRes = await fetch(getApiEndpoint(`staff/panel/students?${qs.toString()}`));
+                const stuData = await stuRes.json();
+                if (stuRes.ok && stuData.success) {
+                    setStudents(stuData.payload?.students || []);
+                }
+            } catch {}
+        }, 250);
+        return () => clearTimeout(timer);
+    }, [searchTerm, getApiEndpoint]);
     const fetchIssuedTestimonials = useCallback(async () => {
         setLoadingArchive(true);
         try {
@@ -82,9 +97,9 @@ export default function TestimonialPage() {
     }, [activeTab, fetchIssuedTestimonials]);
     const handleSelectStudent = (student: any) => {
         setSelectedStudent(student);
-        setFatherName(student.guardian_name || student.father_name || 'Guardian Name');
-        setMotherName(student.mother_name || 'Mother Name');
-        setSessionName(student.session_name || '2024 - 2026');
+        setFatherName(student.guardian_name || student.father_name || '');
+        setMotherName(student.mother_name || '');
+        setSessionName(student.session_name || '');
     };
     const compileTestimonial = () => {
         if (!activeTemplate || !selectedStudent)
@@ -127,7 +142,9 @@ export default function TestimonialPage() {
                     examination_name: examName,
                     session_name: sessionName,
                     passing_year: passingYear,
-                    gpa: parseFloat(gpa) || 5.0,
+                    gpa: String(gpa || '').trim() || null,
+                    father_name: fatherName.trim() || null,
+                    mother_name: motherName.trim() || null,
                     conduct,
                     status: 'issued',
                 }),
@@ -146,22 +163,6 @@ export default function TestimonialPage() {
         }
         finally {
             setIsSaving(false);
-        }
-    };
-    const handleExportJpeg = async () => {
-        if (!printDocRef.current)
-            return;
-        setIsExporting(true);
-        toast.loading('Exporting High-Res JPEG...', { id: 'tm-export' });
-        try {
-            await exportElementAsJpeg(printDocRef.current, `Testimonial_${selectedStudent?.name || 'Document'}`);
-            toast.success('Testimonial JPEG downloaded!', { id: 'tm-export' });
-        }
-        catch {
-            toast.error('Failed to export JPEG', { id: 'tm-export' });
-        }
-        finally {
-            setIsExporting(false);
         }
     };
     const handleExportPdf = async () => {
@@ -184,8 +185,6 @@ export default function TestimonialPage() {
         }
     };
     const handleDeleteTestimonial = async (id: any) => {
-        if (!true)
-            return;
         try {
             const res = await fetch(getApiEndpoint(`staff/panel/testimonials?id=${id}`), {
                 method: 'DELETE',
@@ -193,6 +192,7 @@ export default function TestimonialPage() {
             const data = await res.json();
             if (res.ok && data.success) {
                 toast.success('Testimonial record deleted.');
+                setConfirmDeleteId(null);
                 setIssuedTestimonials((prev: any) => prev.filter((t: any) => t.id !== id));
             }
             else {
@@ -287,10 +287,41 @@ export default function TestimonialPage() {
                             {t.status}
                           </span>
                         </td>
-                        <td className="px-3.5 py-2.5 text-right">
-                          <button type="button" onClick={() => handleDeleteTestimonial(t.id)} className="p-1 rounded text-slate-400 hover:text-primary dark:hover:text-primary-light cursor-pointer" title={__t("Delete Testimonial")}>
-                            <FiTrash2 />
-                          </button>
+                        <td className="px-3.5 py-2.5 text-right space-x-1.5 whitespace-nowrap">
+                          {t.status === 'pending' && (<button type="button" onClick={async () => {
+                            try {
+                              const res = await fetch(getApiEndpoint('staff/panel/testimonials'), {
+                                method: 'PUT',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ id: t.id, status: 'issued' }),
+                              });
+                              const data = await res.json();
+                              if (res.ok && data.success) {
+                                toast.success('Testimonial approved and issued!');
+                                fetchIssuedTestimonials();
+                              } else {
+                                toast.error(data.error || 'Failed to approve testimonial.');
+                              }
+                            } catch {
+                              toast.error('Network error approving testimonial.');
+                            }
+                          }} className="px-2 py-0.5 rounded bg-primary text-white text-[10px] font-semibold hover:bg-primary-dark cursor-pointer">
+                            {__t("Approve & Issue")}
+                          </button>)}
+                          {confirmDeleteId === t.id ? (
+                            <span className="inline-flex items-center gap-1">
+                              <button type="button" onClick={() => handleDeleteTestimonial(t.id)} className="px-2 py-0.5 rounded bg-secondary text-white text-[10px] font-semibold cursor-pointer">
+                                {__t("Confirm")}
+                              </button>
+                              <button type="button" onClick={() => setConfirmDeleteId(null)} className="px-2 py-0.5 rounded border border-slate-300 dark:border-slate-700 text-[10px] cursor-pointer">
+                                {__t("Cancel")}
+                              </button>
+                            </span>
+                          ) : (
+                            <button type="button" onClick={() => setConfirmDeleteId(t.id)} className="p-1 rounded text-slate-400 hover:text-primary dark:hover:text-primary-light cursor-pointer" title={__t("Delete Testimonial")}>
+                              <FiTrash2 />
+                            </button>
+                          )}
                         </td>
                       </tr>))}
                   </tbody>
@@ -301,19 +332,20 @@ export default function TestimonialPage() {
           <div className="lg:col-span-5 space-y-4">
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-3">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-800 dark:text-slate-200">
-                {__t("1. Select Graduate Student")}</h3>
-              <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
+                {__t("1. Select Student (All Statuses Eligible)")}</h3>
+              <input type="text" placeholder={__t("Search student by name or reg no...")} value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
               <div className="max-h-40 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded">
-                {students
-                .filter((s: any) => (s.name || '').toLowerCase().includes(searchTerm.toLowerCase()))
-                .map((s: any) => (<div key={s.id} onClick={() => handleSelectStudent(s)} className={`p-2 text-xs flex items-center justify-between cursor-pointer transition ${selectedStudent?.id === s.id
+                {students.map((s: any) => (<div key={s.id} onClick={() => handleSelectStudent(s)} className={`p-2 text-xs flex items-center justify-between cursor-pointer transition ${selectedStudent?.id === s.id
                     ? 'bg-slate-100 dark:bg-slate-800 font-medium text-slate-900 dark:text-white'
                     : 'hover:bg-slate-50 dark:hover:bg-slate-800/60 text-slate-700 dark:text-slate-300'}`}>
                       <div>
                         <p className="font-medium">{s.name}</p>
                         <p className="text-[10px] text-slate-400 font-mono">{s.registration_no}</p>
                       </div>
-                      <span className="text-[10px] text-slate-500">{s.class_name}</span>
+                      <div className="flex items-center gap-1.5">
+                        {s.exit_type && <span className="px-1.5 py-0.5 rounded bg-secondary/10 text-secondary text-[9px] font-semibold uppercase">{String(s.exit_type).replace('_', ' ')}</span>}
+                        <span className="text-[10px] text-slate-500">{s.class_name}</span>
+                      </div>
                     </div>))}
               </div>
             </div>
@@ -364,9 +396,7 @@ export default function TestimonialPage() {
 
           <div className="lg:col-span-7 flex flex-col items-center space-y-3">
             <div className="w-full flex items-center justify-end gap-2">
-              <button type="button" onClick={handleExportJpeg} disabled={isExporting} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer disabled:opacity-50">
-                {__t("Export JPEG")}</button>
-              <button type="button" onClick={handleExportPdf} disabled={isExporting} className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 rounded text-xs font-medium shadow-xs cursor-pointer disabled:opacity-50">
+              <button type="button" onClick={handleExportPdf} disabled={isExporting} className="px-3 py-1.5 bg-primary hover:bg-primary-dark text-white rounded text-xs font-medium shadow-xs cursor-pointer disabled:opacity-50">
                 {__t("Download A4 PDF")}</button>
             </div>
 

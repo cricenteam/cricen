@@ -144,8 +144,8 @@ export async function POST(request: any, context: any) {
         }
         const { website, staffSession } = auth;
         const body = await request.json();
-        const staffId = staffSession?.id || staffSession?.staff?.id || null;
-        const { teacher_id, teacher_ids, template_id, valid_upto = 'Dec 2028', expiry_date, issue_date = new Date().toISOString().split('T')[0], card_status = 'active', custom_data = {}, } = body;
+        const staffId = auth.isCreator ? null : (Number(auth.staff?.id || staffSession?.staff?.id || staffSession?.staff_id || staffSession?.id) || null);
+        const { teacher_id, teacher_ids, template_id, template_source, valid_upto = 'Dec 2028', expiry_date, issue_date = new Date().toISOString().split('T')[0], card_status = 'active', custom_data = {}, } = body;
         const targetTeacherIds = Array.isArray(teacher_ids) && teacher_ids.length > 0
             ? teacher_ids
             : (teacher_id ? [teacher_id] : []);
@@ -178,7 +178,8 @@ export async function POST(request: any, context: any) {
             Number(website.id),
             'teacher_id_card',
             template_id,
-            staffId ? Number(staffId) : null
+            staffId ? Number(staffId) : null,
+            template_source === 'system' || template_source === 'website' ? template_source : null
         );
         const issuedCards: any[] = [];
         for (const t of teachersRes.rows) {
@@ -220,6 +221,13 @@ export async function POST(request: any, context: any) {
                 JSON.stringify(custom_data),
             ]);
             issuedCards.push(insertRes.rows[0]);
+            try {
+                await queryDb(
+                    `INSERT INTO website_issued_documents (website_id, template_id, category, document_serial, recipient_type, recipient_id, issued_data, issued_by_staff_id)
+                     VALUES ($1, $2, 'teacher_id_card', $3, 'teacher', $4, $5, $6)`,
+                    [website.id, resolvedTemplateId, cardNumber, t.id, JSON.stringify({ format: 'pdf', valid_upto, issue_date }), staffId]
+                );
+            } catch {}
         }
         return NextResponse.json({
             success: true,

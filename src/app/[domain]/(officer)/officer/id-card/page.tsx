@@ -3,7 +3,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { toast } from 'react-hot-toast';
 import TenantLoader from 'src/component/tenant/TenantLoader';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
-import { exportElementAsJpeg, exportElementAsPdf } from 'src/lib/export/documentExporter';
+import { exportElementAsPdf, exportMultipleCardsAsPdf } from 'src/lib/export/documentExporter';
 import DocumentTemplateRenderer from 'src/component/templates/DocumentTemplateRenderer';
 import { FiCreditCard, FiPrinter, FiCheckCircle, FiUser, FiDownload, FiLayers } from 'react-icons/fi';
 import useTranslation from 'next-translate/useTranslation';
@@ -73,37 +73,26 @@ export default function OfficerIDCardPage() {
     const isLandscape = template ? parseFloat(template.dimension_width || 54) >= parseFloat(template.dimension_height || 86) : false;
     const cardWidth = isLandscape ? '380px' : '240px';
     const cardHeight = isLandscape ? '240px' : '380px';
-    const handleDownloadJpeg = async () => {
-        setIsExporting(true);
-        toast.loading('Exporting High-Res ID Card JPEG...', { id: 'card-export' });
-        try {
-            if (cardFrontRef.current) {
-                await exportElementAsJpeg(cardFrontRef.current, `Officer_ID_${officer?.name || 'staff'}_Front`);
-            }
-            if (cardBackRef.current && (cardSideView === 'both' || cardSideView === 'back')) {
-                await exportElementAsJpeg(cardBackRef.current, `Officer_ID_${officer?.name || 'staff'}_Back`);
-            }
-            toast.success('Officer ID Card JPEG downloaded successfully!', { id: 'card-export' });
-        }
-        catch {
-            toast.error('Failed to export JPEG.', { id: 'card-export' });
-        }
-        finally {
-            setIsExporting(false);
-        }
-    };
     const handleDownloadPdf = async () => {
         setIsExporting(true);
         toast.loading('Generating Official ID Card PDF...', { id: 'card-export' });
         try {
-            const target = cardFrontRef.current || cardBackRef.current;
-            if (target) {
-                await exportElementAsPdf(target, `Officer_ID_${officer?.name || 'staff'}`, {
-                    widthMm: template?.dimension_width || 54,
-                    heightMm: template?.dimension_height || 86,
-                });
-                toast.success('Official Officer ID Card PDF downloaded!', { id: 'card-export' });
+            const options = {
+                widthMm: template?.dimension_width || 54,
+                heightMm: template?.dimension_height || 86,
+                unit: template?.dimension_unit || 'mm',
+            };
+            const frontEl = cardFrontRef.current;
+            const backEl = cardBackRef.current;
+            if (cardSideView === 'both' && frontEl && backEl) {
+                await exportMultipleCardsAsPdf([frontEl, backEl], `Officer_ID_${officer?.name || 'staff'}_DualSided`, options);
+            } else {
+                const target = cardSideView === 'back' ? (backEl || frontEl) : (frontEl || backEl);
+                if (target) {
+                    await exportElementAsPdf(target, `Officer_ID_${officer?.name || 'staff'}`, options);
+                }
             }
+            toast.success('Official Officer ID Card PDF downloaded!', { id: 'card-export' });
         }
         catch {
             toast.error('Failed to export PDF.', { id: 'card-export' });
@@ -126,10 +115,8 @@ export default function OfficerIDCardPage() {
         </div>
 
         {isProvided && officer && (<div className="flex flex-wrap items-center gap-2 shrink-0">
-            <button onClick={handleDownloadJpeg} disabled={isExporting} className="flex items-center justify-center gap-1.5 px-3.5 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs rounded-xl transition-all cursor-pointer disabled:opacity-50">
-              <FiDownload className="text-xs"/> {t("JPEG")}</button>
             <button onClick={handleDownloadPdf} disabled={isExporting} className="flex items-center justify-center gap-1.5 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl transition-all cursor-pointer disabled:opacity-50">
-              <FiDownload className="text-xs"/> {t("PDF")}</button>
+              <FiDownload className="text-xs"/> {t("Download PDF")}</button>
             <button onClick={handlePrint} className="flex items-center justify-center gap-1.5 px-4 py-2 bg-primary hover:bg-primary-dark text-white font-bold text-xs rounded-xl shadow-xs transition-all cursor-pointer">
               <FiPrinter className="text-xs"/> {t("Print Card")}</button>
           </div>)}
@@ -144,9 +131,9 @@ export default function OfficerIDCardPage() {
               <h2 className="text-base font-bold text-slate-800 dark:text-white">{officer.name}</h2>
               <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 mt-1">
                 <span>{t("Employee ID")}{":"}{' '}<strong className="text-slate-800 dark:text-slate-200 font-mono">{cardNumber}</strong></span>
-                <span>{t("&bull")}{";"}</span>
+                <span>•</span>
                 <span>{t("Designation")}{":"}{' '}<strong className="text-slate-800 dark:text-slate-200">{officer.designation || 'Officer'}</strong></span>
-                <span>{t("&bull")}{";"}</span>
+                <span>•</span>
                 <span>{t("Department")}{":"}{' '}<strong className="text-slate-800 dark:text-slate-200">{officer.department || 'Administration'}</strong></span>
               </div>
             </div>

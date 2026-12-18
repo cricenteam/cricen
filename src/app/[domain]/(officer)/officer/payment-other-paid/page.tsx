@@ -41,7 +41,7 @@ export default function OfficerPaymentOtherPaidPage() {
   return (
     <div className="space-y-5">
       <div className="border-b border-slate-200 dark:border-slate-800 pb-4">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">{t("Finance &bull; View Payments")}</span>
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">{t("Finance")} {'•'} {t("View Payments")}</span>
         <h1 className="text-xl font-bold text-slate-900 dark:text-white mt-0.5">{t("Other Fee Payments &mdash; Paid Invoices")}</h1>
         <p className="text-xs text-slate-500 dark:text-slate-400">
           {t("Verified receipts for settled miscellaneous, library, document, and transport fees.")}</p>
@@ -99,7 +99,7 @@ export default function OfficerPaymentOtherPaidPage() {
                     </td>
                     <td className="py-2.5 pr-3">{p.title}</td>
                     <td className="py-2.5 pr-3 font-mono font-semibold text-primary">{p.currency} {total.toFixed(2)}</td>
-                    <td className="py-2.5 pr-3 text-[11px]">{p.collected_by_name ? `${p.collected_by_name} (${p.collected_by_type})` : p.gateway_code || p.payment_method || 'â€”'}</td>
+                    <td className="py-2.5 pr-3 text-[11px]">{p.collected_by_name ? `${p.collected_by_name} (${p.collected_by_type})` : p.gateway_code || p.payment_method || '—'}</td>
                     <td className="py-2.5 font-mono text-[11px] text-slate-500">{p.counter_receipt_no || p.transaction_id || 'Settled'}</td>
                   </tr>
                 );

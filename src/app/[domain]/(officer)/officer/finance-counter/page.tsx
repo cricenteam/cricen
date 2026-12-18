@@ -82,7 +82,7 @@ export default function OfficerFinanceCounterPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-4">
         <div>
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">{__t("Finance &bull; Manual Counter Collection")}</span>
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">{__t("Finance")} {'•'} {__t("Manual Counter Collection")}</span>
           <h1 className="text-xl font-bold text-slate-900 dark:text-white mt-0.5">{__t("Counter Payment Desk")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             {__t("Search pending Education, Exam, Admission, Residence, Course, and Other dues and record verified counter payments with collector tracking.")}</p>
@@ -125,11 +125,11 @@ export default function OfficerFinanceCounterPage() {
       {lastReceipt && (
         <div className="p-4 rounded-xl bg-primary/10 border border-primary/30 text-xs space-y-1">
           <p className="font-bold text-primary">
-            {__t("Payment Settled: Receipt #")}{lastReceipt.receipt_no} {__t("&bull")}{";"}{' '}{lastReceipt.currency} {Number(lastReceipt.amount || 0).toFixed(2)}
+            {__t("Payment Settled: Receipt #")}{lastReceipt.receipt_no} {'•'}{' '}{lastReceipt.currency} {Number(lastReceipt.amount || 0).toFixed(2)}
           </p>
           <p className="text-slate-700 dark:text-slate-200">
-            {__t("Invoice")}{":"}{' '}<span className="font-mono">{lastReceipt.invoice_ref}</span> {__t("&bull; Transaction")}{":"}{' '}
-            <span className="font-mono">{lastReceipt.transaction_id}</span> {__t("&bull; Recorded by")}{' '}{lastReceipt.collected_by?.name} ({lastReceipt.collected_by?.type})
+            {__t("Invoice")}{":"}{' '}<span className="font-mono">{lastReceipt.invoice_ref}</span> {'•'} {__t("Transaction")}{":"}{' '}
+            <span className="font-mono">{lastReceipt.transaction_id}</span> {'•'} {__t("Recorded by")}{' '}{lastReceipt.collected_by?.name} ({lastReceipt.collected_by?.type})
           </p>
         </div>
       )}
@@ -202,7 +202,7 @@ export default function OfficerFinanceCounterPage() {
               {recentCollections.map((t) => (
                 <tr key={t.id}>
                   <td className="py-2.5 pr-3 font-mono">
-                    <p className="font-semibold">{t.counter_receipt_no || 'â€”'}</p>
+                    <p className="font-semibold">{t.counter_receipt_no || '—'}</p>
                     <p className="text-[10px] text-slate-400">{t.transaction_id}</p>
                   </td>
                   <td className="py-2.5 pr-3">
@@ -213,7 +213,7 @@ export default function OfficerFinanceCounterPage() {
                   <td className="py-2.5 pr-3 font-mono font-semibold">{t.currency} {Number(t.amount || 0).toFixed(2)}</td>
                   <td className="py-2.5 pr-3">
                     <span className="font-semibold">{t.collected_by_name || 'Staff'}</span>
-                    <span className="block text-[10px] uppercase text-slate-400">{t.collected_by_type || 'staff'} {__t("&bull")}{";"}{' '}{t.collection_channel || t.gateway_code}</span>
+                    <span className="block text-[10px] uppercase text-slate-400">{t.collected_by_type || 'staff'} {'•'}{' '}{t.collection_channel || t.gateway_code}</span>
                   </td>
                   <td className="py-2.5">{new Date(t.paid_at || t.created_at).toLocaleString()}</td>
                 </tr>

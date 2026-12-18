@@ -54,6 +54,7 @@ export default function Package({
     const maxStudents = Number(pkg.max_students ?? pkg.maxStudents ?? 0);
     const maxTeachers = Number(pkg.max_teachers ?? pkg.maxTeachers ?? 0);
     const maxStaff = Number(pkg.max_staff ?? pkg.maxStaff ?? 0);
+    const maxOfficers = Number(pkg.max_officers ?? pkg.maxOfficers ?? 10);
     const maxStorageMb = Number(pkg.max_storage_mb ?? pkg.maxStorageMb ?? 0);
     const gracePeriod = Number(pkg.grace_period ?? pkg.gracePeriod ?? 0);
     const storageDisplay = formatStorage(maxStorageMb);
@@ -180,7 +181,7 @@ export default function Package({
                     <div className="flex items-center gap-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
                         <BiGroup className="text-base text-secondary shrink-0" />
                         <span className="font-medium text-slate-700 dark:text-slate-300 truncate">
-                            {maxStaff.toLocaleString()} {t("Staff")}</span>
+                            {maxStaff.toLocaleString()} {t("Staff")} / {maxOfficers.toLocaleString()} {t("Officers")}</span>
                     </div>
 
                     <div className="flex items-center gap-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">

@@ -8,6 +8,7 @@ import { revokeAllOfficerSessions } from 'src/lib/middleware/officer';
 import { sendEmail, buildStyledEmail } from 'src/lib/database/mailer';
 import { uploadImage, deleteImage } from 'src/lib/database/cloudinary';
 import { checkInstitutionEmailAvailability, checkInstitutionPhoneAvailability } from 'src/lib/database/emailUniqueness';
+import { checkOfficerQuota } from 'src/lib/database/usageLimiter';
 import { getWebsiteUrl } from 'src/lib/database/secret';
 import {
     fetchOfficersCache,
@@ -461,6 +462,14 @@ export async function POST(request: any, context: any) {
         }
         if (!phoneAvail.available) {
             return NextResponse.json({ success: false, error: phoneAvail.message }, { status: 409 });
+        }
+        try {
+            await checkOfficerQuota(website.id, 1);
+        } catch (quotaErr: any) {
+            return NextResponse.json(
+                { success: false, error: quotaErr.message, quotaExceeded: true },
+                { status: quotaErr.status || 403 }
+            );
         }
 
         let finalSalary = Math.max(0, Number(salary) || 0);

@@ -129,7 +129,7 @@ export default function PaymentResidenceUnpaidPage() {
           <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
             <div>
               <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{t("Collect Residential Due")}</h3>
-              <p className="text-xs text-slate-500">{t("Invoice")}{' '}<strong className="font-mono text-slate-900 dark:text-white">{collectTarget.invoice_no}</strong> {t("&bull")}{";"}{' '}{collectTarget.student_name}</p>
+              <p className="text-xs text-slate-500">{t("Invoice")}{' '}<strong className="font-mono text-slate-900 dark:text-white">{collectTarget.invoice_no}</strong> {'•'}{' '}{collectTarget.student_name}</p>
             </div>
             <button onClick={() => setCollectTarget(null)} className="text-xs font-medium text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer">{t("Close")}</button>
           </div>
@@ -213,8 +213,8 @@ export default function PaymentResidenceUnpaidPage() {
                       <div className="text-[10px] font-mono text-slate-400">{t("Reg")}{":"}{' '}{p.registration_no}</div>
                     </td>
                     <td className="px-3 py-2.5">
-                      <div>{p.hall_name || 'â€”'}</div>
-                      <div className="text-[10px] font-mono text-slate-400">{p.room_number ? `Rm ${p.room_number}` : ''} {p.seat_number ? `â€¢ ${p.seat_number}` : ''}</div>
+                      <div>{p.hall_name || '—'}</div>
+                      <div className="text-[10px] font-mono text-slate-400">{p.room_number ? `Rm ${p.room_number}` : ''} {p.seat_number ? `• ${p.seat_number}` : ''}</div>
                     </td>
                     <td className="px-3 py-2.5 font-mono text-secondary font-semibold">
                       {p.currency || currency} {Number(p.net_due ?? Math.max(0, Number(p.amount) + Number(p.fine_amount || 0) - Number(p.paid_amount || 0))).toFixed(2)}

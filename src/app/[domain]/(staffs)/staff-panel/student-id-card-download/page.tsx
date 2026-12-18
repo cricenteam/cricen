@@ -5,7 +5,7 @@ import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import StudentFilterBar from 'src/component/staff/StudentFilterBar';
 import StudentFilterEmptyState from 'src/component/staff/StudentFilterEmptyState';
-import { exportElementAsJpeg, exportElementAsPdf, exportMultipleCardsAsPdf } from 'src/lib/export/documentExporter';
+import { exportElementAsPdf, exportMultipleCardsAsPdf } from 'src/lib/export/documentExporter';
 import DocumentTemplateRenderer from 'src/component/templates/DocumentTemplateRenderer';
 import { FiSave, FiList, FiCheckCircle, FiTrash2, FiSearch, FiRefreshCw } from 'react-icons/fi';
 import useTranslation from 'next-translate/useTranslation';
@@ -277,29 +277,6 @@ export default function StudentIdCardDownloadPage() {
             }
         });
         return { frontHtml, backHtml, css, replacements };
-    };
-    const handleDownloadSingleJpeg = async (student: any) => {
-        const frontEl = cardFrontRefs.current[student.id];
-        const backEl = cardBackRefs.current[student.id];
-        try {
-            toast.loading(`Exporting JPEG for ${student.student_name || student.name}...`, { id: 'export-single' });
-            if (cardSideView === 'both') {
-                if (frontEl)
-                    await exportElementAsJpeg(frontEl, `ID_Card_${student.registration_no || student.name}_Front`);
-                if (backEl)
-                    await exportElementAsJpeg(backEl, `ID_Card_${student.registration_no || student.name}_Back`);
-            }
-            else if (cardSideView === 'back' && backEl) {
-                await exportElementAsJpeg(backEl, `ID_Card_${student.registration_no || student.name}_Back`);
-            }
-            else if (frontEl) {
-                await exportElementAsJpeg(frontEl, `ID_Card_${student.registration_no || student.name}_Front`);
-            }
-            toast.success('JPEG downloaded successfully!', { id: 'export-single' });
-        }
-        catch {
-            toast.error('Failed to export JPEG', { id: 'export-single' });
-        }
     };
     const handleDownloadSinglePdf = async (student: any) => {
         const frontEl = cardFrontRefs.current[student.id];
@@ -585,8 +562,6 @@ export default function StudentIdCardDownloadPage() {
                             </td>
                             <td className="px-3 py-2 text-right" onClick={(e: any) => e.stopPropagation()}>
                               <div className="flex items-center justify-end gap-1.5">
-                                <button type="button" onClick={() => handleDownloadSingleJpeg(s)} className="px-2 py-0.5 rounded text-[10px] font-medium border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
-                                  {__t("JPEG")}</button>
                                 <button type="button" onClick={() => handleDownloadSinglePdf(s)} className="px-2 py-0.5 rounded text-[10px] font-medium bg-primary hover:bg-primary-dark text-white cursor-pointer">
                                   {__t("PDF")}</button>
                               </div>
@@ -652,8 +627,6 @@ export default function StudentIdCardDownloadPage() {
                           {s.name}
                         </span>
                         <div className="flex items-center gap-1.5">
-                          <button type="button" onClick={() => handleDownloadSingleJpeg(s)} className="px-2 py-1 rounded text-[11px] font-medium border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer" title={`Download ${cardSideView.toUpperCase()} as high-res JPEG`}>
-                            {__t("JPEG")}</button>
                           <button type="button" onClick={() => handleDownloadSinglePdf(s)} className="px-2 py-1 rounded text-[11px] font-medium bg-primary hover:bg-primary-dark text-white cursor-pointer" title={`Download ${cardSideView.toUpperCase()} as print-grade PDF`}>
                             {__t("PDF")}</button>
                         </div>

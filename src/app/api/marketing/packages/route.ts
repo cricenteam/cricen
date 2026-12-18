@@ -42,6 +42,7 @@ function formatPackageRecord(p: any) {
         max_students: Number(p.max_students ?? 0),
         max_teachers: Number(p.max_teachers ?? 0),
         max_staff: Number(p.max_staff ?? 0),
+        max_officers: Number(p.max_officers ?? 10),
         max_storage: maxStorage,
         max_storage_mb: maxStorageMb,
         is_available_student_panel: p.is_available_student_panel !== false,

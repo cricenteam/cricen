@@ -1,11 +1,15 @@
 'use client';
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useContext } from 'react';
 import { useParams, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { FiSearch, FiCheckCircle, FiDollarSign, FiCreditCard, FiEdit2, FiTrash2, FiAlertCircle, FiX } from 'react-icons/fi';
 import useTranslation from 'next-translate/useTranslation';
+import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 export default function PaymentExamPaidPage() {
   const { t } = useTranslation('common');
+    const { website } = useContext<any>(TenantWebsiteContext) || {};
+    const currencySymbol = website?.currency_symbol || '৳';
+    const currencyCode = website?.currency || 'BDT';
     const params: any = useParams();
     const pathname = usePathname();
     const domain = params?.domain || '';
@@ -16,6 +20,7 @@ export default function PaymentExamPaidPage() {
     const [pagination, setPagination] = useState<any>({ page: 1, limit: 10, total: 0, totalPages: 1 });
     const [isModalOpen, setIsModalOpen] = useState<any>(false);
     const [editingPayment, setEditingPayment] = useState<any>(null);
+    const [confirmDeleteId, setConfirmDeleteId] = useState<any>(null);
     const [submitting, setSubmitting] = useState<any>(false);
     const [feedback, setFeedback] = useState<any>(null);
     const [formData, setFormData] = useState<any>({
@@ -28,6 +33,7 @@ export default function PaymentExamPaidPage() {
         notes: ''
     });
     const fetchPayments = useCallback(async (page: any = 1) => {
+        if (!domain) return;
         setLoading(true);
         try {
             const qParams = new URLSearchParams({
@@ -52,7 +58,7 @@ export default function PaymentExamPaidPage() {
         finally {
             setLoading(false);
         }
-    }, [searchTerm]);
+    }, [domain, searchTerm]);
     useEffect(() => {
         const timer = setTimeout(() => {
             fetchPayments(1);
@@ -102,22 +108,20 @@ export default function PaymentExamPaidPage() {
             setSubmitting(false);
         }
     };
-    const handleDelete = async (id: any, inv: any) => {
-        if (!true) {
-            return;
-        }
+    const handleDelete = async (id: any) => {
         try {
             const res = await fetch(`/api/${domain}/exams/payments?id=${id}`, { method: 'DELETE' });
             const resData = await res.json();
             if (res.ok && resData.success) {
+                setConfirmDeleteId(null);
                 fetchPayments(pagination.page);
             }
             else {
-                console.warn(resData.error || 'Failed to delete payment.');
+                setFeedback({ type: 'error', text: resData.error || 'Failed to delete payment.' });
             }
         }
         catch (err: any) {
-            console.warn('Error deleting payment.');
+            setFeedback({ type: 'error', text: 'Error deleting payment.' });
         }
     };
     const totalCollected = payments.reduce((sum: any, p: any) => sum + (parseFloat(p.paid_amount) || 0), 0);
@@ -134,7 +138,7 @@ export default function PaymentExamPaidPage() {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
           <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">{t("Total Revenue Realized")}</p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">à§³{totalCollected.toFixed(2)}</span>
+            <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">{currencySymbol}{totalCollected.toFixed(2)}</span>
             <span className="text-[11px] font-medium text-slate-500">{t("Collected")}</span>
           </div>
         </div>
@@ -200,7 +204,7 @@ export default function PaymentExamPaidPage() {
                       <div className="text-[10px] text-slate-500">{row.fee_title}</div>
                     </td>
                     <td className="px-3 py-2.5 text-right font-mono font-bold text-primary dark:text-primary-light">
-                      à§³{parseFloat(row.paid_amount).toFixed(2)}
+                      {currencySymbol}{parseFloat(row.paid_amount).toFixed(2)}
                     </td>
                     <td className="px-3 py-2.5 font-mono text-[11px] capitalize text-slate-600 dark:text-slate-300">
                       {row.payment_method || 'Cash'}
@@ -214,9 +218,20 @@ export default function PaymentExamPaidPage() {
                       <button onClick={() => handleOpenEdit(row)} title={t("Edit Details")} className="p-1 rounded text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-primary transition cursor-pointer">
                         <FiEdit2 className="text-xs"/>
                       </button>
-                      <button onClick={() => handleDelete(row.id, row.invoice_no)} title={t("Delete Record")} className="p-1 rounded text-secondary hover:bg-secondary/10 transition cursor-pointer">
-                        <FiTrash2 className="text-xs"/>
-                      </button>
+                      {confirmDeleteId === row.id ? (
+                        <span className="inline-flex items-center gap-1">
+                          <button onClick={() => handleDelete(row.id)} className="px-1.5 py-0.5 rounded bg-secondary text-white text-[10px] font-semibold cursor-pointer">
+                            {t("Confirm")}
+                          </button>
+                          <button onClick={() => setConfirmDeleteId(null)} className="px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-700 text-[10px] cursor-pointer">
+                            {t("No")}
+                          </button>
+                        </span>
+                      ) : (
+                        <button onClick={() => setConfirmDeleteId(row.id)} title={t("Delete Record")} className="p-1 rounded text-secondary hover:bg-secondary/10 transition cursor-pointer">
+                          <FiTrash2 className="text-xs"/>
+                        </button>
+                      )}
                     </td>
                   </tr>)))}
             </tbody>
@@ -259,7 +274,7 @@ export default function PaymentExamPaidPage() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Paid Amount (BDT) *
+                    {t("Paid Amount")} ({currencyCode}) *
                   </label>
                   <input type="number" step="0.01" required value={formData.paid_amount} onChange={(e: any) => setFormData({ ...formData, paid_amount: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
                 </div>

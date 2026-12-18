@@ -57,7 +57,7 @@ export default function OfficerFeeAccountingPage() {
   return (
     <div className="space-y-6">
       <div className="border-b border-slate-200 dark:border-slate-800 pb-4">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">{t("Finance &bull; Fee Adjustments")}</span>
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">{t("Finance")} {'•'} {t("Fee Adjustments")}</span>
         <h1 className="text-xl font-bold text-slate-900 dark:text-white mt-0.5">{t("Fee Heads, Structures & Wallets")}</h1>
         <p className="text-xs text-slate-500 dark:text-slate-400">
           {t("Configure institutional fee heads, chart structures, student wallet balances, and refund requests.")}</p>
@@ -113,7 +113,7 @@ export default function OfficerFeeAccountingPage() {
               {feeHeads.map((h) => (
                 <tr key={h.id}>
                   <td className="py-2.5 pr-3 font-semibold text-slate-900 dark:text-white">{h.name}</td>
-                  <td className="py-2.5 pr-3 font-mono">{h.code || 'â€”'}</td>
+                  <td className="py-2.5 pr-3 font-mono">{h.code || '—'}</td>
                   <td className="py-2.5 pr-3 capitalize">{h.category}</td>
                   <td className="py-2.5">{h.is_active ? 'Active' : 'Inactive'}</td>
                 </tr>

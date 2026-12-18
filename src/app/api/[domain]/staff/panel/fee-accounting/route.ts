@@ -55,7 +55,7 @@ export async function GET(request: any, context: any) {
 }
 export async function POST(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context);
+        const auth = await verifyStaffAccess(request, context, 'create');
         if (auth.error)
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         const body = await request.json();
@@ -100,7 +100,7 @@ export async function POST(request: any, context: any) {
 }
 export async function DELETE(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context);
+        const auth = await verifyStaffAccess(request, context, 'delete');
         if (auth.error)
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         const { searchParams } = new URL(request.url);

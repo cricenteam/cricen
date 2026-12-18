@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/websiteResolver';
 import { checkInstitutionPhoneAvailability } from 'src/lib/database/emailUniqueness';
-import { getOfficerSession, comparePassword, hashPassword } from 'src/lib/middleware/officer';
+import { getOfficerSession, comparePassword, hashPassword, revokeAllOfficerSessions } from 'src/lib/middleware/officer';
 import {
     invalidateOfficersCache,
     invalidateDocumentsCache,
@@ -103,6 +103,10 @@ export async function PUT(request: any, context: any) {
                 `UPDATE website_officers SET password = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2 AND website_id = $3`,
                 [nextHash, officer.id, websiteId]
             );
+            await Promise.all([
+                revokeAllOfficerSessions(officer.id, websiteId),
+                invalidateOfficersCache(websiteId),
+            ]);
             return NextResponse.json({ success: true, message: 'Password updated successfully.' });
         }
 

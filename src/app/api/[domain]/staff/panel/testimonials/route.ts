@@ -41,9 +41,11 @@ export async function GET(request: any, context: any) {
              sec.name AS section_name,
              ses.name AS academic_session_name,
              st.name AS issued_by_staff_name,
-             tpl.name AS template_name
+             tpl.name AS template_name,
+             ex.exit_type AS student_exit_type
       FROM website_student_testimonials tm
       JOIN website_students s ON tm.student_id = s.id
+      LEFT JOIN website_student_exits ex ON ex.student_id = s.id AND ex.website_id = tm.website_id
       LEFT JOIN website_student_info i ON s.id = i.student_id
       LEFT JOIN website_student_guardians g ON s.id = g.student_id
       LEFT JOIN website_departments d ON s.department_id = d.id
@@ -130,8 +132,8 @@ export async function POST(request: any, context: any) {
         }
         const { website, staffSession } = auth;
         const body = await request.json();
-        const staffId = auth.staff?.id || staffSession?.staff?.id || staffSession?.staff_id || staffSession?.id || null;
-        const { student_id, testimonial_no, template_id, certificate_type = 'Academic & Character Testimonial', purpose = 'Higher Studies & Official Reference', examination_name = 'Secondary School Certificate (SSC)', session_name = '2024 - 2026', passing_year = new Date().getFullYear().toString(), gpa, conduct = 'praiseworthy, disciplined and exemplary', academic_character = 'Very Good', father_name, mother_name, status = 'issued', remarks = '', issue_date = new Date().toISOString().split('T')[0], custom_data = {}, } = body;
+        const staffId = auth.isCreator ? null : (Number(auth.staff?.id || staffSession?.staff?.id || staffSession?.staff_id || staffSession?.id) || null);
+        const { request_id, student_id, testimonial_no, template_id, certificate_type = 'Academic & Character Testimonial', purpose = 'Higher Studies & Official Reference', examination_name = 'Secondary School Certificate (SSC)', session_name = '2024 - 2026', passing_year = new Date().getFullYear().toString(), gpa, conduct = 'praiseworthy, disciplined and exemplary', academic_character = 'Very Good', father_name, mother_name, status = 'issued', remarks = '', issue_date = new Date().toISOString().split('T')[0], custom_data = {}, } = body;
         if (!student_id) {
             return NextResponse.json({ success: false, error: 'Student is required.' }, { status: 400 });
         }
@@ -142,7 +144,60 @@ export async function POST(request: any, context: any) {
             staffId ? Number(staffId) : null
         );
         const generatedTestimonialNo = testimonial_no?.trim() || `TEST-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
-        const insertRes = await queryDb(`INSERT INTO website_student_testimonials (
+        const gpaVal = gpa !== undefined && gpa !== null && String(gpa).trim() !== '' ? String(gpa).trim() : null;
+        let insertRes;
+        const targetRequestId = request_id ? Number(request_id) : null;
+        if (targetRequestId) {
+            insertRes = await queryDb(
+                `UPDATE website_student_testimonials
+                 SET testimonial_no = COALESCE(NULLIF(testimonial_no, ''), $1),
+                     certificate_number = COALESCE(NULLIF(certificate_number, ''), $2),
+                     template_id = $3,
+                     certificate_type = $4,
+                     purpose = $5,
+                     examination_name = $6,
+                     session_name = $7,
+                     passing_year = COALESCE($8, passing_year),
+                     gpa = COALESCE($9, gpa),
+                     conduct = $10,
+                     academic_character = $11,
+                     father_name = COALESCE($12, father_name),
+                     mother_name = COALESCE($13, mother_name),
+                     status = $14,
+                     issue_date = $15,
+                     issued_by_staff_id = $16,
+                     remarks = $17,
+                     custom_data = $18,
+                     updated_at = CURRENT_TIMESTAMP
+                 WHERE id = $19 AND website_id = $20 AND student_id = $21
+                 RETURNING *`,
+                [
+                    generatedTestimonialNo,
+                    generatedTestimonialNo,
+                    resolvedTemplateId,
+                    certificate_type,
+                    purpose,
+                    examination_name,
+                    session_name,
+                    passing_year ? String(passing_year).trim() : null,
+                    gpaVal,
+                    conduct,
+                    academic_character,
+                    father_name?.trim() || null,
+                    mother_name?.trim() || null,
+                    status,
+                    issue_date,
+                    staffId,
+                    remarks,
+                    JSON.stringify(custom_data),
+                    targetRequestId,
+                    website.id,
+                    student_id,
+                ]
+            );
+        }
+        if (!insertRes || insertRes.rows.length === 0) {
+            insertRes = await queryDb(`INSERT INTO website_student_testimonials (
           website_id, student_id, testimonial_no, certificate_number,
           template_id, certificate_type, purpose, examination_name,
           session_name, passing_year, gpa, conduct, academic_character,
@@ -151,27 +206,28 @@ export async function POST(request: any, context: any) {
        )
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)
        RETURNING *`, [
-            website.id,
-            student_id,
-            generatedTestimonialNo,
-            generatedTestimonialNo,
-            resolvedTemplateId,
-            certificate_type,
-            purpose,
-            examination_name,
-            session_name,
-            passing_year,
-            gpa !== undefined && gpa !== null && String(gpa).trim() !== '' ? String(gpa).trim() : null,
-            conduct,
-            academic_character,
-            father_name?.trim() || null,
-            mother_name?.trim() || null,
-            status,
-            issue_date,
-            staffId,
-            remarks,
-            JSON.stringify(custom_data),
-        ]);
+                website.id,
+                student_id,
+                generatedTestimonialNo,
+                generatedTestimonialNo,
+                resolvedTemplateId,
+                certificate_type,
+                purpose,
+                examination_name,
+                session_name,
+                passing_year,
+                gpaVal,
+                conduct,
+                academic_character,
+                father_name?.trim() || null,
+                mother_name?.trim() || null,
+                status,
+                issue_date,
+                staffId,
+                remarks,
+                JSON.stringify(custom_data),
+            ]);
+        }
         try {
             await queryDb(
                 `INSERT INTO website_issued_documents (website_id, template_id, category, document_serial, recipient_type, recipient_id, issued_data, issued_by_staff_id)
@@ -199,7 +255,7 @@ export async function PUT(request: any, context: any) {
         }
         const { website } = auth;
         const body = await request.json();
-        const { id, status, conduct, academic_character, examination_name, session_name, passing_year, gpa, remarks } = body;
+        const { id, status, conduct, academic_character, examination_name, session_name, passing_year, gpa, remarks, father_name, mother_name, purpose, testimonial_no, issue_date } = body;
         if (!id) {
             return NextResponse.json({ success: false, error: 'Testimonial id is required.' }, { status: 400 });
         }
@@ -212,8 +268,14 @@ export async function PUT(request: any, context: any) {
            passing_year = COALESCE($6, passing_year),
            gpa = COALESCE($7, gpa),
            remarks = COALESCE($8, remarks),
+           father_name = COALESCE($9, father_name),
+           mother_name = COALESCE($10, mother_name),
+           purpose = COALESCE($11, purpose),
+           testimonial_no = COALESCE($12, testimonial_no),
+           certificate_number = COALESCE($12, certificate_number),
+           issue_date = COALESCE($13::date, issue_date),
            updated_at = CURRENT_TIMESTAMP
-       WHERE website_id = $9 AND id = $10
+       WHERE website_id = $14 AND id = $15
        RETURNING *`, [
             status || null,
             conduct || null,
@@ -223,6 +285,11 @@ export async function PUT(request: any, context: any) {
             passing_year || null,
             gpa !== undefined && gpa !== null && String(gpa).trim() !== '' ? String(gpa).trim() : null,
             remarks || null,
+            father_name?.trim() || null,
+            mother_name?.trim() || null,
+            purpose?.trim() || null,
+            testimonial_no?.trim() || null,
+            issue_date || null,
             website.id,
             id,
         ]);

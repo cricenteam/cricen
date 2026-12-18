@@ -116,8 +116,8 @@ export default function PaymentResidencePaidPage() {
                       <div className="text-[10px] font-mono text-slate-400">{t("Reg")}{":"}{' '}{p.registration_no}</div>
                     </td>
                     <td className="px-3 py-2.5">
-                      <div>{p.hall_name || 'â€”'}</div>
-                      <div className="text-[10px] font-mono text-slate-400">{p.room_number ? `Rm ${p.room_number}` : ''} {p.seat_number ? `â€¢ ${p.seat_number}` : ''}</div>
+                      <div>{p.hall_name || '—'}</div>
+                      <div className="text-[10px] font-mono text-slate-400">{p.room_number ? `Rm ${p.room_number}` : ''} {p.seat_number ? `• ${p.seat_number}` : ''}</div>
                     </td>
                     <td className="px-3 py-2.5 font-mono text-primary dark:text-primary-light font-semibold">
                       {p.currency || currency} {Number(p.paid_amount || p.amount || 0).toFixed(2)}

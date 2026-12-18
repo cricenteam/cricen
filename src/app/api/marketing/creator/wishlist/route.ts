@@ -32,6 +32,7 @@ export async function GET(request: any) {
                   p.max_students,
                   p.max_teachers,
                   p.max_staff,
+                  COALESCE(p.max_officers, 10) AS max_officers,
                   p.max_storage_mb,
                   1 AS max_websites,
                   p.is_popular,

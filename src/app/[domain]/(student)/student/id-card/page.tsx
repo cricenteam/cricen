@@ -3,7 +3,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { toast } from 'react-hot-toast';
 import TenantLoader from 'src/component/tenant/TenantLoader';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
-import { exportElementAsJpeg, exportElementAsPdf } from 'src/lib/export/documentExporter';
+import { exportElementAsPdf, exportMultipleCardsAsPdf } from 'src/lib/export/documentExporter';
 import DocumentTemplateRenderer from 'src/component/templates/DocumentTemplateRenderer';
 import useTranslation from 'next-translate/useTranslation';
 export default function StudentIDCardPage() {
@@ -75,37 +75,26 @@ export default function StudentIDCardPage() {
     const isLandscape = template ? parseFloat(template.dimension_width || 54) >= parseFloat(template.dimension_height || 86) : false;
     const cardWidth = isLandscape ? '380px' : '240px';
     const cardHeight = isLandscape ? '240px' : '380px';
-    const handleDownloadJpeg = async () => {
-        setIsExporting(true);
-        toast.loading('Exporting High-Res ID Card JPEG...', { id: 'card-export' });
-        try {
-            if (cardFrontRef.current) {
-                await exportElementAsJpeg(cardFrontRef.current, `Student_ID_${student?.registration_number || 'card'}_Front`);
-            }
-            if (cardBackRef.current && (cardSideView === 'both' || cardSideView === 'back')) {
-                await exportElementAsJpeg(cardBackRef.current, `Student_ID_${student?.registration_number || 'card'}_Back`);
-            }
-            toast.success('ID Card JPEG downloaded successfully!', { id: 'card-export' });
-        }
-        catch {
-            toast.error('Failed to export JPEG.', { id: 'card-export' });
-        }
-        finally {
-            setIsExporting(false);
-        }
-    };
     const handleDownloadPdf = async () => {
         setIsExporting(true);
         toast.loading('Generating Official ID Card PDF...', { id: 'card-export' });
         try {
-            const target = cardFrontRef.current || cardBackRef.current;
-            if (target) {
-                await exportElementAsPdf(target, `Student_ID_${student?.registration_number || 'card'}`, {
-                    widthMm: template?.dimension_width || 54,
-                    heightMm: template?.dimension_height || 86,
-                });
-                toast.success('Official ID Card PDF downloaded!', { id: 'card-export' });
+            const options = {
+                widthMm: template?.dimension_width || 54,
+                heightMm: template?.dimension_height || 86,
+                unit: template?.dimension_unit || 'mm',
+            };
+            const frontEl = cardFrontRef.current;
+            const backEl = cardBackRef.current;
+            if (cardSideView === 'both' && frontEl && backEl) {
+                await exportMultipleCardsAsPdf([frontEl, backEl], `Student_ID_${student?.registration_number || 'card'}_DualSided`, options);
+            } else {
+                const target = cardSideView === 'back' ? (backEl || frontEl) : (frontEl || backEl);
+                if (target) {
+                    await exportElementAsPdf(target, `Student_ID_${student?.registration_number || 'card'}`, options);
+                }
             }
+            toast.success('Official ID Card PDF downloaded!', { id: 'card-export' });
         }
         catch {
             toast.error('Failed to export PDF.', { id: 'card-export' });
@@ -125,8 +114,6 @@ export default function StudentIDCardPage() {
         </div>
 
         {isProvided && student && (<div className="flex items-center gap-2 shrink-0">
-            <button type="button" onClick={handleDownloadJpeg} disabled={isExporting} className="px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer disabled:opacity-50">
-              {t("Download JPEG")}</button>
             <button type="button" onClick={handleDownloadPdf} disabled={isExporting} className="px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer disabled:opacity-50">
               {t("Download PDF")}</button>
             <button type="button" onClick={() => window.print()} className="px-3.5 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium shadow-xs transition-colors cursor-pointer">

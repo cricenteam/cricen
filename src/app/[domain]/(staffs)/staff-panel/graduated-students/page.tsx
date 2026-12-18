@@ -1,5 +1,6 @@
 'use client';
 import React, { useState, useEffect, useCallback } from 'react';
+import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import StudentFilterBar from 'src/component/staff/StudentFilterBar';
@@ -29,7 +30,7 @@ const LOGIN_PRESETS = [
 
 export default function GraduatedStudentsPage() {
   const { t } = useTranslation('common');
-  const { getApiEndpoint } = useTenantWebsite();
+  const { getApiEndpoint, tenantUrl } = useTenantWebsite();
 
   const [activeTab, setActiveTab] = useState<'registry' | 'mark'>('registry');
   const [loading, setLoading] = useState(true);
@@ -98,7 +99,7 @@ export default function GraduatedStudentsPage() {
     setLoadingCandidates(true);
     setSelectedIds([]);
     try {
-      const params = new URLSearchParams({ limit: '200' });
+      const params = new URLSearchParams({ limit: '200', exclude_exited: '1' });
       if (departmentId) params.set('department_id', departmentId);
       if (sessionId) params.set('session_id', sessionId);
       if (semesterId) params.set('semester_id', semesterId);
@@ -520,6 +521,10 @@ export default function GraduatedStudentsPage() {
                           <td className="py-2.5 px-3">
                             <div className="font-semibold text-slate-800 dark:text-slate-200">{g.graduation_year}</div>
                             <div className="text-[11px] text-slate-500">{String(g.graduation_date || '').slice(0, 10)}</div>
+                            <div className="flex flex-wrap gap-1 mt-1">
+                              {g.certificate_no && <span className="font-mono text-[10px] px-1.5 py-0.2 rounded bg-primary/10 text-primary">Cert #{g.certificate_no}</span>}
+                              {g.testimonial_no && <span className="font-mono text-[10px] px-1.5 py-0.2 rounded bg-secondary/10 text-secondary">Test #{g.testimonial_no}</span>}
+                            </div>
                           </td>
                           <td className="py-2.5 px-3">
                             {g.login_access_active ? (
@@ -541,6 +546,18 @@ export default function GraduatedStudentsPage() {
                             )}
                           </td>
                           <td className="py-2.5 px-3 text-right space-x-1.5 whitespace-nowrap">
+                            <Link
+                              href={tenantUrl('/staff-panel/certificates')}
+                              className="inline-flex items-center px-2 py-1 rounded border border-primary/30 text-primary text-[11px] hover:bg-primary/10"
+                            >
+                              {t('Certificate')}
+                            </Link>
+                            <Link
+                              href={tenantUrl('/staff-panel/testimonials')}
+                              className="inline-flex items-center px-2 py-1 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-[11px] hover:bg-slate-100 dark:hover:bg-slate-800"
+                            >
+                              {t('Testimonial')}
+                            </Link>
                             <button
                               type="button"
                               onClick={() => {

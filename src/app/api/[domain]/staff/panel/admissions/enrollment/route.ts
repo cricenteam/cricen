@@ -8,6 +8,7 @@ import {
 } from 'src/lib/middleware/admission-auth';
 import { hashPassword } from 'src/lib/middleware/students';
 import { checkInstitutionEmailAvailability } from 'src/lib/database/emailUniqueness';
+import { getWebsiteHeadcountUsageAndLimits } from 'src/lib/database/usageLimiter';
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
 import { notifyRecipientWithSmsFallback } from 'src/lib/notifications/dispatchChannel';
 import { buildStudentSetupUrl } from 'src/lib/student/urls';
@@ -208,12 +209,31 @@ export async function POST(request: any, context: any) {
         const staffId = resolveStaffActorId(auth);
         const year = new Date().getFullYear();
 
+        const headcountLimits = await getWebsiteHeadcountUsageAndLimits(auth.website.id);
+        if (headcountLimits.studentsRemaining <= 0) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    quotaExceeded: true,
+                    error: `Students limit reached (${headcountLimits.activeStudents}/${headcountLimits.maxStudents} active under "${headcountLimits.packageName}" plan). Please upgrade your package to enroll more students.`,
+                },
+                { status: 403 }
+            );
+        }
+
         const enrolledStudents: any[] = [];
         const skippedErrors: Array<{ applicant_id: number; error: string }> = [];
         let lastSetupUrl = '';
 
         for (let idx = 0; idx < targetApplicantIds.length; idx++) {
             const appId = targetApplicantIds[idx];
+            if (headcountLimits.activeStudents + enrolledStudents.length >= headcountLimits.maxStudents) {
+                skippedErrors.push({
+                    applicant_id: appId,
+                    error: `Student quota limit (${headcountLimits.maxStudents}) reached under "${headcountLimits.packageName}" package.`,
+                });
+                continue;
+            }
             const appRes = await queryDb(`
               SELECT a.*,
                      adm.class_id AS circular_class_id, adm.session_id AS circular_session_id,

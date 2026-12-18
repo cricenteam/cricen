@@ -260,7 +260,7 @@ export default function FeesResidencePage() {
           <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
             <div>
               <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{t("Collect Residential Fee")}</h3>
-              <p className="text-xs text-slate-500">{t("Invoice")}{' '}<strong className="font-mono text-slate-900 dark:text-white">{collectTarget.invoice_no}</strong> {t("&bull")}{";"}{' '}{collectTarget.student_name}</p>
+              <p className="text-xs text-slate-500">{t("Invoice")}{' '}<strong className="font-mono text-slate-900 dark:text-white">{collectTarget.invoice_no}</strong> {'•'}{' '}{collectTarget.student_name}</p>
             </div>
             <button onClick={() => setCollectTarget(null)} className="text-xs font-medium text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer">{t("Close")}</button>
           </div>
@@ -381,7 +381,7 @@ export default function FeesResidencePage() {
           <TenantLoader fullScreen={false} size="sm" />
         ) : payments.length === 0 ? (
           <div className="text-center py-12 text-xs text-slate-400">
-            {t("No hall fee invoices found. Use &ldquo;+ Generate Monthly Bills&rdquo; to bill active residents.")}</div>
+            {t("No hall fee invoices found. Use '+ Generate Monthly Bills' to bill active residents.")}</div>
         ) : (
           <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded">
             <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">
@@ -407,9 +407,9 @@ export default function FeesResidencePage() {
                       <div className="text-[10px] font-mono text-slate-400">{t("Reg")}{":"}{' '}{p.registration_no}</div>
                     </td>
                     <td className="px-3 py-2.5">
-                      <div>{p.hall_name || 'â€”'}</div>
+                      <div>{p.hall_name || '—'}</div>
                       <div className="text-[10px] font-mono text-slate-400">
-                        {p.room_number ? `Rm ${p.room_number}` : ''} {p.seat_number ? `â€¢ ${p.seat_number}` : ''}
+                        {p.room_number ? `Rm ${p.room_number}` : ''} {p.seat_number ? `• ${p.seat_number}` : ''}
                       </div>
                     </td>
                     <td className="px-3 py-2.5 font-mono">

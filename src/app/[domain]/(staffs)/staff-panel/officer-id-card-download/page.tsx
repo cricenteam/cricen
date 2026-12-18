@@ -3,7 +3,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
-import { exportElementAsJpeg, exportElementAsPdf, exportMultipleCardsAsPdf } from 'src/lib/export/documentExporter';
+import { exportElementAsPdf, exportMultipleCardsAsPdf } from 'src/lib/export/documentExporter';
 import DocumentTemplateRenderer from 'src/component/templates/DocumentTemplateRenderer';
 import { FiSave, FiList, FiTrash2, FiSearch, FiRefreshCw, FiDownload, FiCheck, FiShield, FiUser } from 'react-icons/fi';
 import useTranslation from 'next-translate/useTranslation';
@@ -191,29 +191,6 @@ export default function OfficerIdCardDownloadPage() {
             }
         });
         return { frontHtml, backHtml, css, replacements };
-    };
-    const handleDownloadSingleJpeg = async (officer: any) => {
-        const frontEl = cardFrontRefs.current[officer.id];
-        const backEl = cardBackRefs.current[officer.id];
-        try {
-            toast.loading(`Exporting JPEG for ${officer.name}...`, { id: 'officer-export' });
-            if (cardSideView === 'both') {
-                if (frontEl)
-                    await exportElementAsJpeg(frontEl, `Officer_ID_${officer.name.replace(/\s+/g, '_')}_Front`);
-                if (backEl)
-                    await exportElementAsJpeg(backEl, `Officer_ID_${officer.name.replace(/\s+/g, '_')}_Back`);
-            }
-            else if (cardSideView === 'back' && backEl) {
-                await exportElementAsJpeg(backEl, `Officer_ID_${officer.name.replace(/\s+/g, '_')}_Back`);
-            }
-            else if (frontEl) {
-                await exportElementAsJpeg(frontEl, `Officer_ID_${officer.name.replace(/\s+/g, '_')}_Front`);
-            }
-            toast.success('JPEG downloaded successfully!', { id: 'officer-export' });
-        }
-        catch {
-            toast.error('Failed to export JPEG', { id: 'officer-export' });
-        }
     };
     const handleDownloadSinglePdf = async (officer: any) => {
         const frontEl = cardFrontRefs.current[officer.id];
@@ -653,8 +630,6 @@ export default function OfficerIdCardDownloadPage() {
                     </label>
 
                     <div className="flex items-center gap-1">
-                      <button type="button" onClick={() => handleDownloadSingleJpeg(o)} className="px-2 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 rounded text-[10px] font-medium text-slate-700 dark:text-slate-300 transition-colors cursor-pointer" title={`Download ${cardSideView.toUpperCase()} as high-res JPEG`}>
-                        {t("JPEG")}</button>
                       <button type="button" onClick={() => handleDownloadSinglePdf(o)} className="px-2 py-1 bg-primary/10 hover:bg-primary/10 dark:bg-primary/15 dark:hover:bg-primary/15 text-primary-dark dark:text-primary-light rounded text-[10px] font-medium transition-colors cursor-pointer" title={`Download ${cardSideView.toUpperCase()} as print-grade PDF`}>
                         {t("PDF")}</button>
                     </div>

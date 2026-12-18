@@ -7,6 +7,7 @@ import { sendEmail, buildStyledEmail } from 'src/lib/database/mailer';
 import { uploadImage, deleteImage } from 'src/lib/database/cloudinary';
 import { checkInstitutionEmailAvailability, checkInstitutionPhoneAvailability } from 'src/lib/database/emailUniqueness';
 import { getWebsiteUrl } from 'src/lib/database/secret';
+import { checkTeacherQuota } from 'src/lib/database/usageLimiter';
 import { getWebsiteAcademicConfig, getEnabledAcademicDimensions } from 'src/lib/modules/academicConfig';
 import {
     fetchTeacherSettingsCache,
@@ -369,6 +370,14 @@ export async function POST(request: any, context: any) {
             queryDb(`SELECT id, title FROM website_teacher_designation WHERE id = $1 AND website_id = $2 LIMIT 1`, [cleanDesignationId, website.id]),
             getCachedTeacherSettings(website.id),
         ]);
+        try {
+            await checkTeacherQuota(website.id, 1);
+        } catch (quotaErr: any) {
+            return NextResponse.json(
+                { success: false, error: quotaErr.message, quotaExceeded: true },
+                { status: quotaErr.status || 403 }
+            );
+        }
         if (!emailAvail.available) {
             return NextResponse.json({ success: false, error: emailAvail.message }, { status: 409 });
         }

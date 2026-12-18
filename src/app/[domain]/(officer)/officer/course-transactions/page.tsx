@@ -68,7 +68,7 @@ export default function OfficerCourseTransactionsPage() {
     }
     return Object.entries(totals)
       .map(([curr, amt]) => `${curr} ${amt.toFixed(2)}`)
-      .join(' â€¢ ') || '0.00';
+      .join(' • ') || '0.00';
   }, [filtered]);
 
   return (
@@ -170,7 +170,7 @@ export default function OfficerCourseTransactionsPage() {
               {filtered.map((t) => (
                 <tr key={t.id}>
                   <td className="py-2.5 pr-3 font-mono font-bold">{t.transaction_id}</td>
-                  <td className="py-2.5 pr-3 font-mono">{t.invoice_no || 'â€”'}</td>
+                  <td className="py-2.5 pr-3 font-mono">{t.invoice_no || '—'}</td>
                   <td className="py-2.5 pr-3 font-medium">{t.course_title}</td>
                   <td className="py-2.5 pr-3">
                     {t.learner_name} <span className="text-slate-400">({t.learner_email})</span>

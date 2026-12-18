@@ -199,6 +199,7 @@ CREATE TABLE IF NOT EXISTS packages (
     max_students INT DEFAULT 500,
     max_teachers INT DEFAULT 30,
     max_staff INT DEFAULT 20,
+    max_officers INT DEFAULT 10,
     max_storage_mb BIGINT DEFAULT 5120,
     is_sms_allowed BOOLEAN NOT NULL DEFAULT TRUE,
     monthly_sms_limit INT NOT NULL DEFAULT 200 CHECK (monthly_sms_limit >= 0),
@@ -1822,7 +1823,9 @@ VALUES
     ('SMS Balance', 'sms-balance', '/staff-panel/sms-balance', 'Communications & Gateways', 'Monitor monthly SMS quota usage, delivery logs, and recipient analytics', 'BiMessageDetail', TRUE, 205),
     ('Mail Balance', 'mail-balance', '/staff-panel/mail-balance', 'Communications & Gateways', 'Track transactional and institutional email dispatches and quota usage', 'BiEnvelope', TRUE, 206),
     ('Transactions & Accounts', 'transactions', '/staff-panel/transactions', 'Fees & Accounting', 'Inspect payment gateway settlements, merchant accounts, and fee transactions', 'BiTransfer', TRUE, 207),
-    ('Graduated Students', 'graduated-students', '/staff-panel/graduated-students', 'Student Management', 'Mark graduated students, manage post-graduation login time limits, and sync alumni profiles', 'BiSolidGraduation', TRUE, 208)
+    ('Graduated Students', 'graduated-students', '/staff-panel/graduated-students', 'Student Management', 'Mark graduated students, manage post-graduation login time limits, and sync alumni profiles', 'BiSolidGraduation', TRUE, 208),
+    ('Transferred Students', 'student-transferred', '/staff-panel/student-transferred', 'Student Management', 'Record transferred students, manage login allowance duration, and verify TC eligibility', 'BiTransfer', TRUE, 209),
+    ('Rusticated Students', 'student-rusticated', '/staff-panel/student-rusticated', 'Student Management', 'Record rusticated students and manage post-rustication portal login allowance duration', 'BiShieldX', TRUE, 210)
 ON CONFLICT (slug) DO UPDATE SET
     name = EXCLUDED.name,
     path = EXCLUDED.path,
@@ -1849,6 +1852,6 @@ INSERT INTO package_control_modules (package_id, control_module_id)
 SELECT DISTINCT pcm.package_id, cm.id
 FROM package_control_modules pcm
 JOIN website_control_modules ref ON ref.id = pcm.control_module_id AND ref.slug IN ('student-exits', 'alumni-list', 'sis')
-JOIN website_control_modules cm ON cm.slug = 'graduated-students'
+JOIN website_control_modules cm ON cm.slug IN ('graduated-students', 'student-transferred', 'student-rusticated')
 ON CONFLICT (package_id, control_module_id) DO NOTHING;
 

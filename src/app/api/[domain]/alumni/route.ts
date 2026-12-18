@@ -18,44 +18,47 @@ export async function GET(request: any, context: any) {
         const academicConfig = await getWebsiteAcademicConfig(website);
 
         const data = await fetchAlumniCache(website.id, `public:${yearParam}:${clampedLimit}`, async () => {
-            const gradConditions = ['wg.website_id = $1'];
+            const gradConditions = [`e.website_id = $1`, `e.exit_type = 'graduated'`];
             const gradParams: any[] = [website.id];
             if (yearParam && yearParam !== 'all' && !isNaN(parseInt(yearParam, 10))) {
                 gradParams.push(parseInt(yearParam, 10));
-                gradConditions.push(`wg.graduation_year = $${gradParams.length}`);
+                gradConditions.push(`COALESCE(e.graduation_year, EXTRACT(YEAR FROM e.exit_date)::int) = $${gradParams.length}`);
             }
 
             const gradRes = await queryDb(
                 `SELECT
-                   wg.id,
-                   wg.student_id,
+                   e.id,
+                   e.student_id,
                    COALESCE(i.name, i.data->>'name', 'Graduate') AS name,
-                   wg.graduation_year,
-                   wg.graduation_date,
-                   wg.remarks,
+                   COALESCE(e.graduation_year, EXTRACT(YEAR FROM e.exit_date)::int) AS graduation_year,
+                   e.exit_date AS graduation_date,
+                   COALESCE(e.remarks, e.reason) AS remarks,
                    d.name AS department_name,
                    c.name AS class_name,
                    ses.name AS session_name,
                    sem.name AS semester_name,
                    pic.image_url AS photo_url
-                 FROM website_graduated_students wg
-                 JOIN website_students s ON s.id = wg.student_id
+                 FROM website_student_exits e
+                 JOIN website_students s ON s.id = e.student_id
                  LEFT JOIN website_student_info i ON i.student_id = s.id
-                 LEFT JOIN website_departments d ON d.id = COALESCE(wg.department_id, s.department_id)
-                 LEFT JOIN website_classes c ON c.id = COALESCE(wg.class_id, s.class_id)
-                 LEFT JOIN website_sessions ses ON ses.id = COALESCE(wg.session_id, s.session_id)
-                 LEFT JOIN website_semesters sem ON sem.id = COALESCE(wg.semester_id, s.semester_id)
+                 LEFT JOIN website_departments d ON d.id = COALESCE(e.last_department_id, s.department_id)
+                 LEFT JOIN website_classes c ON c.id = COALESCE(e.last_class_id, s.class_id)
+                 LEFT JOIN website_sessions ses ON ses.id = COALESCE(e.last_session_id, s.session_id)
+                 LEFT JOIN website_semesters sem ON sem.id = COALESCE(e.last_semester_id, s.semester_id)
                  LEFT JOIN LATERAL (
                    SELECT image_url FROM website_student_pictures
                    WHERE student_id = s.id AND is_primary = TRUE
                    ORDER BY id DESC LIMIT 1
                  ) pic ON true
                  WHERE ${gradConditions.join(' AND ')}
-                 ORDER BY wg.graduation_year DESC, wg.graduation_date DESC, wg.id DESC`,
+                 ORDER BY COALESCE(e.graduation_year, EXTRACT(YEAR FROM e.exit_date)::int) DESC, e.exit_date DESC, e.id DESC`,
                 gradParams
             );
 
-            const recConditions = ['website_id = $1'];
+            const recConditions = [
+                'website_id = $1',
+                `NOT EXISTS (SELECT 1 FROM website_student_exits e WHERE e.website_id = website_alumni_records.website_id AND e.student_id = website_alumni_records.student_id AND e.exit_type <> 'graduated')`,
+            ];
             const recParams: any[] = [website.id];
             if (yearParam && yearParam !== 'all' && !isNaN(parseInt(yearParam, 10))) {
                 recParams.push(parseInt(yearParam, 10));

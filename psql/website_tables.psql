@@ -2739,7 +2739,9 @@ CREATE TABLE IF NOT EXISTS website_usage_quotas (
     email_credits_total INT DEFAULT 0,
     email_credits_used INT DEFAULT 0,
     max_students INT DEFAULT 500,
+    max_teachers INT DEFAULT 30,
     max_staff INT DEFAULT 50,
+    max_officers INT DEFAULT 10,
     max_custom_domains INT DEFAULT 1,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
@@ -4801,7 +4803,8 @@ CREATE OR REPLACE TRIGGER update_website_student_certificates_updated_at
 
 -- ----------------------------------------------------------------------------
 -- 5. WEBSITE STUDENT EXIT & TRANSFER RECORDS TABLE
--- Stores why and where students left: graduated, transferred, dropped_out, rusticated
+-- Unified exit table for graduated, transferred, dropped_out, rusticated students
+-- Stores academic snapshot, clearance, linked documents & portal login allowance duration
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS website_student_exits (
     id BIGSERIAL PRIMARY KEY,
@@ -4809,6 +4812,7 @@ CREATE TABLE IF NOT EXISTS website_student_exits (
     student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
     exit_type VARCHAR(50) NOT NULL CHECK (exit_type IN ('graduated', 'transferred', 'dropped_out', 'rusticated')),
     exit_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    graduation_year INT,
     reason TEXT,
     destination_institution VARCHAR(255),
     destination_address TEXT,
@@ -4818,19 +4822,26 @@ CREATE TABLE IF NOT EXISTS website_student_exits (
     last_session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
     last_semester_id BIGINT REFERENCES website_semesters(id) ON DELETE SET NULL,
     tc_id BIGINT REFERENCES website_student_tcs(id) ON DELETE SET NULL,
+    is_login_allowed BOOLEAN NOT NULL DEFAULT TRUE,
+    login_allowed_until TIMESTAMPTZ,
+    login_limit_label VARCHAR(100) DEFAULT '1 Year',
     financial_clearance BOOLEAN DEFAULT TRUE,
     library_clearance BOOLEAN DEFAULT TRUE,
     hall_clearance BOOLEAN DEFAULT TRUE,
     clearance_notes TEXT,
+    remarks TEXT,
     recorded_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_website_student_exit UNIQUE (website_id, student_id)
 );
 CREATE INDEX IF NOT EXISTS idx_ws_student_exits_web ON website_student_exits(website_id);
 CREATE INDEX IF NOT EXISTS idx_ws_student_exits_student ON website_student_exits(website_id, student_id);
 CREATE INDEX IF NOT EXISTS idx_ws_student_exits_type ON website_student_exits(website_id, exit_type);
 CREATE INDEX IF NOT EXISTS idx_ws_student_exits_date ON website_student_exits(website_id, exit_date);
+CREATE INDEX IF NOT EXISTS idx_ws_student_exits_dept ON website_student_exits(website_id, last_department_id);
 CREATE INDEX IF NOT EXISTS idx_ws_student_exits_semester ON website_student_exits(website_id, last_semester_id);
+CREATE INDEX IF NOT EXISTS idx_ws_student_exits_login_until ON website_student_exits(website_id, login_allowed_until);
 CREATE OR REPLACE TRIGGER update_website_student_exits_updated_at
     BEFORE UPDATE ON website_student_exits
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -5280,36 +5291,6 @@ CREATE INDEX IF NOT EXISTS idx_website_alumni_records_website_id ON website_alum
 CREATE INDEX IF NOT EXISTS idx_website_alumni_records_year ON website_alumni_records(graduation_year);
 CREATE OR REPLACE TRIGGER update_website_alumni_records_updated_at
     BEFORE UPDATE ON website_alumni_records
-    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
--- ----------------------------------------------------------------------------
--- 30B. WEBSITE GRADUATED STUDENTS TABLE
--- Tracks graduated students, academic snapshot, and post-graduation portal login time limits
--- ----------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS website_graduated_students (
-    id BIGSERIAL PRIMARY KEY,
-    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
-    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
-    department_id BIGINT REFERENCES website_departments(id) ON DELETE SET NULL,
-    class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
-    section_id BIGINT REFERENCES website_sections(id) ON DELETE SET NULL,
-    session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
-    semester_id BIGINT REFERENCES website_semesters(id) ON DELETE SET NULL,
-    graduation_date DATE NOT NULL DEFAULT CURRENT_DATE,
-    graduation_year INT NOT NULL,
-    is_login_allowed BOOLEAN NOT NULL DEFAULT TRUE,
-    login_allowed_until TIMESTAMPTZ,
-    login_limit_label VARCHAR(100) DEFAULT '1 Year',
-    remarks TEXT,
-    marked_by_staff_id BIGINT,
-    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT uq_website_graduated_student UNIQUE (website_id, student_id)
-);
-CREATE INDEX IF NOT EXISTS idx_website_graduated_students_site ON website_graduated_students(website_id, graduation_year DESC);
-CREATE INDEX IF NOT EXISTS idx_website_graduated_students_student ON website_graduated_students(student_id);
-CREATE OR REPLACE TRIGGER update_website_graduated_students_updated_at
-    BEFORE UPDATE ON website_graduated_students
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ============================================================================

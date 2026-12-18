@@ -98,7 +98,7 @@ export default function OfficerFinanceWithdrawPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
         <div>
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">{t("Finance &bull; Balance & Withdraws")}</span>
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">{t("Finance")} {'•'} {t("Balance & Withdraws")}</span>
           <h1 className="text-xl font-bold text-slate-900 dark:text-white mt-0.5">{t("Balance Withdraw")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             {t("Review settled balances across configured gateway accounts and submit institutional balance withdrawal requests.")}</p>
@@ -138,7 +138,7 @@ export default function OfficerFinanceWithdrawPage() {
             <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">{t("Source Gateway Account")}{" *"}</label>
             <select value={form.gateway_account_id} onChange={(e) => handleSelectAccount(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white" required>
               <option value="">{t("Select Account")}</option>
-              {accounts.map((a) => (<option key={a.id} value={a.id}>{a.account_name} ({a.gateway_code} {t("&bull; Avail")}{":"}{' '}{a.currency} {Number(a.available_balance || 0).toFixed(2)})</option>))}
+              {accounts.map((a) => (<option key={a.id} value={a.id}>{a.account_name} ({a.gateway_code} {'•'} {t("Avail")}{":"}{' '}{a.currency} {Number(a.available_balance || 0).toFixed(2)})</option>))}
             </select>
           </div>
           <div>

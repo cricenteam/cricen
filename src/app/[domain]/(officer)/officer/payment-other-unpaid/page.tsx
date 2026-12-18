@@ -61,7 +61,7 @@ export default function OfficerPaymentOtherUnpaidPage() {
   return (
     <div className="space-y-5">
       <div className="border-b border-slate-200 dark:border-slate-800 pb-4">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">{t("Finance &bull; View Payments")}</span>
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">{t("Finance")} {'•'} {t("View Payments")}</span>
         <h1 className="text-xl font-bold text-slate-900 dark:text-white mt-0.5">{t("Other Fee Payments &mdash; Unpaid Dues")}</h1>
         <p className="text-xs text-slate-500 dark:text-slate-400">
           {t("Pending miscellaneous, library, document, and transport fee invoices awaiting payment.")}</p>

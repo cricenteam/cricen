@@ -116,21 +116,87 @@ export default function OfficerDashboardPage() {
                 .filter((k: any) => permissions[k]?.can_view)
                 .map((slug: any) => {
                 const perm = permissions[slug];
+                const s = String(slug || '').toLowerCase();
                 let destination = '/officer';
-                if (slug.includes('hostel') || slug.includes('residence') || slug.includes('hall')) {
-                    destination = '/officer/residential';
+                if (s.includes('hostel') || s.includes('residence') || s.includes('hall')) {
+                    destination = s.includes('payment')
+                        ? (s.includes('paid') && !s.includes('unpaid') ? '/officer/payment-residence-paid' : s.includes('unpaid') ? '/officer/payment-residence-unpaid' : '/officer/payment-residence-list')
+                        : s.includes('fee') ? '/officer/fees-residence' : '/officer/residential';
                 }
-                else if (slug.includes('library')) {
+                else if (s.includes('library')) {
                     destination = '/officer/library';
                 }
-                else if (slug.includes('club')) {
+                else if (s.includes('club')) {
                     destination = '/officer/club';
                 }
-                else if (slug.includes('event')) {
+                else if (s.includes('event')) {
                     destination = '/officer/events';
                 }
-                else if (slug.includes('notice')) {
+                else if (s.includes('notice')) {
                     destination = '/officer/notices';
+                }
+                else if (s === 'finance-counter') {
+                    destination = '/officer/finance-counter';
+                }
+                else if (s === 'finance-withdraw-transactions') {
+                    destination = '/officer/finance-withdraw-transactions';
+                }
+                else if (s === 'finance-withdraw') {
+                    destination = '/officer/finance-withdraw';
+                }
+                else if (s === 'fee-accounting') {
+                    destination = '/officer/fee-accounting';
+                }
+                else if (s === 'fees-education-configure') {
+                    destination = '/officer/fees-education-configure';
+                }
+                else if (s === 'fees-education-make') {
+                    destination = '/officer/fees-education-make';
+                }
+                else if (s === 'fees-admissions' || s === 'admission-fees') {
+                    destination = '/officer/fees-admissions';
+                }
+                else if (s === 'fees-courses' || s === 'course-fees') {
+                    destination = '/officer/fees-courses';
+                }
+                else if (s === 'fees-exam' || s === 'exam-fees') {
+                    destination = '/officer/fees-exam';
+                }
+                else if (s === 'fees-residence') {
+                    destination = '/officer/fees-residence';
+                }
+                else if (s === 'fees-others' || s === 'other-fees') {
+                    destination = '/officer/fees-others';
+                }
+                else if (s === 'configure-payments' || s === 'payment-gateways' || s === 'settings') {
+                    destination = '/officer/configure-payments';
+                }
+                else if (s === 'course-payments') {
+                    destination = '/officer/course-payments';
+                }
+                else if (s === 'course-transactions') {
+                    destination = '/officer/course-transactions';
+                }
+                else if (s === 'transactions' || s === 'accounting' || s === 'finance' || s === 'fees') {
+                    destination = '/officer/transactions';
+                }
+                else if (s.startsWith('payment-education-')) {
+                    destination = `/officer/${s}`;
+                }
+                else if (s.startsWith('payment-admission-')) {
+                    destination = `/officer/${s}`;
+                }
+                else if (s.startsWith('payment-exam-')) {
+                    destination = `/officer/${s}`;
+                }
+                else if (s.startsWith('payment-residence-')) {
+                    destination = `/officer/${s}`;
+                }
+                else if (s.startsWith('payment-other-')) {
+                    destination = `/officer/${s}`;
+                }
+                else if (s === 'courses') {
+                    destination = '/officer/fees-courses';
                 }
                 return (<div key={slug} className="p-3.5 border border-slate-200 dark:border-slate-800 rounded bg-slate-50 dark:bg-slate-800/30 flex flex-col justify-between space-y-3">
                     <div>

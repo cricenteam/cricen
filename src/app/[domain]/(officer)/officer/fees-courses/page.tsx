@@ -121,7 +121,7 @@ export default function OfficerFeesCoursesPage() {
   return (
     <div className="space-y-6">
       <div className="border-b border-slate-200 dark:border-slate-800 pb-4">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">{t("Finance &bull; Fee Adjustments")}</span>
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">{t("Finance")} {'•'} {t("Fee Adjustments")}</span>
         <h1 className="text-xl font-bold text-slate-900 dark:text-white mt-0.5">{t("Course Fees & Promo Adjustments")}</h1>
         <p className="text-xs text-slate-500 dark:text-slate-400">
           {t("Adjust course enrollment prices, currencies, seat caps, allocated payment gateways, and promo discount codes.")}</p>
@@ -169,7 +169,7 @@ export default function OfficerFeesCoursesPage() {
                     <td className="py-2.5 pr-3">
                       <select value={draft.payment_gateway_account_id} onChange={(e) => setEditing((prev) => ({ ...prev, [c.id]: { ...draft, payment_gateway_account_id: e.target.value } }))} className="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white">
                         <option value="">{t("Default Purpose Routing")}</option>
-                        {gateways.map((g) => (<option key={g.id} value={g.id}>{g.account_name} ({g.gateway_code} {t("&bull")}{";"}{' '}{g.currency})</option>))}
+                        {gateways.map((g) => (<option key={g.id} value={g.id}>{g.account_name} ({g.gateway_code} {'•'}{' '}{g.currency})</option>))}
                       </select>
                     </td>
                     <td className="py-2.5">

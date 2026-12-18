@@ -3,7 +3,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
-import { exportElementAsJpeg, exportElementAsPdf, exportMultipleCardsAsPdf } from 'src/lib/export/documentExporter';
+import { exportElementAsPdf, exportMultipleCardsAsPdf } from 'src/lib/export/documentExporter';
 import DocumentTemplateRenderer from 'src/component/templates/DocumentTemplateRenderer';
 import { FiSave, FiList, FiTrash2, FiSearch, FiRefreshCw } from 'react-icons/fi';
 import useTranslation from 'next-translate/useTranslation';
@@ -203,25 +203,6 @@ export default function TeacherIdCardDownloadPage() {
             }
         });
         return { frontHtml, backHtml, css, replacements };
-    };
-
-    const handleDownloadSingleJpeg = async (teacher: any) => {
-        const frontEl = cardFrontRefs.current[teacher.id];
-        const backEl = cardBackRefs.current[teacher.id];
-        try {
-            toast.loading(`Exporting JPEG for ${teacher.name}...`, { id: 'teacher-export' });
-            if (cardSideView === 'both') {
-                if (frontEl) await exportElementAsJpeg(frontEl, `Faculty_ID_${teacher.employee_id || teacher.name}_Front`);
-                if (backEl) await exportElementAsJpeg(backEl, `Faculty_ID_${teacher.employee_id || teacher.name}_Back`);
-            } else if (cardSideView === 'back' && backEl) {
-                await exportElementAsJpeg(backEl, `Faculty_ID_${teacher.employee_id || teacher.name}_Back`);
-            } else if (frontEl) {
-                await exportElementAsJpeg(frontEl, `Faculty_ID_${teacher.employee_id || teacher.name}_Front`);
-            }
-            toast.success('JPEG downloaded successfully.', { id: 'teacher-export' });
-        } catch {
-            toast.error('Failed to export JPEG', { id: 'teacher-export' });
-        }
     };
 
     const handleDownloadSinglePdf = async (teacher: any) => {
@@ -626,13 +607,6 @@ export default function TeacherIdCardDownloadPage() {
                                                 {t.name}
                                             </span>
                                             <div className="flex items-center gap-1.5">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleDownloadSingleJpeg(t)}
-                                                    className="px-2 py-1 rounded text-[11px] font-medium border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer"
-                                                    title={`Download ${cardSideView.toUpperCase()} as JPEG`}
-                                                >
-                                                    {__t("JPEG")}</button>
                                                 <button
                                                     type="button"
                                                     onClick={() => handleDownloadSinglePdf(t)}

@@ -32,9 +32,13 @@ export default async function OfficerLibraryLayout({ children, params }: any) {
     ]);
 
     const moduleEnabled = !website || await hasTenantModuleAllowance(website, 'library');
-    const officerAllowed = !sessionData || OFFICER_LIBRARY_MODULES.some((slug) =>
-        hasOfficerModulePermission(sessionData, slug, 'view')
-    );
+    const sameTenant = !sessionData || !website || String(sessionData.website_id || '') === String(website.id || '');
+    const deptLower = String(sessionData?.officer?.department || '').toLowerCase();
+    const officerAllowed =
+        sameTenant &&
+        (!sessionData ||
+            deptLower === 'library' ||
+            OFFICER_LIBRARY_MODULES.some((slug) => hasOfficerModulePermission(sessionData, slug, 'view')));
 
     if (!moduleEnabled || !officerAllowed) {
         return (

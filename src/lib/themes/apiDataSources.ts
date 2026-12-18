@@ -451,7 +451,7 @@ export const TENANT_API_DATA_SOURCES: ApiDataSourceSpec[] = [
         category: 'Institutional',
         endpoint: 'alumni',
         responseKey: 'alumni',
-        description: 'Graduated students & alumni cohorts from website_graduated_students and website_alumni_records.',
+        description: 'Graduated students & alumni cohorts from website_student_exits (exit_type = graduated) and website_alumni_records.',
         defaultTitleField: 'name',
         defaultSubtitleField: 'passing_class',
         defaultDescriptionField: 'achievements',

@@ -1293,7 +1293,7 @@ export default function ConfigurePaymentsPage() {
                                 )}
                               </div>
                               <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 uppercase">
-                                {route.primary_gateway_code} â€¢ {route.primary_environment || 'sandbox'} â€¢ {route.primary_currency || websiteCurrency}
+                                {route.primary_gateway_code} • {route.primary_environment || 'sandbox'} • {route.primary_currency || websiteCurrency}
                               </span>
                             </div>
                             <div className="flex items-center gap-1.5">
@@ -1464,7 +1464,7 @@ export default function ConfigurePaymentsPage() {
               {simResult.success && (
                 <>
                   <div className="font-mono text-slate-700 dark:text-slate-300">
-                    {__t("Invoice")}{":"}{' '}{simResult.invoiceRef} {__t("â€¢ Ref")}{":"}{' '}{simResult.gatewayReference || 'N/A'}
+                    {__t("Invoice")}{":"}{' '}{simResult.invoiceRef} {'•'} {__t("Ref")}{":"}{' '}{simResult.gatewayReference || 'N/A'}
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {simResult.checkoutUrl && (
@@ -1474,7 +1474,7 @@ export default function ConfigurePaymentsPage() {
                         rel="noreferrer"
                         className="px-3 py-1.5 bg-slate-900 text-white font-semibold rounded-lg"
                       >
-                        {__t("Open Checkout URL â†")}{"—"}</a>
+                        {__t("Open Checkout URL")} {"→"}</a>
                     )}
                     <button
                       type="button"

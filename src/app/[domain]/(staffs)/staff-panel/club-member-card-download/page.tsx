@@ -3,7 +3,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
-import { exportElementAsJpeg, exportElementAsPdf, exportMultipleCardsAsPdf } from 'src/lib/export/documentExporter';
+import { exportElementAsPdf, exportMultipleCardsAsPdf } from 'src/lib/export/documentExporter';
 import DocumentTemplateRenderer from 'src/component/templates/DocumentTemplateRenderer';
 import { FiSave, FiList, FiTrash2, FiSearch, FiRefreshCw, FiDownload, FiCheck, FiShare2, FiUser } from 'react-icons/fi';
 import useTranslation from 'next-translate/useTranslation';
@@ -125,6 +125,7 @@ export default function ClubMemberCardDownloadPage() {
                 body: JSON.stringify({
                     club_member_ids: selectedIds,
                     template_id: activeTemplate?.id || null,
+                    template_source: activeTemplate?.system_template_id ? 'website' : 'system',
                     valid_upto: validUpto.trim() || 'Dec 2027',
                     card_status: 'active',
                 }),
@@ -211,28 +212,22 @@ export default function ClubMemberCardDownloadPage() {
     const widthMm = activeTemplate ? parseFloat(activeTemplate.dimension_width || 86) : 86;
     const heightMm = activeTemplate ? parseFloat(activeTemplate.dimension_height || 54) : 54;
 
-    const handleDownloadSingleJpeg = async (m: any) => {
-        const el = cardFrontRefs.current[m.id];
-        if (!el) return;
-        setIsExporting(true);
-        toast.loading('Exporting Club Card JPEG...', { id: 'club-jpeg' });
-        try {
-            await exportElementAsJpeg(el, `Club_Card_${(m.student_name || m.id).replace(/\s+/g, '_')}`);
-            toast.success('JPEG downloaded!', { id: 'club-jpeg' });
-        } catch {
-            toast.error('Failed to export JPEG', { id: 'club-jpeg' });
-        } finally {
-            setIsExporting(false);
-        }
-    };
-
     const handleDownloadSinglePdf = async (m: any) => {
-        const el = cardFrontRefs.current[m.id];
-        if (!el) return;
+        const frontEl = cardFrontRefs.current[m.id];
+        const backEl = cardBackRefs.current[m.id];
+        if (!frontEl && !backEl) return;
         setIsExporting(true);
         toast.loading('Exporting Club Card PDF...', { id: 'club-pdf' });
         try {
-            await exportElementAsPdf(el, `Club_Card_${(m.student_name || m.id).replace(/\s+/g, '_')}`, { widthMm, heightMm });
+            const nameSlug = (m.student_name || m.id).toString().replace(/\s+/g, '_');
+            const options = { widthMm, heightMm, unit: activeTemplate?.dimension_unit || 'mm' };
+            if (cardSideView === 'both' && frontEl && backEl) {
+                await exportMultipleCardsAsPdf([frontEl, backEl], `Club_Card_${nameSlug}_DualSided`, options);
+            } else if (cardSideView === 'back' && backEl) {
+                await exportElementAsPdf(backEl, `Club_Card_${nameSlug}_Back`, options);
+            } else if (frontEl) {
+                await exportElementAsPdf(frontEl, `Club_Card_${nameSlug}_Front`, options);
+            }
             toast.success('PDF downloaded!', { id: 'club-pdf' });
         } catch {
             toast.error('Failed to export PDF', { id: 'club-pdf' });
@@ -259,8 +254,9 @@ export default function ClubMemberCardDownloadPage() {
         toast.loading(`Generating A4 print sheet for ${els.length} card sides...`, { id: 'club-batch' });
         try {
             await exportMultipleCardsAsPdf(els, `Club_Member_Cards_Batch_${new Date().toISOString().split('T')[0]}`, {
-                cardWidthMm: widthMm,
-                cardHeightMm: heightMm,
+                widthMm,
+                heightMm,
+                unit: activeTemplate?.dimension_unit || 'mm',
             });
             toast.success('Batch PDF downloaded!', { id: 'club-batch' });
         } catch {
@@ -486,18 +482,26 @@ export default function ClubMemberCardDownloadPage() {
                                     <div>
                                         <label className="text-[10px] text-slate-500 block mb-1">Template (Read-Only)</label>
                                         <select
-                                            value={activeTemplate?.system_template_id || activeTemplate?.id || ''}
+                                            value={activeTemplate?.id ? `${activeTemplate?.system_template_id ? 'web' : 'sys'}:${activeTemplate.id}` : ''}
                                             onChange={(e) => {
-                                                const picked = availableTemplates.find((t) => String(t.id) === e.target.value);
+                                                const [src, rawId] = String(e.target.value || '').split(':');
+                                                if (src === 'web' && activeTemplate && String(activeTemplate.id) === rawId) {
+                                                    return;
+                                                }
+                                                const picked = availableTemplates.find((t) => String(t.id) === rawId);
                                                 if (picked) setActiveTemplate(picked);
                                             }}
                                             className="w-full px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
                                         >
-                                            {activeTemplate && <option value={activeTemplate.id}>{activeTemplate.name}</option>}
+                                            {activeTemplate && (
+                                                <option value={`${activeTemplate?.system_template_id ? 'web' : 'sys'}:${activeTemplate.id}`}>
+                                                    {activeTemplate.name}
+                                                </option>
+                                            )}
                                             {availableTemplates
-                                                .filter((t) => t.id !== activeTemplate?.id)
+                                                .filter((t) => String(t.id) !== String(activeTemplate?.id))
                                                 .map((t) => (
-                                                    <option key={t.id} value={t.id}>
+                                                    <option key={`sys-${t.id}`} value={`sys:${t.id}`}>
                                                         {t.name}
                                                     </option>
                                                 ))}
@@ -608,13 +612,6 @@ export default function ClubMemberCardDownloadPage() {
                                                     </span>
                                                 </div>
                                                 <div className="flex items-center gap-1.5">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => handleDownloadSingleJpeg(m)}
-                                                        disabled={isExporting}
-                                                        className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-[11px] hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
-                                                    >
-                                                        {__t("JPEG")}</button>
                                                     <button
                                                         type="button"
                                                         onClick={() => handleDownloadSinglePdf(m)}

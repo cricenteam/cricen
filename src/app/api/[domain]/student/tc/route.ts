@@ -23,7 +23,8 @@ export async function GET(request: any, context: any) {
                   COALESCE(i.name, i.data->>'name') AS name, i.email, COALESCE(i.number, i.phone) AS number, i.date_of_birth, i.admission_date,
                   d.name AS department_name,
                   c.name AS class_name, sec.name AS section_name, ses.name AS session_name,
-                  g.data->>'father_name' AS father_name, g.data->>'mother_name' AS mother_name, g.data->>'guardian_name' AS guardian_name
+                  g.data->>'father_name' AS father_name, g.data->>'mother_name' AS mother_name, g.data->>'guardian_name' AS guardian_name,
+                  wse.exit_type, wse.exit_date, wse.is_login_allowed AS exit_login_allowed, wse.login_allowed_until, wse.login_limit_label
            FROM website_students s
            LEFT JOIN website_student_info i ON i.student_id = s.id
            LEFT JOIN website_student_guardians g ON g.student_id = s.id
@@ -31,27 +32,32 @@ export async function GET(request: any, context: any) {
            LEFT JOIN website_classes c ON c.id = s.class_id AND c.website_id = s.website_id
            LEFT JOIN website_sections sec ON sec.id = s.section_id AND sec.website_id = s.website_id
            LEFT JOIN website_sessions ses ON ses.id = s.session_id AND ses.website_id = s.website_id
+           LEFT JOIN website_student_exits wse ON wse.student_id = s.id AND wse.website_id = s.website_id
            WHERE s.id = $1 AND s.website_id = $2
            LIMIT 1`, [session.id, website.id]);
             if (studentRes.rows.length === 0) {
                 return { notFound: true };
             }
             const student = studentRes.rows[0];
+            const isTransferred = student.exit_type === 'transferred';
             let tc = null;
-            try {
-                const tcRes = await queryDb(`SELECT tc.*, c.name AS last_class_name
-             FROM website_student_tcs tc
-             LEFT JOIN website_classes c ON c.id = tc.last_class_id
-             WHERE tc.student_id = $1 AND tc.website_id = $2
-             ORDER BY tc.id DESC
-             LIMIT 1`, [student.id, website.id]);
-                if (tcRes.rows.length > 0) {
-                    tc = tcRes.rows[0];
+            if (isTransferred) {
+                try {
+                    const tcRes = await queryDb(`SELECT tc.*, c.name AS last_class_name
+                 FROM website_student_tcs tc
+                 LEFT JOIN website_classes c ON c.id = tc.last_class_id
+                 WHERE tc.student_id = $1 AND tc.website_id = $2 AND tc.status <> 'cancelled'
+                 ORDER BY tc.id DESC
+                 LIMIT 1`, [student.id, website.id]);
+                    if (tcRes.rows.length > 0) {
+                        tc = tcRes.rows[0];
+                    }
+                }
+                catch (e: any) {
+                    console.warn('Error fetching student TC record:', e);
                 }
             }
-            catch (e: any) {
-                console.warn('Error fetching student TC record:', e);
-            }
+            const canDownloadTc = Boolean(isTransferred && tc);
             let template = null;
             try {
                 const tplRes = await queryDb(`SELECT wt.id, wt.name,
@@ -89,7 +95,11 @@ export async function GET(request: any, context: any) {
             return {
                 success: true,
                 student,
-                tc,
+                tc: canDownloadTc ? tc : null,
+                canDownloadTc,
+                exitType: student.exit_type || null,
+                loginAllowedUntil: student.login_allowed_until || null,
+                loginLimitLabel: student.login_limit_label || null,
                 template,
                 institution: {
                     name: website.name || 'Campus Academic Portal',

@@ -70,7 +70,7 @@ export default function TenantTransactionsAndAccountsPage() {
   }, [fetchTransactionsData]);
 
   const handleCurrencyChange = async (newCurrency: string) => {
-    const symbolMap: Record<string, string> = { BDT: "à§³", USD: "$", EUR: "â‚¬", GBP: "Â£", INR: "â‚¹" };
+    const symbolMap: Record<string, string> = { BDT: "৳", USD: "$", EUR: "€", GBP: "£", INR: "₹" };
     const res = await fetch(`/api/${domain}/staff/panel/configure/payments`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -208,10 +208,10 @@ export default function TenantTransactionsAndAccountsPage() {
             onChange={(e) => handleCurrencyChange(e.target.value)}
             className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200"
           >
-            <option value="BDT">BDT (à§³)</option>
+            <option value="BDT">BDT (৳)</option>
             <option value="USD">USD ($)</option>
-            <option value="EUR">EUR (â‚¬)</option>
-            <option value="GBP">GBP (Â£)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="GBP">GBP (£)</option>
           </select>
         </div>
       </div>
@@ -342,7 +342,7 @@ export default function TenantTransactionsAndAccountsPage() {
           {liveStatusInspect && (
             <div className="rounded-xl border border-primary/30 bg-primary/5 p-4 text-xs space-y-1">
               <div className="flex justify-between items-center font-bold text-primary">
-                <span>{t("Live Gateway Check â€” Transaction #")}{liveStatusInspect.txId}</span>
+                <span>{t("Live Gateway Check — Transaction #")}{liveStatusInspect.txId}</span>
                 <button type="button" onClick={() => setLiveStatusInspect(null)} className="underline">
                   {t("Dismiss")}</button>
               </div>
@@ -478,7 +478,7 @@ export default function TenantTransactionsAndAccountsPage() {
                   <td className="p-3 font-semibold text-slate-800 dark:text-slate-200">{d.deduction_type}</td>
                   <td className="p-3 text-slate-600 dark:text-slate-400">{d.account_name || "Master Balance"}</td>
                   <td className="p-3 text-slate-600 dark:text-slate-400">
-                    {d.active_student_count > 0 ? `${d.active_student_count} Ã— ${d.fee_per_student} ${d.currency}` : "Transaction Split"}
+                    {d.active_student_count > 0 ? `${d.active_student_count} × ${d.fee_per_student} ${d.currency}` : "Transaction Split"}
                   </td>
                   <td className="p-3 text-right font-bold text-secondary font-mono">
                     -{d.currency} {Number(d.total_deducted_amount).toFixed(2)}
@@ -565,9 +565,9 @@ export default function TenantTransactionsAndAccountsPage() {
                 onChange={(e) => setNewAcc({ ...newAcc, currency: e.target.value })}
                 className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 p-2 text-xs"
               >
-                <option value="BDT">BDT (à§³)</option>
+                <option value="BDT">BDT (৳)</option>
                 <option value="USD">USD ($)</option>
-                <option value="EUR">EUR (â‚¬)</option>
+                <option value="EUR">EUR (€)</option>
               </select>
             </div>
             <input

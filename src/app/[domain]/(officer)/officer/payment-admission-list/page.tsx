@@ -61,7 +61,7 @@ export default function OfficerPaymentAdmissionListPage() {
   return (
     <div className="space-y-5">
       <div className="border-b border-slate-200 dark:border-slate-800 pb-4">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">{t("Finance &bull; View Payments")}</span>
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">{t("Finance")} {'•'} {t("View Payments")}</span>
         <h1 className="text-xl font-bold text-slate-900 dark:text-white mt-0.5">{t("Admission Payments &mdash; All Invoices")}</h1>
         <p className="text-xs text-slate-500 dark:text-slate-400">
           {t("Review admission applicant payments, gateway receipts, and collect unpaid form fees at the counter.")}</p>
@@ -130,7 +130,7 @@ export default function OfficerPaymentAdmissionListPage() {
                     <td className="py-2.5 pr-3">
                       <span className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${isPaid ? 'bg-primary/15 text-primary' : 'bg-secondary/15 text-secondary-dark dark:text-secondary-light'}`}>{p.payment_status}</span>
                     </td>
-                    <td className="py-2.5 pr-3 text-[11px]">{p.collected_by_name ? `${p.collected_by_name} (${p.collected_by_type})` : p.gateway_code ? String(p.gateway_code).toUpperCase() : 'â€”'}</td>
+                    <td className="py-2.5 pr-3 text-[11px]">{p.collected_by_name ? `${p.collected_by_name} (${p.collected_by_type})` : p.gateway_code ? String(p.gateway_code).toUpperCase() : '—'}</td>
                     <td className="py-2.5">
                       {!isPaid ? (
                         <button type="button" disabled={busyId === p.applicant_id} onClick={() => handleCollect(p.applicant_id)} className="px-3 py-1.5 min-w-[92px] flex items-center justify-center rounded bg-primary hover:bg-primary-dark disabled:opacity-50 text-white text-[11px] font-semibold cursor-pointer">

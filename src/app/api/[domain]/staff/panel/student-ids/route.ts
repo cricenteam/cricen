@@ -27,7 +27,7 @@ export async function GET(request: any, context: any) {
         const offset = (page - 1) * limit;
         const baseSelect = `
       SELECT sid.id, sid.website_id, sid.student_id, sid.card_number,
-             sid.template_id, sid.session_id, sid.class_id, sid.section_id,
+             sid.template_id, sid.department_id, sid.session_id, sid.class_id, sid.section_id, sid.semester_id,
              sid.issue_date, sid.expiry_date, sid.valid_upto, sid.barcode_data,
              sid.card_status, sid.issued_by_staff_id, sid.custom_data,
              sid.created_at, sid.updated_at,
@@ -43,6 +43,7 @@ export async function GET(request: any, context: any) {
              c.name AS class_name, c.code AS class_code,
              sec.name AS section_name,
              ses.name AS session_name,
+             sem.name AS semester_name,
              pic.image_url AS student_photo_url,
              st.name AS issued_by_staff_name,
              tpl.name AS template_name
@@ -50,10 +51,11 @@ export async function GET(request: any, context: any) {
       JOIN website_students s ON sid.student_id = s.id
       LEFT JOIN website_student_info i ON s.id = i.student_id
       LEFT JOIN website_student_guardians g ON s.id = g.student_id
-      LEFT JOIN website_departments dept ON s.department_id = dept.id
-      LEFT JOIN website_classes c ON sid.class_id = c.id OR (sid.class_id IS NULL AND s.class_id = c.id)
-      LEFT JOIN website_sections sec ON sid.section_id = sec.id OR (sid.section_id IS NULL AND s.section_id = sec.id)
-      LEFT JOIN website_sessions ses ON sid.session_id = ses.id OR (sid.session_id IS NULL AND s.session_id = ses.id)
+      LEFT JOIN website_departments dept ON COALESCE(sid.department_id, s.department_id) = dept.id
+      LEFT JOIN website_classes c ON COALESCE(sid.class_id, s.class_id) = c.id
+      LEFT JOIN website_sections sec ON COALESCE(sid.section_id, s.section_id) = sec.id
+      LEFT JOIN website_sessions ses ON COALESCE(sid.session_id, s.session_id) = ses.id
+      LEFT JOIN website_semesters sem ON COALESCE(sid.semester_id, s.semester_id) = sem.id
       LEFT JOIN website_student_pictures pic ON pic.student_id = s.id AND pic.is_primary = TRUE
       LEFT JOIN website_staffs st ON sid.issued_by_staff_id = st.id
       LEFT JOIN website_student_id_templates tpl ON sid.template_id = tpl.id
@@ -162,7 +164,7 @@ export async function POST(request: any, context: any) {
         const { website, staffSession } = auth;
         const body = await request.json();
         const staffId = auth.isCreator ? null : (Number(auth.staff?.id || staffSession?.staff_id || staffSession?.id) || null);
-        const { student_id, student_ids, template_id, valid_upto = 'Dec 2027', expiry_date, issue_date = new Date().toISOString().split('T')[0], card_status = 'active', custom_data = {}, } = body;
+        const { student_id, student_ids, template_id, template_source, valid_upto = 'Dec 2027', expiry_date, issue_date = new Date().toISOString().split('T')[0], card_status = 'active', custom_data = {}, } = body;
         const targetStudentIds = Array.isArray(student_ids) && student_ids.length > 0
             ? student_ids
             : (student_id ? [student_id] : []);
@@ -170,7 +172,7 @@ export async function POST(request: any, context: any) {
             return NextResponse.json({ success: false, error: 'Please select at least one student.' }, { status: 400 });
         }
         const studentsRes = await queryDb(`SELECT s.id, s.registration_no, s.roll_no, i.student_unique_id,
-              s.class_id, s.section_id, s.session_id,
+              s.department_id, s.class_id, s.section_id, s.session_id, s.semester_id,
               COALESCE(i.name, i.data->>'name') AS name,
               COALESCE(i.blood_group, i.data->>'blood_group') AS blood_group
        FROM website_students s
@@ -188,7 +190,8 @@ export async function POST(request: any, context: any) {
             Number(website.id),
             'student_id_card',
             template_id,
-            staffId
+            staffId,
+            template_source === 'system' || template_source === 'website' ? template_source : null
         );
         const issuedCards: any[] = [];
         for (const stu of studentsRes.rows) {
@@ -196,17 +199,19 @@ export async function POST(request: any, context: any) {
             const barcodeData = stu.student_unique_id || stu.registration_no || cardNumber;
             const insertRes = await queryDb(`INSERT INTO website_student_ids (
             website_id, student_id, card_number, template_id,
-            session_id, class_id, section_id,
+            department_id, session_id, class_id, section_id, semester_id,
             issue_date, expiry_date, valid_upto, barcode_data,
             card_status, issued_by_staff_id, custom_data
          )
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
          ON CONFLICT (website_id, card_number)
          DO UPDATE SET
             template_id = EXCLUDED.template_id,
+            department_id = EXCLUDED.department_id,
             session_id = EXCLUDED.session_id,
             class_id = EXCLUDED.class_id,
             section_id = EXCLUDED.section_id,
+            semester_id = EXCLUDED.semester_id,
             issue_date = EXCLUDED.issue_date,
             expiry_date = EXCLUDED.expiry_date,
             valid_upto = EXCLUDED.valid_upto,
@@ -220,9 +225,11 @@ export async function POST(request: any, context: any) {
                 stu.id,
                 cardNumber,
                 resolvedTemplateId,
+                stu.department_id || null,
                 stu.session_id || null,
                 stu.class_id || null,
                 stu.section_id || null,
+                stu.semester_id || null,
                 issue_date,
                 defaultExpiry,
                 valid_upto,
@@ -232,6 +239,13 @@ export async function POST(request: any, context: any) {
                 JSON.stringify(custom_data),
             ]);
             issuedCards.push(insertRes.rows[0]);
+            try {
+                await queryDb(
+                    `INSERT INTO website_issued_documents (website_id, template_id, category, document_serial, recipient_type, recipient_id, issued_data, issued_by_staff_id)
+                     VALUES ($1, $2, 'student_id_card', $3, 'student', $4, $5, $6)`,
+                    [website.id, resolvedTemplateId, cardNumber, stu.id, JSON.stringify({ format: 'pdf', valid_upto, issue_date }), staffId]
+                );
+            } catch {}
         }
         await invalidateStudentIdsCache(website.id);
         return NextResponse.json({

@@ -141,7 +141,7 @@ export async function POST(request: any, context: any) {
         }
         const { website, staff } = auth;
         const body = await request.json().catch(() => ({}));
-        const staffId = staff?.id || null;
+        const staffId = auth.isCreator ? null : (Number(staff?.id) || null);
         if (Array.isArray(body.officers) && body.officers.length > 0) {
             const results: any[] = [];
             const now = new Date();
@@ -159,7 +159,10 @@ export async function POST(request: any, context: any) {
                     Number(website.id),
                     'officer_id_card',
                     item.template_id || body.template_id,
-                    staffId ? Number(staffId) : null
+                    staffId ? Number(staffId) : null,
+                    (item.template_source || body.template_source) === 'system' || (item.template_source || body.template_source) === 'website'
+                        ? (item.template_source || body.template_source)
+                        : null
                 );
                 const templateId = resolvedBatchTplId;
                 const department = item.department || null;
@@ -192,6 +195,13 @@ export async function POST(request: any, context: any) {
                     validUpto, barcodeData, staffId, JSON.stringify(customData)
                 ]);
                 results.push(insertRes.rows[0]);
+                try {
+                    await queryDb(
+                        `INSERT INTO website_issued_documents (website_id, template_id, category, document_serial, recipient_type, recipient_id, issued_data, issued_by_staff_id)
+                         VALUES ($1, $2, 'officer_id_card', $3, 'officer', $4, $5, $6)`,
+                        [website.id, templateId, autoCardNo, offId, JSON.stringify({ format: 'pdf', valid_upto: validUpto, issue_date: issueDate }), staffId]
+                    );
+                } catch {}
             }
             await invalidateDocumentsCache(website.id);
             return NextResponse.json({
@@ -219,7 +229,8 @@ export async function POST(request: any, context: any) {
             Number(website.id),
             'officer_id_card',
             template_id,
-            staffId ? Number(staffId) : null
+            staffId ? Number(staffId) : null,
+            body.template_source === 'system' || body.template_source === 'website' ? body.template_source : null
         );
         const insertRes = await queryDb(`INSERT INTO website_officer_ids (
          website_id, officer_id, card_number, template_id,

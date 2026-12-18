@@ -3,7 +3,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { toast } from 'react-hot-toast';
 import TenantLoader from 'src/component/tenant/TenantLoader';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
-import { exportElementAsJpeg, exportElementAsPdf } from 'src/lib/export/documentExporter';
+import { exportElementAsPdf } from 'src/lib/export/documentExporter';
 import DocumentTemplateRenderer from 'src/component/templates/DocumentTemplateRenderer';
 import useTranslation from 'next-translate/useTranslation';
 export default function StudentTCPage() {
@@ -12,6 +12,10 @@ export default function StudentTCPage() {
     const [student, setStudent] = useState<any>(null);
     const [tc, setTc] = useState<any>(null);
     const [template, setTemplate] = useState<any>(null);
+    const [exitType, setExitType] = useState<string | null>(null);
+    const [loginAllowedUntil, setLoginAllowedUntil] = useState<string | null>(null);
+    const [loginLimitLabel, setLoginLimitLabel] = useState<string | null>(null);
+    const [canDownloadTc, setCanDownloadTc] = useState<boolean>(false);
     const [loading, setLoading] = useState<any>(true);
     const [isExporting, setIsExporting] = useState<any>(false);
     const tcDocRef = useRef<any>(null);
@@ -25,6 +29,10 @@ export default function StudentTCPage() {
                         setStudent(data.student || null);
                         setTc(data.tc || null);
                         setTemplate(data.template || null);
+                        setExitType(data.exitType || data.student?.exit_type || null);
+                        setLoginAllowedUntil(data.loginAllowedUntil || data.student?.login_allowed_until || null);
+                        setLoginLimitLabel(data.loginLimitLabel || data.student?.login_limit_label || null);
+                        setCanDownloadTc(Boolean(data.canDownloadTc && data.tc));
                     }
                 }
             }
@@ -72,24 +80,8 @@ export default function StudentTCPage() {
         '{{school_address}}': website?.address || 'Campus Main Office',
         '{{institution_address}}': website?.address || 'Campus Main Office',
     } : null;
-    const handleDownloadJpeg = async () => {
-        if (!tcDocRef.current)
-            return;
-        setIsExporting(true);
-        toast.loading('Exporting Transfer Certificate JPEG...', { id: 'tc-export' });
-        try {
-            await exportElementAsJpeg(tcDocRef.current, `Transfer_Certificate_${tcNumber}`);
-            toast.success('TC JPEG downloaded successfully!', { id: 'tc-export' });
-        }
-        catch {
-            toast.error('Failed to export JPEG.', { id: 'tc-export' });
-        }
-        finally {
-            setIsExporting(false);
-        }
-    };
     const handleDownloadPdf = async () => {
-        if (!tcDocRef.current)
+        if (!tcDocRef.current || !canDownloadTc)
             return;
         setIsExporting(true);
         toast.loading('Generating Official Transfer Certificate PDF...', { id: 'tc-export' });
@@ -107,9 +99,6 @@ export default function StudentTCPage() {
             setIsExporting(false);
         }
     };
-    const handlePrint = () => {
-        window.print();
-    };
     return (<div className="w-full space-y-4">
       <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
         <div>
@@ -118,16 +107,12 @@ export default function StudentTCPage() {
             Transfer Certificate (TC)
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            {t("Official institutional clearance and migration credential document for transferring institutions.")}</p>
+            {t("Official institutional clearance and migration credential document for transferred students.")}</p>
         </div>
 
-        {tc && (<div className="flex items-center gap-2 shrink-0">
-            <button type="button" onClick={handleDownloadJpeg} disabled={isExporting} className="px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer disabled:opacity-50">
-              {t("Download JPEG")}</button>
-            <button type="button" onClick={handleDownloadPdf} disabled={isExporting} className="px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer disabled:opacity-50">
+        {canDownloadTc && tc && (<div className="flex items-center gap-2 shrink-0">
+            <button type="button" onClick={handleDownloadPdf} disabled={isExporting} className="px-3.5 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium transition-colors shadow-xs cursor-pointer disabled:opacity-50">
               {t("Download PDF")}</button>
-            <button type="button" onClick={handlePrint} className="px-3.5 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium transition-colors shadow-xs cursor-pointer">
-              {t("Print Certificate")}</button>
           </div>)}
       </div>
 
@@ -148,10 +133,13 @@ export default function StudentTCPage() {
             </div>
           </div>
 
-          <div>
-            {tc ? (<span className="px-2.5 py-1 rounded bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/30 text-[10px] font-semibold uppercase tracking-wider">
-                {t("TC Issued & Registered")}</span>) : (<span className="px-2.5 py-1 rounded bg-primary/10 text-primary-dark dark:text-primary-light border border-primary/30 text-[10px] font-semibold uppercase tracking-wider">
-                {t("Active Enrolled Student")}</span>)}
+          <div className="flex flex-wrap items-center gap-2">
+            {loginAllowedUntil && (<span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-[10px] font-mono">
+                {t("Portal Access Until")}{": "}{new Date(loginAllowedUntil).toLocaleDateString('en-GB')}{loginLimitLabel ? ` (${loginLimitLabel})` : ''}
+              </span>)}
+            {canDownloadTc && tc ? (<span className="px-2.5 py-1 rounded bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/30 text-[10px] font-semibold uppercase tracking-wider">
+                {t("TC Issued & Downloadable")}</span>) : (<span className="px-2.5 py-1 rounded bg-primary/10 text-primary-dark dark:text-primary-light border border-primary/30 text-[10px] font-semibold uppercase tracking-wider">
+                {exitType ? `Exit Status: ${exitType.replace('_', ' ')}` : t("Active Enrolled Student")}</span>)}
           </div>
         </div>)}
 
@@ -211,9 +199,16 @@ export default function StudentTCPage() {
             </div>
           </div>
         </div>) : (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-10 text-center space-y-2">
-          <h3 className="font-semibold text-slate-900 dark:text-white text-sm">{t("No Transfer Certificate (TC) Issued")}</h3>
+          <h3 className="font-semibold text-slate-900 dark:text-white text-sm">
+            {exitType && exitType !== 'transferred'
+              ? t("Transfer Certificate Not Applicable")
+              : t("No Transfer Certificate (TC) Issued")}
+          </h3>
           <p className="text-slate-500 dark:text-slate-400 text-xs max-w-md mx-auto">
-            {t("You are currently an active enrolled student. An official Transfer Certificate is issued by the registrar upon graduation or formal exit clearance.")}</p>
+            {exitType && exitType !== 'transferred'
+              ? `Transfer Certificates (TC) can only be downloaded for transferred students. Your current status is '${exitType.replace('_', ' ')}'. Please check Testimonials or Certificates instead.`
+              : t("An official Transfer Certificate is only issued and downloadable for transferred students upon registrar clearance.")}
+          </p>
         </div>)}
     </div>);
 }

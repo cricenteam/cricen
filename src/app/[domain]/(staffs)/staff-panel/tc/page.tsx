@@ -3,7 +3,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
-import { exportElementAsJpeg, exportElementAsPdf } from 'src/lib/export/documentExporter';
+import { exportElementAsPdf } from 'src/lib/export/documentExporter';
 import DocumentTemplateRenderer from 'src/component/templates/DocumentTemplateRenderer';
 import { FiSave, FiList, FiTrash2, FiSearch, FiRefreshCw, FiExternalLink, FiPrinter } from 'react-icons/fi';
 import useTranslation from 'next-translate/useTranslation';
@@ -17,13 +17,15 @@ export default function TransferCertificatePage() {
     const [loading, setLoading] = useState<any>(false);
     const [isExporting, setIsExporting] = useState<any>(false);
     const [isSaving, setIsSaving] = useState<any>(false);
+    const [confirmDeleteId, setConfirmDeleteId] = useState<any>(null);
     const [activeTemplate, setActiveTemplate] = useState<any>(null);
     const printDocRef = useRef<any>(null);
     const [tcSerial, setTcSerial] = useState<any>(`TC-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`);
     const [admissionDate, setAdmissionDate] = useState<any>('');
     const [leavingDate, setLeavingDate] = useState<any>(new Date().toISOString().split('T')[0]);
-    const [lastClass, setLastClass] = useState<any>('Grade 10');
-    const [promotedClass, setPromotedClass] = useState<any>('Promoted to Grade 11');
+    const [lastClass, setLastClass] = useState<any>('');
+    const [promotedClass, setPromotedClass] = useState<any>('');
+    const [loginPreset, setLoginPreset] = useState<any>('1_year');
     const [duesStatus, setDuesStatus] = useState<any>('All school dues paid up to current month');
     const [conduct, setConduct] = useState<any>('Exemplary and Satisfactory');
     const [reason, setReason] = useState<any>('Relocation of parents / Guardians request');
@@ -44,7 +46,7 @@ export default function TransferCertificatePage() {
                 const stuRes = await fetch(getApiEndpoint('staff/panel/students?limit=50'));
                 const stuData = await stuRes.json();
                 if (stuRes.ok && stuData.success) {
-                    const list = stuData.payload?.students || [];
+                    const list = (stuData.payload?.students || []).filter((s: any) => !s.exit_type || s.exit_type === 'transferred');
                     setStudents(list);
                     if (list[0]) {
                         handleSelectStudent(list[0]);
@@ -57,6 +59,21 @@ export default function TransferCertificatePage() {
         }
         initData();
     }, [getApiEndpoint]);
+    useEffect(() => {
+        const timer = setTimeout(async () => {
+            try {
+                const qs = new URLSearchParams({ limit: '50' });
+                if (searchTerm.trim()) qs.set('search', searchTerm.trim());
+                const stuRes = await fetch(getApiEndpoint(`staff/panel/students?${qs.toString()}`));
+                const stuData = await stuRes.json();
+                if (stuRes.ok && stuData.success) {
+                    const list = (stuData.payload?.students || []).filter((s: any) => !s.exit_type || s.exit_type === 'transferred');
+                    setStudents(list);
+                }
+            } catch {}
+        }, 250);
+        return () => clearTimeout(timer);
+    }, [searchTerm, getApiEndpoint]);
     const fetchIssuedTcs = useCallback(async () => {
         setLoadingArchive(true);
         try {
@@ -146,6 +163,8 @@ export default function TransferCertificatePage() {
                     destination_school: destinationSchool,
                     dues_status: duesStatus,
                     conduct: conduct,
+                    login_duration_preset: loginPreset,
+                    is_login_allowed: loginPreset !== 'disabled',
                     remarks: `Issued by staff. Destination: ${destinationSchool || 'Not specified'}`,
                     status: 'issued',
                 }),
@@ -164,22 +183,6 @@ export default function TransferCertificatePage() {
         }
         finally {
             setIsSaving(false);
-        }
-    };
-    const handleExportJpeg = async () => {
-        if (!printDocRef.current)
-            return;
-        setIsExporting(true);
-        toast.loading('Exporting High-Res JPEG...', { id: 'tc-export' });
-        try {
-            await exportElementAsJpeg(printDocRef.current, `Transfer_Certificate_${selectedStudent?.name || tcSerial}`);
-            toast.success('Transfer Certificate JPEG downloaded!', { id: 'tc-export' });
-        }
-        catch {
-            toast.error('Failed to export JPEG', { id: 'tc-export' });
-        }
-        finally {
-            setIsExporting(false);
         }
     };
     const handleExportPdf = async () => {
@@ -202,8 +205,6 @@ export default function TransferCertificatePage() {
         }
     };
     const handleDeleteTc = async (tcId: any) => {
-        if (!true)
-            return;
         try {
             const res = await fetch(getApiEndpoint(`staff/panel/tc?id=${tcId}`), {
                 method: 'DELETE',
@@ -211,6 +212,7 @@ export default function TransferCertificatePage() {
             const data = await res.json();
             if (res.ok && data.success) {
                 toast.success('Transfer Certificate record deleted.');
+                setConfirmDeleteId(null);
                 setIssuedTcs((prev: any) => prev.filter((t: any) => t.id !== tcId));
             }
             else {
@@ -306,10 +308,21 @@ export default function TransferCertificatePage() {
                             {t.status}
                           </span>
                         </td>
-                        <td className="px-3.5 py-2.5 text-right">
-                          <button type="button" onClick={() => handleDeleteTc(t.id)} className="p-1 rounded text-slate-400 hover:text-primary dark:hover:text-primary-light cursor-pointer" title={__t("Delete TC Record")}>
-                            <FiTrash2 />
-                          </button>
+                        <td className="px-3.5 py-2.5 text-right whitespace-nowrap">
+                          {confirmDeleteId === t.id ? (
+                            <span className="inline-flex items-center gap-1">
+                              <button type="button" onClick={() => handleDeleteTc(t.id)} className="px-2 py-0.5 rounded bg-secondary text-white text-[10px] font-semibold cursor-pointer">
+                                {__t("Confirm")}
+                              </button>
+                              <button type="button" onClick={() => setConfirmDeleteId(null)} className="px-2 py-0.5 rounded border border-slate-300 dark:border-slate-700 text-[10px] cursor-pointer">
+                                {__t("Cancel")}
+                              </button>
+                            </span>
+                          ) : (
+                            <button type="button" onClick={() => setConfirmDeleteId(t.id)} className="p-1 rounded text-slate-400 hover:text-primary dark:hover:text-primary-light cursor-pointer" title={__t("Delete TC Record")}>
+                              <FiTrash2 />
+                            </button>
+                          )}
                         </td>
                       </tr>))}
                   </tbody>
@@ -323,17 +336,24 @@ export default function TransferCertificatePage() {
                 {__t("1. Select Departing Student")}</h3>
               <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
               <div className="max-h-40 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded">
-                {students
-                .filter((s: any) => (s.name || '').toLowerCase().includes(searchTerm.toLowerCase()))
-                .map((s: any) => (<div key={s.id} onClick={() => handleSelectStudent(s)} className={`p-2 text-xs flex items-center justify-between cursor-pointer transition ${selectedStudent?.id === s.id
-                    ? 'bg-slate-100 dark:bg-slate-800 font-medium text-slate-900 dark:text-white'
-                    : 'hover:bg-slate-50 dark:hover:bg-slate-800/60 text-slate-700 dark:text-slate-300'}`}>
-                      <div>
-                        <p className="font-medium">{s.name}</p>
-                        <p className="text-[10px] text-slate-400 font-mono">{s.registration_no}</p>
-                      </div>
-                      <span className="text-[10px] text-slate-500">{s.class_name}</span>
-                    </div>))}
+                {students.length === 0 ? (
+                  <div className="p-3 text-center text-xs text-slate-400">
+                    {__t("No eligible active or transferred students found.")}
+                  </div>
+                ) : (
+                  students.map((s: any) => (<div key={s.id} onClick={() => handleSelectStudent(s)} className={`p-2 text-xs flex items-center justify-between cursor-pointer transition ${selectedStudent?.id === s.id
+                      ? 'bg-slate-100 dark:bg-slate-800 font-medium text-slate-900 dark:text-white'
+                      : 'hover:bg-slate-50 dark:hover:bg-slate-800/60 text-slate-700 dark:text-slate-300'}`}>
+                        <div>
+                          <p className="font-medium">{s.name}</p>
+                          <p className="text-[10px] text-slate-400 font-mono">{s.registration_no}</p>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          {s.exit_type === 'transferred' && <span className="px-1.5 py-0.5 rounded bg-primary/10 text-primary text-[9px] font-semibold uppercase">{__t("Transferred")}</span>}
+                          <span className="text-[10px] text-slate-500">{s.class_name}</span>
+                        </div>
+                      </div>))
+                )}
               </div>
             </div>
 
@@ -374,9 +394,22 @@ export default function TransferCertificatePage() {
                 <input type="text" value={reason} onChange={(e: any) => setReason(e.target.value)} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"/>
               </div>
 
-              <div className="text-xs">
-                <label className="block text-[11px] font-medium text-slate-500 mb-1">{__t("Conduct & Character")}</label>
-                <input type="text" value={conduct} onChange={(e: any) => setConduct(e.target.value)} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"/>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label className="block text-[11px] font-medium text-slate-500 mb-1">{__t("Conduct & Character")}</label>
+                  <input type="text" value={conduct} onChange={(e: any) => setConduct(e.target.value)} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"/>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-medium text-slate-500 mb-1">{__t("Portal Login Allowance")}</label>
+                  <select value={loginPreset} onChange={(e: any) => setLoginPreset(e.target.value)} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+                    <option value="1_year">{__t("1 Year Portal Access")}</option>
+                    <option value="6_months">{__t("6 Months Portal Access")}</option>
+                    <option value="3_months">{__t("3 Months Portal Access")}</option>
+                    <option value="1_month">{__t("1 Month Portal Access")}</option>
+                    <option value="unlimited">{__t("Unlimited Access")}</option>
+                    <option value="disabled">{__t("Disable Login Immediately")}</option>
+                  </select>
+                </div>
               </div>
 
               <div className="pt-2">
@@ -389,9 +422,7 @@ export default function TransferCertificatePage() {
 
           <div className="lg:col-span-7 flex flex-col items-center space-y-3">
             <div className="w-full flex items-center justify-end gap-2">
-              <button type="button" onClick={handleExportJpeg} disabled={isExporting || !selectedStudent} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer disabled:opacity-50">
-                {__t("Export JPEG")}</button>
-              <button type="button" onClick={handleExportPdf} disabled={isExporting || !selectedStudent} className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 rounded text-xs font-medium shadow-xs cursor-pointer disabled:opacity-50">
+              <button type="button" onClick={handleExportPdf} disabled={isExporting || !selectedStudent} className="px-3 py-1.5 bg-primary hover:bg-primary-dark text-white rounded text-xs font-medium shadow-xs cursor-pointer disabled:opacity-50">
                 {__t("Download A4 PDF")}</button>
             </div>
 

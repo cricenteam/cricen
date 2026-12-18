@@ -7,6 +7,7 @@ import { sendEmail, buildStyledEmail } from 'src/lib/database/mailer';
 import { getWebsiteUrl } from 'src/lib/database/secret';
 import { generateToken } from 'src/lib/utils/random';
 import { checkInstitutionEmailAvailability, checkInstitutionPhoneAvailability } from 'src/lib/database/emailUniqueness';
+import { checkStaffQuota } from 'src/lib/database/usageLimiter';
 import { getClientIp, getUserAgent, inspectMalwareAndAttacks, checkRateLimit, } from 'src/lib/security/shield';
 async function verifyWebsiteOwnership(websiteId: any, sessionCreator: any, creatorIdParam: any) {
     if (!sessionCreator?.id && !sessionCreator?.isDeveloper) {
@@ -202,6 +203,14 @@ export async function POST(request: any) {
         const phoneAvail = await checkInstitutionPhoneAvailability(websiteId, cleanNumber);
         if (!phoneAvail.available) {
             return NextResponse.json({ success: false, error: phoneAvail.message }, { status: 409 });
+        }
+        try {
+            await checkStaffQuota(websiteId, 1);
+        } catch (quotaErr: any) {
+            return NextResponse.json(
+                { success: false, error: quotaErr.message, quotaExceeded: true },
+                { status: quotaErr.status || 403 }
+            );
         }
         const verificationToken = generateToken(32);
         const verificationExpires = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);

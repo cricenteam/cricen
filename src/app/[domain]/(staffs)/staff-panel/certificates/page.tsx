@@ -3,7 +3,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
-import { exportElementAsJpeg, exportElementAsPdf } from 'src/lib/export/documentExporter';
+import { exportElementAsPdf } from 'src/lib/export/documentExporter';
 import DocumentTemplateRenderer from 'src/component/templates/DocumentTemplateRenderer';
 import { FiSave, FiList, FiTrash2, FiSearch, FiRefreshCw } from 'react-icons/fi';
 import useTranslation from 'next-translate/useTranslation';
@@ -40,6 +40,8 @@ export default function CertificatesPage() {
     const [loadingArchive, setLoadingArchive] = useState<boolean>(false);
     const [archiveSearch, setArchiveSearch] = useState<string>('');
     const [archiveType, setArchiveType] = useState<string>('all');
+    const [recipientSearch, setRecipientSearch] = useState<string>('');
+    const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
     const [activeTemplate, setActiveTemplate] = useState<any>(null);
     const [availableTemplates, setAvailableTemplates] = useState<any[]>([]);
     const printDocRef = useRef<any>(null);
@@ -49,7 +51,7 @@ export default function CertificatesPage() {
             try {
                 const [tplRes, stuRes, tchRes, offRes] = await Promise.all([
                     fetch(getApiEndpoint('staff/panel/templates?category=certificate')),
-                    fetch(getApiEndpoint('staff/panel/students?limit=50')),
+                    fetch(getApiEndpoint('staff/panel/graduated-students?limit=100')),
                     fetch(getApiEndpoint('staff/panel/teacher?limit=50')).catch(() => null),
                     fetch(getApiEndpoint('staff/panel/officers?limit=50')).catch(() => null),
                 ]);
@@ -62,12 +64,18 @@ export default function CertificatesPage() {
 
                 const stuData = await stuRes.json();
                 if (stuRes.ok && stuData.success) {
-                    const list = stuData.payload?.students || [];
+                    const rawList = stuData.payload?.graduates || stuData.payload?.exits || [];
+                    const list = rawList.map((g: any) => ({
+                        ...g,
+                        id: Number(g.student_id || g.id),
+                        student_id: Number(g.student_id || g.id),
+                        name: g.student_name || g.name || 'Graduated Student',
+                    }));
                     setStudents(list);
                     if (list[0]?.name) {
                         setSelectedEntity(list[0]);
                         setRecipientName(list[0].name);
-                        setRecipientDesignation([list[0].class_name, list[0].section_name].filter(Boolean).join(' • '));
+                        setRecipientDesignation([list[0].class_name, list[0].graduation_year ? `Batch ${list[0].graduation_year}` : null].filter(Boolean).join(' • '));
                     }
                 }
 
@@ -193,7 +201,7 @@ export default function CertificatesPage() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     recipient_type: recipientType,
-                    student_id: recipientType === 'student' ? selectedEntity?.id || null : null,
+                    student_id: recipientType === 'student' ? Number(selectedEntity?.student_id || selectedEntity?.id) || null : null,
                     teacher_id: recipientType === 'teacher' ? selectedEntity?.id || null : null,
                     officer_id: recipientType === 'officer' ? selectedEntity?.id || null : null,
                     recipient_name: recipientName.trim() || selectedEntity?.name,
@@ -223,20 +231,6 @@ export default function CertificatesPage() {
         }
     };
 
-    const handleExportJpeg = async () => {
-        if (!printDocRef.current) return;
-        setIsExporting(true);
-        toast.loading('Exporting High-Res JPEG...', { id: 'cert-export' });
-        try {
-            await exportElementAsJpeg(printDocRef.current, `Certificate_${(recipientName || 'Recipient').replace(/\s+/g, '_')}`);
-            toast.success('Certificate JPEG downloaded!', { id: 'cert-export' });
-        } catch {
-            toast.error('Failed to export JPEG', { id: 'cert-export' });
-        } finally {
-            setIsExporting(false);
-        }
-    };
-
     const handleExportPdf = async () => {
         if (!printDocRef.current) return;
         setIsExporting(true);
@@ -260,6 +254,7 @@ export default function CertificatesPage() {
             const data = await res.json();
             if (res.ok && data.success) {
                 toast.success('Certificate record deleted.');
+                setConfirmDeleteId(null);
                 setIssuedCerts((prev) => prev.filter((c) => c.id !== certId));
             } else {
                 toast.error(data.error || 'Failed to delete certificate.');
@@ -408,15 +403,34 @@ export default function CertificatesPage() {
                                                         {c.status}
                                                     </span>
                                                 </td>
-                                                <td className="px-3.5 py-2.5 text-right">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => handleDeleteCert(c.id)}
-                                                        className="p-1 rounded text-slate-400 hover:text-primary dark:hover:text-primary-light cursor-pointer"
-                                                        title={__t("Delete Certificate")}
-                                                    >
-                                                        <FiTrash2 />
-                                                    </button>
+                                                <td className="px-3.5 py-2.5 text-right whitespace-nowrap">
+                                                    {confirmDeleteId === c.id ? (
+                                                        <span className="inline-flex items-center gap-1">
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => handleDeleteCert(c.id)}
+                                                                className="px-2 py-0.5 rounded bg-secondary text-white text-[10px] font-semibold cursor-pointer"
+                                                            >
+                                                                {__t("Confirm")}
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => setConfirmDeleteId(null)}
+                                                                className="px-2 py-0.5 rounded border border-slate-300 dark:border-slate-700 text-[10px] cursor-pointer"
+                                                            >
+                                                                {__t("Cancel")}
+                                                            </button>
+                                                        </span>
+                                                    ) : (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setConfirmDeleteId(c.id)}
+                                                            className="p-1 rounded text-slate-400 hover:text-primary dark:hover:text-primary-light cursor-pointer"
+                                                            title={__t("Delete Certificate")}
+                                                        >
+                                                            <FiTrash2 />
+                                                        </button>
+                                                    )}
                                                 </td>
                                             </tr>
                                         ))}
@@ -451,33 +465,70 @@ export default function CertificatesPage() {
                             </div>
 
                             {recipientType !== 'other' && (
-                                <div className="max-h-32 overflow-y-auto border border-slate-200 dark:border-slate-800 rounded divide-y divide-slate-100 dark:divide-slate-800">
-                                    {listForType.length === 0 ? (
-                                        <div className="p-3 text-center text-xs text-slate-400">
-                                            {__t("No")}{' '}{recipientType} {__t("records loaded.")}</div>
-                                    ) : (
-                                        listForType.map((item) => (
-                                            <div
-                                                key={item.id}
-                                                onClick={() => handlePickRecipient(item)}
-                                                className={`p-2 text-xs flex items-center justify-between cursor-pointer transition ${
-                                                    selectedEntity?.id === item.id
-                                                        ? 'bg-primary/10 font-semibold text-primary-dark dark:text-primary-light'
-                                                        : 'hover:bg-slate-50 dark:hover:bg-slate-800/60 text-slate-700 dark:text-slate-300'
-                                                }`}
-                                            >
-                                                <div>
-                                                    <p className="font-medium">{item.name}</p>
-                                                    <p className="text-[10px] text-slate-400 font-mono">
-                                                        {item.registration_no || item.employee_id || item.email || `#${item.id}`}
-                                                    </p>
-                                                </div>
-                                                <span className="text-[10px] text-slate-500">
-                                                    {item.class_name || item.designation_title || item.designation || ''}
-                                                </span>
+                                <div className="space-y-2">
+                                    <input
+                                        type="text"
+                                        value={recipientSearch}
+                                        onChange={(e) => setRecipientSearch(e.target.value)}
+                                        placeholder={recipientType === 'student' ? __t("Search graduated students...") : __t("Filter list...")}
+                                        className="w-full px-2.5 py-1.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                                    />
+                                    <div className="max-h-36 overflow-y-auto border border-slate-200 dark:border-slate-800 rounded divide-y divide-slate-100 dark:divide-slate-800">
+                                        {listForType.filter((item) => {
+                                            if (!recipientSearch.trim()) return true;
+                                            const q = recipientSearch.toLowerCase();
+                                            return (
+                                                String(item.name || '').toLowerCase().includes(q) ||
+                                                String(item.registration_no || '').toLowerCase().includes(q) ||
+                                                String(item.email || '').toLowerCase().includes(q)
+                                            );
+                                        }).length === 0 ? (
+                                            <div className="p-3 text-center text-xs text-slate-400 space-y-1">
+                                                <p>
+                                                    {recipientType === 'student'
+                                                        ? __t("No graduated students found. Only graduated students can receive academic certificates.")
+                                                        : `${__t("No")} ${recipientType} ${__t("records loaded.")}`}
+                                                </p>
+                                                {recipientType === 'student' && (
+                                                    <Link href={tenantUrl('/staff-panel/graduated-students')} className="inline-block text-[11px] font-semibold text-primary hover:underline">
+                                                        {__t("Mark Graduated Students →")}
+                                                    </Link>
+                                                )}
                                             </div>
-                                        ))
-                                    )}
+                                        ) : (
+                                            listForType
+                                                .filter((item) => {
+                                                    if (!recipientSearch.trim()) return true;
+                                                    const q = recipientSearch.toLowerCase();
+                                                    return (
+                                                        String(item.name || '').toLowerCase().includes(q) ||
+                                                        String(item.registration_no || '').toLowerCase().includes(q) ||
+                                                        String(item.email || '').toLowerCase().includes(q)
+                                                    );
+                                                })
+                                                .map((item) => (
+                                                    <div
+                                                        key={item.id}
+                                                        onClick={() => handlePickRecipient(item)}
+                                                        className={`p-2 text-xs flex items-center justify-between cursor-pointer transition ${
+                                                            selectedEntity?.id === item.id
+                                                                ? 'bg-primary/10 font-semibold text-primary-dark dark:text-primary-light'
+                                                                : 'hover:bg-slate-50 dark:hover:bg-slate-800/60 text-slate-700 dark:text-slate-300'
+                                                        }`}
+                                                    >
+                                                        <div>
+                                                            <p className="font-medium">{item.name}</p>
+                                                            <p className="text-[10px] text-slate-400 font-mono">
+                                                                {item.registration_no || item.employee_id || item.email || `#${item.id}`}
+                                                            </p>
+                                                        </div>
+                                                        <span className="text-[10px] text-slate-500">
+                                                            {item.graduation_year ? `Grad ${item.graduation_year}` : item.class_name || item.designation_title || item.designation || ''}
+                                                        </span>
+                                                    </div>
+                                                ))
+                                        )}
+                                    </div>
                                 </div>
                             )}
 
@@ -615,13 +666,6 @@ export default function CertificatesPage() {
 
                     <div className="lg:col-span-8 flex flex-col items-center space-y-3">
                         <div className="w-full flex items-center justify-end gap-2">
-                            <button
-                                type="button"
-                                onClick={handleExportJpeg}
-                                disabled={isExporting}
-                                className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer disabled:opacity-50"
-                            >
-                                {__t("Export JPEG")}</button>
                             <button
                                 type="button"
                                 onClick={handleExportPdf}

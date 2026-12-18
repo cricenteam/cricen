@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
+import { checkInstitutionPhoneAvailability } from 'src/lib/database/emailUniqueness';
 import { hashPassword, generateToken, createOfficerSession, setOfficerSessionCookie, ensureOfficerSchema, } from 'src/lib/middleware/officer';
 export async function POST(request: any, context: any) {
     try {
@@ -44,7 +45,6 @@ export async function POST(request: any, context: any) {
             success: true,
             officer: officerPayload,
             payload: { officer: officerPayload },
-            paylod: { officer: officerPayload },
         });
     }
     catch (error: any) {
@@ -82,6 +82,16 @@ export async function PUT(request: any, context: any) {
         if (officer.verification_token_expires && new Date(officer.verification_token_expires) < new Date()) {
             return NextResponse.json({ success: false, error: 'This verification token has expired. Please request a new invitation.' }, { status: 410 });
         }
+        const cleanPhone = phone !== undefined && phone !== null ? String(phone).trim() || null : null;
+        if (cleanPhone) {
+            const phoneAvail = await checkInstitutionPhoneAvailability(website.id, cleanPhone, {
+                excludeRole: 'officer',
+                excludeId: officer.id,
+            });
+            if (!phoneAvail.available) {
+                return NextResponse.json({ success: false, error: phoneAvail.message }, { status: 409 });
+            }
+        }
         const hashedPassword = await hashPassword(password);
         await queryDb(`UPDATE website_officers SET
          password = $1,
@@ -92,7 +102,7 @@ export async function PUT(request: any, context: any) {
          verification_token = NULL,
          verification_token_expires = NULL,
          updated_at = CURRENT_TIMESTAMP
-       WHERE website_id = $4 AND id = $5`, [hashedPassword, address?.trim() || null, phone?.trim() || null, website.id, officer.id]);
+       WHERE website_id = $4 AND id = $5`, [hashedPassword, address?.trim() || null, cleanPhone, website.id, officer.id]);
         const sessionToken = generateToken({
             id: officer.id,
             email: officer.email,
@@ -110,7 +120,7 @@ export async function PUT(request: any, context: any) {
             id: officer.id,
             name: officer.name,
             email: officer.email,
-            phone: phone?.trim() || officer.phone,
+            phone: cleanPhone || officer.phone,
             department: officer.department,
             designation: officer.designation,
             isRegistered: true,
@@ -122,7 +132,6 @@ export async function PUT(request: any, context: any) {
             token: sessionToken,
             officer: officerData,
             payload: { officer: officerData },
-            paylod: { officer: officerData },
         });
         await setOfficerSessionCookie(response, sessionToken, request, website.subdomain || website.slug);
         return response;

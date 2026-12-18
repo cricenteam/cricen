@@ -1,10 +1,12 @@
 import { NextResponse } from 'next/server';
 import { getOfficerSession, revokeOfficerSession, clearOfficerSessionCookie } from 'src/lib/middleware/officer';
+import { resolveTenantCookieName } from 'src/lib/middleware/tenantCookie';
 
 export async function POST(request: any) {
     try {
         const session = await getOfficerSession(request);
-        const cookieToken = request.cookies?.get('officer_token')?.value;
+        const cookieName = await resolveTenantCookieName('officer', request);
+        const cookieToken = request.cookies?.get(cookieName)?.value || request.cookies?.get('officer_token')?.value;
         const authHeader = request.headers?.get('authorization') || '';
         const bearerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : null;
         const tokenToRevoke = session?.session?.token || cookieToken || bearerToken;

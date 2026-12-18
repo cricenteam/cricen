@@ -10,24 +10,33 @@ export async function resolveWebsiteTemplateIdForTask(
     websiteId: number,
     taskKeyOrCategory: string,
     hintedTemplateId?: number | string | null,
-    staffId?: number | null
+    staffId?: number | null,
+    preferredSource?: 'website' | 'system' | null
 ): Promise<number | null> {
     const task = resolveTaskConfig(taskKeyOrCategory);
     if (!task?.websiteTable || !task?.systemTable) return null;
 
     const numId = hintedTemplateId ? Number(hintedTemplateId) : null;
     if (numId && !Number.isNaN(numId)) {
-        const directWeb = await queryDb(
-            `SELECT id FROM ${task.websiteTable} WHERE website_id = $1 AND id = $2 LIMIT 1`,
-            [websiteId, numId]
-        );
-        if (directWeb.rows.length > 0) return Number(directWeb.rows[0].id);
+        if (preferredSource === 'system') {
+            const linkedWeb = await queryDb(
+                `SELECT id FROM ${task.websiteTable} WHERE website_id = $1 AND system_template_id = $2 LIMIT 1`,
+                [websiteId, numId]
+            );
+            if (linkedWeb.rows.length > 0) return Number(linkedWeb.rows[0].id);
+        } else {
+            const directWeb = await queryDb(
+                `SELECT id FROM ${task.websiteTable} WHERE website_id = $1 AND id = $2 LIMIT 1`,
+                [websiteId, numId]
+            );
+            if (directWeb.rows.length > 0) return Number(directWeb.rows[0].id);
 
-        const linkedWeb = await queryDb(
-            `SELECT id FROM ${task.websiteTable} WHERE website_id = $1 AND system_template_id = $2 LIMIT 1`,
-            [websiteId, numId]
-        );
-        if (linkedWeb.rows.length > 0) return Number(linkedWeb.rows[0].id);
+            const linkedWeb = await queryDb(
+                `SELECT id FROM ${task.websiteTable} WHERE website_id = $1 AND system_template_id = $2 LIMIT 1`,
+                [websiteId, numId]
+            );
+            if (linkedWeb.rows.length > 0) return Number(linkedWeb.rows[0].id);
+        }
     }
 
     const defaultWeb = await queryDb(

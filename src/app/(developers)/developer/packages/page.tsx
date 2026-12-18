@@ -359,7 +359,7 @@ export default function AdminPackagesPage() {
                             : `${Number(pkg.max_storage_mb ?? 0)} MB`}
                         </div>
                         <div className="text-[10px] text-slate-400">
-                          {Number(pkg.max_teachers ?? 0).toLocaleString()} {t("Teachers &bull")}{";"}{' '}{Number(pkg.max_staff ?? 0).toLocaleString()} {t("Staff &bull")}{";"}{' '}{pkg.grace_period ?? 0}{t("d Grace")}</div>
+                          {Number(pkg.max_teachers ?? 0).toLocaleString()} {t("Teachers")} {"•"} {Number(pkg.max_staff ?? 0).toLocaleString()} {t("Staff")} {"•"} {Number(pkg.max_officers ?? 10).toLocaleString()} {t("Officers")} {"•"} {pkg.grace_period ?? 0}{t("d Grace")}</div>
                       </td>
 
                       <td className="py-2.5">

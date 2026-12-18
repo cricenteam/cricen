@@ -44,7 +44,12 @@ export default function OfficerClubPage() {
         setMembers(membersRes.members || []);
       }
       const perms = meRes?.permissions || meRes?.payload?.permissions || {};
-      const allowedCreate = ['club', 'clubs', 'management-club', 'management_club', 'all'].some((k) => Boolean(perms[k]?.can_create));
+      const clubsPerms = clubsRes?.permissions || {};
+      const officerDept = String(meRes?.officer?.department || meRes?.payload?.officer?.department || '').toLowerCase();
+      const allowedCreate =
+        Boolean(clubsPerms?.can_create) ||
+        officerDept === 'club' ||
+        ['club', 'clubs', 'management-club', 'management_club', 'all'].some((k) => Boolean(perms[k]?.can_create));
       setCanCreateClub(allowedCreate);
     } catch {
       toast.error('Failed to load campus clubs.');

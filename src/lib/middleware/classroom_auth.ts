@@ -197,10 +197,12 @@ export async function verifyStudentClassroomAccess(
             COALESCE(info.is_active, FALSE) AS is_active,
             COALESCE(info.verification_status, 'pending_setup') AS verification_status,
             COALESCE(info.name, info.data->>'name', s.registration_no) AS student_name,
-            wg.id AS graduated_id, wg.is_login_allowed AS grad_login_allowed, wg.login_allowed_until AS grad_login_until
+            wse.id AS exit_id, wse.exit_type,
+            COALESCE(wse.is_login_allowed, TRUE) AS exit_login_allowed,
+            wse.login_allowed_until AS exit_login_until
      FROM website_students s
      LEFT JOIN website_student_info info ON info.student_id = s.id
-     LEFT JOIN website_graduated_students wg ON wg.student_id = s.id AND wg.website_id = s.website_id
+     LEFT JOIN website_student_exits wse ON wse.student_id = s.id AND wse.website_id = s.website_id
      WHERE s.id = $1 AND s.website_id = $2
      LIMIT 1`,
     [studentId, website.id]
@@ -214,10 +216,10 @@ export async function verifyStudentClassroomAccess(
   if (!student.is_active || String(student.verification_status || '').toLowerCase() === 'rejected') {
     return { error: 'Forbidden: Student account is not active.', status: 403, code: 'STUDENT_INACTIVE' };
   }
-  if (student.graduated_id) {
-    const gradUntil = student.grad_login_until ? new Date(student.grad_login_until) : null;
-    if (!student.grad_login_allowed || (gradUntil && gradUntil.getTime() <= Date.now())) {
-      return { error: 'Forbidden: Post-graduation portal access window has expired.', status: 403, code: 'GRADUATION_ACCESS_EXPIRED' };
+  if (student.exit_id) {
+    const exitUntil = student.exit_login_until ? new Date(student.exit_login_until) : null;
+    if (!student.exit_login_allowed || (exitUntil && exitUntil.getTime() <= Date.now())) {
+      return { error: 'Forbidden: Post-exit portal access window has expired.', status: 403, code: 'EXIT_ACCESS_EXPIRED' };
     }
   }
   if (student.admission_fee_required && !student.admission_fee_paid) {

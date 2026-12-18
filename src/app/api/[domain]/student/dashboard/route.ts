@@ -28,7 +28,10 @@ export async function GET(request: any, context: any) {
               COALESCE(c.name, i.data->>'class_name', 'General Enrollment') AS class_name,
               sec.name AS section_name,
               ses.name AS session_name,
-              p.image_url AS photo_url
+              p.image_url AS photo_url,
+              wse.id AS exit_id, wse.exit_type, wse.exit_date, wse.graduation_year,
+              COALESCE(wse.is_login_allowed, TRUE) AS is_login_allowed,
+              wse.login_allowed_until, wse.login_limit_label
        FROM website_students s
        LEFT JOIN website_student_info i ON i.student_id = s.id
        LEFT JOIN website_departments d ON d.id = s.department_id AND d.website_id = s.website_id
@@ -36,6 +39,7 @@ export async function GET(request: any, context: any) {
        LEFT JOIN website_sections sec ON sec.id = s.section_id AND sec.website_id = s.website_id
        LEFT JOIN website_sessions ses ON ses.id = s.session_id AND ses.website_id = s.website_id
        LEFT JOIN website_student_pictures p ON p.student_id = s.id AND p.is_primary = TRUE
+       LEFT JOIN website_student_exits wse ON wse.student_id = s.id AND wse.website_id = s.website_id
        WHERE s.id = $1 AND s.website_id = $2
        LIMIT 1`, [studentId, website.id]);
         if (studentRes.rows.length === 0) {

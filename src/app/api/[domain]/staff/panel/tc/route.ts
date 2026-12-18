@@ -11,6 +11,7 @@ import {
     invalidateStudentIdsCache,
 } from 'src/lib/redis/redisClient';
 import { resolveWebsiteTemplateIdForTask } from 'src/lib/templates/documentPuckService';
+import { computeExitLoginWindow } from 'src/lib/database/studentExitsService';
 
 export async function GET(request: any, context: any) {
     try {
@@ -33,7 +34,8 @@ export async function GET(request: any, context: any) {
         const baseSelect = `
       SELECT tc.id, tc.website_id, tc.student_id, tc.tc_number,
              tc.template_id, tc.admission_date, tc.leaving_date,
-             tc.last_class_id, tc.last_class_passed, tc.promoted_class,
+             tc.last_department_id, tc.last_class_id, tc.last_session_id, tc.last_semester_id,
+             tc.last_class_passed, tc.promoted_class,
              tc.reason_for_leaving, tc.destination_school, tc.dues_status,
              tc.conduct, tc.remarks, tc.status, tc.issued_by_staff_id,
              tc.issue_date, tc.custom_data, tc.created_at, tc.updated_at,
@@ -47,16 +49,21 @@ export async function GET(request: any, context: any) {
              c.name AS class_name,
              sec.name AS section_name,
              ses.name AS session_name,
+             sem.name AS semester_name,
              st.name AS issued_by_staff_name,
-             tpl.name AS template_name
+             tpl.name AS template_name,
+             ex.exit_type AS student_exit_type,
+             (ex.exit_type = 'transferred') AS is_transferred
       FROM website_student_tcs tc
       JOIN website_students s ON tc.student_id = s.id
+      LEFT JOIN website_student_exits ex ON ex.student_id = s.id AND ex.website_id = tc.website_id
       LEFT JOIN website_student_info i ON s.id = i.student_id
       LEFT JOIN website_student_guardians g ON s.id = g.student_id
-      LEFT JOIN website_departments d ON s.department_id = d.id
-      LEFT JOIN website_classes c ON tc.last_class_id = c.id OR (tc.last_class_id IS NULL AND s.class_id = c.id)
+      LEFT JOIN website_departments d ON COALESCE(tc.last_department_id, s.department_id) = d.id
+      LEFT JOIN website_classes c ON COALESCE(tc.last_class_id, s.class_id) = c.id
       LEFT JOIN website_sections sec ON s.section_id = sec.id
-      LEFT JOIN website_sessions ses ON s.session_id = ses.id
+      LEFT JOIN website_sessions ses ON COALESCE(tc.last_session_id, s.session_id) = ses.id
+      LEFT JOIN website_semesters sem ON COALESCE(tc.last_semester_id, s.semester_id) = sem.id
       LEFT JOIN website_staffs st ON tc.issued_by_staff_id = st.id
       LEFT JOIN website_student_tc_templates tpl ON tc.template_id = tpl.id
     `;
@@ -143,25 +150,40 @@ export async function POST(request: any, context: any) {
         }
         const { website, staffSession } = auth;
         const body = await request.json();
-        const staffId = auth.staff?.id || staffSession?.staff?.id || staffSession?.staff_id || staffSession?.id || null;
-        const { student_id, tc_number, template_id, admission_date, leaving_date = new Date().toISOString().split('T')[0], last_class_id, last_class_passed, promoted_class = 'Promoted to Next Grade', reason_for_leaving, destination_school = '', dues_status = 'Cleared', conduct = 'Good', remarks = '', status = 'issued', custom_data = {}, } = body;
+        const staffId = auth.isCreator ? null : (Number(auth.staff?.id || staffSession?.staff?.id || staffSession?.staff_id || staffSession?.id) || null);
+        const { student_id, tc_number, template_id, admission_date, leaving_date = new Date().toISOString().split('T')[0], last_class_id, last_class_passed, promoted_class = 'Promoted to Next Grade', reason_for_leaving, destination_school = '', dues_status = 'Cleared', conduct = 'Good', remarks = '', status = 'issued', custom_data = {}, login_duration_preset = '1_year', login_allowed_until = null, is_login_allowed = true } = body;
         if (!student_id) {
             return NextResponse.json({ success: false, error: 'Student is required.' }, { status: 400 });
         }
         if (!reason_for_leaving?.trim()) {
             return NextResponse.json({ success: false, error: 'Reason for leaving is required.' }, { status: 400 });
         }
-        const stuRes = await client.query(`SELECT s.id, s.class_id, s.section_id, s.session_id, s.registration_no,
-              COALESCE(i.admission_date, (i.data->>'admission_date')::date) AS stu_admission_date, c.name AS class_name
+        const stuRes = await client.query(`SELECT s.id, s.department_id, s.class_id, s.section_id, s.session_id, s.semester_id, s.registration_no,
+              COALESCE(i.admission_date, (i.data->>'admission_date')::date) AS stu_admission_date, c.name AS class_name,
+              ex.exit_type AS existing_exit_type
        FROM website_students s
        LEFT JOIN website_student_info i ON s.id = i.student_id
        LEFT JOIN website_classes c ON s.class_id = c.id
+       LEFT JOIN website_student_exits ex ON ex.student_id = s.id AND ex.website_id = s.website_id
        WHERE s.website_id = $1 AND s.id = $2
        LIMIT 1`, [website.id, student_id]);
         if (stuRes.rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Student record not found.' }, { status: 404 });
         }
         const student = stuRes.rows[0];
+        if (student.existing_exit_type && student.existing_exit_type !== 'transferred') {
+            return NextResponse.json({
+                success: false,
+                error: `Transfer Certificate (TC) can only be issued for transferred students. Current exit status is '${student.existing_exit_type}'.`,
+            }, { status: 400 });
+        }
+        const loginWin = computeExitLoginWindow(
+            is_login_allowed === false ? 'disabled' : login_duration_preset,
+            leaving_date,
+            login_allowed_until
+        );
+        const effectiveLoginAllowed = Boolean(is_login_allowed) && loginWin.isLoginAllowed;
+        const canKeepPortalActive = effectiveLoginAllowed && !(loginWin.loginAllowedUntil && loginWin.loginAllowedUntil.getTime() <= Date.now());
         const resolvedTemplateId = await resolveWebsiteTemplateIdForTask(
             Number(website.id),
             'tc',
@@ -172,17 +194,21 @@ export async function POST(request: any, context: any) {
         await client.query('BEGIN');
         const tcRes = await client.query(`INSERT INTO website_student_tcs (
           website_id, student_id, tc_number, template_id,
-          admission_date, leaving_date, last_class_id,
+          admission_date, leaving_date,
+          last_department_id, last_class_id, last_session_id, last_semester_id,
           last_class_passed, promoted_class, reason_for_leaving,
           destination_school, dues_status, conduct, remarks,
           status, issued_by_staff_id, issue_date, custom_data
        )
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, CURRENT_DATE, $17)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, CURRENT_DATE, $20)
        ON CONFLICT (website_id, tc_number)
        DO UPDATE SET
           admission_date = EXCLUDED.admission_date,
           leaving_date = EXCLUDED.leaving_date,
+          last_department_id = EXCLUDED.last_department_id,
           last_class_id = EXCLUDED.last_class_id,
+          last_session_id = EXCLUDED.last_session_id,
+          last_semester_id = EXCLUDED.last_semester_id,
           last_class_passed = EXCLUDED.last_class_passed,
           promoted_class = EXCLUDED.promoted_class,
           reason_for_leaving = EXCLUDED.reason_for_leaving,
@@ -201,7 +227,10 @@ export async function POST(request: any, context: any) {
             resolvedTemplateId,
             admission_date || student.stu_admission_date || null,
             leaving_date,
+            student.department_id || null,
             last_class_id || student.class_id || null,
+            student.session_id || null,
+            student.semester_id || null,
             last_class_passed || student.class_name || 'N/A',
             promoted_class,
             reason_for_leaving,
@@ -217,26 +246,50 @@ export async function POST(request: any, context: any) {
         await client.query(`INSERT INTO website_student_exits (
           website_id, student_id, exit_type, exit_date,
           reason, destination_institution,
-          last_class_id, last_section_id, last_session_id,
-          tc_id, financial_clearance, library_clearance, hall_clearance,
+          last_department_id, last_class_id, last_section_id, last_session_id, last_semester_id,
+          tc_id, is_login_allowed, login_allowed_until, login_limit_label,
+          financial_clearance, library_clearance, hall_clearance,
           clearance_notes, recorded_by_staff_id
        )
-       VALUES ($1, $2, 'transferred', $3, $4, $5, $6, $7, $8, $9, TRUE, TRUE, TRUE, $10, $11)`, [
+       VALUES ($1, $2, 'transferred', $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, TRUE, TRUE, TRUE, $15, $16)
+       ON CONFLICT (website_id, student_id)
+       DO UPDATE SET
+          exit_type = 'transferred',
+          exit_date = EXCLUDED.exit_date,
+          reason = EXCLUDED.reason,
+          destination_institution = EXCLUDED.destination_institution,
+          last_department_id = COALESCE(EXCLUDED.last_department_id, website_student_exits.last_department_id),
+          last_class_id = COALESCE(EXCLUDED.last_class_id, website_student_exits.last_class_id),
+          last_section_id = COALESCE(EXCLUDED.last_section_id, website_student_exits.last_section_id),
+          last_session_id = COALESCE(EXCLUDED.last_session_id, website_student_exits.last_session_id),
+          last_semester_id = COALESCE(EXCLUDED.last_semester_id, website_student_exits.last_semester_id),
+          tc_id = EXCLUDED.tc_id,
+          is_login_allowed = EXCLUDED.is_login_allowed,
+          login_allowed_until = EXCLUDED.login_allowed_until,
+          login_limit_label = EXCLUDED.login_limit_label,
+          clearance_notes = EXCLUDED.clearance_notes,
+          recorded_by_staff_id = COALESCE(EXCLUDED.recorded_by_staff_id, website_student_exits.recorded_by_staff_id),
+          updated_at = CURRENT_TIMESTAMP`, [
             website.id,
             student_id,
             leaving_date,
             reason_for_leaving,
             destination_school,
-            student.class_id || null,
+            student.department_id || null,
+            last_class_id || student.class_id || null,
             student.section_id || null,
             student.session_id || null,
+            student.semester_id || null,
             tc.id,
+            effectiveLoginAllowed,
+            loginWin.loginAllowedUntil ? loginWin.loginAllowedUntil.toISOString() : null,
+            effectiveLoginAllowed ? loginWin.loginLimitLabel : 'Login Disabled',
             `TC Issued #${generatedTcNo}. ${remarks}`,
             staffId,
         ]);
         await client.query(`INSERT INTO website_student_info (website_id, student_id, is_active, updated_at)
-       VALUES ($1, $2, FALSE, CURRENT_TIMESTAMP)
-       ON CONFLICT (student_id) DO UPDATE SET is_active = FALSE, updated_at = CURRENT_TIMESTAMP`, [website.id, student_id]);
+       VALUES ($1, $2, $3, CURRENT_TIMESTAMP)
+       ON CONFLICT (student_id) DO UPDATE SET is_active = EXCLUDED.is_active, updated_at = CURRENT_TIMESTAMP`, [website.id, student_id, canKeepPortalActive]);
         await client.query(`UPDATE website_students SET updated_at = CURRENT_TIMESTAMP WHERE id = $1 AND website_id = $2`, [student_id, website.id]);
         try {
             await client.query(
@@ -246,7 +299,9 @@ export async function POST(request: any, context: any) {
             );
         } catch {}
         await client.query('COMMIT');
-        await revokeAllStudentSessions(website.id, student_id).catch(() => {});
+        if (!canKeepPortalActive) {
+            await revokeAllStudentSessions(website.id, student_id).catch(() => {});
+        }
         await Promise.all([
             invalidateDocumentsCache(website.id),
             invalidateStudentExitsCache(website.id),

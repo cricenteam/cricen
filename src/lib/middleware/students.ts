@@ -224,18 +224,20 @@ export async function authenticateStudent({
             sec.name AS section_name,
             ses.name AS session_name,
             sem.name AS semester_name,
-            wg.id AS graduated_id,
-            wg.graduation_date,
-            wg.graduation_year,
-            wg.is_login_allowed AS grad_login_allowed,
-            wg.login_allowed_until AS grad_login_until
+            wse.id AS exit_id,
+            wse.exit_type,
+            wse.exit_date,
+            wse.graduation_year,
+            COALESCE(wse.is_login_allowed, TRUE) AS exit_login_allowed,
+            wse.login_allowed_until AS exit_login_until,
+            wse.login_limit_label AS exit_login_label
      FROM website_students s
      LEFT JOIN website_student_info i ON s.id = i.student_id
      LEFT JOIN website_classes c ON s.class_id = c.id
      LEFT JOIN website_sections sec ON s.section_id = sec.id
      LEFT JOIN website_sessions ses ON s.session_id = ses.id
      LEFT JOIN website_semesters sem ON s.semester_id = sem.id
-     LEFT JOIN website_graduated_students wg ON wg.student_id = s.id AND wg.website_id = s.website_id
+     LEFT JOIN website_student_exits wse ON wse.student_id = s.id AND wse.website_id = s.website_id
      WHERE s.website_id = $1 AND (
        LOWER(s.registration_no) = $2
        OR LOWER(COALESCE(i.email, i.data->>'email')) = $2
@@ -328,11 +330,13 @@ export async function authenticateStudent({
     throw err;
   }
 
-  if (student.graduated_id) {
-    const gradUntil = student.grad_login_until ? new Date(student.grad_login_until) : null;
-    const isGradExpired = Boolean(gradUntil && gradUntil.getTime() <= Date.now());
-    if (!student.grad_login_allowed || isGradExpired) {
-      const reason = isGradExpired ? 'Post-graduation portal access expired' : 'Post-graduation portal login disabled';
+  if (student.exit_id) {
+    const exitUntil = student.exit_login_until ? new Date(student.exit_login_until) : null;
+    const isExitExpired = Boolean(exitUntil && exitUntil.getTime() <= Date.now());
+    if (!student.exit_login_allowed || isExitExpired) {
+      const reason = isExitExpired
+        ? `Post-${student.exit_type || 'exit'} portal access expired`
+        : `Post-${student.exit_type || 'exit'} portal login disabled`;
       try {
         await queryDb(
           `INSERT INTO website_student_login_activities (website_id, student_id, ip_address, user_agent, status, failure_reason)
@@ -341,11 +345,12 @@ export async function authenticateStudent({
         );
       } catch (_) {}
       const err: any = new Error(
-        isGradExpired
-          ? 'Your post-graduation portal access window has expired. Please contact campus administration.'
-          : 'Your post-graduation portal access is disabled. Please contact campus administration.'
+        isExitExpired
+          ? 'Your post-exit portal access window has expired. Please contact campus administration.'
+          : 'Your post-exit portal access is disabled. Please contact campus administration.'
       );
       err.status = 403;
+      err.exitAccessExpired = true;
       err.graduationAccessExpired = true;
       throw err;
     }
@@ -466,15 +471,17 @@ export async function getStudentSession(request?: any): Promise<any> {
                   COALESCE(i.verification_status, 'pending_setup') AS verification_status,
                   COALESCE(c.name, i.data->>'class_name', 'General Enrollment') AS class_name,
                   sec.name AS section_name, ses.name AS session_name, sem.name AS semester_name,
-                  wg.id AS graduated_id, wg.graduation_date, wg.graduation_year,
-                  wg.is_login_allowed AS grad_login_allowed, wg.login_allowed_until AS grad_login_until
+                  wse.id AS exit_id, wse.exit_type, wse.exit_date, wse.graduation_year,
+                  COALESCE(wse.is_login_allowed, TRUE) AS exit_login_allowed,
+                  wse.login_allowed_until AS exit_login_until,
+                  wse.login_limit_label AS exit_login_label
            FROM website_students s
            LEFT JOIN website_student_info i ON s.id = i.student_id
            LEFT JOIN website_classes c ON s.class_id = c.id
            LEFT JOIN website_sections sec ON s.section_id = sec.id
            LEFT JOIN website_sessions ses ON s.session_id = ses.id
            LEFT JOIN website_semesters sem ON s.semester_id = sem.id
-           LEFT JOIN website_graduated_students wg ON wg.student_id = s.id AND wg.website_id = s.website_id
+           LEFT JOIN website_student_exits wse ON wse.student_id = s.id AND wse.website_id = s.website_id
            WHERE s.id = $1 LIMIT 1`,
           [decoded.id]
         );
@@ -483,9 +490,9 @@ export async function getStudentSession(request?: any): Promise<any> {
         const student = res.rows[0];
 
         if (!student.is_active || !student.is_registered || !student.is_verified) return null;
-        if (student.graduated_id) {
-          const gradUntil = student.grad_login_until ? new Date(student.grad_login_until) : null;
-          if (!student.grad_login_allowed || (gradUntil && gradUntil.getTime() <= Date.now())) {
+        if (student.exit_id) {
+          const exitUntil = student.exit_login_until ? new Date(student.exit_login_until) : null;
+          if (!student.exit_login_allowed || (exitUntil && exitUntil.getTime() <= Date.now())) {
             return null;
           }
         }
@@ -516,6 +523,13 @@ export async function getStudentSession(request?: any): Promise<any> {
           isRegistered: Boolean(student.is_registered),
           isVerified: Boolean(student.is_verified),
           verification_status: student.verification_status,
+          exit_id: student.exit_id || null,
+          exit_type: student.exit_type || null,
+          exit_date: student.exit_date || null,
+          graduation_year: student.graduation_year || null,
+          is_login_allowed: student.exit_id ? Boolean(student.exit_login_allowed) : true,
+          login_allowed_until: student.exit_login_until || null,
+          login_limit_label: student.exit_login_label || null,
           token,
         };
 

@@ -5,7 +5,7 @@ import { useParams, useSearchParams } from 'next/navigation';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import DocumentTemplateRenderer from 'src/component/templates/DocumentTemplateRenderer';
-import { exportElementAsJpeg, exportElementAsPdf } from 'src/lib/export/documentExporter';
+import { exportElementAsPdf } from 'src/lib/export/documentExporter';
 import {
     FiSearch,
     FiCheckCircle,
@@ -234,21 +234,6 @@ function AdmitCardDownloadContent() {
             toast.success('Admit Card PDF downloaded!', { id: 'adm-pdf' });
         } catch {
             toast.error('Failed to export PDF', { id: 'adm-pdf' });
-        } finally {
-            setIsExporting(false);
-        }
-    };
-
-    const handleDownloadJpeg = async () => {
-        if (!printRef.current || !previewItem) return;
-        setIsExporting(true);
-        toast.loading('Exporting Admit Card JPEG...', { id: 'adm-jpeg' });
-        try {
-            const nameSlug = (previewItem.student_name || previewItem.applicant_name || previewItem.id).replace(/\s+/g, '_');
-            await exportElementAsJpeg(printRef.current, `Admit_Card_${nameSlug}`);
-            toast.success('Admit Card JPEG downloaded!', { id: 'adm-jpeg' });
-        } catch {
-            toast.error('Failed to export JPEG', { id: 'adm-jpeg' });
         } finally {
             setIsExporting(false);
         }
@@ -530,13 +515,6 @@ function AdmitCardDownloadContent() {
                             {__t("Admit Card")}{":"}{' '}{previewItem.student_name || previewItem.applicant_name}
                         </h3>
                         <div className="flex items-center gap-2">
-                            <button
-                                type="button"
-                                onClick={handleDownloadJpeg}
-                                disabled={isExporting}
-                                className="px-3 py-1 rounded border border-slate-300 dark:border-slate-700 text-xs font-medium cursor-pointer"
-                            >
-                                {__t("Export JPEG")}</button>
                             <button
                                 type="button"
                                 onClick={handleDownloadPdf}

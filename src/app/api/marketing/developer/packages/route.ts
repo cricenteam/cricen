@@ -218,9 +218,10 @@ export async function POST(request: any) {
         const audPerMonth = Math.max(0, Number(data.aud_per_month !== undefined ? data.aud_per_month : (usdPerMonth * 1.52)) || 0);
         const cadPerMonth = Math.max(0, Number(data.cad_per_month !== undefined ? data.cad_per_month : (usdPerMonth * 1.38)) || 0);
         const discountPercentage = Math.min(100, Math.max(0, Number(data.discount_percentage) || 0));
-        const maxStudents = data.max_students !== undefined ? Math.max(1, Number(data.max_students)) : 500;
-        const maxTeachers = data.max_teachers !== undefined ? Math.max(1, Number(data.max_teachers)) : 30;
-        const maxStaff = data.max_staff !== undefined ? Math.max(1, Number(data.max_staff)) : 20;
+        const maxStudents = data.max_students !== undefined ? Math.max(0, Number(data.max_students)) : 500;
+        const maxTeachers = data.max_teachers !== undefined ? Math.max(0, Number(data.max_teachers)) : 30;
+        const maxStaff = data.max_staff !== undefined ? Math.max(0, Number(data.max_staff)) : 20;
+        const maxOfficers = data.max_officers !== undefined ? Math.max(0, Number(data.max_officers)) : 10;
         const maxStorageMb = data.max_storage_mb !== undefined ? Math.max(100, Number(data.max_storage_mb)) : 5120;
         const isAvailableStudentPanel = data.is_available_student_panel !== undefined ? Boolean(data.is_available_student_panel) : true;
         const isAvailableTeacherPanel = data.is_available_teacher_panel !== undefined ? Boolean(data.is_available_teacher_panel) : true;
@@ -274,7 +275,7 @@ export async function POST(request: any) {
         name, slug, short_description, tagline, description,
         bdt_per_month, usd_per_month, eur_per_month, gbp_per_month, aud_per_month, cad_per_month,
         discount_percentage,
-        max_students, max_teachers, max_staff, max_storage_mb,
+        max_students, max_teachers, max_staff, max_officers, max_storage_mb,
         is_available_student_panel, is_available_teacher_panel,
         is_available_staff_panel, is_available_officer_panel, is_available_applicant_panel, is_available_learner_panel,
         is_available_custom_domain,
@@ -285,13 +286,13 @@ export async function POST(request: any) {
         $1, $2, $3, $4, $5,
         $6, $7, $8, $9, $10, $11,
         $12,
-        $13, $14, $15, $16,
-        $17, $18,
-        $19, $20, $21, $22,
-        $23,
-        $24, $25, $26, $27, $28,
-        $29,
-        $30::jsonb, $31, $32, $33, $34, $35, $36, $37
+        $13, $14, $15, $16, $17,
+        $18, $19,
+        $20, $21, $22, $23,
+        $24,
+        $25, $26, $27, $28, $29,
+        $30,
+        $31::jsonb, $32, $33, $34, $35, $36, $37, $38
       )
       RETURNING *`, [
             name, slug, shortDescription, tagline, description,
@@ -302,7 +303,7 @@ export async function POST(request: any) {
             isTrial ? 0 : audPerMonth,
             isTrial ? 0 : cadPerMonth,
             discountPercentage,
-            maxStudents, maxTeachers, maxStaff, maxStorageMb,
+            maxStudents, maxTeachers, maxStaff, maxOfficers, maxStorageMb,
             isAvailableStudentPanel, isAvailableTeacherPanel,
             isAvailableStaffPanel, isAvailableOfficerPanel, isAvailableApplicantPanel, isAvailableLearnerPanel,
             isAvailableCustomDomain,
@@ -389,14 +390,17 @@ export async function PUT(request: any) {
             ? Math.min(100, Math.max(0, Number(data.discount_percentage) || 0))
             : Number(current.discount_percentage || 0);
         const maxStudents = data.max_students !== undefined
-            ? Math.max(1, Number(data.max_students))
-            : (current.max_students || 500);
+            ? Math.max(0, Number(data.max_students))
+            : (current.max_students ?? 500);
         const maxTeachers = data.max_teachers !== undefined
-            ? Math.max(1, Number(data.max_teachers))
-            : (current.max_teachers || 30);
+            ? Math.max(0, Number(data.max_teachers))
+            : (current.max_teachers ?? 30);
         const maxStaff = data.max_staff !== undefined
-            ? Math.max(1, Number(data.max_staff))
-            : (current.max_staff || 20);
+            ? Math.max(0, Number(data.max_staff))
+            : (current.max_staff ?? 20);
+        const maxOfficers = data.max_officers !== undefined
+            ? Math.max(0, Number(data.max_officers))
+            : (current.max_officers ?? 10);
         const maxStorageMb = data.max_storage_mb !== undefined
             ? Math.max(100, Number(data.max_storage_mb))
             : (current.max_storage_mb || 5120);
@@ -470,30 +474,31 @@ export async function PUT(request: any) {
            max_students = $13,
            max_teachers = $14,
            max_staff = $15,
-           max_storage_mb = $16,
-           is_available_student_panel = $17,
-           is_available_teacher_panel = $18,
-           is_available_staff_panel = $19,
-           is_available_officer_panel = $20,
-           is_available_applicant_panel = $21,
-           is_available_learner_panel = $22,
-           is_available_custom_domain = $23,
-           is_sms_allowed = $24,
-           monthly_sms_limit = $25,
-           monthly_mail_limit = $26,
-           is_course_allowed = $27,
-           max_courses = $28,
-           is_payment_gateway_allowed = $29,
-           features = $30::jsonb,
-           is_popular = $31,
-           is_public = $32,
-           is_active = $33,
-           is_trial = $34,
-           trial_days = $35,
-           grace_period = $36,
-           sort_order = $37,
+           max_officers = $16,
+           max_storage_mb = $17,
+           is_available_student_panel = $18,
+           is_available_teacher_panel = $19,
+           is_available_staff_panel = $20,
+           is_available_officer_panel = $21,
+           is_available_applicant_panel = $22,
+           is_available_learner_panel = $23,
+           is_available_custom_domain = $24,
+           is_sms_allowed = $25,
+           monthly_sms_limit = $26,
+           monthly_mail_limit = $27,
+           is_course_allowed = $28,
+           max_courses = $29,
+           is_payment_gateway_allowed = $30,
+           features = $31::jsonb,
+           is_popular = $32,
+           is_public = $33,
+           is_active = $34,
+           is_trial = $35,
+           trial_days = $36,
+           grace_period = $37,
+           sort_order = $38,
            updated_at = CURRENT_TIMESTAMP
-       WHERE id = $38`, [
+       WHERE id = $39`, [
             name, slug, shortDescription, tagline, description,
             isTrial ? 0 : bdtPerMonth,
             isTrial ? 0 : usdPerMonth,
@@ -502,7 +507,7 @@ export async function PUT(request: any) {
             isTrial ? 0 : audPerMonth,
             isTrial ? 0 : cadPerMonth,
             discountPercentage,
-            maxStudents, maxTeachers, maxStaff, maxStorageMb,
+            maxStudents, maxTeachers, maxStaff, maxOfficers, maxStorageMb,
             isAvailableStudentPanel, isAvailableTeacherPanel,
             isAvailableStaffPanel, isAvailableOfficerPanel, isAvailableApplicantPanel, isAvailableLearnerPanel,
             isAvailableCustomDomain,

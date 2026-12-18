@@ -9,6 +9,7 @@ import { setWebsiteBaseCurrency } from 'src/lib/database/paymentGateways';
 import { ensureWebsiteCustomThemeExtracted } from 'src/lib/themes/themeService';
 import { normalizeLocale } from 'src/lib/i18n/dictionaries';
 import { normalizeWebsiteFont } from 'src/lib/themes/fonts';
+import { getWebsiteHeadcountUsageAndLimits } from 'src/lib/database/usageLimiter';
 
 const SYSTEM_MODULES = ['system', 'settings', 'routine'];
 const ACADEMIC_WRITE_MODULES = ['system', 'settings', 'routine', 'class-setup'];
@@ -52,6 +53,7 @@ export async function GET(request: any, context: any) {
                 p.max_students AS package_max_students,
                 p.max_teachers AS package_max_teachers,
                 p.max_staff AS package_max_staff,
+                COALESCE(p.max_officers, 10) AS package_max_officers,
                 p.max_storage_mb AS package_max_storage_mb,
                 p.is_available_student_panel,
                 p.is_available_teacher_panel,
@@ -96,17 +98,26 @@ export async function GET(request: any, context: any) {
 
     const canEdit = resolveCanWrite(auth, SYSTEM_MODULES);
     const canEditAcademic = resolveCanWrite(auth, ACADEMIC_WRITE_MODULES);
-    const normalizedConfig = normalizeAcademicConfig(cachedAcademicConfig);
 
     const primaryDomain = domainsRes.rows.find((d: any) => d.is_primary)?.domain || auth.website?.domain || null;
     const subDomain = domainsRes.rows.find((d: any) => d.domain_type === 'subdomain')?.domain || auth.website?.subdomain || website.slug || null;
     const customDomain = domainsRes.rows.find((d: any) => d.domain_type === 'custom_domain' || d.domain_type === 'custom')?.domain || auth.website?.custom_domain || null;
+
+    const [headcount, normalizedConfig] = await Promise.all([
+      getWebsiteHeadcountUsageAndLimits(websiteId),
+      Promise.resolve(normalizeAcademicConfig(cachedAcademicConfig)),
+    ]);
 
     const enrichedWebsite = {
       ...website,
       domain: primaryDomain,
       subdomain: subDomain,
       custom_domain: customDomain,
+      package_max_students: headcount.maxStudents,
+      package_max_teachers: headcount.maxTeachers,
+      package_max_staff: headcount.maxStaff,
+      package_max_officers: headcount.maxOfficers,
+      headcount,
     };
 
     await setWebsiteContextCache({

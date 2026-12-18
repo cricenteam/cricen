@@ -163,19 +163,29 @@ export const staffNavData = [
                 "path": "/student-delete"
             },
             {
-                "title": "Dropout",
+                "title": "Dropout Students",
                 "module": "sis",
                 "path": "/student-drop-out"
             },
             {
-                "title": "Exits",
-                "module": "sis",
-                "path": "/student-exits"
+                "title": "Transferred Students",
+                "module": "student-transferred",
+                "path": "/student-transferred"
             },
             {
                 "title": "Graduated Students",
                 "module": "graduated-students",
                 "path": "/graduated-students"
+            },
+            {
+                "title": "Rusticated Students",
+                "module": "student-rusticated",
+                "path": "/student-rusticated"
+            },
+            {
+                "title": "All Exits Registry",
+                "module": "sis",
+                "path": "/student-exits"
             },
             {
                 "title": "Search",

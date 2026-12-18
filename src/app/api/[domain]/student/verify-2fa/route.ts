@@ -41,9 +41,13 @@ export async function POST(request: any, context: any) {
               COALESCE(i.verification_status, 'pending_setup') AS verification_status,
               COALESCE(i.name, i.data->>'name', 'Student') AS name,
               COALESCE(i.email, i.data->>'email') AS email,
-              i.two_factor_code, i.two_factor_expires
+              i.two_factor_code, i.two_factor_expires,
+              wse.id AS exit_id, wse.exit_type,
+              COALESCE(wse.is_login_allowed, TRUE) AS exit_login_allowed,
+              wse.login_allowed_until AS exit_login_until
        FROM website_students s
        LEFT JOIN website_student_info i ON s.id = i.student_id
+       LEFT JOIN website_student_exits wse ON wse.student_id = s.id AND wse.website_id = s.website_id
        WHERE s.website_id = $1 AND (
          LOWER(s.registration_no) = $2
          OR LOWER(COALESCE(i.email, i.data->>'email')) = $2
@@ -59,6 +63,18 @@ export async function POST(request: any, context: any) {
         const student = studentRes.rows[0];
         if (!student.is_active || !student.is_registered || !student.is_verified) {
             return NextResponse.json({ success: false, error: 'Student account is not active or verified.' }, { status: 403 });
+        }
+        if (student.exit_id) {
+            const exitUntil = student.exit_login_until ? new Date(student.exit_login_until) : null;
+            const isExitExpired = Boolean(exitUntil && exitUntil.getTime() <= Date.now());
+            if (!student.exit_login_allowed || isExitExpired) {
+                return NextResponse.json({
+                    success: false,
+                    error: isExitExpired
+                        ? 'Your post-exit portal access window has expired. Please contact campus administration.'
+                        : 'Your post-exit portal access is disabled. Please contact campus administration.',
+                }, { status: 403 });
+            }
         }
         if (!student.two_factor_code || student.two_factor_code !== cleanCode) {
             return NextResponse.json({ success: false, error: 'Invalid security verification code.' }, { status: 400 });

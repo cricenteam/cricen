@@ -168,6 +168,7 @@ export async function POST(request: any, context: any) {
             club_member_id,
             club_member_ids,
             template_id,
+            template_source,
             valid_upto = 'Dec 2027',
             expiry_date,
             issue_date = new Date().toISOString().split('T')[0],
@@ -204,7 +205,8 @@ export async function POST(request: any, context: any) {
             Number(website.id),
             'club_member_card',
             template_id,
-            staffId ? Number(staffId) : null
+            staffId ? Number(staffId) : null,
+            template_source === 'system' || template_source === 'website' ? template_source : null
         );
         const issuedCards: any[] = [];
         for (const m of membersRes.rows) {

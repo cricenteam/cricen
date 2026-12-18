@@ -3,7 +3,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { toast } from 'react-hot-toast';
 import TenantLoader from 'src/component/tenant/TenantLoader';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
-import { exportElementAsJpeg, exportElementAsPdf } from 'src/lib/export/documentExporter';
+import { exportElementAsPdf } from 'src/lib/export/documentExporter';
 import DocumentTemplateRenderer from 'src/component/templates/DocumentTemplateRenderer';
 import useTranslation from 'next-translate/useTranslation';
 export default function StudentCertificatesPage() {
@@ -13,6 +13,9 @@ export default function StudentCertificatesPage() {
     const [certificates, setCertificates] = useState<any>([]);
     const [selectedCert, setSelectedCert] = useState<any>(null);
     const [template, setTemplate] = useState<any>(null);
+    const [isGraduated, setIsGraduated] = useState<boolean>(false);
+    const [exitType, setExitType] = useState<string | null>(null);
+    const [loginAllowedUntil, setLoginAllowedUntil] = useState<string | null>(null);
     const [loading, setLoading] = useState<any>(true);
     const [isExporting, setIsExporting] = useState<any>(false);
     const certDocRef = useRef<any>(null);
@@ -26,6 +29,9 @@ export default function StudentCertificatesPage() {
                         setStudent(data.student || null);
                         setCertificates(data.certificates || []);
                         setTemplate(data.template || null);
+                        setIsGraduated(Boolean(data.isGraduated));
+                        setExitType(data.exitType || data.student?.exit_type || null);
+                        setLoginAllowedUntil(data.loginAllowedUntil || data.student?.login_allowed_until || null);
                         if ((data.certificates || []).length > 0) {
                             setSelectedCert(data.certificates[0]);
                         }
@@ -76,24 +82,8 @@ export default function StudentCertificatesPage() {
         };
     };
     const selectedReplacements = getCertReplacements(selectedCert);
-    const handleDownloadJpeg = async () => {
-        if (!certDocRef.current)
-            return;
-        setIsExporting(true);
-        toast.loading('Exporting Certificate JPEG...', { id: 'cert-export' });
-        try {
-            await exportElementAsJpeg(certDocRef.current, `Certificate_${selectedCert?.certificate_no || 'academic'}`);
-            toast.success('Certificate JPEG downloaded successfully!', { id: 'cert-export' });
-        }
-        catch {
-            toast.error('Failed to export JPEG.', { id: 'cert-export' });
-        }
-        finally {
-            setIsExporting(false);
-        }
-    };
     const handleDownloadPdf = async () => {
-        if (!certDocRef.current)
+        if (!certDocRef.current || !isGraduated)
             return;
         setIsExporting(true);
         toast.loading('Generating Official Certificate PDF...', { id: 'cert-export' });
@@ -111,30 +101,33 @@ export default function StudentCertificatesPage() {
             setIsExporting(false);
         }
     };
-    const handlePrint = () => {
-        window.print();
-    };
     return (<div className="w-full space-y-4">
       <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
         <div>
 
           <h1 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white">
-            {t("Academic Certificates & Credentials")}</h1>
+            {t("Graduation Certificates & Credentials")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            {t("Official institutional merit certificates, graduation credentials, and co-curricular recognition records.")}</p>
+            {t("Official graduation credentials issued to graduated students (downloadable as PDF within portal login duration).")}</p>
         </div>
 
-        {selectedCert && (<div className="flex items-center gap-2 shrink-0">
-            <button type="button" onClick={handleDownloadJpeg} disabled={isExporting} className="px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer disabled:opacity-50">
-              {t("Download JPEG")}</button>
-            <button type="button" onClick={handleDownloadPdf} disabled={isExporting} className="px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer disabled:opacity-50">
-              {t("Download PDF")}</button>
-            <button type="button" onClick={handlePrint} className="px-3.5 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium transition-colors shadow-xs cursor-pointer">
-              {t("Print Certificate")}</button>
-          </div>)}
+        <div className="flex items-center gap-2 shrink-0">
+          {loginAllowedUntil && (<span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-[10px] font-mono">
+              {t("Access Until")}{": "}{new Date(loginAllowedUntil).toLocaleDateString('en-GB')}
+            </span>)}
+          {isGraduated && selectedCert && (<button type="button" onClick={handleDownloadPdf} disabled={isExporting} className="px-3.5 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium transition-colors shadow-xs cursor-pointer disabled:opacity-50">
+              {t("Download PDF")}</button>)}
+        </div>
       </div>
 
-      {certificates.length === 0 ? (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-10 text-center space-y-2">
+      {!isGraduated ? (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-10 text-center space-y-2">
+          <h3 className="font-semibold text-slate-900 dark:text-white text-sm">{t("Certificates Available Only After Graduation")}</h3>
+          <p className="text-slate-500 dark:text-slate-400 text-xs max-w-md mx-auto">
+            {exitType
+              ? `Graduation Certificates can only be downloaded for graduated students. Your current exit category is '${exitType.replace('_', ' ')}'.`
+              : t("Once your cohort is marked as Graduated by campus administration and a certificate is issued, you can download your PDF certificate here within your login window.")}
+          </p>
+        </div>) : certificates.length === 0 ? (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-10 text-center space-y-2">
           <h3 className="font-semibold text-slate-900 dark:text-white text-sm">{t("No Academic Certificates Issued Yet")}</h3>
           <p className="text-slate-500 dark:text-slate-400 text-xs max-w-sm mx-auto">
             {t("Official achievement, course completion, and merit certificates issued by the institution will appear here.")}</p>

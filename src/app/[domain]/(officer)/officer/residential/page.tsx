@@ -59,7 +59,12 @@ export default function OfficerResidentialPage() {
       ]);
 
       const perms = meRes?.permissions || meRes?.payload?.permissions || {};
-      const allowedEdit = ['hostel', 'residence', 'hall', 'management-hall', 'management_hall', 'all'].some((k) => Boolean(perms[k]?.can_edit || perms[k]?.can_create));
+      const hallsPerms = hallsRes?.permissions || hallsRes?.payload?.permissions || {};
+      const officerDept = String(meRes?.officer?.department || meRes?.payload?.officer?.department || '').toLowerCase();
+      const allowedEdit =
+        Boolean(hallsPerms?.can_edit || hallsPerms?.can_create) ||
+        ['hall', 'hostel', 'residence'].includes(officerDept) ||
+        ['hostel', 'residence', 'hall', 'management-hall', 'management_hall', 'all'].some((k) => Boolean(perms[k]?.can_edit || perms[k]?.can_create));
       setCanEditHall(allowedEdit);
 
       if (!repRes.success && repRes.error) {
@@ -287,7 +292,7 @@ export default function OfficerResidentialPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
             <div>
               <h2 className="text-sm font-bold text-slate-900 dark:text-white">{__t("Hall Fee Billing & Officer Collection")}</h2>
-              <p className="text-xs text-slate-500">{__t("Collected")}{":"}{' '}{currency}{Number(feeMetrics.total_collected ?? 0).toLocaleString()} {__t("&bull; Due")}{":"}{' '}{currency}{Number(feeMetrics.total_due ?? 0).toLocaleString()}</p>
+              <p className="text-xs text-slate-500">{__t("Collected")}{":"}{' '}{currency}{Number(feeMetrics.total_collected ?? 0).toLocaleString()} {'•'} {__t("Due")}{":"}{' '}{currency}{Number(feeMetrics.total_due ?? 0).toLocaleString()}</p>
             </div>
             <div className="flex items-center gap-2">
               <button onClick={loadHallFees} disabled={feeLoading} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-xs font-medium cursor-pointer">{__t("Refresh")}</button>

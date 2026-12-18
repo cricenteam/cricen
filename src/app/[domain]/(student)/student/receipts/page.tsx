@@ -3,7 +3,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { toast } from 'react-hot-toast';
 import TenantLoader from 'src/component/tenant/TenantLoader';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
-import { exportElementAsJpeg, exportElementAsPdf } from 'src/lib/export/documentExporter';
+import { exportElementAsPdf } from 'src/lib/export/documentExporter';
 import DocumentTemplateRenderer from 'src/component/templates/DocumentTemplateRenderer';
 import useTranslation from 'next-translate/useTranslation';
 export default function StudentReceiptsPage() {
@@ -70,22 +70,6 @@ export default function StudentReceiptsPage() {
         '{{school_address}}': website?.address || 'Campus Address',
         '{{institution_address}}': website?.address || 'Campus Address',
     } : null;
-    const handleDownloadJpeg = async () => {
-        if (!receiptRef.current)
-            return;
-        setIsExporting(true);
-        toast.loading('Exporting receipt JPEG...', { id: 'rec-export' });
-        try {
-            await exportElementAsJpeg(receiptRef.current, `Receipt_${selectedReceipt?.receipt_no || 'fee'}`);
-            toast.success('Receipt JPEG downloaded successfully!', { id: 'rec-export' });
-        }
-        catch {
-            toast.error('Failed to export image.', { id: 'rec-export' });
-        }
-        finally {
-            setIsExporting(false);
-        }
-    };
     const handleDownloadPdf = async () => {
         if (!receiptRef.current)
             return;
@@ -113,8 +97,6 @@ export default function StudentReceiptsPage() {
         {selectedReceipt && (<div className="flex items-center gap-2">
             <button type="button" disabled={isExporting} onClick={() => window.print()} className="px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium transition cursor-pointer">
               {t("Print")}</button>
-            <button type="button" disabled={isExporting} onClick={handleDownloadJpeg} className="px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium transition cursor-pointer">
-              {t("JPEG")}</button>
             <button type="button" disabled={isExporting} onClick={handleDownloadPdf} className="px-3.5 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium cursor-pointer shadow-xs transition disabled:opacity-50">
               {t("Download PDF")}</button>
           </div>)}

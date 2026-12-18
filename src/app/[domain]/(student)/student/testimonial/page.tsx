@@ -4,7 +4,7 @@ import { toast } from 'react-hot-toast';
 import TenantLoader from 'src/component/tenant/TenantLoader';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import DocumentTemplateRenderer from 'src/component/templates/DocumentTemplateRenderer';
-import { exportElementAsJpeg, exportElementAsPdf } from 'src/lib/export/documentExporter';
+import { exportElementAsPdf } from 'src/lib/export/documentExporter';
 import useTranslation from 'next-translate/useTranslation';
 const StudentTestimonialPage = () => {
   const { t } = useTranslation('common');
@@ -14,6 +14,8 @@ const StudentTestimonialPage = () => {
     const [testimonials, setTestimonials] = useState<any>([]);
     const [template, setTemplate] = useState<any>(null);
     const [isProvided, setIsProvided] = useState<any>(false);
+    const [loginAllowedUntil, setLoginAllowedUntil] = useState<string | null>(null);
+    const [loginLimitLabel, setLoginLimitLabel] = useState<string | null>(null);
     const [loading, setLoading] = useState<any>(true);
     const [modalOpen, setModalOpen] = useState<any>(false);
     const [certificateType, setCertificateType] = useState<any>('Character Certificate');
@@ -35,6 +37,8 @@ const StudentTestimonialPage = () => {
                 setTestimonials(payload.testimonials || data.testimonials || []);
                 setTemplate(payload.template || data.template || null);
                 setIsProvided(Boolean(payload.isProvided ?? data.isProvided));
+                setLoginAllowedUntil(payload.loginAllowedUntil || data.loginAllowedUntil || null);
+                setLoginLimitLabel(payload.loginLimitLabel || data.loginLimitLabel || null);
             }
         }
         catch (error: any) {
@@ -116,10 +120,54 @@ const StudentTestimonialPage = () => {
 
         <button type="button" onClick={() => {
             setFeedback(null);
-            setModalOpen(true);
+            setModalOpen(!modalOpen);
         }} className="px-3.5 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium shadow-xs transition-colors cursor-pointer self-start sm:self-auto">
-          {t("Apply for New Certificate")}</button>
+          {modalOpen ? t("Hide Application Form") : t("Apply for New Testimonial")}</button>
       </div>
+
+      {modalOpen && (<div className="w-full bg-white dark:bg-slate-900 rounded-md p-4 sm:p-5 border border-primary/30 space-y-3">
+          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
+            <h3 className="font-semibold text-xs text-slate-900 dark:text-white uppercase tracking-wider">{t("Apply for Institutional Testimonial")}</h3>
+            <button type="button" onClick={() => setModalOpen(false)} className="px-2 py-0.5 rounded text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer">
+              {t("Close")}</button>
+          </div>
+          <form onSubmit={handleApplySubmit} className="space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                  {t("Certificate Type")}{" *"}</label>
+                <select value={certificateType} onChange={(e: any) => setCertificateType(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer">
+                  <option value="Character Certificate">{t("Character Certificate")}</option>
+                  <option value="Academic Testimonial">{t("Academic Testimonial")}</option>
+                  <option value="Bonafide Student Certificate">{t("Bonafide Student Certificate")}</option>
+                  <option value="Course Completion Certificate">{t("Course Completion Certificate")}</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                  {t("Passing Year (Optional)")}</label>
+                <input type="text" value={passingYear} onChange={(e: any) => setPassingYear(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary font-mono"/>
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                  {t("GPA / Score (Optional)")}</label>
+                <input type="text" placeholder="e.g. 5.00 (A+)" value={gpa} onChange={(e: any) => setGpa(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary font-mono"/>
+              </div>
+            </div>
+            <div>
+              <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                {t("Application Purpose")}{" *"}</label>
+              <textarea rows={2} required value={purpose} onChange={(e: any) => setPurpose(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
+            </div>
+            <div className="flex items-center justify-end gap-2">
+              <button type="button" onClick={() => setModalOpen(false)} className="px-3.5 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+                {t("Cancel")}</button>
+              <button type="submit" disabled={submitting} className="px-4 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium transition-colors shadow-xs cursor-pointer disabled:opacity-50">
+                {submitting ? t('Submitting...') : t('Submit Request')}
+              </button>
+            </div>
+          </form>
+        </div>)}
 
       {feedback && (<div className={`p-3 rounded-md text-xs font-medium flex items-center justify-between ${feedback.type === 'error'
                 ? 'bg-primary/10 text-primary-dark border border-primary/30 dark:bg-primary/15 dark:text-primary-light dark:border-primary/30'
@@ -146,7 +194,10 @@ const StudentTestimonialPage = () => {
             </div>
           </div>
 
-          <div>
+          <div className="flex flex-wrap items-center gap-2">
+            {loginAllowedUntil && (<span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-[10px] font-mono">
+                {t("Portal Access Until")}{": "}{new Date(loginAllowedUntil).toLocaleDateString('en-GB')}{loginLimitLabel ? ` (${loginLimitLabel})` : ''}
+              </span>)}
             {isProvided ? (<span className="px-2.5 py-1 rounded bg-secondary/10 text-secondary-dark border border-secondary/30 dark:bg-secondary/15 dark:text-secondary-light dark:border-secondary/30 text-[10px] font-semibold uppercase tracking-wider">
                 {t("Testimonial Issued")}</span>) : (<span className="px-2.5 py-1 rounded bg-primary/10 text-primary-dark dark:text-primary-light border border-primary/30 text-[10px] font-semibold uppercase tracking-wider">
                 {t("Pending Approval")}</span>)}
@@ -164,39 +215,21 @@ const StudentTestimonialPage = () => {
                 {testimonial.issue_date ? new Date(testimonial.issue_date).toLocaleDateString('en-GB') : 'Official Issue'}
               </span>
               {template && (
-                <>
-                  <button type="button" disabled={isExporting} onClick={async () => {
-                    if (!docRef.current) return;
-                    setIsExporting(true);
-                    toast.loading('Exporting JPEG...', { id: 'tm-exp' });
-                    try {
-                      await exportElementAsJpeg(docRef.current, `Testimonial_${testimonial.testimonial_no}`);
-                      toast.success('Testimonial JPEG downloaded!', { id: 'tm-exp' });
-                    } catch {
-                      toast.error('Failed to export JPEG.', { id: 'tm-exp' });
-                    } finally {
-                      setIsExporting(false);
-                    }
-                  }} className="px-3 py-1 rounded border border-slate-300 dark:border-slate-700 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
-                    {t("Download JPEG")}</button>
-                  <button type="button" disabled={isExporting} onClick={async () => {
-                    if (!docRef.current) return;
-                    setIsExporting(true);
-                    toast.loading('Generating PDF...', { id: 'tm-exp' });
-                    try {
-                      await exportElementAsPdf(docRef.current, `Testimonial_${testimonial.testimonial_no}`, { widthMm: 210, heightMm: 297 });
-                      toast.success('Testimonial PDF downloaded!', { id: 'tm-exp' });
-                    } catch {
-                      toast.error('Failed to export PDF.', { id: 'tm-exp' });
-                    } finally {
-                      setIsExporting(false);
-                    }
-                  }} className="px-3 py-1 rounded border border-slate-300 dark:border-slate-700 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
-                    {t("Download PDF")}</button>
-                </>
+                <button type="button" disabled={isExporting} onClick={async () => {
+                  if (!docRef.current) return;
+                  setIsExporting(true);
+                  toast.loading('Generating PDF...', { id: 'tm-exp' });
+                  try {
+                    await exportElementAsPdf(docRef.current, `Testimonial_${testimonial.testimonial_no}`, { widthMm: 210, heightMm: 297 });
+                    toast.success('Testimonial PDF downloaded!', { id: 'tm-exp' });
+                  } catch {
+                    toast.error('Failed to export PDF.', { id: 'tm-exp' });
+                  } finally {
+                    setIsExporting(false);
+                  }
+                }} className="px-3.5 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium shadow-xs transition-colors cursor-pointer disabled:opacity-50">
+                  {t("Download PDF")}</button>
               )}
-              <button type="button" onClick={() => window.print()} className="px-3.5 py-1 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium shadow-xs transition-colors cursor-pointer">
-                {t("Print Testimonial")}</button>
             </div>
           </div>
 
@@ -258,7 +291,7 @@ const StudentTestimonialPage = () => {
         </div>
 
         {testimonials.length === 0 ? (<div className="text-center py-10 text-slate-400 font-medium text-xs">
-            {t("No certificate applications have been submitted yet. Click &ldquo;Apply for New Certificate&rdquo; above to begin.")}</div>) : (<div className="overflow-x-auto">
+            {t('No testimonial applications have been submitted yet. Click "Apply for New Testimonial" above to begin.')}</div>) : (<div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase text-[10px] font-semibold tracking-wider">
                 <tr>
@@ -306,59 +339,6 @@ const StudentTestimonialPage = () => {
             </table>
           </div>)}
       </div>
-
-      {modalOpen && (<div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-slate-900 rounded-md max-w-lg w-full p-5 shadow-lg border border-slate-200 dark:border-slate-800 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-              <h3 className="font-semibold text-sm text-slate-900 dark:text-white">{t("Apply for Institutional Certificate")}</h3>
-              <button type="button" onClick={() => setModalOpen(false)} className="px-2 py-0.5 rounded text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">
-                {t("Close")}</button>
-            </div>
-
-            <form onSubmit={handleApplySubmit} className="space-y-3">
-              <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                  {t("Certificate Type")}{" *"}</label>
-                <select value={certificateType} onChange={(e: any) => setCertificateType(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer">
-                  <option value="Character Certificate">{t("Character Certificate")}</option>
-                  <option value="Academic Testimonial">{t("Academic Testimonial")}</option>
-                  <option value="Transfer Certificate (TC)">Transfer Certificate (TC)</option>
-                  <option value="Bonafide Student Certificate">{t("Bonafide Student Certificate")}</option>
-                  <option value="Course Completion Certificate">{t("Course Completion Certificate")}</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                  {t("Application Purpose")}{" *"}</label>
-                <textarea rows={3} required value={purpose} onChange={(e: any) => setPurpose(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                    Passing Year (Optional)
-                  </label>
-                  <input type="text" value={passingYear} onChange={(e: any) => setPassingYear(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary font-mono"/>
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                    GPA / Score (Optional)
-                  </label>
-                  <input type="text" placeholder="e.g. 5.00 (A+)" value={gpa} onChange={(e: any) => setGpa(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary font-mono"/>
-                </div>
-              </div>
-
-              <div className="pt-3 flex items-center justify-end gap-2 border-t border-slate-100 dark:border-slate-800">
-                <button type="button" onClick={() => setModalOpen(false)} className="px-3.5 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer">
-                  {t("Cancel")}</button>
-                <button type="submit" disabled={submitting} className="px-4 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium transition-colors shadow-xs cursor-pointer disabled:opacity-50">
-                  {submitting ? 'Submitting...' : 'Submit Request'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>)}
     </div>);
 };
 export default StudentTestimonialPage;

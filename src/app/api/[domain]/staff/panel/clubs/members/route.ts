@@ -54,7 +54,11 @@ export async function GET(request: any, context: any) {
         LEFT JOIN website_sessions ses ON ses.id = s.session_id
         LEFT JOIN website_sections sec ON sec.id = s.section_id
         WHERE s.website_id = $1
-          AND LOWER(COALESCE(s.status, 'active')) NOT IN ('suspended', 'expelled', 'rejected', 'dropped', 'inactive')
+          AND COALESCE(i.is_active, TRUE) = TRUE
+          AND NOT EXISTS (
+            SELECT 1 FROM website_student_exits se
+            WHERE se.website_id = s.website_id AND se.student_id = s.id
+          )
       `;
       const candParams: any[] = [website.id, targetClubId ? parseInt(targetClubId, 10) : 0];
       if (studentDept && studentDept !== 'all') {
@@ -157,7 +161,11 @@ export async function GET(request: any, context: any) {
          LEFT JOIN website_sessions ses ON ses.id = s.session_id
          LEFT JOIN website_sections sec ON sec.id = s.section_id
          WHERE s.website_id = $1
-           AND LOWER(COALESCE(s.status, 'active')) NOT IN ('suspended', 'expelled', 'rejected', 'dropped', 'inactive')
+           AND COALESCE(i.is_active, TRUE) = TRUE
+           AND NOT EXISTS (
+             SELECT 1 FROM website_student_exits se
+             WHERE se.website_id = s.website_id AND se.student_id = s.id
+           )
          ORDER BY s.registration_no ASC, COALESCE(i.name, i.data->>'name') ASC
          LIMIT 100`,
         [website.id]

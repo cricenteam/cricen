@@ -315,12 +315,18 @@ export async function verifyStaffPaymentAccess(
 
   const officerSession = await getOfficerSession(request);
   if (officerSession) {
-    const offWebsiteId = officerSession?.website_id || officerSession?.websiteId;
+    const officerObj = officerSession.officer || officerSession.user || officerSession;
+    const offWebsiteId =
+      officerSession?.website_id ||
+      officerSession?.websiteId ||
+      officerObj?.website_id ||
+      officerObj?.websiteId;
     if (offWebsiteId && String(offWebsiteId) !== String(website.id)) {
       return { error: 'Forbidden: Cross-tenant access denied.', status: 403, code: 'FORBIDDEN_CROSS_TENANT' };
     }
 
-    const isAccountsDept = String(officerSession?.department || '').toLowerCase() === 'accounts';
+    const officerDept = String(officerObj?.department || officerSession?.department || '').trim().toLowerCase();
+    const isAccountsDept = ['accounts', 'account', 'finance'].includes(officerDept);
     if (targetModule) {
       const hasPerm =
         hasOfficerModulePermission(officerSession, targetModule, action) ||
@@ -330,7 +336,7 @@ export async function verifyStaffPaymentAccess(
         ((targetModule === 'configure-payments' || targetModule === 'settings') &&
           (hasOfficerModulePermission(officerSession, 'configure-payments', action) ||
            hasOfficerModulePermission(officerSession, 'fees', action))) ||
-        (isAccountsDept && (action === 'view' || targetModule === 'finance-counter' || targetModule === 'fees' || targetModule.startsWith('payment-')));
+        (isAccountsDept && (action === 'view' || targetModule === 'finance-counter' || targetModule === 'fees' || targetModule.startsWith('payment-') || targetModule.startsWith('finance-')));
 
       if (!hasPerm) {
         return {
@@ -343,15 +349,16 @@ export async function verifyStaffPaymentAccess(
       }
     }
 
+    const resolvedOfficerId = Number(officerObj?.id || officerSession?.officer_id || officerSession?.id);
     return {
       website,
-      user: officerSession,
+      user: officerObj,
       officerSession,
       role: 'officer',
       actor: {
         type: 'officer',
-        id: Number(officerSession.id),
-        name: officerSession.name || officerSession.email || 'Authorized Officer',
+        id: Number.isFinite(resolvedOfficerId) && resolvedOfficerId > 0 ? resolvedOfficerId : null,
+        name: officerObj?.name || officerSession?.name || officerObj?.email || 'Authorized Officer',
       },
       allowed: true,
     };

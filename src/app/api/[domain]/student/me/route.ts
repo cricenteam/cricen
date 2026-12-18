@@ -34,13 +34,17 @@ export async function GET(request: any, context: any) {
               c.code AS class_code,
               d.name AS department_name,
               sec.name AS section_name,
-              ses.name AS session_name
+              ses.name AS session_name,
+              wse.id AS exit_id, wse.exit_type, wse.exit_date, wse.graduation_year,
+              COALESCE(wse.is_login_allowed, TRUE) AS is_login_allowed,
+              wse.login_allowed_until, wse.login_limit_label
        FROM website_students s
        LEFT JOIN website_student_info i ON s.id = i.student_id
        LEFT JOIN website_departments d ON s.department_id = d.id
        LEFT JOIN website_classes c ON s.class_id = c.id
        LEFT JOIN website_sections sec ON s.section_id = sec.id
        LEFT JOIN website_sessions ses ON s.session_id = ses.id
+       LEFT JOIN website_student_exits wse ON wse.student_id = s.id AND wse.website_id = s.website_id
        WHERE s.id = $1 AND s.website_id = $2
        LIMIT 1`, [session.id, website.id]);
         if (studentRes.rows.length === 0) {

@@ -3,6 +3,7 @@ import * as XLSX from 'xlsx';
 import { queryDb } from 'src/lib/database/db';
 import { verifyStudentStaffAccess } from 'src/lib/middleware/student-auth';
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
+import { getWebsiteHeadcountUsageAndLimits } from 'src/lib/database/usageLimiter';
 import { invalidateStudentsCache, invalidateStudentVerifyCache } from 'src/lib/redis/redisClient';
 export async function POST(request: any, context: any) {
     try {
@@ -117,10 +118,29 @@ export async function POST(request: any, context: any) {
             created: [],
             errors: [],
         };
+        const headcountLimits = await getWebsiteHeadcountUsageAndLimits(website.id);
+        if (headcountLimits.studentsRemaining <= 0) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    quotaExceeded: true,
+                    error: `Students limit reached (${headcountLimits.activeStudents}/${headcountLimits.maxStudents} active under "${headcountLimits.packageName}" plan). Please upgrade your package to bulk import more students.`,
+                },
+                { status: 403 }
+            );
+        }
         const seenRegistrations = new Set<string>();
         for (let i = 0; i < rawRows.length; i++) {
             const row = rawRows[i];
             const rowIdx = i + 1;
+            if (headcountLimits.activeStudents + results.successful >= headcountLimits.maxStudents) {
+                results.failed++;
+                results.errors.push({
+                    row: rowIdx,
+                    error: `Package student limit (${headcountLimits.maxStudents}) reached. Remaining rows skipped.`,
+                });
+                continue;
+            }
             const rawReg = String(pickCell(row, ['Registration No', 'Registration Number', 'Registration', 'registration_no', 'reginumber', 'Reg No']) || '').trim().replace(/^REG-?/i, '');
             const deptInput = pickCell(row, [deptLabel, 'Department', 'Department Name', 'department_id', 'department']);
             const classInput = pickCell(row, [classLabel, 'Class', 'Class Code', 'Class Name', 'class_id', 'class']);

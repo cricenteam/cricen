@@ -24,30 +24,37 @@ export async function GET(request: any, context: any) {
                   COALESCE(i.email, i.data->>'email') AS email,
                   COALESCE(i.number, i.phone, i.data->>'number') AS number,
                   d.name AS department_name,
-                  c.name AS class_name, sec.name AS section_name, ses.name AS session_name
+                  c.name AS class_name, sec.name AS section_name, ses.name AS session_name,
+                  wse.exit_type, wse.exit_date, wse.graduation_year,
+                  wse.is_login_allowed AS exit_login_allowed, wse.login_allowed_until, wse.login_limit_label
            FROM website_students s
            LEFT JOIN website_student_info i ON i.student_id = s.id
            LEFT JOIN website_departments d ON d.id = s.department_id AND d.website_id = s.website_id
            LEFT JOIN website_classes c ON c.id = s.class_id AND c.website_id = s.website_id
            LEFT JOIN website_sections sec ON sec.id = s.section_id AND sec.website_id = s.website_id
            LEFT JOIN website_sessions ses ON ses.id = s.session_id AND ses.website_id = s.website_id
+           LEFT JOIN website_student_exits wse ON wse.student_id = s.id AND wse.website_id = s.website_id
            WHERE s.id = $1 AND s.website_id = $2
            LIMIT 1`, [session.id, website.id]);
             if (studentRes.rows.length === 0) {
                 return { notFound: true };
             }
             const student = studentRes.rows[0];
+            const isGraduated = student.exit_type === 'graduated';
             let certificates: any[] = [];
-            try {
-                const certRes = await queryDb(`SELECT cert.*, $3::text AS class_name
-             FROM website_student_certificates cert
-             WHERE cert.student_id = $1 AND cert.website_id = $2
-             ORDER BY cert.id DESC`, [student.id, website.id, student.class_name || null]);
-                certificates = certRes.rows;
+            if (isGraduated) {
+                try {
+                    const certRes = await queryDb(`SELECT cert.*, $3::text AS class_name
+                 FROM website_student_certificates cert
+                 WHERE cert.student_id = $1 AND cert.website_id = $2 AND cert.status = 'issued'
+                 ORDER BY cert.id DESC`, [student.id, website.id, student.class_name || null]);
+                    certificates = certRes.rows;
+                }
+                catch (e: any) {
+                    console.warn('Error fetching student certificates:', e);
+                }
             }
-            catch (e: any) {
-                console.warn('Error fetching student certificates:', e);
-            }
+            const canDownloadCertificate = isGraduated && certificates.length > 0;
             let template = null;
             try {
                 const tplRes = await queryDb(`SELECT wt.id, wt.name,
@@ -86,6 +93,11 @@ export async function GET(request: any, context: any) {
                 success: true,
                 student,
                 certificates,
+                isGraduated,
+                canDownloadCertificate,
+                exitType: student.exit_type || null,
+                loginAllowedUntil: student.login_allowed_until || null,
+                loginLimitLabel: student.login_limit_label || null,
                 template,
                 institution: {
                     name: website.name || 'Campus Academic Portal',

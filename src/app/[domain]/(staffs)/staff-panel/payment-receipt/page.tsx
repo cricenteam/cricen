@@ -3,7 +3,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
-import { exportElementAsJpeg, exportElementAsPdf } from 'src/lib/export/documentExporter';
+import { exportElementAsPdf } from 'src/lib/export/documentExporter';
 import DocumentTemplateRenderer from 'src/component/templates/DocumentTemplateRenderer';
 import useTranslation from 'next-translate/useTranslation';
 export default function PaymentReceiptPage() {
@@ -32,7 +32,7 @@ export default function PaymentReceiptPage() {
                 const [tplRes, stuRes, payRes] = await Promise.all([
                     fetch(getApiEndpoint('staff/panel/templates?category=payment_receipt')),
                     fetch(getApiEndpoint('staff/panel/students?limit=50')),
-                    fetch(getApiEndpoint('staff/panel/finance/payments?limit=30')).catch(() => null),
+                    fetch(getApiEndpoint('staff/panel/transactions?limit=30')).catch(() => null),
                 ]);
                 const tplData = await tplRes.json();
                 if (tplRes.ok && tplData.success && tplData.active_template) {
@@ -51,7 +51,7 @@ export default function PaymentReceiptPage() {
                 }
                 if (payRes && payRes.ok) {
                     const payData = await payRes.json();
-                    const txList = payData.payments || payData.transactions || payData.records || payData.payload?.payments || [];
+                    const txList = payData.transactions || payData.payments || payData.records || payData.payload?.transactions || payData.payload?.payments || [];
                     if (Array.isArray(txList)) setRecentTransactions(txList);
                 }
             }
@@ -93,22 +93,6 @@ export default function PaymentReceiptPage() {
         };
         return { replacements };
     };
-    const handleExportJpeg = async () => {
-        if (!printDocRef.current)
-            return;
-        setIsExporting(true);
-        toast.loading('Exporting High-Res JPEG...', { id: 'rec-export' });
-        try {
-            await exportElementAsJpeg(printDocRef.current, `Receipt_${receiptNo}`);
-            toast.success('Payment Receipt JPEG downloaded!', { id: 'rec-export' });
-        }
-        catch {
-            toast.error('Failed to export JPEG', { id: 'rec-export' });
-        }
-        finally {
-            setIsExporting(false);
-        }
-    };
     const handleExportPdf = async () => {
         if (!printDocRef.current)
             return;
@@ -135,15 +119,13 @@ export default function PaymentReceiptPage() {
           <h1 className="text-base font-semibold text-slate-900 dark:text-white">
             {t("Payment Receipt Issuance")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            {t("Generate customized official fee payment receipts with instant high-resolution PDF and JPEG export.")}</p>
+            {t("Generate customized official fee payment receipts with high-resolution PDF export.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
           <Link href={tenantUrl('/staff-panel/payment-receipt-templates')} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 transition-colors">
             {t("Change Template")}</Link>
-          <button type="button" onClick={handleExportJpeg} disabled={isExporting} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer disabled:opacity-50">
-            {t("Export JPEG")}</button>
-          <button type="button" onClick={handleExportPdf} disabled={isExporting} className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 rounded text-xs font-medium shadow-xs cursor-pointer disabled:opacity-50">
+          <button type="button" onClick={handleExportPdf} disabled={isExporting} className="px-3 py-1.5 bg-primary hover:bg-primary-dark text-white rounded text-xs font-medium shadow-xs cursor-pointer disabled:opacity-50">
             {t("Download PDF")}</button>
         </div>
       </div>

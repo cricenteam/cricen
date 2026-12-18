@@ -105,7 +105,7 @@ export async function GET(request: any, context: any) {
       queryDb(
         `SELECT wt.id, wt.name, wt.email, wd.title AS designation
          FROM website_teachers wt
-         LEFT JOIN website_designations wd ON wd.id = wt.designation_id
+         LEFT JOIN website_teacher_designation wd ON wd.id = wt.designation_id
          WHERE wt.website_id = $1
          ORDER BY wt.name ASC`,
         [websiteId]
@@ -138,7 +138,7 @@ export async function GET(request: any, context: any) {
                 (SELECT json_agg(json_build_object('teacher_id', ci.teacher_id, 'name', wt.name, 'email', wt.email, 'designation', wd.title, 'role', ci.role, 'is_primary', ci.is_primary) ORDER BY ci.is_primary DESC, wt.name ASC)
                  FROM website_course_instructors ci
                  JOIN website_teachers wt ON wt.id = ci.teacher_id
-                 LEFT JOIN website_designations wd ON wd.id = wt.designation_id
+                 LEFT JOIN website_teacher_designation wd ON wd.id = wt.designation_id
                  WHERE ci.course_id = c.id AND ci.website_id = c.website_id),
                 '[]'::json
               ) AS instructors

@@ -63,7 +63,7 @@ export default function OfficerFinanceWithdrawTransactionsPage() {
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
         <div>
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">{t("Finance &bull; Balance & Withdraws")}</span>
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">{t("Finance")} {'•'} {t("Balance & Withdraws")}</span>
           <h1 className="text-xl font-bold text-slate-900 dark:text-white mt-0.5">{t("Withdraw Transactions & Payout Ledger")}</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             {t("Approve, settle with bank transfer references, or reject withdrawal requests with automatic balance reconciliation.")}</p>
@@ -128,7 +128,7 @@ export default function OfficerFinanceWithdrawTransactionsPage() {
                       </td>
                       <td className="py-2.5 pr-3 text-[11px]">
                         <p>{pd.account_title || w.payout_method}</p>
-                        <p className="text-slate-500">{pd.bank_name ? `${pd.bank_name} â€¢ ` : ''}{pd.account_number || 'â€”'}</p>
+                        <p className="text-slate-500">{pd.bank_name ? `${pd.bank_name} • ` : ''}{pd.account_number || '—'}</p>
                       </td>
                       <td className="py-2.5 pr-3 font-mono font-bold">{w.currency} {Number(w.amount || 0).toFixed(2)}</td>
                       <td className="py-2.5 pr-3 text-[11px]">

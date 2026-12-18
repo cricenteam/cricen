@@ -47,9 +47,12 @@ export async function GET(request: any, context: any) {
              sec.name AS section_name,
              ses.name AS session_name,
              st.name AS issued_by_staff_name,
-             tpl.name AS template_name
+             tpl.name AS template_name,
+             ex.exit_type AS student_exit_type,
+             (ex.exit_type = 'graduated') AS is_graduated
       FROM website_student_certificates cert
       LEFT JOIN website_students s ON cert.student_id = s.id
+      LEFT JOIN website_student_exits ex ON ex.student_id = s.id AND ex.website_id = cert.website_id
       LEFT JOIN website_student_info i ON s.id = i.student_id
       LEFT JOIN website_teachers t ON cert.teacher_id = t.id
       LEFT JOIN website_teacher_designation tdesig ON tdesig.id = t.designation_id
@@ -151,7 +154,7 @@ export async function POST(request: any, context: any) {
         }
         const { website, staffSession } = auth;
         const body = await request.json();
-        const staffId = auth.staff?.id || staffSession?.staff?.id || staffSession?.staff_id || staffSession?.id || null;
+        const staffId = auth.isCreator ? null : (Number(auth.staff?.id || staffSession?.staff?.id || staffSession?.staff_id || staffSession?.id) || null);
         const {
             recipient_type = 'student',
             student_id = null,
@@ -188,6 +191,18 @@ export async function POST(request: any, context: any) {
         }
         if (!award_title?.trim()) {
             return NextResponse.json({ success: false, error: 'Award title is required.' }, { status: 400 });
+        }
+        if (cleanType === 'student' && student_id) {
+            const exitCheck = await queryDb(
+                `SELECT exit_type FROM website_student_exits WHERE website_id = $1 AND student_id = $2 LIMIT 1`,
+                [website.id, Number(student_id)]
+            );
+            if (exitCheck.rows.length === 0 || exitCheck.rows[0].exit_type !== 'graduated') {
+                return NextResponse.json({
+                    success: false,
+                    error: 'Graduation/Academic Certificate can only be issued or downloaded for graduated students.',
+                }, { status: 400 });
+            }
         }
         const resolvedTemplateId = await resolveWebsiteTemplateIdForTask(
             Number(website.id),

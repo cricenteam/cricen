@@ -29,7 +29,8 @@ export async function GET(request: any, context: any) {
                   d.name AS department_name,
                   ses.name AS session_name,
                   c.name AS class_name,
-                  sec.name AS section_name
+                  sec.name AS section_name,
+                  wse.exit_type, wse.is_login_allowed AS exit_login_allowed, wse.login_allowed_until, wse.login_limit_label
            FROM website_students s
            LEFT JOIN website_student_info i ON i.student_id = s.id
            LEFT JOIN website_student_guardians g ON g.student_id = s.id
@@ -37,6 +38,7 @@ export async function GET(request: any, context: any) {
            LEFT JOIN website_sessions ses ON ses.id = s.session_id
            LEFT JOIN website_classes c ON c.id = s.class_id
            LEFT JOIN website_sections sec ON sec.id = s.section_id
+           LEFT JOIN website_student_exits wse ON wse.student_id = s.id AND wse.website_id = s.website_id
            WHERE s.id = $1 AND s.website_id = $2
            LIMIT 1`, [studentId, website.id]);
             if (studentRes.rows.length === 0) {
@@ -151,6 +153,9 @@ export async function GET(request: any, context: any) {
                 template,
                 institution,
                 isProvided,
+                exitType: rawStudent.exit_type || null,
+                loginAllowedUntil: rawStudent.login_allowed_until || null,
+                loginLimitLabel: rawStudent.login_limit_label || null,
             };
             return {
                 success: true,

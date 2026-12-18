@@ -68,6 +68,7 @@ function buildInitialFormData(initialData: any) {
         max_students: initialData?.max_students ?? 500,
         max_teachers: initialData?.max_teachers ?? 30,
         max_staff: initialData?.max_staff ?? 20,
+        max_officers: initialData?.max_officers ?? 10,
         max_storage_mb: initialData?.max_storage_mb ?? 5120,
         is_available_student_panel: initialData?.is_available_student_panel !== false,
         is_available_teacher_panel: initialData?.is_available_teacher_panel !== false,
@@ -481,26 +482,33 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
               {t("Account thresholds provisioned for client educational institutions subscribing to this package tier.")}</p>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
             <div>
               <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                 {t("Max Students")}</label>
-              <input type="number" min={1} required value={formData.max_students} onChange={(e: any) => setFormData({ ...formData, max_students: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs font-mono font-medium text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
-              <span className="text-[10px] text-slate-400 mt-0.5 block">{t("Student records")}</span>
+              <input type="number" min={0} required value={formData.max_students} onChange={(e: any) => setFormData({ ...formData, max_students: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs font-mono font-medium text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
+              <span className="text-[10px] text-slate-400 mt-0.5 block">{t("Active students (all - exited)")}</span>
             </div>
 
             <div>
               <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                 {t("Max Teachers")}</label>
-              <input type="number" min={1} required value={formData.max_teachers} onChange={(e: any) => setFormData({ ...formData, max_teachers: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs font-mono font-medium text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
+              <input type="number" min={0} required value={formData.max_teachers} onChange={(e: any) => setFormData({ ...formData, max_teachers: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs font-mono font-medium text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
               <span className="text-[10px] text-slate-400 mt-0.5 block">{t("Faculty staff")}</span>
             </div>
 
             <div>
               <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                 {t("Max Staff")}</label>
-              <input type="number" min={1} required value={formData.max_staff} onChange={(e: any) => setFormData({ ...formData, max_staff: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs font-mono font-medium text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
+              <input type="number" min={0} required value={formData.max_staff} onChange={(e: any) => setFormData({ ...formData, max_staff: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs font-mono font-medium text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
               <span className="text-[10px] text-slate-400 mt-0.5 block">{t("Admin personnel")}</span>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                {t("Max Officers")}</label>
+              <input type="number" min={0} required value={formData.max_officers} onChange={(e: any) => setFormData({ ...formData, max_officers: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs font-mono font-medium text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
+              <span className="text-[10px] text-slate-400 mt-0.5 block">{t("Officer seats")}</span>
             </div>
 
             <div>

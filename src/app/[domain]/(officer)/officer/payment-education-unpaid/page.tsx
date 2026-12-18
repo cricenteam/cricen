@@ -229,7 +229,7 @@ export default function OfficerPaymentEducationUnpaidPage() {
             <div>
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">{__t("Record Student Payment")}</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                {__t("Invoice")}{' '}{selectedPayment.invoice_no} {__t("&bull")}{";"}{' '}{selectedPayment.student_name}
+                {__t("Invoice")}{' '}{selectedPayment.invoice_no} {'•'}{' '}{selectedPayment.student_name}
               </p>
             </div>
             <button onClick={() => setCollectPanelOpen(false)} className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 cursor-pointer">
