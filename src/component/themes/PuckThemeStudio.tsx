@@ -3,7 +3,6 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ActionBar, Puck, useGetPuck } from '@puckeditor/core';
 import '@puckeditor/core/puck.css';
-import { WEBSITE_FONT_OPTIONS } from 'src/lib/themes/fonts';
 import {
     FiAlignCenter,
     FiAlignLeft,
@@ -15,6 +14,7 @@ import {
     FiCopy,
     FiDatabase,
     FiGlobe,
+    FiImage,
     FiLayout,
     FiLayers,
     FiMoon,
@@ -38,6 +38,7 @@ import {
     ThemeCardRecord,
     ThemeCardStyles,
     ThemeDesignTokens,
+    ThemeImageRecord,
     ThemePageRecord,
     ThemeSurface,
 } from 'src/lib/themes/types';
@@ -242,6 +243,10 @@ export default function PuckThemeStudio({
     const [newCardTable, setNewCardTable] = useState('website_notices');
     const [seedingCards, setSeedingCards] = useState(false);
     const [showTokensBar, setShowTokensBar] = useState(false);
+    const [showImagesBar, setShowImagesBar] = useState(false);
+    const [themeImages, setThemeImages] = useState<ThemeImageRecord[]>([]);
+    const [newAssetTitle, setNewAssetTitle] = useState('');
+    const [uploadingAsset, setUploadingAsset] = useState(false);
     const [canvasRevision, setCanvasRevision] = useState(0);
 
     // Inline starter preset selector & DB API Explorer drawer
@@ -301,6 +306,7 @@ export default function PuckThemeStudio({
                 ? t.pages.map((pg: ThemePageRecord) => ({ ...pg, puck_data: migrateLegacyZonesToSlots(pg.puck_data) }))
                 : [];
             setPages(loadedPages);
+            setThemeImages(Array.isArray(t.images) ? t.images : []);
             if (loadedPages.length > 0) {
                 const home = loadedPages.find((p) => p.is_homepage) || loadedPages[0];
                 setSelectedPageId(home.id);
@@ -333,6 +339,19 @@ export default function PuckThemeStudio({
     useEffect(() => {
         loadTheme();
     }, [loadTheme]);
+
+    useEffect(() => {
+        const onImgUpdated = (ev: any) => {
+            const img = ev?.detail;
+            if (img && img.id) {
+                setThemeImages((prev) =>
+                    prev.some((x) => Number(x.id) === Number(img.id)) ? prev : [img, ...prev]
+                );
+            }
+        };
+        window.addEventListener('theme-images-updated', onImgUpdated);
+        return () => window.removeEventListener('theme-images-updated', onImgUpdated);
+    }, []);
 
     const activePage = useMemo(
         () => pages.find((p) => Number(p.id) === Number(selectedPageId)) || null,
@@ -732,7 +751,7 @@ export default function PuckThemeStudio({
         }
     }, [selectedApiKey, activePreviewDomain]);
 
-    const handleInsertApiBlockToActivePage = (sourceKey: string) => {
+    const handleInsertApiBlockToActivePage = (sourceKey: string, useModularSlot = false) => {
         if (!activePage || activeSurface !== 'pages') {
             flash('Switch to Pages view first to insert a DB API block.', true);
             return;
@@ -740,22 +759,116 @@ export default function PuckThemeStudio({
         const spec = getApiSourceSpec(sourceKey);
         if (!spec) return;
         const current = normalizePuckData(activePage.puck_data);
+        const uid = Date.now().toString(36);
+        const titleField = spec.defaultTitleField || 'title';
+        const descField = spec.defaultDescriptionField || '';
+        const badgeField = spec.defaultBadgeField || spec.defaultSubtitleField || '';
+        const slugField = spec.defaultLinkSlugField || 'slug';
+        const linkHref = spec.defaultLinkPrefix
+            ? `${spec.defaultLinkPrefix.replace(/\/$/, '')}/{{${slugField}}}`
+            : '/';
+
+        const slotItemChildren = useModularSlot
+            ? [
+                  {
+                      type: 'TailwindCardBox',
+                      props: {
+                          id: `card-${uid}`,
+                          content: [
+                              ...(spec.defaultImageField
+                                  ? [
+                                        {
+                                            type: 'TailwindMediaBox',
+                                            props: {
+                                                id: `img-${uid}`,
+                                                imageUrl: `{{${spec.defaultImageField}}}`,
+                                                alt: `{{${titleField}}}`,
+                                                aspectClass: 'aspect-[16/9]',
+                                            },
+                                        },
+                                    ]
+                                  : []),
+                              ...(badgeField
+                                  ? [
+                                        {
+                                            type: 'TailwindBadgePill',
+                                            props: {
+                                                id: `badge-${uid}`,
+                                                text: `{{${badgeField}}}`,
+                                                variant: 'primary-tint',
+                                            },
+                                        },
+                                    ]
+                                  : []),
+                              {
+                                  type: 'TailwindHeadingText',
+                                  props: {
+                                      id: `hd-${uid}`,
+                                      tag: 'h3',
+                                      text: `{{${titleField}}}`,
+                                      fontFamilyClass: 'font-sans',
+                                      fontSizeClass: 'text-base sm:text-lg',
+                                      fontWeightClass: 'font-semibold',
+                                      paddingClass: 'p-0',
+                                  },
+                              },
+                              ...(descField
+                                  ? [
+                                        {
+                                            type: 'TailwindTextBlock',
+                                            props: {
+                                                id: `txt-${uid}`,
+                                                text: `{{${descField}}}`,
+                                                fontFamilyClass: 'font-sans',
+                                                paddingClass: 'p-0',
+                                            },
+                                        },
+                                    ]
+                                  : []),
+                              ...(spec.defaultLinkPrefix
+                                  ? [
+                                        {
+                                            type: 'TailwindButton',
+                                            props: {
+                                                id: `btn-${uid}`,
+                                                label: 'View Details',
+                                                href: linkHref,
+                                                variant: 'outline',
+                                                size: 'sm',
+                                                showArrow: true,
+                                            },
+                                        },
+                                    ]
+                                  : []),
+                          ],
+                      },
+                  },
+              ]
+            : [];
+
         const newBlock = {
             type: 'DynamicApiCollectionBlock',
             props: {
-                id: `api-${spec.key}-${Date.now().toString(36)}`,
+                id: `api-${spec.key}-${uid}`,
                 sourceKey: spec.key,
                 eyebrow: spec.category,
                 heading: spec.label,
                 subheading: spec.description,
-                layoutMode: spec.key === 'faqs' ? 'accordion' : spec.key === 'notices' ? 'list' : 'grid',
+                layoutMode: useModularSlot
+                    ? 'slot'
+                    : spec.key === 'faqs'
+                      ? 'accordion'
+                      : spec.key === 'notices'
+                        ? 'list'
+                        : 'grid',
+                itemTemplate: slotItemChildren,
                 limit: 9,
                 enableSearch: true,
-                columnsDesktop: spec.key === 'notices' ? 1 : 3,
+                columnsDesktop: useModularSlot ? 3 : spec.key === 'notices' ? 1 : 3,
                 columnsTablet: 2,
                 columnsMobile: 1,
                 linkPrefix: spec.defaultLinkPrefix || '',
-                linkSlugField: spec.defaultLinkSlugField || 'slug',
+                linkSlugField: slugField,
                 ctaLabel: 'View Details',
             },
         };
@@ -767,7 +880,86 @@ export default function PuckThemeStudio({
             prev.map((p) => (Number(p.id) === Number(activePage.id) ? { ...p, puck_data: updated } : p))
         );
         setCanvasRevision((v) => v + 1);
-        flash(`Inserted "${spec.label}" block onto "${activePage.title}". Click Save to persist.`);
+        flash(
+            `Inserted ${useModularSlot ? 'Modular Repeater Slot' : 'Live Data'} block for "${spec.label}" onto "${activePage.title}". Click Save to persist.`
+        );
+    };
+
+    const handleInsertThemeImageToActivePage = (imgRecord: ThemeImageRecord) => {
+        if (!activePage || activeSurface !== 'pages') {
+            flash('Switch to Pages view first to insert an image layer.', true);
+            return;
+        }
+        const current = normalizePuckData(activePage.puck_data);
+        const uid = Date.now().toString(36);
+        const newBlock = {
+            type: 'TailwindMediaBox',
+            props: {
+                id: `media-${uid}`,
+                imageUrl: imgRecord.image,
+                alt: imgRecord.title || 'Theme Image',
+                caption: '',
+                aspectClass: 'aspect-[16/9]',
+                objectFitClass: 'object-cover',
+                widthSpanClass: 'w-full',
+                borderRadiusClass: 'rounded-2xl',
+            },
+        };
+        const updated = {
+            ...current,
+            content: [...(current.content || []), newBlock],
+        };
+        setPages((prev) =>
+            prev.map((p) => (Number(p.id) === Number(activePage.id) ? { ...p, puck_data: updated } : p))
+        );
+        setCanvasRevision((v) => v + 1);
+        flash(`Inserted "${imgRecord.title || 'Theme Image'}" onto "${activePage.title}". Click Save to persist.`);
+    };
+
+    const handleUploadThemeAsset = async (file: File) => {
+        if (mode !== 'developer') {
+            flash('Theme asset library uploads are managed by developers.', true);
+            return;
+        }
+        try {
+            setUploadingAsset(true);
+            const fd = new FormData();
+            fd.append('file', file);
+            fd.append('title', newAssetTitle.trim() || file.name.replace(/\.[^.]+$/, ''));
+            const res = await fetch(`/api/marketing/developer/themes/${themeId}/images`, {
+                method: 'POST',
+                body: fd,
+            });
+            const json = await res.json();
+            if (!res.ok || !json?.success || !json.image) {
+                throw new Error(json?.error || 'Theme image upload failed');
+            }
+            setThemeImages((prev) => [json.image, ...prev]);
+            setNewAssetTitle('');
+            flash(`Uploaded "${json.image.title || 'Image'}" to website_theme_images via Cloudinary.`);
+        } catch (err: any) {
+            flash(err?.message || 'Failed to upload theme image', true);
+        } finally {
+            setUploadingAsset(false);
+        }
+    };
+
+    const handleDeleteThemeAsset = async (asset: ThemeImageRecord) => {
+        if (mode !== 'developer') return;
+        try {
+            const res = await fetch(
+                `/api/marketing/developer/themes/${themeId}/images?imageId=${asset.id}`,
+                { method: 'DELETE' }
+            );
+            const json = await res.json();
+            if (!res.ok || !json?.success) {
+                throw new Error(json?.error || 'Failed to delete theme image');
+            }
+            setThemeImages((prev) => prev.filter((item) => Number(item.id) !== Number(asset.id)));
+            flash(`Removed "${asset.title || 'Image'}" from website_theme_images.`);
+        } catch (err: any) {
+            flash(err?.message || 'Failed to delete theme image', true);
+        }
     };
 
     const handleSeedAllHomePages = async () => {
@@ -850,6 +1042,7 @@ export default function PuckThemeStudio({
                 sidebar_data: sidebarData,
                 is_active: true,
                 pages,
+                images: themeImages,
             },
             hasCustomTheme: true,
             designTokens,
@@ -858,11 +1051,12 @@ export default function PuckThemeStudio({
             findPageBySlug: (s) => pages.find((p) => p.slug === s) || null,
             cards,
             findCardByKey: (ck) => cards.find((c) => c.card_key === ck && c.is_active !== false) || null,
+            images: themeImages,
             homepage: pages.find((p) => p.is_homepage) || pages[0] || null,
-            refreshTheme: async () => {},
+            refreshTheme: async () => { await loadTheme(); },
             previewDarkMode,
         }),
-        [themeId, creatorId, themeName, themeCategory, designTokens, cardStyles, navbarData, footerData, sidebarData, pages, cards, previewDarkMode]
+        [themeId, creatorId, themeName, themeCategory, designTokens, cardStyles, navbarData, footerData, sidebarData, pages, cards, themeImages, previewDarkMode, loadTheme]
     );
 
     const activeCardSchema = useMemo(
@@ -1004,6 +1198,34 @@ export default function PuckThemeStudio({
                                     />
                                 )}
                             </div>
+
+                            <button
+                                type="button"
+                                onClick={() => setShowImagesBar((v) => !v)}
+                                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border text-xs font-medium cursor-pointer ${
+                                    showImagesBar
+                                        ? 'bg-sky-600 border-sky-500 text-white'
+                                        : 'border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200'
+                                }`}
+                                title={__t('Manage Cloudinary Theme Images (website_theme_images)')}
+                            >
+                                <FiImage className="w-3.5 h-3.5" />
+                                <span>{__t('Theme Images')} ({themeImages.length})</span>
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={() => setShowTokensBar((v) => !v)}
+                                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border text-xs font-medium cursor-pointer ${
+                                    showTokensBar
+                                        ? 'bg-amber-600 border-amber-500 text-white'
+                                        : 'border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200'
+                                }`}
+                                title={__t('Theme Metadata, Cover Image & Global Colors')}
+                            >
+                                <FiSliders className="w-3.5 h-3.5" />
+                                <span>{__t('Tokens')}</span>
+                            </button>
 
                             <button
                                 type="button"
@@ -1202,16 +1424,27 @@ export default function PuckThemeStudio({
                                     </button>
                                 </div>
 
-                                <div className="flex items-center gap-2">
+                                <div className="flex items-center gap-2 flex-wrap">
                                     {activeSurface === 'pages' && activePage && canEdit && (
-                                        <button
-                                            type="button"
-                                            onClick={() => handleInsertApiBlockToActivePage(selectedApiKey)}
-                                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold cursor-pointer"
-                                        >
-                                            <FiPlus className="w-3.5 h-3.5" />
-                                            <span>{__t("Add Live Data Block to Page")}</span>
-                                        </button>
+                                        <>
+                                            <button
+                                                type="button"
+                                                onClick={() => handleInsertApiBlockToActivePage(selectedApiKey, false)}
+                                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold cursor-pointer"
+                                            >
+                                                <FiPlus className="w-3.5 h-3.5" />
+                                                <span>{__t("Add Live Data Grid")}</span>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => handleInsertApiBlockToActivePage(selectedApiKey, true)}
+                                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sky-600 hover:bg-sky-500 text-white font-semibold cursor-pointer"
+                                                title={__t("Insert a modular card repeater where every inner layer can be moved and edited")}
+                                            >
+                                                <FiLayers className="w-3.5 h-3.5" />
+                                                <span>{__t("Add Modular API Template")}</span>
+                                            </button>
+                                        </>
                                     )}
                                     <button type="button" onClick={() => setShowApiExplorer(false)} className="text-slate-400 hover:text-white underline">
                                         {__t("Close")}</button>
@@ -1256,7 +1489,263 @@ export default function PuckThemeStudio({
                         </div>
                     )}
 
-                    {/* Pages Sub-bar when Pages Surface is Active */}
+                    {/* Inline Theme Images Drawer (website_theme_images + Cloudinary) */}
+                    {showImagesBar && (
+                        <div className="px-4 py-3 bg-slate-900 border-b border-slate-800 text-xs shrink-0 space-y-3 max-h-72 overflow-y-auto">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="font-bold text-sky-300 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+                                    <FiImage className="w-3.5 h-3.5" />
+                                    <span>Theme Images Library (website_theme_images)</span>
+                                </span>
+                                <div className="flex items-center gap-2 flex-wrap">
+                                    {mode === 'developer' && canEdit && (
+                                        <>
+                                            <input
+                                                type="text"
+                                                value={newAssetTitle}
+                                                onChange={(e) => setNewAssetTitle(e.target.value)}
+                                                placeholder="Image Title (optional)"
+                                                className="bg-slate-950 border border-slate-700 rounded px-2.5 py-1 text-slate-100 w-44"
+                                            />
+                                            <label className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-sky-600 hover:bg-sky-500 text-white font-semibold cursor-pointer">
+                                                <FiPlus className="w-3.5 h-3.5" />
+                                                <span>{uploadingAsset ? 'Uploading...' : 'Upload Theme Image (Cloudinary)'}</span>
+                                                <input
+                                                    type="file"
+                                                    accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+                                                    className="hidden"
+                                                    disabled={uploadingAsset}
+                                                    onChange={(e) => {
+                                                        const file = e.target.files?.[0];
+                                                        if (file) handleUploadThemeAsset(file);
+                                                        e.target.value = '';
+                                                    }}
+                                                />
+                                            </label>
+                                        </>
+                                    )}
+                                    <button type="button" onClick={() => setShowImagesBar(false)} className="text-slate-400 hover:text-white underline cursor-pointer">
+                                        {__t('Close')}
+                                    </button>
+                                </div>
+                            </div>
+
+                            {themeImages.length === 0 ? (
+                                <div className="py-4 text-center text-slate-400 border border-dashed border-slate-800 rounded">
+                                    No custom theme images uploaded yet. Upload images here or directly from any Image Block inspector — saved separately in website_theme_images via Cloudinary.
+                                </div>
+                            ) : (
+                                <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
+                                    {themeImages.map((img) => (
+                                        <div key={img.id} className="bg-slate-950 border border-slate-800 rounded overflow-hidden flex flex-col">
+                                            <div className="h-20 bg-slate-900 overflow-hidden">
+                                                <img src={img.image} alt={img.title || 'Theme asset'} className="w-full h-full object-cover" />
+                                            </div>
+                                            <div className="p-2 space-y-1.5 flex-1 flex flex-col justify-between">
+                                                <div className="text-[11px] font-medium text-slate-200 truncate" title={img.title}>
+                                                    {img.title || `Image #${img.id}`}
+                                                </div>
+                                                <div className="flex items-center gap-1">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            navigator.clipboard?.writeText(img.image);
+                                                            flash('Copied theme image URL.');
+                                                        }}
+                                                        className="flex-1 px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-sky-300 text-[10px] cursor-pointer"
+                                                    >
+                                                        Copy
+                                                    </button>
+                                                    {activeSurface === 'pages' && activePage && canEdit && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleInsertThemeImageToActivePage(img)}
+                                                            className="flex-1 px-1.5 py-0.5 rounded bg-emerald-700 hover:bg-emerald-600 text-white text-[10px] cursor-pointer"
+                                                        >
+                                                            + Page
+                                                        </button>
+                                                    )}
+                                                    {mode === 'developer' && canEdit && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleDeleteThemeAsset(img)}
+                                                            className="px-1.5 py-0.5 rounded bg-rose-950 hover:bg-rose-800 text-rose-300 text-[10px] cursor-pointer"
+                                                            title="Delete from DB & Cloudinary"
+                                                        >
+                                                            <FiTrash2 className="w-2.5 h-2.5" />
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    )}
+
+                    {/* Global Theme Info, Cover Image & Color Tokens Drawer (All Surfaces) */}
+                    {showTokensBar && (
+                        <div className="px-4 py-3 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center gap-3 text-xs shrink-0">
+                            <label className="flex items-center gap-1.5">
+                                <span className="text-slate-400">Category:</span>
+                                <input
+                                    type="text"
+                                    value={themeCategory}
+                                    onChange={(e) => setThemeCategory(e.target.value)}
+                                    className="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-white w-28"
+                                />
+                            </label>
+                            <label className="flex items-center gap-1.5">
+                                <span className="text-slate-400">Description:</span>
+                                <input
+                                    type="text"
+                                    value={themeDescription}
+                                    onChange={(e) => setThemeDescription(e.target.value)}
+                                    placeholder="Theme summary"
+                                    className="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-white w-56"
+                                />
+                            </label>
+                            <label className="flex items-center gap-2">
+                                <span className="text-slate-300">{__t("Primary")}{":"}</span>
+                                <input
+                                    type="color"
+                                    value={designTokens.primaryColor || '#1e40af'}
+                                    onChange={(e) => setDesignTokens({ ...designTokens, primaryColor: e.target.value })}
+                                    className="w-7 h-7 rounded border border-slate-600 cursor-pointer"
+                                />
+                                <span className="font-mono text-slate-300">{designTokens.primaryColor}</span>
+                            </label>
+                            <label className="flex items-center gap-2">
+                                <span className="text-slate-300">{__t("Secondary")}{":"}</span>
+                                <input
+                                    type="color"
+                                    value={designTokens.secondaryColor || '#0f172a'}
+                                    onChange={(e) => setDesignTokens({ ...designTokens, secondaryColor: e.target.value })}
+                                    className="w-7 h-7 rounded border border-slate-600 cursor-pointer"
+                                />
+                                <span className="font-mono text-slate-300">{designTokens.secondaryColor}</span>
+                            </label>
+                            <label className="flex items-center gap-2">
+                                <span className="text-slate-300">Font:</span>
+                                <select
+                                    value={designTokens.bodyFont === 'mono' ? 'mono' : 'sans'}
+                                    onChange={(e) =>
+                                        setDesignTokens({
+                                            ...designTokens,
+                                            bodyFont: e.target.value,
+                                            headingFont: e.target.value,
+                                        })
+                                    }
+                                    className="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-white"
+                                >
+                                    <option value="sans">Normal System Sans (Standard)</option>
+                                    <option value="mono">Monospace</option>
+                                </select>
+                            </label>
+                            <label className="flex items-center gap-2">
+                                <span className="text-slate-300">{__t("Card Box Radius")}{":"}</span>
+                                <select
+                                    value={cardStyles.borderRadius || '16px'}
+                                    onChange={(e) => setCardStyles({ ...cardStyles, borderRadius: e.target.value })}
+                                    className="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-white"
+                                >
+                                    <option value="0px">Sharp (0px)</option>
+                                    <option value="6px">Small (6px)</option>
+                                    <option value="12px">Medium (12px)</option>
+                                    <option value="16px">Large (16px)</option>
+                                    <option value="24px">XL (24px)</option>
+                                </select>
+                            </label>
+                            <label className="flex items-center gap-2">
+                                <span className="text-slate-300">{__t("Card Bg")}{":"}</span>
+                                <input
+                                    type="color"
+                                    value={/^#[0-9a-fA-F]{6}$/.test(cardStyles.backgroundColor || '') ? cardStyles.backgroundColor : '#ffffff'}
+                                    onChange={(e) => setCardStyles({ ...cardStyles, backgroundColor: e.target.value })}
+                                    className="w-7 h-7 rounded border border-slate-600 cursor-pointer"
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setCardStyles({ ...cardStyles, backgroundColor: '' })}
+                                    className="text-[10px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 hover:text-white cursor-pointer"
+                                >
+                                    {__t("Reset")}
+                                </button>
+                            </label>
+                            <label className="flex items-center gap-2">
+                                <span className="text-slate-300">{__t("Card Border")}{":"}</span>
+                                <input
+                                    type="color"
+                                    value={/^#[0-9a-fA-F]{6}$/.test(cardStyles.borderColor || '') ? cardStyles.borderColor : '#cbd5e1'}
+                                    onChange={(e) => setCardStyles({ ...cardStyles, borderColor: e.target.value })}
+                                    className="w-7 h-7 rounded border border-slate-600 cursor-pointer"
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setCardStyles({ ...cardStyles, borderColor: '' })}
+                                    className="text-[10px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 hover:text-white cursor-pointer"
+                                >
+                                    {__t("Reset")}
+                                </button>
+                            </label>
+                            <label className="flex items-center gap-2">
+                                <span className="text-slate-300">{__t("Cover Image")}{":"}</span>
+                                {themeImage && (
+                                    <img
+                                        src={themeImage}
+                                        alt="Cover"
+                                        className="w-10 h-7 object-cover rounded border border-slate-600"
+                                    />
+                                )}
+                                <label className="px-2 py-1 rounded bg-slate-950 border border-slate-700 text-white cursor-pointer hover:border-primary">
+                                    {uploadingCover ? __t('Uploading...') : themeImage ? __t('Change Cover') : __t('Upload Cover')}
+                                    <input
+                                        type="file"
+                                        accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+                                        className="hidden"
+                                        disabled={uploadingCover || !canEdit}
+                                        onChange={async (e) => {
+                                            const file = e.target.files?.[0];
+                                            if (!file) return;
+                                            try {
+                                                setUploadingCover(true);
+                                                const fd = new FormData();
+                                                fd.append('file', file);
+                                                if (themeImageId) fd.append('old_image_id', themeImageId);
+                                                const endpoint = mode === 'developer'
+                                                    ? '/api/marketing/developer/themes/upload'
+                                                    : '/api/marketing/creator/themes/upload';
+                                                const upRes = await fetch(endpoint, { method: 'POST', body: fd });
+                                                const upJson = await upRes.json();
+                                                if (!upRes.ok || !upJson.success) {
+                                                    throw new Error(upJson?.error || 'Upload failed');
+                                                }
+                                                setThemeImage(upJson.image);
+                                                setThemeImageId(upJson.image_id);
+                                                await saveThemePayload(
+                                                    { image: upJson.image, image_id: upJson.image_id, preview_image: upJson.image },
+                                                    'Cover image uploaded and saved.'
+                                                );
+                                            } catch (err: any) {
+                                                flash(err?.message || 'Cover upload failed', true);
+                                            } finally {
+                                                setUploadingCover(false);
+                                            }
+                                        }}
+                                    />
+                                </label>
+                            </label>
+                            <button
+                                type="button"
+                                disabled={saving || !canEdit}
+                                onClick={() => saveThemePayload({}, 'Theme metadata, cover, colors & settings saved.')}
+                                className="px-3 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold cursor-pointer"
+                            >
+                                {__t("Save Settings")}
+                            </button>
+                        </div>
+                    )}
                     {activeSurface === 'pages' && (
                         <div className="px-3 py-2 bg-slate-900/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
                             <div className="flex items-center gap-2 flex-wrap">
@@ -1493,166 +1982,6 @@ export default function PuckThemeStudio({
                                     <button type="button" onClick={() => setShowNewCardBar(false)} className="px-2.5 py-1.5 rounded bg-slate-700 text-slate-200 cursor-pointer">
                                         {__t("Cancel")}</button>
                                 </form>
-                            )}
-
-                            {showTokensBar && (
-                                <div className="px-4 py-3 bg-slate-800/90 border-t border-slate-700 flex flex-wrap items-center gap-4 text-xs">
-                                    <label className="flex items-center gap-2">
-                                        <span className="text-slate-300">{__t("Primary")}{":"}</span>
-                                        <input
-                                            type="color"
-                                            value={designTokens.primaryColor || '#1e40af'}
-                                            onChange={(e) => setDesignTokens({ ...designTokens, primaryColor: e.target.value })}
-                                            className="w-7 h-7 rounded border border-slate-600 cursor-pointer"
-                                        />
-                                        <span className="font-mono text-slate-300">{designTokens.primaryColor}</span>
-                                    </label>
-                                    <label className="flex items-center gap-2">
-                                        <span className="text-slate-300">{__t("Secondary")}{":"}</span>
-                                        <input
-                                            type="color"
-                                            value={designTokens.secondaryColor || '#0f172a'}
-                                            onChange={(e) => setDesignTokens({ ...designTokens, secondaryColor: e.target.value })}
-                                            className="w-7 h-7 rounded border border-slate-600 cursor-pointer"
-                                        />
-                                        <span className="font-mono text-slate-300">{designTokens.secondaryColor}</span>
-                                    </label>
-                                    <label className="flex items-center gap-2">
-                                        <span className="text-slate-300">{__t("Heading Font")}{":"}</span>
-                                        <select
-                                            value={designTokens.headingFont || 'sans'}
-                                            onChange={(e) => setDesignTokens({ ...designTokens, headingFont: e.target.value })}
-                                            className="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white max-w-[160px]"
-                                        >
-                                            <option value="sans">{__t("Website Default / Sans")}</option>
-                                            <option value="serif">{__t("Serif")}</option>
-                                            <option value="mono">{__t("Mono")}</option>
-                                            {WEBSITE_FONT_OPTIONS.map((f) => (
-                                                <option key={`tk-h-${f.value}`} value={f.value}>{f.value}</option>
-                                            ))}
-                                        </select>
-                                    </label>
-                                    <label className="flex items-center gap-2">
-                                        <span className="text-slate-300">{__t("Body Font")}{":"}</span>
-                                        <select
-                                            value={designTokens.bodyFont || 'sans'}
-                                            onChange={(e) => setDesignTokens({ ...designTokens, bodyFont: e.target.value })}
-                                            className="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white max-w-[160px]"
-                                        >
-                                            <option value="sans">{__t("Website Default / Sans")}</option>
-                                            <option value="serif">{__t("Serif")}</option>
-                                            <option value="mono">{__t("Mono")}</option>
-                                            {WEBSITE_FONT_OPTIONS.map((f) => (
-                                                <option key={`tk-b-${f.value}`} value={f.value}>{f.value}</option>
-                                            ))}
-                                        </select>
-                                    </label>
-                                    <label className="flex items-center gap-2">
-                                        <span className="text-slate-300">{__t("Card Box Radius")}{":"}</span>
-                                        <select
-                                            value={cardStyles.borderRadius || '16px'}
-                                            onChange={(e) => setCardStyles({ ...cardStyles, borderRadius: e.target.value })}
-                                            className="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white"
-                                        >
-                                            <option value="0px">Sharp (0px)</option>
-                                            <option value="6px">Small (6px)</option>
-                                            <option value="12px">Medium (12px)</option>
-                                            <option value="16px">Large (16px)</option>
-                                            <option value="24px">XL (24px)</option>
-                                            <option value="32px">2XL (32px)</option>
-                                        </select>
-                                        <input
-                                            type="text"
-                                            value={cardStyles.borderRadius || '16px'}
-                                            onChange={(e) => setCardStyles({ ...cardStyles, borderRadius: e.target.value })}
-                                            className="w-16 bg-slate-900 border border-slate-700 rounded px-1.5 py-1 font-mono text-white text-center"
-                                            title={__t("Exact Card Border Radius (e.g. 12px or 0px)")}
-                                        />
-                                    </label>
-                                    <label className="flex items-center gap-2">
-                                        <span className="text-slate-300">{__t("Card Bg")}{":"}</span>
-                                        <input
-                                            type="color"
-                                            value={/^#[0-9a-fA-F]{6}$/.test(cardStyles.backgroundColor || '') ? cardStyles.backgroundColor : '#ffffff'}
-                                            onChange={(e) => setCardStyles({ ...cardStyles, backgroundColor: e.target.value })}
-                                            className="w-7 h-7 rounded border border-slate-600 cursor-pointer"
-                                        />
-                                        <button
-                                            type="button"
-                                            onClick={() => setCardStyles({ ...cardStyles, backgroundColor: '' })}
-                                            className="text-[10px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 hover:text-white cursor-pointer"
-                                        >
-                                            {__t("Reset")}</button>
-                                    </label>
-                                    <label className="flex items-center gap-2">
-                                        <span className="text-slate-300">{__t("Card Border")}{":"}</span>
-                                        <input
-                                            type="color"
-                                            value={/^#[0-9a-fA-F]{6}$/.test(cardStyles.borderColor || '') ? cardStyles.borderColor : '#cbd5e1'}
-                                            onChange={(e) => setCardStyles({ ...cardStyles, borderColor: e.target.value })}
-                                            className="w-7 h-7 rounded border border-slate-600 cursor-pointer"
-                                        />
-                                        <button
-                                            type="button"
-                                            onClick={() => setCardStyles({ ...cardStyles, borderColor: '' })}
-                                            className="text-[10px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 hover:text-white cursor-pointer"
-                                        >
-                                            {__t("Reset")}</button>
-                                    </label>
-                                    <label className="flex items-center gap-2">
-                                        <span className="text-slate-300">{__t("Cover Image")}{":"}</span>
-                                        {themeImage && (
-                                            <img
-                                                src={themeImage}
-                                                alt="Cover"
-                                                className="w-10 h-7 object-cover rounded border border-slate-600"
-                                            />
-                                        )}
-                                        <label className="px-2 py-1 rounded bg-slate-900 border border-slate-700 text-white cursor-pointer hover:border-primary">
-                                            {uploadingCover ? __t('Uploading...') : themeImage ? __t('Change Cover') : __t('Upload Cover')}
-                                            <input
-                                                type="file"
-                                                accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
-                                                className="hidden"
-                                                disabled={uploadingCover || !canEdit}
-                                                onChange={async (e) => {
-                                                    const file = e.target.files?.[0];
-                                                    if (!file) return;
-                                                    try {
-                                                        setUploadingCover(true);
-                                                        const fd = new FormData();
-                                                        fd.append('file', file);
-                                                        const endpoint = mode === 'developer'
-                                                            ? '/api/marketing/developer/themes/upload'
-                                                            : '/api/marketing/creator/themes/upload';
-                                                        const upRes = await fetch(endpoint, { method: 'POST', body: fd });
-                                                        const upJson = await upRes.json();
-                                                        if (!upRes.ok || !upJson.success) {
-                                                            throw new Error(upJson?.error || 'Upload failed');
-                                                        }
-                                                        setThemeImage(upJson.image);
-                                                        setThemeImageId(upJson.image_id);
-                                                        await saveThemePayload(
-                                                            { image: upJson.image, image_id: upJson.image_id, preview_image: upJson.image },
-                                                            'Cover image uploaded and saved.'
-                                                        );
-                                                    } catch (err: any) {
-                                                        flash(err?.message || 'Cover upload failed', true);
-                                                    } finally {
-                                                        setUploadingCover(false);
-                                                    }
-                                                }}
-                                            />
-                                        </label>
-                                    </label>
-                                    <button
-                                        type="button"
-                                        disabled={saving || !canEdit}
-                                        onClick={() => saveThemePayload({}, 'Global colors, card box radius & font tokens saved.')}
-                                        className="px-3 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold cursor-pointer"
-                                    >
-                                        {__t("Save Tokens")}</button>
-                                </div>
                             )}
                         </div>
                     )}

@@ -8,24 +8,27 @@ import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import { useTenantTheme } from 'src/component/themes/TenantThemeContext';
 import { ThemedNavbarRenderer } from 'src/component/themes/ThemeRenderer';
 import { resolvePrimaryNavbarPoint } from 'src/lib/modules/academicNavbarHelper';
-import { isHomePathAllowed } from 'src/lib/modules/homeModuleAccess';
+import { isWebsiteDestinationAllowed } from 'src/lib/modules/homeModuleAccess';
 import { SCHOOL_NAME } from 'src/lib/database/secret';
 const Navbar = () => {
     const { website, slug, departments, classes, sessions, sections, academicConfig, clubs, sidebar, setSidebar, websiteSettings, tenantUrl, isDark, toggleTheme, primaryColor, } = useContext<any>(TenantWebsiteContext);
     const { t } = useTranslation('common');
-    const checkAllowed = (path: string) => isHomePathAllowed(
+    const checkAllowed = (path: string) => isWebsiteDestinationAllowed(
         path,
-        website?.allowed_home_module_paths,
-        slug || website?.slug || website?.subdomain,
-        Boolean(website?.package_id || website?.package?.id)
+        website,
+        slug || website?.slug || website?.subdomain
     );
     const aboutDropdownLinks = [
         { label: 'Overview & Profile', href: '/about', hasArrow: true },
-        { label: 'Mission & Vision', href: '/about/mission' },
+        { label: 'Mission', href: '/about/mission' },
+        { label: 'Vision', href: '/about/vision' },
         { label: 'History & Heritage', href: '/about/history' },
+        { label: 'Governing Board', href: '/about/board' },
+        { label: 'Campus Grounds', href: '/about/campus' },
         { label: 'Campus Facilities', href: '/facilities' },
         { label: 'Alumni Network', href: '/alumni' },
         { label: 'Awards & Honors', href: '/awards' },
+        { label: 'Collaborations', href: '/collaborations' },
     ].filter((item) => checkAllowed(item.href));
     const primaryNav = resolvePrimaryNavbarPoint({
         academicConfig: academicConfig || website?.academic_config || website?.academicConfig,
@@ -85,13 +88,26 @@ const Navbar = () => {
     const dropdownTriggerClass = (isOpen: any) => `text-xs font-semibold px-2.5 py-1.5 rounded-md transition-all duration-150 whitespace-nowrap flex items-center gap-1 cursor-pointer ${isOpen
         ? 'bg-white/25 text-white shadow-xs'
         : 'text-white/90 hover:text-white hover:bg-white/15'}`;
+    const headerRef = useRef<HTMLElement | null>(null);
+    const [headerHeight, setHeaderHeight] = useState(0);
+    useEffect(() => {
+        if (hasCustomTheme && activeTheme) return;
+        const el = headerRef.current;
+        if (!el) return;
+        const updateHeight = () => setHeaderHeight(Math.ceil(el.getBoundingClientRect().height));
+        updateHeight();
+        if (typeof ResizeObserver === 'undefined') return;
+        const ro = new ResizeObserver(updateHeight);
+        ro.observe(el);
+        return () => ro.disconnect();
+    }, [hasCustomTheme, activeTheme]);
     if (hasCustomTheme && activeTheme) {
         return <ThemedNavbarRenderer data={activeTheme.navbar_data} />;
     }
-    return (<header className="w-full text-white sticky top-0 z-40 transition-colors shadow-md select-none" style={{ backgroundColor: navBg }}>
-      <div className="w-full px-4 sm:px-6 lg:px-8 border-b border-white/15">
-        <div className="flex items-center justify-between h-14 sm:h-16 gap-3">
-          <Link href={tenantUrl('/')} className="flex items-center gap-2.5 min-w-0 group">
+    return (<><header ref={headerRef} className="w-full text-white fixed top-0 left-0 right-0 z-40 transition-colors shadow-md select-none" style={{ backgroundColor: navBg }}>
+      <div className="w-full px-3 sm:px-5 lg:px-8 border-b border-white/15">
+        <div className="flex items-center justify-between min-h-14 sm:min-h-16 py-2 gap-2 sm:gap-3">
+          <Link href={tenantUrl('/')} className="flex items-center gap-2.5 flex-1 min-w-0 group">
             {logoUrl && !logoError && (<div className="relative w-8 h-8 sm:w-9 sm:h-9  overflow-hidden shrink-0 flex items-center justify-center">
                 <img src={logoUrl} alt={schoolName} className="w-full h-full object-contain p-0.5" onError={() => setLogoError(true)}/>
               </div>)}
@@ -109,15 +125,15 @@ const Navbar = () => {
             </button>
 
             <div className="hidden md:flex items-center gap-2 pl-1">
-              <Link href={tenantUrl('/auth/student')} className="px-2.5 py-1 rounded-md text-xs font-semibold text-white/90 hover:text-white hover:bg-white/15 transition-all">
-                {t('nav.studentPortal')}
-              </Link>
-              <Link href={tenantUrl('/auth/access')} className="px-3 py-1 rounded-md bg-white hover:bg-white/90 text-slate-900 font-bold text-xs transition-all shadow-xs">
-                {t('nav.login')}
-              </Link>
+              {checkAllowed('/auth/student') && (<Link href={tenantUrl('/auth/student')} className="px-2.5 py-1 rounded-md text-xs font-semibold text-white/90 hover:text-white hover:bg-white/15 transition-all">
+                  {t('nav.studentPortal')}
+                </Link>)}
+              {checkAllowed('/auth/access') && (<Link href={tenantUrl('/auth/access')} className="px-3 py-1 rounded-md bg-white hover:bg-white/90 text-slate-900 font-bold text-xs transition-all shadow-xs">
+                  {t('nav.login')}
+                </Link>)}
             </div>
 
-            <button type="button" onClick={() => setSidebar(!sidebar)} className="md:hidden px-3 py-1 rounded-md border border-white/30 text-xs font-bold text-white hover:bg-white/15 transition-all cursor-pointer flex items-center gap-1" aria-label={t("Toggle Navigation Menu")}>
+            <button type="button" onClick={() => setSidebar(!sidebar)} className="px-2.5 sm:px-3 py-1 rounded-md border border-white/30 text-xs font-bold text-white hover:bg-white/15 transition-all cursor-pointer flex items-center gap-1 shrink-0" aria-label={t("Toggle Navigation Menu")}>
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16"/>
               </svg>
@@ -226,6 +242,9 @@ const Navbar = () => {
                     <div className="flex flex-col min-w-48 max-h-60 overflow-y-auto bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xl py-1.5">
                       <Link href={tenantUrl('/clubs')} className="px-3.5 py-1.5 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors border-b border-slate-100 dark:border-slate-800">
                         {t("All Clubs & Societies")}{" →"}</Link>
+                      {checkAllowed('/club-news') && (<Link href={tenantUrl('/club-news')} className="px-3.5 py-1.5 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors border-b border-slate-100 dark:border-slate-800">
+                        {t("Club Announcements")}
+                      </Link>)}
                       {clubs && clubs.length > 0 ? (clubs.map((cl: any) => (<Link key={cl.id || cl} href={tenantUrl(`/clubs/${cl.slug || cl.id || cl}`)} className="px-3.5 py-1.5 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
                             {cl.name || cl}
                           </Link>))) : (<span className="px-3.5 py-1.5 text-slate-400 text-xs italic">
@@ -235,6 +254,9 @@ const Navbar = () => {
               </div>
             )}
 
+            {checkAllowed('/classes') && (<Link href={tenantUrl('/classes')} className={navLinkClass('/classes')}>
+                {t('Classes')}
+              </Link>)}
             {checkAllowed('/teachers') && (<Link href={tenantUrl('/teachers')} className={navLinkClass('/teachers')}>
                 {t('nav.faculty')}
               </Link>)}
@@ -252,6 +274,9 @@ const Navbar = () => {
               </Link>)}
             {checkAllowed('/results') && (<Link href={tenantUrl('/results')} className={navLinkClass('/results')}>
                 {t('nav.results')}
+              </Link>)}
+            {checkAllowed('/gallery') && (<Link href={tenantUrl('/gallery')} className={navLinkClass('/gallery')}>
+                {t('Gallery')}
               </Link>)}
             {checkAllowed('/admission') && (<Link href={tenantUrl('/admission')} className={navLinkClass('/admission')}>
                 {t('nav.admission')}
@@ -271,6 +296,7 @@ const Navbar = () => {
           </div>
         </nav>
       </div>
-    </header>);
+    </header>
+    <div style={{ height: headerHeight > 0 ? headerHeight : undefined }} className={headerHeight > 0 ? 'w-full shrink-0' : 'w-full shrink-0 h-14 sm:h-16 md:h-27'} aria-hidden="true" /></>);
 };
 export default Navbar;

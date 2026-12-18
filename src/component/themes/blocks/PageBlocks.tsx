@@ -5,6 +5,8 @@ import { ComponentConfig } from '@puckeditor/core';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import { useThemeCardStyle, useTenantTheme } from 'src/component/themes/TenantThemeContext';
 import { useStoredThemeCard } from 'src/component/themes/cardBridge';
+import { CardRecordContext } from 'src/component/themes/CardRecordContext';
+import { fetchTenantPublicApiCached } from 'src/lib/themes/liveApiFetchCache';
 import {
     FLEX_ALIGN_OPTIONS,
     FLEX_JUSTIFY_OPTIONS,
@@ -12,7 +14,7 @@ import {
     resolveTailwindBoxStyle,
     TAILWIND_ITEM_LAYOUT_FIELDS,
 } from 'src/lib/puck/tailwindStyleHelpers';
-import { createColorPickerField } from 'src/component/themes/puckFields';
+import { createColorPickerField, createThemeImagePickerField } from 'src/component/themes/puckFields';
 import { InlinePuckText } from './InlinePuckText';
 import NoticeCard from 'src/component/website/cards/NoticeCard';
 import NewsCard from 'src/component/website/cards/NewsCard';
@@ -313,7 +315,7 @@ export const HeroCampusBlock: ComponentConfig<any> = {
         },
         customBgColor: createColorPickerField('Background Color (Theme Shade / Custom)', ''),
         customBgGradient: { type: 'text', label: 'Custom Gradient CSS' },
-        customBgImage: { type: 'text', label: 'Background Image URL' },
+        customBgImage: createThemeImagePickerField('Background Image (Theme Library / URL)', 'https://...'),
         customTextColor: createColorPickerField('Text Color (Theme Shade / Custom)', ''),
         tailwindClasses: { type: 'text', label: 'Custom Section Tailwind Classes' },
         badgeText: { type: 'text', label: 'Legacy Eyebrow Badge (optional)' },
@@ -782,7 +784,7 @@ export const SplitShowcaseBlock: ComponentConfig<any> = {
         bulletPoints: { type: 'textarea', label: 'Legacy Bullet Points (optional)' },
         ctaLabel: { type: 'text', label: 'Legacy Button Label' },
         ctaHref: { type: 'text', label: 'Legacy Button Path' },
-        imageUrl: { type: 'text', label: 'Legacy Image URL' },
+        imageUrl: createThemeImagePickerField('Legacy Image (Theme Library / URL)', 'https://...'),
         bgColor: createColorPickerField('Section Background Color', ''),
         textColor: createColorPickerField('Section Text Color', ''),
         tailwindClasses: { type: 'text', label: 'Custom Section Tailwind Classes' },
@@ -974,7 +976,17 @@ function createDynamicFeedBlock(opts: {
         inline: true,
         fields: {
             headerSlot: { type: 'slot' },
+            itemTemplate: { type: 'slot' },
             footerSlot: { type: 'slot' },
+            customEndpoint: { type: 'text', label: 'API Route Override (blank = default endpoint)' },
+            useItemTemplate: {
+                type: 'radio',
+                label: 'Card Layout Mode',
+                options: [
+                    { label: 'Theme / Built-in Card', value: false },
+                    { label: 'Modular Item Slot Layers', value: true },
+                ],
+            },
             eyebrow: { type: 'text', label: 'Legacy Eyebrow Label (optional)' },
             heading: { type: 'text', label: 'Legacy Heading (optional)' },
             subheading: { type: 'textarea', label: 'Legacy Subheading (optional)' },
@@ -1047,7 +1059,10 @@ function createDynamicFeedBlock(opts: {
                     },
                 },
             ],
+            itemTemplate: [],
             footerSlot: [],
+            customEndpoint: '',
+            useItemTemplate: false,
             eyebrow: '',
             heading: '',
             subheading: '',
@@ -1058,17 +1073,17 @@ function createDynamicFeedBlock(opts: {
             textColor: '',
             tailwindClasses: '',
         },
-        render: ({ puck, headerSlot: HeaderSlot, footerSlot: FooterSlot, eyebrow, heading, subheading, limit = 3, columnsDesktop = 3, showViewAll = true, bgColor = '', textColor = '', tailwindClasses = '' }: any) => {
+        render: ({ puck, headerSlot: HeaderSlot, itemTemplate: ItemTemplateSlot, footerSlot: FooterSlot, customEndpoint = '', useItemTemplate = false, eyebrow, heading, subheading, limit = 3, columnsDesktop = 3, showViewAll = true, bgColor = '', textColor = '', tailwindClasses = '' }: any) => {
             const site = useSafeTenantSite();
             const cardStyleInfo = useThemeCardStyle();
             const [items, setItems] = useState<any[]>(site.isLive ? [] : opts.sampleItems);
             const [loading, setLoading] = useState<boolean>(site.isLive);
+            const activeEndpoint = String(customEndpoint || opts.endpoint || '').trim().replace(/^\/+/, '');
 
             useEffect(() => {
-                if (!site.isLive || !site.getApiEndpoint) return;
+                if (!site.isLive || !site.getApiEndpoint || !activeEndpoint) return;
                 let cancelled = false;
-                fetch(site.getApiEndpoint(opts.endpoint))
-                    .then((r) => (r.ok ? r.json() : null))
+                fetchTenantPublicApiCached(site.getApiEndpoint(activeEndpoint))
                     .then((data) => {
                         if (cancelled || !data) return;
                         const list =
@@ -1087,7 +1102,7 @@ function createDynamicFeedBlock(opts: {
                 return () => {
                     cancelled = true;
                 };
-            }, [site.isLive, site.getApiEndpoint]);
+            }, [site.isLive, site.getApiEndpoint, activeEndpoint]);
 
             const visible = (site.isLive ? items : opts.sampleItems).slice(0, Math.max(1, Number(limit) || 4));
             const gridClass = getResponsiveGridClass(1, Math.min(2, columnsDesktop), columnsDesktop);
@@ -1128,6 +1143,25 @@ function createDynamicFeedBlock(opts: {
                             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 text-center text-xs text-slate-500">
                                 No items published at the moment.
                             </div>
+                        ) : useItemTemplate && typeof ItemTemplateSlot === 'function' ? (
+                            puck?.isEditing ? (
+                                <div className="space-y-2">
+                                    <div className="text-[11px] font-mono text-primary">
+                                        Modular Item Template (Editing 1st record — repeats for {visible.length} live rows)
+                                    </div>
+                                    <CardRecordContext.Provider value={{ cardKey: opts.listKey, record: visible[0] || opts.sampleItems[0] || {} }}>
+                                        <ItemTemplateSlot minEmptyHeight={80} collisionAxis="y" className="flex flex-col gap-3" />
+                                    </CardRecordContext.Provider>
+                                </div>
+                            ) : (
+                                <div className={`grid ${gridClass} gap-5`}>
+                                    {visible.map((item: any, idx: number) => (
+                                        <CardRecordContext.Provider key={item.id || idx} value={{ cardKey: opts.listKey, record: item }}>
+                                            <ItemTemplateSlot minEmptyHeight={0} collisionAxis="y" className="flex flex-col h-full" />
+                                        </CardRecordContext.Provider>
+                                    ))}
+                                </div>
+                            )
                         ) : (
                             <div className={`grid ${gridClass} gap-5`}>
                                 {visible.map((item: any, idx: number) => opts.renderCard(item, idx, site, cardStyleInfo))}
@@ -1625,7 +1659,7 @@ export const ImageBannerBlock: ComponentConfig<any> = {
     inline: true,
     fields: {
         overlaySlot: { type: 'slot' },
-        imageUrl: { type: 'text', label: 'Image URL' },
+        imageUrl: createThemeImagePickerField('Banner Image (Theme Library / URL)', 'https://...'),
         caption: { type: 'text', label: 'Legacy Caption (optional)' },
         height: {
             type: 'select',

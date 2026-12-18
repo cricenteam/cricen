@@ -7,11 +7,25 @@ import { useTenantTheme } from 'src/component/themes/TenantThemeContext';
 import { ThemedFooterRenderer } from 'src/component/themes/ThemeRenderer';
 import { SCHOOL_NAME } from 'src/lib/database/secret';
 import LanguageSwitcher from 'src/component/common/LanguageSwitcher';
+import { resolvePrimaryNavbarPoint } from 'src/lib/modules/academicNavbarHelper';
+import { isWebsiteDestinationAllowed } from 'src/lib/modules/homeModuleAccess';
 import useTranslation from 'next-translate/useTranslation';
 const Footer = () => {
   const { t } = useTranslation('common');
-    const { website, departments, websiteSettings, tenantUrl, isDark, toggleTheme, secondaryColor, } = useContext<any>(TenantWebsiteContext);
+    const { website, slug, departments, classes, sessions, sections, academicConfig, websiteSettings, tenantUrl, isDark, toggleTheme, secondaryColor, } = useContext<any>(TenantWebsiteContext);
     const { hasCustomTheme, activeTheme } = useTenantTheme();
+    const checkAllowed = (path: string) => isWebsiteDestinationAllowed(
+        path,
+        website,
+        slug || website?.slug || website?.subdomain
+    );
+    const primaryNav = resolvePrimaryNavbarPoint({
+        academicConfig: academicConfig || website?.academic_config || website?.academicConfig,
+        departments,
+        classes,
+        sessions,
+        sections,
+    });
     const schoolName = website?.name || websiteSettings?.school_name || SCHOOL_NAME;
     const phone = website?.contact_phone || websiteSettings?.contact_phone || '';
     const email = website?.contact_email || websiteSettings?.contact_email || '';
@@ -99,86 +113,91 @@ const Footer = () => {
         </div>
       </div>
       <div className="w-full px-4 sm:px-6 lg:px-8 py-12 space-y-10 bg-black/20">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-          <div className="space-y-3">
-            <h3 className="text-xs font-bold text-white uppercase tracking-wider border-b border-white/15 pb-1.5">
-              {t("About")}</h3>
-            <div className={linkColClass}>
+        {(() => {
+          const aboutLinks = [
+            { label: t('Read'), href: '/about' },
+            { label: t('History'), href: '/about/history' },
+            { label: t('Mission'), href: '/about/mission' },
+            { label: t('Vision'), href: '/about/vision' },
+            { label: t('Governing Board'), href: '/about/board' },
+            { label: t('Campus Grounds'), href: '/about/campus' },
+            { label: t('Collaborations'), href: '/collaborations' },
+            { label: t('Alumni Network'), href: '/alumni' },
+          ].filter((l) => checkAllowed(l.href));
 
-              <Link href={tenantUrl('/about')} className={navLinkClass}>
-                {t("Read")}</Link>
-              <Link href={tenantUrl('/about/history')} className={navLinkClass}>
-                {t("History")}</Link>
-              <Link href={tenantUrl('/about/mission')} className={navLinkClass}>
-                {t("Mission")}</Link>
-              <Link href={tenantUrl('/about/vision')} className={navLinkClass}>
-                {t("Vision")}</Link>
+          const academicAdmissionLinks = [
+            ...(checkAllowed(primaryNav.directoryHref)
+              ? [{ label: primaryNav.directoryLabel, href: primaryNav.directoryHref, highlight: true }]
+              : []),
+            ...(checkAllowed('/departments')
+              ? (departments || []).slice(0, 3).map((dept: any) => ({
+                  label: dept.name,
+                  href: `/departments/${dept.slug || dept.id}`,
+                }))
+              : []),
+            { label: t('Academic Classes'), href: '/classes' },
+            { label: t('Courses & LMS'), href: '/courses' },
+            { label: t('Online Fee Payment (Pay Portal)'), href: '/pay' },
+            { label: t('Admission Circular'), href: '/admission' },
+            { label: t('Apply Online'), href: '/admission/apply' },
+            { label: t('Tuition Fees Schedule'), href: '/student-fees' },
+            { label: t('Examination Results'), href: '/results' },
+          ].filter((l) => checkAllowed(l.href));
 
-            </div>
-          </div>
-          <div className="space-y-3">
-            <h3 className="text-xs font-bold text-white uppercase tracking-wider border-b border-white/15 pb-1.5">
-              {t("Academic Departments")}</h3>
-            <div className={linkColClass}>
-              <Link href={tenantUrl('/departments')} className={`${navLinkClass} font-semibold text-white`}>
-                {t("All Departments")}{" →"}</Link>
-              {departments && departments.slice(0, 3).map((dept: any) => (<Link key={dept.id} href={tenantUrl(`/departments/${dept.slug || dept.id}`)} className={navLinkClass}>
-                  {dept.name}
-                </Link>))}
-              <Link href={tenantUrl('/pay')} className={navLinkClass}>
-                Online Fee Payment (Pay Portal)
-              </Link>
-              <Link href={tenantUrl('/admission')} className={navLinkClass}>
-                {t("Admission Circular")}</Link>
-              <Link href={tenantUrl('/admission/apply')} className={navLinkClass}>
-                {t("Apply Online")}</Link>
-              <Link href={tenantUrl('/student-fees')} className={navLinkClass}>
-                {t("Tuition Fees Schedule")}</Link>
-              <Link href={tenantUrl('/results')} className={navLinkClass}>
-                {t("Examination Results")}</Link>
-            </div>
-          </div>
+          const campusLifeLinks = [
+            { label: t('Faculty Members'), href: '/teachers' },
+            { label: t('Clubs & Societies'), href: '/clubs' },
+            { label: t('Club Announcements'), href: '/club-news' },
+            { label: t('Official Notices'), href: '/notices' },
+            { label: t('Campus Events'), href: '/events' },
+            { label: t('News & Updates'), href: '/news' },
+            { label: t('Awards & Honors'), href: '/awards' },
+            { label: t('Campus Gallery'), href: '/gallery' },
+            { label: t('Campus Facilities'), href: '/facilities' },
+            { label: t('Hostels & Residences'), href: '/facilities/hostels' },
+            { label: t('Classrooms & Labs'), href: '/facilities/classrooms' },
+          ].filter((l) => checkAllowed(l.href));
 
-          <div className="space-y-3">
-            <h3 className="text-xs font-bold text-white uppercase tracking-wider border-b border-white/15 pb-1.5">
-              {t("Campus Life")}</h3>
-            <div className={linkColClass}>
-              <Link href={tenantUrl('/teachers')} className={navLinkClass}>
-                {t("Faculty Members")}</Link>
-              <Link href={tenantUrl('/clubs')} className={navLinkClass}>
-                {t("Clubs & Societies")}</Link>
-              <Link href={tenantUrl('/notices')} className={navLinkClass}>
-                {t("Official Notices")}</Link>
-              <Link href={tenantUrl('/events')} className={navLinkClass}>
-                {t("Campus Events")}</Link>
-              <Link href={tenantUrl('/news')} className={navLinkClass}>
-                {t("News & Updates")}</Link>
-              <Link href={tenantUrl('/gallery')} className={navLinkClass}>
-                {t("Campus Gallery")}</Link>
-              <Link href={tenantUrl('/facilities')} className={navLinkClass}>
-                {t("Campus Facilities")}</Link>
-            </div>
-          </div>
+          const verificationPortalLinks = [
+            { label: t('Student'), href: '/verify-student' },
+            { label: t('ID Card'), href: '/verify-id-card' },
+            { label: t('Testimonial'), href: '/verify-testimonial' },
+            { label: t('Transfer Cert'), href: '/verify-tc' },
+            { label: t('Student Portal'), href: '/auth/student' },
+            { label: t('Teacher Login'), href: '/auth/access/teacher' },
+          ].filter((l) => checkAllowed(l.href));
 
-          <div className="space-y-3">
-            <h3 className="text-xs font-bold text-white uppercase tracking-wider border-b border-white/15 pb-1.5">
-              {t("Verification & Portals")}</h3>
-            <div className={linkColClass}>
-              <Link href={tenantUrl('/verify-student')} className={navLinkClass}>
-                {t("Student")}</Link>
-              <Link href={tenantUrl('/verify-id-card')} className={navLinkClass}>
-                {t("ID Card")}</Link>
-              <Link href={tenantUrl('/verify-testimonial')} className={navLinkClass}>
-                {t("Testimonial")}</Link>
-              <Link href={tenantUrl('/verify-tc')} className={navLinkClass}>
-                {t("Transfer Cert")}</Link>
-              <Link href={tenantUrl('/auth/student')} className={navLinkClass}>
-                {t("Student Portal")}</Link>
-              <Link href={tenantUrl('/auth/access/teacher')} className={navLinkClass}>
-                {t("Teacher Login")}</Link>
+          const columns = [
+            { title: t('About'), links: aboutLinks },
+            { title: t('Academic Departments'), links: academicAdmissionLinks },
+            { title: t('Campus Life'), links: campusLifeLinks },
+            { title: t('Verification & Portals'), links: verificationPortalLinks },
+          ].filter((col) => col.links.length > 0);
+
+          if (columns.length === 0) return null;
+          return (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+              {columns.map((col) => (
+                <div key={col.title} className="space-y-3">
+                  <h3 className="text-xs font-bold text-white uppercase tracking-wider border-b border-white/15 pb-1.5">
+                    {col.title}
+                  </h3>
+                  <div className={linkColClass}>
+                    {col.links.map((item: any, idx: number) => (
+                      <Link
+                        key={`${item.href}-${idx}`}
+                        href={tenantUrl(item.href)}
+                        className={item.highlight ? `${navLinkClass} font-semibold text-white` : navLinkClass}
+                      >
+                        {item.label}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              ))}
             </div>
-          </div>
-        </div>
+          );
+        })()}
 
         {mapUrl && (<div className="w-full aspect-[21/9] max-h-52 rounded-xl border border-white/15 overflow-hidden bg-black/20 shadow-md">
             {renderFooterMap()}
@@ -188,13 +207,21 @@ const Footer = () => {
           <p>
             {t("Copyright &copy")}{";"}{' '}{new Date().getFullYear()} {schoolName}{". "}{t("All rights reserved")}{"."}</p>
           <div className="flex flex-wrap items-center gap-4">
-
-            <Link href={tenantUrl('/policies')} className="hover:text-white transition-colors">
-              {t("Campus Policies")}</Link>
-            <Link href={tenantUrl('/faqs')} className="hover:text-white transition-colors">
-              {t("FAQs")}</Link>
-            <Link href={tenantUrl('/contact')} className="hover:text-white transition-colors">
-              {t("Contact Office")}</Link>
+            {checkAllowed('/policies') && (
+              <Link href={tenantUrl('/policies')} className="hover:text-white transition-colors">
+                {t("Campus Policies")}
+              </Link>
+            )}
+            {checkAllowed('/faqs') && (
+              <Link href={tenantUrl('/faqs')} className="hover:text-white transition-colors">
+                {t("FAQs")}
+              </Link>
+            )}
+            {checkAllowed('/contact') && (
+              <Link href={tenantUrl('/contact')} className="hover:text-white transition-colors">
+                {t("Contact Office")}
+              </Link>
+            )}
           </div>
         </div>
       </div>

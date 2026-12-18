@@ -1,5 +1,5 @@
 import React from 'react';
-import { createColorPickerField } from 'src/component/themes/puckFields';
+import { createColorPickerField, createThemeImagePickerField } from 'src/component/themes/puckFields';
 
 /**
  * Shared Tailwind + CSS Design Field Groups & Style Resolver
@@ -68,9 +68,8 @@ export const BORDER_WIDTH_OPTIONS = [
 ];
 
 export const FONT_FAMILY_OPTIONS = [
-    { label: 'Theme Default', value: '' },
+    { label: 'Normal System Sans', value: '' },
     { label: 'Sans-Serif (font-sans)', value: 'font-sans' },
-    { label: 'Editorial Serif (font-serif)', value: 'font-serif' },
     { label: 'Monospace (font-mono)', value: 'font-mono' },
 ];
 
@@ -258,7 +257,7 @@ export const TAILWIND_BOX_FIELDS = {
     },
     bgColor: createColorPickerField('Background Color (Theme Shade / Custom)', ''),
     bgGradient: { type: 'text' as const, label: 'Background Gradient CSS (e.g. linear-gradient(135deg, var(--primary), var(--secondary)))' },
-    bgImageUrl: { type: 'text' as const, label: 'Background Image URL' },
+    bgImageUrl: createThemeImagePickerField('Background Image (Theme Images / URL)', 'https://...'),
     textColor: createColorPickerField('Text Color (Theme Shade / Custom)', ''),
     borderColor: createColorPickerField('Border Color (Theme Shade / Custom)', ''),
     borderWidthClass: {

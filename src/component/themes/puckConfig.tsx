@@ -4,7 +4,7 @@ import { Config, Viewports } from '@puckeditor/core';
 import { ThemeSurface } from 'src/lib/themes/types';
 import { useTenantTheme } from 'src/component/themes/TenantThemeContext';
 import { calculateColorShades } from 'src/lib/utils/colors';
-import { getWebsiteFontStack, buildGoogleFontsStylesheetUrl } from 'src/lib/themes/fonts';
+import { NORMAL_SYSTEM_SANS_STACK } from 'src/lib/themes/fonts';
 import {
     NavbarHeaderBlock,
     NavbarAnnouncementBlock,
@@ -167,10 +167,6 @@ const ALL_COMPONENTS = {
     SpacerDivider,
 };
 
-function buildCanvasFontStack(font?: string): string {
-    return getWebsiteFontStack(font, 'Inter');
-}
-
 function ThemeRootCanvas({
     children,
     surface,
@@ -183,15 +179,8 @@ function ThemeRootCanvas({
     const { designTokens, cardStyles, previewDarkMode } = useTenantTheme();
     const primaryShades = calculateColorShades(designTokens?.primaryColor, '#1e40af');
     const secondaryShades = calculateColorShades(designTokens?.secondaryColor, '#0f172a');
-    const hasExplicitHeadingFont = Boolean(designTokens?.headingFont && designTokens.headingFont !== 'sans');
-    const hasExplicitBodyFont = Boolean(designTokens?.bodyFont && designTokens.bodyFont !== 'sans');
-    const headingStack = hasExplicitHeadingFont
-        ? buildCanvasFontStack(designTokens?.headingFont)
-        : `var(--website-font-heading, ${buildCanvasFontStack(designTokens?.headingFont)})`;
-    const bodyStack = hasExplicitBodyFont
-        ? buildCanvasFontStack(designTokens?.bodyFont)
-        : `var(--website-font-body, ${buildCanvasFontStack(designTokens?.bodyFont)})`;
-    const fontsUrl = editorPreview ? buildGoogleFontsStylesheetUrl([designTokens?.bodyFont, designTokens?.headingFont]) : null;
+    const headingStack = NORMAL_SYSTEM_SANS_STACK;
+    const bodyStack = NORMAL_SYSTEM_SANS_STACK;
     const customCss = [designTokens?.customCss || '', cardStyles?.customCss || ''].filter(Boolean).join('\n');
 
     const scopedCss = `
@@ -228,23 +217,31 @@ function ThemeRootCanvas({
       .tenant-home-theme-scope h4 {
         font-family: ${headingStack};
       }
+      .tenant-home-theme-scope .font-serif {
+        font-family: ${bodyStack} !important;
+      }
       .chrome-slot-inline,
       [class*="_DropZone_"].chrome-slot-inline {
         width: auto !important;
         height: auto !important;
+        min-width: 0;
+        max-width: 100%;
       }
       .chrome-slot-row,
       [class*="_DropZone_"].chrome-slot-row {
         width: 100% !important;
         height: auto !important;
       }
-      .tenant-sidebar-root > div {
+      .tenant-sidebar-root,
+      .tenant-sidebar-root > div,
+      .tenant-sidebar-root > div > div {
         height: 100%;
         width: 100%;
         display: flex;
         flex-direction: column;
         flex: 1 1 auto;
         min-height: 0;
+        overflow: hidden;
       }
       ${customCss}
     `;
@@ -271,7 +268,6 @@ function ThemeRootCanvas({
                 ['--secondary-dark' as any]: secondaryShades.dark,
             }}
         >
-            {fontsUrl && <link rel="stylesheet" href={fontsUrl} />}
             <style dangerouslySetInnerHTML={{ __html: scopedCss }} />
             {children}
         </div>
@@ -386,9 +382,7 @@ export function getPuckConfigForSurface(
                                 {children}
                             </div>
                         ) : (
-                            <div className="w-full h-full flex flex-col min-h-0">
-                                {children}
-                            </div>
+                            children
                         )}
                     </ThemeRootCanvas>
                 ),

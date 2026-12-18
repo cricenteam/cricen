@@ -2185,3 +2185,22 @@ export async function invalidateCoursesCache(websiteId?: number | string): Promi
   }
   await invalidateCache(`website:courses:${String(websiteId).trim()}:*`);
 }
+
+export async function fetchEducationalExpensesCache<T = any>(
+  websiteId: number | string,
+  queryKey: string,
+  fetcher: () => Promise<T>,
+  ttlSeconds: number = 180
+): Promise<T> {
+  const cleanId = String(websiteId || '').trim();
+  if (!cleanId) return fetcher();
+  return fetchWithCache(`website:educational-expenses:${cleanId}:${normalizeCacheSubKey(queryKey)}`, fetcher, ttlSeconds);
+}
+
+export async function invalidateEducationalExpensesCache(websiteId?: number | string): Promise<void> {
+  if (!websiteId) {
+    await invalidateCache('website:educational-expenses:*');
+    return;
+  }
+  await invalidateCache(`website:educational-expenses:${String(websiteId).trim()}:*`);
+}

@@ -11,7 +11,7 @@ export default function CampusHomeWrapper({ children }: any) {
     const { website, tenantUrl, slug } = useTenantWebsite();
     const pathname = usePathname();
     const tenantSlug = slug || website?.slug || website?.subdomain || '';
-    const hasSubscriptionPackage = Boolean(website?.package_id || website?.package?.id);
+    const hasSubscriptionPackage = Boolean(website?.package_id || website?.package?.id || website?.subscription_id);
     const isModuleAllowed = useMemo(() => {
         return isHomePathAllowed(
             pathname || '/',

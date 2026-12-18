@@ -54,6 +54,11 @@ export const staffNavData = [
                 "path": "/academic-subject"
             },
             {
+                "title": "Educational Expenses",
+                "module": "routine",
+                "path": "/educational-expenses"
+            },
+            {
                 "title": "Routine",
                 "module": "routine",
                 "path": "/class-routine"

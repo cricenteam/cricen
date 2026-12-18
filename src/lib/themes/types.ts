@@ -84,6 +84,17 @@ export interface ThemeCardRecord {
     updated_at?: string;
 }
 
+export interface ThemeImageRecord {
+    id: number;
+    theme_id: number;
+    title: string;
+    image: string;
+    image_id: string;
+    created_by_developer_id?: number | null;
+    created_at?: string;
+    updated_at?: string;
+}
+
 export interface ThemeRecord {
     id: number;
     name: string;
@@ -114,6 +125,7 @@ export interface ThemeRecord {
     pages_count?: number;
     cards?: ThemeCardRecord[];
     cards_count?: number;
+    images?: ThemeImageRecord[];
     created_at?: string;
     updated_at?: string;
 }
@@ -147,6 +159,7 @@ export interface CreatorThemeRecord {
     pages_count?: number;
     cards?: ThemeCardRecord[];
     cards_count?: number;
+    images?: ThemeImageRecord[];
     created_at?: string;
     updated_at?: string;
 }

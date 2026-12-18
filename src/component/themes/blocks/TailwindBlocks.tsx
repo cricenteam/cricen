@@ -15,7 +15,20 @@ import {
     TAILWIND_ITEM_LAYOUT_FIELDS,
     TAILWIND_TEXT_FIELDS,
 } from 'src/lib/puck/tailwindStyleHelpers';
-import { createColorPickerField } from 'src/component/themes/puckFields';
+import {
+    API_ROUTE_OPTIONS,
+    createApiFieldPickerField,
+    createColorPickerField,
+    createHomeModulePathField,
+    createThemeImagePickerField,
+} from 'src/component/themes/puckFields';
+import { isWebsiteDestinationAllowed } from 'src/lib/modules/homeModuleAccess';
+import { getApiSourceSpec } from 'src/lib/themes/apiDataSources';
+import {
+    fetchTenantPublicApiCached,
+    formatBoundValue,
+    resolveJsonPath,
+} from 'src/lib/themes/liveApiFetchCache';
 import { createShapeBlockConfig } from 'src/component/puck/ShapeBlock';
 import { resolveCardFieldValue, useCardRecord } from 'src/component/themes/CardRecordContext';
 import { InlinePuckText } from './InlinePuckText';
@@ -47,14 +60,28 @@ function useSafeTenantSiteHelpers() {
             .replace(/\{\{\s*email\s*\}\}/gi, email)
             .replace(/\{\{\s*address\s*\}\}/gi, address);
         if (cardCtx?.record && out.includes('{{')) {
-            out = String(resolveCardFieldValue(cardCtx.record, out) || out);
+            out = out.replace(/\{\{\s*([a-zA-Z0-9_.]+)\s*\}\}/g, (full, key) => {
+                const nested = resolveJsonPath(cardCtx.record, key);
+                if (nested !== undefined && nested !== null) return formatBoundValue(nested);
+                const resolved = resolveCardFieldValue(cardCtx.record, key);
+                return resolved !== undefined && resolved !== null && resolved !== '' ? String(resolved) : full;
+            });
+            if (out.includes('{{')) {
+                out = String(resolveCardFieldValue(cardCtx.record, out) || out);
+            }
         }
         return out;
+    };
+
+    const isPathAllowed = (path: string) => {
+        if (!ctx?.website) return true;
+        return isWebsiteDestinationAllowed(path, ctx.website, ctx?.slug || ctx.website?.slug || ctx.website?.subdomain);
     };
 
     return {
         isLive: Boolean(ctx && ctx.getApiEndpoint),
         getApiEndpoint: ctx?.getApiEndpoint || null,
+        hasRecordContext: Boolean(cardCtx?.record),
         schoolName,
         institutionType,
         motto,
@@ -62,8 +89,103 @@ function useSafeTenantSiteHelpers() {
         email,
         address,
         resolveHref,
+        isPathAllowed,
         interpolate,
     };
+}
+
+const API_BINDING_FIELDS = {
+    apiSourceKey: {
+        type: 'select' as const,
+        label: 'Bind Live API Route (optional)',
+        options: API_ROUTE_OPTIONS,
+    },
+    customApiEndpoint: {
+        type: 'text' as const,
+        label: 'Custom API Route (if Custom)',
+    },
+    apiFieldPath: createApiFieldPickerField(
+        'API Response Field / Path',
+        'apiSourceKey',
+        'e.g. title, totalStudents, dept_head.name'
+    ),
+};
+
+function useBoundApiValue(
+    apiSourceKey: string | undefined,
+    customApiEndpoint: string | undefined,
+    apiFieldPath: string | undefined,
+    site: ReturnType<typeof useSafeTenantSiteHelpers>
+): string | null {
+    const [boundVal, setBoundVal] = useState<string | null>(null);
+    const sourceKey = String(apiSourceKey || '').trim();
+    const fieldPath = String(apiFieldPath || '').trim();
+    const spec = sourceKey && sourceKey !== 'custom' ? getApiSourceSpec(sourceKey) : undefined;
+    const endpoint =
+        sourceKey === 'custom'
+            ? String(customApiEndpoint || '').trim().replace(/^\/+/, '')
+            : spec?.endpoint || '';
+
+    useEffect(() => {
+        if (!sourceKey || !endpoint) {
+            setBoundVal(null);
+            return;
+        }
+        const effectivePath = fieldPath || spec?.defaultTitleField || '';
+        if (!effectivePath) {
+            setBoundVal(null);
+            return;
+        }
+
+        if (!site.isLive || !site.getApiEndpoint) {
+            const sample = spec?.sampleItems?.[0];
+            if (sample) {
+                const raw = resolveJsonPath(sample, effectivePath);
+                setBoundVal(raw !== undefined && raw !== null ? formatBoundValue(raw) : null);
+            } else {
+                setBoundVal(null);
+            }
+            return;
+        }
+
+        let cancelled = false;
+        const url = site.getApiEndpoint(endpoint);
+        fetchTenantPublicApiCached(url)
+            .then((json) => {
+                if (cancelled || !json) return;
+                const containers = [
+                    spec?.responseKey ? json?.payload?.[spec.responseKey] : undefined,
+                    spec?.responseKey ? json?.[spec.responseKey] : undefined,
+                    json?.payload,
+                    json,
+                ];
+                let picked: any = undefined;
+                for (const c of containers) {
+                    if (!c) continue;
+                    if (Array.isArray(c) && c.length > 0) {
+                        picked = resolveJsonPath(c[0], effectivePath);
+                        if (picked !== undefined) break;
+                    } else if (typeof c === 'object') {
+                        picked = resolveJsonPath(c, effectivePath);
+                        if (picked !== undefined) break;
+                    }
+                }
+                if (picked === undefined) {
+                    picked = resolveJsonPath(json, effectivePath);
+                }
+                if (!cancelled) {
+                    setBoundVal(picked !== undefined && picked !== null ? formatBoundValue(picked) : null);
+                }
+            })
+            .catch(() => {
+                if (!cancelled) setBoundVal(null);
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [sourceKey, endpoint, fieldPath, spec, site.isLive, site.getApiEndpoint]);
+
+    return boundVal;
 }
 
 export const TailwindSectionBox: ComponentConfig<any> = {
@@ -357,6 +479,7 @@ export const TailwindHeadingText: ComponentConfig<any> = {
         eyebrow: { type: 'text', label: 'Optional Eyebrow / Tag' },
         text: { type: 'text', label: 'Heading Text' },
         accentColor: createColorPickerField('Eyebrow Shade'),
+        ...API_BINDING_FIELDS,
         ...TAILWIND_TEXT_FIELDS,
         textColor: createColorPickerField('Text Color'),
         bgColor: createColorPickerField('Background Color'),
@@ -365,7 +488,10 @@ export const TailwindHeadingText: ComponentConfig<any> = {
         tag: 'h2',
         eyebrow: '',
         text: 'Editable Responsive Heading',
-        fontFamilyClass: 'font-serif',
+        apiSourceKey: '',
+        customApiEndpoint: '',
+        apiFieldPath: '',
+        fontFamilyClass: 'font-sans',
         fontSizeClass: 'text-3xl sm:text-4xl',
         fontWeightClass: 'font-semibold',
         textAlignClass: 'text-left',
@@ -380,10 +506,12 @@ export const TailwindHeadingText: ComponentConfig<any> = {
     },
     render: (props: any) => {
         const site = useSafeTenantSiteHelpers();
+        const apiBoundText = useBoundApiValue(props.apiSourceKey, props.customApiEndpoint, props.apiFieldPath, site);
         const isEditing = Boolean(props.puck?.isEditing);
         const resolved = resolveTailwindBoxStyle(props);
         const wrapperCls = resolveItemWrapperClasses(props);
         const Tag: any = ['h1', 'h2', 'h3', 'h4'].includes(props.tag) ? props.tag : 'h2';
+        const displayText = apiBoundText !== null ? apiBoundText : site.interpolate(props.text);
         return (
             <div ref={props.puck?.dragRef} className={wrapperCls || 'text-left'}>
                 {props.eyebrow && (
@@ -405,7 +533,7 @@ export const TailwindHeadingText: ComponentConfig<any> = {
                         nodeId={props.id}
                         propKey="text"
                         rawValue={props.text || ''}
-                        renderedValue={site.interpolate(props.text)}
+                        renderedValue={displayText}
                         isEditing={isEditing}
                     />
                 </Tag>
@@ -419,12 +547,16 @@ export const TailwindTextBlock: ComponentConfig<any> = {
     inline: true,
     fields: {
         text: { type: 'textarea', label: 'Paragraph Text (supports {{schoolName}}, {{motto}})' },
+        ...API_BINDING_FIELDS,
         ...TAILWIND_TEXT_FIELDS,
         textColor: createColorPickerField('Text Color'),
         bgColor: createColorPickerField('Background Color'),
     },
     defaultProps: {
         text: 'Write any campus announcement, policy description, academic guide, or callout copy here.',
+        apiSourceKey: '',
+        customApiEndpoint: '',
+        apiFieldPath: '',
         fontFamilyClass: 'font-sans',
         fontSizeClass: 'text-sm',
         fontWeightClass: 'font-normal',
@@ -439,6 +571,7 @@ export const TailwindTextBlock: ComponentConfig<any> = {
     },
     render: (props: any) => {
         const site = useSafeTenantSiteHelpers();
+        const apiBoundText = useBoundApiValue(props.apiSourceKey, props.customApiEndpoint, props.apiFieldPath, site);
         const isEditing = Boolean(props.puck?.isEditing);
         const resolved = resolveTailwindBoxStyle(props, 'whitespace-pre-line');
         const wrapCls = resolveItemWrapperClasses({
@@ -450,13 +583,14 @@ export const TailwindTextBlock: ComponentConfig<any> = {
             orderClass: props.orderClass,
             marginClass: props.marginClass,
         });
+        const displayText = apiBoundText !== null ? apiBoundText : site.interpolate(props.text);
         return (
             <p ref={props.puck?.dragRef} className={`${resolved.className} ${wrapCls}`.trim()} style={resolved.style}>
                 <InlinePuckText
                     nodeId={props.id}
                     propKey="text"
                     rawValue={props.text || ''}
-                    renderedValue={site.interpolate(props.text)}
+                    renderedValue={displayText}
                     isEditing={isEditing}
                     multiline
                 />
@@ -470,6 +604,7 @@ export const TailwindBadgePill: ComponentConfig<any> = {
     inline: true,
     fields: {
         text: { type: 'text', label: 'Badge Text (supports {{institutionType}})' },
+        ...API_BINDING_FIELDS,
         variant: {
             type: 'select',
             label: 'Badge Style',
@@ -517,6 +652,7 @@ export const TailwindBadgePill: ComponentConfig<any> = {
     },
     render: (props: any) => {
         const site = useSafeTenantSiteHelpers();
+        const apiBoundText = useBoundApiValue(props.apiSourceKey, props.customApiEndpoint, props.apiFieldPath, site);
         const variant = props.variant || 'eyebrow';
         const badgeStyleCls =
             variant === 'primary-solid'
@@ -534,6 +670,7 @@ export const TailwindBadgePill: ComponentConfig<any> = {
         if (props.textColor) inlineStyle.color = props.textColor;
         if (props.bgColor) inlineStyle.backgroundColor = props.bgColor;
         const wrapCls = resolveItemWrapperClasses(props, `flex items-center ${props.textAlignClass || 'text-left justify-start'}`);
+        const renderedVal = apiBoundText !== null ? apiBoundText : (site.interpolate(props.text) || 'Tag');
         return (
             <div ref={props.puck?.dragRef} className={wrapCls}>
                 <span className={`inline-flex items-center gap-1.5 ${badgeStyleCls} ${props.tailwindClasses || ''}`} style={inlineStyle}>
@@ -542,7 +679,7 @@ export const TailwindBadgePill: ComponentConfig<any> = {
                         nodeId={props.id}
                         propKey="text"
                         rawValue={props.text || ''}
-                        renderedValue={site.interpolate(props.text) || 'Tag'}
+                        renderedValue={renderedVal}
                         isEditing={Boolean(props.puck?.isEditing)}
                     />
                 </span>
@@ -556,7 +693,7 @@ export const TailwindButton: ComponentConfig<any> = {
     inline: true,
     fields: {
         label: { type: 'text', label: 'Button Label' },
-        href: { type: 'text', label: 'Link / Path' },
+        href: createHomeModulePathField('Home Module / Path / URL', '/admission/apply'),
         variant: {
             type: 'select',
             label: 'Style Preset (Primary / Secondary Shades)',
@@ -591,6 +728,7 @@ export const TailwindButton: ComponentConfig<any> = {
             ],
         },
         ...TAILWIND_ITEM_LAYOUT_FIELDS,
+        ...API_BINDING_FIELDS,
         bgColor: createColorPickerField('Custom Bg Shade'),
         textColor: createColorPickerField('Custom Text Shade'),
         tailwindClasses: { type: 'text', label: 'Extra Tailwind Classes' },
@@ -598,6 +736,9 @@ export const TailwindButton: ComponentConfig<any> = {
     defaultProps: {
         label: 'Apply Online',
         href: '/admission/apply',
+        apiSourceKey: '',
+        customApiEndpoint: '',
+        apiFieldPath: '',
         variant: 'primary',
         size: 'md',
         showArrow: false,
@@ -609,7 +750,12 @@ export const TailwindButton: ComponentConfig<any> = {
     },
     render: (props: any) => {
         const site = useSafeTenantSiteHelpers();
+        const apiBoundLabel = useBoundApiValue(props.apiSourceKey, props.customApiEndpoint, props.apiFieldPath, site);
         const isEditing = Boolean(props.puck?.isEditing);
+        const resolvedTarget = site.interpolate(props.href || '/') || '/';
+        if (!isEditing && !site.isPathAllowed(resolvedTarget)) {
+            return <></>;
+        }
         const v = props.variant || 'primary';
         const extra = String(props.tailwindClasses || '');
         let presetCls =
@@ -658,7 +804,7 @@ export const TailwindButton: ComponentConfig<any> = {
                     onClick={(e) => {
                         if (isEditing) e.preventDefault();
                     }}
-                    href={site.resolveHref(props.href || '/')}
+                    href={site.resolveHref(site.interpolate(props.href || '/') || '/')}
                     style={style}
                     className={`inline-flex items-center justify-center gap-1.5 font-semibold transition-all ${sizeCls} ${presetCls} ${props.tailwindClasses || ''}`}
                 >
@@ -666,7 +812,7 @@ export const TailwindButton: ComponentConfig<any> = {
                         nodeId={props.id}
                         propKey="label"
                         rawValue={props.label || 'Button'}
-                        renderedValue={site.interpolate(props.label) || 'Button'}
+                        renderedValue={apiBoundLabel !== null ? apiBoundLabel : (site.interpolate(props.label) || 'Button')}
                         isEditing={isEditing}
                     />
                     {props.showArrow && <FiArrowRight className="w-3.5 h-3.5" />}
@@ -776,9 +922,13 @@ export const TailwindLiveStatCard: ComponentConfig<any> = {
                 { label: 'Enrolled Students (totalStudents)', value: 'totalStudents' },
                 { label: 'Faculty Members (totalTeachers)', value: 'totalTeachers' },
                 { label: 'Class Programs (totalClasses)', value: 'totalClasses' },
+                { label: 'Student Clubs (totalClubs)', value: 'totalClubs' },
+                { label: 'Departments (totalDepartments)', value: 'totalDepartments' },
+                { label: 'Bind Any API Route Below', value: 'api_custom' },
                 { label: 'Custom Static Value', value: 'custom' },
             ],
         },
+        ...API_BINDING_FIELDS,
         label: { type: 'text', label: 'Top Label' },
         customValue: { type: 'text', label: 'Value (if Custom or Fallback)' },
         subtitle: { type: 'text', label: 'Subtitle' },
@@ -791,6 +941,9 @@ export const TailwindLiveStatCard: ComponentConfig<any> = {
     },
     defaultProps: {
         metricKey: 'totalStudents',
+        apiSourceKey: '',
+        customApiEndpoint: '',
+        apiFieldPath: '',
         label: 'Enrolled Students',
         customValue: '1,240',
         subtitle: 'Active Academic Cohort',
@@ -805,14 +958,19 @@ export const TailwindLiveStatCard: ComponentConfig<any> = {
         const site = useSafeTenantSiteHelpers();
         const cardStyleInfo = useThemeCardStyle();
         const [liveVal, setLiveVal] = useState<number | null>(null);
+        const boundApiVal = useBoundApiValue(
+            props.metricKey === 'api_custom' ? props.apiSourceKey : '',
+            props.customApiEndpoint,
+            props.apiFieldPath,
+            site
+        );
 
         useEffect(() => {
-            if (!site.isLive || !site.getApiEndpoint || props.metricKey === 'custom') return;
+            if (!site.isLive || !site.getApiEndpoint || props.metricKey === 'custom' || props.metricKey === 'api_custom') return;
             let cancelled = false;
-            fetch(site.getApiEndpoint('stats'))
-                .then((r) => (r.ok ? r.json() : null))
+            fetchTenantPublicApiCached(site.getApiEndpoint('stats'))
                 .then((data) => {
-                    const payload = data?.payload || data?.paylod;
+                    const payload = data?.stats || data?.payload || data?.paylod;
                     if (!cancelled && data?.success && payload && props.metricKey in payload) {
                         setLiveVal(Number(payload[props.metricKey] || 0));
                     }
@@ -824,11 +982,13 @@ export const TailwindLiveStatCard: ComponentConfig<any> = {
         }, [site.isLive, site.getApiEndpoint, props.metricKey]);
 
         const displayVal =
-            props.metricKey === 'custom'
-                ? props.customValue || '100%'
-                : liveVal !== null
-                    ? liveVal.toLocaleString()
-                    : props.customValue || (props.metricKey === 'totalTeachers' ? '68' : props.metricKey === 'totalClasses' ? '24' : '1,240');
+            props.metricKey === 'api_custom'
+                ? (boundApiVal ?? (props.customValue || '0'))
+                : props.metricKey === 'custom'
+                    ? props.customValue || '100%'
+                    : liveVal !== null
+                        ? liveVal.toLocaleString()
+                        : props.customValue || (props.metricKey === 'totalTeachers' ? '68' : props.metricKey === 'totalClasses' ? '24' : '1,240');
 
         const style: React.CSSProperties = { ...cardStyleInfo.cardStyle };
         if (props.bgColor) style.backgroundColor = props.bgColor;
@@ -1006,7 +1166,7 @@ export const TailwindCardBox: ComponentConfig<any> = {
         title: { type: 'text', label: 'Legacy Card Title (optional)' },
         subtitle: { type: 'text', label: 'Legacy Subtitle (optional)' },
         body: { type: 'textarea', label: 'Legacy Body Description (optional)' },
-        imageUrl: { type: 'text', label: 'Top Image URL (optional)' },
+        imageUrl: createThemeImagePickerField('Top Image (Theme Library / URL)', 'https://...'),
         ctaLabel: { type: 'text', label: 'Legacy Button Label (optional)' },
         ctaHref: { type: 'text', label: 'Legacy Button Path' },
         accentColor: createColorPickerField('Accent Shade'),
@@ -1156,6 +1316,7 @@ export const TailwindButtonRow: ComponentConfig<any> = {
     label: 'Tailwind Action Buttons',
     inline: true,
     fields: {
+        content: { type: 'slot' },
         alignment: {
             type: 'select',
             label: 'Horizontal Alignment',
@@ -1170,11 +1331,11 @@ export const TailwindButtonRow: ComponentConfig<any> = {
         ...TAILWIND_ITEM_LAYOUT_FIELDS,
         buttons: {
             type: 'array',
-            label: 'Buttons',
+            label: 'Legacy Buttons (optional)',
             getItemSummary: (item: any) => item.label || 'Button',
             arrayFields: {
                 label: { type: 'text', label: 'Label' },
-                href: { type: 'text', label: 'Link / Path' },
+                href: createHomeModulePathField('Home Module / Path / URL', '/admission/apply'),
                 variant: {
                     type: 'select',
                     label: 'Style Preset (Primary / Secondary Shades)',
@@ -1195,23 +1356,27 @@ export const TailwindButtonRow: ComponentConfig<any> = {
         tailwindClasses: { type: 'text', label: 'Row Container Classes' },
     },
     defaultProps: {
+        content: [
+            { type: 'TailwindButton', props: { label: 'Apply Online', href: '/admission/apply', variant: 'primary' } },
+            { type: 'TailwindButton', props: { label: 'Contact Campus', href: '/contact', variant: 'outline' } },
+        ],
         alignment: 'justify-start',
         widthSpanClass: '',
-        buttons: [
-            { label: 'Apply Online', href: '/admission/apply', variant: 'primary', bgColor: '', textColor: '', tailwindClasses: '' },
-            { label: 'Contact Campus', href: '/contact', variant: 'outline', bgColor: '', textColor: '', tailwindClasses: '' },
-        ],
+        buttons: [],
         tailwindClasses: 'py-2',
     },
     render: (props: any) => {
         const site = useSafeTenantSiteHelpers();
         const isEditing = Boolean(props.puck?.isEditing);
+        const ContentSlot = props.content;
         const alignment = props.alignment || 'justify-start';
-        const buttons = props.buttons || [];
+        const buttons = Array.isArray(props.buttons) ? props.buttons : [];
         const wrapCls = resolveItemWrapperClasses(props, `flex flex-wrap items-center gap-3 ${alignment} ${props.tailwindClasses || ''}`);
         return (
             <div ref={props.puck?.dragRef} className={wrapCls}>
-                {(buttons || []).map((btn: any, i: number) => {
+                {buttons
+                    .filter((btn: any) => isEditing || site.isPathAllowed(site.interpolate(btn?.href || '/') || '/'))
+                    .map((btn: any, i: number) => {
                     const presetCls =
                         btn.variant === 'secondary'
                             ? 'bg-secondary hover:bg-secondary-dark text-white shadow-sm'
@@ -1244,6 +1409,9 @@ export const TailwindButtonRow: ComponentConfig<any> = {
                         </Link>
                     );
                 })}
+                {typeof ContentSlot === 'function' ? (
+                    <ContentSlot minEmptyHeight={buttons.length > 0 && !isEditing ? 0 : 40} collisionAxis="dynamic" className={`flex flex-wrap items-center gap-3 ${alignment}`} />
+                ) : null}
             </div>
         );
     },
@@ -1253,7 +1421,8 @@ export const TailwindMediaBox: ComponentConfig<any> = {
     label: 'Tailwind Media / Image Box',
     inline: true,
     fields: {
-        imageUrl: { type: 'text', label: 'Image URL' },
+        imageUrl: createThemeImagePickerField('Image (Theme Library / Cloudinary / URL)', 'https://...'),
+        ...API_BINDING_FIELDS,
         alt: { type: 'text', label: 'Alt Text' },
         caption: { type: 'text', label: 'Optional Caption' },
         aspectClass: {
@@ -1281,6 +1450,9 @@ export const TailwindMediaBox: ComponentConfig<any> = {
     },
     defaultProps: {
         imageUrl: '',
+        apiSourceKey: '',
+        customApiEndpoint: '',
+        apiFieldPath: '',
         alt: 'Campus showcase',
         caption: '',
         aspectClass: 'aspect-[16/9]',
@@ -1292,19 +1464,23 @@ export const TailwindMediaBox: ComponentConfig<any> = {
     },
     render: (props: any) => {
         const site = useSafeTenantSiteHelpers();
+        const apiImageVal = useBoundApiValue(props.apiSourceKey, props.customApiEndpoint, props.apiFieldPath, site);
+        const rawInterpolatedImg = props.imageUrl ? site.interpolate(props.imageUrl) : '';
+        const resolvedImgUrl =
+            apiImageVal || (rawInterpolatedImg && !rawInterpolatedImg.includes('{{') ? rawInterpolatedImg : '');
         const box = resolveTailwindBoxStyle(props, `relative overflow-hidden ${props.aspectClass || 'aspect-[16/9]'}`);
         const wrapCls = resolveItemWrapperClasses({ visibilityClass: props.visibilityClass, selfAlignClass: props.selfAlignClass, widthSpanClass: props.widthSpanClass, rowSpanClass: props.rowSpanClass, flexBasisClass: props.flexBasisClass, orderClass: props.orderClass }, 'space-y-2');
         return (
             <figure ref={props.puck?.dragRef} className={wrapCls || 'w-full space-y-2'}>
                 <div className={box.className} style={box.style}>
-                    {props.imageUrl ? (
-                        <img draggable={false} src={props.imageUrl} alt={props.alt || 'Image'} className={`w-full h-full ${props.objectFitClass || 'object-cover'}`} />
+                    {resolvedImgUrl ? (
+                        <img draggable={false} src={resolvedImgUrl} alt={site.interpolate(props.alt) || 'Image'} className={`w-full h-full ${props.objectFitClass || 'object-cover'}`} />
                     ) : (
                         <div className="w-full h-full min-h-[160px] p-6 flex flex-col items-center justify-center text-center gap-2 text-slate-500 dark:text-slate-400">
                             <div className="w-11 h-11 rounded-2xl bg-primary/10 dark:bg-primary/20 text-primary dark:text-primary-light flex items-center justify-center">
                                 <FiBookOpen className="w-5 h-5" />
                             </div>
-                            <span className="text-xs font-medium">{props.alt || site.schoolName}</span>
+                            <span className="text-xs font-medium">{site.interpolate(props.alt) || site.schoolName}</span>
                         </div>
                     )}
                 </div>

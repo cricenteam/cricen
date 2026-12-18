@@ -8,11 +8,12 @@ import {
     ThemeCardRecord,
     ThemeCardStyles,
     ThemeDesignTokens,
+    ThemeImageRecord,
     ThemePageRecord,
 } from 'src/lib/themes/types';
 import { matchThemePageByPath } from 'src/lib/themes/homePagesPreset';
 import { calculateColorShades } from 'src/lib/utils/colors';
-import { getWebsiteFontStack, buildGoogleFontsStylesheetUrl } from 'src/lib/themes/fonts';
+import { getWebsiteFontStack, NORMAL_SYSTEM_SANS_STACK } from 'src/lib/themes/fonts';
 
 export interface TenantThemeContextValue {
     activeTheme: CreatorThemeRecord | null;
@@ -23,6 +24,7 @@ export interface TenantThemeContextValue {
     findPageBySlug: (slug: string) => ThemePageRecord | null;
     cards: ThemeCardRecord[];
     findCardByKey: (cardKey: string) => ThemeCardRecord | null;
+    images: ThemeImageRecord[];
     homepage: ThemePageRecord | null;
     refreshTheme: () => Promise<void>;
     previewDarkMode?: boolean;
@@ -37,6 +39,7 @@ const DEFAULT_CONTEXT_VALUE: TenantThemeContextValue = {
     findPageBySlug: () => null,
     cards: [],
     findCardByKey: () => null,
+    images: [],
     homepage: null,
     refreshTheme: async () => {},
     previewDarkMode: false,
@@ -146,7 +149,7 @@ export function useThemeCardStyle() {
 }
 
 function buildFontStack(font?: string): string {
-    return getWebsiteFontStack(font, 'Inter');
+    return getWebsiteFontStack(font, 'sans');
 }
 
 export function TenantThemeProvider({
@@ -206,6 +209,10 @@ export function TenantThemeProvider({
         () => (Array.isArray(activeTheme?.cards) ? activeTheme!.cards : []),
         [activeTheme]
     );
+    const images = useMemo<ThemeImageRecord[]>(
+        () => (Array.isArray(activeTheme?.images) ? activeTheme!.images : []),
+        [activeTheme]
+    );
 
     const homepage = useMemo(() => {
         if (!pages.length) return null;
@@ -239,14 +246,8 @@ export function TenantThemeProvider({
         if (!hasCustomTheme) return '';
         const primaryShades = calculateColorShades(designTokens.primaryColor, '#1e40af');
         const secondaryShades = calculateColorShades(designTokens.secondaryColor, '#0f172a');
-        const hasExplicitBodyFont = Boolean(designTokens.bodyFont && designTokens.bodyFont !== 'sans');
-        const hasExplicitHeadingFont = Boolean(designTokens.headingFont && designTokens.headingFont !== 'sans');
-        const headingStack = hasExplicitHeadingFont
-            ? buildFontStack(designTokens.headingFont)
-            : `var(--website-font-heading, ${buildFontStack(designTokens.headingFont)})`;
-        const bodyStack = hasExplicitBodyFont
-            ? buildFontStack(designTokens.bodyFont)
-            : `var(--website-font-body, ${buildFontStack(designTokens.bodyFont)})`;
+        const headingStack = NORMAL_SYSTEM_SANS_STACK;
+        const bodyStack = NORMAL_SYSTEM_SANS_STACK;
         const customCss = [designTokens.customCss || '', cardStyles.customCss || ''].filter(Boolean).join('\n');
 
         return `
@@ -295,14 +296,12 @@ export function TenantThemeProvider({
           .tenant-home-theme-scope h4 {
             font-family: ${headingStack};
           }
+          .tenant-home-theme-scope .font-serif {
+            font-family: ${bodyStack} !important;
+          }
           ${customCss}
         `;
     }, [hasCustomTheme, designTokens, cardStyles]);
-
-    const themeGoogleFontsUrl = useMemo(() => {
-        if (!hasCustomTheme) return null;
-        return buildGoogleFontsStylesheetUrl([designTokens.bodyFont, designTokens.headingFont]);
-    }, [hasCustomTheme, designTokens.bodyFont, designTokens.headingFont]);
 
     const value = useMemo<TenantThemeContextValue>(
         () => ({
@@ -314,16 +313,16 @@ export function TenantThemeProvider({
             findPageBySlug,
             cards,
             findCardByKey,
+            images,
             homepage,
             refreshTheme,
             previewDarkMode,
         }),
-        [activeTheme, hasCustomTheme, designTokens, cardStyles, pages, findPageBySlug, cards, findCardByKey, homepage, refreshTheme, previewDarkMode]
+        [activeTheme, hasCustomTheme, designTokens, cardStyles, pages, findPageBySlug, cards, findCardByKey, images, homepage, refreshTheme, previewDarkMode]
     );
 
     return (
         <TenantThemeContext.Provider value={value}>
-            {themeGoogleFontsUrl && <link rel="stylesheet" href={themeGoogleFontsUrl} />}
             {hasCustomTheme && scopedStyles && (
                 <style dangerouslySetInnerHTML={{ __html: scopedStyles }} />
             )}

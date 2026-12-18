@@ -108,7 +108,7 @@ export function ThemedSidebarRenderer({
             />
             <div
                 onClickCapture={handleDrawerClickCapture}
-                className={`relative z-10 h-full w-80 max-w-[88vw] shadow-2xl flex flex-col overflow-hidden bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 ${position === 'left'
+                className={`relative z-10 h-dvh max-h-dvh w-80 max-w-[88vw] shadow-2xl flex flex-col overflow-hidden bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 ${position === 'left'
                     ? 'border-r border-slate-200 dark:border-slate-800'
                     : 'border-l border-slate-200 dark:border-slate-800'
                 }`}
@@ -116,7 +116,7 @@ export function ThemedSidebarRenderer({
                 {hasDrawerBlock ? (
                     <Render config={getPuckConfigForSurface('sidebar')} data={injectedData} />
                 ) : (
-                    <aside className="w-full h-full flex flex-col justify-between overflow-y-auto">
+                    <aside className="w-full h-full min-h-0 flex flex-col justify-between overflow-y-auto overscroll-contain">
                         <Render config={getPuckConfigForSurface('sidebar')} data={injectedData} />
                     </aside>
                 )}

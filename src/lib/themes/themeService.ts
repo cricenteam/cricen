@@ -11,6 +11,7 @@ import {
     ThemeRecord,
     ThemePageRecord,
     CreatorThemeRecord,
+    ThemeImageRecord,
 } from './types';
 import {
     buildDefaultThemeCards,
@@ -178,6 +179,23 @@ export async function listDeveloperThemes(filters: { status?: string; search?: s
     return (res.rows || []).map(hydrateThemeRow);
 }
 
+async function listThemeImagesByThemeId(themeId: number): Promise<ThemeImageRecord[]> {
+    if (!themeId) return [];
+    const res = await queryDb(
+        `SELECT id, theme_id, title, image, image_id, created_by_developer_id, created_at, updated_at
+         FROM website_theme_images
+         WHERE theme_id = $1
+         ORDER BY id DESC`,
+        [themeId]
+    );
+    return (res.rows || []).map((r: any) => ({
+        ...r,
+        id: Number(r.id),
+        theme_id: Number(r.theme_id),
+        created_by_developer_id: r.created_by_developer_id ? Number(r.created_by_developer_id) : null,
+    }));
+}
+
 export async function getDeveloperThemeWithPages(themeId: number): Promise<ThemeRecord | null> {
     const res = await queryDb(
         `SELECT t.*, d.name AS created_by_name
@@ -187,13 +205,17 @@ export async function getDeveloperThemeWithPages(themeId: number): Promise<Theme
         [themeId]
     );
     if (!res.rows.length) return null;
-    const pagesRes = await queryDb(
-        `SELECT * FROM themes_pages WHERE theme_id = $1 ORDER BY is_homepage DESC, sort_order ASC, id ASC`,
-        [themeId]
-    );
+    const [pagesRes, images] = await Promise.all([
+        queryDb(
+            `SELECT * FROM themes_pages WHERE theme_id = $1 ORDER BY is_homepage DESC, sort_order ASC, id ASC`,
+            [themeId]
+        ),
+        listThemeImagesByThemeId(themeId),
+    ]);
     const theme = hydrateThemeRow(res.rows[0]);
     theme.pages = (pagesRes.rows || []).map(hydratePageRow);
     theme.pages_count = theme.pages.length;
+    theme.images = images;
     return theme;
 }
 
@@ -455,11 +477,19 @@ export async function deleteDeveloperTheme(themeId: number): Promise<boolean> {
         throw new Error('Cannot delete the default theme. Set another published theme as default first.');
     }
     const oldImageId: string | null = checkRes.rows[0].cover_image_id || null;
+    const themeAssetRes = await queryDb(`SELECT image_id FROM website_theme_images WHERE theme_id = $1`, [themeId]);
     const res = await queryDb(`DELETE FROM website_themes WHERE id = $1 RETURNING id`, [themeId]);
-    if (res.rows.length > 0 && oldImageId) {
-        const sharedCheck = await queryDb(`SELECT 1 FROM custom_themes WHERE cover_image_id = $1 LIMIT 1`, [oldImageId]);
-        if (!sharedCheck.rows.length) {
-            await deleteImage(oldImageId).catch(() => {});
+    if (res.rows.length > 0) {
+        for (const assetRow of themeAssetRes.rows || []) {
+            if (assetRow.image_id) {
+                await deleteImage(assetRow.image_id).catch(() => {});
+            }
+        }
+        if (oldImageId) {
+            const sharedCheck = await queryDb(`SELECT 1 FROM custom_themes WHERE cover_image_id = $1 LIMIT 1`, [oldImageId]);
+            if (!sharedCheck.rows.length) {
+                await deleteImage(oldImageId).catch(() => {});
+            }
         }
     }
     return res.rows.length > 0;
@@ -624,6 +654,7 @@ export async function getCreatorThemeWithPages(customThemeId: number, creatorId?
     const theme = hydrateCreatorThemeRow(res.rows[0]);
     theme.pages = (pagesRes.rows || []).map(hydratePageRow);
     theme.pages_count = theme.pages.length;
+    theme.images = theme.theme_id ? await listThemeImagesByThemeId(theme.theme_id) : [];
     return theme;
 }
 
@@ -1361,12 +1392,15 @@ export async function getDefaultDeveloperThemeForWebsite(websiteId?: number, pre
     }
     if (!defRow) return null;
 
-    const pagesRes = await queryDb(
-        `SELECT * FROM themes_pages
-         WHERE theme_id = $1 AND is_published = TRUE
-         ORDER BY is_homepage DESC, sort_order ASC, id ASC`,
-        [defRow.id]
-    );
+    const [pagesRes, images] = await Promise.all([
+        queryDb(
+            `SELECT * FROM themes_pages
+             WHERE theme_id = $1 AND is_published = TRUE
+             ORDER BY is_homepage DESC, sort_order ASC, id ASC`,
+            [defRow.id]
+        ),
+        listThemeImagesByThemeId(Number(defRow.id)),
+    ]);
     const hydrated = hydrateCreatorThemeRow({
         ...defRow,
         creator_id: 0,
@@ -1377,6 +1411,7 @@ export async function getDefaultDeveloperThemeForWebsite(websiteId?: number, pre
     hydrated.is_default_theme = !preferredThemeId;
     hydrated.pages = (pagesRes.rows || []).map(hydratePageRow);
     hydrated.pages_count = hydrated.pages.length;
+    hydrated.images = images;
     return hydrated;
 }
 
@@ -1412,12 +1447,16 @@ export async function getActiveTenantFrontendTheme(websiteId: number): Promise<C
         return getDefaultDeveloperThemeForWebsite(websiteId, wRow?.theme_id || null);
     }
 
-    const pagesRes = await queryDb(
-        `SELECT * FROM custom_pages WHERE custom_theme_id = $1 AND is_published = TRUE ORDER BY is_homepage DESC, sort_order ASC, id ASC`,
-        [row.id]
-    );
+    const [pagesRes, themeImages] = await Promise.all([
+        queryDb(
+            `SELECT * FROM custom_pages WHERE custom_theme_id = $1 AND is_published = TRUE ORDER BY is_homepage DESC, sort_order ASC, id ASC`,
+            [row.id]
+        ),
+        row.theme_id ? listThemeImagesByThemeId(Number(row.theme_id)) : Promise.resolve([]),
+    ]);
     const theme = hydrateCreatorThemeRow(row);
     theme.pages = (pagesRes.rows || []).map(hydratePageRow);
     theme.pages_count = theme.pages.length;
+    theme.images = themeImages;
     return theme;
 }

@@ -9,7 +9,7 @@ import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import { useTenantTheme } from 'src/component/themes/TenantThemeContext';
 import { ThemedSidebarRenderer } from 'src/component/themes/ThemeRenderer';
 import { resolvePrimaryNavbarPoint } from 'src/lib/modules/academicNavbarHelper';
-import { isHomePathAllowed } from 'src/lib/modules/homeModuleAccess';
+import { isWebsiteDestinationAllowed } from 'src/lib/modules/homeModuleAccess';
 import { SCHOOL_NAME } from 'src/lib/database/secret';
 const linkGroups = [
     {
@@ -18,11 +18,15 @@ const linkGroups = [
             { label: 'Home', path: '/' },
             { label: 'About', path: '/about' },
             { label: 'Mission', path: '/about/mission' },
+            { label: 'Vision', path: '/about/vision' },
             { label: 'History', path: '/about/history' },
+            { label: 'Governing Board', path: '/about/board' },
+            { label: 'Campus Grounds', path: '/about/campus' },
             { label: 'Departments', path: '/departments' },
+            { label: 'Classes', path: '/classes' },
+            { label: 'Courses', path: '/courses' },
             { label: 'Clubs', path: '/clubs' },
             { label: 'Faculty', path: '/teachers' },
-            { label: 'Classes', path: '/classes' },
             { label: 'Facilities', path: '/facilities' },
             { label: 'Hostels', path: '/facilities/hostels' },
             { label: 'Classrooms', path: '/facilities/classrooms' },
@@ -37,7 +41,7 @@ const linkGroups = [
             { label: 'Events', path: '/events' },
             { label: 'News', path: '/news' },
             { label: 'Awards', path: '/awards' },
-            { label: 'Announcements', path: '/club-news' },
+            { label: 'Club Announcements', path: '/club-news' },
             { label: 'Gallery', path: '/gallery' },
         ],
     },
@@ -45,6 +49,9 @@ const linkGroups = [
         title: 'Admissions',
         links: [
             { label: 'Admission', path: '/admission' },
+            { label: 'Apply Online', path: '/admission/apply' },
+            { label: 'Admit Card', path: '/admission/admit-card' },
+            { label: 'Pay Fees', path: '/pay' },
             { label: 'Fees', path: '/student-fees' },
             { label: 'Results', path: '/results' },
         ],
@@ -70,11 +77,10 @@ const linkGroups = [
 const Sidebar = () => {
     const { t } = useTranslation('common');
     const { sidebar, setSidebar, website, slug, websiteSettings, departments, classes, sessions, sections, academicConfig, tenantUrl, primaryColor, } = useContext<any>(TenantWebsiteContext);
-    const checkAllowed = (path: string) => isHomePathAllowed(
+    const checkAllowed = (path: string) => isWebsiteDestinationAllowed(
         path,
-        website?.allowed_home_module_paths,
-        slug || website?.slug || website?.subdomain,
-        Boolean(website?.package_id || website?.package?.id)
+        website,
+        slug || website?.slug || website?.subdomain
     );
     const primaryNav = resolvePrimaryNavbarPoint({
         academicConfig: academicConfig || website?.academic_config || website?.academicConfig,
@@ -128,7 +134,7 @@ const Sidebar = () => {
           <motion.aside initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', damping: 26, stiffness: 260 }} className="relative w-76 max-w-[85vw] h-full bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 flex flex-col justify-between shadow-2xl border-l border-slate-200 dark:border-slate-800 z-10" aria-label={t("Mobile Navigation")}>
             <div className="px-5 py-4 text-white flex items-center justify-between shadow-xs" style={{ backgroundColor: navBg }}>
               <div className="min-w-0 pr-2">
-                <h2 className="text-sm font-serif font-medium tracking-tight truncate text-white">
+                <h2 className="text-sm font-sans font-medium tracking-tight truncate text-white">
                   {schoolName}
                 </h2>
                 <span className="text-[10px] uppercase tracking-wider text-white/80 block font-mono">
@@ -172,14 +178,20 @@ const Sidebar = () => {
                 <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{t('controls.language')}</span>
                 <LanguageSwitcher variant="compact" scope="website" />
               </div>
-              <div className="grid grid-cols-2 gap-2">
-                <Link href={tenantUrl('/auth/student')} onClick={closeSidebar} className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-primary text-xs font-semibold transition-all shadow-2xs text-center">
-                  {t('Student')}
-                </Link>
-                <Link href={tenantUrl('/auth/access')} onClick={closeSidebar} className="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-900 text-xs font-semibold transition-all shadow-2xs text-center">
-                  {t('nav.staffPortal')}
-                </Link>
-              </div>
+              {(checkAllowed('/auth/student') || checkAllowed('/auth/access')) && (
+                <div className="grid grid-cols-2 gap-2">
+                  {checkAllowed('/auth/student') && (
+                    <Link href={tenantUrl('/auth/student')} onClick={closeSidebar} className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-primary text-xs font-semibold transition-all shadow-2xs text-center">
+                      {t('Student')}
+                    </Link>
+                  )}
+                  {checkAllowed('/auth/access') && (
+                    <Link href={tenantUrl('/auth/access')} onClick={closeSidebar} className="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-900 text-xs font-semibold transition-all shadow-2xs text-center">
+                      {t('nav.staffPortal')}
+                    </Link>
+                  )}
+                </div>
+              )}
             </div>
           </motion.aside>
         </div>)}

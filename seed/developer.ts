@@ -1,5 +1,8 @@
+import path from 'path';
+import { fileURLToPath } from 'url';
 import bcrypt from 'bcryptjs';
-import { pool, query } from './db';
+import { pool, query } from './db.ts';
+import { seedPlatformModules } from './modules.ts';
 
 export interface SystemRole {
   name: string;
@@ -12,13 +15,13 @@ export const SYSTEM_ROLES: SystemRole[] = [
   {
     name: 'Super Admin',
     slug: 'super-admin',
-    description: 'Unrestricted master platform developer access to all 41 modules and system settings',
+    description: 'Unrestricted master platform developer access across all developer modules and permissions',
     is_system: true,
   },
   {
     name: 'Full Stack Developer',
     slug: 'developer',
-    description: 'Platform core engineer with access to tasks, websites, modules, templates, and releases',
+    description: 'Platform core engineer with access to tasks, websites, modules, templates, themes, and releases',
     is_system: true,
   },
   {
@@ -30,31 +33,39 @@ export const SYSTEM_ROLES: SystemRole[] = [
   {
     name: 'Content Manager',
     slug: 'content-manager',
-    description: 'Editorial and documentation manager for blogs, policies, FAQs, tutorials, and notices',
+    description: 'Editorial manager for blogs, policies, FAQs, tutorials, updates, and notices',
     is_system: true,
   },
   {
     name: 'Finance Administrator',
     slug: 'finance-admin',
-    description: 'Billing administrator managing subscriptions, packages, payments, and payroll',
+    description: 'Billing & equity administrator managing packages, purchases, payments, subscriptions, payroll, and accounting',
     is_system: true,
   },
 ];
 
 export async function seedDeveloper(options: any = {}): Promise<{
   success: boolean;
-  developer_id: any;
+  developer_id: number;
   email: string;
-  role_id: any;
+  role_id: number;
   roles_seeded: number;
   permissions_granted: number;
 }> {
   console.log('\n======================================================');
-  console.log('3. SEEDING DEVELOPER ROLES, PERMISSIONS & ACCOUNTS');
+  console.log('3. SEEDING DEVELOPER WITH FULL DEVELOPER MODULE ACCESS');
   console.log('======================================================');
 
-  console.log(`-> Seeding ${SYSTEM_ROLES.length} system developer roles into "developer_roles"...`);
-  const roleMap: Record<string, any> = {};
+  let allModulesRes = await query('SELECT id, slug, name FROM modules WHERE is_active = TRUE ORDER BY id ASC');
+  if (!allModulesRes.rows || allModulesRes.rows.length === 0) {
+    console.log('-> No active developer modules found in "modules"; seeding platform developer modules first...');
+    await seedPlatformModules();
+    allModulesRes = await query('SELECT id, slug, name FROM modules WHERE is_active = TRUE ORDER BY id ASC');
+  }
+  const allModules = allModulesRes.rows || [];
+
+  console.log(`-> Upserting ${SYSTEM_ROLES.length} system developer roles into "developer_roles"...`);
+  const roleMap: Record<string, number> = {};
   for (const r of SYSTEM_ROLES) {
     const res = await query(
       `INSERT INTO developer_roles (name, slug, description, is_system, is_active, updated_at)
@@ -65,18 +76,14 @@ export async function seedDeveloper(options: any = {}): Promise<{
          is_system = EXCLUDED.is_system,
          is_active = TRUE,
          updated_at = CURRENT_TIMESTAMP
-       RETURNING id, slug, name`,
+       RETURNING id, slug`,
       [r.name, r.slug, r.description, r.is_system]
     );
-    roleMap[res.rows[0].slug] = res.rows[0].id;
+    roleMap[res.rows[0].slug] = Number(res.rows[0].id);
   }
-  console.log(`✓ Seeded ${Object.keys(roleMap).length} developer roles in "developer_roles".`);
-
-  const allModulesRes = await query('SELECT id, slug, name FROM modules ORDER BY id ASC');
-  const allModules = allModulesRes.rows || [];
 
   const superAdminRoleId = roleMap['super-admin'];
-  console.log(`-> Assigning full permissions across all ${allModules.length} modules to Super Admin role (#${superAdminRoleId})...`);
+  console.log(`-> Granting FULL CRUD (view/create/edit/delete) across all ${allModules.length} modules to Super Admin role (#${superAdminRoleId})...`);
   let permsCount = 0;
   for (const mod of allModules) {
     await query(
@@ -92,13 +99,29 @@ export async function seedDeveloper(options: any = {}): Promise<{
     );
     permsCount++;
   }
-  console.log(`✓ Granted ${permsCount} permissions to Super Admin role in "developer_role_permissions".`);
+  console.log(`✓ Granted full permissions for ${permsCount} modules in "developer_role_permissions".`);
 
   const roleGrants: Record<string, string[]> = {
-    developer: ['overview', 'developers', 'websites', 'blogs', 'themes', 'packages', 'features', 'modules', 'tasks', 'updates', 'notices', 'tutorials', 'templates', 'profile', 'settings'],
-    'support-specialist': ['overview', 'live-chats', 'chats', 'contacts', 'support', 'reviews', 'reports', 'spams', 'leads', 'subscribers', 'profile'],
-    'content-manager': ['overview', 'blogs', 'faqs', 'notices', 'tutorials', 'policies', 'updates', 'profile'],
-    'finance-admin': ['overview', 'packages', 'purchases', 'payments', 'subscriptions', 'payroll', 'my-salaries', 'profile'],
+    developer: [
+      'console', 'overview', 'notifications', 'developers', 'websites', 'creators',
+      'blogs', 'themes', 'packages', 'features', 'modules', 'tasks', 'updates',
+      'notices', 'notice-board', 'tutorials', 'templates', 'developer-id',
+      'projects', 'apps', 'profile', 'settings',
+    ],
+    'support-specialist': [
+      'console', 'overview', 'notifications', 'live-chats', 'chats', 'contacts',
+      'support', 'reviews', 'reports', 'spams', 'leads', 'subscribers',
+      'notice-board', 'facebook-messages', 'instagram-messages', 'whatsapp-messages', 'meta', 'profile',
+    ],
+    'content-manager': [
+      'console', 'overview', 'notifications', 'blogs', 'faqs', 'notices',
+      'notice-board', 'tutorials', 'policies', 'updates', 'careers', 'profile',
+    ],
+    'finance-admin': [
+      'console', 'overview', 'notifications', 'packages', 'promos', 'purchases',
+      'payments', 'subscriptions', 'payroll', 'my-salaries', 'expenses',
+      'shareholders', 'investments', 'monthly-accounting', 'withdraws', 'cashflow', 'profile',
+    ],
   };
 
   for (const [roleSlug, modSlugs] of Object.entries(roleGrants)) {
@@ -119,18 +142,21 @@ export async function seedDeveloper(options: any = {}): Promise<{
       );
     }
   }
-  console.log('✓ Configured module permissions for Developer, Support, Content, and Finance roles.');
+  console.log('✓ Synced secondary developer role permissions.');
 
-  const name = options.name || 'Tanvir Ahmmed';
-  const email = (options.email || 'tanvir004006@gmail.com').toLowerCase().trim();
-  const rawPassword = options.password || '12345678';
-  const phone = options.phone || '+8801700000000';
-  const bio = options.bio || options.designation || 'Platform Super Admin & Lead Architect';
+  const name = String(options.name || process.env.DEV_NAME || 'Tanvir Ahmmed').trim();
+  const email = String(options.email || process.env.DEV_EMAIL || 'tanvir004006@gmail.com').toLowerCase().trim();
+  const rawPassword = String(options.password || process.env.DEV_PASSWORD || '12345678');
+  const phone = String(options.phone || process.env.DEV_PHONE || '+8801700000000').trim();
+  const bio = String(options.bio || options.designation || 'Platform Super Admin & Lead Architect').trim();
 
-  console.log(`-> Ensuring developer account ${email} with Super Admin role...`);
-  const existingDev = await query('SELECT id FROM developers WHERE email = $1', [email]);
+  console.log(`-> Ensuring developer account ${email} with Super Admin role (#${superAdminRoleId})...`);
+  const existingDev = await query(
+    'SELECT id, email, phone FROM developers WHERE LOWER(email) = LOWER($1) OR phone = $2 ORDER BY id ASC LIMIT 1',
+    [email, phone]
+  );
 
-  let devId;
+  let devId: number;
   if (existingDev.rows.length === 0) {
     const hashedPassword = await bcrypt.hash(rawPassword, 10);
     const insertRes = await query(
@@ -138,20 +164,28 @@ export async function seedDeveloper(options: any = {}): Promise<{
          role_id, name, email, phone, password,
          is_active, email_verified, bio, created_at, updated_at
        ) VALUES ($1, $2, $3, $4, $5, TRUE, TRUE, $6, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
-       RETURNING id, name, email, bio`,
+       RETURNING id`,
       [superAdminRoleId, name, email, phone, hashedPassword, bio]
     );
-    devId = insertRes.rows[0].id;
-    console.log(`✓ Created new developer account #${devId} (${email}) with Super Admin role.`);
+    devId = Number(insertRes.rows[0].id);
+    console.log(`✓ Created developer account #${devId} (${email}) with full developer module access.`);
   } else {
-    devId = existingDev.rows[0].id;
+    devId = Number(existingDev.rows[0].id);
     await query(
       `UPDATE developers
-       SET role_id = $1, name = $2, phone = $3, bio = COALESCE(NULLIF($4, ''), bio), is_active = TRUE, email_verified = TRUE, updated_at = CURRENT_TIMESTAMP
+       SET role_id = $1,
+           name = $2,
+           email = $3,
+           bio = COALESCE(NULLIF($4, ''), bio),
+           is_active = TRUE,
+           email_verified = TRUE,
+           locked_until = NULL,
+           failed_login_attempts = 0,
+           updated_at = CURRENT_TIMESTAMP
        WHERE id = $5`,
-      [superAdminRoleId, name, phone, bio, devId]
+      [superAdminRoleId, name, email, bio, devId]
     );
-    console.log(`✓ Existing developer account #${devId} (${email}) linked to Super Admin role.`);
+    console.log(`✓ Updated developer account #${devId} (${email}) with Super Admin full developer module access.`);
   }
 
   return {
@@ -164,10 +198,16 @@ export async function seedDeveloper(options: any = {}): Promise<{
   };
 }
 
-if (typeof require !== 'undefined' && require.main === module) {
+const isMain =
+  (typeof require !== 'undefined' && require.main === module) ||
+  (typeof process !== 'undefined' &&
+    Boolean(process.argv[1]) &&
+    path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url)));
+
+if (isMain) {
   seedDeveloper()
     .then((res) => {
-      console.log('\nDeveloper roles and account successfully seeded!', res);
+      console.log('\nDeveloper account & full module permissions seeded successfully!', res);
       process.exit(0);
     })
     .catch((err) => {

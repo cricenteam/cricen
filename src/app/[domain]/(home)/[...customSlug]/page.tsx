@@ -18,7 +18,7 @@ async function resolveThemePageForRequest(paramsInput: any) {
     if (!website?.id) return null;
 
     const tenantSlug = String(website.slug || website.subdomain || resolvedParams?.domain || '');
-    const hasSubscriptionPackage = Boolean(website?.package_id || website?.package?.id);
+    const hasSubscriptionPackage = Boolean(website?.package_id || website?.package?.id || website?.subscription_id);
     const allowedPaths = Array.isArray(website?.allowed_home_module_paths) ? website.allowed_home_module_paths : null;
     if (!isHomePathAllowed(`/${pageSlug}`, allowedPaths, tenantSlug, hasSubscriptionPackage)) {
         return {

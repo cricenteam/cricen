@@ -3090,6 +3090,21 @@ CREATE OR REPLACE TRIGGER update_themes_pages_updated_at
     BEFORE UPDATE ON themes_pages
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
+CREATE TABLE IF NOT EXISTS website_theme_images (
+    id BIGSERIAL PRIMARY KEY,
+    theme_id BIGINT NOT NULL REFERENCES website_themes(id) ON DELETE CASCADE,
+    title VARCHAR(255) NOT NULL DEFAULT '',
+    image TEXT NOT NULL,
+    image_id VARCHAR(255) NOT NULL,
+    created_by_developer_id BIGINT REFERENCES developers(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_website_theme_images_theme_id ON website_theme_images(theme_id, id DESC);
+CREATE OR REPLACE TRIGGER update_website_theme_images_updated_at
+    BEFORE UPDATE ON website_theme_images
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
 CREATE TABLE IF NOT EXISTS custom_themes (
     id BIGSERIAL PRIMARY KEY,
     creator_id BIGINT NOT NULL REFERENCES creators(id) ON DELETE CASCADE,
@@ -6510,5 +6525,59 @@ SELECT DISTINCT pcm.package_id, cm.id
 FROM package_control_modules pcm
 JOIN website_control_modules ref ON ref.id = pcm.control_module_id AND ref.slug IN ('academic-year', 'class-setup', 'departments', 'routine')
 JOIN website_control_modules cm ON cm.slug = 'semesters'
+ON CONFLICT (package_id, control_module_id) DO NOTHING;
+
+-- ----------------------------------------------------------------------------
+-- 17E. WEBSITE EDUCATIONAL EXPENSES TABLE (Public Fee & Expense Showcase)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_educational_expenses (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    department_id BIGINT REFERENCES website_departments(id) ON DELETE SET NULL,
+    class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
+    section_id BIGINT REFERENCES website_sections(id) ON DELETE SET NULL,
+    session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
+    semester_id BIGINT REFERENCES website_semesters(id) ON DELETE SET NULL,
+    title VARCHAR(255) NOT NULL,
+    expense_type VARCHAR(100) NOT NULL DEFAULT 'tuition',
+    frequency VARCHAR(50) NOT NULL DEFAULT 'monthly'
+        CHECK (frequency IN ('monthly', 'semester', 'term', 'quarterly', 'yearly', 'one_time')),
+    amount NUMERIC(12, 2) NOT NULL DEFAULT 0.00 CHECK (amount >= 0),
+    currency VARCHAR(10) NOT NULL DEFAULT 'BDT',
+    description TEXT,
+    display_order INT NOT NULL DEFAULT 0,
+    is_featured BOOLEAN NOT NULL DEFAULT FALSE,
+    status VARCHAR(30) NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'inactive')),
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_ws_edu_exp_web ON website_educational_expenses(website_id);
+CREATE INDEX IF NOT EXISTS idx_ws_edu_exp_status ON website_educational_expenses(website_id, status, display_order);
+CREATE INDEX IF NOT EXISTS idx_ws_edu_exp_dept ON website_educational_expenses(website_id, department_id);
+CREATE INDEX IF NOT EXISTS idx_ws_edu_exp_class ON website_educational_expenses(website_id, class_id);
+CREATE INDEX IF NOT EXISTS idx_ws_edu_exp_section ON website_educational_expenses(website_id, section_id);
+CREATE INDEX IF NOT EXISTS idx_ws_edu_exp_session ON website_educational_expenses(website_id, session_id);
+CREATE INDEX IF NOT EXISTS idx_ws_edu_exp_semester ON website_educational_expenses(website_id, semester_id);
+CREATE OR REPLACE TRIGGER update_website_educational_expenses_updated_at
+    BEFORE UPDATE ON website_educational_expenses
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- 17F. Control Module Registration for Educational Expenses
+INSERT INTO website_control_modules (name, slug, path, category, description, icon, is_active, display_order)
+VALUES
+    ('Educational Expenses', 'educational-expenses', '/staff-panel/educational-expenses', 'Class & Routine', 'Publish public tuition and academic fee schedules by department, class, section, session, and semester', 'BiDollar', TRUE, 14)
+ON CONFLICT (slug) DO UPDATE SET
+    name = EXCLUDED.name,
+    path = EXCLUDED.path,
+    category = EXCLUDED.category,
+    description = EXCLUDED.description,
+    icon = EXCLUDED.icon,
+    is_active = TRUE;
+
+INSERT INTO package_control_modules (package_id, control_module_id)
+SELECT DISTINCT pcm.package_id, cm.id
+FROM package_control_modules pcm
+JOIN website_control_modules ref ON ref.id = pcm.control_module_id AND ref.slug IN ('academic-year', 'class-setup', 'departments', 'routine')
+JOIN website_control_modules cm ON cm.slug = 'educational-expenses'
 ON CONFLICT (package_id, control_module_id) DO NOTHING;
 

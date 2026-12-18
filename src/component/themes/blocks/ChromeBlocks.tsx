@@ -1,5 +1,5 @@
 'use client';
-import React, { useContext, useState } from 'react';
+import React, { useContext, useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ComponentConfig } from '@puckeditor/core';
@@ -7,13 +7,17 @@ import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import { useThemeCardStyle, useTenantTheme } from 'src/component/themes/TenantThemeContext';
 import LanguageSwitcher from 'src/component/common/LanguageSwitcher';
 import { resolvePrimaryNavbarPoint } from 'src/lib/modules/academicNavbarHelper';
-import { isHomePathAllowed } from 'src/lib/modules/homeModuleAccess';
+import { isHomePathAllowed, isWebsiteDestinationAllowed } from 'src/lib/modules/homeModuleAccess';
 import {
     resolveItemWrapperClasses,
     resolveTailwindBoxStyle,
     TAILWIND_ITEM_LAYOUT_FIELDS,
 } from 'src/lib/puck/tailwindStyleHelpers';
-import { createColorPickerField } from 'src/component/themes/puckFields';
+import {
+    createColorPickerField,
+    createHomeModuleMultiLinksField,
+    createHomeModulePathField,
+} from 'src/component/themes/puckFields';
 import { InlinePuckText } from './InlinePuckText';
 import NoticeCard from 'src/component/website/cards/NoticeCard';
 import NewsCard from 'src/component/website/cards/NewsCard';
@@ -73,11 +77,10 @@ function useSafeTenantNav() {
 
     const isPathAllowed = (path: string) => {
         if (!ctx?.website) return true;
-        return isHomePathAllowed(
+        return isWebsiteDestinationAllowed(
             path,
-            ctx.website?.allowed_home_module_paths,
-            ctx?.slug || ctx.website?.slug || ctx.website?.subdomain,
-            Boolean(ctx.website?.package_id || ctx.website?.package?.id)
+            ctx.website,
+            ctx?.slug || ctx.website?.slug || ctx.website?.subdomain
         );
     };
 
@@ -188,7 +191,7 @@ export const NavbarLinkItemElement: ComponentConfig<any> = {
     inline: true,
     fields: {
         label: { type: 'text', label: 'Link Label' },
-        href: { type: 'text', label: 'Path / URL' },
+        href: createHomeModulePathField('Home Module / Path / URL', '/notices'),
         group: {
             type: 'select',
             label: 'Dynamic Dropdown Menu',
@@ -258,10 +261,15 @@ function SingleNavbarLinkRenderer({ puck, label = 'Link', href = '/', group = 'n
                     <div className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl overflow-hidden">
                         {group === 'about' && (
                             <div className="p-1.5 space-y-0.5">
-                                {nav.isPathAllowed('/about') && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Overview")}</Link>}
-                                {nav.isPathAllowed('/about/mission') && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/mission')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Mission")}</Link>}
-                                {nav.isPathAllowed('/about/vision') && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/vision')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Vision")}</Link>}
-                                {nav.isPathAllowed('/about/history') && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/history')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("History")}</Link>}
+                                {(isEditing || nav.isPathAllowed('/about')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Overview")}</Link>}
+                                {(isEditing || nav.isPathAllowed('/about/mission')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/mission')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Mission")}</Link>}
+                                {(isEditing || nav.isPathAllowed('/about/vision')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/vision')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Vision")}</Link>}
+                                {(isEditing || nav.isPathAllowed('/about/history')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/history')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("History")}</Link>}
+                                {(isEditing || nav.isPathAllowed('/about/board')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/board')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Governing Board")}</Link>}
+                                {(isEditing || nav.isPathAllowed('/about/campus')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/campus')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Campus Grounds")}</Link>}
+                                {(isEditing || nav.isPathAllowed('/facilities')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/facilities')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Campus Facilities")}</Link>}
+                                {(isEditing || nav.isPathAllowed('/awards')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/awards')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Awards & Honors")}</Link>}
+                                {(isEditing || nav.isPathAllowed('/alumni')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/alumni')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Alumni Network")}</Link>}
                             </div>
                         )}
                         {isAcademicPrimary && (
@@ -321,6 +329,16 @@ function SingleNavbarLinkRenderer({ puck, label = 'Link', href = '/', group = 'n
                                     className="block px-3 py-1.5 rounded-lg text-xs font-semibold text-primary dark:text-primary-light hover:bg-slate-100 dark:hover:bg-slate-800 border-b border-slate-100 dark:border-slate-800 mb-0.5"
                                 >
                                     {t("All Clubs & Societies")}{" →"}</Link>
+                                {(isEditing || nav.isPathAllowed('/club-news')) && (
+                                    <Link
+                                        draggable={false}
+                                        onClick={guardEditClick}
+                                        href={nav.resolveHref('/club-news')}
+                                        className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800"
+                                    >
+                                        {t("Club Announcements")}
+                                    </Link>
+                                )}
                                 {nav.clubs && nav.clubs.length > 0 ? (
                                     nav.clubs.slice(0, 6).map((c: any) => (
                                         <Link
@@ -390,8 +408,9 @@ export const NavbarMobileMenuButtonElement: ComponentConfig<any> = {
             type: 'radio',
             label: 'Visibility',
             options: [
-                { label: 'Mobile Only (md:hidden)', value: false },
+                { label: 'Responsive (All Screens)', value: false },
                 { label: 'Always Visible', value: true },
+                { label: 'Mobile Only (md:hidden)', value: 'mobile' },
             ],
         },
         bgColor: createColorPickerField('Button Background Color', ''),
@@ -407,7 +426,10 @@ export const NavbarMobileMenuButtonElement: ComponentConfig<any> = {
     },
     render: ({ puck, alwaysShow = false, bgColor = '', textColor = '', borderColor = '', ...layoutProps }: any) => {
         const nav = useSafeTenantNav();
-        const wrapCls = resolveItemWrapperClasses(layoutProps, alwaysShow ? 'inline-flex items-center' : 'inline-flex md:hidden items-center');
+        const wrapCls = resolveItemWrapperClasses(
+            layoutProps,
+            alwaysShow === 'mobile' ? 'inline-flex md:hidden items-center shrink-0' : 'inline-flex items-center shrink-0'
+        );
         return (
             <div ref={puck?.dragRef} className={wrapCls}>
                 <button
@@ -439,7 +461,7 @@ export const NavbarLinksElement: ComponentConfig<any> = {
             getItemSummary: (item: any) => item.label || 'Nav Link',
             arrayFields: {
                 label: { type: 'text', label: 'Label' },
-                href: { type: 'text', label: 'Path / URL' },
+                href: createHomeModulePathField('Home Module / Path / URL', '/notices'),
                 group: {
                     type: 'select',
                     label: 'Dynamic Dropdown',
@@ -489,7 +511,7 @@ function NavbarLinksRenderer({ puck, navItems = [], ...layoutProps }: any) {
                     ? nav.primaryNav.triggerLabel
                     : item.label;
                 const displayHref = isAcademicPrimary ? nav.primaryNav.directoryHref : item.href;
-                if (!nav.isPathAllowed(displayHref)) return null;
+                if (!isEditing && !nav.isPathAllowed(displayHref)) return null;
                 return (
                     <div
                         key={`${item.label}-${idx}`}
@@ -521,10 +543,15 @@ function NavbarLinksRenderer({ puck, navItems = [], ...layoutProps }: any) {
                                 <div className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl overflow-hidden">
                                     {item.group === 'about' && (
                                         <div className="p-1.5 space-y-0.5">
-                                            {nav.isPathAllowed('/about') && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Overview")}</Link>}
-                                            {nav.isPathAllowed('/about/mission') && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/mission')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Mission")}</Link>}
-                                            {nav.isPathAllowed('/about/vision') && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/vision')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Vision")}</Link>}
-                                            {nav.isPathAllowed('/about/history') && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/history')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("History")}</Link>}
+                                            {(isEditing || nav.isPathAllowed('/about')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Overview")}</Link>}
+                                            {(isEditing || nav.isPathAllowed('/about/mission')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/mission')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Mission")}</Link>}
+                                            {(isEditing || nav.isPathAllowed('/about/vision')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/vision')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Vision")}</Link>}
+                                            {(isEditing || nav.isPathAllowed('/about/history')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/history')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("History")}</Link>}
+                                            {(isEditing || nav.isPathAllowed('/about/board')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/board')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Governing Board")}</Link>}
+                                            {(isEditing || nav.isPathAllowed('/about/campus')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/campus')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Campus Grounds")}</Link>}
+                                            {(isEditing || nav.isPathAllowed('/facilities')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/facilities')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Campus Facilities")}</Link>}
+                                            {(isEditing || nav.isPathAllowed('/awards')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/awards')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Awards & Honors")}</Link>}
+                                            {(isEditing || nav.isPathAllowed('/alumni')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/alumni')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Alumni Network")}</Link>}
                                         </div>
                                     )}
                                     {isAcademicPrimary && (
@@ -672,7 +699,7 @@ export const NavbarActionsElement: ComponentConfig<any> = {
                         {nav.isDark ? <FiSun className="w-3.5 h-3.5" /> : <FiMoon className="w-3.5 h-3.5" />}
                     </button>
                 )}
-                {showStudentPortal && (
+                {showStudentPortal && (isEditing || nav.isPathAllowed('/auth/student')) && (
                     <Link
                         draggable={false}
                         onClick={(e) => {
@@ -684,7 +711,7 @@ export const NavbarActionsElement: ComponentConfig<any> = {
                         Student Portal
                     </Link>
                 )}
-                {showStaffLogin && (
+                {showStaffLogin && (isEditing || nav.isPathAllowed('/auth/access')) && (
                     <Link
                         draggable={false}
                         onClick={(e) => {
@@ -753,7 +780,7 @@ export const NavbarHeaderBlock: ComponentConfig<any> = {
             ],
         },
         announcementText: { type: 'text', label: 'Legacy Announcement Text' },
-        announcementLink: { type: 'text', label: 'Legacy Announcement Link' },
+        announcementLink: createHomeModulePathField('Legacy Announcement Path', '/admission/apply'),
         showThemeToggle: {
             type: 'radio',
             label: 'Legacy Light/Dark Toggle',
@@ -771,14 +798,14 @@ export const NavbarHeaderBlock: ComponentConfig<any> = {
             ],
         },
         primaryCtaLabel: { type: 'text', label: 'Legacy Primary CTA Label' },
-        primaryCtaHref: { type: 'text', label: 'Legacy Primary CTA Path' },
+        primaryCtaHref: createHomeModulePathField('Legacy Primary CTA Path', '/admission/apply'),
         navItems: {
             type: 'array',
             label: 'Legacy Navigation Links (optional)',
             getItemSummary: (item: any) => item.label || 'Nav Link',
             arrayFields: {
                 label: { type: 'text', label: 'Label' },
-                href: { type: 'text', label: 'Path / URL' },
+                href: createHomeModulePathField('Home Module / Path / URL', '/notices'),
                 group: {
                     type: 'select',
                     label: 'Dynamic Dropdown',
@@ -842,10 +869,16 @@ export const NavbarHeaderBlock: ComponentConfig<any> = {
             { type: 'NavbarLinkItemElement', props: { label: 'Home', href: '/', group: 'none' } },
             { type: 'NavbarLinkItemElement', props: { label: 'About', href: '/about', group: 'about' } },
             { type: 'NavbarLinkItemElement', props: { label: 'Academics', href: '/departments', group: 'academic_primary' } },
+            { type: 'NavbarLinkItemElement', props: { label: 'Classes', href: '/classes', group: 'none' } },
             { type: 'NavbarLinkItemElement', props: { label: 'Courses', href: '/courses', group: 'none' } },
+            { type: 'NavbarLinkItemElement', props: { label: 'Teachers', href: '/teachers', group: 'none' } },
+            { type: 'NavbarLinkItemElement', props: { label: 'Admission', href: '/admission', group: 'none' } },
             { type: 'NavbarLinkItemElement', props: { label: 'Notices', href: '/notices', group: 'none' } },
             { type: 'NavbarLinkItemElement', props: { label: 'Events', href: '/events', group: 'none' } },
-            { type: 'NavbarLinkItemElement', props: { label: 'Teachers', href: '/teachers', group: 'none' } },
+            { type: 'NavbarLinkItemElement', props: { label: 'News', href: '/news', group: 'none' } },
+            { type: 'NavbarLinkItemElement', props: { label: 'Clubs', href: '/clubs', group: 'clubs' } },
+            { type: 'NavbarLinkItemElement', props: { label: 'Results', href: '/results', group: 'none' } },
+            { type: 'NavbarLinkItemElement', props: { label: 'Gallery', href: '/gallery', group: 'none' } },
             { type: 'NavbarLinkItemElement', props: { label: 'Contact', href: '/contact', group: 'none' } },
             { type: 'TailwindButton', props: { label: 'Pay Fees', href: '/pay', variant: 'outline-light', size: 'sm', selfAlignClass: 'ml-auto', tailwindClasses: '' } },
         ],
@@ -892,6 +925,28 @@ function NavbarHeaderRenderer({
         if (isEditing) e.preventDefault();
     };
     const [openDropdownIdx, setOpenDropdownIdx] = useState<number | null>(null);
+    const headerRef = useRef<HTMLElement | null>(null);
+    const [headerHeight, setHeaderHeight] = useState(0);
+    const setHeaderNode = (node: HTMLElement | null) => {
+        headerRef.current = node;
+        const dragRef = puck?.dragRef;
+        if (typeof dragRef === 'function') dragRef(node);
+        else if (dragRef && typeof dragRef === 'object') dragRef.current = node;
+    };
+    useEffect(() => {
+        if (isEditing || !sticky) {
+            setHeaderHeight(0);
+            return;
+        }
+        const el = headerRef.current;
+        if (!el) return;
+        const updateHeight = () => setHeaderHeight(Math.ceil(el.getBoundingClientRect().height));
+        updateHeight();
+        if (typeof ResizeObserver === 'undefined') return;
+        const ro = new ResizeObserver(updateHeight);
+        ro.observe(el);
+        return () => ro.disconnect();
+    }, [isEditing, sticky]);
     const isMinimal = variant === 'minimal';
     const isGlass = variant === 'glass';
     const resolvedBg = isMinimal
@@ -902,9 +957,10 @@ function NavbarHeaderRenderer({
     const hasLegacyLinks = Array.isArray(navItems) && navItems.length > 0;
 
     return (
+        <>
         <header
-            ref={puck?.dragRef}
-            className={`w-full z-40 transition-colors ${!isEditing && sticky ? 'sticky top-0' : 'relative'} ${isMinimal
+            ref={setHeaderNode}
+            className={`w-full z-40 transition-colors ${!isEditing && sticky ? 'fixed top-0 left-0 right-0' : 'relative'} ${isMinimal
                     ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border-b border-slate-200 dark:border-slate-800 shadow-xs'
                     : isGlass
                         ? 'text-white backdrop-blur-md border-b border-white/20 shadow-sm'
@@ -926,7 +982,7 @@ function NavbarHeaderRenderer({
             ) : null}
 
             {showAnnouncementBar && announcementText && (
-                <div className="w-full px-4 sm:px-6 lg:px-8 py-1.5 text-[11px] font-medium border-b border-white/15 bg-black/15 flex items-center justify-between gap-2">
+                <div className="w-full px-3 sm:px-5 lg:px-8 py-1.5 text-[11px] font-medium border-b border-white/15 bg-black/15 flex items-center justify-between gap-2">
                     <span className="truncate">{announcementText}</span>
                     {announcementLink && (
                         <Link
@@ -942,20 +998,20 @@ function NavbarHeaderRenderer({
                 </div>
             )}
 
-            <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="flex items-center justify-between min-h-14 sm:min-h-16 py-2 gap-3 flex-wrap">
-                    <div className="flex items-center gap-3 min-w-0">
+            <div className="w-full px-3 sm:px-5 lg:px-8">
+                <div className="flex items-center justify-between min-h-14 sm:min-h-16 py-2 gap-2 sm:gap-3 flex-wrap sm:flex-nowrap">
+                    <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
                         {typeof LeftSlot === 'function' ? (
                             <LeftSlot
                                 minEmptyHeight={28}
                                 collisionAxis="dynamic"
-                                className="chrome-slot-inline flex items-center gap-2.5 flex-wrap"
+                                className="chrome-slot-inline flex items-center gap-2.5 min-w-0 max-w-full"
                                 style={{ width: 'auto', height: 'auto' }}
                             />
                         ) : (
                             <Link href={nav.resolveHref('/')} className="flex items-center gap-2.5 min-w-0">
                                 {nav.logoUrl ? (
-                                    <img src={nav.logoUrl} alt={nav.schoolName} className="w-8 h-8 sm:w-9 sm:h-9 object-contain rounded" />
+                                    <img src={nav.logoUrl} alt={nav.schoolName} className="w-8 h-8 sm:w-9 sm:h-9 object-contain rounded shrink-0" />
                                 ) : (
                                     <span className="w-8 h-8 rounded-lg bg-white/15 border border-white/25 flex items-center justify-center font-bold text-sm shrink-0">
                                         {nav.schoolName.charAt(0)}
@@ -997,12 +1053,12 @@ function NavbarHeaderRenderer({
                         </nav>
                     )}
 
-                    <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                    <div className="flex items-center justify-end gap-1.5 sm:gap-2 shrink-0 flex-wrap max-sm:[&_a]:px-2.5 max-sm:[&_a]:py-1.5 max-sm:[&_a]:text-[11px] max-sm:[&_a]:rounded-lg">
                         {(!hasLegacyRow1 || isEditing) && typeof RightSlot === 'function' ? (
                             <RightSlot
                                 minEmptyHeight={isEditing ? 28 : 0}
                                 collisionAxis="dynamic"
-                                className="chrome-slot-inline flex items-center gap-2 flex-wrap"
+                                className="chrome-slot-inline flex items-center justify-end gap-1.5 sm:gap-2 flex-wrap"
                                 style={{ width: 'auto', height: 'auto' }}
                             />
                         ) : null}
@@ -1026,20 +1082,24 @@ function NavbarHeaderRenderer({
 
                                 {showPortalButtons && (
                                     <div className="hidden md:flex items-center gap-1.5">
-                                        <Link
-                                            href={nav.resolveHref('/auth/student')}
-                                            className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${isMinimal ? 'hover:bg-slate-100' : 'hover:bg-white/15'
-                                                }`}
-                                        >
-                                            {t("Student Portal")}</Link>
-                                        <Link
-                                            href={nav.resolveHref('/auth/access')}
-                                            className={`px-3 py-1.5 rounded-lg text-xs font-bold shadow-xs transition-colors ${isMinimal
-                                                    ? 'bg-primary text-white hover:opacity-90'
-                                                    : 'bg-white text-slate-900 hover:bg-white/90'
-                                                }`}
-                                        >
-                                            {t("Login")}</Link>
+                                        {(isEditing || nav.isPathAllowed('/auth/student')) && (
+                                            <Link
+                                                href={nav.resolveHref('/auth/student')}
+                                                className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${isMinimal ? 'hover:bg-slate-100' : 'hover:bg-white/15'
+                                                    }`}
+                                            >
+                                                {t("Student Portal")}</Link>
+                                        )}
+                                        {(isEditing || nav.isPathAllowed('/auth/access')) && (
+                                            <Link
+                                                href={nav.resolveHref('/auth/access')}
+                                                className={`px-3 py-1.5 rounded-lg text-xs font-bold shadow-xs transition-colors ${isMinimal
+                                                        ? 'bg-primary text-white hover:opacity-90'
+                                                        : 'bg-white text-slate-900 hover:bg-white/90'
+                                                    }`}
+                                            >
+                                                {t("Login")}</Link>
+                                        )}
                                     </div>
                                 )}
 
@@ -1057,7 +1117,7 @@ function NavbarHeaderRenderer({
                                 <button
                                     type="button"
                                     onClick={() => nav.setSidebar(!nav.sidebarOpen)}
-                                    className={`md:hidden p-2 rounded-lg border text-xs cursor-pointer ${isMinimal ? 'border-slate-200 text-slate-800' : 'border-white/30'
+                                    className={`p-2 rounded-lg border text-xs cursor-pointer shrink-0 ${isMinimal ? 'border-slate-200 text-slate-800' : 'border-white/30'
                                         }`}
                                     aria-label={t("Open Menu")}
                                 >
@@ -1089,7 +1149,7 @@ function NavbarHeaderRenderer({
                                             ? nav.primaryNav.triggerLabel
                                             : item.label;
                                         const displayHref = isAcademicPrimary ? nav.primaryNav.directoryHref : item.href;
-                                        if (!nav.isPathAllowed(displayHref)) return null;
+                                        if (!isEditing && !nav.isPathAllowed(displayHref)) return null;
                                         return (
                                             <div
                                                 key={`${item.label}-${idx}`}
@@ -1122,10 +1182,15 @@ function NavbarHeaderRenderer({
                                                         <div className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl overflow-hidden">
                                                             {item.group === 'about' && (
                                                                 <div className="p-1.5 space-y-0.5">
-                                                                    {nav.isPathAllowed('/about') && <Link href={nav.resolveHref('/about')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Overview")}</Link>}
-                                                                    {nav.isPathAllowed('/about/mission') && <Link href={nav.resolveHref('/about/mission')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Mission")}</Link>}
-                                                                    {nav.isPathAllowed('/about/vision') && <Link href={nav.resolveHref('/about/vision')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Vision")}</Link>}
-                                                                    {nav.isPathAllowed('/about/history') && <Link href={nav.resolveHref('/about/history')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("History")}</Link>}
+                                                                    {(isEditing || nav.isPathAllowed('/about')) && <Link href={nav.resolveHref('/about')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Overview")}</Link>}
+                                                                    {(isEditing || nav.isPathAllowed('/about/mission')) && <Link href={nav.resolveHref('/about/mission')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Mission")}</Link>}
+                                                                    {(isEditing || nav.isPathAllowed('/about/vision')) && <Link href={nav.resolveHref('/about/vision')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Vision")}</Link>}
+                                                                    {(isEditing || nav.isPathAllowed('/about/history')) && <Link href={nav.resolveHref('/about/history')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("History")}</Link>}
+                                                                    {(isEditing || nav.isPathAllowed('/about/board')) && <Link href={nav.resolveHref('/about/board')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Governing Board")}</Link>}
+                                                                    {(isEditing || nav.isPathAllowed('/about/campus')) && <Link href={nav.resolveHref('/about/campus')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Campus Grounds")}</Link>}
+                                                                    {(isEditing || nav.isPathAllowed('/facilities')) && <Link href={nav.resolveHref('/facilities')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Campus Facilities")}</Link>}
+                                                                    {(isEditing || nav.isPathAllowed('/awards')) && <Link href={nav.resolveHref('/awards')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Awards & Honors")}</Link>}
+                                                                    {(isEditing || nav.isPathAllowed('/alumni')) && <Link href={nav.resolveHref('/alumni')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Alumni Network")}</Link>}
                                                                 </div>
                                                             )}
                                                             {isAcademicPrimary && (
@@ -1222,6 +1287,14 @@ function NavbarHeaderRenderer({
                 )}
             </div>
         </header>
+        {!isEditing && sticky && (
+            <div
+                style={{ height: headerHeight > 0 ? headerHeight : undefined }}
+                className={headerHeight > 0 ? 'w-full shrink-0' : 'w-full shrink-0 h-14 sm:h-16 md:h-27'}
+                aria-hidden="true"
+            />
+        )}
+        </>
     );
 }
 
@@ -1232,7 +1305,7 @@ export const NavbarAnnouncementBlock: ComponentConfig<any> = {
         content: { type: 'slot' },
         message: { type: 'text', label: 'Legacy Banner Message (optional)' },
         ctaText: { type: 'text', label: 'Legacy Link Label (optional)' },
-        ctaHref: { type: 'text', label: 'Legacy Link Path (optional)' },
+        ctaHref: createHomeModulePathField('Legacy Link Path (optional)', '/admission'),
         bgColor: createColorPickerField('Background Color', 'var(--secondary-dark)'),
         textColor: createColorPickerField('Text Color', '#ffffff'),
         tailwindClasses: { type: 'text', label: 'Custom Tailwind Classes' },
@@ -1369,7 +1442,7 @@ export const FooterLinkColumnElement: ComponentConfig<any> = {
     inline: true,
     fields: {
         heading: { type: 'text', label: 'Column Heading' },
-        linksText: { type: 'textarea', label: 'Links (one per line: Label|/path)' },
+        linksText: createHomeModuleMultiLinksField('Footer Links (one per line: Label|/path)'),
         textColor: createColorPickerField('Heading & Link Color', ''),
         borderColor: createColorPickerField('Divider Color', ''),
         ...TAILWIND_ITEM_LAYOUT_FIELDS,
@@ -1391,7 +1464,7 @@ export const FooterLinkColumnElement: ComponentConfig<any> = {
                     href: isPrimaryItem ? nav.primaryNav.directoryHref : item.href,
                 };
             })
-            .filter((item) => nav.isPathAllowed(item.href));
+            .filter((item) => isEditing || nav.isPathAllowed(item.href));
         if (visibleLinks.length === 0 && !isEditing) return <></>;
         const wrapCls = resolveItemWrapperClasses(layoutProps, 'space-y-3');
         return (
@@ -1464,7 +1537,7 @@ export const FooterLayoutBlock: ComponentConfig<any> = {
             getItemSummary: (col: any) => col.heading || 'Column',
             arrayFields: {
                 heading: { type: 'text', label: 'Column Heading' },
-                linksText: { type: 'textarea', label: 'Links (one per line: Label|/path)' },
+                linksText: createHomeModuleMultiLinksField('Links (one per line: Label|/path)'),
             },
         },
     },
@@ -1481,9 +1554,9 @@ export const FooterLayoutBlock: ComponentConfig<any> = {
                     widthSpanClass: 'lg:col-span-2',
                 },
             },
-            { type: 'FooterLinkColumnElement', props: { heading: 'Academics', linksText: 'Departments|/departments\nCourses|/courses\nFaculty|/teachers\nResults|/results' } },
-            { type: 'FooterLinkColumnElement', props: { heading: 'Admissions', linksText: 'Apply Online|/admission/apply\nCirculars|/admission\nFee Schedule|/student-fees\nPay Fees|/pay' } },
-            { type: 'FooterLinkColumnElement', props: { heading: 'Resources', linksText: 'Notices|/notices\nEvents|/events\nNews|/news\nContact|/contact' } },
+            { type: 'FooterLinkColumnElement', props: { heading: 'Academics', linksText: 'About Campus|/about\nDepartments|/departments\nClasses|/classes\nCourses|/courses\nFaculty|/teachers\nCollaborations|/collaborations\nAlumni|/alumni' } },
+            { type: 'FooterLinkColumnElement', props: { heading: 'Admissions & Fees', linksText: 'Admissions|/admission\nApply Online|/admission/apply\nAdmit Card|/admission/admit-card\nExam Results|/results\nFee Schedule|/student-fees\nPay Fees|/pay' } },
+            { type: 'FooterLinkColumnElement', props: { heading: 'Campus & Verify', linksText: 'Notices|/notices\nEvents|/events\nNews|/news\nAwards|/awards\nClubs|/clubs\nClub News|/club-news\nFacilities|/facilities\nGallery|/gallery\nVerify Student|/verify-student\nVerify ID Card|/verify-id-card\nVerify TC|/verify-tc\nVerify Testimonial|/verify-testimonial' } },
         ],
         bottomSlot: [
             {
@@ -1542,9 +1615,9 @@ export const FooterLayoutBlock: ComponentConfig<any> = {
                         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
                             <span className="uppercase tracking-wider font-semibold opacity-90">{nav.schoolName} &bull; Official Campus Portal</span>
                             <div className="flex items-center gap-3 text-xs opacity-85">
-                                {nav.isPathAllowed('/notices') && <Link draggable={false} onClick={(e) => { if (isEditing) e.preventDefault(); }} href={nav.resolveHref('/notices')} className="hover:underline">Notices</Link>}
-                                {nav.isPathAllowed('/admission/apply') && <Link draggable={false} onClick={(e) => { if (isEditing) e.preventDefault(); }} href={nav.resolveHref('/admission/apply')} className="hover:underline">Admissions</Link>}
-                                {nav.isPathAllowed('/contact') && <Link draggable={false} onClick={(e) => { if (isEditing) e.preventDefault(); }} href={nav.resolveHref('/contact')} className="hover:underline">Contact</Link>}
+                                {(isEditing || nav.isPathAllowed('/notices')) && <Link draggable={false} onClick={(e) => { if (isEditing) e.preventDefault(); }} href={nav.resolveHref('/notices')} className="hover:underline">Notices</Link>}
+                                {(isEditing || nav.isPathAllowed('/admission/apply')) && <Link draggable={false} onClick={(e) => { if (isEditing) e.preventDefault(); }} href={nav.resolveHref('/admission/apply')} className="hover:underline">Admissions</Link>}
+                                {(isEditing || nav.isPathAllowed('/contact')) && <Link draggable={false} onClick={(e) => { if (isEditing) e.preventDefault(); }} href={nav.resolveHref('/contact')} className="hover:underline">Contact</Link>}
                             </div>
                         </div>
                     </div>
@@ -1586,8 +1659,8 @@ export const FooterLayoutBlock: ComponentConfig<any> = {
                                             href: isPrimaryItem ? nav.primaryNav.directoryHref : item.href,
                                         };
                                     })
-                                    .filter((item) => nav.isPathAllowed(item.href));
-                                if (visibleLinks.length === 0) return null;
+                                    .filter((item) => isEditing || nav.isPathAllowed(item.href));
+                                if (visibleLinks.length === 0 && !isEditing) return null;
                                 return (
                                     <div key={`${col.heading}-${idx}`} className="space-y-3">
                                         <h4 className="text-xs font-bold uppercase tracking-wider border-b border-white/15 pb-1.5">
@@ -1623,9 +1696,9 @@ export const FooterLayoutBlock: ComponentConfig<any> = {
                                     <BottomSlot minEmptyHeight={isEditing ? 28 : 0} collisionAxis="dynamic" className="chrome-slot-row flex items-center gap-2 flex-wrap" style={{ width: 'auto', height: 'auto' }} />
                                 ) : (
                                     <>
-                                        {nav.isPathAllowed('/policies') && <Link href={nav.resolveHref('/policies')} className="hover:underline">Policies</Link>}
-                                        {nav.isPathAllowed('/faqs') && <Link href={nav.resolveHref('/faqs')} className="hover:underline">FAQs</Link>}
-                                        {nav.isPathAllowed('/contact') && <Link href={nav.resolveHref('/contact')} className="hover:underline">Support</Link>}
+                                        {(isEditing || nav.isPathAllowed('/policies')) && <Link href={nav.resolveHref('/policies')} className="hover:underline">Policies</Link>}
+                                        {(isEditing || nav.isPathAllowed('/faqs')) && <Link href={nav.resolveHref('/faqs')} className="hover:underline">FAQs</Link>}
+                                        {(isEditing || nav.isPathAllowed('/contact')) && <Link href={nav.resolveHref('/contact')} className="hover:underline">Support</Link>}
                                     </>
                                 )}
                             </div>
@@ -1702,7 +1775,7 @@ export const SidebarLinkGroupElement: ComponentConfig<any> = {
     inline: true,
     fields: {
         title: { type: 'text', label: 'Section Title' },
-        linksText: { type: 'textarea', label: 'Links (one per line: Label|/path)' },
+        linksText: createHomeModuleMultiLinksField('Sidebar Links (one per line: Label|/path)'),
         textColor: createColorPickerField('Section Text Color', ''),
         ...TAILWIND_ITEM_LAYOUT_FIELDS,
     },
@@ -1724,7 +1797,7 @@ export const SidebarLinkGroupElement: ComponentConfig<any> = {
                     href: isPrimaryItem ? nav.primaryNav.directoryHref : item.href,
                 };
             })
-            .filter((item) => nav.isPathAllowed(item.href));
+            .filter((item) => isEditing || nav.isPathAllowed(item.href));
         if (visibleLinks.length === 0 && !isEditing) return <></>;
         const wrapCls = resolveItemWrapperClasses(layoutProps, 'space-y-1 px-3 py-1');
         return (
@@ -1776,30 +1849,37 @@ export const SidebarPortalFooterElement: ComponentConfig<any> = {
         const { t } = useTranslation('common');
         const nav = useSafeTenantNav();
         const isEditing = Boolean(puck?.isEditing);
+        const allowStudent = isEditing || nav.isPathAllowed('/auth/student');
+        const allowStaff = isEditing || nav.isPathAllowed('/auth/access');
+        if (!allowStudent && !allowStaff) return <></>;
         return (
             <div ref={puck?.dragRef} className="p-3 border-t grid grid-cols-2 gap-2 border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40">
-                <Link
-                    draggable={false}
-                    onClick={(e) => {
-                        if (isEditing) e.preventDefault();
-                        else nav.setSidebar(false);
-                    }}
-                    href={nav.resolveHref('/auth/student')}
-                    className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-semibold text-center"
-                >
-                    {t(studentLabel)}
-                </Link>
-                <Link
-                    draggable={false}
-                    onClick={(e) => {
-                        if (isEditing) e.preventDefault();
-                        else nav.setSidebar(false);
-                    }}
-                    href={nav.resolveHref('/auth/access')}
-                    className="px-3 py-2 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold text-center"
-                >
-                    {t(staffLabel)}
-                </Link>
+                {allowStudent && (
+                    <Link
+                        draggable={false}
+                        onClick={(e) => {
+                            if (isEditing) e.preventDefault();
+                            else nav.setSidebar(false);
+                        }}
+                        href={nav.resolveHref('/auth/student')}
+                        className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-semibold text-center"
+                    >
+                        {t(studentLabel)}
+                    </Link>
+                )}
+                {allowStaff && (
+                    <Link
+                        draggable={false}
+                        onClick={(e) => {
+                            if (isEditing) e.preventDefault();
+                            else nav.setSidebar(false);
+                        }}
+                        href={nav.resolveHref('/auth/access')}
+                        className="px-3 py-2 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold text-center"
+                    >
+                        {t(staffLabel)}
+                    </Link>
+                )}
             </div>
         );
     },
@@ -1842,9 +1922,9 @@ export const SidebarDrawerBlock: ComponentConfig<any> = {
             ],
         },
         quickPrimaryLabel: { type: 'text', label: 'Legacy Primary Action Label' },
-        quickPrimaryHref: { type: 'text', label: 'Legacy Primary Action Path' },
+        quickPrimaryHref: createHomeModulePathField('Legacy Primary Action Path', '/admission/apply'),
         quickSecondaryLabel: { type: 'text', label: 'Legacy Secondary Action Label' },
-        quickSecondaryHref: { type: 'text', label: 'Legacy Secondary Action Path' },
+        quickSecondaryHref: createHomeModulePathField('Legacy Secondary Action Path', '/pay'),
         showPortalFooter: {
             type: 'radio',
             label: 'Legacy Student/Staff Portal Footer',
@@ -1859,7 +1939,7 @@ export const SidebarDrawerBlock: ComponentConfig<any> = {
             getItemSummary: (sec: any) => sec.title || 'Group',
             arrayFields: {
                 title: { type: 'text', label: 'Section Title' },
-                linksText: { type: 'textarea', label: 'Links (one per line: Label|/path)' },
+                linksText: createHomeModuleMultiLinksField('Links (one per line: Label|/path)'),
             },
         },
     },
@@ -1878,8 +1958,10 @@ export const SidebarDrawerBlock: ComponentConfig<any> = {
                     ],
                 },
             },
-            { type: 'SidebarLinkGroupElement', props: { title: 'Academics', linksText: 'Home|/\nAbout Us|/about\nDepartments|/departments\nCourses|/courses\nTeachers|/teachers' } },
-            { type: 'SidebarLinkGroupElement', props: { title: 'Bulletins', linksText: 'Notices|/notices\nEvents|/events\nNews|/news\nAdmission|/admission\nResults|/results' } },
+            { type: 'SidebarLinkGroupElement', props: { title: 'Academics & Campus', linksText: 'Home|/\nAbout Us|/about\nMission|/about/mission\nVision|/about/vision\nHistory|/about/history\nDepartments|/departments\nClasses|/classes\nCourses|/courses\nTeachers|/teachers\nFacilities|/facilities\nHostels|/facilities/hostels\nClassrooms|/facilities/classrooms\nCollaborations|/collaborations\nAlumni|/alumni' } },
+            { type: 'SidebarLinkGroupElement', props: { title: 'Media & Bulletins', linksText: 'Notices|/notices\nEvents|/events\nNews|/news\nAwards|/awards\nClubs|/clubs\nClub Announcements|/club-news\nGallery|/gallery' } },
+            { type: 'SidebarLinkGroupElement', props: { title: 'Admissions & Results', linksText: 'Admissions|/admission\nApply Online|/admission/apply\nAdmit Card|/admission/admit-card\nFee Schedule|/student-fees\nPay Fees|/pay\nResults|/results' } },
+            { type: 'SidebarLinkGroupElement', props: { title: 'Verification & Support', linksText: 'Verify Student|/verify-student\nVerify ID Card|/verify-id-card\nVerify TC|/verify-tc\nVerify Testimonial|/verify-testimonial\nPolicies|/policies\nFAQs|/faqs\nContact|/contact' } },
         ],
         footerSlot: [
             {
@@ -1950,12 +2032,12 @@ export const SidebarDrawerBlock: ComponentConfig<any> = {
                             : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border-slate-200 dark:border-slate-800'
                 } ${drawerBox.className}`}
             >
-                <div className="flex flex-col flex-1 min-h-0">
+                <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
                     {(!hasLegacySections || isEditing) && typeof HeaderSlot === 'function' ? (
-                        <HeaderSlot minEmptyHeight={isEditing ? 40 : 0} collisionAxis="y" className="w-full" />
+                        <HeaderSlot minEmptyHeight={isEditing ? 40 : 0} collisionAxis="y" className="w-full shrink-0" />
                     ) : (
                         <div
-                            className="px-5 py-4 text-white flex items-center justify-between"
+                            className="px-5 py-4 text-white flex items-center justify-between shrink-0"
                             style={{ backgroundColor: nav.primaryColor }}
                         >
                             <div className="min-w-0 pr-2">
@@ -1973,9 +2055,9 @@ export const SidebarDrawerBlock: ComponentConfig<any> = {
                         </div>
                     )}
 
-                    {showQuickActions && (nav.isPathAllowed(quickSecondaryHref) || nav.isPathAllowed(quickPrimaryHref)) && (
-                        <div className={`p-3 grid grid-cols-2 gap-2 border-b ${isDarkSurface ? 'border-slate-800 bg-slate-950/50' : 'border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40'}`}>
-                            {quickSecondaryLabel && nav.isPathAllowed(quickSecondaryHref) && (
+                    {showQuickActions && (isEditing || nav.isPathAllowed(quickSecondaryHref) || nav.isPathAllowed(quickPrimaryHref)) && (
+                        <div className={`p-3 grid grid-cols-2 gap-2 border-b shrink-0 ${isDarkSurface ? 'border-slate-800 bg-slate-950/50' : 'border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40'}`}>
+                            {quickSecondaryLabel && (isEditing || nav.isPathAllowed(quickSecondaryHref)) && (
                                 <Link
                                     href={nav.resolveHref(quickSecondaryHref)}
                                     onClick={closeFn}
@@ -1984,7 +2066,7 @@ export const SidebarDrawerBlock: ComponentConfig<any> = {
                                     {quickSecondaryLabel}
                                 </Link>
                             )}
-                            {quickPrimaryLabel && nav.isPathAllowed(quickPrimaryHref) && (
+                            {quickPrimaryLabel && (isEditing || nav.isPathAllowed(quickPrimaryHref)) && (
                                 <Link
                                     href={nav.resolveHref(quickPrimaryHref)}
                                     onClick={closeFn}
@@ -1996,7 +2078,7 @@ export const SidebarDrawerBlock: ComponentConfig<any> = {
                         </div>
                     )}
 
-                    <nav className="py-2 space-y-2 flex-1 min-h-0 overflow-y-auto">
+                    <nav className="py-2 space-y-2 flex-1 min-h-0 overflow-y-auto overscroll-contain">
                         {(!hasLegacySections || isEditing) && typeof BodySlot === 'function' ? (
                             <BodySlot minEmptyHeight={isEditing ? 80 : 0} collisionAxis="y" className="flex flex-col gap-2" />
                         ) : null}
@@ -2012,7 +2094,7 @@ export const SidebarDrawerBlock: ComponentConfig<any> = {
                                                 href: isPrimaryItem ? nav.primaryNav.directoryHref : item.href,
                                             };
                                         })
-                                        .filter((item) => nav.isPathAllowed(item.href));
+                                        .filter((item) => isEditing || nav.isPathAllowed(item.href));
                                     if (visibleLinks.length === 0) return null;
                                     return (
                                         <div key={`${group.title}-${gIdx}`} className="space-y-1">
@@ -2049,7 +2131,7 @@ export const SidebarDrawerBlock: ComponentConfig<any> = {
                     </nav>
                 </div>
 
-                <div>
+                <div className="shrink-0">
                     {(!showPortalFooter || isEditing) && typeof FooterSlot === 'function' ? (
                         <FooterSlot minEmptyHeight={isEditing ? 40 : 0} collisionAxis="y" className="w-full" />
                     ) : null}

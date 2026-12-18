@@ -1,11 +1,9 @@
-import { uploadTables } from './tables';
-import { seedModules } from './modules';
-import { seedDeveloper } from './developer';
-import { seedHomeModules } from './home_modules';
-import { seedControlModules } from './control_modules';
-import { seedPackages } from './packages';
-import { seedDefaultTheme } from './default_theme';
-import { pool } from './db';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { uploadTables } from './tables.ts';
+import { seedModules } from './modules.ts';
+import { seedDeveloper } from './developer.ts';
+import { pool } from './db.ts';
 
 export async function runAllSeeds(options: any = {}): Promise<{
   success: boolean;
@@ -14,7 +12,7 @@ export async function runAllSeeds(options: any = {}): Promise<{
 }> {
   const startTime = Date.now();
   console.log('\n================================================================');
-  console.log('🚀 STARTING FULL DATABASE & SYSTEM MODULES SETUP');
+  console.log('🚀 STARTING DATABASE TABLES, MODULES & DEVELOPER SETUP');
   console.log('================================================================');
 
   const results: Record<string, any> = {};
@@ -23,22 +21,16 @@ export async function runAllSeeds(options: any = {}): Promise<{
     results.tables = await uploadTables();
     results.modules = await seedModules();
     results.developer = await seedDeveloper(options);
-    results.home_modules = await seedHomeModules();
-    results.control_modules = await seedControlModules();
-    results.packages = await seedPackages();
-    results.default_theme = await seedDefaultTheme(options);
 
     const elapsed = ((Date.now() - startTime) / 1000).toFixed(2);
     console.log('\n================================================================');
-    console.log(`🎉 FULL SYSTEM SETUP COMPLETED SUCCESSFULLY in ${elapsed}s!`);
+    console.log(`🎉 SYSTEM SETUP COMPLETED SUCCESSFULLY in ${elapsed}s!`);
     console.log('================================================================');
-    console.log(`- Database Tables Uploaded:     ${results.tables.total_tables}`);
-    console.log(`- Platform Modules Seeded:      ${results.modules.platform_modules_seeded}`);
-    console.log(`- Developer Roles & Admin:      ${results.developer.email} (${results.developer.roles_seeded} roles, ${results.developer.permissions_granted} perms)`);
-    console.log(`- Website Home Modules:         ${results.home_modules.home_modules_seeded}`);
-    console.log(`- Website Control Modules:      ${results.control_modules.control_modules_seeded} (Control, Teacher, Student, Officer)`);
-    console.log(`- Subscription Packages:        ${results.packages.packages_seeded} plans (with linked home & control modules)`);
-    console.log(`- Default DB Theme & Pages:     "${results.default_theme.theme_name}" (${results.default_theme.pages_seeded} pages)`);
+    console.log(`- Database Tables Verified:     ${results.tables.total_tables}`);
+    console.log(`- Platform Developer Modules:   ${results.modules.platform_modules_seeded} (Total: ${results.modules.platform_modules_total})`);
+    console.log(`- Website Home Modules:         ${results.modules.home_modules_seeded} (Total: ${results.modules.home_modules_total})`);
+    console.log(`- Website Control Modules:      ${results.modules.control_modules_seeded} (Total: ${results.modules.control_modules_total})`);
+    console.log(`- Developer Admin Account:      ${results.developer.email} (${results.developer.roles_seeded} roles, ${results.developer.permissions_granted} full module perms)`);
     console.log('================================================================\n');
 
     return {
@@ -52,7 +44,13 @@ export async function runAllSeeds(options: any = {}): Promise<{
   }
 }
 
-if (typeof require !== 'undefined' && require.main === module) {
+const isMain =
+  (typeof require !== 'undefined' && require.main === module) ||
+  (typeof process !== 'undefined' &&
+    Boolean(process.argv[1]) &&
+    path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url)));
+
+if (isMain) {
   runAllSeeds()
     .then(() => {
       process.exit(0);

@@ -135,7 +135,7 @@ export function proxy(request: any) {
     'creator', 'developer', 'developer-auth', 'developers', 'api', '_next',
     'marketing', 'auth', 'admin', 'icon.png', 'favicon.ico', 'robots.txt',
     'sitemap.xml', 'about', 'blogs', 'careers', 'contact', 'faqs', 'logo', 'packages',
-    'policies', 'reviews', 'tutorials', 'updates', 'help', 'terms', 'privacy',
+    'policies', 'reviews', 'themes', 'tutorials', 'updates', 'help', 'terms', 'privacy',
     'login', 'register', 'payment'
   ]);
 
@@ -179,7 +179,7 @@ export function proxy(request: any) {
       'abouts', 'admissions', 'applicant', 'authorities', 'awards', 'board-members',
       'academic-config', 'academic-subject', 'academic-subject-teachers',
       'campus-data', 'classes', 'club-news',
-      'clubs', 'collaborations', 'contact', 'courses', 'departments', 'designations', 'events',
+      'clubs', 'collaborations', 'contact', 'courses', 'departments', 'designations', 'educational-expenses', 'events',
       'exams', 'facilities', 'faqs', 'fees', 'finance', 'gallery', 'histories', 'home', 'hostels',
       'infrastructure', 'institutional', 'learner', 'library', 'milestones', 'missions', 'modules',
       'news', 'notices', 'officer', 'pay', 'policies', 'public', 'semesters', 'staff', 'stats',

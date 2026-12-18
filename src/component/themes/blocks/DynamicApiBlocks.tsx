@@ -6,8 +6,14 @@ import { FiArrowLeft, FiArrowRight, FiChevronDown, FiDatabase, FiSearch } from '
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import { useThemeCardStyle, useTenantTheme } from 'src/component/themes/TenantThemeContext';
 import { renderStoredThemeCard } from 'src/component/themes/cardBridge';
+import { CardRecordContext } from 'src/component/themes/CardRecordContext';
 import { useSafeHomeRouteParams } from 'src/component/themes/TenantRouteParamsContext';
 import { getApiSourceSpec, TENANT_API_DATA_SOURCES } from 'src/lib/themes/apiDataSources';
+import {
+    fetchTenantPublicApiCached,
+    formatBoundValue,
+    resolveJsonPath,
+} from 'src/lib/themes/liveApiFetchCache';
 import {
     BORDER_WIDTH_OPTIONS,
     FONT_FAMILY_OPTIONS,
@@ -17,7 +23,7 @@ import {
     SHADOW_OPTIONS,
     TAILWIND_BOX_FIELDS,
 } from 'src/lib/puck/tailwindStyleHelpers';
-import { createColorPickerField } from 'src/component/themes/puckFields';
+import { createApiFieldPickerField, createColorPickerField } from 'src/component/themes/puckFields';
 import useTranslation from 'next-translate/useTranslation';
 
 function useTenantApiHelper() {
@@ -48,14 +54,14 @@ function interpolateItemField(templateOrField: string | undefined, item: Record<
     if (!trimmed) return '';
     if (trimmed.includes('{{')) {
         return trimmed.replace(/\{\{\s*([a-zA-Z0-9_.]+)\s*\}\}/g, (_, key) => {
-            const val = item[key];
-            return val === null || val === undefined ? '' : String(val);
+            const val = resolveJsonPath(item, key);
+            return val === null || val === undefined ? '' : formatBoundValue(val);
         });
     }
-    const val = item[trimmed];
+    const val = resolveJsonPath(item, trimmed);
     if (val === null || val === undefined) return '';
     if (typeof val === 'boolean') return val ? trimmed.replace(/^is_/, '').toUpperCase() : '';
-    return String(val);
+    return formatBoundValue(val);
 }
 
 function extractListFromApiJson(data: any, preferredKey?: string): any[] {
@@ -64,14 +70,24 @@ function extractListFromApiJson(data: any, preferredKey?: string): any[] {
     const keysToTry = [
         preferredKey,
         'items',
+        'gallery',
         'records',
         'notices',
         'events',
         'news',
         'courses',
         'teachers',
+        'designations',
         'departments',
         'classes',
+        'expenses',
+        'circulars',
+        'results',
+        'academic_subjects',
+        'assignments',
+        'semesters',
+        'sessions',
+        'sections',
         'awards',
         'clubs',
         'clubNews',
@@ -88,6 +104,7 @@ function extractListFromApiJson(data: any, preferredKey?: string): any[] {
         'faqs',
         'policies',
         'campus_data',
+        'alumni',
         'books',
     ].filter(Boolean) as string[];
 
@@ -95,6 +112,12 @@ function extractListFromApiJson(data: any, preferredKey?: string): any[] {
         if (Array.isArray(data.payload?.[k])) return data.payload[k];
         if (Array.isArray(data.paylod?.[k])) return data.paylod[k];
         if (Array.isArray(data[k])) return data[k];
+    }
+    for (const singleKey of ['stats', 'settings', 'announcement', 'record']) {
+        const obj = data.payload?.[singleKey] || data[singleKey];
+        if (obj && typeof obj === 'object' && !Array.isArray(obj)) {
+            return [obj];
+        }
     }
     for (const container of [data.payload, data.paylod, data]) {
         if (container && typeof container === 'object') {
@@ -123,6 +146,7 @@ export const DynamicApiCollectionBlock: ComponentConfig<any> = {
     inline: true,
     fields: {
         headerSlot: { type: 'slot' },
+        itemTemplate: { type: 'slot' },
         footerSlot: { type: 'slot' },
         sourceKey: {
             type: 'select',
@@ -142,6 +166,7 @@ export const DynamicApiCollectionBlock: ComponentConfig<any> = {
             label: 'Structure / Layout',
             options: [
                 { label: 'Responsive Cards Grid', value: 'grid' },
+                { label: 'Modular Custom Item Template (Drag Inner Layers)', value: 'slot' },
                 { label: 'Horizontal Stacked List', value: 'list' },
                 { label: 'Clean Data Table', value: 'table' },
                 { label: 'Accordion FAQ Style', value: 'accordion' },
@@ -185,14 +210,14 @@ export const DynamicApiCollectionBlock: ComponentConfig<any> = {
                 { label: '2 Columns', value: 2 },
             ],
         },
-        titleField: { type: 'text', label: 'Title Field or {{template}} (blank = auto)' },
-        subtitleField: { type: 'text', label: 'Subtitle Field or {{template}}' },
-        descriptionField: { type: 'text', label: 'Description Field or {{template}}' },
-        imageField: { type: 'text', label: 'Image URL Field (blank = auto)' },
-        badgeField: { type: 'text', label: 'Badge Field' },
-        metaField: { type: 'text', label: 'Date / Meta Field' },
+        titleField: createApiFieldPickerField('Title Field or {{template}}', 'sourceKey', 'blank = auto'),
+        subtitleField: createApiFieldPickerField('Subtitle Field or {{template}}', 'sourceKey', 'blank = auto'),
+        descriptionField: createApiFieldPickerField('Description Field or {{template}}', 'sourceKey', 'blank = auto'),
+        imageField: createApiFieldPickerField('Image URL Field', 'sourceKey', 'blank = auto'),
+        badgeField: createApiFieldPickerField('Badge Field', 'sourceKey', 'blank = auto'),
+        metaField: createApiFieldPickerField('Date / Meta Field', 'sourceKey', 'blank = auto'),
         linkPrefix: { type: 'text', label: 'Item Detail Link Prefix (e.g. /notices)' },
-        linkSlugField: { type: 'text', label: 'Item Link Param Field (e.g. slug or id)' },
+        linkSlugField: createApiFieldPickerField('Item Link Param Field', 'sourceKey', 'e.g. slug or id'),
         ctaLabel: { type: 'text', label: 'Card Link Text' },
         viewAllHref: { type: 'text', label: 'Legacy View-All Path (optional)' },
         viewAllLabel: { type: 'text', label: 'Legacy View-All Label' },
@@ -207,6 +232,7 @@ export const DynamicApiCollectionBlock: ComponentConfig<any> = {
     },
     defaultProps: {
         headerSlot: [],
+        itemTemplate: [],
         footerSlot: [],
         sourceKey: 'notices',
         customEndpoint: '',
@@ -297,8 +323,7 @@ function DynamicApiCollectionRenderer(props: any) {
         let cancelled = false;
         setLoading(true);
         setFetchError('');
-        fetch(url)
-            .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+        fetchTenantPublicApiCached(url)
             .then((data) => {
                 if (cancelled) return;
                 const list = extractListFromApiJson(data, responseKey);
@@ -369,7 +394,9 @@ function DynamicApiCollectionRenderer(props: any) {
     const displayHeading = props.heading || '';
     const displaySub = props.subheading || '';
     const HeaderSlot = props.headerSlot;
+    const ItemTemplateSlot = props.itemTemplate;
     const FooterSlot = props.footerSlot;
+    const isEditing = Boolean(props.puck?.isEditing);
 
     const buildItemHref = (item: any) => {
         if (!linkPrefix) return null;
@@ -445,6 +472,38 @@ function DynamicApiCollectionRenderer(props: any) {
                 ) : filteredRows.length === 0 ? (
                     <div className="p-10 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/60 text-center text-xs text-slate-500">
                         {__t("No records found for this query.")}</div>
+                ) : props.layoutMode === 'slot' && typeof ItemTemplateSlot === 'function' ? (
+                    isEditing ? (
+                        <div className="space-y-2">
+                            <div className="text-[11px] font-mono text-primary dark:text-primary-light px-1">
+                                Modular Repeat Item Slot (Previewing 1st record from &quot;{endpoint}&quot; — repeats across all {filteredRows.length} items)
+                            </div>
+                            <CardRecordContext.Provider
+                                value={{
+                                    cardKey: mappedCardKey || 'custom',
+                                    record: filteredRows[0] || spec?.sampleItems?.[0] || {},
+                                    linkHref: buildItemHref(filteredRows[0]) || undefined,
+                                }}
+                            >
+                                <ItemTemplateSlot minEmptyHeight={96} collisionAxis="y" className="flex flex-col gap-3" />
+                            </CardRecordContext.Provider>
+                        </div>
+                    ) : (
+                        <div className={`grid ${mCls} ${tCls} ${dCls} gap-5`}>
+                            {filteredRows.map((item, idx) => (
+                                <CardRecordContext.Provider
+                                    key={item.id || idx}
+                                    value={{
+                                        cardKey: mappedCardKey || 'custom',
+                                        record: item,
+                                        linkHref: buildItemHref(item) || undefined,
+                                    }}
+                                >
+                                    <ItemTemplateSlot minEmptyHeight={0} collisionAxis="y" className="flex flex-col h-full" />
+                                </CardRecordContext.Provider>
+                            ))}
+                        </div>
+                    )
                 ) : props.layoutMode === 'table' ? (
                     <div className={`overflow-x-auto ${cardBox.className}`} style={{ ...themeCard.cardStyle, ...cardBox.style, padding: 0 }}>
                         <table className="w-full text-left border-collapse text-xs">
@@ -637,7 +696,7 @@ export const DynamicPageHeaderBlock: ComponentConfig<any> = {
                     tag: 'h1',
                     eyebrow: '',
                     text: 'Page Heading',
-                    fontFamilyClass: 'font-serif',
+                    fontFamilyClass: 'font-sans',
                     fontSizeClass: 'text-3xl sm:text-4xl lg:text-5xl',
                     fontWeightClass: 'font-semibold',
                     paddingClass: 'p-0',
@@ -659,7 +718,7 @@ export const DynamicPageHeaderBlock: ComponentConfig<any> = {
         title: '',
         description: '',
         alignment: 'text-left',
-        fontFamilyClass: 'font-serif',
+        fontFamilyClass: 'font-sans',
         paddingClass: 'py-10 sm:py-14 px-4 sm:px-6 lg:px-8',
         maxWidthClass: 'max-w-6xl mx-auto',
         tailwindClasses: 'border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60',
@@ -707,7 +766,7 @@ export const DynamicPageHeaderBlock: ComponentConfig<any> = {
                                 </span>
                             )}
                             {props.title && (
-                                <h1 className={`${props.fontFamilyClass || 'font-serif'} text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight`}>
+                                <h1 className={`${props.fontFamilyClass || 'font-sans'} text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight`}>
                                     {props.title}
                                 </h1>
                             )}
@@ -732,6 +791,7 @@ export const DynamicDetailRecordBlock: ComponentConfig<any> = {
     inline: true,
     fields: {
         headerSlot: { type: 'slot' },
+        detailSlot: { type: 'slot' },
         footerSlot: { type: 'slot' },
         entityType: {
             type: 'select',
@@ -745,8 +805,17 @@ export const DynamicDetailRecordBlock: ComponentConfig<any> = {
                 { label: 'Club News (/api/[domain]/club-news/[slug])', value: 'club-news' },
                 { label: 'Department (/api/[domain]/departments/[slug])', value: 'departments' },
                 { label: 'Class (/api/[domain]/classes/[id])', value: 'classes' },
+                { label: 'Course (/api/[domain]/courses?slug=...)', value: 'courses' },
                 { label: 'Hostel (/api/[domain]/hostels?id=...)', value: 'hostels' },
                 { label: 'Teacher (/api/[domain]/teachers/[username])', value: 'teachers' },
+            ],
+        },
+        useDetailSlot: {
+            type: 'radio',
+            label: 'Detail Content Mode',
+            options: [
+                { label: 'Standard Built-in Detail', value: false },
+                { label: 'Modular Custom Detail Slot', value: true },
             ],
         },
         backHref: { type: 'text', label: 'Back List Path (e.g. /notices)' },
@@ -755,8 +824,10 @@ export const DynamicDetailRecordBlock: ComponentConfig<any> = {
     },
     defaultProps: {
         headerSlot: [],
+        detailSlot: [],
         footerSlot: [],
         entityType: 'notices',
+        useDetailSlot: false,
         backHref: '/notices',
         backLabel: 'Back to Directory',
         maxWidthClass: 'max-w-4xl mx-auto',
@@ -786,7 +857,9 @@ function DynamicDetailRecordRenderer(props: any) {
         const path =
             props.entityType === 'hostels'
                 ? `hostels`
-                : `${props.entityType}/${encodeURIComponent(paramVal)}`;
+                : props.entityType === 'courses'
+                    ? `courses?slug=${encodeURIComponent(paramVal)}`
+                    : `${props.entityType}/${encodeURIComponent(paramVal)}`;
         const url = api.buildApiUrl(path);
         if (!url) {
             setLoading(false);
@@ -844,9 +917,17 @@ function DynamicDetailRecordRenderer(props: any) {
 
     const headingText = displayItem.title || displayItem.name || 'Detail Record';
     const bodyText = displayItem.content || displayItem.description || displayItem.bio || '';
-    const imageSrc = displayItem.image_url || displayItem.photo_url || displayItem.logo_url || '';
+    const imageSrc =
+        displayItem.image_url ||
+        displayItem.image ||
+        displayItem.photo_url ||
+        displayItem.thumbnail_url ||
+        displayItem.logo_url ||
+        displayItem.logo ||
+        '';
 
     const HeaderSlot = props.headerSlot;
+    const DetailSlot = props.detailSlot;
     const FooterSlot = props.footerSlot;
 
     return (
@@ -875,6 +956,12 @@ function DynamicDetailRecordRenderer(props: any) {
                     <div className="p-12 flex justify-center">
                         <div className="loader loader-sm" />
                     </div>
+                ) : props.useDetailSlot && typeof DetailSlot === 'function' ? (
+                    <CardRecordContext.Provider value={{ cardKey: props.entityType || 'detail', record: displayItem }}>
+                        <article className={box.className} style={box.style}>
+                            <DetailSlot minEmptyHeight={96} collisionAxis="y" className="flex flex-col gap-3" />
+                        </article>
+                    </CardRecordContext.Provider>
                 ) : (
                     <article className={box.className} style={box.style}>
                         {imageSrc && (
@@ -883,12 +970,12 @@ function DynamicDetailRecordRenderer(props: any) {
                             </div>
                         )}
                         <div className="space-y-2 border-b border-slate-100 dark:border-slate-800 pb-4">
-                            {(displayItem.category || displayItem.designation || displayItem.year) && (
+                            {(displayItem.category || displayItem.designation_title || displayItem.designation || displayItem.year) && (
                                 <span className="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-primary/10 text-primary">
-                                    {displayItem.category || displayItem.designation || displayItem.year}
+                                    {displayItem.category || displayItem.designation_title || displayItem.designation || displayItem.year}
                                 </span>
                             )}
-                            <h1 className="text-2xl sm:text-3xl font-serif font-semibold">{headingText}</h1>
+                            <h1 className="text-2xl sm:text-3xl font-sans font-semibold">{headingText}</h1>
                             {(displayItem.published_date || displayItem.event_date || displayItem.location || displayItem.department_name) && (
                                 <div className="flex flex-wrap gap-4 text-xs opacity-70">
                                     {displayItem.published_date && <span>{__t("Published")}{":"}{' '}{formatMetaValue(displayItem.published_date)}</span>}
