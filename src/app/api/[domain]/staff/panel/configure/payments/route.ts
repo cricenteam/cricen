@@ -9,6 +9,7 @@ export const dynamic = "force-dynamic";
 
 const VALID_GATEWAYS = [
   "paystation",
+  "sslcommerz",
   "bkash",
   "nagad",
   "eps",
@@ -116,7 +117,7 @@ async function upsertAccountPurposeRoute(
 }
 
 export async function GET(request: any, context: any) {
-  const auth = await verifyStaffPaymentAccess(request, context, "settings", "view");
+  const auth = await verifyStaffPaymentAccess(request, context, "configure-payments", "view");
   if (!auth.allowed) {
     return NextResponse.json({ success: false, error: auth.error, code: auth.code }, { status: auth.status || 401 });
   }
@@ -131,11 +132,21 @@ export async function GET(request: any, context: any) {
          'paystation',
          'PayStation Merchant Gateway',
          'aggregator',
-         'Bangladeshi payment gateway supporting bKash, Nagad, Rocket, Upay, cards, and internet banking in BDT.',
+         'Bangladeshi payment gateway supporting bKash, Nagad, Rocket, Upay, cards, and internet banking across BDT, USD, EUR, GBP, AUD, and CAD.',
          '/icons/gateways/paystation.svg',
          'https://paystation.com.bd',
-         ARRAY['BDT']::varchar[],
+         ARRAY['BDT', 'USD', 'EUR', 'GBP', 'AUD', 'CAD']::varchar[],
          '[{"key":"merchant_id","type":"text","label":"Merchant ID","secret":false,"required":true},{"key":"password","type":"password","label":"Merchant Password","secret":true,"required":true},{"key":"charge_for_customer","type":"text","label":"Charge Bearer (0=Merchant, 1=Customer)","secret":false,"required":false}]'::jsonb,
+         TRUE
+       ), (
+         'sslcommerz',
+         'SSLCommerz Payment Gateway',
+         'aggregator',
+         'Leading Bangladeshi payment aggregator supporting Visa, Mastercard, Amex, bKash, Nagad, Rocket & internet banking.',
+         '/icons/gateways/sslcommerz.svg',
+         'https://sslcommerz.com',
+         ARRAY['BDT', 'USD', 'EUR', 'GBP']::varchar[],
+         '[{"key":"store_id","type":"text","label":"Store ID","secret":false,"required":true},{"key":"store_passwd","type":"password","label":"Store Password","secret":true,"required":true}]'::jsonb,
          TRUE
        )
        ON CONFLICT (code) DO NOTHING`
@@ -242,7 +253,7 @@ export async function GET(request: any, context: any) {
 }
 
 export async function POST(request: any, context: any) {
-  const auth = await verifyStaffPaymentAccess(request, context, "settings", "edit");
+  const auth = await verifyStaffPaymentAccess(request, context, "configure-payments", "edit");
   if (!auth.allowed) {
     return NextResponse.json({ success: false, error: auth.error, code: auth.code }, { status: auth.status || 401 });
   }
@@ -504,8 +515,8 @@ export async function POST(request: any, context: any) {
       if (!accountId) throw new Error("Account ID is required.");
 
       const txCheck = await client.query(
-        `SELECT id FROM website_payment_transactions WHERE gateway_account_id = $1 AND status IN ('initiated', 'pending') LIMIT 1`,
-        [accountId]
+        `SELECT id FROM website_payment_transactions WHERE gateway_account_id = $1 AND website_id = $2 AND status IN ('initiated', 'pending') LIMIT 1`,
+        [accountId, website.id]
       );
       if (txCheck.rows.length > 0) {
         throw new Error("Cannot delete account with pending transactions. Deactivate it instead.");

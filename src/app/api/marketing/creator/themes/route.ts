@@ -21,7 +21,7 @@ export async function GET(request: any) {
             listPublishedThemesForCreator(),
             listCreatorThemes(Number(creator.id)),
             queryDb(
-                `SELECT id, name, slug, theme, active_creator_theme_id, primary_color, secondary_color, status
+                `SELECT id, name, slug, theme_id, active_custom_theme_id, primary_color, secondary_color, status
                  FROM websites
                  WHERE creator_id = $1
                  ORDER BY id ASC`,

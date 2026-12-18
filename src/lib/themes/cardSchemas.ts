@@ -475,7 +475,11 @@ export const WEBSITE_CARD_SCHEMAS: CardSchemaSpec[] = [
         columns: [
             { key: 'name', label: 'Graduate Name', type: 'text' },
             { key: 'graduation_year', label: 'Graduation Year', type: 'badge' },
-            { key: 'passing_class', label: 'Passing Class / Batch', type: 'text' },
+            { key: 'passing_class', label: 'Academic Cohort Summary', type: 'text' },
+            { key: 'department_name', label: 'Department', type: 'text' },
+            { key: 'class_name', label: 'Class', type: 'text' },
+            { key: 'session_name', label: 'Session', type: 'text' },
+            { key: 'semester_name', label: 'Semester', type: 'text' },
             { key: 'current_profession', label: 'Current Profession', type: 'text' },
             { key: 'company_name', label: 'Organization / Company', type: 'text' },
             { key: 'higher_study_institute', label: 'Higher Study Institute', type: 'text' },

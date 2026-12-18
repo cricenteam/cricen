@@ -204,6 +204,10 @@ export async function PUT(request: any, context: any) {
             cleanCurrency = String(data.currency).trim().toUpperCase();
             await setWebsiteBaseCurrency(website.id, cleanCurrency);
         }
+        const cleanThemeId = data.theme_id ? Number(data.theme_id) : null;
+        const cleanLang = data.default_language !== undefined && String(data.default_language).trim()
+            ? String(data.default_language).trim().toLowerCase()
+            : null;
         const webRes = await queryDb(`UPDATE websites
        SET name = COALESCE($1, name),
            institution_type = COALESCE($2, institution_type),
@@ -213,7 +217,7 @@ export async function PUT(request: any, context: any) {
            logo_id = CASE WHEN $5::boolean THEN $7 ELSE logo_id END,
            favicon = CASE WHEN $8::boolean THEN $9 ELSE favicon END,
            favicon_id = CASE WHEN $8::boolean THEN $10 ELSE favicon_id END,
-           theme = COALESCE($11, theme),
+           theme_id = COALESCE($11, theme_id),
            primary_color = COALESCE($12, primary_color),
            secondary_color = COALESCE($13, secondary_color),
            contact_email = COALESCE($14, contact_email),
@@ -228,8 +232,9 @@ export async function PUT(request: any, context: any) {
            linkedin_url = COALESCE($23, linkedin_url),
            font_family = COALESCE($24, font_family),
            heading_font = COALESCE($25, heading_font),
+           default_language = COALESCE($26, default_language),
            updated_at = CURRENT_TIMESTAMP
-       WHERE id = $26
+       WHERE id = $27
        RETURNING *`, [
             data.name !== undefined ? String(data.name).trim() : null,
             data.institution_type !== undefined ? String(data.institution_type).trim() : null,
@@ -241,7 +246,7 @@ export async function PUT(request: any, context: any) {
             finalFavicon !== undefined,
             finalFavicon || null,
             finalFaviconId || null,
-            data.theme !== undefined ? String(data.theme).trim() : null,
+            cleanThemeId,
             data.primary_color !== undefined ? String(data.primary_color).trim() : null,
             data.secondary_color !== undefined ? String(data.secondary_color).trim() : null,
             data.contact_email !== undefined ? String(data.contact_email).trim() : null,
@@ -256,6 +261,7 @@ export async function PUT(request: any, context: any) {
             data.linkedin_url !== undefined ? String(data.linkedin_url).trim() : null,
             data.font_family !== undefined ? String(data.font_family).trim() : null,
             data.heading_font !== undefined ? String(data.heading_font).trim() : null,
+            cleanLang,
             website.id,
         ]);
         const updatedWebsite = webRes.rows[0];

@@ -120,6 +120,9 @@ export async function POST(request: any, context: any) {
         if (!website) {
             return NextResponse.json({ success: false, error: 'Institution not found.' }, { status: 404 });
         }
+        if (website.is_payment_gateway_allowed === false) {
+            return NextResponse.json({ success: false, gatewayNotAllowed: true, error: 'No gateway found. Contact the counter.' }, { status: 403 });
+        }
         const resolvedParams = context?.params
             ? (typeof context.params.then === 'function' ? await context.params : context.params)
             : {};

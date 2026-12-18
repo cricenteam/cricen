@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { queryDb, pool } from 'src/lib/database/db';
 import { verifyStudentStaffAccess, getStudentActionPermissions } from 'src/lib/middleware/student-auth';
+import { revokeAllStudentSessions } from 'src/lib/middleware/students';
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
 import {
     fetchDocumentsCache,
@@ -236,7 +237,7 @@ export async function POST(request: any, context: any) {
         await client.query(`INSERT INTO website_student_info (website_id, student_id, is_active, updated_at)
        VALUES ($1, $2, FALSE, CURRENT_TIMESTAMP)
        ON CONFLICT (student_id) DO UPDATE SET is_active = FALSE, updated_at = CURRENT_TIMESTAMP`, [website.id, student_id]);
-        await client.query(`UPDATE website_students SET is_active = FALSE, updated_at = CURRENT_TIMESTAMP WHERE id = $1 AND website_id = $2`, [student_id, website.id]);
+        await client.query(`UPDATE website_students SET updated_at = CURRENT_TIMESTAMP WHERE id = $1 AND website_id = $2`, [student_id, website.id]);
         try {
             await client.query(
                 `INSERT INTO website_issued_documents (website_id, template_id, category, document_serial, recipient_type, recipient_id, issued_data, issued_by_staff_id)
@@ -245,6 +246,7 @@ export async function POST(request: any, context: any) {
             );
         } catch {}
         await client.query('COMMIT');
+        await revokeAllStudentSessions(website.id, student_id).catch(() => {});
         await Promise.all([
             invalidateDocumentsCache(website.id),
             invalidateStudentExitsCache(website.id),

@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
-import { resolveWebsiteFromRequest } from '@/lib/middleware/creator';
+import { resolveWebsiteFromRequest, getCreatorSession } from '@/lib/middleware/creator';
+import { getStaffSession } from '@/lib/middleware/staff';
+import { getOfficerSession } from '@/lib/middleware/officer';
 import { verifyAndSettleTransaction } from '@/lib/tenant-gateways/dispatcher';
 
 export const dynamic = 'force-dynamic';
@@ -54,23 +56,49 @@ async function handleVerify(request: any, context: any, rawBody: string | null =
     return NextResponse.json({ success: false, error: result.error || 'Transaction not found.' }, { status: 404 });
   }
 
+  const [staff, officer, creator] = await Promise.all([
+    getStaffSession(request).catch(() => null),
+    getOfficerSession(request).catch(() => null),
+    getCreatorSession(request).catch(() => null),
+  ]);
+  const isPrivilegeActor = Boolean(staff || officer || creator);
+
+  const safeTx = (tx: any) => {
+    if (!tx || isPrivilegeActor) return tx;
+    return {
+      id: tx.id,
+      website_id: tx.website_id,
+      gateway_code: tx.gateway_code,
+      purpose: tx.purpose,
+      invoice_ref: tx.invoice_ref,
+      amount: tx.amount,
+      gross_amount: tx.gross_amount,
+      currency: tx.currency,
+      status: tx.status,
+      validation_status: tx.validation_status,
+      transaction_id: tx.transaction_id,
+      paid_at: tx.paid_at,
+    };
+  };
+
   if (!result.success) {
     return NextResponse.json(
       {
         success: false,
         validationStatus: result.validationStatus || 'failed',
         error: result.error || 'Transaction verification failed.',
-        transaction: result.transaction,
+        transaction: safeTx(result.transaction),
       },
       { status: 400 }
     );
   }
 
+  const { raw: _rawVer, ...safeVer } = result.verification || {};
   return NextResponse.json({
     success: true,
     alreadySettled: Boolean(result.alreadySettled),
-    transaction: result.transaction,
-    verification: result.verification,
+    transaction: safeTx(result.transaction),
+    verification: isPrivilegeActor ? result.verification : safeVer,
     courseSettlement: result.courseSettlement
       ? {
           enrollmentCode: result.courseSettlement.enrollment?.enrollment_code,

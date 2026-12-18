@@ -248,6 +248,7 @@ export default function PuckThemeStudio({
     const [showStarterBar, setShowStarterBar] = useState(false);
     const [showApiExplorer, setShowApiExplorer] = useState(false);
     const [previewDarkMode, setPreviewDarkMode] = useState(false);
+    const [previewLanguage, setPreviewLanguage] = useState('en');
     const [previewDomainInput, setPreviewDomainInput] = useState('');
     const [selectedApiKey, setSelectedApiKey] = useState(TENANT_API_DATA_SOURCES[0].key);
     const [apiExplorerLoading, setApiExplorerLoading] = useState(false);
@@ -819,6 +820,8 @@ export default function PuckThemeStudio({
             secondaryColor: designTokens.secondaryColor || '#0f172a',
             isDark: previewDarkMode,
             toggleTheme: () => setPreviewDarkMode((v) => !v),
+            language: previewLanguage,
+            setLanguage: (lng: string) => setPreviewLanguage(String(lng || 'en').toLowerCase()),
             sidebar: false,
             setSidebar: () => {},
             departments: [
@@ -827,7 +830,7 @@ export default function PuckThemeStudio({
             ],
             clubs: [{ id: 1, name: 'Robotics Club', slug: 'robotics' }],
         };
-    }, [websites, selectedWebsiteId, activePreviewDomain, themeName, designTokens.primaryColor, designTokens.secondaryColor, previewDarkMode]);
+    }, [websites, selectedWebsiteId, activePreviewDomain, themeName, designTokens.primaryColor, designTokens.secondaryColor, previewDarkMode, previewLanguage]);
 
     const computedPrimaryShades = useMemo(() => calculateColorShades(designTokens.primaryColor, '#1e3a8a'), [designTokens.primaryColor]);
     const computedSecondaryShades = useMemo(() => calculateColorShades(designTokens.secondaryColor, '#0f172a'), [designTokens.secondaryColor]);

@@ -43,7 +43,7 @@ export async function GET(request: any, context: any) {
                 COALESCE(assigned_purposes, '[]'::jsonb) AS assigned_purposes
          FROM (
            SELECT ga.id, ga.gateway_code, ga.account_name, ga.environment, ga.currency, ga.is_default,
-                  (SELECT jsonb_agg(pga.purpose) FROM website_payment_gateway_assignments pga
+                  (SELECT jsonb_agg(pga.purpose) FROM website_payment_purpose_assignments pga
                    WHERE pga.gateway_account_id = ga.id AND pga.website_id = ga.website_id AND pga.is_active = TRUE) AS assigned_purposes
            FROM website_payment_gateway_accounts ga
            WHERE ga.website_id = $1 AND ga.is_active = TRUE

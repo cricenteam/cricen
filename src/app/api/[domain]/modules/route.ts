@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
+import { resolveWebsiteFromRequest, getCreatorSession } from 'src/lib/middleware/creator';
 import { getStaffSession } from 'src/lib/middleware/staff';
 import { invalidateWebsiteCache } from 'src/lib/middleware/websiteResolver';
-import { invalidateModulesCache, invalidateWebsiteModulesCache } from 'src/lib/redis/redisClient';
+import { invalidateModulesCache, invalidateWebsiteModulesCache, invalidatePackageModulesCache } from 'src/lib/redis/redisClient';
 
 function filterModuleList(list: any[], { active, category, search }: any) {
     return (list || []).filter((m: any) => {
@@ -37,12 +37,19 @@ export async function GET(request: any, context: any) {
         const category = searchParams.get('category');
         const search = searchParams.get('search');
         const active = searchParams.get('active');
-        const scope = (searchParams.get('scope') || 'staff').toLowerCase();
+        const scope = (searchParams.get('scope') || 'all').toLowerCase();
 
         const staffSession = await getStaffSession(request).catch(() => null);
-        const staffAllowedSet = staffSession && String(staffSession.websiteId || staffSession.website_id) === String(website.id) && Array.isArray(staffSession.allowedModules)
-            ? new Set(staffSession.allowedModules.map((s: any) => String(s).toLowerCase()))
-            : null;
+        const staffAllowedRaw =
+            staffSession &&
+            String(staffSession.websiteId || staffSession.website_id) === String(website.id) &&
+            Array.isArray(staffSession.allowedModules)
+                ? staffSession.allowedModules.map((s: any) => String(s || '').toLowerCase()).filter(Boolean)
+                : null;
+        const staffAllowedSet =
+            staffAllowedRaw && !staffAllowedRaw.includes('all') && !staffSession?.isCreator && !staffSession?.isAdmin && !staffSession?.isSuperAdmin
+                ? new Set(staffAllowedRaw)
+                : null;
 
         let homeModules: any[] = [];
         let controlModules: any[] = [];
@@ -58,7 +65,7 @@ export async function GET(request: any, context: any) {
             if (scope === 'staff') {
                 baseControl = baseControl.filter((m: any) => String(m.path || '').startsWith('/staff-panel/'));
             }
-            if (staffAllowedSet) {
+            if (staffAllowedSet && scope !== 'all') {
                 baseControl = baseControl.filter((m: any) => staffAllowedSet.has(String(m.slug || '').toLowerCase()));
             }
             controlModules = filterModuleList(baseControl, { active, category, search }).map((m: any) => ({
@@ -98,6 +105,13 @@ export async function PATCH(request: any, context: any) {
         const website = await resolveWebsiteFromRequest(request, context);
         if (!website) {
             return NextResponse.json({ success: false, error: 'Educational institution portal not found.' }, { status: 404 });
+        }
+        const [staffSession, creatorSession] = await Promise.all([
+            getStaffSession(request).catch(() => null),
+            getCreatorSession(request).catch(() => null),
+        ]);
+        if (!staffSession && !creatorSession) {
+            return NextResponse.json({ success: false, error: 'Unauthorized: Staff or creator session required.' }, { status: 401 });
         }
         const body = await request.json();
         const { type, id, slug, is_active, display_order, description, name } = body;
@@ -142,6 +156,7 @@ export async function PATCH(request: any, context: any) {
         }
         await Promise.all([
             invalidateModulesCache(),
+            invalidatePackageModulesCache(website.package_id),
             invalidateWebsiteModulesCache(),
             invalidateWebsiteCache(website.id),
         ]).catch(() => { });

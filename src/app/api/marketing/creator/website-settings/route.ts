@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { getCreatorSession, invalidateWebsiteCache } from 'src/lib/middleware/creator';
 import { normalizeWebsiteFont } from 'src/lib/themes/fonts';
+import { ensureWebsiteCustomThemeExtracted } from 'src/lib/themes/themeService';
+import { normalizeLocale } from 'src/lib/i18n/dictionaries';
 export async function GET(request: any) {
     try {
         const sessionCreator = await getCreatorSession(request);
@@ -77,9 +79,13 @@ export async function POST(request: any) {
             websiteUpdates.push(`secondary_color = $${wIdx++}`);
             websiteValues.push(body.secondary_color);
         }
-        if (body.theme) {
-            websiteUpdates.push(`theme = $${wIdx++}`);
-            websiteValues.push(body.theme);
+        if (body.theme_id !== undefined) {
+            websiteUpdates.push(`theme_id = $${wIdx++}`);
+            websiteValues.push(body.theme_id ? Number(body.theme_id) : null);
+        }
+        if (body.default_language !== undefined) {
+            websiteUpdates.push(`default_language = $${wIdx++}`);
+            websiteValues.push(normalizeLocale(body.default_language));
         }
         if (body.font_family !== undefined || body.fontFamily !== undefined) {
             websiteUpdates.push(`font_family = $${wIdx++}`);

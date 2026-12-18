@@ -54,14 +54,11 @@ export async function testConnection(credentials: any = {}, environment = 'sandb
       message: `bKash token grant failed: ${data.statusMessage || data.errorMessage || `HTTP ${res.status}`}`,
     };
   } catch (error: any) {
-    if (isLive) {
-      return { success: false, gateway: 'bkash', environment, message: `bKash live reachability error: ${error.message}` };
-    }
     return {
-      success: true,
+      success: false,
       gateway: 'bkash',
       environment,
-      message: `bKash sandbox credentials formatted (${error.message}).`,
+      message: `bKash reachability error (${isLive ? 'Live' : 'Sandbox'}): ${error.message}`,
     };
   }
 }

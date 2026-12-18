@@ -1,9 +1,13 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { resolveWebsiteFromRequest, invalidateWebsiteCache } from 'src/lib/middleware/creator';
-import { SCHOOL_NAME, LOGO_URL, META_TITLE, META_DESCRIPTION } from 'src/lib/database/secret';
+import { resolveWebsiteFromRequest, invalidateWebsiteCache, getCreatorSession } from 'src/lib/middleware/creator';
+import { getStaffSession } from 'src/lib/middleware/staff';
+import { SCHOOL_NAME, LOGO_URL } from 'src/lib/database/secret';
 import { uploadImage, deleteImage } from 'src/lib/database/cloudinary';
 import { normalizeWebsiteFont } from 'src/lib/themes/fonts';
+import { ensureWebsiteCustomThemeExtracted } from 'src/lib/themes/themeService';
+import { normalizeLocale } from 'src/lib/i18n/dictionaries';
+
 export async function GET(request: any, context: any) {
     try {
         const website = await resolveWebsiteFromRequest(request, context);
@@ -20,7 +24,10 @@ export async function GET(request: any, context: any) {
             website_id: website.id,
             school_name: schoolName,
             name: schoolName,
+            slug: website.slug,
+            domain: website.domain || website.subdomain || website.slug,
             currency: website.currency || 'BDT',
+            default_language: website.default_language || 'en',
             logo_url: logoUrl,
             logo: logoUrl,
             logo_id: website.logo_id || null,
@@ -31,11 +38,6 @@ export async function GET(request: any, context: any) {
             contact_phone: website.contact_phone || '',
             contact_email: website.contact_email || '',
             address: website.address || '',
-            map_url: '',
-            motto: `Excellence in ${website.institution_type || 'Education'}`,
-            mission: '',
-            vision: '',
-            history: '',
             facebook_url: website.facebook_url || '',
             twitter_url: website.twitter_url || '',
             instagram_url: website.instagram_url || '',
@@ -43,7 +45,8 @@ export async function GET(request: any, context: any) {
             linkedin_url: website.linkedin_url || '',
             primary_color: website.primary_color || '#1e40af',
             secondary_color: website.secondary_color || '#0ea5e9',
-            theme: website.theme || 'default',
+            theme_id: website.theme_id ? Number(website.theme_id) : null,
+            active_custom_theme_id: website.active_custom_theme_id ? Number(website.active_custom_theme_id) : null,
             font_family: website.font_family || 'Inter',
             heading_font: website.heading_font || website.font_family || 'Inter',
             institution_type: website.institution_type || 'School',
@@ -58,51 +61,50 @@ export async function GET(request: any, context: any) {
         };
         return NextResponse.json({
             success: true,
-            paylod: {
-                settings: payloadSettings,
-            },
             payload: {
                 settings: payloadSettings,
             },
             settings: payloadSettings,
-            website: website,
         });
     }
     catch (error: any) {
         console.error('Error fetching website settings:', error);
-        return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+        return NextResponse.json({ success: false, error: 'Failed to load website settings' }, { status: 500 });
     }
 }
+
 export async function PUT(request: any, context: any) {
     try {
         const website = await resolveWebsiteFromRequest(request, context);
         if (!website) {
             return NextResponse.json({ success: false, error: 'Website not found' }, { status: 404 });
         }
+
+        const [creatorSession, staffSession] = await Promise.all([
+            getCreatorSession(request).catch(() => null),
+            getStaffSession(request).catch(() => null),
+        ]);
+        const isCreatorOwner = creatorSession?.id && Number(creatorSession.id) === Number(website.creator_id);
+        const staffSiteId = staffSession?.website_id || staffSession?.websiteId || staffSession?.staff?.website_id;
+        const isAuthorizedStaff = staffSession?.id && (!staffSiteId || String(staffSiteId) === String(website.id));
+
+        if (!isCreatorOwner && !isAuthorizedStaff) {
+            return NextResponse.json({ success: false, error: 'Unauthorized: Creator or staff authentication required' }, { status: 401 });
+        }
+
         const body = await request.json().catch(() => ({}));
-        const websiteId = website.id;
+        const websiteId = Number(website.id);
         let finalLogo = body.logo !== undefined || body.logo_url !== undefined ? (body.logo || body.logo_url || null) : undefined;
         let finalLogoId = body.logo_id !== undefined ? (body.logo_id || null) : undefined;
         if (body.remove_logo || (body.logo === '' && website.logo_id)) {
             if (website.logo_id) {
-                try {
-                    await deleteImage(website.logo_id);
-                }
-                catch (e: any) {
-                    console.warn(e.message);
-                }
+                await deleteImage(website.logo_id).catch(() => {});
             }
             finalLogo = null;
             finalLogoId = null;
-        }
-        else if (finalLogo && typeof finalLogo === 'string' && finalLogo.startsWith('data:image/')) {
+        } else if (finalLogo && typeof finalLogo === 'string' && finalLogo.startsWith('data:image/')) {
             if (website.logo_id) {
-                try {
-                    await deleteImage(website.logo_id);
-                }
-                catch (e: any) {
-                    console.warn(e.message);
-                }
+                await deleteImage(website.logo_id).catch(() => {});
             }
             const up = await uploadImage(finalLogo, `school/${websiteId}/branding`);
             finalLogo = up.url;
@@ -112,92 +114,112 @@ export async function PUT(request: any, context: any) {
         let finalFaviconId = body.favicon_id !== undefined ? (body.favicon_id || null) : undefined;
         if (body.remove_favicon || (body.favicon === '' && website.favicon_id)) {
             if (website.favicon_id) {
-                try {
-                    await deleteImage(website.favicon_id);
-                }
-                catch (e: any) {
-                    console.warn(e.message);
-                }
+                await deleteImage(website.favicon_id).catch(() => {});
             }
             finalFavicon = null;
             finalFaviconId = null;
-        }
-        else if (finalFavicon && typeof finalFavicon === 'string' && (finalFavicon.startsWith('data:image/') || finalFavicon.startsWith('data:application/'))) {
+        } else if (finalFavicon && typeof finalFavicon === 'string' && (finalFavicon.startsWith('data:image/') || finalFavicon.startsWith('data:application/'))) {
             if (website.favicon_id) {
-                try {
-                    await deleteImage(website.favicon_id);
-                }
-                catch (e: any) {
-                    console.warn(e.message);
-                }
+                await deleteImage(website.favicon_id).catch(() => {});
             }
             const up = await uploadImage(finalFavicon, `school/${websiteId}/branding`);
             finalFavicon = up.url;
             finalFaviconId = up.publicId;
         }
-        const res = await queryDb(`UPDATE websites
-       SET name = COALESCE($1, name),
-           contact_phone = COALESCE($2, contact_phone),
-           contact_email = COALESCE($3, contact_email),
-           address = COALESCE($4, address),
-           theme = COALESCE($5, theme),
-           primary_color = COALESCE($6, primary_color),
-           secondary_color = COALESCE($7, secondary_color),
-           institution_type = COALESCE($8, institution_type),
-           eiin_number = COALESCE($9, eiin_number),
-           currency = COALESCE($10, currency),
-           logo = CASE WHEN $11::boolean THEN $12 ELSE logo END,
-           logo_id = CASE WHEN $11::boolean THEN $13 ELSE logo_id END,
-           favicon = CASE WHEN $14::boolean THEN $15 ELSE favicon END,
-           favicon_id = CASE WHEN $14::boolean THEN $16 ELSE favicon_id END,
-           facebook_url = COALESCE($17, facebook_url),
-           twitter_url = COALESCE($18, twitter_url),
-           instagram_url = COALESCE($19, instagram_url),
-           youtube_url = COALESCE($20, youtube_url),
-           linkedin_url = COALESCE($21, linkedin_url),
-           is_maintenance_mode = COALESCE($17, is_maintenance_mode),
-           maintenance_message = COALESCE($18, maintenance_message),
-           font_family = COALESCE($19, font_family),
-           heading_font = COALESCE($20, heading_font),
-           updated_at = CURRENT_TIMESTAMP
-       WHERE id = $21
-       RETURNING *`, [
-            body.school_name || body.name || null,
-            body.contact_phone || null,
-            body.contact_email || null,
-            body.address || null,
-            body.theme || null,
-            body.primary_color || null,
-            body.secondary_color || null,
-            body.institution_type || null,
-            body.eiin_number || null,
-            body.currency ? String(body.currency).trim().toUpperCase() : null,
-            finalLogo !== undefined,
-            finalLogo || null,
-            finalLogoId || null,
-            finalFavicon !== undefined,
-            finalFavicon || null,
-            finalFaviconId || null,
-            body.facebook_url !== undefined ? String(body.facebook_url).trim() : null,
-            body.twitter_url !== undefined ? String(body.twitter_url).trim() : null,
-            body.instagram_url !== undefined ? String(body.instagram_url).trim() : null,
-            body.youtube_url !== undefined ? String(body.youtube_url).trim() : null,
-            body.linkedin_url !== undefined ? String(body.linkedin_url).trim() : null,
-            body.is_maintenance_mode !== undefined ? Boolean(body.is_maintenance_mode) : null,
-            body.maintenance_message !== undefined ? String(body.maintenance_message).trim() : null,
-            (body.font_family !== undefined || body.fontFamily !== undefined)
-                ? normalizeWebsiteFont(body.font_family ?? body.fontFamily, 'Inter')
-                : null,
-            (body.heading_font !== undefined || body.headingFont !== undefined)
-                ? normalizeWebsiteFont(body.heading_font ?? body.headingFont, 'Inter')
-                : null,
-            websiteId,
-        ]);
-        const updated = res.rows[0];
+
+        const themeIdParam = body.theme_id ? Number(body.theme_id) : null;
+        const nextLang = body.default_language !== undefined ? normalizeLocale(body.default_language) : null;
+
+        const res = await queryDb(
+            `UPDATE websites
+             SET name = COALESCE($1, name),
+                 contact_phone = COALESCE($2, contact_phone),
+                 contact_email = COALESCE($3, contact_email),
+                 address = COALESCE($4, address),
+                 primary_color = COALESCE($5, primary_color),
+                 secondary_color = COALESCE($6, secondary_color),
+                 institution_type = COALESCE($7, institution_type),
+                 eiin_number = COALESCE($8, eiin_number),
+                 currency = COALESCE($9, currency),
+                 default_language = COALESCE($10, default_language),
+                 logo = CASE WHEN $11::boolean THEN $12 ELSE logo END,
+                 logo_id = CASE WHEN $11::boolean THEN $13 ELSE logo_id END,
+                 favicon = CASE WHEN $14::boolean THEN $15 ELSE favicon END,
+                 favicon_id = CASE WHEN $14::boolean THEN $16 ELSE favicon_id END,
+                 facebook_url = COALESCE($17, facebook_url),
+                 twitter_url = COALESCE($18, twitter_url),
+                 instagram_url = COALESCE($19, instagram_url),
+                 youtube_url = COALESCE($20, youtube_url),
+                 linkedin_url = COALESCE($21, linkedin_url),
+                 is_maintenance_mode = COALESCE($22, is_maintenance_mode),
+                 maintenance_message = COALESCE($23, maintenance_message),
+                 font_family = COALESCE($24, font_family),
+                 heading_font = COALESCE($25, heading_font),
+                 updated_at = CURRENT_TIMESTAMP
+             WHERE id = $26
+             RETURNING *`,
+            [
+                body.school_name || body.name || null,
+                body.contact_phone || null,
+                body.contact_email || null,
+                body.address || null,
+                body.primary_color || null,
+                body.secondary_color || null,
+                body.institution_type || null,
+                body.eiin_number || null,
+                body.currency ? String(body.currency).trim().toUpperCase() : null,
+                nextLang,
+                finalLogo !== undefined,
+                finalLogo || null,
+                finalLogoId || null,
+                finalFavicon !== undefined,
+                finalFavicon || null,
+                finalFaviconId || null,
+                body.facebook_url !== undefined ? String(body.facebook_url).trim() : null,
+                body.twitter_url !== undefined ? String(body.twitter_url).trim() : null,
+                body.instagram_url !== undefined ? String(body.instagram_url).trim() : null,
+                body.youtube_url !== undefined ? String(body.youtube_url).trim() : null,
+                body.linkedin_url !== undefined ? String(body.linkedin_url).trim() : null,
+                body.is_maintenance_mode !== undefined ? Boolean(body.is_maintenance_mode) : null,
+                body.maintenance_message !== undefined ? String(body.maintenance_message).trim() : null,
+                (body.font_family !== undefined || body.fontFamily !== undefined)
+                    ? normalizeWebsiteFont(body.font_family ?? body.fontFamily, 'Inter')
+                    : null,
+                (body.heading_font !== undefined || body.headingFont !== undefined)
+                    ? normalizeWebsiteFont(body.heading_font ?? body.headingFont, 'Inter')
+                    : null,
+                websiteId,
+            ]
+        );
+
+        let updated = res.rows[0];
+        if (themeIdParam && updated) {
+            await ensureWebsiteCustomThemeExtracted({
+                websiteId,
+                creatorId: Number(updated.creator_id),
+                themeId: themeIdParam,
+            });
+            const reFetched = await queryDb(`SELECT * FROM websites WHERE id = $1 LIMIT 1`, [websiteId]);
+            if (reFetched.rows[0]) updated = reFetched.rows[0];
+        }
+
         const payloadSettings = {
-            ...updated,
+            id: updated.id,
+            website_id: updated.id,
+            name: updated.name,
             school_name: updated.name,
+            slug: updated.slug,
             logo_url: updated.logo,
+            logo: updated.logo,
+            favicon: updated.favicon,
+            primary_color: updated.primary_color,
+            secondary_color: updated.secondary_color,
+            theme_id: updated.theme_id ? Number(updated.theme_id) : null,
+            active_custom_theme_id: updated.active_custom_theme_id ? Number(updated.active_custom_theme_id) : null,
+            default_language: updated.default_language || 'en',
+            font_family: updated.font_family || 'Inter',
+            heading_font: updated.heading_font || updated.font_family || 'Inter',
+            currency: updated.currency || 'BDT',
             meta_title: `${updated.name} - Academic Excellence & Growth`,
             meta_description: `Official portal for ${updated.name}.`,
         };
@@ -206,14 +228,12 @@ export async function PUT(request: any, context: any) {
             success: true,
             message: 'Website settings updated successfully',
             settings: payloadSettings,
-            website: updated,
             payload: { settings: payloadSettings },
-            paylod: { settings: payloadSettings },
         });
     }
     catch (error: any) {
         console.error('Error updating website settings:', error);
-        return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+        return NextResponse.json({ success: false, error: 'Failed to update website settings' }, { status: 500 });
     }
 }
 export const POST = PUT;

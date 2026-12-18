@@ -211,7 +211,8 @@ export async function GET(request: any, context: any) {
         academic_subjects: academicSubjectsRes.rows,
         classes: classesRes.rows,
         teachers: teachersRes.rows,
-        gateway_accounts: gatewaysRes.rows,
+        gateway_accounts: auth.website?.is_payment_gateway_allowed === false ? [] : gatewaysRes.rows,
+        is_payment_gateway_allowed: auth.website?.is_payment_gateway_allowed !== false,
       },
       courses: coursesRes.rows,
       discounts: discountsRes.rows,
@@ -373,6 +374,9 @@ export async function POST(request: any, context: any) {
         return NextResponse.json({ error: 'Invalid payment gateway account.' }, { status: 400 });
       }
       if (resolvedGatewayId) {
+        if (auth.website?.is_payment_gateway_allowed === false) {
+          return NextResponse.json({ error: 'Online payment gateways are disabled on this institution subscription package.' }, { status: 403 });
+        }
         const gwRes = await client.query(
           `SELECT id, currency, account_name FROM website_payment_gateway_accounts WHERE id = $1 AND website_id = $2 AND is_active = TRUE LIMIT 1`,
           [resolvedGatewayId, websiteId]
@@ -717,6 +721,9 @@ export async function PUT(request: any, context: any) {
       const resolvedGatewayId = parseOptionalPositiveInt(payment_gateway_account_id);
       if (resolvedGatewayId === -1) return NextResponse.json({ error: 'Invalid payment gateway selected.' }, { status: 400 });
       if (resolvedGatewayId) {
+        if (auth.website?.is_payment_gateway_allowed === false) {
+          return NextResponse.json({ error: 'Online payment gateways are disabled on this institution subscription package.' }, { status: 403 });
+        }
         const gwRes = await client.query(
           `SELECT id, currency FROM website_payment_gateway_accounts WHERE id = $1 AND website_id = $2 AND is_active = TRUE LIMIT 1`,
           [resolvedGatewayId, websiteId]

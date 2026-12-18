@@ -542,18 +542,24 @@ export default function StaffCoursesPage() {
                   </div>
                   <div>
                     <label className={labelCls}>{__t("Allocated Payment Gateway")}</label>
-                    <select
-                      value={courseForm.payment_gateway_account_id}
-                      onChange={(e) => setCourseForm({ ...courseForm, payment_gateway_account_id: e.target.value })}
-                      className={inputCls}
-                    >
-                      <option value="">Default Purpose Routing (course_fees)</option>
-                      {options.gateway_accounts?.map((ga: any) => (
-                        <option key={ga.id} value={ga.id}>
-                          {ga.account_name} ({ga.gateway_code.toUpperCase()} • {ga.currency})
-                        </option>
-                      ))}
-                    </select>
+                    {options.is_payment_gateway_allowed === false ? (
+                      <div className="px-2.5 py-1.5 rounded border border-secondary/30 bg-secondary/10 text-[11px] text-secondary font-medium">
+                        {__t("Gateways locked on current package. Counter only.")}
+                      </div>
+                    ) : (
+                      <select
+                        value={courseForm.payment_gateway_account_id}
+                        onChange={(e) => setCourseForm({ ...courseForm, payment_gateway_account_id: e.target.value })}
+                        className={inputCls}
+                      >
+                        <option value="">Default Purpose Routing (course_fees)</option>
+                        {options.gateway_accounts?.map((ga: any) => (
+                          <option key={ga.id} value={ga.id}>
+                            {ga.account_name} ({ga.gateway_code.toUpperCase()} • {ga.currency})
+                          </option>
+                        ))}
+                      </select>
+                    )}
                   </div>
                   <label className="flex items-center gap-2 py-2 cursor-pointer text-slate-800 dark:text-slate-200">
                     <input

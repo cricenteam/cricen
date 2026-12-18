@@ -223,13 +223,19 @@ export async function authenticateStudent({
             c.name AS class_name,
             sec.name AS section_name,
             ses.name AS session_name,
-            sem.name AS semester_name
+            sem.name AS semester_name,
+            wg.id AS graduated_id,
+            wg.graduation_date,
+            wg.graduation_year,
+            wg.is_login_allowed AS grad_login_allowed,
+            wg.login_allowed_until AS grad_login_until
      FROM website_students s
      LEFT JOIN website_student_info i ON s.id = i.student_id
      LEFT JOIN website_classes c ON s.class_id = c.id
      LEFT JOIN website_sections sec ON s.section_id = sec.id
      LEFT JOIN website_sessions ses ON s.session_id = ses.id
      LEFT JOIN website_semesters sem ON s.semester_id = sem.id
+     LEFT JOIN website_graduated_students wg ON wg.student_id = s.id AND wg.website_id = s.website_id
      WHERE s.website_id = $1 AND (
        LOWER(s.registration_no) = $2
        OR LOWER(COALESCE(i.email, i.data->>'email')) = $2
@@ -322,6 +328,29 @@ export async function authenticateStudent({
     throw err;
   }
 
+  if (student.graduated_id) {
+    const gradUntil = student.grad_login_until ? new Date(student.grad_login_until) : null;
+    const isGradExpired = Boolean(gradUntil && gradUntil.getTime() <= Date.now());
+    if (!student.grad_login_allowed || isGradExpired) {
+      const reason = isGradExpired ? 'Post-graduation portal access expired' : 'Post-graduation portal login disabled';
+      try {
+        await queryDb(
+          `INSERT INTO website_student_login_activities (website_id, student_id, ip_address, user_agent, status, failure_reason)
+           VALUES ($1, $2, $3, $4, 'Failed', $5)`,
+          [websiteId, student.id, ip, userAgent, reason]
+        );
+      } catch (_) {}
+      const err: any = new Error(
+        isGradExpired
+          ? 'Your post-graduation portal access window has expired. Please contact campus administration.'
+          : 'Your post-graduation portal access is disabled. Please contact campus administration.'
+      );
+      err.status = 403;
+      err.graduationAccessExpired = true;
+      throw err;
+    }
+  }
+
   await recordSuccessfulLogin({
     table: 'website_students',
     id: student.id,
@@ -361,6 +390,9 @@ export async function authenticateStudent({
     isActive: Boolean(student.is_active),
     isRegistered: Boolean(student.is_registered),
     isVerified: Boolean(student.is_verified),
+    isGraduated: Boolean(student.graduated_id),
+    graduation_date: student.graduation_date || null,
+    login_allowed_until: student.grad_login_until || null,
     verification_status: student.verification_status,
   };
 
@@ -410,11 +442,10 @@ export async function getStudentSession(request?: any): Promise<any> {
            WHERE token = $1 LIMIT 1`,
           [token]
         );
-        if (sessRes.rows.length > 0) {
-          const sess = sessRes.rows[0];
-          if (sess.is_revoked) return null;
-          if (sess.expires_at && new Date(sess.expires_at) < new Date()) return null;
-        }
+        if (sessRes.rows.length === 0) return null;
+        const sess = sessRes.rows[0];
+        if (sess.is_revoked) return null;
+        if (sess.expires_at && new Date(sess.expires_at) < new Date()) return null;
 
         const res = await queryDb(
           `SELECT s.id, s.website_id,
@@ -434,13 +465,16 @@ export async function getStudentSession(request?: any): Promise<any> {
                   COALESCE(i.is_verified, FALSE) AS is_verified,
                   COALESCE(i.verification_status, 'pending_setup') AS verification_status,
                   COALESCE(c.name, i.data->>'class_name', 'General Enrollment') AS class_name,
-                  sec.name AS section_name, ses.name AS session_name, sem.name AS semester_name
+                  sec.name AS section_name, ses.name AS session_name, sem.name AS semester_name,
+                  wg.id AS graduated_id, wg.graduation_date, wg.graduation_year,
+                  wg.is_login_allowed AS grad_login_allowed, wg.login_allowed_until AS grad_login_until
            FROM website_students s
            LEFT JOIN website_student_info i ON s.id = i.student_id
            LEFT JOIN website_classes c ON s.class_id = c.id
            LEFT JOIN website_sections sec ON s.section_id = sec.id
            LEFT JOIN website_sessions ses ON s.session_id = ses.id
            LEFT JOIN website_semesters sem ON s.semester_id = sem.id
+           LEFT JOIN website_graduated_students wg ON wg.student_id = s.id AND wg.website_id = s.website_id
            WHERE s.id = $1 LIMIT 1`,
           [decoded.id]
         );
@@ -449,6 +483,12 @@ export async function getStudentSession(request?: any): Promise<any> {
         const student = res.rows[0];
 
         if (!student.is_active || !student.is_registered || !student.is_verified) return null;
+        if (student.graduated_id) {
+          const gradUntil = student.grad_login_until ? new Date(student.grad_login_until) : null;
+          if (!student.grad_login_allowed || (gradUntil && gradUntil.getTime() <= Date.now())) {
+            return null;
+          }
+        }
 
         const studentData = {
           id: student.id,

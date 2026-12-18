@@ -68,7 +68,7 @@ export default function WebsiteManagePage() {
     const [linkedinUrl, setLinkedinUrl] = useState<any>('');
     const [primaryColor, setPrimaryColor] = useState<any>('#1e40af');
     const [secondaryColor, setSecondaryColor] = useState<any>('#0ea5e9');
-    const [theme, setTheme] = useState<any>('default');
+    const [themeId, setThemeId] = useState<string>('');
     const [fontFamily, setFontFamily] = useState<string>('Inter');
     const [headingFont, setHeadingFont] = useState<string>('Inter');
     const [logo, setLogo] = useState<any>('');
@@ -387,7 +387,7 @@ export default function WebsiteManagePage() {
                 setLinkedinUrl(w.linkedin_url || '');
                 setPrimaryColor(w.primary_color || '#1e40af');
                 setSecondaryColor(w.secondary_color || '#0ea5e9');
-                setTheme(w.theme || 'default');
+                setThemeId(w.theme_id ? String(w.theme_id) : '');
                 setFontFamily(w.font_family || 'Inter');
                 setHeadingFont(w.heading_font || w.font_family || 'Inter');
                 setLogo(w.logo || '');
@@ -744,7 +744,7 @@ export default function WebsiteManagePage() {
                 linkedin_url: linkedinUrl.trim(),
                 primary_color: primaryColor,
                 secondary_color: secondaryColor,
-                theme: theme,
+                theme_id: themeId ? Number(themeId) : null,
                 font_family: fontFamily,
                 heading_font: headingFont,
                 logo: logoPreview || logo.trim(),
@@ -4595,13 +4595,16 @@ export default function WebsiteManagePage() {
             </div>
 
             <div className="space-y-1">
-              <label className="block text-xs font-medium text-slate-700 mb-1">{__t("Theme Layout Mode")}</label>
-              <select value={theme} onChange={(e: any) => setTheme(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800">
-                <option value="default">{__t("Default Academic Clean")}</option>
-                <option value="modern">{__t("Modern Campus Grid")}</option>
-                <option value="slate">{__t("Deep Slate Prestige")}</option>
-                <option value="classic">{__t("Classic University Blue")}</option>
+              <label className="block text-xs font-medium text-slate-700 mb-1">{__t("Master Website Theme (website_themes)")}</label>
+              <select value={themeId} onChange={(e: any) => setThemeId(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800">
+                <option value="">{__t("Platform Default Theme")}</option>
+                {workspacePublishedThemes.map((th: any) => (
+                  <option key={th.id} value={th.id}>{th.name} (#{th.id})</option>
+                ))}
               </select>
+              <span className="block text-[10px] text-slate-500">
+                {__t("Saving or applying a theme automatically extracts its layout and pages into custom_themes & custom_pages.")}
+              </span>
             </div>
 
             {(() => {
@@ -4680,15 +4683,15 @@ export default function WebsiteManagePage() {
                 <h3 className="text-xs font-semibold text-slate-900">
                   {__t("Website Active Puck Theme")}</h3>
                 <p className="text-[11px] text-slate-600">
-                  {website?.active_creator_theme_id
-                    ? `Active Custom Theme #${website.active_creator_theme_id} (${website.theme || theme}).`
-                    : 'Currently using Platform DB Default Theme. Pick any theme below to customize & apply to this website.'}
+                  {website?.active_custom_theme_id
+                    ? `Active Custom Theme #${website.active_custom_theme_id} (Master Theme #${website.theme_id || themeId || 'Default'}).`
+                    : 'Currently using Platform DB Default Theme. Pick any theme below to extract & apply to custom_themes & custom_pages.'}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2 shrink-0">
-                {website?.active_creator_theme_id && (
+                {website?.active_custom_theme_id && (
                   <>
-                    <Link href={`/creator/${creatorId}/themes/editor/${website.active_creator_theme_id}`} className="px-3 py-1.5 rounded bg-primary hover:bg-primary-dark text-white font-semibold text-xs">
+                    <Link href={`/creator/${creatorId}/themes/editor/${website.active_custom_theme_id}`} className="px-3 py-1.5 rounded bg-primary hover:bg-primary-dark text-white font-semibold text-xs">
                       {__t("Edit Active Theme in Puck")}</Link>
                     <button
                       type="button"
@@ -4732,7 +4735,7 @@ export default function WebsiteManagePage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                   {workspaceMyThemes.map((ct: any) => {
                     const isCurrentSiteActive = Boolean(ct.is_active && Number(ct.website_id) === Number(website?.id))
-                      || Number(website?.active_creator_theme_id) === Number(ct.id);
+                      || Number(website?.active_custom_theme_id) === Number(ct.id);
                     const pCol = ct.design_tokens?.primaryColor || '#1e3a8a';
                     const sCol = ct.design_tokens?.secondaryColor || '#0f172a';
                     return (

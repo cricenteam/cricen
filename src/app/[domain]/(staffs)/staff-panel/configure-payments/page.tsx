@@ -19,6 +19,7 @@ import useTranslation from 'next-translate/useTranslation';
 
 const GATEWAY_NAMES: Record<string, string> = {
   paystation: 'PayStation Merchant Gateway',
+  sslcommerz: 'SSLCommerz Payment Gateway',
   bkash: 'bKash Tokenized Checkout',
   nagad: 'Nagad Merchant Checkout',
   eps: 'Easy Payment System (EPS)',
@@ -32,6 +33,7 @@ const GATEWAY_NAMES: Record<string, string> = {
 
 const GATEWAY_BADGES: Record<string, string> = {
   paystation: 'bg-primary/10 text-primary border-primary/20',
+  sslcommerz: 'bg-secondary/10 text-secondary-dark border-secondary/20',
   bkash: 'bg-primary/10 text-primary border-primary/20',
   nagad: 'bg-secondary/10 text-secondary-dark border-secondary/20',
   eps: 'bg-primary/10 text-primary border-primary/20',
@@ -49,6 +51,7 @@ export default function ConfigurePaymentsPage() {
   const domain = params?.domain || '';
 
   const [loading, setLoading] = useState(true);
+  const [gatewayLockedError, setGatewayLockedError] = useState<string | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
   const [activeTab, setActiveTab] = useState<'accounts' | 'routing' | 'simulator' | 'catalog' | 'currencies'>('accounts');
 
@@ -150,8 +153,12 @@ export default function ConfigurePaymentsPage() {
       const res = await fetch(`/api/${domain}/staff/panel/configure/payments`);
       const data = await res.json();
       if (data.success) {
+        setGatewayLockedError(null);
         applyConfigData(data);
       } else {
+        if (res.status === 403 || data.code === 'GATEWAY_NOT_IN_PACKAGE') {
+          setGatewayLockedError(data.error || 'Online payment gateways are not included in your current subscription package.');
+        }
         setToast({ type: 'error', text: data.error || 'Failed to load payment configuration.' });
       }
     } catch {
@@ -618,6 +625,23 @@ export default function ConfigurePaymentsPage() {
     return (
       <div className="py-16 flex flex-col items-center justify-center">
         <div className="loader loader-md" role="status" aria-label={__t("Loading")} />
+      </div>
+    );
+  }
+
+  if (gatewayLockedError) {
+    return (
+      <div className="w-full max-w-2xl mx-auto my-8 bg-white dark:bg-slate-900 border border-secondary/30 rounded p-6 text-center space-y-3">
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-secondary/10 text-secondary border border-secondary/25 text-[11px] font-semibold">
+          <FiShield className="w-3.5 h-3.5" />
+          <span>{__t("Package Restriction")}</span>
+        </div>
+        <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+          {__t("Payment Gateways Locked by Subscription Plan")}
+        </h2>
+        <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+          {gatewayLockedError}
+        </p>
       </div>
     );
   }

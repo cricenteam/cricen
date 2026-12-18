@@ -30,6 +30,7 @@ function extractWebhookIdentifiers(payload: Record<string, any>) {
     payload?.payment_ref_id ||
     payload?.val_id ||
     paddleData?.id ||
+    paypalResource?.supplementary_data?.related_ids?.order_id ||
     paypalResource?.id ||
     payload?.order_id ||
     payload?.tran_id ||
@@ -44,7 +45,7 @@ function extractWebhookIdentifiers(payload: Record<string, any>) {
       paymentID: payload?.paymentID || payload?.payment_ref_id || null,
       payment_ref_id: payload?.payment_ref_id || null,
       session_id: sessionId,
-      order_id: payload?.order_id || paypalResource?.id || null,
+      order_id: payload?.order_id || paypalResource?.supplementary_data?.related_ids?.order_id || paypalResource?.id || null,
       txn_id: payload?.txn_id || (paddleData?.id?.startsWith?.('txn_') ? paddleData.id : null),
       gateway_reference: gatewayRef,
     },
@@ -54,6 +55,9 @@ function extractWebhookIdentifiers(payload: Record<string, any>) {
 export async function POST(request: any, context: any) {
   try {
     const website = await resolveWebsiteFromRequest(request, context);
+    if (!website) {
+      return NextResponse.json({ received: false, error: 'Institution not found.' }, { status: 404 });
+    }
     const rawBody = await request.text().catch(() => '');
 
     let payload: Record<string, any> = {};
@@ -66,12 +70,20 @@ export async function POST(request: any, context: any) {
     }
 
     const { txId, invoiceRef, gatewayQuery } = extractWebhookIdentifiers(payload);
-    if (!txId && !invoiceRef && !gatewayQuery.tran_id && !gatewayQuery.session_id && !gatewayQuery.txn_id) {
+    if (
+      !txId &&
+      !invoiceRef &&
+      !gatewayQuery.tran_id &&
+      !gatewayQuery.session_id &&
+      !gatewayQuery.txn_id &&
+      !gatewayQuery.order_id &&
+      !gatewayQuery.gateway_reference
+    ) {
       return NextResponse.json({ received: true, ignored: true, reason: 'No matching transaction identifiers in webhook.' });
     }
 
     const result = await verifyAndSettleTransaction({
-      websiteId: website?.id || null,
+      websiteId: website.id,
       txId,
       invoiceRef,
       gatewayQuery,

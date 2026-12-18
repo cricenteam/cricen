@@ -205,6 +205,7 @@ CREATE TABLE IF NOT EXISTS packages (
     monthly_mail_limit INT NOT NULL DEFAULT 1000 CHECK (monthly_mail_limit >= 0),
     is_course_allowed BOOLEAN NOT NULL DEFAULT FALSE,
     max_courses INT NOT NULL DEFAULT 0 CHECK (max_courses >= 0),
+    is_payment_gateway_allowed BOOLEAN NOT NULL DEFAULT TRUE,
     is_available_student_panel BOOLEAN DEFAULT TRUE,
     is_available_teacher_panel BOOLEAN DEFAULT TRUE,
     is_available_staff_panel BOOLEAN DEFAULT TRUE,
@@ -496,7 +497,8 @@ CREATE TABLE IF NOT EXISTS websites (
     institution_type VARCHAR(100) DEFAULT 'School',
     eiin_number VARCHAR(100),
     status VARCHAR(50) NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'pending', 'suspended', 'expired', 'archived')),
-    theme VARCHAR(100) DEFAULT 'default',
+    theme_id BIGINT,
+    active_custom_theme_id BIGINT,
     font_family VARCHAR(120) NOT NULL DEFAULT 'Inter',
     heading_font VARCHAR(120) DEFAULT 'Inter',
     primary_color VARCHAR(50) DEFAULT '#1e40af',
@@ -523,15 +525,15 @@ CREATE TABLE IF NOT EXISTS websites (
     deletion_scheduled_at TIMESTAMPTZ,
     deletion_requested_by VARCHAR(50),
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    active_creator_theme_id BIGINT
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS idx_websites_deletion_scheduled ON websites(deletion_scheduled_at) WHERE deletion_scheduled_at IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_websites_subscription_id ON websites(subscription_id);
 CREATE INDEX IF NOT EXISTS idx_websites_creator ON websites(creator_id);
 CREATE INDEX IF NOT EXISTS idx_websites_subscription ON websites(subscription_id);
 CREATE INDEX IF NOT EXISTS idx_websites_slug ON websites(slug);
-CREATE INDEX IF NOT EXISTS idx_websites_active_creator_theme ON websites(active_creator_theme_id);
+CREATE INDEX IF NOT EXISTS idx_websites_theme_id ON websites(theme_id);
+CREATE INDEX IF NOT EXISTS idx_websites_active_custom_theme ON websites(active_custom_theme_id);
 CREATE OR REPLACE TRIGGER update_websites_updated_at
     BEFORE UPDATE ON websites
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -1819,7 +1821,8 @@ INSERT INTO website_control_modules (name, slug, path, category, description, ic
 VALUES
     ('SMS Balance', 'sms-balance', '/staff-panel/sms-balance', 'Communications & Gateways', 'Monitor monthly SMS quota usage, delivery logs, and recipient analytics', 'BiMessageDetail', TRUE, 205),
     ('Mail Balance', 'mail-balance', '/staff-panel/mail-balance', 'Communications & Gateways', 'Track transactional and institutional email dispatches and quota usage', 'BiEnvelope', TRUE, 206),
-    ('Transactions & Accounts', 'transactions', '/staff-panel/transactions', 'Fees & Accounting', 'Inspect payment gateway settlements, merchant accounts, and fee transactions', 'BiTransfer', TRUE, 207)
+    ('Transactions & Accounts', 'transactions', '/staff-panel/transactions', 'Fees & Accounting', 'Inspect payment gateway settlements, merchant accounts, and fee transactions', 'BiTransfer', TRUE, 207),
+    ('Graduated Students', 'graduated-students', '/staff-panel/graduated-students', 'Student Management', 'Mark graduated students, manage post-graduation login time limits, and sync alumni profiles', 'BiSolidGraduation', TRUE, 208)
 ON CONFLICT (slug) DO UPDATE SET
     name = EXCLUDED.name,
     path = EXCLUDED.path,
@@ -1840,5 +1843,12 @@ SELECT DISTINCT pcm.package_id, cm.id
 FROM package_control_modules pcm
 JOIN website_control_modules ref ON ref.id = pcm.control_module_id AND ref.slug = 'fees-education-configure'
 JOIN website_control_modules cm ON cm.slug = 'transactions'
+ON CONFLICT (package_id, control_module_id) DO NOTHING;
+
+INSERT INTO package_control_modules (package_id, control_module_id)
+SELECT DISTINCT pcm.package_id, cm.id
+FROM package_control_modules pcm
+JOIN website_control_modules ref ON ref.id = pcm.control_module_id AND ref.slug IN ('student-exits', 'alumni-list', 'sis')
+JOIN website_control_modules cm ON cm.slug = 'graduated-students'
 ON CONFLICT (package_id, control_module_id) DO NOTHING;
 

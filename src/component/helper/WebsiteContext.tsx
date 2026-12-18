@@ -94,9 +94,10 @@ export function TenantWebsiteProvider({ children, initialWebsite = null, slug: p
         normalizeLocale(initialWebsite?.default_language)
     );
     useEffect(() => {
+        const scopedThemeKey = activeSlug ? `tenant_theme_${activeSlug}` : 'tenant_theme';
         const timer = setTimeout(() => {
             try {
-                const storedTheme = localStorage.getItem('tenant_theme') || localStorage.getItem('theme');
+                const storedTheme = localStorage.getItem(scopedThemeKey) || (!activeSlug ? localStorage.getItem('theme') : null);
                 if (storedTheme === 'dark' ||
                     (!storedTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
                     setThemeState('dark');
@@ -110,12 +111,14 @@ export function TenantWebsiteProvider({ children, initialWebsite = null, slug: p
             catch (_: any) { }
         }, 0);
         return () => clearTimeout(timer);
-    }, []);
+    }, [activeSlug]);
     useEffect(() => {
         const scopedKey = activeSlug ? `tenant_lang_${activeSlug}` : null;
         if (!userSelectedLangRef.current) {
             try {
-                const stored = (scopedKey ? localStorage.getItem(scopedKey) : null) || localStorage.getItem('tenant_lang');
+                const stored = scopedKey
+                    ? localStorage.getItem(scopedKey)
+                    : localStorage.getItem('tenant_lang');
                 const resolved = normalizeLocale(stored || website?.default_language || initialWebsite?.default_language || 'en');
                 setLanguageState(resolved);
                 const meta = getLanguageMeta(resolved);
@@ -125,7 +128,7 @@ export function TenantWebsiteProvider({ children, initialWebsite = null, slug: p
             catch (_: any) { }
         }
         const onStorage = (e: StorageEvent) => {
-            if ((e.key === 'tenant_lang' || (scopedKey && e.key === scopedKey)) && e.newValue) {
+            if (((scopedKey && e.key === scopedKey) || (!scopedKey && e.key === 'tenant_lang')) && e.newValue) {
                 const norm = normalizeLocale(e.newValue);
                 userSelectedLangRef.current = norm;
                 setLanguageState(norm);
@@ -142,9 +145,10 @@ export function TenantWebsiteProvider({ children, initialWebsite = null, slug: p
         userSelectedLangRef.current = normalized;
         setLanguageState(normalized);
         try {
-            localStorage.setItem('tenant_lang', normalized);
             if (activeSlug) {
                 localStorage.setItem(`tenant_lang_${activeSlug}`, normalized);
+            } else {
+                localStorage.setItem('tenant_lang', normalized);
             }
             const meta = getLanguageMeta(normalized);
             document.documentElement.lang = meta.code;
@@ -157,10 +161,12 @@ export function TenantWebsiteProvider({ children, initialWebsite = null, slug: p
         lang: language,
     }), [language]);
     const setTheme = useCallback((newTheme: any) => {
-        setThemeState(newTheme);
+        const nextVal = newTheme === 'dark' ? 'dark' : 'light';
+        setThemeState(nextVal);
         try {
-            localStorage.setItem('tenant_theme', newTheme);
-            if (newTheme === 'dark') {
+            const scopedThemeKey = activeSlug ? `tenant_theme_${activeSlug}` : 'tenant_theme';
+            localStorage.setItem(scopedThemeKey, nextVal);
+            if (nextVal === 'dark') {
                 document.documentElement.classList.add('dark');
             }
             else {
@@ -168,12 +174,13 @@ export function TenantWebsiteProvider({ children, initialWebsite = null, slug: p
             }
         }
         catch (_: any) { }
-    }, []);
+    }, [activeSlug]);
     const toggleTheme = useCallback(() => {
         setThemeState((prev: any) => {
             const next = prev === 'dark' ? 'light' : 'dark';
             try {
-                localStorage.setItem('tenant_theme', next);
+                const scopedThemeKey = activeSlug ? `tenant_theme_${activeSlug}` : 'tenant_theme';
+                localStorage.setItem(scopedThemeKey, next);
                 if (next === 'dark') {
                     document.documentElement.classList.add('dark');
                 }
@@ -184,7 +191,7 @@ export function TenantWebsiteProvider({ children, initialWebsite = null, slug: p
             catch (_: any) { }
             return next;
         });
-    }, []);
+    }, [activeSlug]);
     const colorTheme = useMemo(() => {
         const primaryShades = calculateColorShades(website?.primary_color, '#A2AB73');
         const secondaryShades = calculateColorShades(website?.secondary_color, '#CC3A63');

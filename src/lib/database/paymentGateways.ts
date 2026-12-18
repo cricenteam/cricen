@@ -5,6 +5,7 @@ import { initiatePayment as dispatchRealGatewayPayment } from '../tenant-gateway
 
 export const SUPPORTED_GATEWAYS = [
   'paystation',
+  'sslcommerz',
   'bkash',
   'nagad',
   'eps',
@@ -246,11 +247,18 @@ export async function verifyStaffPaymentAccess(
     }
   }
 
+  if (targetModule === 'configure-payments' && website.is_payment_gateway_allowed === false) {
+    return {
+      error: 'Online payment gateways are not included in your current subscription package. Please upgrade your plan or contact support.',
+      status: 403,
+      code: 'GATEWAY_NOT_IN_PACKAGE',
+      website,
+    };
+  }
+
   if (targetModule) {
     const hasAllowance =
       (await hasTenantModuleAllowance(website, targetModule)) ||
-      targetModule === 'configure-payments' ||
-      targetModule === 'settings' ||
       (targetModule === 'fees' ? await hasTenantModuleAllowance(website, 'accounting') : false) ||
       (targetModule.startsWith('finance-') ? await hasTenantModuleAllowance(website, 'fees') : false);
 
@@ -460,6 +468,15 @@ export async function testGatewayAccountConnection({
         environment,
         message: `Stripe API keys validated. Mode: ${isLive ? 'LIVE PRODUCTION' : 'SANDBOX / TEST'}. Account connected.`,
       };
+    }
+
+    case 'sslcommerz': {
+      const { store_id, store_passwd } = credentials || {};
+      if (!store_id || !store_passwd) {
+        return { success: false, message: 'Missing SSLCommerz Store ID or Store Password.' };
+      }
+      const { testConnection } = await import('../tenant-gateways/sslcommerz');
+      return await testConnection(credentials, environment);
     }
 
     case 'paystation': {
@@ -703,8 +720,18 @@ export async function initiatePaymentForPurpose({
   payer = {},
   returnUrl = ''
 }: InitiatePaymentParams): Promise<any> {
-  const webRes = await queryDb(`SELECT currency, name, subdomain, domain FROM websites WHERE id = $1 LIMIT 1`, [websiteId]);
+  const webRes = await queryDb(
+    `SELECT w.currency, w.name, w.subdomain, w.domain,
+            COALESCE(p.is_payment_gateway_allowed, TRUE) AS is_payment_gateway_allowed
+     FROM websites w
+     LEFT JOIN packages p ON p.id = w.package_id
+     WHERE w.id = $1 LIMIT 1`,
+    [websiteId]
+  );
   const webRow = webRes.rows[0] || {};
+  if (webRow.is_payment_gateway_allowed === false) {
+    throw new Error('Online payment gateways are disabled on this institution subscription plan. Please contact the campus authority.');
+  }
   const resolvedDomain = domain || webRow.subdomain || webRow.domain || String(websiteId);
 
   const dispatched = await dispatchRealGatewayPayment({
@@ -746,6 +773,16 @@ export async function initiatePaymentForPurpose({
 }
 
 export async function fetchAssignedGatewaysForPurpose(websiteId: string | number, purpose: string, options: any = {}): Promise<any[]> {
+  const pkgCheck = await queryDb(
+    `SELECT COALESCE(p.is_payment_gateway_allowed, TRUE) AS is_payment_gateway_allowed
+     FROM websites w LEFT JOIN packages p ON p.id = w.package_id
+     WHERE w.id = $1 LIMIT 1`,
+    [websiteId]
+  );
+  if (pkgCheck.rows[0]?.is_payment_gateway_allowed === false) {
+    return [];
+  }
+
   const hostelId = typeof options === 'object' && options !== null ? options.hostelId : options;
   const isStudentPortal = typeof options === 'object' && options !== null ? Boolean(options.isStudentPortal) : false;
   const isPublicCheckout = typeof options === 'object' && options !== null ? (options.isPublicCheckout !== false) : true;
@@ -881,11 +918,19 @@ export async function processSecureAdmissionFeePayment({
 }: ProcessAdmissionFeeParams): Promise<any> {
   const runner = client || { query: (text: string, params?: any[]) => queryDb(text, params) };
 
-  const webRes = await runner.query(`SELECT id, name, currency FROM websites WHERE id = $1 LIMIT 1`, [websiteId]);
+  const webRes = await runner.query(
+    `SELECT w.id, w.name, w.currency, COALESCE(p.is_payment_gateway_allowed, TRUE) AS is_payment_gateway_allowed
+     FROM websites w LEFT JOIN packages p ON p.id = w.package_id
+     WHERE w.id = $1 LIMIT 1`,
+    [websiteId]
+  );
   if (webRes.rows.length === 0) {
     return { success: false, error: 'Target academic domain not found.' };
   }
   const website = webRes.rows[0];
+  if (website.is_payment_gateway_allowed === false) {
+    return { success: false, error: 'Online payment gateways are disabled on this institution plan. Contact campus authority.' };
+  }
 
   if (!gatewayCode) {
     return { success: false, error: 'Please select an active payment gateway.' };

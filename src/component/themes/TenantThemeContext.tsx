@@ -1,5 +1,6 @@
 'use client';
 import React, { createContext, useContext, useMemo, useState, useEffect, useCallback } from 'react';
+import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import {
     CreatorThemeRecord,
     DEFAULT_CARD_STYLES,
@@ -160,6 +161,7 @@ export function TenantThemeProvider({
     previewDarkMode?: boolean;
 }) {
     const [activeTheme, setActiveTheme] = useState<CreatorThemeRecord | null>(initialTheme);
+    const websiteCtx = useContext(TenantWebsiteContext);
 
     useEffect(() => {
         setActiveTheme(initialTheme);
@@ -180,10 +182,18 @@ export function TenantThemeProvider({
         }
     }, [domainSlug]);
 
-    const designTokens = useMemo<ThemeDesignTokens>(
-        () => ({ ...DEFAULT_DESIGN_TOKENS, ...(activeTheme?.design_tokens || {}) }),
-        [activeTheme]
-    );
+    const designTokens = useMemo<ThemeDesignTokens>(() => {
+        const merged = { ...DEFAULT_DESIGN_TOKENS, ...(activeTheme?.design_tokens || {}) };
+        if (activeTheme?.is_default_theme) {
+            if (websiteCtx?.website?.primary_color) {
+                merged.primaryColor = websiteCtx.website.primary_color;
+            }
+            if (websiteCtx?.website?.secondary_color) {
+                merged.secondaryColor = websiteCtx.website.secondary_color;
+            }
+        }
+        return merged;
+    }, [activeTheme, websiteCtx?.website?.primary_color, websiteCtx?.website?.secondary_color]);
     const cardStyles = useMemo<ThemeCardStyles>(
         () => ({ ...DEFAULT_CARD_STYLES, ...(activeTheme?.card_styles || {}) }),
         [activeTheme]

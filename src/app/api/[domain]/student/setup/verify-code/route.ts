@@ -16,10 +16,10 @@ export async function GET(request: any, context: any) {
         const email = searchParams.get('email')?.trim();
         const registrationNo = searchParams.get('registration_no')?.trim();
         const studentId = searchParams.get('student_id')?.trim();
-        if (!token && !email && !registrationNo && !studentId) {
+        if (!token && !registrationNo) {
             return NextResponse.json({
                 success: false,
-                error: 'Setup identifier (token, email, student_id, or registration_no) is required.'
+                error: 'Setup verification token or registration_no is required.'
             }, { status: 400 });
         }
         const studentRes = await queryDb(`
@@ -47,6 +47,7 @@ export async function GET(request: any, context: any) {
              i.admission_snapshot,
              COALESCE(i.verification_status, 'pending_setup') AS verification_status,
              COALESCE(i.is_registered, FALSE) AS is_registered,
+             i.verification_token,
              c.name AS class_name, sec.name AS section_name, ses.name AS session_name,
              d.name AS department_name, sem.name AS semester_name
       FROM website_students s
@@ -60,28 +61,32 @@ export async function GET(request: any, context: any) {
       WHERE s.website_id = $1
         AND (
           ($2::text IS NOT NULL AND i.verification_token = $2) OR
-          ($3::text IS NOT NULL AND LOWER(TRIM(COALESCE(i.email, i.data->>'email'))) = LOWER(TRIM($3))) OR
-          ($4::text IS NOT NULL AND (LOWER(TRIM(s.registration_no)) = LOWER(TRIM($4)) OR s.roll_no = $4 OR i.student_unique_id = $4)) OR
-          ($5::bigint IS NOT NULL AND s.id = $5)
+          ($3::text IS NOT NULL AND (LOWER(TRIM(s.registration_no)) = LOWER(TRIM($3)) OR s.roll_no = $3 OR i.student_unique_id = $3))
         )
       LIMIT 1
     `, [
             website.id,
             token || null,
-            email || null,
-            registrationNo || null,
-            studentId ? parseInt(studentId, 10) : null
+            registrationNo || null
         ]);
         if (studentRes.rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Student record not found.' }, { status: 404 });
         }
         const student = studentRes.rows[0];
-        const [addrRes, guardRes, picRes, sigRes] = await Promise.all([
-            queryDb(`SELECT * FROM website_student_addresses WHERE student_id = $1 LIMIT 1`, [student.id]),
-            queryDb(`SELECT * FROM website_student_guardians WHERE student_id = $1 LIMIT 1`, [student.id]),
-            queryDb(`SELECT * FROM website_student_pictures WHERE student_id = $1 ORDER BY id DESC LIMIT 1`, [student.id]),
-            queryDb(`SELECT * FROM website_student_signatures WHERE student_id = $1 LIMIT 1`, [student.id])
-        ]);
+        const hasTokenProof = Boolean(token && student.verification_token && token === student.verification_token && (!student.verification_token_expires || new Date() <= new Date(student.verification_token_expires)));
+        const [addrRes, guardRes, picRes, sigRes] = hasTokenProof
+            ? await Promise.all([
+                queryDb(`SELECT * FROM website_student_addresses WHERE student_id = $1 LIMIT 1`, [student.id]),
+                queryDb(`SELECT * FROM website_student_guardians WHERE student_id = $1 LIMIT 1`, [student.id]),
+                queryDb(`SELECT * FROM website_student_pictures WHERE student_id = $1 ORDER BY id DESC LIMIT 1`, [student.id]),
+                queryDb(`SELECT * FROM website_student_signatures WHERE student_id = $1 LIMIT 1`, [student.id])
+            ])
+            : [{ rows: [] }, { rows: [] }, { rows: [] }, { rows: [] }];
+        const maskEm = (em: string | null) => {
+            if (!em || !em.includes('@')) return null;
+            const [u, dom] = em.split('@');
+            return `${u.slice(0, Math.min(2, u.length))}***@${dom}`;
+        };
         return NextResponse.json({
             success: true,
             already_completed: Boolean(student.is_completed),
@@ -94,12 +99,13 @@ export async function GET(request: any, context: any) {
                     student_unique_id: student.student_unique_id,
                     is_completed: Boolean(student.is_completed),
                     name: student.name,
-                    email: student.email,
-                    phone: student.phone || student.number,
-                    gender: student.gender,
-                    blood_group: student.blood_group,
-                    date_of_birth: student.date_of_birth,
-                    religion: student.religion,
+                    email: hasTokenProof ? student.email : null,
+                    masked_email: maskEm(student.email),
+                    phone: hasTokenProof ? (student.phone || student.number) : null,
+                    gender: hasTokenProof ? student.gender : null,
+                    blood_group: hasTokenProof ? student.blood_group : null,
+                    date_of_birth: hasTokenProof ? student.date_of_birth : null,
+                    religion: hasTokenProof ? student.religion : null,
                     class_name: student.class_name,
                     section_name: student.section_name,
                     session_name: student.session_name,
@@ -111,12 +117,12 @@ export async function GET(request: any, context: any) {
                     is_registered: student.is_registered,
                     verification_status: student.verification_status
                 },
-                info_data: student.info_data || {},
-                admission_snapshot: student.admission_snapshot || {},
-                address: addrRes.rows[0] ? { ...addrRes.rows[0], ...(addrRes.rows[0].data || {}) } : null,
-                guardian: guardRes.rows[0] ? { ...guardRes.rows[0], ...(guardRes.rows[0].data || {}) } : null,
-                picture: picRes.rows[0] || null,
-                signature: sigRes.rows[0] || null
+                info_data: hasTokenProof ? (student.info_data || {}) : {},
+                admission_snapshot: hasTokenProof ? (student.admission_snapshot || {}) : {},
+                address: hasTokenProof && addrRes.rows[0] ? { ...addrRes.rows[0], ...(addrRes.rows[0].data || {}) } : null,
+                guardian: hasTokenProof && guardRes.rows[0] ? { ...guardRes.rows[0], ...(guardRes.rows[0].data || {}) } : null,
+                picture: hasTokenProof ? (picRes.rows[0] || null) : null,
+                signature: hasTokenProof ? (sigRes.rows[0] || null) : null
             }
         });
     }

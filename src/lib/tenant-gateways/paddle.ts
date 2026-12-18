@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { appendQueryParams } from './urlHelper';
+import { isZeroDecimalCurrency } from './urlHelper';
 
 function getBaseUrl(environment = 'sandbox') {
   return environment === 'live' ? 'https://api.paddle.com' : 'https://sandbox-api.paddle.com';
@@ -32,10 +32,7 @@ export async function testConnection(credentials: any = {}, environment = 'sandb
       message: `Paddle rejected credentials (HTTP ${res.status}).`,
     };
   } catch (err: any) {
-    if (isLive) {
-      return { success: false, gateway: 'paddle', environment, message: `Paddle connection error: ${err.message}` };
-    }
-    return { success: true, gateway: 'paddle', environment, message: `Paddle sandbox credentials formatted (${err.message}).` };
+    return { success: false, gateway: 'paddle', environment, message: `Paddle connection error: ${err.message}` };
   }
 }
 
@@ -52,6 +49,10 @@ export async function createPayment({
   const baseUrl = getBaseUrl(environment);
   const curUpper = String(currency || 'USD').toUpperCase();
 
+  const unitMinorAmount = isZeroDecimalCurrency(curUpper)
+    ? Math.round(Number(amount))
+    : Math.round(Number(amount) * 100);
+
   try {
     const res = await fetch(`${baseUrl}/transactions`, {
       method: 'POST',
@@ -65,7 +66,7 @@ export async function createPayment({
             price: {
               description: 'Institutional Fee',
               unit_price: {
-                amount: String(Math.round(Number(amount) * 100)),
+                amount: String(unitMinorAmount),
                 currency_code: curUpper,
               },
               product: {
@@ -82,12 +83,21 @@ export async function createPayment({
     });
     const data = await res.json().catch(() => ({}));
     if (res.ok && data.data?.id) {
+      const checkoutUrl = data.data.checkout?.url;
+      if (!checkoutUrl) {
+        return {
+          success: false,
+          gateway: 'paddle',
+          error: 'Paddle did not return a hosted checkout URL. Ensure Paddle Checkout domain is configured in your Paddle dashboard.',
+          raw: data,
+        };
+      }
       return {
         success: true,
         gateway: 'paddle',
         transactionId: data.data.id,
         gatewayReference: data.data.id,
-        checkoutUrl: data.data.checkout?.url || appendQueryParams(callbackUrl, { txn_id: data.data.id }),
+        checkoutUrl,
         raw: data,
       };
     }
@@ -109,13 +119,15 @@ export async function checkStatus({ credentials = {}, environment = 'sandbox', t
   const st = data.data?.status;
   const completed = res.ok && (st === 'completed' || st === 'paid');
   const rawTotal = data.data?.details?.totals?.grand_total;
+  const currencyCode = (data.data?.currency_code || 'USD').toUpperCase();
+  const divisor = isZeroDecimalCurrency(currencyCode) ? 1 : 100;
   return {
     success: completed,
     gateway: 'paddle',
     status: st || 'UNKNOWN',
     transactionId: data.data?.id || transactionId,
-    amount: rawTotal !== undefined ? Number((Number(rawTotal) / 100).toFixed(2)) : null,
-    currency: data.data?.currency_code || 'USD',
+    amount: rawTotal !== undefined ? Number((Number(rawTotal) / divisor).toFixed(2)) : null,
+    currency: currencyCode,
     raw: data,
   };
 }

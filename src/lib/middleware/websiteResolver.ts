@@ -293,7 +293,7 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
            (SELECT COALESCE(wd.is_verified, FALSE) FROM website_domains wd WHERE wd.website_id = w.id AND wd.domain_type = 'custom_domain' LIMIT 1) AS custom_domain_verified,
            w.institution_type, w.eiin_number, w.contact_email, w.contact_phone, w.address,
            w.facebook_url, w.twitter_url, w.instagram_url, w.youtube_url, w.linkedin_url,
-           w.primary_color, w.secondary_color, w.theme, w.active_creator_theme_id, w.status, w.is_maintenance_mode,
+           w.primary_color, w.secondary_color, w.theme_id, w.active_custom_theme_id, w.status, w.is_maintenance_mode,
            w.subscription_expires_at,
            COALESCE(w.maintenance_message, 'Our campus portal is temporarily under scheduled maintenance. Please check back shortly.') AS maintenance_message,
            COALESCE(w.currency, 'BDT') AS currency,
@@ -369,6 +369,7 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
                 p.is_available_staff_panel, p.is_available_officer_panel,
                 p.is_available_applicant_panel, p.is_available_learner_panel,
                 p.is_available_custom_domain,
+                COALESCE(p.is_payment_gateway_allowed, TRUE) AS is_payment_gateway_allowed,
                 p.features, p.grace_period,
                 s.id AS subscription_id, s.status AS subscription_status,
                 s.billing_cycle AS subscription_billing_cycle, s.current_period_end AS subscription_period_end,
@@ -486,7 +487,7 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
           grace_period: pRow.grace_period,
         });
         return {
-          _moduleVersion: 2,
+          _moduleVersion: 3,
           hasSubscription: true,
           subIsActive,
           subscription_id: pRow.subscription_id,
@@ -524,6 +525,7 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
             is_available_applicant_panel: pRow.is_available_applicant_panel ?? true,
             is_available_learner_panel: pRow.is_available_learner_panel ?? true,
             is_available_custom_domain: pRow.is_available_custom_domain ?? false,
+            is_payment_gateway_allowed: pRow.is_payment_gateway_allowed !== false,
             features: pRow.features || [],
             grace_period: pRow.grace_period,
             subscription_id: pRow.subscription_id,
@@ -582,7 +584,7 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
     ]);
 
     let moduleBundle = moduleBundleResult.status === 'fulfilled' ? moduleBundleResult.value : null;
-    if (moduleBundle && moduleBundle._moduleVersion !== 2) {
+    if (moduleBundle && moduleBundle._moduleVersion !== 3) {
       await invalidateWebsiteModulesCache(website.id).catch(() => {});
       moduleBundle = await raceTimeout(
         fetchWebsiteModulesCache(website.id, loadFreshModuleBundle),
@@ -650,8 +652,19 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
     website.is_available_applicant_panel = packageInfo ? (packageInfo.is_available_applicant_panel !== false) : true;
     website.is_available_learner_panel = packageInfo ? (packageInfo.is_available_learner_panel !== false) : true;
     website.is_available_custom_domain = packageInfo ? Boolean(packageInfo.is_available_custom_domain) : false;
+    website.is_payment_gateway_allowed = packageInfo ? (packageInfo.is_payment_gateway_allowed !== false) : true;
 
-    website._resolverVersion = 2;
+    if (website.is_payment_gateway_allowed === false) {
+      const isGwMod = (slugOrPath: any) => {
+        const s = String(slugOrPath || '').toLowerCase();
+        return s.includes('configure-payments') || s.includes('payment-gateways') || s.includes('/configure-payments');
+      };
+      allowedControlModules = (allowedControlModules || []).filter((m: any) => !isGwMod(m?.slug) && !isGwMod(m?.path));
+      allowedControlModulePaths = (allowedControlModulePaths || []).filter((p: any) => !isGwMod(p));
+      allowedControlModuleSlugs = (allowedControlModuleSlugs || []).filter((s: any) => !isGwMod(s));
+    }
+
+    website._resolverVersion = 3;
     website.is_published = isWebsiteStatusActive && !website.is_maintenance_mode;
     ensureLifecycleSynced().catch(() => {});
 
@@ -905,9 +918,19 @@ export async function hasTenantModuleAllowance(websiteOrId: any, moduleSlug: str
   if (!websiteOrId || !moduleSlug) return false;
 
   const targetSlug = String(moduleSlug).trim().toLowerCase();
+  if (
+    typeof websiteOrId === 'object' &&
+    websiteOrId?.is_payment_gateway_allowed === false &&
+    (targetSlug === 'configure-payments' || targetSlug === 'payment-gateways')
+  ) {
+    return false;
+  }
   const candidates = expandModuleKeys(targetSlug);
 
   const checkWebsite = (w: any): boolean => {
+    if (w?.is_payment_gateway_allowed === false && (targetSlug === 'configure-payments' || targetSlug === 'payment-gateways')) {
+      return false;
+    }
     const controlSlugs = Array.isArray(w?.allowed_control_module_slugs)
       ? w.allowed_control_module_slugs
       : (Array.isArray(w?.allowed_module_slugs) ? w.allowed_module_slugs : []);

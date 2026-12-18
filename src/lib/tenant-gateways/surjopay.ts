@@ -43,15 +43,7 @@ export async function testConnection(credentials: any = {}, environment = 'sandb
       message: `shurjoPay auth failed: ${data.message || `HTTP ${res.status}`}`,
     };
   } catch (err: any) {
-    if (isLive) {
-      return { success: false, gateway: 'surjopay', environment, message: `shurjoPay connection error: ${err.message}` };
-    }
-    return {
-      success: true,
-      gateway: 'surjopay',
-      environment,
-      message: `shurjoPay sandbox credentials formatted for prefix [${merchant_prefix}].`,
-    };
+    return { success: false, gateway: 'surjopay', environment, message: `shurjoPay connection error: ${err.message}` };
   }
 }
 
@@ -66,6 +58,7 @@ export async function createPayment({
   payerName,
   payerEmail,
   payerPhone,
+  clientIp = '',
 }: any): Promise<any> {
   const { merchant_prefix } = credentials;
   const isLive = environment === 'live';
@@ -94,7 +87,7 @@ export async function createPayment({
           customer_phone: payerPhone || '01700000000',
           customer_city: 'Dhaka',
           customer_post_code: '1000',
-          client_ip: '127.0.0.1',
+          client_ip: String(clientIp || '').trim() || '103.0.0.1',
         }),
         signal: AbortSignal.timeout(12000),
       });

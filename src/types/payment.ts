@@ -1,5 +1,6 @@
 export type TenantPaymentGatewayCode =
   | 'paystation'
+  | 'sslcommerz'
   | 'bkash'
   | 'nagad'
   | 'eps'

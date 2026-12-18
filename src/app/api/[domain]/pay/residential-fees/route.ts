@@ -177,6 +177,9 @@ export async function POST(request: any, context: any) {
             return NextResponse.json({ success: false, error: 'No gateway found. Contact the counter.' }, { status: 400 });
         }
         const gw = String(gateway_code).toLowerCase().trim();
+        if (website.is_payment_gateway_allowed === false) {
+            return NextResponse.json({ success: false, gatewayNotAllowed: true, error: 'No gateway found. Contact the counter.' }, { status: 403 });
+        }
         if (['cash', 'manual', 'offline', 'bank_deposit', 'cheque'].includes(gw)) {
             return NextResponse.json({
                 success: false,

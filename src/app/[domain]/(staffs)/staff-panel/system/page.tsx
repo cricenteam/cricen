@@ -4,6 +4,8 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import useTranslation from 'next-translate/useTranslation';
+import { SUPPORTED_LANGUAGES } from 'src/lib/i18n/dictionaries';
+import { WEBSITE_FONT_OPTIONS } from 'src/lib/themes/fonts';
 
 const INSTITUTION_TYPES = [
   { value: 'school', label: 'School' },
@@ -23,12 +25,6 @@ const PRESET_COLORS = [
   { name: 'Crimson Pride', hex: '#b91c1c' },
   { name: 'Deep Violet', hex: '#6d28d9' },
   { name: 'Slate Modern', hex: '#0f172a' },
-];
-
-const THEME_OPTIONS = [
-  { value: 'default', label: 'Default Institutional' },
-  { value: 'modern', label: 'Modern Campus' },
-  { value: 'classic', label: 'Classic Academic' },
 ];
 
 const CURRENCIES = [
@@ -213,7 +209,10 @@ function hydrateProfileState(w: any) {
     linkedin_url: w.linkedin_url || '',
     primary_color: w.primary_color || '#1e40af',
     secondary_color: w.secondary_color || '#0ea5e9',
-    theme: w.theme || 'default',
+    theme_id: w.theme_id ? String(w.theme_id) : '',
+    default_language: String(w.default_language || 'en').trim().toLowerCase(),
+    font_family: w.font_family || 'Inter',
+    heading_font: w.heading_font || 'Inter',
     logo: w.logo || '',
     favicon: w.favicon || '',
     is_maintenance_mode: Boolean(w.is_maintenance_mode),
@@ -240,6 +239,7 @@ export default function SystemManagementPage() {
   const [toastError, setToastError] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [systemData, setSystemData] = useState<any>(null);
+  const [availableThemes, setAvailableThemes] = useState<any[]>([]);
 
   const [hierarchyConfig, setHierarchyConfig] = useState<any>(() =>
     hydrateHierarchyState({
@@ -272,8 +272,15 @@ export default function SystemManagementPage() {
     setLoading(true);
     setLoadError(null);
     try {
-      const res = await fetch(`${apiBase}/staff/panel/system`);
+      const [res, themesRes] = await Promise.all([
+        fetch(`${apiBase}/staff/panel/system`),
+        fetch('/api/marketing/themes').catch(() => null),
+      ]);
       const data = await res.json().catch(() => ({}));
+      const themesJson = themesRes ? await themesRes.json().catch(() => ({})) : {};
+      if (themesRes?.ok && themesJson?.success && Array.isArray(themesJson.themes)) {
+        setAvailableThemes(themesJson.themes);
+      }
       if (res.ok && data.success) {
         setSystemData(data);
         setProfileForm(hydrateProfileState(data.website || {}));
@@ -644,7 +651,7 @@ export default function SystemManagementPage() {
                               {node}
                             </span>
                             {nIdx < preset.path.length - 1 && (
-                              <span className="text-slate-400 text-xs font-bold">{__t("&gt")}{";"}</span>
+                              <span className="text-slate-400 text-xs font-bold">&gt;</span>
                             )}
                           </React.Fragment>
                         ))}
@@ -1155,17 +1162,74 @@ export default function SystemManagementPage() {
 
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    {__t("Portal Theme Preset")}</label>
+                    {__t("Website Theme")}</label>
                   <select
-                    name="theme"
+                    name="theme_id"
                     disabled={!canEditSystem}
-                    value={profileForm.theme}
+                    value={profileForm.theme_id || ''}
                     onChange={handleProfileChange}
                     className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden cursor-pointer disabled:opacity-60"
                   >
-                    {THEME_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
+                    <option value="">{__t("Select Website Theme")}</option>
+                    {availableThemes.map((thm: any) => (
+                      <option key={thm.id} value={String(thm.id)}>
+                        {thm.name}{thm.is_default_theme ? ' (Default)' : ''}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    {__t("Default Website Language")}</label>
+                  <select
+                    name="default_language"
+                    disabled={!canEditSystem}
+                    value={profileForm.default_language || 'en'}
+                    onChange={handleProfileChange}
+                    className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden cursor-pointer disabled:opacity-60"
+                  >
+                    {SUPPORTED_LANGUAGES.map((lang) => (
+                      <option key={lang.code} value={lang.code}>
+                        {lang.name} ({lang.nativeLabel})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    {__t("Body Font Family")}</label>
+                  <select
+                    name="font_family"
+                    disabled={!canEditSystem}
+                    value={profileForm.font_family || 'Inter'}
+                    onChange={handleProfileChange}
+                    className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden cursor-pointer disabled:opacity-60"
+                  >
+                    {WEBSITE_FONT_OPTIONS.map((f) => (
+                      <option key={f.value} value={f.value}>
+                        {f.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    {__t("Heading Font Family")}</label>
+                  <select
+                    name="heading_font"
+                    disabled={!canEditSystem}
+                    value={profileForm.heading_font || 'Inter'}
+                    onChange={handleProfileChange}
+                    className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden cursor-pointer disabled:opacity-60"
+                  >
+                    {WEBSITE_FONT_OPTIONS.map((f) => (
+                      <option key={f.value} value={f.value}>
+                        {f.label}
                       </option>
                     ))}
                   </select>

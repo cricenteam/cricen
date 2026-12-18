@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import pool from '@/lib/database/db';
 import { decryptCredentials } from './crypto';
 import { appendQueryParams } from './urlHelper';
@@ -5,6 +6,7 @@ import * as bkashGateway from './bkash';
 import * as nagadGateway from './nagad';
 import * as epsGateway from './eps';
 import * as paystationGateway from './paystation';
+import * as sslcommerzGateway from './sslcommerz';
 import * as surjopayGateway from './surjopay';
 import * as sonaliGateway from './sonali';
 import * as pubaliGateway from './pubali';
@@ -17,8 +19,29 @@ import {
   dispatchCourseSettlementNotifications,
 } from '@/lib/courses/settlement';
 
+const CANCEL_HMAC_SECRET =
+  process.env.GATEWAY_CANCEL_SECRET ||
+  process.env.JWT_SECRET ||
+  process.env.ENCRYPTION_KEY ||
+  'tenant-gateway-cancel-key';
+
+export function signCancelToken(txId: number | string): string {
+  return crypto.createHmac('sha256', CANCEL_HMAC_SECRET).update(String(txId)).digest('hex').slice(0, 24);
+}
+
+export function verifyCancelToken(txId: number | string, sig?: string | null): boolean {
+  if (!txId || !sig) return false;
+  const expected = signCancelToken(txId);
+  try {
+    return crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(String(sig)));
+  } catch {
+    return false;
+  }
+}
+
 export const GATEWAY_DRIVERS: Record<string, any> = {
   paystation: paystationGateway,
+  sslcommerz: sslcommerzGateway,
   bkash: bkashGateway,
   nagad: nagadGateway,
   eps: epsGateway,
@@ -57,24 +80,51 @@ export async function resolveTenantGatewayForTask(
 ): Promise<any> {
   const db = client || pool;
 
+  const visibilityClause = isStudentPortal
+    ? 'AND pa.allow_student_portal = TRUE'
+    : (isPublicCheckout ? 'AND pa.allow_public_checkout = TRUE' : '');
+
   if (gatewayAccountId) {
+    const reqAccId = Number(gatewayAccountId);
     const explicitRes = await db.query(
-      `SELECT id AS gateway_account_id, id AS account_id, gateway_code, account_name, account_number,
-              environment, currency AS account_currency, credentials, payout_details, is_active
-       FROM website_payment_gateway_accounts
-       WHERE website_id = $1 AND id = $2 AND is_active = TRUE
+      `SELECT ga.id AS gateway_account_id, ga.id AS account_id, ga.gateway_code, ga.account_name,
+              ga.account_number, ga.environment, ga.currency AS account_currency,
+              ga.credentials, ga.payout_details, ga.is_active
+       FROM website_payment_gateway_accounts ga
+       WHERE ga.website_id = $1
+         AND ga.id = $2
+         AND ga.is_active = TRUE
+         AND (
+           $6::boolean = TRUE
+           OR EXISTS (
+             SELECT 1
+             FROM website_payment_purpose_assignments pa
+             WHERE pa.website_id = $1
+               AND pa.is_active = TRUE
+               AND pa.purpose IN ($3, 'all_fees')
+               AND ($4::bigint IS NULL OR pa.hostel_id = $4 OR pa.hostel_id IS NULL)
+               ${visibilityClause}
+               AND (pa.gateway_account_id = ga.id OR pa.fallback_gateway_account_id = ga.id)
+           )
+           OR (
+             $5 = 'course_fees'
+             AND EXISTS (
+               SELECT 1
+               FROM website_courses c
+               WHERE c.website_id = $1
+                 AND c.payment_gateway_account_id = ga.id
+             )
+           )
+         )
        LIMIT 1`,
-      [websiteId, Number(gatewayAccountId)]
+      [websiteId, reqAccId, purpose, hostelId, purpose, Boolean(allowUnassignedDefault)]
     );
     if (explicitRes.rows.length > 0) {
       const row = explicitRes.rows[0];
       return { ...row, credentials: decryptCredentials(row.credentials) };
     }
+    throw new Error('Selected payment gateway account is not assigned for this fee purpose. Please contact campus authority.');
   }
-
-  const visibilityClause = isStudentPortal
-    ? 'AND pa.allow_student_portal = TRUE'
-    : (isPublicCheckout ? 'AND pa.allow_public_checkout = TRUE' : '');
 
   const routeRes = await db.query(
     `SELECT
@@ -183,8 +233,22 @@ export async function initiatePayment({
   allowUnassignedDefault = false,
   callbackUrl,
   cancelUrl,
+  clientIp = '',
 }: any): Promise<any> {
   const db = client || pool;
+
+  const pkgRes = await db.query(
+    `SELECT COALESCE(p.is_payment_gateway_allowed, TRUE) AS is_payment_gateway_allowed
+     FROM websites w
+     LEFT JOIN packages p ON p.id = w.package_id
+     WHERE w.id = $1
+     LIMIT 1`,
+    [websiteId]
+  );
+  if (pkgRes.rows[0]?.is_payment_gateway_allowed === false) {
+    throw new Error('Online payment gateways are disabled on this institution subscription plan. Please contact campus authority.');
+  }
+
   const account = await resolveTenantGatewayForTask(db, {
     websiteId,
     purpose,
@@ -206,8 +270,8 @@ export async function initiatePayment({
   const grossAmount = Number(Number(amount).toFixed(2));
   const requestedCurrency = currency ? String(currency).toUpperCase().trim() : '';
   const accountCurrency = account.account_currency ? String(account.account_currency).toUpperCase().trim() : '';
-  if (purpose === 'course_fees' && requestedCurrency && accountCurrency && requestedCurrency !== accountCurrency) {
-    throw new Error(`Payment currency mismatch: Course checkout is in ${requestedCurrency}, but allocated gateway '${account.account_name}' operates in ${accountCurrency}.`);
+  if (requestedCurrency && accountCurrency && requestedCurrency !== accountCurrency) {
+    throw new Error(`Payment currency mismatch: Checkout is in ${requestedCurrency}, but assigned gateway '${account.account_name}' operates in ${accountCurrency}.`);
   }
   const effectiveCurrency = accountCurrency || requestedCurrency || 'BDT';
 
@@ -238,7 +302,11 @@ export async function initiatePayment({
 
   const txId = txInsert.rows[0].id;
   const defaultCallback = appendQueryParams(callbackUrl || `${appOrigin}/api/${domain}/pay/callback`, { tx: txId });
-  const defaultCancel = appendQueryParams(cancelUrl || `${appOrigin}/api/${domain}/pay/callback`, { tx: txId, status: 'cancelled' });
+  const defaultCancel = appendQueryParams(cancelUrl || `${appOrigin}/api/${domain}/pay/callback`, {
+    tx: txId,
+    status: 'cancelled',
+    csig: signCancelToken(txId),
+  });
 
   const paymentInit = await driver.createPayment({
     credentials: account.credentials,
@@ -251,6 +319,7 @@ export async function initiatePayment({
     payerName,
     payerEmail,
     payerPhone,
+    clientIp,
   });
 
   if (!paymentInit?.success) {
@@ -320,6 +389,16 @@ export async function verifyPaymentResponse({
   }
   const plainCredentials = decryptCredentials(credentials);
 
+  if (gatewayCode === 'sslcommerz' && typeof driver.verifyPayment === 'function') {
+    return await driver.verifyPayment({
+      credentials: plainCredentials,
+      environment,
+      valId: valId || query.val_id || body?.val_id,
+      tranId: tranId || query.tran_id || body?.tran_id,
+      query,
+      body,
+    });
+  }
   if ((gatewayCode === 'bkash' || gatewayCode === 'nagad') && typeof driver.verifyPayment === 'function') {
     return await driver.verifyPayment({
       credentials: plainCredentials,
@@ -532,8 +611,21 @@ async function settleDomainFeeLedgers(client: any, txRow: any, settledTxnId: str
     .filter(Boolean);
 
   let courseSettlement: any = null;
+  const settledAmount = Number(txRow.gross_amount || txRow.amount || 0);
 
   if (txRow.purpose === 'admission_fees' && refs.length > 0) {
+    const dueCheck = await client.query(
+      `SELECT COALESCE(SUM(GREATEST(0, COALESCE(amount, 0) - COALESCE(paid_amount, 0))), 0) AS total_due
+       FROM website_admission_fee_payments
+       WHERE website_id = $1 AND (invoice_no = ANY($2::text[]) OR applicant_id::text = ANY($2::text[]))
+         AND payment_status IN ('pending', 'unpaid', 'failed')`,
+      [txRow.website_id, refs]
+    ).catch(() => ({ rows: [{ total_due: 0 }] }));
+    const totalDue = Number(dueCheck.rows[0]?.total_due || 0);
+    if (totalDue > 0 && settledAmount + 0.01 < totalDue) {
+      throw new Error(`Settled amount (${settledAmount}) is below admission invoice due (${totalDue}).`);
+    }
+
     await client.query(
       `UPDATE website_admission_fee_payments
        SET payment_status = 'paid',
@@ -562,6 +654,18 @@ async function settleDomainFeeLedgers(client: any, txRow: any, settledTxnId: str
   }
 
   if (txRow.purpose === 'education_fees' && refs.length > 0) {
+    const dueCheck = await client.query(
+      `SELECT COALESCE(SUM(GREATEST(0, COALESCE(amount, 0) + COALESCE(fine_amount, 0) - COALESCE(paid_amount, 0))), 0) AS total_due
+       FROM website_education_fee_payments
+       WHERE website_id = $1 AND (invoice_no = ANY($2::text[]) OR id::text = ANY($2::text[]))
+         AND payment_status IN ('unpaid', 'partially_paid', 'failed')`,
+      [txRow.website_id, refs]
+    );
+    const totalDue = Number(dueCheck.rows[0]?.total_due || 0);
+    if (totalDue > 0 && settledAmount + 0.01 < totalDue) {
+      throw new Error(`Settled amount (${settledAmount}) is below education fee due (${totalDue}).`);
+    }
+
     await client.query(
       `UPDATE website_education_fee_payments
        SET payment_status = 'paid',
@@ -590,6 +694,18 @@ async function settleDomainFeeLedgers(client: any, txRow: any, settledTxnId: str
   }
 
   if (txRow.purpose === 'exam_fees' && refs.length > 0) {
+    const dueCheck = await client.query(
+      `SELECT COALESCE(SUM(GREATEST(0, COALESCE(amount, 0) + COALESCE(fine_amount, 0) - COALESCE(paid_amount, 0))), 0) AS total_due
+       FROM website_exam_fee_payments
+       WHERE website_id = $1 AND (invoice_no = ANY($2::text[]) OR id::text = ANY($2::text[]))
+         AND payment_status IN ('pending', 'unpaid', 'partially_paid', 'failed')`,
+      [txRow.website_id, refs]
+    );
+    const totalDue = Number(dueCheck.rows[0]?.total_due || 0);
+    if (totalDue > 0 && settledAmount + 0.01 < totalDue) {
+      throw new Error(`Settled amount (${settledAmount}) is below exam fee due (${totalDue}).`);
+    }
+
     await client.query(
       `UPDATE website_exam_fee_payments
        SET payment_status = 'paid',
@@ -607,6 +723,18 @@ async function settleDomainFeeLedgers(client: any, txRow: any, settledTxnId: str
   }
 
   if (txRow.purpose === 'residential_fees' && refs.length > 0) {
+    const dueCheck = await client.query(
+      `SELECT COALESCE(SUM(GREATEST(0, COALESCE(amount, 0) + COALESCE(fine_amount, 0) - COALESCE(paid_amount, 0))), 0) AS total_due
+       FROM website_hall_fee_payments
+       WHERE website_id = $1 AND (invoice_no = ANY($2::text[]) OR id::text = ANY($2::text[]))
+         AND payment_status IN ('unpaid', 'partially_paid', 'failed')`,
+      [txRow.website_id, refs]
+    );
+    const totalDue = Number(dueCheck.rows[0]?.total_due || 0);
+    if (totalDue > 0 && settledAmount + 0.01 < totalDue) {
+      throw new Error(`Settled amount (${settledAmount}) is below residential fee due (${totalDue}).`);
+    }
+
     const hallUpd = await client.query(
       `UPDATE website_hall_fee_payments
        SET payment_status = 'paid',
@@ -647,6 +775,18 @@ async function settleDomainFeeLedgers(client: any, txRow: any, settledTxnId: str
   }
 
   if (txRow.purpose === 'other_fees' && refs.length > 0) {
+    const dueCheck = await client.query(
+      `SELECT COALESCE(SUM(GREATEST(0, COALESCE(amount, 0) + COALESCE(fine_amount, 0) - COALESCE(paid_amount, 0))), 0) AS total_due
+       FROM website_other_fee_payments
+       WHERE website_id = $1 AND (invoice_no = ANY($2::text[]) OR id::text = ANY($2::text[]))
+         AND payment_status IN ('unpaid', 'partially_paid', 'failed')`,
+      [txRow.website_id, refs]
+    );
+    const totalDue = Number(dueCheck.rows[0]?.total_due || 0);
+    if (totalDue > 0 && settledAmount + 0.01 < totalDue) {
+      throw new Error(`Settled amount (${settledAmount}) is below fee due (${totalDue}).`);
+    }
+
     await client.query(
       `UPDATE website_other_fee_payments
        SET payment_status = 'paid',
@@ -700,22 +840,25 @@ export async function verifyAndSettleTransaction({
   headers?: any;
   request?: any;
 }) {
+  if (!websiteId) {
+    return { found: false, success: false, error: 'Website ID is required to settle transaction.' };
+  }
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
 
-    const tranIdLookup = gatewayQuery.tran_id || bodyParams.tran_id || null;
+    const tranIdLookup = gatewayQuery.tran_id || bodyParams.tran_id || gatewayQuery.session_id || gatewayQuery.order_id || gatewayQuery.txn_id || null;
     const findRes = await client.query(
       `SELECT * FROM website_payment_transactions
-       WHERE ($1::bigint IS NULL OR website_id = $1)
+       WHERE website_id = $1
          AND (
            ($2::bigint IS NOT NULL AND id = $2)
            OR ($3::varchar IS NOT NULL AND invoice_ref = $3)
-           OR ($4::varchar IS NOT NULL AND (gateway_reference = $4 OR invoice_ref LIKE '%' || $4 || '%'))
+           OR ($4::varchar IS NOT NULL AND (gateway_reference = $4 OR invoice_ref = $4))
          )
        ORDER BY id DESC LIMIT 1
        FOR UPDATE`,
-      [websiteId ? Number(websiteId) : null, txId ? Number(txId) : null, invoiceRef || null, tranIdLookup]
+      [Number(websiteId), txId ? Number(txId) : null, invoiceRef || null, tranIdLookup]
     );
 
     if (findRes.rows.length === 0) {
@@ -739,6 +882,29 @@ export async function verifyAndSettleTransaction({
       if (accRes.rows.length > 0) {
         plainCredentials = decryptCredentials(accRes.rows[0].credentials);
         environment = accRes.rows[0].environment || environment;
+      }
+    }
+
+    if (txRow.gateway_code === 'paypal' && headers && rawBody && plainCredentials.webhook_id) {
+      const ppSig = typeof headers.get === 'function' ? headers.get('paypal-transmission-sig') : headers['paypal-transmission-sig'];
+      if (ppSig) {
+        const ppOk = await paypalGateway.verifyWebhookSignature({
+          credentials: plainCredentials,
+          environment,
+          headers,
+          rawBody,
+        });
+        if (!ppOk) {
+          await client.query(
+            `UPDATE website_payment_transactions
+             SET status = 'failed', validation_status = 'failed', validated_at = NOW(),
+                 notes = 'Invalid PayPal webhook transmission signature.', updated_at = NOW()
+             WHERE id = $1`,
+            [txRow.id]
+          );
+          await client.query('COMMIT');
+          return { found: true, success: false, validationStatus: 'failed', error: 'Invalid PayPal webhook transmission signature.', transaction: txRow };
+        }
       }
     }
 

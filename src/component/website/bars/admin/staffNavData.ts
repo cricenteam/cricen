@@ -173,6 +173,11 @@ export const staffNavData = [
                 "path": "/student-exits"
             },
             {
+                "title": "Graduated Students",
+                "module": "graduated-students",
+                "path": "/graduated-students"
+            },
+            {
                 "title": "Search",
                 "module": "sis",
                 "children": [

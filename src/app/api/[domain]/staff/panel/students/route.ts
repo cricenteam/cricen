@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { queryDb } from 'src/lib/database/db';
 import { getStudentActionPermissions, verifyStudentStaffAccess } from 'src/lib/middleware/student-auth';
-import { hashPassword } from 'src/lib/middleware/students';
+import { hashPassword, revokeAllStudentSessions } from 'src/lib/middleware/students';
 import { sendEmail, buildStyledEmail } from 'src/lib/database/mailer';
 import { notifyRecipientWithSmsFallback } from 'src/lib/notifications/dispatchChannel';
 import { buildStudentSetupUrl } from 'src/lib/student/urls';
@@ -165,7 +165,7 @@ export async function GET(request: any, context: any) {
                 COALESCE(i.is_registered, FALSE) AS is_registered,
                 COALESCE(i.is_verified, FALSE) AS is_verified,
                 COALESCE(i.verification_status, 'pending_setup') AS verification_status,
-                i.verification_token, i.verification_notes, i.rejection_reason, i.verified_at,
+                i.verification_notes, i.rejection_reason, i.verified_at,
                 dept.name AS department_name,
                 c.name AS class_name, c.code AS class_code,
                 sec.name AS section_name,
@@ -278,7 +278,7 @@ export async function GET(request: any, context: any) {
              COALESCE(i.is_registered, FALSE) AS is_registered,
              COALESCE(i.is_verified, FALSE) AS is_verified,
              COALESCE(i.verification_status, 'pending_setup') AS verification_status,
-             i.verification_token, i.verification_notes,
+             i.verification_notes,
              dept.name AS department_name,
              c.name AS class_name, c.code AS class_code,
              sec.name AS section_name,
@@ -791,6 +791,9 @@ export async function PUT(request: any, context: any) {
             else {
                 await queryDb(`DELETE FROM website_student_exits WHERE website_id = $1 AND student_id = $2 AND exit_type = 'dropped_out'`, [website.id, student_id]);
             }
+            if (!is_active) {
+                await revokeAllStudentSessions(website.id, student_id).catch(() => {});
+            }
             await invalidateAllStudentCaches(website.id);
             return NextResponse.json({
                 success: true,
@@ -1015,6 +1018,9 @@ export async function PUT(request: any, context: any) {
          DO UPDATE SET signature_url = EXCLUDED.signature_url, updated_at = CURRENT_TIMESTAMP`, [website.id, studentId, body.signature_url.trim()]);
         }
         await invalidateAllStudentCaches(website.id);
+        if (body.is_active === false) {
+            await revokeAllStudentSessions(website.id, studentId).catch(() => {});
+        }
         return NextResponse.json({
             success: true,
             message: 'Student record updated successfully.',

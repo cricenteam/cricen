@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { requireDeveloperPermission } from 'src/lib/middleware/developer';
-import { invalidatePackagesCache } from 'src/lib/redis/redisClient';
+import { invalidatePackagesCache, invalidatePackageModulesCache } from 'src/lib/redis/redisClient';
 import { clearWebsiteCache } from 'src/lib/middleware/websiteResolver';
 import { generateUniquePackageSlug, syncPackageFeatures } from 'src/lib/packages/packageFeatures';
 async function fetchFullPackageBySlugOrId(slugOrId: any) {
@@ -220,6 +220,9 @@ export async function PUT(request: any, { params }: any) {
         const isPublic = data.is_public !== undefined ? Boolean(data.is_public) : (current.is_public !== undefined ? Boolean(current.is_public) : true);
         const isActive = data.is_active !== undefined ? Boolean(data.is_active) : Boolean(current.is_active);
         const isTrial = data.is_trial !== undefined ? Boolean(data.is_trial) : Boolean(current.is_trial);
+        const isPaymentGatewayAllowed = data.is_payment_gateway_allowed !== undefined
+            ? Boolean(data.is_payment_gateway_allowed)
+            : (current.is_payment_gateway_allowed !== false);
         const trialDays = data.trial_days !== undefined
             ? (isTrial ? Math.max(1, Number(data.trial_days) || 14) : Math.max(0, Number(data.trial_days) || 0))
             : (isTrial ? Math.max(1, Number(current.trial_days ?? 14) || 14) : Math.max(0, Number(current.trial_days ?? 0) || 0));
@@ -260,16 +263,17 @@ export async function PUT(request: any, { params }: any) {
            monthly_mail_limit = $26,
            is_course_allowed = $27,
            max_courses = $28,
-           features = $29::jsonb,
-           is_popular = $30,
-           is_public = $31,
-           is_active = $32,
-           is_trial = $33,
-           trial_days = $34,
-           grace_period = $35,
-           sort_order = $36,
+           is_payment_gateway_allowed = $29,
+           features = $30::jsonb,
+           is_popular = $31,
+           is_public = $32,
+           is_active = $33,
+           is_trial = $34,
+           trial_days = $35,
+           grace_period = $36,
+           sort_order = $37,
            updated_at = CURRENT_TIMESTAMP
-       WHERE id = $37`, [
+       WHERE id = $38`, [
             name, newSlug, shortDescription, tagline, description,
             isTrial ? 0 : bdtPerMonth,
             isTrial ? 0 : usdPerMonth,
@@ -283,6 +287,7 @@ export async function PUT(request: any, { params }: any) {
             isAvailableStaffPanel, isAvailableOfficerPanel, isAvailableApplicantPanel, isAvailableLearnerPanel,
             isAvailableCustomDomain,
             isSmsAllowed, monthlySmsLimit, monthlyMailLimit, isCourseAllowed, maxCourses,
+            isPaymentGatewayAllowed,
             featuresJson, isPopular, isPublic, isActive, isTrial, trialDays, gracePeriod, sortOrder,
             current.id
         ]);
@@ -325,7 +330,7 @@ export async function PUT(request: any, { params }: any) {
             await syncPackageFeatures(current.id, rawFeatList);
         }
         const updatedPackage = await fetchFullPackageBySlugOrId(newSlug);
-        await Promise.all([invalidatePackagesCache(), clearWebsiteCache()]);
+        await Promise.all([invalidatePackagesCache(), invalidatePackageModulesCache(current.id), clearWebsiteCache()]);
         return NextResponse.json({
             success: true,
             record: updatedPackage,
@@ -351,7 +356,7 @@ export async function DELETE(request: any, { params }: any) {
         if (deleteRes.rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Package not found' }, { status: 404 });
         }
-        await invalidatePackagesCache();
+        await Promise.all([invalidatePackagesCache(), invalidatePackageModulesCache()]);
         return NextResponse.json({
             success: true,
             message: `Package "${deleteRes.rows[0].name}" deleted successfully`,

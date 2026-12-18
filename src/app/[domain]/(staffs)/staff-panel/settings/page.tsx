@@ -7,6 +7,8 @@ import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import { toast } from 'react-hot-toast';
 import { FiSettings } from 'react-icons/fi';
 import useTranslation from 'next-translate/useTranslation';
+import { SUPPORTED_LANGUAGES } from 'src/lib/i18n/dictionaries';
+import { WEBSITE_FONT_OPTIONS } from 'src/lib/themes/fonts';
 const CURRENCIES = [
     { code: 'BDT', symbol: '৳', label: 'BDT (৳) - Bangladeshi Taka' },
     { code: 'USD', symbol: '$', label: 'USD ($) - US Dollar' },
@@ -22,6 +24,8 @@ const CURRENCIES = [
 ];
 const KNOWN_GATEWAYS = [
     { code: 'paystation', name: 'PayStation Merchant Gateway', category: 'aggregator', supported_currencies: ['BDT', 'USD', 'EUR', 'GBP', 'AUD', 'CAD'] },
+    { code: 'sslcommerz', name: 'SSLCommerz Merchant Gateway', category: 'aggregator', supported_currencies: ['BDT', 'USD', 'EUR', 'GBP'] },
+    { code: 'pubali_bank', name: 'Pubali Bank Payment Gateway', category: 'banking_portal', supported_currencies: ['BDT'] },
     { code: 'bkash', name: 'bKash Tokenized Checkout', category: 'mobile_banking', supported_currencies: ['BDT'] },
     { code: 'nagad', name: 'Nagad Direct Gateway', category: 'mobile_banking', supported_currencies: ['BDT'] },
     { code: 'stripe', name: 'Stripe Payments', category: 'card_international', supported_currencies: ['USD', 'EUR', 'BDT', 'GBP', 'CAD', 'AUD', 'SGD'] },
@@ -80,7 +84,11 @@ export default function WebsiteSettingsPage() {
     const [instagramUrl, setInstagramUrl] = useState<any>('');
     const [youtubeUrl, setYoutubeUrl] = useState<any>('');
     const [linkedinUrl, setLinkedinUrl] = useState<any>('');
-    const [theme, setTheme] = useState<any>('default');
+    const [themeId, setThemeId] = useState<any>('');
+    const [availableThemes, setAvailableThemes] = useState<any[]>([]);
+    const [defaultLanguage, setDefaultLanguage] = useState<any>('en');
+    const [fontFamily, setFontFamily] = useState<any>('Inter');
+    const [headingFont, setHeadingFont] = useState<any>('Inter');
     const [primaryColor, setPrimaryColor] = useState<any>('#1e40af');
     const [secondaryColor, setSecondaryColor] = useState<any>('#0ea5e9');
     const [isMaintenanceMode, setIsMaintenanceMode] = useState<any>(false);
@@ -118,8 +126,11 @@ export default function WebsiteSettingsPage() {
             setInstagramUrl(s.instagram_url || '');
             setYoutubeUrl(s.youtube_url || '');
             setLinkedinUrl(s.linkedin_url || '');
-            setTheme(s.theme || 'default');
-            setPrimaryColor(s.primary_color || '#1e40af');
+                setThemeId(s.theme_id ? String(s.theme_id) : '');
+                setDefaultLanguage(String(s.default_language || 'en').trim().toLowerCase());
+                setFontFamily(s.font_family || 'Inter');
+                setHeadingFont(s.heading_font || 'Inter');
+                setPrimaryColor(s.primary_color || '#1e40af');
             setSecondaryColor(s.secondary_color || '#0ea5e9');
             setIsMaintenanceMode(Boolean(s.is_maintenance_mode));
             setMaintenanceMessage(s.maintenance_message ||
@@ -132,8 +143,15 @@ export default function WebsiteSettingsPage() {
         let ignore = false;
         async function loadSettings() {
             try {
-                const res = await fetch(getApiEndpoint('staff/settings'));
+                const [res, themesRes] = await Promise.all([
+                    fetch(getApiEndpoint('staff/settings')),
+                    fetch('/api/marketing/themes').catch(() => null),
+                ]);
                 const data = await res.json();
+                const themesJson = themesRes ? await themesRes.json().catch(() => ({})) : {};
+                if (themesRes?.ok && themesJson?.success && Array.isArray(themesJson.themes)) {
+                    setAvailableThemes(themesJson.themes);
+                }
                 if (ignore)
                     return;
                 if (!res.ok) {
@@ -166,7 +184,10 @@ export default function WebsiteSettingsPage() {
                 setInstagramUrl(s.instagram_url || '');
                 setYoutubeUrl(s.youtube_url || '');
                 setLinkedinUrl(s.linkedin_url || '');
-                setTheme(s.theme || 'default');
+                setThemeId(s.theme_id ? String(s.theme_id) : '');
+                setDefaultLanguage(String(s.default_language || 'en').trim().toLowerCase());
+                setFontFamily(s.font_family || 'Inter');
+                setHeadingFont(s.heading_font || 'Inter');
                 setPrimaryColor(s.primary_color || '#1e40af');
                 setSecondaryColor(s.secondary_color || '#0ea5e9');
                 setIsMaintenanceMode(Boolean(s.is_maintenance_mode));
@@ -271,7 +292,10 @@ export default function WebsiteSettingsPage() {
                 instagram_url: instagramUrl.trim() || null,
                 youtube_url: youtubeUrl.trim() || null,
                 linkedin_url: linkedinUrl.trim() || null,
-                theme: theme.trim() || 'default',
+                theme_id: themeId ? Number(themeId) : null,
+                default_language: String(defaultLanguage || 'en').trim().toLowerCase(),
+                font_family: String(fontFamily || 'Inter').trim(),
+                heading_font: String(headingFont || 'Inter').trim(),
                 primary_color: primaryColor.trim() || '#1e40af',
                 secondary_color: secondaryColor.trim() || '#0ea5e9',
                 is_maintenance_mode: Boolean(isMaintenanceMode),
@@ -528,12 +552,14 @@ export default function WebsiteSettingsPage() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                    {t("Theme Preset")}</label>
-                  <select value={theme} onChange={(e: any) => setTheme(e.target.value)} className="w-full px-3 py-2 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer">
-                    <option value="default">{t("Default Academic")}</option>
-                    <option value="modern">{t("Modern Sleek")}</option>
-                    <option value="classic">{t("Classic Ivy")}</option>
-                    <option value="minimal">{t("Minimal Slate")}</option>
+                    {t("Website Theme")}</label>
+                  <select value={themeId} onChange={(e: any) => setThemeId(e.target.value)} className="w-full px-3 py-2 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer">
+                    <option value="">{t("Default Website Theme")}</option>
+                    {availableThemes.map((thm: any) => (
+                      <option key={thm.id} value={String(thm.id)}>
+                        {thm.name}{thm.is_default_theme ? ' (Default)' : ''}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
@@ -553,6 +579,44 @@ export default function WebsiteSettingsPage() {
                     <input type="color" value={secondaryColor} onChange={(e: any) => setSecondaryColor(e.target.value)} className="w-9 h-9 p-0.5 rounded border border-slate-200 dark:border-slate-800 cursor-pointer bg-white dark:bg-slate-900"/>
                     <input type="text" value={secondaryColor} onChange={(e: any) => setSecondaryColor(e.target.value)} className="flex-1 px-3 py-2 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white font-mono text-xs outline-none focus:border-primary"/>
                   </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs mt-4">
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                    {t("Default Website Language")}</label>
+                  <select value={defaultLanguage} onChange={(e: any) => setDefaultLanguage(e.target.value)} className="w-full px-3 py-2 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer">
+                    {SUPPORTED_LANGUAGES.map((lang) => (
+                      <option key={lang.code} value={lang.code}>
+                        {lang.name} ({lang.nativeLabel})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                    {t("Body Font Family")}</label>
+                  <select value={fontFamily} onChange={(e: any) => setFontFamily(e.target.value)} className="w-full px-3 py-2 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer">
+                    {WEBSITE_FONT_OPTIONS.map((f) => (
+                      <option key={f.value} value={f.value}>
+                        {f.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                    {t("Heading Font Family")}</label>
+                  <select value={headingFont} onChange={(e: any) => setHeadingFont(e.target.value)} className="w-full px-3 py-2 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer">
+                    {WEBSITE_FONT_OPTIONS.map((f) => (
+                      <option key={f.value} value={f.value}>
+                        {f.label}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
             </div>
@@ -731,7 +795,7 @@ export default function WebsiteSettingsPage() {
                     <span className="font-bold text-slate-900 dark:text-white text-xs">{name || 'Your Institution'}</span>
                   </div>
                   <p className="text-xs text-slate-700 dark:text-slate-300 italic">
-                    {t("&ldquo")}{";"}{maintenanceMessage}{t("&rdquo")}{";"}</p>
+                    &ldquo;{maintenanceMessage}&rdquo;</p>
                   <span className="text-[10px] text-slate-400 block">
                     {t("Campus Helplines")}{":"}{' '}{contactPhone || 'Available'} • {contactEmail || 'Support Available'}
                   </span>

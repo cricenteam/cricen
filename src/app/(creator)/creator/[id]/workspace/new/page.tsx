@@ -4,6 +4,7 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useCreator } from '../../layout';
 import useTranslation from 'next-translate/useTranslation';
+import { SUPPORTED_LANGUAGES } from 'src/lib/i18n/dictionaries';
 
 const INSTITUTION_TYPES = [
   { value: 'school', label: 'School' },
@@ -252,8 +253,22 @@ export default function CreateWebsitePage() {
   const [address, setAddress] = useState<string>('');
   const [primaryColor, setPrimaryColor] = useState<string>('#1e40af');
   const [secondaryColor, setSecondaryColor] = useState<string>('#0ea5e9');
-  const [theme, setTheme] = useState<string>('default');
+  const [themeId, setThemeId] = useState<string>('');
+  const [availableThemes, setAvailableThemes] = useState<any[]>([]);
+  const [defaultLanguage, setDefaultLanguage] = useState<string>('en');
   const [currency, setCurrency] = useState<string>('BDT');
+  useEffect(() => {
+    fetch('/api/marketing/themes')
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.success && Array.isArray(data.themes)) {
+          setAvailableThemes(data.themes);
+          const defTheme = data.themes.find((t: any) => t.is_default) || data.themes[0];
+          if (defTheme?.id) setThemeId(String(defTheme.id));
+        }
+      })
+      .catch(() => {});
+  }, []);
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoData, setLogoData] = useState<string>('');
   const [faviconFile, setFaviconFile] = useState<File | null>(null);
@@ -663,7 +678,8 @@ export default function CreateWebsitePage() {
         address: address.trim(),
         primaryColor,
         secondaryColor,
-        theme,
+        theme_id: themeId ? Number(themeId) : null,
+        default_language: defaultLanguage,
         currency,
         facebook_url: facebookUrl.trim(),
         twitter_url: twitterUrl.trim(),
@@ -1015,12 +1031,21 @@ export default function CreateWebsitePage() {
                     </div>
 
                     <div className="space-y-1">
-                      <label className="block text-xs font-medium text-slate-700">{__t("Theme Preset")}</label>
-                      <select value={theme} onChange={(e: any) => setTheme(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900">
-                        <option value="default">{__t("Default Modern Hub")}</option>
-                        <option value="academic">{__t("Academic Classic")}</option>
-                        <option value="minimal">{__t("Minimal Clean")}</option>
-                        <option value="vibrant">{__t("Vibrant Campus")}</option>
+                      <label className="block text-xs font-medium text-slate-700">{__t("Website Theme")}</label>
+                      <select value={themeId} onChange={(e: any) => setThemeId(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900">
+                        <option value="">{__t("Platform Default Theme")}</option>
+                        {availableThemes.map((th: any) => (
+                          <option key={th.id} value={th.id}>{th.name}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="block text-xs font-medium text-slate-700">{__t("Default Language")}</label>
+                      <select value={defaultLanguage} onChange={(e: any) => setDefaultLanguage(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900">
+                        {SUPPORTED_LANGUAGES.map((l) => (
+                          <option key={l.code} value={l.code}>{l.nativeLabel} ({l.name})</option>
+                        ))}
                       </select>
                     </div>
 

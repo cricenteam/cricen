@@ -6,6 +6,7 @@ import LoadingScreen from 'src/component/common/LoadingScreen';
 import { Context } from 'src/component/helper/Context';
 import { FiArrowLeft, FiRefreshCw, FiGlobe, FiUser, FiPackage, FiCreditCard, FiLayers, FiCheckCircle, FiAlertCircle, FiExternalLink, FiCopy, FiSave, FiX, FiTrash2, FiShield, FiCheck, FiEye, FiSettings, FiActivity, FiHardDrive, FiMail, FiPhone, FiMapPin, FiFileText, FiShare2, FiToggleLeft, FiToggleRight } from 'react-icons/fi';
 import useTranslation from 'next-translate/useTranslation';
+import { SUPPORTED_LANGUAGES } from 'src/lib/i18n/dictionaries';
 export default function WebsiteDetailsPage({ params }: any) {
   const { t } = useTranslation('common');
     const router = useRouter();
@@ -26,6 +27,15 @@ export default function WebsiteDetailsPage({ params }: any) {
     const [showScheduleDeleteModal, setShowScheduleDeleteModal] = useState<any>(false);
     const [copiedKey, setCopiedKey] = useState<any>(null);
     const [feedback, setFeedback] = useState<any>(null);
+    const [availableThemes, setAvailableThemes] = useState<any[]>([]);
+    useEffect(() => {
+        fetch('/api/marketing/themes')
+            .then((r) => r.json())
+            .then((d) => {
+                if (d?.success && Array.isArray(d.themes)) setAvailableThemes(d.themes);
+            })
+            .catch(() => {});
+    }, []);
     const [websiteForm, setWebsiteForm] = useState<any>({
         name: '',
         slug: '',
@@ -42,7 +52,8 @@ export default function WebsiteDetailsPage({ params }: any) {
         maintenance_message: '',
         subscription_id: '',
         creator_id: '',
-        theme: 'default',
+        theme_id: '',
+        default_language: 'en',
         primary_color: '#1e40af',
         secondary_color: '#0ea5e9',
         logo: '',
@@ -117,7 +128,8 @@ export default function WebsiteDetailsPage({ params }: any) {
             maintenance_message: w.maintenance_message || '',
             subscription_id: w.subscription_id || '',
             creator_id: w.creator_id || '',
-            theme: w.theme || 'default',
+            theme_id: w.theme_id ? String(w.theme_id) : '',
+            default_language: w.default_language || 'en',
             primary_color: w.primary_color || '#1e40af',
             secondary_color: w.secondary_color || '#0ea5e9',
             logo: w.logo || '',
@@ -1157,14 +1169,23 @@ export default function WebsiteDetailsPage({ params }: any) {
               <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider pb-1 border-b border-slate-100 dark:border-slate-800">
                 {t("4. Visual Branding & Color Scheme")}</h4>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="space-y-1">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">{t("Theme Template")}</label>
-                  <select value={websiteForm.theme} onChange={(e: any) => setWebsiteForm({ ...websiteForm, theme: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none">
-                    <option value="default">{t("Default Modern")}</option>
-                    <option value="academic">{t("Academic Classic")}</option>
-                    <option value="minimal">{t("Minimal Dark")}</option>
-                    <option value="vibrant">{t("Vibrant Campus")}</option>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">{t("Website Theme")}</label>
+                  <select value={websiteForm.theme_id} onChange={(e: any) => setWebsiteForm({ ...websiteForm, theme_id: e.target.value ? Number(e.target.value) : '' })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none">
+                    <option value="">{t("Default Published Theme")}</option>
+                    {availableThemes.map((th: any) => (
+                      <option key={th.id} value={th.id}>{th.name} (#{th.id})</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">{t("Default Language")}</label>
+                  <select value={websiteForm.default_language || 'en'} onChange={(e: any) => setWebsiteForm({ ...websiteForm, default_language: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none">
+                    {SUPPORTED_LANGUAGES.map((l) => (
+                      <option key={l.code} value={l.code}>{l.nativeLabel} ({l.name})</option>
+                    ))}
                   </select>
                 </div>
 

@@ -2772,127 +2772,10 @@ CREATE OR REPLACE TRIGGER update_website_feature_flags_updated_at
 
 -- ============================================================================
 -- SUBSECTION 13.2: DRAG & DROP PAGE BUILDER & CMS
--- Stores JSONB component trees, revision history, reusable blocks, menus & media
+-- ============================================================================
+-- SUBSECTION 13.3: WEBSITE MEDIA FILES
 -- ============================================================================
 
--- ----------------------------------------------------------------------------
--- 5. SYSTEM THEMES TABLE (Global system-wide visual presets)
--- ----------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS system_themes (
-    id BIGSERIAL PRIMARY KEY,
-    name VARCHAR(100) NOT NULL,
-    slug VARCHAR(100) UNIQUE NOT NULL,
-    preview_image VARCHAR(500),
-    description TEXT,
-    config JSONB DEFAULT '{}'::jsonb,
-    is_active BOOLEAN DEFAULT TRUE,
-    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
-);
-CREATE OR REPLACE TRIGGER update_system_themes_updated_at
-    BEFORE UPDATE ON system_themes
-    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
--- ----------------------------------------------------------------------------
--- 6. WEBSITE THEMES TABLE (Tenant custom theme & style configuration)
--- ----------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS website_themes (
-    id BIGSERIAL PRIMARY KEY,
-    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
-    system_theme_id BIGINT REFERENCES system_themes(id) ON DELETE SET NULL,
-    name VARCHAR(100) NOT NULL DEFAULT 'Default Theme',
-    is_active BOOLEAN DEFAULT TRUE,
-    colors JSONB DEFAULT '{"primary": "#2563eb", "secondary": "#475569", "accent": "#f59e0b"}'::jsonb,
-    fonts JSONB DEFAULT '{"body": "Inter", "heading": "Inter"}'::jsonb,
-    custom_css TEXT,
-    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
-);
-CREATE INDEX IF NOT EXISTS idx_website_themes_website_id ON website_themes(website_id);
-CREATE OR REPLACE TRIGGER update_website_themes_updated_at
-    BEFORE UPDATE ON website_themes
-    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
--- ----------------------------------------------------------------------------
--- 7. WEBSITE PAGES TABLE (Page builder pages with JSONB component trees)
--- ----------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS website_pages (
-    id BIGSERIAL PRIMARY KEY,
-    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
-    title VARCHAR(255) NOT NULL,
-    slug VARCHAR(255) NOT NULL,
-    content JSONB DEFAULT '[]'::jsonb,
-    meta_title VARCHAR(255),
-    meta_description TEXT,
-    og_image VARCHAR(500),
-    is_published BOOLEAN DEFAULT FALSE,
-    is_homepage BOOLEAN DEFAULT FALSE,
-    template VARCHAR(50) DEFAULT 'default',
-    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT uq_website_pages_slug UNIQUE (website_id, slug)
-);
-CREATE INDEX IF NOT EXISTS idx_website_pages_website_id ON website_pages(website_id);
-CREATE OR REPLACE TRIGGER update_website_pages_updated_at
-    BEFORE UPDATE ON website_pages
-    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
--- ----------------------------------------------------------------------------
--- 8. WEBSITE PAGE VERSIONS TABLE (Undo/redo & full version history)
--- ----------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS website_page_versions (
-    id BIGSERIAL PRIMARY KEY,
-    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
-    page_id BIGINT NOT NULL REFERENCES website_pages(id) ON DELETE CASCADE,
-    version_number INT NOT NULL,
-    content JSONB NOT NULL DEFAULT '[]'::jsonb,
-    change_summary VARCHAR(255),
-    created_by BIGINT,
-    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT uq_website_page_version UNIQUE (page_id, version_number)
-);
-CREATE INDEX IF NOT EXISTS idx_website_page_versions_page_id ON website_page_versions(page_id);
-CREATE INDEX IF NOT EXISTS idx_website_page_versions_website_id ON website_page_versions(website_id);
-
--- ----------------------------------------------------------------------------
--- 9. WEBSITE GLOBAL BLOCKS TABLE (Reusable headers, footers, CTAs, widgets)
--- ----------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS website_global_blocks (
-    id BIGSERIAL PRIMARY KEY,
-    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
-    name VARCHAR(100) NOT NULL,
-    block_type VARCHAR(50) NOT NULL CHECK (block_type IN ('header', 'footer', 'announcement_bar', 'sidebar', 'custom_html', 'cta')),
-    content JSONB DEFAULT '{}'::jsonb,
-    is_active BOOLEAN DEFAULT TRUE,
-    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
-);
-CREATE INDEX IF NOT EXISTS idx_website_global_blocks_website_id ON website_global_blocks(website_id);
-CREATE OR REPLACE TRIGGER update_website_global_blocks_updated_at
-    BEFORE UPDATE ON website_global_blocks
-    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
--- ----------------------------------------------------------------------------
--- 10. WEBSITE MENUS TABLE (Navigation menus & dropdown hierarchies)
--- ----------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS website_menus (
-    id BIGSERIAL PRIMARY KEY,
-    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
-    name VARCHAR(100) NOT NULL,
-    location VARCHAR(50) DEFAULT 'primary' CHECK (location IN ('primary', 'footer', 'top_bar', 'mobile', 'sidebar')),
-    items JSONB DEFAULT '[]'::jsonb,
-    is_active BOOLEAN DEFAULT TRUE,
-    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
-);
-CREATE INDEX IF NOT EXISTS idx_website_menus_website_id ON website_menus(website_id);
-CREATE OR REPLACE TRIGGER update_website_menus_updated_at
-    BEFORE UPDATE ON website_menus
-    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
--- ----------------------------------------------------------------------------
--- 11. WEBSITE MEDIA FILES TABLE (Tenant media library assets)
--- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS website_media_files (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
@@ -3145,17 +3028,17 @@ CREATE INDEX IF NOT EXISTS idx_website_background_jobs_status_scheduled ON websi
 
 -- ============================================================================
 -- SECTION 14: CUSTOM PUCK RESPONSIVE THEME ENGINE
--- Developer-designed themes (themes, themes_pages) and Creator extracted copies
+-- Master themes (website_themes, themes_pages) and extracted website copies (custom_themes, custom_pages)
 -- ============================================================================
 
-CREATE TABLE IF NOT EXISTS themes (
+CREATE TABLE IF NOT EXISTS website_themes (
     id BIGSERIAL PRIMARY KEY,
     name VARCHAR(150) NOT NULL,
     slug VARCHAR(150) UNIQUE NOT NULL,
     category VARCHAR(100) DEFAULT 'Academic',
     description TEXT,
-    image TEXT,
-    image_id VARCHAR(255),
+    cover_image TEXT,
+    cover_image_id VARCHAR(255),
     preview_image TEXT,
     status VARCHAR(30) NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'published', 'archived')),
     is_published BOOLEAN DEFAULT FALSE,
@@ -3167,26 +3050,26 @@ CREATE TABLE IF NOT EXISTS themes (
     published_at TIMESTAMPTZ,
     design_tokens JSONB NOT NULL DEFAULT '{}'::jsonb,
     navbar_data JSONB NOT NULL DEFAULT '{"root":{"props":{}},"content":[],"zones":{}}'::jsonb,
-    footer_data JSONB NOT NULL DEFAULT '{"root":{"props":{}},"content":[],"zones":{}}'::jsonb,
     sidebar_data JSONB NOT NULL DEFAULT '{"root":{"props":{}},"content":[],"zones":{}}'::jsonb,
+    footer_data JSONB NOT NULL DEFAULT '{"root":{"props":{}},"content":[],"zones":{}}'::jsonb,
     card_styles JSONB NOT NULL DEFAULT '{}'::jsonb,
     config JSONB NOT NULL DEFAULT '{}'::jsonb,
-    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     preview_url VARCHAR(500),
     price NUMERIC(10, 2) DEFAULT 0,
-    features JSONB DEFAULT '[]'::jsonb
+    features JSONB DEFAULT '[]'::jsonb,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-CREATE INDEX IF NOT EXISTS idx_themes_status_published ON themes(status, is_published, is_active);
-CREATE INDEX IF NOT EXISTS idx_themes_slug ON themes(slug);
-CREATE UNIQUE INDEX IF NOT EXISTS uq_themes_single_default ON themes ((is_default)) WHERE is_default = TRUE;
-CREATE OR REPLACE TRIGGER update_themes_updated_at
-    BEFORE UPDATE ON themes
+CREATE INDEX IF NOT EXISTS idx_website_themes_status_published ON website_themes(status, is_published, is_active);
+CREATE INDEX IF NOT EXISTS idx_website_themes_slug ON website_themes(slug);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_website_themes_single_default ON website_themes ((is_default)) WHERE is_default = TRUE;
+CREATE OR REPLACE TRIGGER update_website_themes_updated_at
+    BEFORE UPDATE ON website_themes
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 CREATE TABLE IF NOT EXISTS themes_pages (
     id BIGSERIAL PRIMARY KEY,
-    theme_id BIGINT NOT NULL REFERENCES themes(id) ON DELETE CASCADE,
+    theme_id BIGINT NOT NULL REFERENCES website_themes(id) ON DELETE CASCADE,
     title VARCHAR(255) NOT NULL,
     slug VARCHAR(255) NOT NULL,
     page_type VARCHAR(50) NOT NULL DEFAULT 'page',
@@ -3205,36 +3088,39 @@ CREATE OR REPLACE TRIGGER update_themes_pages_updated_at
     BEFORE UPDATE ON themes_pages
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
-CREATE TABLE IF NOT EXISTS creator_themes (
+CREATE TABLE IF NOT EXISTS custom_themes (
     id BIGSERIAL PRIMARY KEY,
     creator_id BIGINT NOT NULL REFERENCES creators(id) ON DELETE CASCADE,
-    website_id BIGINT REFERENCES websites(id) ON DELETE SET NULL,
-    source_theme_id BIGINT REFERENCES themes(id) ON DELETE SET NULL,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    theme_id BIGINT REFERENCES website_themes(id) ON DELETE SET NULL,
     name VARCHAR(150) NOT NULL,
     slug VARCHAR(150) NOT NULL,
     category VARCHAR(100) DEFAULT 'Academic',
     description TEXT,
-    image TEXT,
-    image_id VARCHAR(255),
+    cover_image TEXT,
+    cover_image_id VARCHAR(255),
     preview_image TEXT,
     design_tokens JSONB NOT NULL DEFAULT '{}'::jsonb,
     navbar_data JSONB NOT NULL DEFAULT '{"root":{"props":{}},"content":[],"zones":{}}'::jsonb,
-    footer_data JSONB NOT NULL DEFAULT '{"root":{"props":{}},"content":[],"zones":{}}'::jsonb,
     sidebar_data JSONB NOT NULL DEFAULT '{"root":{"props":{}},"content":[],"zones":{}}'::jsonb,
+    footer_data JSONB NOT NULL DEFAULT '{"root":{"props":{}},"content":[],"zones":{}}'::jsonb,
     card_styles JSONB NOT NULL DEFAULT '{}'::jsonb,
-    is_active BOOLEAN DEFAULT FALSE,
+    custom_css TEXT,
+    is_active BOOLEAN DEFAULT TRUE,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-CREATE INDEX IF NOT EXISTS idx_creator_themes_creator_id ON creator_themes(creator_id);
-CREATE INDEX IF NOT EXISTS idx_creator_themes_website_id ON creator_themes(website_id, is_active);
-CREATE OR REPLACE TRIGGER update_creator_themes_updated_at
-    BEFORE UPDATE ON creator_themes
+CREATE INDEX IF NOT EXISTS idx_custom_themes_creator_id ON custom_themes(creator_id);
+CREATE INDEX IF NOT EXISTS idx_custom_themes_website_id ON custom_themes(website_id, is_active);
+CREATE INDEX IF NOT EXISTS idx_custom_themes_theme_id ON custom_themes(theme_id);
+CREATE OR REPLACE TRIGGER update_custom_themes_updated_at
+    BEFORE UPDATE ON custom_themes
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
-CREATE TABLE IF NOT EXISTS creator_theme_pages (
+CREATE TABLE IF NOT EXISTS custom_pages (
     id BIGSERIAL PRIMARY KEY,
-    creator_theme_id BIGINT NOT NULL REFERENCES creator_themes(id) ON DELETE CASCADE,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    custom_theme_id BIGINT NOT NULL REFERENCES custom_themes(id) ON DELETE CASCADE,
     source_theme_page_id BIGINT REFERENCES themes_pages(id) ON DELETE SET NULL,
     title VARCHAR(255) NOT NULL,
     slug VARCHAR(255) NOT NULL,
@@ -3247,50 +3133,12 @@ CREATE TABLE IF NOT EXISTS creator_theme_pages (
     sort_order INT DEFAULT 0,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT uq_creator_theme_pages_slug UNIQUE (creator_theme_id, slug)
+    CONSTRAINT uq_custom_pages_theme_slug UNIQUE (custom_theme_id, slug)
 );
-CREATE INDEX IF NOT EXISTS idx_creator_theme_pages_theme_id ON creator_theme_pages(creator_theme_id, sort_order);
-CREATE OR REPLACE TRIGGER update_creator_theme_pages_updated_at
-    BEFORE UPDATE ON creator_theme_pages
-    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
-CREATE TABLE IF NOT EXISTS themes_cards (
-    id BIGSERIAL PRIMARY KEY,
-    theme_id BIGINT NOT NULL REFERENCES themes(id) ON DELETE CASCADE,
-    title VARCHAR(255) NOT NULL,
-    card_key VARCHAR(120) NOT NULL,
-    source_table VARCHAR(120) NOT NULL DEFAULT 'website_notices',
-    description TEXT,
-    puck_data JSONB NOT NULL DEFAULT '{"root":{"props":{}},"content":[],"zones":{}}'::jsonb,
-    is_active BOOLEAN DEFAULT TRUE,
-    sort_order INT DEFAULT 0,
-    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT uq_themes_cards_theme_key UNIQUE (theme_id, card_key)
-);
-CREATE INDEX IF NOT EXISTS idx_themes_cards_theme_id ON themes_cards(theme_id, sort_order);
-CREATE OR REPLACE TRIGGER update_themes_cards_updated_at
-    BEFORE UPDATE ON themes_cards
-    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
-CREATE TABLE IF NOT EXISTS creator_theme_cards (
-    id BIGSERIAL PRIMARY KEY,
-    creator_theme_id BIGINT NOT NULL REFERENCES creator_themes(id) ON DELETE CASCADE,
-    source_theme_card_id BIGINT REFERENCES themes_cards(id) ON DELETE SET NULL,
-    title VARCHAR(255) NOT NULL,
-    card_key VARCHAR(120) NOT NULL,
-    source_table VARCHAR(120) NOT NULL DEFAULT 'website_notices',
-    description TEXT,
-    puck_data JSONB NOT NULL DEFAULT '{"root":{"props":{}},"content":[],"zones":{}}'::jsonb,
-    is_active BOOLEAN DEFAULT TRUE,
-    sort_order INT DEFAULT 0,
-    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT uq_creator_theme_cards_key UNIQUE (creator_theme_id, card_key)
-);
-CREATE INDEX IF NOT EXISTS idx_creator_theme_cards_theme_id ON creator_theme_cards(creator_theme_id, sort_order);
-CREATE OR REPLACE TRIGGER update_creator_theme_cards_updated_at
-    BEFORE UPDATE ON creator_theme_cards
+CREATE INDEX IF NOT EXISTS idx_custom_pages_website_id ON custom_pages(website_id);
+CREATE INDEX IF NOT EXISTS idx_custom_pages_theme_id ON custom_pages(custom_theme_id, sort_order);
+CREATE OR REPLACE TRIGGER update_custom_pages_updated_at
+    BEFORE UPDATE ON custom_pages
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- 16C. Platform Fee Deductions & Merchant Payout Ledger (queried by Transactions & Balance audit)
@@ -5434,6 +5282,36 @@ CREATE OR REPLACE TRIGGER update_website_alumni_records_updated_at
     BEFORE UPDATE ON website_alumni_records
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
+-- ----------------------------------------------------------------------------
+-- 30B. WEBSITE GRADUATED STUDENTS TABLE
+-- Tracks graduated students, academic snapshot, and post-graduation portal login time limits
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_graduated_students (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
+    department_id BIGINT REFERENCES website_departments(id) ON DELETE SET NULL,
+    class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
+    section_id BIGINT REFERENCES website_sections(id) ON DELETE SET NULL,
+    session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
+    semester_id BIGINT REFERENCES website_semesters(id) ON DELETE SET NULL,
+    graduation_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    graduation_year INT NOT NULL,
+    is_login_allowed BOOLEAN NOT NULL DEFAULT TRUE,
+    login_allowed_until TIMESTAMPTZ,
+    login_limit_label VARCHAR(100) DEFAULT '1 Year',
+    remarks TEXT,
+    marked_by_staff_id BIGINT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_website_graduated_student UNIQUE (website_id, student_id)
+);
+CREATE INDEX IF NOT EXISTS idx_website_graduated_students_site ON website_graduated_students(website_id, graduation_year DESC);
+CREATE INDEX IF NOT EXISTS idx_website_graduated_students_student ON website_graduated_students(student_id);
+CREATE OR REPLACE TRIGGER update_website_graduated_students_updated_at
+    BEFORE UPDATE ON website_graduated_students
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
 -- ============================================================================
 -- SUBSECTION 13.6: TRUE LMS & LIVE CLASSES
 -- Courses, modules, video assets, Zoom/Meet live classes, student progress
@@ -6576,6 +6454,7 @@ ON CONFLICT (package_id, control_module_id) DO NOTHING;
 INSERT INTO website_payment_gateways (code, name, category, description, logo_icon, website_url, supported_currencies, credential_schema, is_active)
 VALUES
     ('paystation', 'PayStation Merchant Gateway', 'aggregator', 'PayStation gateway supporting bKash, Nagad, Rocket, Upay, cards, internet banking, and international multi-currency settlements.', '/icons/gateways/paystation.svg', 'https://paystation.com.bd', ARRAY['BDT', 'USD', 'EUR', 'GBP', 'AUD', 'CAD']::varchar[], '[{"key": "merchant_id", "type": "text", "label": "Merchant ID", "secret": false, "required": true}, {"key": "password", "type": "password", "label": "Merchant Password", "secret": true, "required": true}, {"key": "charge_for_customer", "type": "text", "label": "Charge Bearer (0=Merchant, 1=Customer)", "secret": false, "required": false}, {"key": "allowed_currencies", "type": "text", "label": "Allowed Currencies (comma separated, e.g. BDT,USD,EUR,GBP,AUD,CAD)", "secret": false, "required": false}]'::jsonb, TRUE),
+    ('sslcommerz', 'SSLCommerz Payment Gateway', 'aggregator', 'SSLCommerz gateway supporting Bangladeshi local cards, mobile banking (bKash/Nagad/Rocket), and multi-currency international cards.', '/icons/gateways/sslcommerz.svg', 'https://sslcommerz.com', ARRAY['BDT', 'USD', 'EUR', 'GBP']::varchar[], '[{"key": "store_id", "type": "text", "label": "Store ID", "secret": false, "required": true}, {"key": "store_passwd", "type": "password", "label": "Store Password", "secret": true, "required": true}]'::jsonb, TRUE),
     ('bkash', 'bKash Tokenized Checkout', 'mobile_banking', 'Direct bKash Tokenized Checkout for seamless mobile payments in BDT.', '/icons/gateways/bkash.svg', 'https://www.bkash.com', ARRAY['BDT']::varchar[], '[{"key": "app_key", "type": "text", "label": "App Key", "secret": false, "required": true}, {"key": "app_secret", "type": "password", "label": "App Secret", "secret": true, "required": true}, {"key": "username", "type": "text", "label": "Username", "secret": false, "required": true}, {"key": "password", "type": "password", "label": "Password", "secret": true, "required": true}]'::jsonb, TRUE),
     ('nagad', 'Nagad Merchant Checkout', 'mobile_banking', 'Direct Nagad MFS merchant checkout using RSA encrypted signatures and merchant onboarding keys in BDT.', '/icons/gateways/nagad.svg', 'https://nagad.com.bd', ARRAY['BDT']::varchar[], '[{"key": "merchant_id", "type": "text", "label": "Merchant ID", "secret": false, "required": true}, {"key": "merchant_number", "type": "text", "label": "Merchant Wallet / Account No", "secret": false, "required": false}, {"key": "merchant_public_key", "type": "password", "label": "Merchant RSA Public Key", "secret": false, "required": true}, {"key": "merchant_private_key", "type": "password", "label": "Merchant RSA Private Key", "secret": true, "required": true}, {"key": "nagad_public_key", "type": "password", "label": "Nagad PGW Public Key", "secret": true, "required": true}, {"key": "sandbox_url", "type": "text", "label": "Custom Sandbox Base URL (Optional)", "secret": false, "required": false}, {"key": "live_url", "type": "text", "label": "Custom Live Base URL (Optional)", "secret": false, "required": false}]'::jsonb, TRUE),
     ('eps', 'Easy Payment System (EPS)', 'banking_portal', 'Electronic Payment System connecting Bangladeshi banks and MFS wallets.', '/icons/gateways/eps.svg', 'https://eps.com.bd', ARRAY['BDT']::varchar[], '[{"key": "merchant_id", "type": "text", "label": "Merchant ID", "secret": false, "required": true}, {"key": "store_id", "type": "text", "label": "Store ID", "secret": false, "required": true}, {"key": "username", "type": "text", "label": "Username", "secret": false, "required": true}, {"key": "password", "type": "password", "label": "Password", "secret": true, "required": true}, {"key": "hash_secret", "type": "password", "label": "Hash Secret / Key", "secret": true, "required": true}]'::jsonb, TRUE),

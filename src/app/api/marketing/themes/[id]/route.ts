@@ -10,7 +10,7 @@ export async function GET(_request: any, context: any) {
 
         if (!themeId || Number.isNaN(themeId)) {
             const bySlug = await queryDb(
-                `SELECT id FROM themes WHERE slug = $1 AND is_published = TRUE AND status = 'published' AND is_active = TRUE LIMIT 1`,
+                `SELECT id FROM website_themes WHERE slug = $1 AND is_published = TRUE AND status = 'published' AND is_active = TRUE LIMIT 1`,
                 [rawId]
             );
             if (bySlug.rows.length > 0) {

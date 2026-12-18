@@ -65,10 +65,20 @@ export async function checkStatus({ credentials = {}, environment = 'sandbox', s
   }
   const sig = crypto.createHash('sha256').update(`${portal_id}${merchant_id}${spgTxnId}${secret_key}`).digest('hex');
   try {
-    const res = await fetch(
-      appendQueryParams(`${baseUrl}/spg/verify`, { portal_id, merchant_id, txn_id: spgTxnId, signature: sig }),
-      { signal: AbortSignal.timeout(12000) }
-    );
+    const res = await fetch(`${baseUrl}/spg/verify`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        portal_id,
+        merchant_id,
+        txn_id: spgTxnId,
+        signature: sig,
+      }),
+      signal: AbortSignal.timeout(12000),
+    });
     const data = await res.json().catch(() => ({}));
     const st = String(data.status || data.Status || '').toUpperCase();
     const approved = st === 'APPROVED' || st === 'COMPLETED' || st === '200' || st === '000';

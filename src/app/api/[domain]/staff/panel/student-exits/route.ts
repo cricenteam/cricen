@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { queryDb, pool } from 'src/lib/database/db';
 import { getStudentActionPermissions, verifyStudentStaffAccess } from 'src/lib/middleware/student-auth';
+import { revokeAllStudentSessions } from 'src/lib/middleware/students';
 import { getEnabledAcademicDimensions, getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
 import {
     fetchStudentExitsCache,
@@ -206,6 +207,7 @@ export async function POST(request: any, context: any) {
        VALUES ($1, $2, FALSE, CURRENT_TIMESTAMP)
        ON CONFLICT (student_id) DO UPDATE SET is_active = FALSE, updated_at = CURRENT_TIMESTAMP`, [website.id, student_id]);
         await client.query('COMMIT');
+        await revokeAllStudentSessions(website.id, student_id).catch(() => {});
         await Promise.all([
             invalidateStudentExitsCache(website.id),
             invalidateStudentsCache(website.id),

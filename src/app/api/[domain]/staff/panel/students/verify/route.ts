@@ -82,7 +82,7 @@ export async function GET(request: any, context: any) {
              COALESCE(i.is_registered, FALSE) AS is_registered,
              COALESCE(i.is_verified, FALSE) AS is_verified,
              COALESCE(i.verification_status, 'pending_setup') AS verification_status,
-             i.verification_notes, i.verification_token,
+             i.verification_notes,
              i.verified_at, i.rejection_reason,
              dept.name AS department_name,
              c.name AS class_name, c.code AS class_code,

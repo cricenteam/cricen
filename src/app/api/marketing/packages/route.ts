@@ -51,6 +51,7 @@ function formatPackageRecord(p: any) {
         is_available_applicant_panel: p.is_available_applicant_panel !== false,
         is_available_learner_panel: p.is_available_learner_panel !== false,
         is_available_custom_domain: Boolean(p.is_available_custom_domain),
+        is_payment_gateway_allowed: p.is_payment_gateway_allowed !== false,
         is_popular: Boolean(p.is_popular),
         is_public: p.is_public !== false,
         is_active: Boolean(p.is_active),

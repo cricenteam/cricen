@@ -23,6 +23,8 @@ import { checkDomainAvailability, checkCustomDomainAvailability } from "./check-
 import { buildAcademicConfigPayload } from "../../../../../lib/modules/academicConfig";
 import { setWebsiteContextCache } from "../../../../../lib/redis/redisClient";
 import { normalizeWebsiteFont } from "../../../../../lib/themes/fonts";
+import { ensureWebsiteCustomThemeExtracted } from "../../../../../lib/themes/themeService";
+import { normalizeLocale } from "../../../../../lib/i18n/dictionaries";
 
 export const dynamic = "force-dynamic";
 
@@ -851,6 +853,10 @@ export async function handleWebsitesAction(body: any, sessionCreator: any, reque
 
     const primaryColor = body.primaryColor || body.primary_color || body.themeConfig?.primaryColor || "#1e40af";
     const secondaryColor = body.secondaryColor || body.secondary_color || body.themeConfig?.secondaryColor || "#0ea5e9";
+    const requestedThemeId = body.theme_id || body.themeId || body.source_theme_id ? Number(body.theme_id || body.themeId || body.source_theme_id) : null;
+    const defaultLanguage = normalizeLocale(body.default_language || body.defaultLanguage || "en");
+    const fontFamily = normalizeWebsiteFont(body.font_family || body.fontFamily, "Inter");
+    const headingFont = normalizeWebsiteFont(body.heading_font || body.headingFont, fontFamily);
     const themeName = body.theme || body.themeConfig?.mode || "default";
     const currency = String(body.currency || "BDT").trim().toUpperCase();
     const isMaintenanceMode = Boolean(
@@ -962,18 +968,20 @@ export async function handleWebsitesAction(body: any, sessionCreator: any, reque
       const siteInsert = await client.query(
         `INSERT INTO websites (
            creator_id, subscription_id, name, slug, institution_type, eiin_number,
-           status, theme, primary_color, secondary_color,
+           status, theme_id, default_language, font_family, heading_font,
+           primary_color, secondary_color,
            contact_email, contact_phone, address,
            facebook_url, twitter_url, instagram_url, youtube_url, linkedin_url,
            currency, logo, logo_id, favicon, favicon_id,
            storage_used_mb, is_maintenance_mode, maintenance_message, subscription_expires_at
          ) VALUES (
            $1, $2, $3, $4, $5, $6,
-           'active', $7, $8, $9,
-           $10, $11, $12,
-           $13, $14, $15, $16, $17,
-           $18, $19, $20, $21, $22,
-           15, $23, $24, $25
+           'active', $7, $8, $9, $10,
+           $11, $12,
+           $13, $14, $15,
+           $16, $17, $18, $19, $20,
+           $21, $22, $23, $24, $25,
+           15, $26, $27, $28
          ) RETURNING *`,
         [
           creatorId,
@@ -982,7 +990,10 @@ export async function handleWebsitesAction(body: any, sessionCreator: any, reque
           slug,
           institutionType,
           eiinNumber || null,
-          themeName,
+          requestedThemeId,
+          defaultLanguage,
+          fontFamily,
+          headingFont,
           primaryColor,
           secondaryColor,
           contactEmail,
@@ -1353,6 +1364,13 @@ export async function handleWebsitesAction(body: any, sessionCreator: any, reque
 
     await invalidateWebsiteCache(cleanSubdomain).catch(() => {});
     await invalidateWebsiteCache(newWebsite.id).catch(() => {});
+
+    // Extract selected theme (or default website_themes row) into custom_themes & custom_pages
+    await ensureWebsiteCustomThemeExtracted({
+      websiteId: Number(newWebsite.id),
+      creatorId,
+      themeId: requestedThemeId,
+    }).catch((err) => console.warn("Initial custom theme extraction failed:", err?.message || err));
     await setWebsiteContextCache({
       websiteId: newWebsite.id,
       academicConfig,
@@ -1813,11 +1831,13 @@ export async function handleWebsitesAction(body: any, sessionCreator: any, reque
       updates.push(`secondary_color = $${idx++}`);
       values.push(finalSecondaryColor);
     }
-    const finalTheme =
-      body.theme || (typeof body.theme_config === "object" ? body.theme_config?.mode || body.theme_config?.theme : undefined);
-    if (finalTheme !== undefined) {
-      updates.push(`theme = $${idx++}`);
-      values.push(finalTheme);
+    const requestedThemeId =
+      body.theme_id !== undefined
+        ? (body.theme_id ? Number(body.theme_id) : null)
+        : (body.themeId !== undefined ? (body.themeId ? Number(body.themeId) : null) : undefined);
+    if (requestedThemeId !== undefined) {
+      updates.push(`theme_id = $${idx++}`);
+      values.push(requestedThemeId);
     }
 
     if (body.removeLogo || body.logo === "" || body.logo === null) {
@@ -1963,6 +1983,13 @@ export async function handleWebsitesAction(body: any, sessionCreator: any, reque
       if (res.rows.length === 0) {
         return NextResponse.json({ success: false, error: "Website not found or unauthorized." }, { status: 404 });
       }
+      if (requestedThemeId) {
+        await ensureWebsiteCustomThemeExtracted({
+          websiteId: id,
+          creatorId,
+          themeId: requestedThemeId,
+        }).catch(() => {});
+      }
       await invalidateWebsiteCache(id);
     }
 
@@ -2015,7 +2042,7 @@ export async function handleWebsitesAction(body: any, sessionCreator: any, reque
         theme_config: {
           primaryColor: updated.primary_color || "#1e40af",
           secondaryColor: updated.secondary_color || "#0ea5e9",
-          mode: updated.theme || "default",
+          theme_id: updated.theme_id ? Number(updated.theme_id) : null,
         },
       },
     });

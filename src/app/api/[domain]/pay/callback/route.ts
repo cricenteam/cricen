@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import pool from '@/lib/database/db';
 import { resolveWebsiteFromRequest } from '@/lib/middleware/creator';
-import { verifyAndSettleTransaction } from '@/lib/tenant-gateways/dispatcher';
+import { verifyAndSettleTransaction, verifyCancelToken } from '@/lib/tenant-gateways/dispatcher';
 
 export const dynamic = 'force-dynamic';
 
@@ -47,10 +47,11 @@ async function handleCallback(request: any, context: any, isPost = false) {
     return NextResponse.redirect(new URL(`/${domain}/pay?status=error&message=Institution+not+found`, request.url));
   }
 
-  // Handle explicit gateway cancel / user abort cleanly before running verification
+  // Handle explicit gateway cancel / user abort only when signed with our cancel HMAC or accompanied by gateway failure params
   if (statusParam === 'cancel' || statusParam === 'cancelled' || statusParam === 'failure' || statusParam === 'failed') {
     const targetStatus = statusParam === 'cancel' || statusParam === 'cancelled' ? 'cancelled' : 'failed';
-    if (txId) {
+    const hasValidCancelSig = txId ? verifyCancelToken(txId, merged.csig) : false;
+    if (txId && hasValidCancelSig) {
       await pool.query(
         `UPDATE website_payment_transactions
          SET status = CASE WHEN status IN ('initiated', 'pending') THEN $1 ELSE status END,

@@ -73,10 +73,16 @@ export async function POST(request: any, context: any) {
             }, { status: 403 });
         }
         const registeredEmail = (student.email || '').trim().toLowerCase();
+        const maskEmailHint = (em: string) => {
+            const parts = String(em || '').split('@');
+            if (parts.length !== 2) return '***@***';
+            const [u, d] = parts;
+            return `${u.slice(0, Math.min(2, u.length))}***@${d}`;
+        };
         if (registeredEmail && registeredEmail !== cleanEmail) {
             return NextResponse.json({
                 success: false,
-                error: `Registration record matches pre-registered email (${registeredEmail}). Please enter that email address.`
+                error: `Registration record matches pre-registered email (${maskEmailHint(registeredEmail)}). Please enter that email address.`
             }, { status: 400 });
         }
         if (!registeredEmail) {

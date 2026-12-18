@@ -4,6 +4,14 @@ import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
 import { hashPassword } from 'src/lib/middleware/students';
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
+function maskEmailHint(email: string | null | undefined): string | null {
+    if (!email || typeof email !== 'string') return null;
+    const parts = email.split('@');
+    if (parts.length !== 2) return '***@***';
+    const [u, d] = parts;
+    return `${u.slice(0, Math.min(2, u.length))}***@${d}`;
+}
+
 export async function GET(request: any, context: any) {
     try {
         const website = await resolveWebsiteFromRequest(request, context);
@@ -68,7 +76,7 @@ export async function GET(request: any, context: any) {
               COALESCE(i.is_registered, FALSE) AS is_registered,
               COALESCE(i.is_verified, FALSE) AS is_verified,
               COALESCE(i.verification_status, 'pending_setup') AS verification_status,
-              i.verification_token_expires,
+              i.verification_token, i.verification_token_expires,
               d.name AS department_name, c.name AS class_name, sec.name AS section_name, ses.name AS session_name, sem.name AS semester_name
        FROM website_students s
        LEFT JOIN website_student_info i ON s.id = i.student_id
@@ -80,16 +88,15 @@ export async function GET(request: any, context: any) {
        LEFT JOIN website_education_fee_payments ef ON ef.id = s.admission_fee_payment_id
        WHERE s.website_id = $1 
          AND (
-           ($2::bigint IS NOT NULL AND s.id = $2)
-           OR ($3::text IS NOT NULL AND (i.verification_token = $3 OR LOWER(TRIM(s.registration_no)) = LOWER(TRIM($3))))
-           OR ($4::text IS NOT NULL AND LOWER(TRIM(COALESCE(i.email, i.data->>'email'))) = LOWER(TRIM($4)))
-           OR ($5::text IS NOT NULL AND LOWER(TRIM(s.registration_no)) = LOWER(TRIM($5)))
+           ($2::text IS NOT NULL AND (i.verification_token = $2 OR LOWER(TRIM(s.registration_no)) = LOWER(TRIM($2))))
+           OR ($3::text IS NOT NULL AND LOWER(TRIM(s.registration_no)) = LOWER(TRIM($3)))
          )
-       LIMIT 1`, [website.id, studentIdParam ? parseInt(studentIdParam, 10) : null, token || null, emailParam || null, regParam || null]);
+       LIMIT 1`, [website.id, token || null, regParam || null]);
         if (res.rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Invalid or unrecognized setup identifier. Please check your details.' }, { status: 404 });
         }
         const student = res.rows[0];
+        const hasTokenProof = Boolean(token && student.verification_token && token === student.verification_token);
         if (!student.is_completed && student.verification_token_expires && new Date() > new Date(student.verification_token_expires)) {
             return NextResponse.json({ success: false, error: 'This setup link has expired. Please check your registration record again to continue.' }, { status: 410 });
         }
@@ -128,12 +135,38 @@ export async function GET(request: any, context: any) {
                 },
             }, { status: 402 });
         }
-        const [addrRes, guardRes, picRes, sigRes] = await Promise.all([
-            queryDb(`SELECT * FROM website_student_addresses WHERE student_id = $1 LIMIT 1`, [student.id]),
-            queryDb(`SELECT * FROM website_student_guardians WHERE student_id = $1 LIMIT 1`, [student.id]),
-            queryDb(`SELECT * FROM website_student_pictures WHERE student_id = $1 ORDER BY id DESC LIMIT 1`, [student.id]),
-            queryDb(`SELECT * FROM website_student_signatures WHERE student_id = $1 LIMIT 1`, [student.id]),
-        ]);
+        const [addrRes, guardRes, picRes, sigRes] = hasTokenProof
+            ? await Promise.all([
+                queryDb(`SELECT * FROM website_student_addresses WHERE student_id = $1 LIMIT 1`, [student.id]),
+                queryDb(`SELECT * FROM website_student_guardians WHERE student_id = $1 LIMIT 1`, [student.id]),
+                queryDb(`SELECT * FROM website_student_pictures WHERE student_id = $1 ORDER BY id DESC LIMIT 1`, [student.id]),
+                queryDb(`SELECT * FROM website_student_signatures WHERE student_id = $1 LIMIT 1`, [student.id]),
+            ])
+            : [{ rows: [] }, { rows: [] }, { rows: [] }, { rows: [] }];
+        const rawEmail = student.registered_email || student.email || null;
+        const safeStudent = hasTokenProof
+            ? {
+                ...student,
+                verification_token: undefined,
+                email: rawEmail,
+              }
+            : {
+                id: student.id,
+                registration_no: student.registration_no,
+                roll_no: student.roll_no,
+                student_unique_id: student.student_unique_id,
+                name: student.name,
+                masked_email: maskEmailHint(rawEmail),
+                email_pre_registered: Boolean(rawEmail),
+                department_name: student.department_name,
+                class_name: student.class_name,
+                section_name: student.section_name,
+                session_name: student.session_name,
+                semester_name: student.semester_name,
+                student_type: student.student_type,
+                is_completed: Boolean(student.is_completed),
+                is_verified: Boolean(student.is_verified),
+              };
         return NextResponse.json({
             success: true,
             already_completed: Boolean(student.is_completed),
@@ -146,14 +179,11 @@ export async function GET(request: any, context: any) {
                 sections: sectionsRes.rows,
                 sessions: sessionsRes.rows,
                 semesters: semestersRes.rows,
-                student: {
-                    ...student,
-                    email: student.registered_email || student.email
-                },
-                address: addrRes.rows[0] ? { ...addrRes.rows[0], ...(addrRes.rows[0].data || {}) } : null,
-                guardian: guardRes.rows[0] ? { ...guardRes.rows[0], ...(guardRes.rows[0].data || {}) } : null,
-                picture: picRes.rows[0] || null,
-                signature: sigRes.rows[0] || null,
+                student: safeStudent,
+                address: hasTokenProof && addrRes.rows[0] ? { ...addrRes.rows[0], ...(addrRes.rows[0].data || {}) } : null,
+                guardian: hasTokenProof && guardRes.rows[0] ? { ...guardRes.rows[0], ...(guardRes.rows[0].data || {}) } : null,
+                picture: hasTokenProof ? picRes.rows[0] || null : null,
+                signature: hasTokenProof ? sigRes.rows[0] || null : null,
             },
         });
     }
@@ -321,12 +351,6 @@ async function handleSetupSubmission(request: any, context: any) {
                     },
                 });
             }
-            const [addrRes, guardRes, picRes, sigRes] = await Promise.all([
-                queryDb(`SELECT * FROM website_student_addresses WHERE student_id = $1 LIMIT 1`, [student.id]),
-                queryDb(`SELECT * FROM website_student_guardians WHERE student_id = $1 LIMIT 1`, [student.id]),
-                queryDb(`SELECT * FROM website_student_pictures WHERE student_id = $1 ORDER BY id DESC LIMIT 1`, [student.id]),
-                queryDb(`SELECT * FROM website_student_signatures WHERE student_id = $1 LIMIT 1`, [student.id]),
-            ]);
             return NextResponse.json({
                 success: true,
                 already_completed: false,
@@ -334,11 +358,31 @@ async function handleSetupSubmission(request: any, context: any) {
                 message: 'Student enrollment verified! Please verify your email and complete your account setup.',
                 payload: {
                     setup_token: student.registration_no,
-                    student,
-                    address: addrRes.rows[0] ? { ...addrRes.rows[0], ...(addrRes.rows[0].data || {}) } : null,
-                    guardian: guardRes.rows[0] ? { ...guardRes.rows[0], ...(guardRes.rows[0].data || {}) } : null,
-                    picture: picRes.rows[0] || null,
-                    signature: sigRes.rows[0] || null,
+                    student: {
+                        id: student.id,
+                        registration_no: student.registration_no,
+                        roll_no: student.roll_no,
+                        student_unique_id: student.student_unique_id,
+                        name: student.name,
+                        masked_email: maskEmailHint(student.registered_email || student.email),
+                        email_pre_registered: Boolean(student.registered_email || student.email),
+                        department_id: student.department_id,
+                        department_name: student.department_name,
+                        class_id: student.class_id,
+                        class_name: student.class_name,
+                        section_id: student.section_id,
+                        section_name: student.section_name,
+                        session_id: student.session_id,
+                        session_name: student.session_name,
+                        semester_id: student.semester_id,
+                        semester_name: student.semester_name,
+                        student_type: student.student_type,
+                        is_completed: false,
+                    },
+                    address: null,
+                    guardian: null,
+                    picture: null,
+                    signature: null,
                 },
             });
         }

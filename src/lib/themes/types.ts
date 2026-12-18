@@ -31,6 +31,7 @@ export interface ThemeCardStyles {
     showImages?: boolean;
     showMeta?: boolean;
     customCss?: string;
+    cards?: ThemeCardRecord[];
 }
 
 export interface PuckDataShape {
@@ -49,7 +50,9 @@ export interface PuckDataShape {
 
 export interface ThemePageRecord {
     id: number;
+    website_id?: number;
     theme_id?: number;
+    custom_theme_id?: number;
     creator_theme_id?: number;
     source_theme_page_id?: number | null;
     title: string;
@@ -87,6 +90,8 @@ export interface ThemeRecord {
     slug: string;
     category: string;
     description?: string | null;
+    cover_image?: string | null;
+    cover_image_id?: string | null;
     image?: string | null;
     image_id?: string | null;
     preview_image?: string | null;
@@ -119,12 +124,15 @@ export interface CreatorThemeRecord {
     website_id?: number | null;
     website_name?: string | null;
     website_slug?: string | null;
+    theme_id?: number | null;
     source_theme_id?: number | null;
     source_theme_name?: string | null;
     name: string;
     slug: string;
     category: string;
     description?: string | null;
+    cover_image?: string | null;
+    cover_image_id?: string | null;
     image?: string | null;
     image_id?: string | null;
     preview_image?: string | null;

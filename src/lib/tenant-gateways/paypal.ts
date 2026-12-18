@@ -47,10 +47,7 @@ export async function testConnection(credentials: any = {}, environment = 'sandb
       message: `PayPal auth failed: ${data.error_description || `HTTP ${res.status}`}`,
     };
   } catch (err: any) {
-    if (isLive) {
-      return { success: false, gateway: 'paypal', environment, message: `PayPal connection error: ${err.message}` };
-    }
-    return { success: true, gateway: 'paypal', environment, message: `PayPal sandbox credentials formatted (${err.message}).` };
+    return { success: false, gateway: 'paypal', environment, message: `PayPal connection error: ${err.message}` };
   }
 }
 
@@ -184,6 +181,66 @@ export async function capturePayment({ credentials = {}, environment = 'sandbox'
     };
   } catch (err: any) {
     return { success: false, gateway: 'paypal', error: `PayPal capture error: ${err.message}` };
+  }
+}
+
+export async function verifyWebhookSignature({
+  credentials = {},
+  environment = 'sandbox',
+  headers,
+  rawBody,
+}: {
+  credentials: any;
+  environment?: string;
+  headers: any;
+  rawBody: string;
+}): Promise<boolean> {
+  const webhookId = String(credentials?.webhook_id || '').trim();
+  if (!webhookId || !rawBody || !headers) return false;
+
+  const getHeader = (name: string) =>
+    typeof headers.get === 'function' ? headers.get(name) : headers[name] || headers[name.toLowerCase()];
+
+  const transmissionId = getHeader('paypal-transmission-id');
+  const transmissionTime = getHeader('paypal-transmission-time');
+  const certUrl = getHeader('paypal-cert-url');
+  const authAlgo = getHeader('paypal-auth-algo');
+  const transmissionSig = getHeader('paypal-transmission-sig');
+  if (!transmissionId || !transmissionTime || !certUrl || !authAlgo || !transmissionSig) {
+    return false;
+  }
+
+  let webhookEvent: any;
+  try {
+    webhookEvent = JSON.parse(rawBody);
+  } catch {
+    return false;
+  }
+
+  try {
+    const { data: tokenData, baseUrl } = await getAccessToken(credentials, environment);
+    if (!tokenData?.access_token) return false;
+    const res = await fetch(`${baseUrl}/v1/notifications/verify-webhook-signature`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${tokenData.access_token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        auth_algo: authAlgo,
+        cert_url: certUrl,
+        transmission_id: transmissionId,
+        transmission_sig: transmissionSig,
+        transmission_time: transmissionTime,
+        webhook_id: webhookId,
+        webhook_event: webhookEvent,
+      }),
+      signal: AbortSignal.timeout(12000),
+    });
+    const out = await res.json().catch(() => ({}));
+    return res.ok && String(out?.verification_status || '').toUpperCase() === 'SUCCESS';
+  } catch {
+    return false;
   }
 }
 

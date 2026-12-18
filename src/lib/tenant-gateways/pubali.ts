@@ -1,10 +1,10 @@
 import crypto from 'crypto';
-import { appendQueryParams } from './urlHelper';
+import { appendQueryParams, assertSafeGatewayBaseUrl } from './urlHelper';
 
 function getBaseUrl(environment = 'sandbox', credentials: any = {}) {
   const custom = environment === 'live' ? credentials?.live_url : credentials?.sandbox_url;
   if (custom && typeof custom === 'string' && custom.trim()) {
-    return custom.trim().replace(/\/+$/, '');
+    return assertSafeGatewayBaseUrl(custom, false);
   }
   return environment === 'live'
     ? 'https://epayment.pubalibangla.com/api'

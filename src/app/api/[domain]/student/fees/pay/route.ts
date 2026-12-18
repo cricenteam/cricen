@@ -10,6 +10,12 @@ export async function POST(request: any, context: any) {
     if (!website) {
       return NextResponse.json({ success: false, error: 'Institution portal not found.' }, { status: 404 });
     }
+    if (website.is_payment_gateway_allowed === false) {
+      return NextResponse.json(
+        { success: false, gatewayNotAllowed: true, error: 'Online payment gateways are not available on this subscription package. Contact the counter.' },
+        { status: 403 }
+      );
+    }
 
     const session = await getStudentSession(request);
     if (!session || !session.isActive || !session.isVerified) {
@@ -85,6 +91,7 @@ export async function POST(request: any, context: any) {
       hostelId: isHallFee ? inv.hall_id || null : null,
       preferredGateway: payment_method || null,
       gatewayAccountId: gateway_account_id ? Number(gateway_account_id) : null,
+      isStudentPortal: true,
       callbackUrl: `${origin}/api/${tenantDomain}/pay/callback`,
       cancelUrl: `${origin}/${tenantDomain}/student/fees?payment=cancelled`,
     });

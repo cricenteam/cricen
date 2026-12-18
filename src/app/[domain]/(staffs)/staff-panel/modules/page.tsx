@@ -7,7 +7,7 @@ import Link from 'next/link';
 import useTranslation from 'next-translate/useTranslation';
 export default function TenantModulesPage() {
   const { t } = useTranslation('common');
-    const { website, getApiEndpoint } = useContext<any>(TenantWebsiteContext);
+    const { website, getApiEndpoint, tenantUrl } = useContext<any>(TenantWebsiteContext);
     const [activeTab, setActiveTab] = useState<any>('control');
     const [loading, setLoading] = useState<any>(true);
     const [togglingId, setTogglingId] = useState<any>(null);
@@ -19,7 +19,7 @@ export default function TenantModulesPage() {
     const fetchModules = useCallback(async () => {
         try {
             setLoading(true);
-            const endpoint = getApiEndpoint ? getApiEndpoint('modules?type=all') : '/api/modules?type=all';
+            const endpoint = getApiEndpoint ? getApiEndpoint('modules?type=all&scope=all') : '/api/modules?type=all&scope=all';
             const res = await fetch(endpoint);
             const data = await res.json();
             if (data.success) {
@@ -179,7 +179,7 @@ export default function TenantModulesPage() {
         }} className={`px-4 py-2.5 rounded-t text-xs font-semibold transition border-b-2 -mb-px cursor-pointer flex items-center gap-2 ${activeTab === 'control'
             ? 'border-primary text-primary bg-white dark:bg-slate-900'
             : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'}`}>
-          <span>{t("Staff Workstation Modules")}</span>
+          <span>{t("Control Panel Modules")}</span>
           <span className="text-[10px] px-1.5 py-0.2 rounded bg-primary/10 text-primary border border-primary/20">
             {controlModules.length}
           </span>
@@ -242,9 +242,23 @@ export default function TenantModulesPage() {
                       </div>
                     </td>
                     <td className="px-4 py-3 font-mono text-[11px] text-primary whitespace-nowrap">
-                      <Link href={mod.path} target="_blank" className="hover:underline flex items-center gap-1" title="Open module">
-                        {mod.path}
-                      </Link>
+                      {!mod.path || String(mod.path).includes('[') || String(mod.path).includes(']') ? (
+                        <span
+                          className="text-slate-500 dark:text-slate-400"
+                          title={t("Dynamic route pattern")}
+                        >
+                          {mod.path || '—'}
+                        </span>
+                      ) : (
+                        <Link
+                          href={tenantUrl ? tenantUrl(mod.path) : mod.path}
+                          target="_blank"
+                          className="hover:underline flex items-center gap-1"
+                          title="Open module"
+                        >
+                          {mod.path}
+                        </Link>
+                      )}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
                       <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700">

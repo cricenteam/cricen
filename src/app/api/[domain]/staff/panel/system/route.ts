@@ -6,6 +6,9 @@ import { invalidateWebsiteCache } from 'src/lib/middleware/websiteResolver';
 import { getWebsiteAcademicConfig, normalizeAcademicConfig } from 'src/lib/modules/academicConfig';
 import { setWebsiteContextCache } from 'src/lib/redis/redisClient';
 import { setWebsiteBaseCurrency } from 'src/lib/database/paymentGateways';
+import { ensureWebsiteCustomThemeExtracted } from 'src/lib/themes/themeService';
+import { normalizeLocale } from 'src/lib/i18n/dictionaries';
+import { normalizeWebsiteFont } from 'src/lib/themes/fonts';
 
 const SYSTEM_MODULES = ['system', 'settings', 'routine'];
 const ACADEMIC_WRITE_MODULES = ['system', 'settings', 'routine', 'class-setup'];
@@ -155,7 +158,10 @@ export async function PUT(request: any, context: any) {
       linkedin_url,
       primary_color,
       secondary_color,
-      theme,
+      theme_id,
+      default_language,
+      font_family,
+      heading_font,
       logo,
       logo_id,
       favicon,
@@ -174,6 +180,12 @@ export async function PUT(request: any, context: any) {
     const cleanCurrency = currency !== undefined && String(currency).trim()
       ? String(currency).trim().toUpperCase()
       : null;
+    const nextLang = default_language !== undefined && String(default_language).trim()
+      ? normalizeLocale(default_language)
+      : null;
+    const nextBodyFont = font_family !== undefined ? normalizeWebsiteFont(font_family, 'Inter') : null;
+    const nextHeadingFont = heading_font !== undefined ? normalizeWebsiteFont(heading_font, nextBodyFont || 'Inter') : null;
+    const parsedThemeId = theme_id ? Number(theme_id) : null;
 
     const updateRes = await queryDb(
       `UPDATE websites
@@ -191,15 +203,18 @@ export async function PUT(request: any, context: any) {
            linkedin_url = COALESCE($12, linkedin_url),
            primary_color = COALESCE($13, primary_color),
            secondary_color = COALESCE($14, secondary_color),
-           theme = COALESCE($15, theme),
-           logo = CASE WHEN $16::text IS NOT NULL THEN $16::text ELSE logo END,
-           logo_id = CASE WHEN $17::text IS NOT NULL THEN $17::text ELSE logo_id END,
-           favicon = CASE WHEN $18::text IS NOT NULL THEN $18::text ELSE favicon END,
-           favicon_id = CASE WHEN $19::text IS NOT NULL THEN $19::text ELSE favicon_id END,
-           is_maintenance_mode = CASE WHEN $20::text IS NOT NULL THEN $21::boolean ELSE is_maintenance_mode END,
-           maintenance_message = COALESCE($22, maintenance_message),
+           theme_id = COALESCE($15, theme_id),
+           default_language = COALESCE($16, default_language),
+           font_family = COALESCE($17, font_family),
+           heading_font = COALESCE($18, heading_font),
+           logo = CASE WHEN $19::text IS NOT NULL THEN $19::text ELSE logo END,
+           logo_id = CASE WHEN $20::text IS NOT NULL THEN $20::text ELSE logo_id END,
+           favicon = CASE WHEN $21::text IS NOT NULL THEN $21::text ELSE favicon END,
+           favicon_id = CASE WHEN $22::text IS NOT NULL THEN $22::text ELSE favicon_id END,
+           is_maintenance_mode = CASE WHEN $23::text IS NOT NULL THEN $24::boolean ELSE is_maintenance_mode END,
+           maintenance_message = COALESCE($25, maintenance_message),
            updated_at = CURRENT_TIMESTAMP
-       WHERE id = $23
+       WHERE id = $26
        RETURNING *`,
       [
         name ? String(name).trim() : null,
@@ -216,7 +231,10 @@ export async function PUT(request: any, context: any) {
         linkedin_url !== undefined ? String(linkedin_url).trim() : null,
         primary_color ? String(primary_color).trim() : null,
         secondary_color ? String(secondary_color).trim() : null,
-        theme ? String(theme).trim() : null,
+        parsedThemeId,
+        nextLang,
+        nextBodyFont,
+        nextHeadingFont,
         logo !== undefined ? logo : null,
         logo_id !== undefined ? logo_id : null,
         favicon !== undefined ? favicon : null,
@@ -227,6 +245,14 @@ export async function PUT(request: any, context: any) {
         auth.website.id,
       ]
     );
+
+    if (parsedThemeId && updateRes.rows[0]?.creator_id) {
+      await ensureWebsiteCustomThemeExtracted({
+        websiteId: Number(auth.website.id),
+        creatorId: Number(updateRes.rows[0].creator_id),
+        themeId: parsedThemeId,
+      }).catch(() => {});
+    }
 
     if (cleanCurrency) {
       await setWebsiteBaseCurrency(auth.website.id, cleanCurrency).catch(() => {});

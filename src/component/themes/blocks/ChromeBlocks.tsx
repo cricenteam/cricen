@@ -919,7 +919,7 @@ function NavbarHeaderRenderer({
                 ['--nav-login-text' as any]: isMinimal ? '#ffffff' : '#0f172a',
             }}
         >
-            {(!showAnnouncementBar || isEditing) && typeof TopSlot === 'function' ? (
+            {(!showAnnouncementBar || !announcementText || isEditing) && typeof TopSlot === 'function' ? (
                 <TopSlot minEmptyHeight={isEditing ? 20 : 0} collisionAxis="y" className="chrome-slot-row w-full" style={{ width: '100%', height: 'auto' }} />
             ) : null}
 
@@ -1007,9 +1007,7 @@ function NavbarHeaderRenderer({
 
                         {hasLegacyRow1 && (
                             <div className="flex items-center gap-2 shrink-0">
-                                {showThemeToggle && (
-                                    <LanguageSwitcher scope="website" variant="navbar-transparent" />
-                                )}
+                                <LanguageSwitcher scope="website" variant="navbar-transparent" />
                                 {showThemeToggle && (
                                     <button
                                         type="button"
@@ -1525,6 +1523,7 @@ export const FooterLayoutBlock: ComponentConfig<any> = {
         columns = [],
         copyrightSuffix = '',
     }: any) => {
+        const { t } = useTranslation('common');
         const nav = useSafeTenantNav();
         const isEditing = Boolean(puck?.isEditing);
         const resolvedBg = variant === 'modern' ? (bgColor || 'var(--secondary-dark)') : (bgColor || nav.secondaryColor || 'var(--secondary)');
@@ -1616,16 +1615,29 @@ export const FooterLayoutBlock: ComponentConfig<any> = {
 
                     <div className="pt-6 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs opacity-85">
                         {copyrightSuffix ? <p>&copy; {new Date().getFullYear()} {nav.schoolName}. {copyrightSuffix}</p> : null}
-                        <div className="flex items-center gap-3 flex-wrap w-full">
-                            {(!hasLegacyMain || isEditing) && typeof BottomSlot === 'function' ? (
-                                <BottomSlot minEmptyHeight={isEditing ? 28 : 0} collisionAxis="dynamic" className="chrome-slot-row flex items-center gap-2 flex-wrap w-full" style={{ width: '100%', height: 'auto' }} />
-                            ) : (
-                                <>
-                                    {nav.isPathAllowed('/policies') && <Link href={nav.resolveHref('/policies')} className="hover:underline">Policies</Link>}
-                                    {nav.isPathAllowed('/faqs') && <Link href={nav.resolveHref('/faqs')} className="hover:underline">FAQs</Link>}
-                                    {nav.isPathAllowed('/contact') && <Link href={nav.resolveHref('/contact')} className="hover:underline">Support</Link>}
-                                </>
-                            )}
+                        <div className="flex items-center justify-between gap-3 flex-wrap w-full">
+                            <div className="flex items-center gap-3 flex-wrap">
+                                {(!hasLegacyMain || isEditing) && typeof BottomSlot === 'function' ? (
+                                    <BottomSlot minEmptyHeight={isEditing ? 28 : 0} collisionAxis="dynamic" className="chrome-slot-row flex items-center gap-2 flex-wrap" style={{ width: 'auto', height: 'auto' }} />
+                                ) : (
+                                    <>
+                                        {nav.isPathAllowed('/policies') && <Link href={nav.resolveHref('/policies')} className="hover:underline">Policies</Link>}
+                                        {nav.isPathAllowed('/faqs') && <Link href={nav.resolveHref('/faqs')} className="hover:underline">FAQs</Link>}
+                                        {nav.isPathAllowed('/contact') && <Link href={nav.resolveHref('/contact')} className="hover:underline">Support</Link>}
+                                    </>
+                                )}
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                                <LanguageSwitcher scope="website" variant="navbar-transparent" />
+                                <button
+                                    type="button"
+                                    onClick={nav.toggleTheme}
+                                    className="p-1.5 rounded-lg border border-white/25 hover:bg-white/15 text-xs cursor-pointer transition-colors inline-flex items-center gap-1"
+                                    aria-label={t("Toggle Light/Dark Mode")}
+                                >
+                                    {nav.isDark ? <FiSun className="w-3.5 h-3.5" /> : <FiMoon className="w-3.5 h-3.5" />}
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1901,6 +1913,7 @@ export const SidebarDrawerBlock: ComponentConfig<any> = {
         sections = [],
         onCloseDrawer,
     }: any) => {
+        const { t } = useTranslation('common');
         const nav = useSafeTenantNav();
         const isEditing = Boolean(puck?.isEditing);
         const isDarkSurface = surfaceStyle === 'dark';
@@ -2013,6 +2026,22 @@ export const SidebarDrawerBlock: ComponentConfig<any> = {
                     {(!showPortalFooter || isEditing) && typeof FooterSlot === 'function' ? (
                         <FooterSlot minEmptyHeight={isEditing ? 40 : 0} collisionAxis="y" className="w-full" />
                     ) : null}
+
+                    <div className={`px-3 py-2 border-t flex items-center justify-between gap-2 ${isDarkSurface ? 'border-slate-800 bg-slate-950/60' : 'border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/30'}`}>
+                        <LanguageSwitcher scope="website" variant="compact" />
+                        <button
+                            type="button"
+                            onClick={nav.toggleTheme}
+                            className={`px-2 py-1 rounded border text-[11px] font-medium cursor-pointer inline-flex items-center gap-1 transition-colors ${isDarkSurface
+                                    ? 'border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700'
+                                    : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700'
+                                }`}
+                            aria-label={t("Toggle Light/Dark Mode")}
+                        >
+                            {nav.isDark ? <FiSun className="w-3.5 h-3.5" /> : <FiMoon className="w-3.5 h-3.5" />}
+                            <span>{nav.isDark ? t('Light') : t('Dark')}</span>
+                        </button>
+                    </div>
 
                     {showPortalFooter && (
                         <div className={`p-3 border-t grid grid-cols-2 gap-2 ${isDarkSurface ? 'border-slate-800 bg-slate-950/50' : 'border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40'}`}>

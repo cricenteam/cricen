@@ -14,6 +14,7 @@ export interface WebsiteUsageLimits {
   packageName: string;
   isSmsAllowed: boolean;
   isCourseAllowed: boolean;
+  isPaymentGatewayAllowed: boolean;
   maxCourses: number;
   monthlyMail: number;
   monthlySms: number;
@@ -33,6 +34,7 @@ export async function getWebsiteMonthlyUsageAndLimits(websiteId: string | number
       packageName: 'Platform Default',
       isSmsAllowed: true,
       isCourseAllowed: true,
+      isPaymentGatewayAllowed: true,
       maxCourses: 100,
       monthlyMail: 1000,
       monthlySms: 200,
@@ -51,6 +53,7 @@ export async function getWebsiteMonthlyUsageAndLimits(websiteId: string | number
   let monthlySms = 200;
   let isSmsAllowed = true;
   let isCourseAllowed = false;
+  let isPaymentGatewayAllowed = true;
   let maxCourses = 0;
   let packageName = 'Standard Academy';
 
@@ -58,7 +61,8 @@ export async function getWebsiteMonthlyUsageAndLimits(websiteId: string | number
     const pkgRes = await queryDb(
       `SELECT p.id AS package_id, p.name AS package_name,
               p.is_sms_allowed, p.monthly_sms_limit, p.monthly_mail_limit,
-              p.is_course_allowed, p.max_courses
+              p.is_course_allowed, p.max_courses,
+              COALESCE(p.is_payment_gateway_allowed, TRUE) AS is_payment_gateway_allowed
        FROM websites w
        LEFT JOIN subscriptions s ON s.website_id = w.id AND s.status = 'active'
        LEFT JOIN packages p ON p.id = s.package_id
@@ -73,7 +77,8 @@ export async function getWebsiteMonthlyUsageAndLimits(websiteId: string | number
       const creatorSubRes = await queryDb(
         `SELECT p.id AS package_id, p.name AS package_name,
                 p.is_sms_allowed, p.monthly_sms_limit, p.monthly_mail_limit,
-                p.is_course_allowed, p.max_courses
+                p.is_course_allowed, p.max_courses,
+                COALESCE(p.is_payment_gateway_allowed, TRUE) AS is_payment_gateway_allowed
          FROM websites w
          JOIN subscriptions s ON s.creator_id = w.creator_id AND s.status = 'active'
          JOIN packages p ON p.id = s.package_id
@@ -97,6 +102,7 @@ export async function getWebsiteMonthlyUsageAndLimits(websiteId: string | number
         ? Math.max(0, parseInt(pkgRow.monthly_mail_limit, 10) || 0)
         : 1000;
       isCourseAllowed = Boolean(pkgRow.is_course_allowed);
+      isPaymentGatewayAllowed = pkgRow.is_payment_gateway_allowed !== false;
       maxCourses = Math.max(0, parseInt(pkgRow.max_courses, 10) || 0);
     } else {
       const quotaRes = await queryDb(
@@ -173,6 +179,7 @@ export async function getWebsiteMonthlyUsageAndLimits(websiteId: string | number
     packageName,
     isSmsAllowed,
     isCourseAllowed,
+    isPaymentGatewayAllowed,
     maxCourses,
     monthlyMail,
     monthlySms,

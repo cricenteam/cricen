@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { hasModulePermission } from 'src/lib/middleware/developer';
 import { ensureLifecycleSynced, scheduleWebsiteDeletion, cancelWebsiteDeletion } from 'src/lib/database/websiteLifecycle';
+import { ensureWebsiteCustomThemeExtracted } from 'src/lib/themes/themeService';
+import { normalizeLocale } from 'src/lib/i18n/dictionaries';
 export async function GET(request: any) {
     try {
         const auth = await hasModulePermission(request, 'websites');
@@ -70,9 +72,13 @@ export async function POST(request: any) {
         else {
             data.status = 'active';
         }
+        if (data.default_language !== undefined) {
+            data.default_language = normalizeLocale(data.default_language);
+        }
         const allowedKeys = [
             'creator_id', 'subscription_id', 'name', 'slug', 'institution_type', 'eiin_number', 'status',
-            'theme', 'primary_color', 'secondary_color', 'logo', 'logo_id', 'favicon', 'favicon_id',
+            'theme_id', 'active_custom_theme_id', 'default_language', 'font_family', 'heading_font',
+            'primary_color', 'secondary_color', 'logo', 'logo_id', 'favicon', 'favicon_id',
             'contact_email', 'contact_phone', 'address', 'subscription_expires_at',
             'storage_used_mb', 'is_maintenance_mode'
         ];
@@ -95,6 +101,13 @@ export async function POST(request: any) {
         if (row?.id && data.subscription_id) {
             const subId = Number(data.subscription_id);
             await queryDb(`UPDATE subscriptions SET website_id = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2`, [row.id, subId]).catch(() => { });
+        }
+        if (row?.id && row?.creator_id) {
+            await ensureWebsiteCustomThemeExtracted({
+                websiteId: Number(row.id),
+                creatorId: Number(row.creator_id),
+                themeId: row.theme_id ? Number(row.theme_id) : null,
+            }).catch(() => {});
         }
         return NextResponse.json({
             success: true,
@@ -166,9 +179,13 @@ export async function PUT(request: any) {
            ON CONFLICT (domain) DO UPDATE SET updated_at = CURRENT_TIMESTAMP`, [id, custVal]).catch(() => { });
             }
         }
+        if (data.default_language !== undefined) {
+            data.default_language = normalizeLocale(data.default_language);
+        }
         const allowedKeys = [
             'creator_id', 'subscription_id', 'name', 'slug', 'institution_type', 'eiin_number', 'status',
-            'theme', 'primary_color', 'secondary_color', 'logo', 'logo_id', 'favicon', 'favicon_id',
+            'theme_id', 'active_custom_theme_id', 'default_language', 'font_family', 'heading_font',
+            'primary_color', 'secondary_color', 'logo', 'logo_id', 'favicon', 'favicon_id',
             'contact_email', 'contact_phone', 'address', 'subscription_expires_at',
             'storage_used_mb', 'is_maintenance_mode'
         ];

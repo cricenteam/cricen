@@ -188,6 +188,17 @@ export async function POST(request: any, context: any) {
     if (!website) {
       return NextResponse.json({ success: false, error: 'Institution not found.' }, { status: 404 });
     }
+    if (website.is_payment_gateway_allowed === false) {
+      return NextResponse.json(
+        {
+          success: false,
+          gatewayNotAllowed: true,
+          contactCampus: true,
+          error: 'Online payment gateways are not available under this institution plan. Contact campus authority.',
+        },
+        { status: 403 }
+      );
+    }
 
     const body = await request.json().catch(() => ({}));
     const {
@@ -230,6 +241,10 @@ export async function POST(request: any, context: any) {
       : {};
     const institutionDomain = resolvedParams?.domain || website.domain || website.slug;
     const defaultCallback = `${origin}/api/${institutionDomain}/pay/callback`;
+    const clientIp =
+      request.headers?.get?.('x-forwarded-for')?.split(',')[0]?.trim() ||
+      request.headers?.get?.('x-real-ip') ||
+      '';
 
     const result = await initiatePayment({
       websiteId: website.id,
@@ -245,8 +260,10 @@ export async function POST(request: any, context: any) {
       hostelId: hostelId ? Number(hostelId) : null,
       preferredGateway: preferredGateway || gateway || null,
       gatewayAccountId: gatewayAccountId ? Number(gatewayAccountId) : null,
+      isPublicCheckout: true,
       callbackUrl: callbackUrl || defaultCallback,
       cancelUrl: cancelUrl || defaultCallback,
+      clientIp,
     });
 
     return NextResponse.json(result);

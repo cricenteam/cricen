@@ -81,6 +81,7 @@ function buildInitialFormData(initialData: any) {
         monthly_mail_limit: initialData?.monthly_mail_limit ?? 1000,
         is_course_allowed: Boolean(initialData?.is_course_allowed),
         max_courses: initialData?.max_courses ?? 0,
+        is_payment_gateway_allowed: initialData?.is_payment_gateway_allowed !== false,
         grace_period: initialData?.grace_period !== undefined ? Number(initialData.grace_period) : 3,
         is_trial: Boolean(initialData?.is_trial),
         trial_days: initialData?.trial_days !== undefined ? Number(initialData.trial_days) : 14,
@@ -295,6 +296,7 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
             monthly_mail_limit: Math.max(0, parseInt(formData.monthly_mail_limit, 10) || 0),
             is_course_allowed: Boolean(formData.is_course_allowed),
             max_courses: formData.is_course_allowed ? Math.max(0, parseInt(formData.max_courses, 10) || 0) : 0,
+            is_payment_gateway_allowed: Boolean(formData.is_payment_gateway_allowed),
             grace_period: Math.max(0, parseInt(formData.grace_period, 10) || 3),
             is_trial: Boolean(formData.is_trial),
             trial_days: formData.is_trial ? Math.max(1, parseInt(formData.trial_days, 10) || 14) : 0,
@@ -648,6 +650,16 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
                   {t("Online Course & LMS Allowance")}</span>
                 <span className="text-[11px] text-slate-500 dark:text-slate-400">
                   {t("Allows creating paid/free courses and enrolling learners up to max course limit.")}</span>
+              </div>
+            </label>
+
+            <label className="flex items-start gap-2.5 p-3 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer">
+              <input type="checkbox" checked={Boolean(formData.is_payment_gateway_allowed)} onChange={(e: any) => setFormData({ ...formData, is_payment_gateway_allowed: e.target.checked })} className="mt-0.5 rounded border-slate-300 text-slate-900 focus:ring-slate-900 w-4 h-4 cursor-pointer"/>
+              <div>
+                <span className="text-xs font-semibold text-slate-900 dark:text-white block">
+                  {t("Payment Gateway Allowance")}</span>
+                <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                  {t("Permits institution staff, officers, and creators to configure and assign online payment gateways.")}</span>
               </div>
             </label>
           </div>

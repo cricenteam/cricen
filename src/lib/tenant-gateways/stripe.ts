@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { appendQueryParams } from './urlHelper';
+import { appendQueryParams, isZeroDecimalCurrency } from './urlHelper';
 
 export async function testConnection(credentials: any = {}, environment = 'sandbox'): Promise<any> {
   const { secret_key } = credentials;
@@ -35,15 +35,7 @@ export async function testConnection(credentials: any = {}, environment = 'sandb
       message: `Stripe error: ${data.error?.message || `HTTP ${res.status}`}`,
     };
   } catch (err: any) {
-    if (isLive) {
-      return { success: false, gateway: 'stripe', environment, message: `Stripe live error: ${err.message}` };
-    }
-    return {
-      success: true,
-      gateway: 'stripe',
-      environment,
-      message: `Stripe test credentials formatted (${err.message}).`,
-    };
+    return { success: false, gateway: 'stripe', environment, message: `Stripe connection error: ${err.message}` };
   }
 }
 
@@ -60,8 +52,7 @@ export async function createPayment({
   const { secret_key, account_id } = credentials;
   const isLive = environment === 'live';
   const curUpper = String(currency || 'USD').toUpperCase();
-  const isZeroDecimal = ['JPY', 'KRW', 'VND'].includes(curUpper);
-  const unitAmount = isZeroDecimal ? Math.round(Number(amount)) : Math.round(Number(amount) * 100);
+  const unitAmount = isZeroDecimalCurrency(curUpper) ? Math.round(Number(amount)) : Math.round(Number(amount) * 100);
 
   const bodyParams = new URLSearchParams({
     'payment_method_types[0]': 'card',
@@ -118,13 +109,15 @@ export async function checkStatus({ credentials = {}, sessionId }: any): Promise
   });
   const data = await res.json().catch(() => ({}));
   const isPaid = res.ok && data.payment_status === 'paid';
+  const resCur = (data.currency || 'USD').toUpperCase();
+  const divisor = isZeroDecimalCurrency(resCur) ? 1 : 100;
   return {
     success: isPaid,
     gateway: 'stripe',
     status: data.payment_status || data.status || 'UNKNOWN',
     transactionId: data.payment_intent || data.id || null,
-    amount: data.amount_total !== undefined ? Number((Number(data.amount_total) / 100).toFixed(2)) : null,
-    currency: (data.currency || 'USD').toUpperCase(),
+    amount: data.amount_total !== undefined ? Number((Number(data.amount_total) / divisor).toFixed(2)) : null,
+    currency: resCur,
     raw: data,
   };
 }

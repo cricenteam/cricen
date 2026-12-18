@@ -3,6 +3,8 @@ import { queryDb } from 'src/lib/database/db';
 import { hasModulePermission } from 'src/lib/middleware/developer';
 import { ALL_SUBSCRIPTION_STATUSES, ensureLifecycleSynced, enforceSubscriptionMaintenanceForWebsite, scheduleWebsiteDeletion, cancelWebsiteDeletion } from 'src/lib/database/websiteLifecycle';
 import { invalidateWebsiteCache } from 'src/lib/middleware/websiteResolver';
+import { ensureWebsiteCustomThemeExtracted } from 'src/lib/themes/themeService';
+import { normalizeLocale } from 'src/lib/i18n/dictionaries';
 async function fetchFullWebsite(websiteId: any) {
     const res = await queryDb(`SELECT w.*,
             (CASE WHEN w.status = 'active' AND NOT COALESCE(w.is_maintenance_mode, FALSE) THEN true ELSE false END) AS is_published,
@@ -394,10 +396,13 @@ export async function PUT(request: any, { params }: any) {
             const isVerified = Boolean(rawData.custom_domain_verified);
             await queryDb(`UPDATE website_domains SET is_verified = $1, verified_at = (CASE WHEN $1 THEN CURRENT_TIMESTAMP ELSE NULL END), updated_at = CURRENT_TIMESTAMP WHERE website_id = $2 AND domain_type IN ('custom_domain', 'custom')`, [isVerified, websiteId]).catch((e: any) => console.error(e));
         }
+        if (websiteData.default_language !== undefined) {
+            websiteData.default_language = normalizeLocale(websiteData.default_language);
+        }
         const allowedWebsiteKeys = [
             'creator_id', 'subscription_id', 'name', 'slug',
-            'institution_type', 'eiin_number', 'currency',
-            'status', 'theme', 'primary_color', 'secondary_color', 'logo', 'logo_id', 'favicon', 'favicon_id',
+            'institution_type', 'eiin_number', 'currency', 'default_language', 'font_family', 'heading_font',
+            'status', 'theme_id', 'active_custom_theme_id', 'primary_color', 'secondary_color', 'logo', 'logo_id', 'favicon', 'favicon_id',
             'contact_email', 'contact_phone', 'address', 'subscription_expires_at',
             'storage_used_mb', 'is_maintenance_mode', 'maintenance_message',
             'facebook_url', 'twitter_url', 'instagram_url', 'youtube_url', 'linkedin_url'
@@ -408,6 +413,17 @@ export async function PUT(request: any, { params }: any) {
             const setClauses = keys.map((k: any, i: any) => `"${k}" = $${i + 1}`);
             values.push(websiteId);
             await queryDb(`UPDATE websites SET ${setClauses.join(', ')}, updated_at = CURRENT_TIMESTAMP WHERE id = $${values.length}`, values);
+        }
+        if (websiteData.theme_id) {
+            const ownerRes = await queryDb(`SELECT creator_id FROM websites WHERE id = $1 LIMIT 1`, [websiteId]);
+            const ownerCreatorId = Number(ownerRes.rows[0]?.creator_id || 0);
+            if (ownerCreatorId) {
+                await ensureWebsiteCustomThemeExtracted({
+                    websiteId,
+                    creatorId: ownerCreatorId,
+                    themeId: Number(websiteData.theme_id),
+                }).catch(() => {});
+            }
         }
         await enforceSubscriptionMaintenanceForWebsite(websiteId);
         await invalidateWebsiteCache(websiteId).catch(() => { });

@@ -404,10 +404,17 @@ export async function checkAccountLockout({ table, id, identifier, websiteId = n
           error: `Account is temporarily locked due to multiple failed login attempts. Please wait ${remainingMinutes} minute${remainingMinutes > 1 ? 's' : ''} or reset your password.`,
         };
       } else {
-        await queryDb(
-          `UPDATE ${table} SET locked_until = NULL, failed_login_attempts = 0 WHERE id = $1`,
-          [account.id]
-        );
+        if (table === 'website_students') {
+          await queryDb(
+            `UPDATE website_student_info SET locked_until = NULL, failed_login_attempts = 0 WHERE student_id = $1`,
+            [account.id]
+          );
+        } else {
+          await queryDb(
+            `UPDATE ${table} SET locked_until = NULL, failed_login_attempts = 0 WHERE id = $1`,
+            [account.id]
+          );
+        }
       }
     }
 

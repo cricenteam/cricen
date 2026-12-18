@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import pool from '@/lib/database/db';
-import { resolveWebsiteFromRequest } from '@/lib/middleware/creator';
+import { resolveWebsiteFromRequest, getCreatorSession } from '@/lib/middleware/creator';
+import { getStaffSession } from '@/lib/middleware/staff';
+import { getOfficerSession } from '@/lib/middleware/officer';
 import { decryptCredentials } from '@/lib/tenant-gateways/crypto';
 import { verifyPaymentResponse, validateTransactionIntegrity } from '@/lib/tenant-gateways/dispatcher';
 
@@ -87,12 +89,22 @@ export async function POST(request: any, context: any) {
       [validation.validationStatus, txRow.id]
     );
 
-    const { account_credentials: _ignored, ...safeTx } = txRow;
+    const [staff, officer, creator] = await Promise.all([
+      getStaffSession(request).catch(() => null),
+      getOfficerSession(request).catch(() => null),
+      getCreatorSession(request).catch(() => null),
+    ]);
+    const isPrivilegeActor = Boolean(staff || officer || creator);
+
+    const { account_credentials: _ignored, raw_request: _req, raw_response: _res, payer_email: _pe, payer_phone: _pp, payer_name: _pn, ...redactedTx } = txRow;
+    const { raw: _rawVer, ...safeVerification } = verification || {};
     return NextResponse.json({
       success: validation.valid,
       validation,
-      verification,
-      transaction: { ...safeTx, validation_status: validation.validationStatus },
+      verification: isPrivilegeActor ? verification : safeVerification,
+      transaction: isPrivilegeActor
+        ? { ...txRow, account_credentials: undefined, validation_status: validation.validationStatus }
+        : { ...redactedTx, validation_status: validation.validationStatus },
     });
   } catch (err: any) {
     console.error('Payment validate error:', err);

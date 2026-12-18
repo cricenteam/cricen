@@ -76,6 +76,7 @@ export async function GET(request: any) {
                 p.is_available_student_panel,
                 p.is_available_teacher_panel,
                 p.is_available_custom_domain,
+                COALESCE(p.is_payment_gateway_allowed, TRUE) AS is_payment_gateway_allowed,
                 pu.purchase_code,
                 pu.total_amount,
                 pu.status AS purchase_status,
@@ -178,6 +179,7 @@ export async function GET(request: any) {
                   ),
                   '[]'::json
                 ) AS package_features,
+                COALESCE(p.is_payment_gateway_allowed, TRUE) AS is_payment_gateway_allowed,
                 p.is_popular, p.is_trial, p.trial_days, p.is_active, p.grace_period, p.sort_order
          FROM packages p
          WHERE p.is_active = TRUE AND p.is_public = TRUE
