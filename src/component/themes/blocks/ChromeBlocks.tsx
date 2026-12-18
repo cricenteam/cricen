@@ -1,6 +1,7 @@
 'use client';
 import React, { useContext, useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { ComponentConfig } from '@puckeditor/core';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import { useThemeCardStyle, useTenantTheme } from 'src/component/themes/TenantThemeContext';
@@ -419,6 +420,7 @@ export const NavbarMobileMenuButtonElement: ComponentConfig<any> = {
                     }}
                     className="p-2 rounded-lg border border-current/30 hover:bg-black/10 text-xs cursor-pointer transition-colors"
                     aria-label="Open Menu"
+                    aria-expanded={nav.sidebarOpen}
                 >
                     <FiMenu className="w-4 h-4" />
                 </button>
@@ -1661,30 +1663,32 @@ export const SidebarHeaderElement: ComponentConfig<any> = {
         bgColor: '',
         textColor: '#ffffff',
     },
-    render: ({ puck, titleOverride = '', subtitle = 'Navigation Menu', bgColor = '', textColor = '#ffffff' }: any) => {
+    render: ({ puck, titleOverride = '', subtitle = 'Navigation Menu', bgColor = '', textColor = '#ffffff', onCloseDrawer }: any) => {
+        const { t } = useTranslation('common');
         const nav = useSafeTenantNav();
         const isEditing = Boolean(puck?.isEditing);
+        const closeFn = onCloseDrawer || (() => nav.setSidebar(false));
         return (
             <div
                 ref={puck?.dragRef}
                 className="px-5 py-4 text-white flex items-center justify-between"
                 style={{ backgroundColor: bgColor || nav.primaryColor, color: textColor || '#ffffff' }}
             >
-                <div className="min-w-0">
+                <div className="min-w-0 pr-2">
                     <h2 className="text-sm font-semibold truncate">
                         <InlinePuckText nodeId={puck?.id} propKey="titleOverride" rawValue={titleOverride || ''} renderedValue={titleOverride || nav.schoolName} isEditing={isEditing} placeholder="School Name" />
                     </h2>
                     {(subtitle || isEditing) && (
                         <span className="text-[10px] uppercase tracking-wider opacity-80 font-mono block">
-                            <InlinePuckText nodeId={puck?.id} propKey="subtitle" rawValue={subtitle || ''} isEditing={isEditing} placeholder="Subtitle" />
+                            <InlinePuckText nodeId={puck?.id} propKey="subtitle" rawValue={subtitle || ''} renderedValue={subtitle ? t(subtitle) : ''} isEditing={isEditing} placeholder="Subtitle" />
                         </span>
                     )}
                 </div>
                 <button
                     type="button"
-                    onClick={() => nav.setSidebar(false)}
-                    className="w-8 h-8 rounded-lg bg-white/20 hover:bg-white/30 flex items-center justify-center cursor-pointer"
-                    aria-label="Close Sidebar"
+                    onClick={closeFn}
+                    className="w-8 h-8 rounded-lg bg-white/20 hover:bg-white/30 flex items-center justify-center cursor-pointer shrink-0"
+                    aria-label={t("Close")}
                 >
                     <FiX className="w-4 h-4" />
                 </button>
@@ -1708,6 +1712,8 @@ export const SidebarLinkGroupElement: ComponentConfig<any> = {
         textColor: '',
     },
     render: ({ puck, title = 'Links', linksText = '', textColor = '', ...layoutProps }: any) => {
+        const { t } = useTranslation('common');
+        const pathname = usePathname();
         const nav = useSafeTenantNav();
         const isEditing = Boolean(puck?.isEditing);
         const visibleLinks = parsePipeLinks(linksText)
@@ -1724,23 +1730,31 @@ export const SidebarLinkGroupElement: ComponentConfig<any> = {
         return (
             <div ref={puck?.dragRef} className={wrapCls} style={textColor ? { color: textColor } : undefined}>
                 <span className="text-[10px] uppercase font-bold tracking-wider opacity-60 px-2.5 block">
-                    <InlinePuckText nodeId={puck?.id} propKey="title" rawValue={title} isEditing={isEditing} placeholder="Section Title" />
+                    <InlinePuckText nodeId={puck?.id} propKey="title" rawValue={title} renderedValue={title ? t(title) : ''} isEditing={isEditing} placeholder="Section Title" />
                 </span>
                 <div className="space-y-0.5">
-                    {visibleLinks.map((item, lIdx) => (
-                        <Link
-                            key={`${item.href}-${lIdx}`}
-                            draggable={false}
-                            onClick={(e) => {
-                                if (isEditing) e.preventDefault();
-                                else nav.setSidebar(false);
-                            }}
-                            href={nav.resolveHref(item.href)}
-                            className="block px-3 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                        >
-                            {item.label}
-                        </Link>
-                    ))}
+                    {visibleLinks.map((item, lIdx) => {
+                        const targetHref = nav.resolveHref(item.href);
+                        const isActive = !isEditing && (pathname === item.href || pathname === targetHref);
+                        return (
+                            <Link
+                                key={`${item.href}-${lIdx}`}
+                                draggable={false}
+                                onClick={(e) => {
+                                    if (isEditing) e.preventDefault();
+                                    else nav.setSidebar(false);
+                                }}
+                                href={targetHref}
+                                className={`block px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
+                                    isActive
+                                        ? 'bg-primary/10 text-primary dark:text-primary-light font-semibold border-l-2 border-primary'
+                                        : 'text-inherit opacity-85 hover:opacity-100 hover:bg-black/5 dark:hover:bg-white/10'
+                                }`}
+                            >
+                                {t(item.label)}
+                            </Link>
+                        );
+                    })}
                 </div>
             </div>
         );
@@ -1759,6 +1773,7 @@ export const SidebarPortalFooterElement: ComponentConfig<any> = {
         staffLabel: 'Staff',
     },
     render: ({ puck, studentLabel = 'Student', staffLabel = 'Staff' }: any) => {
+        const { t } = useTranslation('common');
         const nav = useSafeTenantNav();
         const isEditing = Boolean(puck?.isEditing);
         return (
@@ -1772,7 +1787,7 @@ export const SidebarPortalFooterElement: ComponentConfig<any> = {
                     href={nav.resolveHref('/auth/student')}
                     className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-semibold text-center"
                 >
-                    {studentLabel}
+                    {t(studentLabel)}
                 </Link>
                 <Link
                     draggable={false}
@@ -1783,7 +1798,7 @@ export const SidebarPortalFooterElement: ComponentConfig<any> = {
                     href={nav.resolveHref('/auth/access')}
                     className="px-3 py-2 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold text-center"
                 >
-                    {staffLabel}
+                    {t(staffLabel)}
                 </Link>
             </div>
         );
@@ -1914,9 +1929,11 @@ export const SidebarDrawerBlock: ComponentConfig<any> = {
         onCloseDrawer,
     }: any) => {
         const { t } = useTranslation('common');
+        const pathname = usePathname();
         const nav = useSafeTenantNav();
         const isEditing = Boolean(puck?.isEditing);
         const isDarkSurface = surfaceStyle === 'dark';
+        const isTintedSurface = surfaceStyle === 'tinted';
         const closeFn = onCloseDrawer || (() => nav.setSidebar(false));
         const hasLegacySections = Array.isArray(sections) && sections.length > 0;
         const drawerBox = resolveTailwindBoxStyle({ bgColor, textColor, borderColor, tailwindClasses });
@@ -1925,10 +1942,13 @@ export const SidebarDrawerBlock: ComponentConfig<any> = {
             <aside
                 ref={puck?.dragRef}
                 style={drawerBox.style}
-                className={`w-full max-w-xs h-full flex flex-col justify-between overflow-hidden border shadow-xl ${isDarkSurface
-                        ? 'bg-slate-900 text-slate-100 border-slate-800'
-                        : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border-slate-200 dark:border-slate-800'
-                    } ${drawerBox.className}`}
+                className={`${isEditing ? 'w-full max-w-xs mx-auto min-h-[520px] border shadow-xl' : 'w-full h-full flex-1'} flex flex-col justify-between overflow-hidden ${
+                    isDarkSurface
+                        ? 'dark bg-slate-900 text-slate-100 border-slate-800'
+                        : isTintedSurface
+                            ? 'bg-primary/[0.03] dark:bg-slate-900 text-slate-800 dark:text-slate-100 border-primary/20 dark:border-slate-800'
+                            : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border-slate-200 dark:border-slate-800'
+                } ${drawerBox.className}`}
             >
                 <div className="flex flex-col flex-1 min-h-0">
                     {(!hasLegacySections || isEditing) && typeof HeaderSlot === 'function' ? (
@@ -1938,15 +1958,15 @@ export const SidebarDrawerBlock: ComponentConfig<any> = {
                             className="px-5 py-4 text-white flex items-center justify-between"
                             style={{ backgroundColor: nav.primaryColor }}
                         >
-                            <div className="min-w-0">
+                            <div className="min-w-0 pr-2">
                                 <h2 className="text-sm font-semibold truncate">{nav.schoolName}</h2>
-                                <span className="text-[10px] uppercase tracking-wider opacity-80 font-mono">Navigation Menu</span>
+                                <span className="text-[10px] uppercase tracking-wider opacity-80 font-mono">{t('Navigation Menu')}</span>
                             </div>
                             <button
                                 type="button"
                                 onClick={closeFn}
-                                className="w-8 h-8 rounded-lg bg-white/20 hover:bg-white/30 flex items-center justify-center cursor-pointer"
-                                aria-label="Close Sidebar"
+                                className="w-8 h-8 rounded-lg bg-white/20 hover:bg-white/30 flex items-center justify-center cursor-pointer shrink-0"
+                                aria-label={t('Close')}
                             >
                                 <FiX className="w-4 h-4" />
                             </button>
@@ -1997,22 +2017,29 @@ export const SidebarDrawerBlock: ComponentConfig<any> = {
                                     return (
                                         <div key={`${group.title}-${gIdx}`} className="space-y-1">
                                             <span className="text-[10px] uppercase font-bold tracking-wider opacity-60 px-2.5 block">
-                                                {group.title}
+                                                {t(group.title)}
                                             </span>
                                             <div className="space-y-0.5">
-                                                {visibleLinks.map((item, lIdx) => (
-                                                    <Link
-                                                        key={`${item.href}-${lIdx}`}
-                                                        href={nav.resolveHref(item.href)}
-                                                        onClick={closeFn}
-                                                        className={`block px-3 py-2 rounded-xl text-xs font-medium transition-colors ${isDarkSurface
-                                                                ? 'text-slate-200 hover:bg-slate-800'
-                                                                : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+                                                {visibleLinks.map((item, lIdx) => {
+                                                    const resolvedTarget = nav.resolveHref(item.href);
+                                                    const isActive = !isEditing && (pathname === item.href || pathname === resolvedTarget);
+                                                    return (
+                                                        <Link
+                                                            key={`${item.href}-${lIdx}`}
+                                                            href={resolvedTarget}
+                                                            onClick={closeFn}
+                                                            className={`block px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
+                                                                isActive
+                                                                    ? 'bg-primary/10 text-primary dark:text-primary-light font-semibold border-l-2 border-primary'
+                                                                    : isDarkSurface
+                                                                        ? 'text-slate-200 hover:bg-slate-800'
+                                                                        : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
                                                             }`}
-                                                    >
-                                                        {item.label}
-                                                    </Link>
-                                                ))}
+                                                        >
+                                                            {t(item.label)}
+                                                        </Link>
+                                                    );
+                                                })}
                                             </div>
                                         </div>
                                     );

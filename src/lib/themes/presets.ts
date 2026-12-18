@@ -115,31 +115,68 @@ export const DEFAULT_STARTER_SIDEBAR_DATA: PuckDataShape = {
             type: 'SidebarDrawerBlock',
             props: {
                 id: 'sidebar-main-1',
-                headerSlot: [],
-                bodySlot: [],
-                footerSlot: [],
-                position: 'right',
-                surfaceStyle: 'clean',
-                showQuickActions: true,
-                quickPrimaryLabel: 'Apply Online',
-                quickPrimaryHref: '/admission/apply',
-                quickSecondaryLabel: 'Pay Fees',
-                quickSecondaryHref: '/pay',
-                showPortalFooter: true,
-                sections: [
+                headerSlot: [
+                    { type: 'SidebarHeaderElement', props: { id: 'def-sb-hdr-1', subtitle: 'Navigation Menu' } },
+                ],
+                bodySlot: [
                     {
-                        title: 'Academics',
-                        linksText: 'Home|/\nAbout Us|/about\nDepartments|/departments\nCourses|/courses\nTeachers|/teachers\nClasses|/classes',
+                        type: 'TailwindActionGroup',
+                        props: {
+                            id: 'def-sb-actions-1',
+                            alignment: 'justify-center',
+                            gapClass: 'gap-2',
+                            tailwindClasses: 'p-3 border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40',
+                            content: [
+                                { type: 'TailwindButton', props: { id: 'def-sb-pay-1', label: 'Pay Fees', href: '/pay', variant: 'outline', size: 'sm' } },
+                                { type: 'TailwindButton', props: { id: 'def-sb-apply-1', label: 'Apply Online', href: '/admission/apply', variant: 'primary', size: 'sm' } },
+                            ],
+                        },
                     },
                     {
-                        title: 'Campus Updates',
-                        linksText: 'Notices|/notices\nEvents|/events\nNews|/news\nAwards|/awards\nGallery|/gallery',
+                        type: 'SidebarLinkGroupElement',
+                        props: {
+                            id: 'def-sb-grp-1',
+                            title: 'Academics',
+                            linksText: 'Home|/\nAbout Us|/about\nDepartments|/departments\nCourses|/courses\nTeachers|/teachers\nClasses|/classes',
+                        },
                     },
                     {
-                        title: 'Admissions & Verify',
-                        linksText: 'Admission Circulars|/admission\nResults|/results\nVerify ID Card|/verify-id-card\nVerify Student|/verify-student\nContact|/contact',
+                        type: 'SidebarLinkGroupElement',
+                        props: {
+                            id: 'def-sb-grp-2',
+                            title: 'Campus Updates',
+                            linksText: 'Notices|/notices\nEvents|/events\nNews|/news\nAwards|/awards\nGallery|/gallery',
+                        },
+                    },
+                    {
+                        type: 'SidebarLinkGroupElement',
+                        props: {
+                            id: 'def-sb-grp-3',
+                            title: 'Admissions & Verify',
+                            linksText: 'Admission Circulars|/admission\nResults|/results\nVerify ID Card|/verify-id-card\nVerify Student|/verify-student\nContact|/contact',
+                        },
                     },
                 ],
+                footerSlot: [
+                    {
+                        type: 'TailwindActionGroup',
+                        props: {
+                            id: 'def-sb-ft-actions-1',
+                            alignment: 'justify-center',
+                            gapClass: 'gap-2',
+                            tailwindClasses: 'p-3 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40',
+                            content: [
+                                { type: 'TailwindButton', props: { id: 'def-sb-ft-stu', label: 'Student', href: '/auth/student', variant: 'outline', size: 'sm' } },
+                                { type: 'TailwindButton', props: { id: 'def-sb-ft-stf', label: 'Staff', href: '/auth/access', variant: 'primary', size: 'sm' } },
+                            ],
+                        },
+                    },
+                ],
+                position: 'right',
+                surfaceStyle: 'clean',
+                showQuickActions: false,
+                showPortalFooter: false,
+                sections: [],
             },
         },
     ],

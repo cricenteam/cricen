@@ -238,11 +238,21 @@ function ThemeRootCanvas({
         width: 100% !important;
         height: auto !important;
       }
+      .tenant-sidebar-root > div {
+        height: 100%;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+      }
       ${customCss}
     `;
 
     const surfaceFrameCls = !editorPreview
-        ? 'bg-transparent text-inherit w-full'
+        ? (surface === 'sidebar'
+            ? 'tenant-sidebar-root bg-transparent text-inherit w-full h-full flex flex-col min-h-0'
+            : 'bg-transparent text-inherit w-full')
         : surface === 'navbar'
             ? 'min-h-[380px] pb-44 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 w-full min-h-full'
             : surface === 'footer'
@@ -370,10 +380,16 @@ export function getPuckConfigForSurface(
         return {
             root: {
                 render: ({ children }: any) => (
-                    <ThemeRootCanvas>
-                        <div className="w-full min-h-[520px] p-4 flex justify-center bg-slate-100 dark:bg-slate-950">
-                            {children}
-                        </div>
+                    <ThemeRootCanvas surface="sidebar" editorPreview={editorPreview}>
+                        {editorPreview ? (
+                            <div className="w-full min-h-[520px] p-4 flex justify-center bg-slate-100 dark:bg-slate-950">
+                                {children}
+                            </div>
+                        ) : (
+                            <div className="w-full h-full flex flex-col min-h-0">
+                                {children}
+                            </div>
+                        )}
                     </ThemeRootCanvas>
                 ),
             },

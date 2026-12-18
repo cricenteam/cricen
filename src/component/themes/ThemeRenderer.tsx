@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import { Render } from '@puckeditor/core';
 import { FULL_THEME_PUCK_CONFIG, getPuckConfigForSurface } from './puckConfig';
 import { PuckDataShape } from 'src/lib/themes/types';
+import { DEFAULT_STARTER_SIDEBAR_DATA } from 'src/lib/themes/presets';
 import { migrateLegacyZonesToSlots } from 'src/lib/themes/puckMigrate';
 import { TenantRouteParamsProvider } from './TenantRouteParamsContext';
 import { CardRecordContext } from './CardRecordContext';
@@ -67,7 +68,12 @@ export function ThemedSidebarRenderer({
     }, [isOpen, onClose]);
 
     if (!isOpen) return null;
-    const normalized = migrateLegacyZonesToSlots(data);
+    const rawNormalized = migrateLegacyZonesToSlots(data);
+    const hasConfiguredContent = Array.isArray(rawNormalized?.content) && rawNormalized.content.length > 0;
+    const normalized = hasConfiguredContent
+        ? rawNormalized
+        : migrateLegacyZonesToSlots(DEFAULT_STARTER_SIDEBAR_DATA);
+    const hasDrawerBlock = (normalized.content || []).some((b: any) => b?.type === 'SidebarDrawerBlock');
     const drawerBlock = (normalized.content || []).find(
         (b: any) => b?.type === 'SidebarDrawerBlock' || b?.props?.position
     ) || normalized.content?.[0];
@@ -84,6 +90,15 @@ export function ThemedSidebarRenderer({
         })),
     };
 
+    const handleDrawerClickCapture = (e: React.MouseEvent<HTMLDivElement>) => {
+        const target = e.target as HTMLElement | null;
+        if (!target) return;
+        const anchor = target.closest('a[href]');
+        if (anchor && !target.closest('[data-keep-sidebar]')) {
+            onClose();
+        }
+    };
+
     return (
         <div className={`fixed inset-0 z-50 flex ${position === 'left' ? 'justify-start' : 'justify-end'}`}>
             <div
@@ -91,8 +106,20 @@ export function ThemedSidebarRenderer({
                 onClick={onClose}
                 aria-hidden="true"
             />
-            <div className="relative z-10 h-full max-w-[85vw] w-76 shadow-2xl">
-                <Render config={getPuckConfigForSurface('sidebar')} data={injectedData} />
+            <div
+                onClickCapture={handleDrawerClickCapture}
+                className={`relative z-10 h-full w-80 max-w-[88vw] shadow-2xl flex flex-col overflow-hidden bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 ${position === 'left'
+                    ? 'border-r border-slate-200 dark:border-slate-800'
+                    : 'border-l border-slate-200 dark:border-slate-800'
+                }`}
+            >
+                {hasDrawerBlock ? (
+                    <Render config={getPuckConfigForSurface('sidebar')} data={injectedData} />
+                ) : (
+                    <aside className="w-full h-full flex flex-col justify-between overflow-y-auto">
+                        <Render config={getPuckConfigForSurface('sidebar')} data={injectedData} />
+                    </aside>
+                )}
             </div>
         </div>
     );
