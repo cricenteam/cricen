@@ -1,7 +1,7 @@
 'use client';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useCreator } from '../layout';
 import LoadingScreen from 'src/component/common/LoadingScreen';
 import { FiCheck, FiCopy, FiEdit3, FiGlobe, FiLayout, FiTrash2 } from 'react-icons/fi';
@@ -11,8 +11,10 @@ export default function CreatorThemesPage() {
   const { t: __t } = useTranslation('common');
     const { creatorId, refetch: refetchCreator } = useCreator();
     const router = useRouter();
+    const searchParams = useSearchParams();
+    const requestedThemeParam = searchParams.get('theme') || '';
 
-    const [activeTab, setActiveTab] = useState<'my' | 'library'>('my');
+    const [activeTab, setActiveTab] = useState<'my' | 'library'>(() => (requestedThemeParam ? 'library' : 'my'));
     const [loading, setLoading] = useState(true);
     const [publishedThemes, setPublishedThemes] = useState<any[]>([]);
     const [myThemes, setMyThemes] = useState<any[]>([]);
@@ -52,6 +54,19 @@ export default function CreatorThemesPage() {
             setLoading(false);
         }
     }, [targetWebsiteId]);
+
+    useEffect(() => {
+        if (!requestedThemeParam || publishedThemes.length === 0) return;
+        const clean = requestedThemeParam.trim().toLowerCase();
+        const found = publishedThemes.find(
+            (pt: any) => String(pt.slug || '').toLowerCase() === clean || String(pt.id) === clean
+        );
+        if (found) {
+            setActiveTab('library');
+            setExtractingThemeId(Number(found.id));
+            setCustomCopyName(`${found.name} Copy`);
+        }
+    }, [requestedThemeParam, publishedThemes]);
 
     useEffect(() => {
         loadAll();

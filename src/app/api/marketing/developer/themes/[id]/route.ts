@@ -7,6 +7,7 @@ import {
     getDeveloperThemeWithPages,
     updateDeveloperTheme,
 } from 'src/lib/themes/themeService';
+import { ThemeUpdateSchema, sanitizePuckDataUrls } from 'src/lib/themes/validation';
 
 export async function GET(request: any, context: any) {
     try {
@@ -41,7 +42,7 @@ export async function GET(request: any, context: any) {
         return NextResponse.json({ success: true, theme, websites });
     } catch (error: any) {
         console.error('Developer theme GET error:', error);
-        return NextResponse.json({ success: false, error: error.message || 'Failed to fetch theme' }, { status: 500 });
+        return NextResponse.json({ success: false, error: 'Failed to fetch theme' }, { status: 500 });
     }
 }
 
@@ -53,10 +54,18 @@ export async function PATCH(request: any, context: any) {
         }
         const params = await context.params;
         const themeId = Number(params?.id);
-        if (!themeId) {
+        if (!Number.isInteger(themeId) || themeId <= 0) {
             return NextResponse.json({ success: false, error: 'Invalid theme id' }, { status: 400 });
         }
-        const body = await request.json();
+        const rawBody = await request.json().catch(() => null);
+        const parsed = ThemeUpdateSchema.safeParse(rawBody);
+        if (!parsed.success) {
+            return NextResponse.json(
+                { success: false, error: parsed.error.issues[0]?.message || 'Invalid theme payload' },
+                { status: 400 }
+            );
+        }
+        const body = parsed.data;
         let nextImage = body.image !== undefined ? body.image : body.preview_image;
         let nextImageId = body.image_id;
 
@@ -69,7 +78,7 @@ export async function PATCH(request: any, context: any) {
         const theme = await updateDeveloperTheme(themeId, {
             name: body.name,
             category: body.category,
-            description: body.description,
+            description: body.description ?? undefined,
             image: nextImage,
             image_id: nextImageId,
             preview_image: nextImage,
@@ -78,11 +87,11 @@ export async function PATCH(request: any, context: any) {
             is_active: body.is_active,
             is_featured: body.is_featured,
             is_default: body.is_default,
-            design_tokens: body.design_tokens,
-            navbar_data: body.navbar_data,
-            footer_data: body.footer_data,
-            sidebar_data: body.sidebar_data,
-            card_styles: body.card_styles,
+            design_tokens: body.design_tokens ? sanitizePuckDataUrls(body.design_tokens) : undefined,
+            navbar_data: body.navbar_data ? sanitizePuckDataUrls(body.navbar_data) : undefined,
+            footer_data: body.footer_data ? sanitizePuckDataUrls(body.footer_data) : undefined,
+            sidebar_data: body.sidebar_data ? sanitizePuckDataUrls(body.sidebar_data) : undefined,
+            card_styles: body.card_styles ? sanitizePuckDataUrls(body.card_styles) : undefined,
             developerId: auth.user?.id || null,
         });
         if (!theme) {
@@ -91,7 +100,7 @@ export async function PATCH(request: any, context: any) {
         return NextResponse.json({ success: true, theme });
     } catch (error: any) {
         console.error('Developer theme PATCH error:', error);
-        return NextResponse.json({ success: false, error: error.message || 'Failed to update theme' }, { status: 500 });
+        return NextResponse.json({ success: false, error: 'Failed to update theme' }, { status: 500 });
     }
 }
 
@@ -103,7 +112,7 @@ export async function DELETE(request: any, context: any) {
         }
         const params = await context.params;
         const themeId = Number(params?.id);
-        if (!themeId) {
+        if (!Number.isInteger(themeId) || themeId <= 0) {
             return NextResponse.json({ success: false, error: 'Invalid theme id' }, { status: 400 });
         }
         const ok = await deleteDeveloperTheme(themeId);
@@ -113,6 +122,9 @@ export async function DELETE(request: any, context: any) {
         return NextResponse.json({ success: true, id: themeId });
     } catch (error: any) {
         console.error('Developer theme DELETE error:', error);
-        return NextResponse.json({ success: false, error: error.message || 'Failed to delete theme' }, { status: 500 });
+        const msg = error?.message?.includes('Cannot delete the default theme')
+            ? error.message
+            : 'Failed to delete theme';
+        return NextResponse.json({ success: false, error: msg }, { status: 500 });
     }
 }

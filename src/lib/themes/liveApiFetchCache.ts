@@ -1,12 +1,77 @@
 /**
- * Lightweight client-side deduplicated fetcher & nested path resolver
+ * Lightweight deduplicated fetcher, SSR seed store & nested path resolver
  * so multiple modular Puck components bound to the same /api/[domain]/... route
- * share a single HTTP request cleanly.
+ * share pre-fetched SSR data immediately without client fetch waterfalls.
  */
 
 const cacheStore = new Map<string, { data: any; timestamp: number }>();
 const inflightRequests = new Map<string, Promise<any>>();
 const CLIENT_TTL_MS = 20_000;
+
+export function buildCanonicalFeedEndpoint(
+    baseEndpoint: string,
+    customEndpoint?: string | null,
+    options?: {
+        limit?: number | string | null;
+        sort?: 'asc' | 'desc' | string | null;
+        categoryId?: number | string | null;
+        maxLimit?: number;
+    }
+): string {
+    const raw = String(customEndpoint || baseEndpoint || '').trim().replace(/^\/+/, '');
+    if (!raw) return '';
+
+    const [pathPart, existingQs = ''] = raw.split('?');
+    const params = new URLSearchParams(existingQs);
+    const maxCap = Math.min(100, Math.max(1, options?.maxLimit || 100));
+
+    if (options?.limit !== undefined && options?.limit !== null && !params.has('limit')) {
+        const rawLim = String(options.limit).trim().toLowerCase();
+        const parsed = rawLim === 'all' ? maxCap : Math.min(maxCap, Math.max(1, Number(options.limit) || 10));
+        params.set('limit', String(parsed));
+    }
+    if (options?.sort && !params.has('sort')) {
+        const s = String(options.sort).trim().toLowerCase() === 'asc' ? 'asc' : 'desc';
+        params.set('sort', s);
+    }
+    if (options?.categoryId !== undefined && options?.categoryId !== null && String(options.categoryId).trim() !== '' && !params.has('categoryId')) {
+        const cleanCat = String(options.categoryId).trim();
+        if (/^\d+$/.test(cleanCat)) {
+            params.set('categoryId', cleanCat);
+        }
+    }
+
+    const qs = params.toString();
+    return qs ? `${pathPart}?${qs}` : pathPart;
+}
+
+export function seedTenantPublicApiCache(urlOrMap: string | Record<string, any> | null | undefined, data?: any): void {
+    if (!urlOrMap) return;
+    const now = Date.now();
+    if (typeof urlOrMap === 'string') {
+        if (data !== undefined) {
+            cacheStore.set(urlOrMap, { data, timestamp: now });
+        }
+        return;
+    }
+    if (typeof urlOrMap === 'object') {
+        for (const [key, val] of Object.entries(urlOrMap)) {
+            if (key && val !== undefined) {
+                cacheStore.set(key, { data: val, timestamp: now });
+            }
+        }
+    }
+}
+
+export function getSyncedTenantPublicApiCache(url: string | null | undefined): any | null {
+    if (!url) return null;
+    const existing = cacheStore.get(url);
+    if (!existing) return null;
+    if (typeof window !== 'undefined' && Date.now() - existing.timestamp > CLIENT_TTL_MS * 3) {
+        return null;
+    }
+    return existing.data;
+}
 
 export async function fetchTenantPublicApiCached(url: string): Promise<any> {
     if (!url) return null;

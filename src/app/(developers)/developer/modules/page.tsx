@@ -10,11 +10,10 @@ export default function AdminDatabaseModulesPage() {
     const isAdminUser = Boolean(permissions.includes('modules'));
     const [viewMode, setViewMode] = useState<any>('control');
     const [modules, setModules] = useState<any>([]);
-    const [counts, setCounts] = useState<any>({ total: 0, website: 0, platform: 0, legacy: 0, home_modules: 0, control_modules: 0, developer_modules: 0 });
+    const [counts, setCounts] = useState<any>({ total: 0, website: 0, platform: 0, legacy: 0, control_modules: 0, developer_modules: 0 });
     const [loading, setLoading] = useState<any>(true);
     const [activeFilter, setActiveFilter] = useState<any>('all');
     const [searchTerm, setSearchTerm] = useState<any>('');
-    const [homeModules, setHomeModules] = useState<any>([]);
     const [controlModules, setControlModules] = useState<any>([]);
     const [developerModules, setDeveloperModules] = useState<any>([]);
     const [selectedCategory, setSelectedCategory] = useState<any>('all');
@@ -32,9 +31,6 @@ export default function AdminDatabaseModulesPage() {
                 setModules(data.modules || []);
                 if (data.counts) {
                     setCounts(data.counts);
-                }
-                if (Array.isArray(data.home_modules)) {
-                    setHomeModules(data.home_modules);
                 }
                 if (Array.isArray(data.control_modules)) {
                     setControlModules(data.control_modules);
@@ -88,12 +84,7 @@ export default function AdminDatabaseModulesPage() {
             });
             const data = await res.json();
             if (data.success) {
-                if (type === 'home') {
-                    setHomeModules((prev: any) => prev.map((m: any) => (m.id === item.id ? { ...m, is_active: nextActive } : m)));
-                }
-                else {
-                    setControlModules((prev: any) => prev.map((m: any) => (m.id === item.id ? { ...m, is_active: nextActive } : m)));
-                }
+                setControlModules((prev: any) => prev.map((m: any) => (m.id === item.id ? { ...m, is_active: nextActive } : m)));
             }
         }
         catch (err: any) {
@@ -112,23 +103,9 @@ export default function AdminDatabaseModulesPage() {
             return matchesSearch && matchesCategory;
         });
     }, [modules, searchTerm, activeFilter]);
-    const homeCategories = useMemo(() => {
-        return Array.from(new Set(homeModules.map((m: any) => m.category).filter(Boolean))).sort();
-    }, [homeModules]);
     const controlCategories = useMemo(() => {
         return Array.from(new Set(controlModules.map((m: any) => m.category).filter(Boolean))).sort();
     }, [controlModules]);
-    const filteredHomeModules = useMemo(() => {
-        return homeModules.filter((m: any) => {
-            const matchesSearch = !searchTerm.trim() ||
-                m.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                m.slug.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                m.path.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                (m.description && m.description.toLowerCase().includes(searchTerm.toLowerCase()));
-            const matchesCat = selectedCategory === 'all' || m.category === selectedCategory;
-            return matchesSearch && matchesCat;
-        });
-    }, [homeModules, searchTerm, selectedCategory]);
     const filteredControlModules = useMemo(() => {
         return controlModules.filter((m: any) => {
             const matchesSearch = !searchTerm.trim() ||
@@ -156,7 +133,6 @@ export default function AdminDatabaseModulesPage() {
     const websiteModules = modules.filter((m: any) => m.category === 'website').length;
     const platformTables = modules.filter((m: any) => m.category === 'platform').length;
     const legacyTables = modules.filter((m: any) => m.category === 'legacy').length;
-    const totalHomeCount = homeModules.length;
     const totalControlCount = controlModules.length;
     const totalDevModules = developerModules.length;
     if (!isAdminUser) {
@@ -174,8 +150,6 @@ export default function AdminDatabaseModulesPage() {
               {t("Website & Control Modules Manager")}</h1>
             <span className="text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded bg-primary/10 text-primary dark:bg-primary/90 dark:text-primary/80 border border-primary/25 dark:border-primary">
               {totalControlCount} {t("Control Modules")}</span>
-            <span className="text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded bg-primary/10 text-primary dark:bg-primary/90 dark:text-primary/80 border border-primary/25 dark:border-primary">
-              {totalHomeCount} {t("Home Modules")}</span>
             <span className="text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded bg-secondary/10 text-secondary dark:bg-secondary/90 dark:text-secondary/80 border border-secondary/25 dark:border-secondary">
               {totalDevModules} {t("Developer Modules")}</span>
             <span className="text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
@@ -202,19 +176,6 @@ export default function AdminDatabaseModulesPage() {
           <span>Control Modules (Staff Workstations)</span>
           <span className="text-[10px] px-1.5 py-0.2 rounded bg-slate-700 text-white dark:bg-slate-200 dark:text-slate-800">
             {totalControlCount}
-          </span>
-        </button>
-
-        <button type="button" onClick={() => {
-            setViewMode('home');
-            setSelectedCategory('all');
-            setSearchTerm('');
-        }} className={`px-4 py-2 rounded text-xs font-semibold transition-all cursor-pointer flex items-center gap-2 ${viewMode === 'home'
-            ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs'
-            : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800'}`}>
-          <span>Home Modules (Public Website)</span>
-          <span className="text-[10px] px-1.5 py-0.2 rounded bg-primary text-white dark:bg-primary/90 dark:text-primary">
-            {totalHomeCount}
           </span>
         </button>
 
@@ -349,124 +310,6 @@ export default function AdminDatabaseModulesPage() {
                     ? 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300'
                     : 'bg-primary hover:bg-primary text-white'}`}>
                             {togglingId === `control-${mod.id}`
-                    ? 'Saving...'
-                    : mod.is_active
-                        ? 'Disable'
-                        : 'Enable'}
-                          </button>
-                        </td>
-                      </tr>)))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>)}
-
-      {viewMode === 'home' && (<div className="space-y-4">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
-              <span className="text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
-                {t("Total Home Modules")}</span>
-              <div className="text-xl font-semibold text-slate-900 dark:text-white">{totalHomeCount}</div>
-              <p className="text-[11px] text-slate-400">Scanned from [domain]/(home)/*</p>
-            </div>
-
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
-              <span className="text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
-                {t("Active Modules")}</span>
-              <div className="text-xl font-semibold text-primary dark:text-primary">
-                {homeModules.filter((m: any) => m.is_active).length}
-              </div>
-              <p className="text-[11px] text-slate-400">{t("Publicly visible portal pages")}</p>
-            </div>
-
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
-              <span className="text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
-                {t("Home Categories")}</span>
-              <div className="text-xl font-semibold text-secondary dark:text-secondary">{homeCategories.length}</div>
-              <p className="text-[11px] text-slate-400">{t("Core, Academic, Media, Verification, etc.")}</p>
-            </div>
-
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
-              <span className="text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
-                {t("Matching Results")}</span>
-              <div className="text-xl font-semibold text-slate-800 dark:text-slate-200">
-                {filteredHomeModules.length}
-              </div>
-              <p className="text-[11px] text-slate-400">{t("Matching current filter")}</p>
-            </div>
-          </div>
-
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs font-semibold text-slate-500">{t("Category")}{":"}</span>
-              <select value={selectedCategory} onChange={(e: any) => setSelectedCategory(e.target.value)} className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-800 dark:text-white">
-                <option value="all">All Categories ({homeCategories.length})</option>
-                {homeCategories.map((cat: any) => (<option key={cat} value={cat}>
-                    {cat} ({homeModules.filter((m: any) => m.category === cat).length})
-                  </option>))}
-              </select>
-            </div>
-
-            <div className="relative flex-1 max-w-md">
-              <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none">
-              </input>
-            </div>
-          </div>
-
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded shadow-xs overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
-                <thead>
-                  <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-normal uppercase tracking-wider text-[10px]">
-                    <th className="px-4 py-3 whitespace-nowrap">#</th>
-                    <th className="px-4 py-3 whitespace-nowrap">{t("Module Name")}</th>
-                    <th className="px-4 py-3 whitespace-nowrap">{t("Route Path")}</th>
-                    <th className="px-4 py-3 whitespace-nowrap">{t("Category")}</th>
-                    <th className="px-4 py-3 whitespace-nowrap">{t("Description")}</th>
-                    <th className="px-4 py-3 whitespace-nowrap">{t("Status")}</th>
-                    <th className="px-4 py-3 text-right whitespace-nowrap">{t("Action")}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
-                  {loading ? (<tr>
-                      <td colSpan={7} className="py-16 text-center">
-                        <LoadingScreen fullScreen={false} size="sm" label="Loading home modules..."/>
-                      </td>
-                    </tr>) : filteredHomeModules.length === 0 ? (<tr>
-                      <td colSpan={7} className="py-16 text-center text-slate-400">
-                        {t("No home modules match your search.")}</td>
-                    </tr>) : (filteredHomeModules.map((mod: any, idx: any) => (<tr key={mod.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
-                        <td className="px-4 py-3 text-slate-400 font-mono text-[11px]">{idx + 1}</td>
-                        <td className="px-4 py-3 font-medium text-slate-900 dark:text-white whitespace-nowrap">
-                          <div className="flex items-center gap-2">
-                            <span className="w-2 h-2 rounded-full bg-primary"></span>
-                            <span>{mod.name}</span>
-                          </div>
-                        </td>
-                        <td className="px-4 py-3 font-mono text-[11px] text-primary dark:text-primary whitespace-nowrap">
-                          {mod.path}
-                        </td>
-                        <td className="px-4 py-3 whitespace-nowrap">
-                          <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                            {mod.category}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3 text-slate-500 dark:text-slate-400 max-w-sm truncate text-[11px]" title={mod.description}>
-                          {mod.description || '—'}
-                        </td>
-                        <td className="px-4 py-3 whitespace-nowrap">
-                          <span className={`text-[10px] font-semibold px-2 py-0.5 rounded ${mod.is_active
-                    ? 'bg-primary/10 text-primary dark:bg-primary/90 dark:text-primary/80 border border-primary/25 dark:border-primary'
-                    : 'bg-secondary/10 text-secondary dark:bg-secondary/90 dark:text-secondary/80 border border-secondary/25 dark:border-secondary'}`}>
-                            {mod.is_active ? 'Active' : 'Disabled'}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3 text-right whitespace-nowrap">
-                          <button type="button" disabled={togglingId === `home-${mod.id}`} onClick={() => handleToggleModule('home', mod)} className={`px-2.5 py-1 rounded text-xs font-medium transition-colors cursor-pointer disabled:opacity-50 ${mod.is_active
-                    ? 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300'
-                    : 'bg-primary hover:bg-primary text-white'}`}>
-                            {togglingId === `home-${mod.id}`
                     ? 'Saving...'
                     : mod.is_active
                         ? 'Disable'

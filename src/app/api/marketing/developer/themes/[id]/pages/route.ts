@@ -6,6 +6,7 @@ import {
     seedMissingDeveloperThemePages,
     upsertDeveloperThemePage,
 } from 'src/lib/themes/themeService';
+import { ThemePageSaveSchema, sanitizePuckDataUrls } from 'src/lib/themes/validation';
 
 export async function GET(request: any, context: any) {
     try {
@@ -21,7 +22,8 @@ export async function GET(request: any, context: any) {
         }
         return NextResponse.json({ success: true, pages: theme.pages || [] });
     } catch (error: any) {
-        return NextResponse.json({ success: false, error: error.message || 'Failed to list pages' }, { status: 500 });
+        console.error('Developer theme pages GET error:', error);
+        return NextResponse.json({ success: false, error: 'Failed to list pages' }, { status: 500 });
     }
 }
 
@@ -33,23 +35,35 @@ export async function POST(request: any, context: any) {
         }
         const params = await context.params;
         const themeId = Number(params?.id);
-        const body = await request.json();
-        if (!themeId) {
+        const rawBody = await request.json().catch(() => null);
+        if (!Number.isInteger(themeId) || themeId <= 0) {
             return NextResponse.json({ success: false, error: 'themeId is required' }, { status: 400 });
         }
-        if (body.action === 'seed_home_pages') {
+        if (rawBody?.action === 'seed_home_pages') {
             const added = await seedMissingDeveloperThemePages(themeId);
             const updated = await getDeveloperThemeWithPages(themeId);
             return NextResponse.json({ success: true, added, pages: updated?.pages || [] });
         }
-        if (!body.title) {
-            return NextResponse.json({ success: false, error: 'title is required' }, { status: 400 });
+        const parsed = ThemePageSaveSchema.safeParse(rawBody);
+        if (!parsed.success) {
+            return NextResponse.json(
+                { success: false, error: parsed.error.issues[0]?.message || 'Invalid page payload' },
+                { status: 400 }
+            );
         }
-        const page = await upsertDeveloperThemePage(themeId, body);
+        const body = parsed.data;
+        const parsedPuck = typeof body.puck_data === 'string' ? JSON.parse(body.puck_data) : body.puck_data;
+        const page = await upsertDeveloperThemePage(themeId, {
+            ...body,
+            is_homepage: body.is_homepage ?? body.is_home,
+            meta_description: body.meta_description ?? body.description,
+            sort_order: body.sort_order ?? body.display_order,
+            puck_data: parsedPuck ? sanitizePuckDataUrls(parsedPuck) : undefined,
+        });
         return NextResponse.json({ success: true, page });
     } catch (error: any) {
         console.error('Developer theme pages POST error:', error);
-        return NextResponse.json({ success: false, error: error.message || 'Failed to save theme page' }, { status: 500 });
+        return NextResponse.json({ success: false, error: 'Failed to save theme page' }, { status: 500 });
     }
 }
 
@@ -63,7 +77,7 @@ export async function DELETE(request: any, context: any) {
         const themeId = Number(params?.id);
         const { searchParams } = new URL(request.url);
         const pageId = Number(searchParams.get('pageId') || searchParams.get('id'));
-        if (!themeId || !pageId) {
+        if (!Number.isInteger(themeId) || themeId <= 0 || !Number.isInteger(pageId) || pageId <= 0) {
             return NextResponse.json({ success: false, error: 'themeId and pageId are required' }, { status: 400 });
         }
         const deleted = await deleteDeveloperThemePage(themeId, pageId);
@@ -72,6 +86,7 @@ export async function DELETE(request: any, context: any) {
         }
         return NextResponse.json({ success: true, pageId });
     } catch (error: any) {
-        return NextResponse.json({ success: false, error: error.message || 'Failed to delete page' }, { status: 500 });
+        console.error('Developer theme pages DELETE error:', error);
+        return NextResponse.json({ success: false, error: 'Failed to delete page' }, { status: 500 });
     }
 }

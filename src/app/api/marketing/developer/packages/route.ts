@@ -27,34 +27,6 @@ async function fetchPackageById(id: any) {
               (
                 SELECT json_agg(
                   json_build_object(
-                    'id', hm.id,
-                    'name', hm.name,
-                    'slug', hm.slug,
-                    'path', hm.path,
-                    'category', hm.category,
-                    'description', hm.description,
-                    'icon', hm.icon,
-                    'is_active', hm.is_active
-                  ) ORDER BY hm.display_order ASC, hm.id ASC
-                )
-                FROM package_home_modules phm
-                JOIN website_home_modules hm ON phm.home_module_id = hm.id
-                WHERE phm.package_id = p.id
-              ),
-              '[]'::json
-            ) AS home_modules,
-            COALESCE(
-              (
-                SELECT json_agg(phm.home_module_id ORDER BY phm.home_module_id ASC)
-                FROM package_home_modules phm
-                WHERE phm.package_id = p.id
-              ),
-              '[]'::json
-            ) AS home_module_ids,
-            COALESCE(
-              (
-                SELECT json_agg(
-                  json_build_object(
                     'id', cm.id,
                     'name', cm.name,
                     'slug', cm.slug,
@@ -92,10 +64,9 @@ export async function GET(request: any) {
         }
         const { searchParams } = new URL(request.url);
         const id = searchParams.get('id');
-        const [homeModsRes, controlModsRes] = await Promise.all([
-            queryDb('SELECT * FROM website_home_modules WHERE is_active = TRUE ORDER BY display_order ASC, id ASC').catch(() => ({ rows: [] })),
-            queryDb('SELECT * FROM website_control_modules WHERE is_active = TRUE ORDER BY category ASC, display_order ASC, id ASC').catch(() => ({ rows: [] })),
-        ]);
+        const controlModsRes = await queryDb(
+            'SELECT * FROM website_control_modules WHERE is_active = TRUE ORDER BY category ASC, display_order ASC, id ASC'
+        ).catch(() => ({ rows: [] }));
         if (id) {
             const record = await fetchPackageById(id);
             if (!record) {
@@ -105,7 +76,6 @@ export async function GET(request: any) {
                 success: true,
                 record,
                 package: record,
-                available_home_modules: homeModsRes.rows,
                 available_control_modules: controlModsRes.rows,
             });
         }
@@ -127,34 +97,6 @@ export async function GET(request: any) {
                 ),
                 '[]'::json
               ) AS package_features,
-              COALESCE(
-                (
-                  SELECT json_agg(
-                    json_build_object(
-                      'id', hm.id,
-                      'name', hm.name,
-                      'slug', hm.slug,
-                      'path', hm.path,
-                      'category', hm.category,
-                      'description', hm.description,
-                      'icon', hm.icon,
-                      'is_active', hm.is_active
-                    ) ORDER BY hm.display_order ASC, hm.id ASC
-                  )
-                  FROM package_home_modules phm
-                  JOIN website_home_modules hm ON phm.home_module_id = hm.id
-                  WHERE phm.package_id = p.id
-                ),
-                '[]'::json
-              ) AS home_modules,
-              COALESCE(
-                (
-                  SELECT json_agg(phm.home_module_id ORDER BY phm.home_module_id ASC)
-                  FROM package_home_modules phm
-                  WHERE phm.package_id = p.id
-                ),
-                '[]'::json
-              ) AS home_module_ids,
               COALESCE(
                 (
                   SELECT json_agg(
@@ -189,7 +131,6 @@ export async function GET(request: any) {
             success: true,
             table: 'packages',
             records: res.rows,
-            available_home_modules: homeModsRes.rows,
             available_control_modules: controlModsRes.rows,
         });
     }
@@ -247,15 +188,6 @@ export async function POST(request: any) {
         const sortOrder = Number(data.sort_order) || 0;
         const rawFeaturesInput = data.package_features !== undefined ? data.package_features : data.features;
         const features = '[]';
-        let homeModuleIds: any[] = [];
-        if (Array.isArray(data.home_module_ids)) {
-            homeModuleIds = data.home_module_ids.map(Number).filter((n: any) => !isNaN(n) && n > 0);
-        }
-        else if (Array.isArray(data.home_modules)) {
-            homeModuleIds = data.home_modules
-                .map((m: any) => (typeof m === 'object' && m !== null ? Number(m.id) : Number(m)))
-                .filter((n: any) => !isNaN(n) && n > 0);
-        }
         let controlModuleIds: any[] = [];
         if (Array.isArray(data.control_module_ids)) {
             controlModuleIds = data.control_module_ids.map(Number).filter((n: any) => !isNaN(n) && n > 0);
@@ -265,10 +197,10 @@ export async function POST(request: any) {
                 .map((m: any) => (typeof m === 'object' && m !== null ? Number(m.id) : Number(m)))
                 .filter((n: any) => !isNaN(n) && n > 0);
         }
-        if (homeModuleIds.length === 0 || controlModuleIds.length === 0) {
+        if (controlModuleIds.length === 0) {
             return NextResponse.json({
                 success: false,
-                error: 'Package must have at least one home module and one control module attached.',
+                error: 'Package must have at least one control module attached.',
             }, { status: 400 });
         }
         const res = await queryDb(`INSERT INTO packages (
@@ -312,11 +244,6 @@ export async function POST(request: any) {
             features, isPopular, isPublic, isActive, isTrial, trialDays, gracePeriod, sortOrder
         ]);
         const newPackage = res.rows[0];
-        if (homeModuleIds.length > 0) {
-            await queryDb(`INSERT INTO package_home_modules (package_id, home_module_id)
-         SELECT $1, unnest($2::bigint[])
-         ON CONFLICT (package_id, home_module_id) DO NOTHING`, [newPackage.id, homeModuleIds]).catch((e: any) => console.warn('Error linking package_home_module batch:', e.message));
-        }
         if (controlModuleIds.length > 0) {
             await queryDb(`INSERT INTO package_control_modules (package_id, control_module_id)
          SELECT $1, unnest($2::bigint[])
@@ -516,24 +443,6 @@ export async function PUT(request: any) {
             featuresJson, isPopular, isPublic, isActive, isTrial, trialDays, gracePeriod, sortOrder,
             Number(id)
         ]);
-        if (data.home_module_ids !== undefined || data.home_modules !== undefined) {
-            let homeIds: any[] = [];
-            if (Array.isArray(data.home_module_ids)) {
-                homeIds = data.home_module_ids.map(Number).filter((n: any) => !isNaN(n) && n > 0);
-            }
-            else if (Array.isArray(data.home_modules)) {
-                homeIds = data.home_modules
-                    .map((m: any) => (typeof m === 'object' && m !== null ? Number(m.id) : Number(m)))
-                    .filter((n: any) => !isNaN(n) && n > 0);
-            }
-            if (homeIds.length === 0) {
-                return NextResponse.json({ success: false, error: 'Package must have at least one home module attached.' }, { status: 400 });
-            }
-            await queryDb('DELETE FROM package_home_modules WHERE package_id = $1', [Number(id)]).catch(() => { });
-            await queryDb(`INSERT INTO package_home_modules (package_id, home_module_id)
-         SELECT $1, unnest($2::bigint[])
-         ON CONFLICT (package_id, home_module_id) DO NOTHING`, [Number(id), homeIds]).catch((e: any) => console.warn('Error linking package_home_module batch:', e.message));
-        }
         if (data.control_module_ids !== undefined || data.control_modules !== undefined) {
             let controlIds: any[] = [];
             if (Array.isArray(data.control_module_ids)) {

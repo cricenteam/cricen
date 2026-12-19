@@ -29,23 +29,6 @@ export async function GET() {
                          (
                            SELECT json_agg(
                              json_build_object(
-                               'id', hm.id,
-                               'name', hm.name,
-                               'slug', hm.slug,
-                               'path', hm.path,
-                               'category', hm.category
-                             ) ORDER BY hm.display_order ASC, hm.id ASC
-                           )
-                           FROM package_home_modules phm
-                           JOIN website_home_modules hm ON phm.home_module_id = hm.id
-                           WHERE phm.package_id = p.id
-                         ),
-                         '[]'::json
-                       ) AS home_modules,
-                       COALESCE(
-                         (
-                           SELECT json_agg(
-                             json_build_object(
                                'id', cm.id,
                                'name', cm.name,
                                'slug', cm.slug,

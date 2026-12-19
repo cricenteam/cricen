@@ -1,12 +1,10 @@
 'use client';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { CustomField, useGetPuck } from '@puckeditor/core';
-import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import { useTenantTheme } from 'src/component/themes/TenantThemeContext';
 import { calculateColorShades } from 'src/lib/utils/colors';
 import { getApiSourceSpec, TENANT_API_DATA_SOURCES } from 'src/lib/themes/apiDataSources';
 import { HOME_MODULE_LINK_CATALOG, HOME_MODULE_LINK_GROUPS } from 'src/lib/modules/homeModuleLinks';
-import { isWebsiteDestinationAllowed } from 'src/lib/modules/homeModuleAccess';
 
 export const API_ROUTE_OPTIONS = [
     { label: 'None (Static / Default)', value: '' },
@@ -420,14 +418,8 @@ function HomeModulePathFieldInput({
     onChange: (next: string) => void;
     readOnly?: boolean;
 }) {
-    const websiteCtx = useContext<any>(TenantWebsiteContext);
-    const website = websiteCtx?.website || null;
-    const tenantSlug = websiteCtx?.slug || website?.slug || website?.subdomain || '';
     const safeVal = typeof value === 'string' ? value : '';
     const matched = HOME_MODULE_LINK_CATALOG.find((item) => item.path === safeVal.trim());
-    const isRestrictedInPkg = Boolean(
-        website && safeVal.trim() && !isWebsiteDestinationAllowed(safeVal.trim(), website, tenantSlug)
-    );
 
     return (
         <div className="space-y-1.5">
@@ -440,17 +432,14 @@ function HomeModulePathFieldInput({
                 }}
                 className="w-full border border-slate-300 rounded px-2 py-1 text-[11px] bg-white text-slate-900"
             >
-                <option value="">-- Select Home Module / Portal Path --</option>
+                <option value="">-- Select Website Page / Portal Path --</option>
                 {HOME_MODULE_LINK_GROUPS.map((grp) => (
                     <optgroup key={grp.category} label={grp.category}>
-                        {grp.items.map((item) => {
-                            const allowed = !website || isWebsiteDestinationAllowed(item.path, website, tenantSlug);
-                            return (
-                                <option key={item.path} value={item.path}>
-                                    {item.label} ({item.path}){allowed ? '' : ' [Not in package]'}
-                                </option>
-                            );
-                        })}
+                        {grp.items.map((item) => (
+                            <option key={item.path} value={item.path}>
+                                {item.label} ({item.path})
+                            </option>
+                        ))}
                     </optgroup>
                 ))}
             </select>
@@ -462,11 +451,6 @@ function HomeModulePathFieldInput({
                 placeholder={placeholder}
                 className="w-full border border-slate-300 rounded px-2 py-1 text-[11px] font-mono bg-white text-slate-900"
             />
-            {isRestrictedInPkg && (
-                <p className="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 rounded px-1.5 py-0.5">
-                    Not included in this website&apos;s package — hidden automatically when rendered.
-                </p>
-            )}
         </div>
     );
 }
@@ -501,9 +485,6 @@ function HomeModuleMultiLinksFieldInput({
     onChange: (next: string) => void;
     readOnly?: boolean;
 }) {
-    const websiteCtx = useContext<any>(TenantWebsiteContext);
-    const website = websiteCtx?.website || null;
-    const tenantSlug = websiteCtx?.slug || website?.slug || website?.subdomain || '';
     const safeVal = typeof value === 'string' ? value : '';
     const [selectedPath, setSelectedPath] = useState<string>('');
 
@@ -541,17 +522,14 @@ function HomeModuleMultiLinksFieldInput({
                         onChange={(e) => setSelectedPath(e.target.value)}
                         className="flex-1 min-w-0 border border-slate-300 rounded px-2 py-1 text-[11px] bg-white text-slate-900"
                     >
-                        <option value="">+ Add Home Module Link...</option>
+                        <option value="">+ Add Website Page Link...</option>
                         {HOME_MODULE_LINK_GROUPS.map((grp) => (
                             <optgroup key={grp.category} label={grp.category}>
-                                {grp.items.map((item) => {
-                                    const allowed = !website || isWebsiteDestinationAllowed(item.path, website, tenantSlug);
-                                    return (
-                                        <option key={item.path} value={item.path}>
-                                            {item.label} ({item.path}){allowed ? '' : ' [Not in package]'}
-                                        </option>
-                                    );
-                                })}
+                                {grp.items.map((item) => (
+                                    <option key={item.path} value={item.path}>
+                                        {item.label} ({item.path})
+                                    </option>
+                                ))}
                             </optgroup>
                         ))}
                     </select>
@@ -565,9 +543,6 @@ function HomeModuleMultiLinksFieldInput({
                     </button>
                 </div>
             )}
-            <p className="text-[10px] text-slate-500">
-                Package-restricted module links are hidden automatically when rendered.
-            </p>
         </div>
     );
 }

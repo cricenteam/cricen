@@ -22,7 +22,6 @@ import {
     createHomeModulePathField,
     createThemeImagePickerField,
 } from 'src/component/themes/puckFields';
-import { isWebsiteDestinationAllowed } from 'src/lib/modules/homeModuleAccess';
 import { getApiSourceSpec } from 'src/lib/themes/apiDataSources';
 import {
     fetchTenantPublicApiCached,
@@ -75,7 +74,24 @@ function useSafeTenantSiteHelpers() {
 
     const isPathAllowed = (path: string) => {
         if (!ctx?.website) return true;
-        return isWebsiteDestinationAllowed(path, ctx.website, ctx?.slug || ctx.website?.slug || ctx.website?.subdomain);
+        const clean = String(path || '').split('?')[0].split('#')[0].trim().toLowerCase();
+        if (clean === '/auth/student' || clean.startsWith('/auth/student/')) {
+            return ctx.website.is_available_student_panel !== false;
+        }
+        if (clean === '/auth/applicant' || clean.startsWith('/auth/applicant/')) {
+            return ctx.website.is_available_applicant_panel !== false;
+        }
+        if (clean === '/auth/learner' || clean.startsWith('/auth/learner/')) {
+            return ctx.website.is_available_learner_panel !== false;
+        }
+        if (clean === '/auth/access') {
+            return (
+                ctx.website.is_available_teacher_panel !== false ||
+                ctx.website.is_available_staff_panel !== false ||
+                ctx.website.is_available_officer_panel !== false
+            );
+        }
+        return true;
     };
 
     return {

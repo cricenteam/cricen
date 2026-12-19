@@ -6,6 +6,7 @@ import { useCreator } from '../../layout';
 import LoadingScreen from 'src/component/common/LoadingScreen';
 import { SUPPORTED_LANGUAGES } from 'src/lib/i18n/dictionaries';
 import { WEBSITE_FONT_OPTIONS, getWebsiteFontStack, buildGoogleFontsStylesheetUrl } from 'src/lib/themes/fonts';
+import ThemeSwitcher from 'src/component/marketing/creator/ThemeSwitcher';
 import useTranslation from 'next-translate/useTranslation';
 const INSTITUTION_TYPES = [
     { value: 'school', label: 'School' },
@@ -147,11 +148,7 @@ export default function WebsiteManagePage() {
     const [staffActionMsg, setStaffActionMsg] = useState<any>({ type: '', text: '' });
     const [workspaceMyThemes, setWorkspaceMyThemes] = useState<any[]>([]);
     const [workspacePublishedThemes, setWorkspacePublishedThemes] = useState<any[]>([]);
-    const [themeSearch, setThemeSearch] = useState<string>('');
-    const [syncThemeColorsOnApply, setSyncThemeColorsOnApply] = useState<boolean>(true);
     const [loadingThemes, setLoadingThemes] = useState<any>(false);
-    const [applyingThemeId, setApplyingThemeId] = useState<any>(null);
-    const [themeActionMsg, setThemeActionMsg] = useState<any>({ type: '', text: '' });
     const [resendingStaffId, setResendingStaffId] = useState<any>(null);
     const [showAddStaffModal, setShowAddStaffModal] = useState<any>(false);
     const [showEditPermsModal, setShowEditPermsModal] = useState<any>(false);
@@ -279,79 +276,6 @@ export default function WebsiteManagePage() {
             setLoadingThemes(false);
         }
     }, []);
-    const handleWorkspaceApplyCreatorTheme = async (creatorThemeId: number) => {
-        if (!website?.id) return;
-        try {
-            setApplyingThemeId(`my-${creatorThemeId}`);
-            setThemeActionMsg({ type: '', text: '' });
-            const res = await fetch('/api/marketing/creator/themes', {
-                method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    action: 'apply_to_website',
-                    creator_theme_id: creatorThemeId,
-                    website_id: Number(website.id),
-                }),
-            });
-            const json = await res.json();
-            if (!res.ok || !json.success) throw new Error(json?.error || 'Failed to apply theme');
-            setThemeActionMsg({ type: 'success', text: `Applied custom theme "${json.theme?.name || ''}" to ${website.name}!` });
-            await Promise.all([fetchWebsite(), fetchWorkspaceThemes()]);
-        } catch (err: any) {
-            setThemeActionMsg({ type: 'error', text: err.message || 'Failed to apply theme' });
-        } finally {
-            setApplyingThemeId(null);
-        }
-    };
-    const handleWorkspaceExtractAndApply = async (sourceTheme: any) => {
-        if (!website?.id) return;
-        try {
-            setApplyingThemeId(`pub-${sourceTheme.id}`);
-            setThemeActionMsg({ type: 'success', text: '' });
-            const res = await fetch('/api/marketing/creator/themes', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    source_theme_id: sourceTheme.id,
-                    name: `${sourceTheme.name} — ${website.name}`,
-                    website_id: Number(website.id),
-                    apply_immediately: true,
-                    sync_website_colors: syncThemeColorsOnApply,
-                }),
-            });
-            const json = await res.json();
-            if (!res.ok || !json.success) throw new Error(json?.error || 'Failed to apply theme');
-            setThemeActionMsg({ type: 'success', text: `Extracted & applied "${sourceTheme.name}" to ${website.name}!` });
-            await Promise.all([fetchWebsite(), fetchWorkspaceThemes()]);
-        } catch (err: any) {
-            setThemeActionMsg({ type: 'error', text: err.message || 'Failed to extract and apply theme' });
-        } finally {
-            setApplyingThemeId(null);
-        }
-    };
-    const handleWorkspaceRevertTheme = async () => {
-        if (!website?.id) return;
-        try {
-            setApplyingThemeId('revert');
-            setThemeActionMsg({ type: '', text: '' });
-            const res = await fetch('/api/marketing/creator/themes', {
-                method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    action: 'detach_from_website',
-                    website_id: Number(website.id),
-                }),
-            });
-            const json = await res.json();
-            if (!res.ok || !json.success) throw new Error(json?.error || 'Failed to revert theme');
-            setThemeActionMsg({ type: 'success', text: `${website.name} reverted to Platform DB Default Theme.` });
-            await Promise.all([fetchWebsite(), fetchWorkspaceThemes()]);
-        } catch (err: any) {
-            setThemeActionMsg({ type: 'error', text: err.message || 'Failed to revert theme' });
-        } finally {
-            setApplyingThemeId(null);
-        }
-    };
     const fetchWebsite = useCallback(async () => {
         if (!creatorId || !domainParam)
             return;
@@ -2608,22 +2532,14 @@ export default function WebsiteManagePage() {
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
               <div>
-                <h3 className="text-base font-bold text-slate-900">{__t("Included Modules & Workstations")}</h3>
+                <h3 className="text-base font-bold text-slate-900">{__t("Included Control Modules & Workstations")}</h3>
                 <p className="text-xs text-slate-500">
-                  {__t("Public institutional frontend modules and administrative staff workstations enabled under your subscription.")}</p>
+                  {__t("Administrative staff, faculty, student, and officer workstations enabled under your subscription.")}</p>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <div className="flex items-center border border-slate-300 rounded overflow-hidden bg-white text-xs">
-                  <button type="button" onClick={() => setModuleViewType('all')} className={`px-3 py-1.5 font-medium transition-colors cursor-pointer ${moduleViewType === 'all' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-50'}`}>
-                    All Modules ({(website?.allowed_home_modules?.length || 0) + (website?.allowed_control_modules?.length || 0)})
-                  </button>
-                  <button type="button" onClick={() => setModuleViewType('home')} className={`px-3 py-1.5 font-medium transition-colors cursor-pointer ${moduleViewType === 'home' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-50'}`}>
-                    Public Home Modules ({website?.allowed_home_modules?.length || 0})
-                  </button>
-                  <button type="button" onClick={() => setModuleViewType('control')} className={`px-3 py-1.5 font-medium transition-colors cursor-pointer ${moduleViewType === 'control' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-50'}`}>
-                    Staff Control Modules ({website?.allowed_control_modules?.length || 0})
-                  </button>
+                <div className="px-3 py-1.5 rounded border border-slate-300 bg-slate-900 text-white text-xs font-medium">
+                  Staff Control Modules ({website?.allowed_control_modules?.length || 0})
                 </div>
               </div>
             </div>
@@ -2638,10 +2554,9 @@ export default function WebsiteManagePage() {
                 <label className="block text-[11px] font-medium text-slate-600 mb-1">{__t("Filter by Category")}</label>
                 <select aria-label={__t("Filter by Category")} value={moduleCategoryFilter} onChange={(e: any) => setModuleCategoryFilter(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800">
                   <option value="all">{__t("All Categories")}</option>
-                  {Array.from(new Set([
-                ...(website?.allowed_home_modules || []).map((m: any) => m.category).filter(Boolean),
-                ...(website?.allowed_control_modules || []).map((m: any) => m.category).filter(Boolean),
-            ])).map((cat: any) => (<option key={cat} value={cat}>
+                  {Array.from(new Set(
+                (website?.allowed_control_modules || []).map((m: any) => m.category).filter(Boolean)
+            )).map((cat: any) => (<option key={cat} value={cat}>
                       {cat}
                     </option>))}
                 </select>
@@ -2656,69 +2571,7 @@ export default function WebsiteManagePage() {
                 </div>)}
             </div>
 
-            {(moduleViewType === 'all' || moduleViewType === 'home') && (<div className="space-y-3 pt-2">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-primary"></span>
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800">
-                      {__t("Public Institutional Website Modules")}</h4>
-                  </div>
-                  <span className="text-xs text-slate-500 font-medium">
-                    {__t("Showing")}{' '}{(website?.allowed_home_modules || []).filter((m: any) => {
-                    if (moduleCategoryFilter !== 'all' && m.category?.toLowerCase() !== moduleCategoryFilter.toLowerCase())
-                        return false;
-                    if (moduleSearch.trim()) {
-                        const q = moduleSearch.trim().toLowerCase();
-                        return (m.name?.toLowerCase().includes(q) ||
-                            m.category?.toLowerCase().includes(q) ||
-                            m.description?.toLowerCase().includes(q) ||
-                            m.path?.toLowerCase().includes(q));
-                    }
-                    return true;
-                }).length} {__t("of")}{' '}{website?.allowed_home_modules?.length || 0}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {(website?.allowed_home_modules || [])
-                    .filter((m: any) => {
-                    if (moduleCategoryFilter !== 'all' && m.category?.toLowerCase() !== moduleCategoryFilter.toLowerCase())
-                        return false;
-                    if (moduleSearch.trim()) {
-                        const q = moduleSearch.trim().toLowerCase();
-                        return (m.name?.toLowerCase().includes(q) ||
-                            m.category?.toLowerCase().includes(q) ||
-                            m.description?.toLowerCase().includes(q) ||
-                            m.path?.toLowerCase().includes(q));
-                    }
-                    return true;
-                })
-                    .map((mod: any) => (<div key={mod.id || mod.path} className="bg-white border border-slate-200 rounded p-4 flex flex-col justify-between gap-3 hover:border-slate-300 transition-colors">
-                        <div className="space-y-1.5">
-
-
-                          <h5 className="text-sm font-bold text-slate-900">{mod.name}</h5>
-
-
-                          <p className="text-xs text-slate-600 leading-relaxed line-clamp-3">
-                            {mod.description || 'Public institutional module active for student and visitor navigation.'}
-                          </p>
-                        </div>
-
-                        <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
-                          <span className="text-[11px] text-slate-500">{__t("Public Portal Page")}</span>
-                          <a href={website?.custom_domain && website.custom_domain_verified
-                        ? `https://${website.custom_domain}${mod.path || '/'}`
-                        : `http://${cleanSub}.${baseDomain}${mod.path || '/'}`} target="_blank" rel="noopener noreferrer" className="text-xs font-medium text-slate-800 hover:text-slate-950 inline-flex items-center gap-1 hover:underline cursor-pointer">
-                            <span>{__t("Open Page")}</span>
-                            <span>↗</span>
-                          </a>
-                        </div>
-                      </div>))}
-                </div>
-              </div>)}
-
-            {(moduleViewType === 'all' || moduleViewType === 'control') && (<div className="space-y-3 pt-4">
+            <div className="space-y-3 pt-4">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-2">
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-primary"></span>
@@ -2789,7 +2642,7 @@ export default function WebsiteManagePage() {
                         </div>
                       </div>))}
                 </div>
-              </div>)}
+              </div>
           </div>
         </div>)}
 
@@ -4677,191 +4530,21 @@ export default function WebsiteManagePage() {
             </div>
           </div>
 
-          <div className="pt-4 border-t border-slate-200 space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 border border-slate-200 p-3.5 rounded">
-              <div className="space-y-0.5">
-                <h3 className="text-xs font-semibold text-slate-900">
-                  {__t("Website Active Puck Theme")}</h3>
-                <p className="text-[11px] text-slate-600">
-                  {website?.active_custom_theme_id
-                    ? `Active Custom Theme #${website.active_custom_theme_id} (Master Theme #${website.theme_id || themeId || 'Default'}).`
-                    : 'Currently using Platform DB Default Theme. Pick any theme below to extract & apply to custom_themes & custom_pages.'}
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
-                {website?.active_custom_theme_id && (
-                  <>
-                    <Link href={`/creator/${creatorId}/themes/editor/${website.active_custom_theme_id}`} className="px-3 py-1.5 rounded bg-primary hover:bg-primary-dark text-white font-semibold text-xs">
-                      {__t("Edit Active Theme in Puck")}</Link>
-                    <button
-                      type="button"
-                      disabled={applyingThemeId === 'revert'}
-                      onClick={handleWorkspaceRevertTheme}
-                      className="px-3 py-1.5 rounded border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 font-medium text-xs cursor-pointer"
-                    >
-                      {applyingThemeId === 'revert' ? 'Reverting...' : 'Revert to Default Theme'}
-                    </button>
-                  </>
-                )}
-                <Link href="/themes" target="_blank" className="px-3 py-1.5 rounded border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 font-medium text-xs">
-                  {__t("Browse /themes Gallery")}</Link>
-                <Link href={`/creator/${creatorId}/themes`} className="px-3 py-1.5 rounded bg-secondary hover:bg-secondary-dark text-white font-medium text-xs">
-                  {__t("Theme Studio Library")}</Link>
-              </div>
-            </div>
-
-            {themeActionMsg.text && (
-              <div className={`p-3 rounded border text-xs flex items-center justify-between ${
-                themeActionMsg.type === 'error'
-                  ? 'bg-secondary/10 border-secondary/25 text-secondary'
-                  : 'bg-slate-100 border-primary text-slate-900'
-              }`}>
-                <span>{themeActionMsg.text}</span>
-                <button type="button" onClick={() => setThemeActionMsg({ type: '', text: '' })} className="underline text-[11px] cursor-pointer">
-                  {__t("Dismiss")}</button>
-              </div>
-            )}
-
-            {/* Saved Custom Themes Quick Apply */}
-            <div className="space-y-2.5">
-              <h4 className="text-xs font-semibold text-slate-900 uppercase tracking-wider">
-                My Saved Custom Themes ({workspaceMyThemes.length})
-              </h4>
-              {loadingThemes ? (
-                <p className="text-xs text-slate-500">{__t("Loading your themes...")}</p>
-              ) : workspaceMyThemes.length === 0 ? (
-                <p className="text-xs text-slate-500 italic">{__t("No extracted themes saved yet. Apply one from the Platform Library below.")}</p>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {workspaceMyThemes.map((ct: any) => {
-                    const isCurrentSiteActive = Boolean(ct.is_active && Number(ct.website_id) === Number(website?.id))
-                      || Number(website?.active_custom_theme_id) === Number(ct.id);
-                    const pCol = ct.design_tokens?.primaryColor || '#1e3a8a';
-                    const sCol = ct.design_tokens?.secondaryColor || '#0f172a';
-                    return (
-                      <div key={ct.id} className={`border rounded p-3 flex flex-col justify-between gap-2.5 ${isCurrentSiteActive ? 'border-primary bg-slate-50' : 'border-slate-200 bg-white'}`}>
-                        <div className="space-y-1.5">
-                          <div className="h-14 rounded p-2.5 flex items-center justify-between text-white" style={{ background: `linear-gradient(135deg, ${pCol}, ${sCol})` }}>
-                            <span className="font-semibold text-xs truncate">{ct.name}</span>
-                            {isCurrentSiteActive && (
-                              <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-white text-slate-900 shrink-0">
-                                {__t("Active Here")}</span>
-                            )}
-                          </div>
-                          <div className="text-[11px] text-slate-500 flex items-center justify-between">
-                            <span>{ct.category || 'Academic'}</span>
-                            <span className="font-mono">{ct.pages_count ?? 0} {__t("Pages")}</span>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-1.5 pt-1 border-t border-slate-100">
-                          <button
-                            type="button"
-                            disabled={isCurrentSiteActive || applyingThemeId === `my-${ct.id}`}
-                            onClick={() => handleWorkspaceApplyCreatorTheme(ct.id)}
-                            className={`flex-1 px-2.5 py-1.5 rounded text-xs font-semibold ${
-                              isCurrentSiteActive
-                                ? 'bg-slate-200 text-slate-600 cursor-default'
-                                : 'bg-primary hover:bg-primary-dark text-white cursor-pointer'
-                            }`}
-                          >
-                            {isCurrentSiteActive
-                              ? 'Applied to Site'
-                              : applyingThemeId === `my-${ct.id}`
-                                ? 'Applying...'
-                                : 'Apply to Website'}
-                          </button>
-                          <Link
-                            href={`/creator/${creatorId}/themes/editor/${ct.id}`}
-                            className="px-2.5 py-1.5 rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-medium"
-                          >
-                            {__t("Edit")}</Link>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
-            {/* Platform Published Themes -> Preview & Extract+Apply */}
-            <div className="space-y-2.5 pt-3 border-t border-slate-100">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <h4 className="text-xs font-semibold text-slate-900 uppercase tracking-wider">
-                  Platform Frontend Theme Library — Preview &amp; Extract ({workspacePublishedThemes.length})
-                </h4>
-                <div className="flex flex-wrap items-center gap-2">
-                  <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-600 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={syncThemeColorsOnApply}
-                      onChange={(e) => setSyncThemeColorsOnApply(e.target.checked)}
-                      className="rounded border-slate-300"
-                    />
-                    <span>{__t("Sync theme colors to portal")}</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={themeSearch}
-                    onChange={(e) => setThemeSearch(e.target.value)}
-                    placeholder={__t("Filter frontend themes...")}
-                    className="bg-white border border-slate-300 rounded px-2.5 py-1 text-xs text-slate-900 focus:outline-none focus:border-slate-800"
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                {workspacePublishedThemes
-                  .filter((pt: any) => {
-                    if (!themeSearch.trim()) return true;
-                    const q = themeSearch.trim().toLowerCase();
-                    return (
-                      String(pt.name || '').toLowerCase().includes(q) ||
-                      String(pt.category || '').toLowerCase().includes(q) ||
-                      String(pt.description || '').toLowerCase().includes(q)
-                    );
-                  })
-                  .map((pt: any) => {
-                  const pCol = pt.design_tokens?.primaryColor || '#1e3a8a';
-                  const sCol = pt.design_tokens?.secondaryColor || '#0f172a';
-                  return (
-                    <div key={pt.id} className="border border-slate-200 rounded p-3 bg-white flex flex-col justify-between gap-2.5">
-                      <div className="space-y-1.5">
-                        <div className="h-14 rounded p-2.5 flex items-center justify-between text-white" style={{ background: `linear-gradient(135deg, ${pCol}, ${sCol})` }}>
-                          <span className="font-semibold text-xs truncate">{pt.name}</span>
-                          {pt.is_default && (
-                            <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-white text-slate-900 shrink-0">
-                              {__t("Default")}</span>
-                          )}
-                        </div>
-                        <div className="flex items-center justify-between text-[10px] text-slate-500">
-                          <span>{pt.category || 'Academic'}</span>
-                          <span className="font-mono">{pt.pages_count ?? 0} {__t("Pages")}</span>
-                        </div>
-                        <p className="text-[11px] text-slate-600 line-clamp-2 min-h-[1.75rem]">
-                          {pt.description || 'Responsive Puck theme with customizable bars, cards & pages.'}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-1.5 pt-1 border-t border-slate-100">
-                        <Link
-                          href={`/themes/${pt.id}`}
-                          target="_blank"
-                          className="px-2.5 py-1.5 rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-medium"
-                        >
-                          {__t("Preview")}</Link>
-                        <button
-                          type="button"
-                          disabled={applyingThemeId === `pub-${pt.id}`}
-                          onClick={() => handleWorkspaceExtractAndApply(pt)}
-                          className="flex-1 px-2.5 py-1.5 rounded bg-secondary hover:bg-secondary-dark text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
-                        >
-                          {applyingThemeId === `pub-${pt.id}` ? 'Applying...' : 'Extract & Apply'}
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
+          {website?.id && (
+            <ThemeSwitcher
+              creatorId={creatorId}
+              websiteId={Number(website.id)}
+              websiteName={website.name || 'Website'}
+              activeCustomThemeId={website.active_custom_theme_id ? Number(website.active_custom_theme_id) : null}
+              activeMasterThemeId={website.theme_id ? Number(website.theme_id) : themeId ? Number(themeId) : null}
+              publishedThemes={workspacePublishedThemes}
+              myThemes={workspaceMyThemes}
+              loading={loadingThemes}
+              onApplied={async () => {
+                await Promise.all([fetchWebsite(), fetchWorkspaceThemes()]);
+              }}
+            />
+          )}
         </div>)}
 
       {activeTab === 'portals' && (<div className="bg-white border border-slate-200 rounded p-4 space-y-3">

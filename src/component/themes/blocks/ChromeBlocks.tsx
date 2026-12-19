@@ -7,7 +7,7 @@ import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import { useThemeCardStyle, useTenantTheme } from 'src/component/themes/TenantThemeContext';
 import LanguageSwitcher from 'src/component/common/LanguageSwitcher';
 import { resolvePrimaryNavbarPoint } from 'src/lib/modules/academicNavbarHelper';
-import { isHomePathAllowed, isWebsiteDestinationAllowed } from 'src/lib/modules/homeModuleAccess';
+import { sanitizeSafeUrl } from 'src/lib/themes/validation';
 import {
     resolveItemWrapperClasses,
     resolveTailwindBoxStyle,
@@ -55,10 +55,11 @@ function useSafeTenantNav() {
     const ctx = useContext<any>(TenantWebsiteContext);
     const { designTokens, hasCustomTheme } = useTenantTheme();
     const resolveHref = (path: string) => {
-        if (!path) return '#';
-        if (path.startsWith('http://') || path.startsWith('https://')) return path;
-        if (ctx?.tenantUrl) return ctx.tenantUrl(path);
-        return path;
+        const clean = sanitizeSafeUrl(path, '#');
+        if (!clean || clean === '#') return '#';
+        if (clean.startsWith('http://') || clean.startsWith('https://')) return clean;
+        if (ctx?.tenantUrl) return ctx.tenantUrl(clean);
+        return clean;
     };
     const primaryNav = resolvePrimaryNavbarPoint({
         academicConfig: ctx?.academicConfig || ctx?.website?.academic_config || ctx?.website?.academicConfig,
@@ -77,11 +78,24 @@ function useSafeTenantNav() {
 
     const isPathAllowed = (path: string) => {
         if (!ctx?.website) return true;
-        return isWebsiteDestinationAllowed(
-            path,
-            ctx.website,
-            ctx?.slug || ctx.website?.slug || ctx.website?.subdomain
-        );
+        const clean = String(path || '').split('?')[0].split('#')[0].trim().toLowerCase();
+        if (clean === '/auth/student' || clean.startsWith('/auth/student/')) {
+            return ctx.website.is_available_student_panel !== false;
+        }
+        if (clean === '/auth/applicant' || clean.startsWith('/auth/applicant/')) {
+            return ctx.website.is_available_applicant_panel !== false;
+        }
+        if (clean === '/auth/learner' || clean.startsWith('/auth/learner/')) {
+            return ctx.website.is_available_learner_panel !== false;
+        }
+        if (clean === '/auth/access') {
+            return (
+                ctx.website.is_available_teacher_panel !== false ||
+                ctx.website.is_available_staff_panel !== false ||
+                ctx.website.is_available_officer_panel !== false
+            );
+        }
+        return true;
     };
 
     return {
@@ -756,6 +770,7 @@ export const NavbarHeaderBlock: ComponentConfig<any> = {
             label: 'Navbar Variant',
             options: [
                 { label: 'Classic Academic Bar', value: 'classic' },
+                { label: 'Centered Brand Bar', value: 'centered' },
                 { label: 'Single Row Compact', value: 'compact' },
                 { label: 'Glass Floating', value: 'glass' },
                 { label: 'Minimal Light', value: 'minimal' },
@@ -949,9 +964,11 @@ function NavbarHeaderRenderer({
     }, [isEditing, sticky]);
     const isMinimal = variant === 'minimal';
     const isGlass = variant === 'glass';
+    const isCentered = variant === 'centered';
+    const safeLogoUrl = nav.logoUrl ? sanitizeSafeUrl(nav.logoUrl, '', { allowDataImage: true }) : '';
     const resolvedBg = isMinimal
         ? undefined
-        : (bgColor || nav.primaryColor || 'var(--primary)');
+        : (bgColor || nav.primaryColor || 'var(--brand-primary, var(--primary))');
     const resolvedText = isMinimal ? undefined : (textColor || '#ffffff');
     const hasLegacyRow1 = Boolean(showThemeToggle || showPortalButtons || primaryCtaLabel);
     const hasLegacyLinks = Array.isArray(navItems) && navItems.length > 0;
@@ -999,8 +1016,8 @@ function NavbarHeaderRenderer({
             )}
 
             <div className="w-full px-3 sm:px-5 lg:px-8">
-                <div className="flex items-center justify-between min-h-14 sm:min-h-16 py-2 gap-2 sm:gap-3 flex-wrap sm:flex-nowrap">
-                    <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
+                <div className={`flex items-center min-h-14 sm:min-h-16 py-2 gap-2 sm:gap-3 flex-wrap sm:flex-nowrap ${isCentered ? 'justify-between lg:grid lg:grid-cols-3' : 'justify-between'}`}>
+                    <div className={`flex items-center gap-2 sm:gap-3 min-w-0 ${isCentered ? 'lg:col-start-2 lg:justify-center' : 'flex-1'}`}>
                         {typeof LeftSlot === 'function' ? (
                             <LeftSlot
                                 minEmptyHeight={28}
@@ -1010,8 +1027,8 @@ function NavbarHeaderRenderer({
                             />
                         ) : (
                             <Link href={nav.resolveHref('/')} className="flex items-center gap-2.5 min-w-0">
-                                {nav.logoUrl ? (
-                                    <img src={nav.logoUrl} alt={nav.schoolName} className="w-8 h-8 sm:w-9 sm:h-9 object-contain rounded shrink-0" />
+                                {safeLogoUrl ? (
+                                    <img src={safeLogoUrl} alt={nav.schoolName} className="w-8 h-8 sm:w-9 sm:h-9 object-contain rounded shrink-0" />
                                 ) : (
                                     <span className="w-8 h-8 rounded-lg bg-white/15 border border-white/25 flex items-center justify-center font-bold text-sm shrink-0">
                                         {nav.schoolName.charAt(0)}
@@ -1028,7 +1045,7 @@ function NavbarHeaderRenderer({
                         <CenterSlot
                             minEmptyHeight={isEditing ? (variant === 'compact' ? 28 : 16) : 0}
                             collisionAxis="dynamic"
-                            className="chrome-slot-inline flex items-center gap-2 flex-wrap"
+                            className={`chrome-slot-inline flex items-center gap-2 flex-wrap ${isCentered ? 'lg:col-start-1 lg:row-start-1 lg:justify-start' : ''}`}
                             style={{ width: 'auto', height: 'auto', minWidth: isEditing ? (variant === 'compact' ? 100 : 28) : 0 }}
                         />
                     ) : null}
@@ -1129,12 +1146,12 @@ function NavbarHeaderRenderer({
                 </div>
 
                 {(typeof BottomSlot === 'function' || (variant !== 'compact' && hasLegacyLinks)) && (
-                    <nav className={`hidden md:flex items-center min-h-11 py-1.5 border-t gap-2 relative ${isMinimal ? 'border-slate-200 dark:border-slate-800' : 'border-white/15'}`}>
+                    <nav className={`hidden md:flex items-center min-h-11 py-1.5 border-t gap-2 relative ${isCentered ? 'justify-center' : ''} ${isMinimal ? 'border-slate-200 dark:border-slate-800' : 'border-white/15'}`}>
                         {(!hasLegacyLinks || isEditing) && typeof BottomSlot === 'function' ? (
                             <BottomSlot
                                 minEmptyHeight={isEditing ? 28 : 0}
                                 collisionAxis="dynamic"
-                                className="chrome-slot-row w-full flex items-center gap-1 sm:gap-1.5 flex-wrap"
+                                className={`chrome-slot-row w-full flex items-center gap-1 sm:gap-1.5 flex-wrap ${isCentered ? 'justify-center' : ''}`}
                                 style={{ width: '100%', height: 'auto' }}
                             />
                         ) : null}
@@ -1506,7 +1523,9 @@ export const FooterLayoutBlock: ComponentConfig<any> = {
             type: 'select',
             label: 'Footer Style',
             options: [
-                { label: 'Multi-Column Campus Footer', value: 'columns' },
+                { label: 'Multi-Column Campus Footer', value: 'multi-column' },
+                { label: 'Columns Classic', value: 'columns' },
+                { label: 'Minimal Single-Row', value: 'minimal' },
                 { label: 'Modern Dark Contrast', value: 'modern' },
                 { label: 'Centered Compact', value: 'centered' },
             ],
@@ -1601,16 +1620,17 @@ export const FooterLayoutBlock: ComponentConfig<any> = {
         const { t } = useTranslation('common');
         const nav = useSafeTenantNav();
         const isEditing = Boolean(puck?.isEditing);
-        const resolvedBg = variant === 'modern' ? (bgColor || 'var(--secondary-dark)') : (bgColor || nav.secondaryColor || 'var(--secondary)');
+        const resolvedBg = variant === 'modern' ? (bgColor || 'var(--secondary-dark)') : (bgColor || nav.secondaryColor || 'var(--brand-secondary, var(--secondary))');
         const hasLegacyMain = Boolean(tagline || showContactDetails || (Array.isArray(columns) && columns.length > 0));
+        const isMinimalFooter = variant === 'minimal';
 
         return (
             <footer ref={puck?.dragRef} className="w-full border-t border-white/10 transition-colors" style={{ backgroundColor: resolvedBg, color: textColor }}>
-                {(!showSocialBar || isEditing) && typeof TopSlot === 'function' ? (
+                {!isMinimalFooter && (!showSocialBar || isEditing) && typeof TopSlot === 'function' ? (
                     <TopSlot minEmptyHeight={isEditing ? 20 : 0} collisionAxis="y" className="chrome-slot-row w-full" style={{ width: '100%', height: 'auto' }} />
                 ) : null}
 
-                {showSocialBar && (
+                {!isMinimalFooter && showSocialBar && (
                     <div className="w-full border-b border-white/10 bg-black/15">
                         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
                             <span className="uppercase tracking-wider font-semibold opacity-90">{nav.schoolName} &bull; Official Campus Portal</span>
@@ -1623,8 +1643,8 @@ export const FooterLayoutBlock: ComponentConfig<any> = {
                     </div>
                 )}
 
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
-                    {variant === 'centered' && hasLegacyMain ? (
+                <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 ${isMinimalFooter ? 'py-6 space-y-4' : 'py-12 space-y-10'}`}>
+                    {!isMinimalFooter && (variant === 'centered' && hasLegacyMain ? (
                         <div className="text-center max-w-2xl mx-auto space-y-4">
                             <h3 className="text-lg font-bold tracking-tight">{nav.schoolName}</h3>
                             {tagline && <p className="text-xs opacity-80 leading-relaxed">{tagline}</p>}
@@ -1677,9 +1697,9 @@ export const FooterLayoutBlock: ComponentConfig<any> = {
                                 );
                             })}
                         </div>
-                    ) : null}
+                    ) : null)}
 
-                    {(!hasLegacyMain || isEditing) && typeof MainSlot === 'function' ? (
+                    {!isMinimalFooter && (!hasLegacyMain || isEditing) && typeof MainSlot === 'function' ? (
                         <MainSlot
                             minEmptyHeight={isEditing ? 64 : 0}
                             collisionAxis="dynamic"
@@ -1688,7 +1708,7 @@ export const FooterLayoutBlock: ComponentConfig<any> = {
                         />
                     ) : null}
 
-                    <div className="pt-6 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs opacity-85">
+                    <div className={`${isMinimalFooter ? '' : 'pt-6 border-t border-white/15'} flex flex-col sm:flex-row items-center justify-between gap-3 text-xs opacity-85`}>
                         {copyrightSuffix ? <p>&copy; {new Date().getFullYear()} {nav.schoolName}. {copyrightSuffix}</p> : null}
                         <div className="flex items-center justify-between gap-3 flex-wrap w-full">
                             <div className="flex items-center gap-3 flex-wrap">

@@ -6,7 +6,11 @@ import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import { useThemeCardStyle, useTenantTheme } from 'src/component/themes/TenantThemeContext';
 import { useStoredThemeCard } from 'src/component/themes/cardBridge';
 import { CardRecordContext } from 'src/component/themes/CardRecordContext';
-import { fetchTenantPublicApiCached } from 'src/lib/themes/liveApiFetchCache';
+import {
+    buildCanonicalFeedEndpoint,
+    fetchTenantPublicApiCached,
+    getSyncedTenantPublicApiCache,
+} from 'src/lib/themes/liveApiFetchCache';
 import {
     FLEX_ALIGN_OPTIONS,
     FLEX_JUSTIFY_OPTIONS,
@@ -15,6 +19,7 @@ import {
     TAILWIND_ITEM_LAYOUT_FIELDS,
 } from 'src/lib/puck/tailwindStyleHelpers';
 import { createColorPickerField, createThemeImagePickerField } from 'src/component/themes/puckFields';
+import { sanitizeSafeUrl } from 'src/lib/themes/validation';
 import { InlinePuckText } from './InlinePuckText';
 import NoticeCard from 'src/component/website/cards/NoticeCard';
 import NewsCard from 'src/component/website/cards/NewsCard';
@@ -879,6 +884,26 @@ export const AdmissionCtaBlock: ComponentConfig<any> = {
     fields: {
         leftSlot: { type: 'slot' },
         rightSlot: { type: 'slot' },
+        headline: { type: 'text', label: 'Headline (optional override)' },
+        subtext: { type: 'textarea', label: 'Subtext (optional override)' },
+        buttonLabel: { type: 'text', label: 'Primary Button Label' },
+        styleVariant: {
+            type: 'select',
+            label: 'CTA Variant',
+            options: [
+                { label: 'Wide Banner', value: 'banner' },
+                { label: 'Compact Highlight Card', value: 'card' },
+                { label: 'Split Spotlight', value: 'split' },
+            ],
+        },
+        hideWhenClosed: {
+            type: 'radio',
+            label: 'Hide When Admission Window Closed',
+            options: [
+                { label: 'Always Show', value: false },
+                { label: 'Hide When Closed', value: true },
+            ],
+        },
         eyebrow: { type: 'text', label: 'Legacy Eyebrow (optional)' },
         heading: { type: 'text', label: 'Legacy Heading (optional)' },
         description: { type: 'textarea', label: 'Legacy Description (optional)' },
@@ -901,6 +926,11 @@ export const AdmissionCtaBlock: ComponentConfig<any> = {
             { type: 'TailwindButton', props: { label: 'Apply Online', href: '/admission/apply', variant: 'primary', size: 'lg', showArrow: true } },
             { type: 'TailwindButton', props: { label: 'Admission Circulars', href: '/admission', variant: 'outline', size: 'lg' } },
         ],
+        headline: '',
+        subtext: '',
+        buttonLabel: '',
+        styleVariant: 'banner',
+        hideWhenClosed: false,
         eyebrow: '',
         heading: '',
         description: '',
@@ -909,54 +939,121 @@ export const AdmissionCtaBlock: ComponentConfig<any> = {
         secondaryLabel: '',
         secondaryHref: '/admission',
     },
-    render: ({ puck, leftSlot: LeftSlot, rightSlot: RightSlot, eyebrow, heading, description, primaryLabel, primaryHref, secondaryLabel, secondaryHref, bgColor = '', textColor = '', borderColor = '', tailwindClasses = '' }: any) => {
-        const site = useSafeTenantSite();
-        const cardStyleInfo = useThemeCardStyle();
-        const boxStyle = resolveTailwindBoxStyle({ bgColor, textColor, borderColor, tailwindClasses });
-        const hasLegacyLeft = Boolean(eyebrow || heading || description);
-        const hasLegacyRight = Boolean(primaryLabel || secondaryLabel);
-        return (
-            <section ref={puck?.dragRef} className="w-full bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 py-14 px-4 sm:px-6 lg:px-8">
-                <div
-                    style={{ ...cardStyleInfo.cardStyle, ...boxStyle.style }}
-                    className={`max-w-6xl mx-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 sm:p-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-8 shadow-xs ${cardStyleInfo.cardClassName} ${boxStyle.className}`}
-                >
-                    <div className="space-y-3 max-w-2xl w-full">
-                        {hasLegacyLeft && (
-                            <>
-                                {eyebrow && <span className="text-xs uppercase tracking-[0.25em] font-semibold text-primary block">{eyebrow}</span>}
-                                {heading && <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white tracking-tight">{heading}</h2>}
-                                {description && <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{description}</p>}
-                            </>
-                        )}
-                        {(!hasLegacyLeft || puck?.isEditing) && typeof LeftSlot === 'function' ? (
-                            <LeftSlot minEmptyHeight={puck?.isEditing ? 48 : 0} collisionAxis="y" className="flex flex-col gap-2" />
-                        ) : null}
-                    </div>
-                    <div className="shrink-0 w-full md:w-auto">
-                        {hasLegacyRight && (
-                            <div className="flex flex-col sm:flex-row gap-3 mb-2">
-                                {primaryLabel && (
-                                    <Link href={site.resolveHref(primaryHref || '/admission/apply')} className="inline-flex items-center justify-center px-6 py-3 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs sm:text-sm font-semibold shadow-sm text-center">
-                                        {primaryLabel} &rarr;
-                                    </Link>
-                                )}
-                                {secondaryLabel && (
-                                    <Link href={site.resolveHref(secondaryHref || '/admission')} className="inline-flex items-center justify-center px-6 py-3 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-primary hover:text-primary rounded-xl text-xs sm:text-sm font-semibold text-center">
-                                        {secondaryLabel}
-                                    </Link>
-                                )}
-                            </div>
-                        )}
-                        {(!hasLegacyRight || puck?.isEditing) && typeof RightSlot === 'function' ? (
-                            <RightSlot minEmptyHeight={puck?.isEditing ? 44 : 0} collisionAxis="dynamic" className="flex flex-wrap items-center gap-3" />
-                        ) : null}
-                    </div>
-                </div>
-            </section>
-        );
-    },
+    render: (props: any) => <AdmissionCtaRenderer {...props} />,
 };
+
+function AdmissionCtaRenderer({
+    puck,
+    leftSlot: LeftSlot,
+    rightSlot: RightSlot,
+    headline = '',
+    subtext = '',
+    buttonLabel = '',
+    styleVariant = 'banner',
+    hideWhenClosed = false,
+    eyebrow = '',
+    heading = '',
+    description = '',
+    primaryLabel = '',
+    primaryHref = '/admission/apply',
+    secondaryLabel = '',
+    secondaryHref = '/admission',
+    bgColor = '',
+    textColor = '',
+    borderColor = '',
+    tailwindClasses = '',
+}: any) {
+    const site = useSafeTenantSite();
+    const cardStyleInfo = useThemeCardStyle();
+    const boxStyle = resolveTailwindBoxStyle({ bgColor, textColor, borderColor, tailwindClasses });
+    const statusUrl = site.isLive && site.getApiEndpoint ? site.getApiEndpoint('public/admission-status') : '';
+    const preseeded = statusUrl ? getSyncedTenantPublicApiCache(statusUrl) : null;
+    const [admissionState, setAdmissionState] = useState<any>(() => preseeded);
+
+    useEffect(() => {
+        if (!site.isLive || !statusUrl) return;
+        const cached = getSyncedTenantPublicApiCache(statusUrl);
+        if (cached) {
+            setAdmissionState(cached);
+            return;
+        }
+        let cancelled = false;
+        fetchTenantPublicApiCached(statusUrl)
+            .then((json) => {
+                if (!cancelled && json) setAdmissionState(json);
+            })
+            .catch(() => {});
+        return () => {
+            cancelled = true;
+        };
+    }, [site.isLive, statusUrl]);
+
+    const activeWindow = admissionState?.activeWindow || null;
+    const hasOpenAdmission = Boolean(admissionState?.hasOpen || activeWindow?.status === 'open');
+    if (site.isLive && !puck?.isEditing && hideWhenClosed && admissionState && !hasOpenAdmission) {
+        return null;
+    }
+
+    const resolvedHeadline = headline || heading || '';
+    const resolvedSubtext = subtext || description || '';
+    const resolvedPrimaryLabel = buttonLabel || primaryLabel || '';
+    const hasLegacyLeft = Boolean(eyebrow || resolvedHeadline || resolvedSubtext);
+    const hasLegacyRight = Boolean(resolvedPrimaryLabel || secondaryLabel);
+    const isCard = styleVariant === 'card';
+    const isSplit = styleVariant === 'split';
+
+    const statusBadgeText = activeWindow
+        ? activeWindow.status === 'open'
+            ? `Admissions Open${activeWindow.end_date ? ` • Ends ${new Date(activeWindow.end_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}` : ''}`
+            : `Upcoming: ${activeWindow.title}`
+        : null;
+
+    return (
+        <section ref={puck?.dragRef} className="w-full bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 py-14 px-4 sm:px-6 lg:px-8">
+            <div
+                style={{ ...cardStyleInfo.cardStyle, ...boxStyle.style }}
+                className={`${isCard ? 'max-w-3xl text-center flex-col items-center' : isSplit ? 'max-w-6xl grid grid-cols-1 lg:grid-cols-12 items-center' : 'max-w-6xl flex flex-col md:flex-row items-start md:items-center justify-between'} mx-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 sm:p-12 gap-8 shadow-xs ${cardStyleInfo.cardClassName} ${boxStyle.className}`}
+            >
+                <div className={`space-y-3 w-full ${isCard ? 'max-w-xl mx-auto' : isSplit ? 'lg:col-span-7' : 'max-w-2xl'}`}>
+                    {statusBadgeText && (
+                        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20">
+                            {statusBadgeText}
+                        </span>
+                    )}
+                    {hasLegacyLeft && (
+                        <>
+                            {eyebrow && <span className="text-xs uppercase tracking-[0.25em] font-semibold text-primary block">{eyebrow}</span>}
+                            {resolvedHeadline && <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white tracking-tight">{resolvedHeadline}</h2>}
+                            {resolvedSubtext && <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{resolvedSubtext}</p>}
+                        </>
+                    )}
+                    {(!hasLegacyLeft || puck?.isEditing) && typeof LeftSlot === 'function' ? (
+                        <LeftSlot minEmptyHeight={puck?.isEditing ? 48 : 0} collisionAxis="y" className={`flex flex-col gap-2 ${isCard ? 'items-center' : ''}`} />
+                    ) : null}
+                </div>
+                <div className={`${isSplit ? 'lg:col-span-5 lg:justify-end flex' : 'shrink-0'} w-full md:w-auto`}>
+                    {hasLegacyRight && (
+                        <div className={`flex flex-col sm:flex-row gap-3 mb-2 ${isCard ? 'justify-center' : ''}`}>
+                            {resolvedPrimaryLabel && (
+                                <Link href={site.resolveHref(sanitizeSafeUrl(primaryHref || '/admission/apply', '/admission/apply'))} className="inline-flex items-center justify-center px-6 py-3 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs sm:text-sm font-semibold shadow-sm text-center">
+                                    {resolvedPrimaryLabel} &rarr;
+                                </Link>
+                            )}
+                            {secondaryLabel && (
+                                <Link href={site.resolveHref(sanitizeSafeUrl(secondaryHref || '/admission', '/admission'))} className="inline-flex items-center justify-center px-6 py-3 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-primary hover:text-primary rounded-xl text-xs sm:text-sm font-semibold text-center">
+                                    {secondaryLabel}
+                                </Link>
+                            )}
+                        </div>
+                    )}
+                    {(!hasLegacyRight || puck?.isEditing) && typeof RightSlot === 'function' ? (
+                        <RightSlot minEmptyHeight={puck?.isEditing ? 44 : 0} collisionAxis="dynamic" className={`flex flex-wrap items-center gap-3 ${isCard ? 'justify-center' : ''}`} />
+                    ) : null}
+                </div>
+            </div>
+        </section>
+    );
+}
 
 function createDynamicFeedBlock(opts: {
     label: string;
@@ -968,8 +1065,11 @@ function createDynamicFeedBlock(opts: {
     defaultHeading: string;
     defaultSubheading: string;
     defaultColumns: number;
+    maxLimit?: number;
+    extraFields?: Record<string, any>;
+    extraDefaultProps?: Record<string, any>;
     sampleItems: any[];
-    renderCard: (item: any, idx: number, site: any, cardStyleInfo: any) => React.ReactNode;
+    renderCard: (item: any, idx: number, site: any, cardStyleInfo: any, blockProps?: any) => React.ReactNode;
 }): ComponentConfig<any> {
     return {
         label: opts.label,
@@ -990,7 +1090,27 @@ function createDynamicFeedBlock(opts: {
             eyebrow: { type: 'text', label: 'Legacy Eyebrow Label (optional)' },
             heading: { type: 'text', label: 'Legacy Heading (optional)' },
             subheading: { type: 'textarea', label: 'Legacy Subheading (optional)' },
-            limit: { type: 'number', label: 'Max Items' },
+            layout: {
+                type: 'select',
+                label: 'Feed Layout',
+                options: [
+                    { label: 'Responsive Grid', value: 'grid' },
+                    { label: 'Horizontal Carousel', value: 'carousel' },
+                    { label: 'Compact List', value: 'compact-list' },
+                    { label: 'Stacked List', value: 'list' },
+                    { label: 'Compact Ticker Strip', value: 'ticker' },
+                ],
+            },
+            limit: { type: 'number', label: `Max Items (1 - ${opts.maxLimit || 100})` },
+            sort: {
+                type: 'select',
+                label: 'Sort Order',
+                options: [
+                    { label: 'Newest First (desc)', value: 'desc' },
+                    { label: 'Oldest First (asc)', value: 'asc' },
+                ],
+            },
+            ...(opts.extraFields || {}),
             columnsDesktop: {
                 type: 'select',
                 label: 'Desktop Columns',
@@ -1066,34 +1186,66 @@ function createDynamicFeedBlock(opts: {
             eyebrow: '',
             heading: '',
             subheading: '',
+            layout: 'grid',
             limit: opts.defaultColumns === 2 ? 4 : opts.defaultColumns,
+            sort: 'desc',
             columnsDesktop: opts.defaultColumns,
+            ...(opts.extraDefaultProps || {}),
             showViewAll: false,
             bgColor: '',
             textColor: '',
             tailwindClasses: '',
         },
-        render: ({ puck, headerSlot: HeaderSlot, itemTemplate: ItemTemplateSlot, footerSlot: FooterSlot, customEndpoint = '', useItemTemplate = false, eyebrow, heading, subheading, limit = 3, columnsDesktop = 3, showViewAll = true, bgColor = '', textColor = '', tailwindClasses = '' }: any) => {
+        render: (allBlockProps: any) => {
+            const { puck, headerSlot: HeaderSlot, itemTemplate: ItemTemplateSlot, footerSlot: FooterSlot, customEndpoint = '', useItemTemplate = false, eyebrow, heading, subheading, layout = 'grid', limit = 3, sort = 'desc', categoryId = '', columnsDesktop = 3, showViewAll = true, bgColor = '', textColor = '', tailwindClasses = '' } = allBlockProps;
             const site = useSafeTenantSite();
             const cardStyleInfo = useThemeCardStyle();
-            const [items, setItems] = useState<any[]>(site.isLive ? [] : opts.sampleItems);
-            const [loading, setLoading] = useState<boolean>(site.isLive);
-            const activeEndpoint = String(customEndpoint || opts.endpoint || '').trim().replace(/^\/+/, '');
+            const maxCap = opts.maxLimit || 100;
+            const clampedLimit = Math.min(maxCap, Math.max(1, Number(limit) || (opts.defaultColumns === 2 ? 4 : opts.defaultColumns)));
+            const normalizedSort = String(sort || '').toLowerCase() === 'asc' ? 'asc' : 'desc';
+            const activeEndpoint = buildCanonicalFeedEndpoint(opts.endpoint, customEndpoint, {
+                limit: clampedLimit,
+                sort: normalizedSort,
+                categoryId: opts.listKey === 'courses' ? categoryId : undefined,
+                maxLimit: maxCap,
+            });
+            const resolvedApiUrl = site.isLive && site.getApiEndpoint && activeEndpoint
+                ? site.getApiEndpoint(activeEndpoint)
+                : '';
+
+            const extractItems = (data: any) => {
+                if (!data) return [];
+                const list =
+                    (Array.isArray(data.data) ? data.data : null) ||
+                    data.payload?.[opts.listKey] ||
+                    data.paylod?.[opts.listKey] ||
+                    data[opts.listKey] ||
+                    data.records ||
+                    data.courses ||
+                    [];
+                return Array.isArray(list) ? list : [];
+            };
+
+            const initialCached = resolvedApiUrl ? getSyncedTenantPublicApiCache(resolvedApiUrl) : null;
+            const [items, setItems] = useState<any[]>(() =>
+                site.isLive ? (initialCached ? extractItems(initialCached) : []) : opts.sampleItems
+            );
+            const [loading, setLoading] = useState<boolean>(() => Boolean(site.isLive && !initialCached));
 
             useEffect(() => {
-                if (!site.isLive || !site.getApiEndpoint || !activeEndpoint) return;
+                if (!site.isLive || !resolvedApiUrl) return;
+                const cached = getSyncedTenantPublicApiCache(resolvedApiUrl);
+                if (cached) {
+                    setItems(extractItems(cached));
+                    setLoading(false);
+                    return;
+                }
                 let cancelled = false;
-                fetchTenantPublicApiCached(site.getApiEndpoint(activeEndpoint))
+                setLoading(true);
+                fetchTenantPublicApiCached(resolvedApiUrl)
                     .then((data) => {
                         if (cancelled || !data) return;
-                        const list =
-                            data.payload?.[opts.listKey] ||
-                            data.paylod?.[opts.listKey] ||
-                            data[opts.listKey] ||
-                            data.records ||
-                            data.courses ||
-                            [];
-                        setItems(Array.isArray(list) ? list : []);
+                        setItems(extractItems(data));
                     })
                     .catch(() => {})
                     .finally(() => {
@@ -1102,11 +1254,15 @@ function createDynamicFeedBlock(opts: {
                 return () => {
                     cancelled = true;
                 };
-            }, [site.isLive, site.getApiEndpoint, activeEndpoint]);
+            }, [site.isLive, resolvedApiUrl]);
 
-            const visible = (site.isLive ? items : opts.sampleItems).slice(0, Math.max(1, Number(limit) || 4));
+            const visible = (site.isLive ? items : opts.sampleItems).slice(0, clampedLimit);
             const gridClass = getResponsiveGridClass(1, Math.min(2, columnsDesktop), columnsDesktop);
             const secStyle = resolveTailwindBoxStyle({ bgColor, textColor, tailwindClasses });
+            const resolvedLayout =
+                layout === 'ticker' || layout === 'list' || layout === 'carousel' || layout === 'compact-list'
+                    ? layout
+                    : 'grid';
 
             return (
                 <section ref={puck?.dragRef} className={`w-full bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 py-14 sm:py-16 px-4 sm:px-6 lg:px-8 ${secStyle.className}`} style={secStyle.style}>
@@ -1162,9 +1318,61 @@ function createDynamicFeedBlock(opts: {
                                     ))}
                                 </div>
                             )
+                        ) : resolvedLayout === 'ticker' ? (
+                            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div className="flex flex-wrap items-center gap-3 min-w-0">
+                                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 shrink-0">
+                                        {opts.defaultEyebrow}
+                                    </span>
+                                    {visible.map((item: any, idx: number) => (
+                                        <Link
+                                            key={item.id || idx}
+                                            href={site.resolveHref(`${opts.viewAllHref}/${item.slug || item.id}`)}
+                                            draggable={false}
+                                            onClick={(e) => {
+                                                if (puck?.isEditing) e.preventDefault();
+                                            }}
+                                            className="text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 hover:text-primary truncate transition-colors"
+                                        >
+                                            {idx > 0 ? ' • ' : ''}
+                                            {item.title || item.name || 'Untitled'}
+                                        </Link>
+                                    ))}
+                                </div>
+                                <Link
+                                    href={site.resolveHref(opts.viewAllHref)}
+                                    draggable={false}
+                                    onClick={(e) => {
+                                        if (puck?.isEditing) e.preventDefault();
+                                    }}
+                                    className="text-xs font-semibold text-primary hover:underline shrink-0"
+                                >
+                                    {opts.viewAllText} &rarr;
+                                </Link>
+                            </div>
+                        ) : resolvedLayout === 'carousel' ? (
+                            <div className="flex gap-5 overflow-x-auto pb-3 snap-x snap-mandatory">
+                                {visible.map((item: any, idx: number) => (
+                                    <div key={item.id || idx} className="min-w-[270px] sm:min-w-[310px] snap-start shrink-0">
+                                        {opts.renderCard(item, idx, site, cardStyleInfo, allBlockProps)}
+                                    </div>
+                                ))}
+                            </div>
+                        ) : resolvedLayout === 'compact-list' ? (
+                            <div className="divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
+                                {visible.map((item: any, idx: number) => (
+                                    <div key={item.id || idx} className="p-4 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+                                        {opts.renderCard(item, idx, site, cardStyleInfo, { ...allBlockProps, compactRow: true })}
+                                    </div>
+                                ))}
+                            </div>
+                        ) : resolvedLayout === 'list' ? (
+                            <div className="flex flex-col gap-3">
+                                {visible.map((item: any, idx: number) => opts.renderCard(item, idx, site, cardStyleInfo, allBlockProps))}
+                            </div>
                         ) : (
                             <div className={`grid ${gridClass} gap-5`}>
-                                {visible.map((item: any, idx: number) => opts.renderCard(item, idx, site, cardStyleInfo))}
+                                {visible.map((item: any, idx: number) => opts.renderCard(item, idx, site, cardStyleInfo, allBlockProps))}
                             </div>
                         )}
 
@@ -1287,20 +1495,59 @@ export const DynamicClubsBlock = createDynamicFeedBlock({
     renderCard: (item, idx) => <ClubCard key={item.id || idx} club={item} />,
 });
 
-function DynamicCourseItemCard({ course, site, cardStyleInfo }: any) {
+function DynamicCourseItemCard({ course, site, cardStyleInfo, showPrice = true, showEnrollButton = true, compactRow = false }: any) {
   const { t: __t } = useTranslation('common');
     const storedCard = useStoredThemeCard('course', course, course ? `/courses/${course.slug || course.id}` : undefined);
-    if (storedCard) return <>{storedCard}</>;
+    if (storedCard && !compactRow) return <>{storedCard}</>;
+    const courseHref = site.resolveHref(`/courses/${course.slug || course.id}`);
+    const thumbSrc = course.thumbnail_url ? sanitizeSafeUrl(course.thumbnail_url, '', { allowDataImage: true }) : '';
+    const priceLabel = course.is_free || Number(course.price || 0) <= 0
+        ? 'Free'
+        : `${course.currency_symbol || course.currency_code || course.currency || 'BDT'} ${Number(course.price).toLocaleString()}`;
+
+    if (compactRow) {
+        return (
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="min-w-0 space-y-0.5">
+                    <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-primary/10 text-primary">
+                            {course.level || course.category || 'Course'}
+                        </span>
+                        {course.class_name && <span className="text-[11px] text-slate-500">{course.class_name}</span>}
+                    </div>
+                    <Link href={courseHref} className="text-sm font-semibold text-slate-900 dark:text-white hover:text-primary block truncate">
+                        {course.title}
+                    </Link>
+                    {(course.primary_teacher_name || course.instructor_name) && (
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                            {__t("Instructor")}{":"}{' '}{course.primary_teacher_name || course.instructor_name}
+                        </p>
+                    )}
+                </div>
+                <div className="flex items-center gap-3 shrink-0">
+                    {showPrice !== false && (
+                        <span className="font-mono text-xs font-semibold text-slate-900 dark:text-white">{priceLabel}</span>
+                    )}
+                    {showEnrollButton !== false && (
+                        <Link href={courseHref} className="px-3.5 py-1.5 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold">
+                            {__t("Enroll")} &rarr;
+                        </Link>
+                    )}
+                </div>
+            </div>
+        );
+    }
+
     return (
         <Link
-            href={site.resolveHref(`/courses/${course.slug || course.id}`)}
+            href={courseHref}
             style={cardStyleInfo.cardStyle}
             className={`group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden flex flex-col justify-between h-full ${cardStyleInfo.cardClassName}`}
         >
             <div>
-                {course.thumbnail_url && cardStyleInfo.showImages && (
+                {thumbSrc && cardStyleInfo.showImages && (
                     <div className={`w-full ${cardStyleInfo.imageAspectClass} bg-slate-100 dark:bg-slate-800 overflow-hidden`}>
-                        <img draggable={false} src={course.thumbnail_url} alt={course.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                        <img draggable={false} src={thumbSrc} alt={course.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                     </div>
                 )}
                 <div className={`p-5 space-y-2 ${cardStyleInfo.paddingClassName}`}>
@@ -1317,14 +1564,16 @@ function DynamicCourseItemCard({ course, site, cardStyleInfo }: any) {
                     )}
                 </div>
             </div>
-            <div className="px-5 py-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-semibold">
-                <span className="font-mono text-slate-900 dark:text-white">
-                    {course.is_free || Number(course.price || 0) <= 0
-                        ? 'Free'
-                        : `${course.currency_symbol || course.currency_code || course.currency || 'BDT'} ${Number(course.price).toLocaleString()}`}
-                </span>
-                <span className="text-primary">{__t("View Course")}{" →"}</span>
-            </div>
+            {(showPrice !== false || showEnrollButton !== false) && (
+                <div className="px-5 py-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-semibold">
+                    {showPrice !== false ? (
+                        <span className="font-mono text-slate-900 dark:text-white">{priceLabel}</span>
+                    ) : <span />}
+                    {showEnrollButton !== false && (
+                        <span className="text-primary">{__t("View Course")}{" →"}</span>
+                    )}
+                </div>
+            )}
         </Link>
     );
 }
@@ -1339,13 +1588,46 @@ export const DynamicCoursesBlock = createDynamicFeedBlock({
     defaultHeading: 'Featured Courses & Programs',
     defaultSubheading: 'Structured academic courses and skill tracks available for enrollment.',
     defaultColumns: 3,
+    maxLimit: 50,
+    extraFields: {
+        categoryId: { type: 'text', label: 'Class / Subject ID Filter (optional)' },
+        showPrice: {
+            type: 'radio',
+            label: 'Show Course Fee',
+            options: [
+                { label: 'Show Price', value: true },
+                { label: 'Hide Price', value: false },
+            ],
+        },
+        showEnrollButton: {
+            type: 'radio',
+            label: 'Show Enroll Action',
+            options: [
+                { label: 'Show Button', value: true },
+                { label: 'Hide Button', value: false },
+            ],
+        },
+    },
+    extraDefaultProps: {
+        categoryId: '',
+        showPrice: true,
+        showEnrollButton: true,
+    },
     sampleItems: [
         { id: 1, title: 'Foundations of Higher Mathematics', slug: 'higher-math', level: 'Intermediate', price: 1500, currency: 'BDT', instructor_name: 'Nadia Karim' },
         { id: 2, title: 'Full-Stack Web & Algorithms', slug: 'fullstack-web', level: 'Beginner', price: 2400, currency: 'BDT', instructor_name: 'Prof. Mahmud Hasan' },
         { id: 3, title: 'Physics Problem Solving Lab', slug: 'physics-lab', level: 'Advanced', price: 1800, currency: 'BDT', instructor_name: 'Dr. Farhana Rahman' },
     ],
-    renderCard: (course, idx, site, cardStyleInfo) => (
-        <DynamicCourseItemCard key={course.id || idx} course={course} site={site} cardStyleInfo={cardStyleInfo} />
+    renderCard: (course, idx, site, cardStyleInfo, blockProps) => (
+        <DynamicCourseItemCard
+            key={course.id || idx}
+            course={course}
+            site={site}
+            cardStyleInfo={cardStyleInfo}
+            showPrice={blockProps?.showPrice !== false}
+            showEnrollButton={blockProps?.showEnrollButton !== false}
+            compactRow={Boolean(blockProps?.compactRow)}
+        />
     ),
 });
 

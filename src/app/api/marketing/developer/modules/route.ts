@@ -77,7 +77,6 @@ function formatTableToModuleTitle(tableName: any) {
         user_roles: 'User Role Assignments',
         settings: 'Settings & Custom Domain',
         modules: 'Website Modules',
-        home_modules: 'Tenant Home Modules (Public Frontend)',
         control_modules: 'Tenant Control Modules (Staff Panel Workstations)',
         packages: 'Subscription Packages',
         packages_feature: 'Package Features Mapping',
@@ -269,7 +268,7 @@ export async function GET(request: any) {
             }
             const isPrimary = isWebsiteModule &&
                 !isChildOrRelation &&
-                !['website_modules', 'website_home_modules', 'website_control_modules'].includes(t.table_name);
+                !['website_modules', 'website_control_modules'].includes(t.table_name);
             return {
                 table_name: t.table_name,
                 module_title: formatTableToModuleTitle(t.table_name),
@@ -310,12 +309,10 @@ export async function GET(request: any) {
         else if (filter === 'legacy') {
             filteredModules = legacyModules;
         }
-        const [homeRes, ctrlRes, devModsRes] = await Promise.all([
-            queryDb('SELECT * FROM website_home_modules ORDER BY display_order ASC, id ASC').catch(() => ({ rows: [] })),
+        const [ctrlRes, devModsRes] = await Promise.all([
             queryDb('SELECT * FROM website_control_modules ORDER BY category ASC, display_order ASC, id ASC').catch(() => ({ rows: [] })),
             queryDb('SELECT * FROM modules ORDER BY sort_order ASC, id ASC').catch(() => ({ rows: [] })),
         ]);
-        const homeModulesList = homeRes.rows || [];
         const controlModulesList = ctrlRes.rows || [];
         const developerModulesList = devModsRes.rows || [];
         return NextResponse.json({
@@ -326,14 +323,12 @@ export async function GET(request: any) {
                 website: websiteModules.length,
                 platform: platformModules.length,
                 legacy: legacyModules.length,
-                home_modules: homeModulesList.length,
                 control_modules: controlModulesList.length,
                 developer_modules: developerModulesList.length,
             },
             filter,
             modules: filteredModules,
             available_modules: selectableModules,
-            home_modules: homeModulesList,
             control_modules: controlModulesList,
             developer_modules: developerModulesList,
         });

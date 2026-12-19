@@ -1,0 +1,80 @@
+-- ============================================================================
+-- MODULAR VIRTUAL THEME FILE SYSTEM (theme_files & custom_theme_files)
+-- Replaces hardcoded page blueprints with virtual folders/files per theme.
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS theme_files (
+    id BIGSERIAL PRIMARY KEY,
+    theme_id BIGINT NOT NULL REFERENCES website_themes(id) ON DELETE CASCADE,
+    folder_path VARCHAR(120) NOT NULL DEFAULT 'pages',
+    file_name VARCHAR(150) NOT NULL,
+    file_kind VARCHAR(20) NOT NULL CHECK (file_kind IN ('layout', 'partial', 'page', 'style')),
+    route_path VARCHAR(255),
+    layout_file_id BIGINT REFERENCES theme_files(id) ON DELETE SET NULL,
+    data_bindings JSONB NOT NULL DEFAULT '[]'::jsonb,
+    content TEXT NOT NULL DEFAULT '',
+    meta_title VARCHAR(255),
+    meta_description TEXT,
+    is_homepage BOOLEAN NOT NULL DEFAULT FALSE,
+    is_published BOOLEAN NOT NULL DEFAULT TRUE,
+    sort_order INT NOT NULL DEFAULT 0,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_theme_files_path
+    ON theme_files (theme_id, folder_path, file_name);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_theme_files_route
+    ON theme_files (theme_id, route_path)
+    WHERE route_path IS NOT NULL;
+
+CREATE INDEX IF NOT EXISTS idx_theme_files_kind_sort
+    ON theme_files (theme_id, file_kind, sort_order, id);
+
+CREATE INDEX IF NOT EXISTS idx_theme_files_layout
+    ON theme_files (layout_file_id);
+
+CREATE OR REPLACE TRIGGER update_theme_files_updated_at
+    BEFORE UPDATE ON theme_files
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS custom_theme_files (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    custom_theme_id BIGINT NOT NULL REFERENCES custom_themes(id) ON DELETE CASCADE,
+    source_file_id BIGINT REFERENCES theme_files(id) ON DELETE SET NULL,
+    folder_path VARCHAR(120) NOT NULL DEFAULT 'pages',
+    file_name VARCHAR(150) NOT NULL,
+    file_kind VARCHAR(20) NOT NULL CHECK (file_kind IN ('layout', 'partial', 'page', 'style')),
+    route_path VARCHAR(255),
+    layout_file_id BIGINT REFERENCES custom_theme_files(id) ON DELETE SET NULL,
+    data_bindings JSONB NOT NULL DEFAULT '[]'::jsonb,
+    content TEXT NOT NULL DEFAULT '',
+    meta_title VARCHAR(255),
+    meta_description TEXT,
+    is_homepage BOOLEAN NOT NULL DEFAULT FALSE,
+    is_published BOOLEAN NOT NULL DEFAULT TRUE,
+    sort_order INT NOT NULL DEFAULT 0,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_custom_theme_files_path
+    ON custom_theme_files (custom_theme_id, folder_path, file_name);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_custom_theme_files_route
+    ON custom_theme_files (custom_theme_id, route_path)
+    WHERE route_path IS NOT NULL;
+
+CREATE INDEX IF NOT EXISTS idx_custom_theme_files_website_kind
+    ON custom_theme_files (website_id, custom_theme_id, file_kind, sort_order, id);
+
+CREATE INDEX IF NOT EXISTS idx_custom_theme_files_layout
+    ON custom_theme_files (layout_file_id);
+
+CREATE OR REPLACE TRIGGER update_custom_theme_files_updated_at
+    BEFORE UPDATE ON custom_theme_files
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();

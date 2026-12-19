@@ -2,6 +2,7 @@ import { query, queryDb } from '../database/db';
 import { ensureLifecycleSynced, isSubscriptionActiveRecord } from '../database/websiteLifecycle';
 import {
   getWebsiteDomain,
+  isValidHostname,
   DEFAULT_CACHE_TTL_MS,
   DEFAULT_NEGATIVE_CACHE_TTL_MS,
   DEFAULT_REDIS_TTL_SEC,
@@ -17,6 +18,7 @@ import {
   setWebsiteContextCache,
   fetchWebsiteAcademicConfigCache,
   invalidateWebsiteAcademicConfigCache,
+  invalidateWebsiteThemeAndPagesCache,
 } from '../redis/redisClient';
 import { expandModuleKeys } from '../modules/moduleMappings';
 import { normalizeAcademicConfig } from '../modules/academicConfig';
@@ -215,7 +217,6 @@ export async function extractWebsiteIdentifier(request: any, context?: any): Pro
         url.searchParams.get('domain') ||
         url.searchParams.get('slug') ||
         url.searchParams.get('subdomain') ||
-        url.searchParams.get('websiteId') ||
         url.searchParams.get('tenant');
       if (queryParam) {
         const raw = queryParam.trim().toLowerCase().split(':')[0];
@@ -311,6 +312,7 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
        OR EXISTS (
             SELECT 1 FROM website_domains wd 
             WHERE wd.website_id = w.id 
+              AND (wd.domain_type != 'custom_domain' OR COALESCE(wd.is_verified, FALSE) = TRUE)
               AND (
                 LOWER(wd.domain) = $1 
                 OR LOWER(wd.domain) = $2 
@@ -354,9 +356,6 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
     let allowedControlModules: any[] = [];
     let allowedControlModulePaths: string[] = [];
     let allowedControlModuleSlugs: string[] = [];
-    let allowedHomeModules: any[] = [];
-    let allowedHomeModulePaths: string[] = [];
-    let allowedHomeModuleSlugs: string[] = [];
     let packageInfo: any = null;
 
     const loadFreshModuleBundle = async () => {
@@ -410,45 +409,7 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
                     WHERE pcm.package_id = p.id AND cm.is_active = TRUE
                   ),
                   ARRAY[]::varchar[]
-                ) AS allowed_control_module_slugs,
-                COALESCE(
-                  (
-                    SELECT json_agg(
-                      json_build_object(
-                        'id', hm.id,
-                        'slug', hm.slug,
-                        'name', hm.name,
-                        'path', hm.path,
-                        'category', hm.category,
-                        'description', hm.description,
-                        'icon', hm.icon,
-                        'is_active', hm.is_active
-                      ) ORDER BY hm.display_order ASC, hm.id ASC
-                    )
-                    FROM package_home_modules phm
-                    JOIN website_home_modules hm ON hm.id = phm.home_module_id
-                    WHERE phm.package_id = p.id AND hm.is_active = TRUE
-                  ),
-                  '[]'::json
-                ) AS allowed_home_modules,
-                COALESCE(
-                  (
-                    SELECT array_agg(DISTINCT hm.path ORDER BY hm.path ASC)
-                    FROM package_home_modules phm
-                    JOIN website_home_modules hm ON hm.id = phm.home_module_id
-                    WHERE phm.package_id = p.id AND hm.is_active = TRUE
-                  ),
-                  ARRAY[]::varchar[]
-                ) AS allowed_home_module_paths,
-                COALESCE(
-                  (
-                    SELECT array_agg(DISTINCT hm.slug ORDER BY hm.slug ASC)
-                    FROM package_home_modules phm
-                    JOIN website_home_modules hm ON hm.id = phm.home_module_id
-                    WHERE phm.package_id = p.id AND hm.is_active = TRUE
-                  ),
-                  ARRAY[]::varchar[]
-                ) AS allowed_home_module_slugs
+                ) AS allowed_control_module_slugs
          FROM subscriptions s
          JOIN packages p ON p.id = s.package_id
          WHERE (
@@ -477,9 +438,6 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
           allowedControlModules: pRow.allowed_control_modules || [],
           allowedControlModulePaths: pRow.allowed_control_module_paths || [],
           allowedControlModuleSlugs: pRow.allowed_control_module_slugs || [],
-          allowedHomeModules: pRow.allowed_home_modules || [],
-          allowedHomeModulePaths: pRow.allowed_home_module_paths || [],
-          allowedHomeModuleSlugs: pRow.allowed_home_module_slugs || [],
         }));
         const subIsActive = isSubscriptionActiveRecord({
           status: pRow.subscription_status,
@@ -487,7 +445,7 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
           grace_period: pRow.grace_period,
         });
         return {
-          _moduleVersion: 3,
+          _moduleVersion: 4,
           hasSubscription: true,
           subIsActive,
           subscription_id: pRow.subscription_id,
@@ -537,20 +495,15 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
           allowedControlModules: cachedPkgModules.allowedControlModules || pRow.allowed_control_modules || [],
           allowedControlModulePaths: cachedPkgModules.allowedControlModulePaths || pRow.allowed_control_module_paths || [],
           allowedControlModuleSlugs: cachedPkgModules.allowedControlModuleSlugs || pRow.allowed_control_module_slugs || [],
-          allowedHomeModules: cachedPkgModules.allowedHomeModules || pRow.allowed_home_modules || [],
-          allowedHomeModulePaths: cachedPkgModules.allowedHomeModulePaths || pRow.allowed_home_module_paths || [],
-          allowedHomeModuleSlugs: cachedPkgModules.allowedHomeModuleSlugs || pRow.allowed_home_module_slugs || [],
         };
       }
 
-      const [fallbackControl, fallbackHome]: [any, any] = await Promise.all([
-        query(`SELECT id, slug, name, path, category, description, icon, is_active FROM website_control_modules WHERE is_active = TRUE ORDER BY display_order ASC, id ASC`).catch(() => ({ rows: [] })),
-        query(`SELECT id, slug, name, path, category, description, icon, is_active FROM website_home_modules WHERE is_active = TRUE ORDER BY display_order ASC, id ASC`).catch(() => ({ rows: [] }))
-      ]);
+      const fallbackControl: any = await query(
+        `SELECT id, slug, name, path, category, description, icon, is_active FROM website_control_modules WHERE is_active = TRUE ORDER BY display_order ASC, id ASC`
+      ).catch(() => ({ rows: [] }));
       const fbControlRows = fallbackControl.rows || [];
-      const fbHomeRows = fallbackHome.rows || [];
       return {
-        _moduleVersion: 2,
+        _moduleVersion: 4,
         hasSubscription: false,
         subIsActive: false,
         subscription_id: null,
@@ -561,9 +514,6 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
         allowedControlModules: fbControlRows,
         allowedControlModulePaths: fbControlRows.map((m: any) => m.path).filter(Boolean),
         allowedControlModuleSlugs: fbControlRows.map((m: any) => m.slug).filter(Boolean),
-        allowedHomeModules: fbHomeRows,
-        allowedHomeModulePaths: fbHomeRows.map((m: any) => m.path).filter(Boolean),
-        allowedHomeModuleSlugs: fbHomeRows.map((m: any) => m.slug).filter(Boolean),
       };
     };
 
@@ -585,7 +535,7 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
     ]);
 
     let moduleBundle = moduleBundleResult.status === 'fulfilled' ? moduleBundleResult.value : null;
-    if (moduleBundle && moduleBundle._moduleVersion !== 3) {
+    if (moduleBundle && moduleBundle._moduleVersion !== 4) {
       await invalidateWebsiteModulesCache(website.id).catch(() => {});
       moduleBundle = await raceTimeout(
         fetchWebsiteModulesCache(website.id, loadFreshModuleBundle),
@@ -631,9 +581,6 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
       allowedControlModules = moduleBundle.allowedControlModules || [];
       allowedControlModulePaths = moduleBundle.allowedControlModulePaths || [];
       allowedControlModuleSlugs = moduleBundle.allowedControlModuleSlugs || [];
-      allowedHomeModules = moduleBundle.allowedHomeModules || [];
-      allowedHomeModulePaths = moduleBundle.allowedHomeModulePaths || [];
-      allowedHomeModuleSlugs = moduleBundle.allowedHomeModuleSlugs || [];
     } else if (moduleBundleResult.status === 'rejected') {
       console.warn('[websiteResolver] Error loading package modules:', moduleBundleResult.reason?.message || moduleBundleResult.reason);
       if (isWebsiteExpiryExpired || !isWebsiteStatusActive) {
@@ -673,10 +620,6 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
     website.allowed_control_module_paths = allowedControlModulePaths;
     website.allowed_control_module_slugs = allowedControlModuleSlugs;
 
-    website.allowed_home_modules = allowedHomeModules;
-    website.allowed_home_module_paths = allowedHomeModulePaths;
-    website.allowed_home_module_slugs = allowedHomeModuleSlugs;
-
     website.allowed_modules = allowedControlModules;
     website.allowed_module_slugs = allowedControlModuleSlugs;
     website.allowedModules = allowedControlModuleSlugs;
@@ -701,7 +644,7 @@ export async function resolveWebsite(identifier: string | number, options: any =
   if (!identifier) return null;
 
   const cleanId = String(identifier).trim().toLowerCase().split(':')[0];
-  if (!cleanId) return null;
+  if (!cleanId || !isValidHostname(cleanId)) return null;
 
   const now = Date.now();
   const bypassCache = options.bypassCache === true;
@@ -842,6 +785,7 @@ export async function invalidateWebsiteCache(identifier?: string | number | null
       removeWebsiteFromRedis(),
       invalidateWebsiteModulesCache(),
       invalidateWebsiteAcademicConfigCache(),
+      invalidateWebsiteThemeAndPagesCache(),
     ]);
     return;
   }
@@ -902,6 +846,7 @@ export async function invalidateWebsiteCache(identifier?: string | number | null
     removeWebsiteAliasesFromRedis(Array.from(aliases), matchedWebsiteId),
     invalidateWebsiteModulesCache(matchedWebsiteId || cleanId),
     invalidateWebsiteAcademicConfigCache(matchedWebsiteId || cleanId),
+    invalidateWebsiteThemeAndPagesCache(matchedWebsiteId || cleanId),
   ]);
 }
 
@@ -935,9 +880,8 @@ export async function hasTenantModuleAllowance(websiteOrId: any, moduleSlug: str
     const controlSlugs = Array.isArray(w?.allowed_control_module_slugs)
       ? w.allowed_control_module_slugs
       : (Array.isArray(w?.allowed_module_slugs) ? w.allowed_module_slugs : []);
-    const homeSlugs = Array.isArray(w?.allowed_home_module_slugs) ? w.allowed_home_module_slugs : [];
     const slugSet = new Set(
-      [...controlSlugs, ...homeSlugs].map((s: any) => String(s || '').trim().toLowerCase()).filter(Boolean)
+      controlSlugs.map((s: any) => String(s || '').trim().toLowerCase()).filter(Boolean)
     );
     if (slugSet.size === 0 && Array.isArray(w?.allowed_control_modules)) {
       for (const m of w.allowed_control_modules) {

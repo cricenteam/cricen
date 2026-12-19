@@ -556,7 +556,7 @@ export default function WebsiteDetailsPage({ params }: any) {
         </div>
       </div>);
     }
-    const { website, creator, package: pkg, subscription, control_modules = [], home_modules = [], all_control_modules = [], all_home_modules = [], purchases = [], creators = [], creator_subscriptions = [], domains = [], website_information: wiData } = data;
+    const { website, creator, package: pkg, subscription, control_modules = [], all_control_modules = [], purchases = [], creators = [], creator_subscriptions = [], domains = [], website_information: wiData } = data;
     const isOnline = website.is_published;
     const isMaintenance = Boolean(website.is_maintenance_mode);
     const visitUrl = website.custom_domain && website.custom_domain_verified
@@ -765,7 +765,7 @@ export default function WebsiteDetailsPage({ params }: any) {
         <button type="button" onClick={() => setActiveTab('modules')} className={`pb-2.5 px-3 text-xs font-semibold border-b-2 whitespace-nowrap cursor-pointer transition-colors ${activeTab === 'modules'
             ? 'border-slate-900 text-slate-900 dark:border-white dark:text-white'
             : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}>
-          Modules &amp; Entitlements ({control_modules.length + home_modules.length})
+          Modules &amp; Entitlements ({control_modules.length})
         </button>
         <button type="button" onClick={() => setActiveTab('billing')} className={`pb-2.5 px-3 text-xs font-semibold border-b-2 whitespace-nowrap cursor-pointer transition-colors ${activeTab === 'billing'
             ? 'border-slate-900 text-slate-900 dark:border-white dark:text-white'
@@ -1516,30 +1516,6 @@ export default function WebsiteDetailsPage({ params }: any) {
                     </div>
                     {cm.description && (<p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2">{cm.description}</p>)}
                     <span className="text-[10px] font-mono text-slate-400 block">{t("Path")}{":"}{' '}{cm.path || cm.slug}</span>
-                  </div>)))}
-            </div>
-          </div>
-
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-6 shadow-xs space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-              <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                  Front Public Home Modules ({home_modules.length} {t("Included")}{")"}</h3>
-                <p className="text-xs text-slate-500">
-                  {t("Public landing page sections and visitor modules granted through the active package.")}</p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-              {home_modules.length === 0 ? (<div className="col-span-full py-6 text-center text-slate-400 text-xs">
-                  {t("No home modules attached. Link an active package subscription to entitle modules.")}</div>) : (home_modules.map((hm: any) => (<div key={hm.id} className="p-3.5 rounded border border-primary/25 dark:border-primary bg-slate-50/60 dark:bg-slate-800/40 space-y-1">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-slate-900 dark:text-white">{hm.name}</span>
-                      <span className="px-1.5 py-0.2 rounded text-[8px] font-bold uppercase bg-primary/10 text-primary dark:bg-primary/90 dark:text-primary/80">
-                        {t("Active")}</span>
-                    </div>
-                    {hm.description && (<p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2">{hm.description}</p>)}
-                    <span className="text-[10px] font-mono text-slate-400 block">{t("Path")}{":"}{' '}{hm.path || hm.slug}</span>
                   </div>)))}
             </div>
           </div>

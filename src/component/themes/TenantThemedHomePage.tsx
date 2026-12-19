@@ -2,14 +2,25 @@
 import React from 'react';
 import { useTenantTheme } from './TenantThemeContext';
 import { PuckPageRenderer } from './ThemeRenderer';
+import { ThemePageRecord } from 'src/lib/themes/types';
 import useTranslation from 'next-translate/useTranslation';
 
-export default function TenantThemedHomePage({ fallback }: { fallback?: React.ReactNode }) {
-  const { t } = useTranslation('common');
+export default function TenantThemedHomePage({
+    fallback,
+    initialHomepage,
+    initialDataMap,
+}: {
+    fallback?: React.ReactNode;
+    initialHomepage?: ThemePageRecord | null;
+    initialDataMap?: Record<string, any>;
+}) {
+    const { t } = useTranslation('common');
     const { hasCustomTheme, homepage } = useTenantTheme();
 
-    if (hasCustomTheme && homepage && Array.isArray(homepage.puck_data?.content)) {
-        return <PuckPageRenderer data={homepage.puck_data} />;
+    const activeHomepage = initialHomepage || (hasCustomTheme ? homepage : null);
+
+    if (activeHomepage && Array.isArray(activeHomepage.puck_data?.content)) {
+        return <PuckPageRenderer data={activeHomepage.puck_data} initialDataMap={initialDataMap} />;
     }
 
     if (fallback) {

@@ -619,18 +619,6 @@ export default function SubscriptionDetailsPage({ params }: any) {
               <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
                 <div>
                   <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-2">
-                    Connected Home Modules ({Array.isArray(pkg?.home_modules) ? pkg.home_modules.length : 0})
-                  </span>
-                  {Array.isArray(pkg?.home_modules) && pkg.home_modules.length > 0 ? (<div className="flex flex-wrap gap-1.5">
-                      {pkg.home_modules.map((hm: any) => (<span key={hm.id || hm.slug} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-primary/10 dark:bg-primary/90 border border-primary/25 dark:border-primary text-primary dark:text-primary/80 text-[11px] font-medium">
-                          <span>{hm.name}</span>
-                          <span className="text-[10px] opacity-75 font-mono">{hm.path}</span>
-                        </span>))}
-                    </div>) : (<p className="text-[11px] text-slate-400 italic">{t("No home modules linked to this subscription package.")}</p>)}
-                </div>
-
-                <div>
-                  <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-2">
                     Connected Control Modules ({Array.isArray(pkg?.control_modules) ? pkg.control_modules.length : 0})
                   </span>
                   {Array.isArray(pkg?.control_modules) && pkg.control_modules.length > 0 ? (<div className="flex flex-wrap gap-1.5">

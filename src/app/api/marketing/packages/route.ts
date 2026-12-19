@@ -60,8 +60,6 @@ function formatPackageRecord(p: any) {
         sort_order: Number(p.sort_order ?? 0),
         features,
         package_features: Array.isArray(p.package_features) ? p.package_features : [],
-        home_modules: Array.isArray(p.home_modules) ? p.home_modules : [],
-        home_module_ids: Array.isArray(p.home_module_ids) ? p.home_module_ids : [],
         control_modules: Array.isArray(p.control_modules) ? p.control_modules : [],
         control_module_ids: Array.isArray(p.control_module_ids) ? p.control_module_ids : [],
     };
@@ -90,34 +88,6 @@ export async function GET(request: any) {
                ),
                '[]'::json
              ) AS package_features,
-             COALESCE(
-               (
-                 SELECT json_agg(
-                   json_build_object(
-                     'id', hm.id,
-                     'name', hm.name,
-                     'slug', hm.slug,
-                     'path', hm.path,
-                     'category', hm.category,
-                     'description', hm.description,
-                     'icon', hm.icon,
-                     'is_active', hm.is_active
-                   ) ORDER BY hm.display_order ASC, hm.id ASC
-                 )
-                 FROM package_home_modules phm
-                 JOIN website_home_modules hm ON phm.home_module_id = hm.id
-                 WHERE phm.package_id = p.id
-               ),
-               '[]'::json
-             ) AS home_modules,
-             COALESCE(
-               (
-                 SELECT json_agg(phm.home_module_id ORDER BY phm.home_module_id ASC)
-                 FROM package_home_modules phm
-                 WHERE phm.package_id = p.id
-               ),
-               '[]'::json
-             ) AS home_module_ids,
              COALESCE(
                (
                  SELECT json_agg(

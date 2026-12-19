@@ -351,7 +351,6 @@ export async function GET(request: any) {
 
       const site = singleRes.rows[0];
       const pkgModulesBundle = await getPackageModulesBundle(site.package_id || null).catch(() => null);
-      const allowedHomeModules = pkgModulesBundle?.home_modules || [];
       const allowedControlModules = pkgModulesBundle?.control_modules || [];
 
       site.package = {
@@ -379,9 +378,6 @@ export async function GET(request: any) {
         subscription_billing_cycle: site.subscription_billing_cycle,
         subscription_period_end: site.subscription_period_end,
       };
-      site.allowed_home_modules = allowedHomeModules;
-      site.allowed_home_module_paths = pkgModulesBundle?.home_module_paths || [];
-      site.allowed_home_module_slugs = pkgModulesBundle?.home_module_slugs || [];
       site.allowed_control_modules = allowedControlModules;
       site.is_available_student_panel = site.package.is_available_student_panel;
       site.is_available_teacher_panel = site.package.is_available_teacher_panel;

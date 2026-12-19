@@ -4,7 +4,8 @@ import { Config, Viewports } from '@puckeditor/core';
 import { ThemeSurface } from 'src/lib/themes/types';
 import { useTenantTheme } from 'src/component/themes/TenantThemeContext';
 import { calculateColorShades } from 'src/lib/utils/colors';
-import { NORMAL_SYSTEM_SANS_STACK } from 'src/lib/themes/fonts';
+import { getWebsiteFontStack, NORMAL_SYSTEM_SANS_STACK } from 'src/lib/themes/fonts';
+import { sanitizeCustomCss } from 'src/lib/themes/validation';
 import {
     NavbarHeaderBlock,
     NavbarAnnouncementBlock,
@@ -179,12 +180,18 @@ function ThemeRootCanvas({
     const { designTokens, cardStyles, previewDarkMode } = useTenantTheme();
     const primaryShades = calculateColorShades(designTokens?.primaryColor, '#1e40af');
     const secondaryShades = calculateColorShades(designTokens?.secondaryColor, '#0f172a');
-    const headingStack = NORMAL_SYSTEM_SANS_STACK;
-    const bodyStack = NORMAL_SYSTEM_SANS_STACK;
-    const customCss = [designTokens?.customCss || '', cardStyles?.customCss || ''].filter(Boolean).join('\n');
+    const headingStack = getWebsiteFontStack(designTokens?.headingFont, NORMAL_SYSTEM_SANS_STACK);
+    const bodyStack = getWebsiteFontStack(designTokens?.bodyFont, NORMAL_SYSTEM_SANS_STACK);
+    const customCss = sanitizeCustomCss(
+        [designTokens?.customCss || '', cardStyles?.customCss || ''].filter(Boolean).join('\n')
+    );
 
     const scopedCss = `
       .tenant-home-theme-scope {
+        --brand-primary: ${primaryShades.base};
+        --brand-secondary: ${secondaryShades.base};
+        --brand-accent: ${designTokens?.accentColor || '#f59e0b'};
+        --font-heading: ${headingStack};
         --primary: ${primaryShades.base};
         --primary-light: ${primaryShades.light};
         --primary-dark: ${primaryShades.dark};

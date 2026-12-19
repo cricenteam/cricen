@@ -81,7 +81,7 @@ export async function GET(request: any, { params }: any) {
             return NextResponse.json({ success: false, error: 'Website not found' }, { status: 404 });
         }
         const creatorId = Number(website.creator_id);
-        const [controlModulesRes, homeModulesRes, allControlModsRes, allHomeModsRes, packagesRes, purchasesRes, creatorsRes, subscriptionsRes, domainsRes] = await Promise.all([
+        const [controlModulesRes, allControlModsRes, packagesRes, purchasesRes, creatorsRes, subscriptionsRes, domainsRes] = await Promise.all([
             queryDb(`SELECT cm.id, cm.name, cm.slug, cm.path, cm.category, cm.description, cm.icon, cm.is_active, TRUE AS is_enabled
          FROM website_control_modules cm
          JOIN package_control_modules pcm ON pcm.control_module_id = cm.id
@@ -89,15 +89,7 @@ export async function GET(request: any, { params }: any) {
          JOIN websites w ON (w.subscription_id = s.id OR s.website_id = w.id)
          WHERE w.id = $1 AND cm.is_active = TRUE
          ORDER BY cm.id ASC`, [websiteId]).catch(() => ({ rows: [] })),
-            queryDb(`SELECT hm.id, hm.name, hm.slug, hm.path, hm.category, hm.description, hm.icon, hm.is_active, TRUE AS is_enabled
-         FROM website_home_modules hm
-         JOIN package_home_modules phm ON phm.home_module_id = hm.id
-         JOIN subscriptions s ON s.package_id = phm.package_id
-         JOIN websites w ON (w.subscription_id = s.id OR s.website_id = w.id)
-         WHERE w.id = $1 AND hm.is_active = TRUE
-         ORDER BY hm.id ASC`, [websiteId]).catch(() => ({ rows: [] })),
             queryDb(`SELECT id, name, slug, path, category, description, icon, is_active FROM website_control_modules WHERE is_active = TRUE ORDER BY category ASC, id ASC`).catch(() => ({ rows: [] })),
-            queryDb(`SELECT id, name, slug, path, category, description, icon, is_active FROM website_home_modules WHERE is_active = TRUE ORDER BY category ASC, id ASC`).catch(() => ({ rows: [] })),
             queryDb(`SELECT id, name, slug, tagline, description,
                 bdt_per_month, usd_per_month, eur_per_month, gbp_per_month, aud_per_month, cad_per_month,
                 COALESCE(usd_per_month, 0) AS monthly_price_usd, (COALESCE(usd_per_month, 0) * 12) AS yearly_price_usd,
@@ -195,9 +187,7 @@ export async function GET(request: any, { params }: any) {
                 cancel_at_period_end: website.subscription_cancel_at_period_end,
             } : null,
             control_modules: controlModulesRes.rows,
-            home_modules: homeModulesRes.rows,
             all_control_modules: allControlModsRes.rows,
-            all_home_modules: allHomeModsRes.rows,
             available_packages: packagesRes.rows,
             purchases: purchasesRes.rows,
             creators: creatorsRes.rows,

@@ -6,6 +6,7 @@ import { FULL_THEME_PUCK_CONFIG, getPuckConfigForSurface } from './puckConfig';
 import { PuckDataShape } from 'src/lib/themes/types';
 import { DEFAULT_STARTER_SIDEBAR_DATA } from 'src/lib/themes/presets';
 import { migrateLegacyZonesToSlots } from 'src/lib/themes/puckMigrate';
+import { seedTenantPublicApiCache } from 'src/lib/themes/liveApiFetchCache';
 import { TenantRouteParamsProvider } from './TenantRouteParamsContext';
 import { CardRecordContext } from './CardRecordContext';
 import { registerStoredCardRenderer } from './cardBridge';
@@ -13,10 +14,15 @@ import { registerStoredCardRenderer } from './cardBridge';
 export function PuckPageRenderer({
     data,
     routeParams,
+    initialDataMap,
 }: {
     data: PuckDataShape | any;
     routeParams?: Record<string, string>;
+    initialDataMap?: Record<string, any>;
 }) {
+    if (initialDataMap) {
+        seedTenantPublicApiCache(initialDataMap);
+    }
     const normalized = migrateLegacyZonesToSlots(data);
     return (
         <TenantRouteParamsProvider params={routeParams}>

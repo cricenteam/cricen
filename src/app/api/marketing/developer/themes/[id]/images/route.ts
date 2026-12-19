@@ -3,6 +3,7 @@ import { queryDb } from 'src/lib/database/db';
 import { deleteImage, uploadImage } from 'src/lib/database/cloudinary';
 import { hasModulePermission } from 'src/lib/middleware/developer';
 import { invalidateWebsiteCache } from 'src/lib/middleware/websiteResolver';
+import { invalidatePublicThemesShowcaseCache } from 'src/lib/redis/redisClient';
 
 const ALLOWED_IMAGE_MIME = new Set([
     'image/png',
@@ -124,6 +125,7 @@ export async function POST(request: any, context: any) {
         );
 
         await invalidateWebsiteCache().catch(() => {});
+        await invalidatePublicThemesShowcaseCache().catch(() => {});
 
         return NextResponse.json({
             success: true,
@@ -171,6 +173,7 @@ export async function DELETE(request: any, context: any) {
             await deleteImage(cloudinaryId).catch(() => {});
         }
         await invalidateWebsiteCache().catch(() => {});
+        await invalidatePublicThemesShowcaseCache().catch(() => {});
 
         return NextResponse.json({ success: true, id: recordId });
     } catch (error: any) {

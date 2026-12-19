@@ -15,6 +15,7 @@ export async function uploadTables(): Promise<{
 
   const schemaPath = path.resolve(process.cwd(), 'psql/schema.psql');
   const websiteTablesPath = path.resolve(process.cwd(), 'psql/website_tables.psql');
+  const modularThemesPath = path.resolve(process.cwd(), 'psql/website_modular_themes.psql');
 
   if (!fs.existsSync(schemaPath)) {
     throw new Error(`schema.psql not found at: ${schemaPath}`);
@@ -32,6 +33,13 @@ export async function uploadTables(): Promise<{
   const websiteTablesSql = fs.readFileSync(websiteTablesPath, 'utf8');
   await query(websiteTablesSql);
   console.log('✓ psql/website_tables.psql executed successfully.');
+
+  if (fs.existsSync(modularThemesPath)) {
+    console.log('-> Executing psql/website_modular_themes.psql (Virtual Modular Theme File System)...');
+    const modularSql = fs.readFileSync(modularThemesPath, 'utf8');
+    await query(modularSql);
+    console.log('✓ psql/website_modular_themes.psql executed successfully.');
+  }
 
   const res = await query(`
     SELECT count(*)::int AS count

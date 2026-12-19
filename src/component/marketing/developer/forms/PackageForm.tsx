@@ -93,19 +93,6 @@ function buildInitialFormData(initialData: any) {
         package_features: parseInitialPackageFeatures(initialData),
     };
 }
-function getInitialHomeIds(initialData: any) {
-    if (!initialData)
-        return [];
-    if (Array.isArray(initialData.home_module_ids)) {
-        return initialData.home_module_ids.map(Number).filter((n: any) => !isNaN(n) && n > 0);
-    }
-    if (Array.isArray(initialData.home_modules)) {
-        return initialData.home_modules
-            .map((m: any) => Number(m.id || m))
-            .filter((n: any) => !isNaN(n) && n > 0);
-    }
-    return [];
-}
 function getInitialControlIds(initialData: any) {
     if (!initialData)
         return [];
@@ -124,13 +111,9 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
     const isEditing = Boolean(initialData?.id);
     const [formData, setFormData] = useState<any>(() => buildInitialFormData(initialData));
     const [newFeatureTitle, setNewFeatureTitle] = useState<string>('');
-    const [homeModules, setHomeModules] = useState<any>([]);
     const [controlModules, setControlModules] = useState<any>([]);
-    const [selectedHomeIds, setSelectedHomeIds] = useState<any>(() => getInitialHomeIds(initialData));
     const [selectedControlIds, setSelectedControlIds] = useState<any>(() => getInitialControlIds(initialData));
-    const [activeModuleTab, setActiveModuleTab] = useState<any>('control');
     const [loadingModules, setLoadingModules] = useState<any>(true);
-    const [homeSearch, setHomeSearch] = useState<any>('');
     const [controlSearch, setControlSearch] = useState<any>('');
     const [controlCategoryFilter, setControlCategoryFilter] = useState<any>('ALL');
     const [loading, setLoading] = useState<any>(false);
@@ -138,17 +121,14 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
     const [successMessage, setSuccessMessage] = useState<any>('');
     useEffect(() => {
         let isMounted = true;
-        fetch('/api/marketing/developer/tenant-modules?type=all')
+        fetch('/api/marketing/developer/tenant-modules?type=control')
             .then((res: any) => res.json())
             .then((data: any) => {
             if (!isMounted)
                 return;
-            const hMods = Array.isArray(data.home_modules) ? data.home_modules : [];
             const cMods = Array.isArray(data.control_modules) ? data.control_modules : [];
-            setHomeModules(hMods);
             setControlModules(cMods);
             if (!initialData) {
-                setSelectedHomeIds((prev: any) => prev.length === 0 ? hMods.filter((m: any) => m.is_active).map((m: any) => Number(m.id)) : prev);
                 setSelectedControlIds((prev: any) => prev.length === 0 ? cMods.filter((m: any) => m.is_active).map((m: any) => Number(m.id)) : prev);
             }
         })
@@ -163,10 +143,6 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
             isMounted = false;
         };
     }, [initialData]);
-    const toggleHomeModule = (id: any) => {
-        const num = Number(id);
-        setSelectedHomeIds((prev: any) => prev.includes(num) ? prev.filter((i: any) => i !== num) : [...prev, num]);
-    };
     const toggleControlModule = (id: any) => {
         const num = Number(id);
         setSelectedControlIds((prev: any) => prev.includes(num) ? prev.filter((i: any) => i !== num) : [...prev, num]);
@@ -174,15 +150,6 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
     const controlCategories = useMemo(() => {
         return Array.from(new Set(controlModules.map((m: any) => m.category).filter(Boolean))).sort();
     }, [controlModules]);
-    const filteredHomeModules = useMemo(() => {
-        if (!homeSearch.trim())
-            return homeModules;
-        const q = homeSearch.toLowerCase();
-        return homeModules.filter((m: any) => m.name?.toLowerCase().includes(q) ||
-            m.slug?.toLowerCase().includes(q) ||
-            m.path?.toLowerCase().includes(q) ||
-            m.description?.toLowerCase().includes(q));
-    }, [homeModules, homeSearch]);
     const filteredControlModules = useMemo(() => {
         return controlModules.filter((m: any) => {
             const matchesCategory = controlCategoryFilter === 'ALL' || m.category === controlCategoryFilter;
@@ -246,10 +213,6 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
             setError('Package name is required.');
             return;
         }
-        if (selectedHomeIds.length === 0) {
-            setError('You must attach at least one home module to the package.');
-            return;
-        }
         if (selectedControlIds.length === 0) {
             setError('You must attach at least one control module to the package.');
             return;
@@ -305,7 +268,6 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
             is_popular: Boolean(formData.is_popular),
             is_public: Boolean(formData.is_public),
             is_active: Boolean(formData.is_active),
-            home_module_ids: selectedHomeIds,
             control_module_ids: selectedControlIds,
         };
         try {
@@ -719,26 +681,19 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-700 pb-2">
             <div>
               <h4 className="text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider">
-                {t("Module Entitlements & System Features")}</h4>
+                {t("Control Panel Module Entitlements")}</h4>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                {t("Assign public portal modules and staff workstation panels included in this package.")}</p>
+                {t("Assign staff workstation panels included in this package.")}</p>
             </div>
 
             <div className="flex items-center gap-1 bg-slate-200 dark:bg-slate-700 p-0.5 rounded">
-              <button type="button" onClick={() => setActiveModuleTab('control')} className={`px-3 py-1 text-xs font-medium rounded transition-colors cursor-pointer ${activeModuleTab === 'control'
-            ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
-            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900'}`}>
+              <span className="px-3 py-1 text-xs font-medium rounded bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs">
                 Control Panels ({selectedControlIds.length}/{controlModules.length})
-              </button>
-              <button type="button" onClick={() => setActiveModuleTab('home')} className={`px-3 py-1 text-xs font-medium rounded transition-colors cursor-pointer ${activeModuleTab === 'home'
-            ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
-            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900'}`}>
-                Home Features ({selectedHomeIds.length}/{homeModules.length})
-              </button>
+              </span>
             </div>
           </div>
 
-          {activeModuleTab === 'control' && (<div className="space-y-3">
+          <div className="space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="flex items-center gap-2 flex-wrap">
                   <select value={controlCategoryFilter} onChange={(e: any) => setControlCategoryFilter(e.target.value)} className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1 text-xs text-slate-800 dark:text-slate-200">
@@ -784,47 +739,7 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
                       </button>);
                 })}
                 </div>)}
-            </div>)}
-
-          {activeModuleTab === 'home' && (<div className="space-y-3">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div>
-                  <label className="sr-only">{t("Search home modules")}</label>
-                  <input type="text" value={homeSearch} onChange={(e: any) => setHomeSearch(e.target.value)} className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1 text-xs text-slate-800 dark:text-slate-200 w-48"/>
-                </div>
-
-                <div className="flex items-center gap-1.5">
-                  <button type="button" onClick={() => setSelectedHomeIds(homeModules.map((m: any) => Number(m.id)))} className="px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 rounded border border-slate-300 dark:border-slate-600 transition-colors cursor-pointer">
-                    {t("Select All")}</button>
-                  <button type="button" onClick={() => setSelectedHomeIds([])} className="px-2.5 py-1 text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 rounded border border-slate-300 dark:border-slate-600 transition-colors cursor-pointer">
-                    {t("Clear All")}</button>
-                </div>
-              </div>
-
-              {loadingModules ? (<div className="py-8 text-center text-xs text-slate-400">{t("Loading home modules...")}</div>) : filteredHomeModules.length === 0 ? (<div className="py-6 text-center text-xs text-slate-400">{t("No home modules matched.")}</div>) : (<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-80 overflow-y-auto p-1">
-                  {filteredHomeModules.map((mod: any) => {
-                    const isSelected = selectedHomeIds.includes(Number(mod.id));
-                    return (<button key={mod.id} type="button" onClick={() => toggleHomeModule(mod.id)} className={`flex items-start justify-between p-2.5 rounded border text-left transition-colors cursor-pointer ${isSelected
-                            ? 'bg-white dark:bg-slate-900 border-slate-900 dark:border-white text-slate-900 dark:text-white'
-                            : 'bg-white/60 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-slate-300'}`}>
-                        <div className="min-w-0 flex-1 pr-2">
-                          <div className="font-medium text-xs truncate flex items-center gap-1.5">
-                            <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0"></span>
-                            <span>{mod.name}</span>
-                          </div>
-                          <span className="text-[9px] font-mono text-slate-400 block mt-0.5 truncate">
-                            {mod.path}
-                          </span>
-                        </div>
-                        <span className={`text-[9px] font-medium px-1.5 py-0.2 rounded border shrink-0 ${isSelected
-                            ? 'bg-primary/10 text-primary border-primary/25'
-                            : 'bg-slate-100 text-slate-600 border-slate-200'}`}>
-                          {isSelected ? 'Included' : 'Add'}
-                        </span>
-                      </button>);
-                })}
-                </div>)}
-            </div>)}
+            </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

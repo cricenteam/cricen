@@ -250,9 +250,7 @@ export async function GET(request: any, { params }: any) {
                 ...subscription,
                 days_remaining: daysRemaining,
                 is_expired: daysRemaining < 0,
-                home_modules: moduleBundle?.home_modules || [],
                 control_modules: moduleBundle?.control_modules || [],
-                home_module_paths: moduleBundle?.home_module_paths || [],
             },
             creator: {
                 id: subscription.creator_id,
@@ -291,7 +289,6 @@ export async function GET(request: any, { params }: any) {
                 features: subscription.package_features,
                 grace_period: subscription.package_grace_period,
                 is_public: subscription.package_is_public,
-                home_modules: moduleBundle?.home_modules || [],
                 control_modules: moduleBundle?.control_modules || [],
             },
             website: subscription.website_id ? {

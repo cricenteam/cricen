@@ -6,6 +6,7 @@ import {
     seedMissingCreatorThemeCards,
     upsertCreatorThemeCard,
 } from 'src/lib/themes/themeService';
+import { ThemeCardSaveSchema, sanitizePuckDataUrls } from 'src/lib/themes/validation';
 
 export async function GET(request: any, context: any) {
     try {
@@ -33,19 +34,28 @@ export async function POST(request: any, context: any) {
         }
         const params = await context.params;
         const themeId = Number(params?.themeId);
-        const body = await request.json();
-        if (!themeId) {
+        const rawBody = await request.json().catch(() => null);
+        if (!Number.isInteger(themeId) || themeId <= 0) {
             return NextResponse.json({ success: false, error: 'themeId is required' }, { status: 400 });
         }
-        if (body.action === 'seed_cards') {
+        if (rawBody?.action === 'seed_cards') {
             const added = await seedMissingCreatorThemeCards(themeId, Number(creator.id));
             const updated = await getCreatorThemeWithPages(themeId, Number(creator.id));
             return NextResponse.json({ success: true, added, cards: updated?.cards || [] });
         }
-        if (!body.title) {
-            return NextResponse.json({ success: false, error: 'title is required' }, { status: 400 });
+        const parsed = ThemeCardSaveSchema.safeParse(rawBody);
+        if (!parsed.success) {
+            return NextResponse.json(
+                { success: false, error: parsed.error.issues[0]?.message || 'Invalid card payload' },
+                { status: 400 }
+            );
         }
-        const card = await upsertCreatorThemeCard(themeId, Number(creator.id), body);
+        const body = parsed.data;
+        const parsedPuck = typeof body.puck_data === 'string' ? JSON.parse(body.puck_data) : body.puck_data;
+        const card = await upsertCreatorThemeCard(themeId, Number(creator.id), {
+            ...body,
+            puck_data: parsedPuck ? sanitizePuckDataUrls(parsedPuck) : undefined,
+        });
         return NextResponse.json({ success: true, card });
     } catch (error: any) {
         return NextResponse.json({ success: false, error: error.message || 'Failed to save creator theme card' }, { status: 500 });

@@ -3,6 +3,7 @@ import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/websiteResolver';
 import { getStudentSession } from 'src/lib/middleware/students';
 import { fetchEventsCache, invalidateEventsCache } from 'src/lib/redis/redisClient';
+import { PaginatedQuerySchema } from 'src/lib/themes/validation';
 export async function GET(request: any, context: any) {
     try {
         const website = await resolveWebsiteFromRequest(request, context);
@@ -10,8 +11,20 @@ export async function GET(request: any, context: any) {
             return NextResponse.json({ success: false, error: 'Educational institution portal not found.' }, { status: 404 });
         }
         const { searchParams } = new URL(request.url);
-        const limitParam = searchParams.get('limit');
         const isHome = searchParams.get('home') === 'true';
+        const rawLimit = searchParams.get('limit');
+        const parsed = PaginatedQuerySchema.safeParse({
+            limit: rawLimit !== null ? rawLimit : isHome ? 6 : 10,
+            offset: searchParams.get('offset'),
+            sort: searchParams.get('sort'),
+            search: searchParams.get('search'),
+        });
+        if (!parsed.success) {
+            return NextResponse.json({ success: false, error: 'Invalid query parameters.' }, { status: 400 });
+        }
+        const { limit, offset, sort, search } = parsed.data;
+        const orderDir = sort === 'asc' ? 'ASC' : 'DESC';
+
         let studentId = null;
         try {
             const session = await getStudentSession(request);
@@ -20,10 +33,18 @@ export async function GET(request: any, context: any) {
             }
         }
         catch { }
-        const parsedLimit = limitParam ? parseInt(limitParam, 10) : NaN;
-        const clampedLimit = !isNaN(parsedLimit) && parsedLimit > 0 ? Math.min(100, parsedLimit) : (isHome ? 6 : 0);
-        const listData = await fetchEventsCache(website.id, `public:list:${clampedLimit}:stu:${studentId || 'anon'}`, async () => {
-            const params: any[] = [website.id];
+        const cacheKey = `public:list:lim=${limit}:off=${offset}:sort=${sort}:q=${search.toLowerCase()}:stu:${studentId || 'anon'}`;
+        const listData = await fetchEventsCache(website.id, cacheKey, async () => {
+            const whereParams: any[] = [website.id];
+            let whereSql = `FROM website_events e WHERE e.website_id = $1 AND e.is_active = true`;
+            if (search) {
+                whereParams.push(`%${search}%`);
+                whereSql += ` AND (e.title ILIKE $${whereParams.length} OR COALESCE(e.description, '') ILIKE $${whereParams.length} OR COALESCE(e.location, '') ILIKE $${whereParams.length})`;
+            }
+            const countRes = await queryDb(`SELECT COUNT(*)::int AS total ${whereSql}`, whereParams);
+            const total = Number(countRes.rows[0]?.total || 0);
+
+            const params: any[] = [...whereParams];
             let studentSelect = 'false AS is_interested, false AS is_registered';
             if (studentId) {
                 params.push(studentId);
@@ -39,36 +60,40 @@ export async function GET(request: any, context: any) {
             ) AS is_registered
           `;
             }
-            let limitClause = '';
-            if (clampedLimit > 0) {
-                params.push(clampedLimit);
-                limitClause = ` LIMIT $${params.length}`;
-            }
+            params.push(limit, offset);
             const result = await queryDb(`SELECT id, website_id, title, slug, description, location, event_date, end_date,
                   image, image_id, is_applicable, is_active, created_at, updated_at,
                   COALESCE(e.interested_count, (SELECT COUNT(*)::int FROM website_events_interested wei WHERE wei.event_id = e.id), 0)::int AS interested_count,
                   COALESCE((SELECT COUNT(*) FROM website_events_applicants ea WHERE ea.event_id = e.id), 0)::int AS applicant_count,
                   ${studentSelect}
-           FROM website_events e
-           WHERE e.website_id = $1 AND e.is_active = true
+           ${whereSql}
            ORDER BY 
              CASE WHEN e.event_date >= CURRENT_DATE THEN 0 ELSE 1 END ASC,
-             CASE WHEN e.event_date >= CURRENT_DATE THEN e.event_date END ASC,
-             e.event_date DESC,
-             e.id DESC
-           ${limitClause}`, params);
-            return { events: result.rows, total: result.rowCount };
+             e.event_date ${orderDir},
+             e.id ${orderDir}
+           LIMIT $${params.length - 1} OFFSET $${params.length}`, params);
+            return { events: result.rows || [], total };
         }, 60);
+
+        const data = Array.isArray(listData.events) ? listData.events : [];
+        const total = Number(listData.total ?? data.length);
         return NextResponse.json({
             success: true,
-            events: listData.events,
-            payload: { events: listData.events },
-            total: listData.total,
+            data,
+            meta: {
+                total,
+                limit,
+                offset,
+                hasMore: offset + data.length < total,
+            },
+            events: data,
+            payload: { events: data },
+            total,
         });
     }
     catch (error: any) {
         console.error('Error fetching public events in home/events:', error);
-        return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+        return NextResponse.json({ success: false, error: 'Failed to load events.' }, { status: 500 });
     }
 }
 export async function POST(request: any, context: any) {

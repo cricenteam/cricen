@@ -1034,10 +1034,6 @@ export async function fetchPlatformControlModules<T = any[]>(fetcher: () => Prom
   return fetchWithCache('marketing:modules:control:all', fetcher, 300);
 }
 
-export async function fetchPlatformHomeModules<T = any[]>(fetcher: () => Promise<T>): Promise<T> {
-  return fetchWithCache('marketing:modules:home:all', fetcher, 300);
-}
-
 export async function invalidateModulesCache(): Promise<void> {
   await Promise.all([
     invalidateCache('marketing:modules:*'),
@@ -1506,7 +1502,9 @@ export async function invalidateTeachersCache(websiteId?: number | string): Prom
     await invalidateCache('website:teachers:*');
     return;
   }
-  await invalidateCache(`website:teachers:${String(websiteId).trim()}:*`);
+  const cleanId = String(websiteId).trim();
+  await invalidateCache(`website:teachers:${cleanId}:*`);
+  safeRevalidateWebsiteTags(cleanId);
 }
 
 export async function fetchTeacherAssignCache<T = any>(
@@ -1769,6 +1767,7 @@ export async function invalidateAdmissionsCache(websiteId?: number | string): Pr
     invalidateCache(`website:admission-applicants:${cleanId}:*`),
     invalidateCache(`website:admission-results:${cleanId}:*`),
   ]);
+  safeRevalidateWebsiteTags(cleanId);
 }
 
 export async function fetchAdmissionApplicantsCache<T = any>(
@@ -1941,7 +1940,11 @@ export async function invalidateNoticesCache(websiteId?: number | string): Promi
     return;
   }
   const cleanId = String(websiteId).trim();
-  await invalidateCache(`website:notices:${cleanId}:*`);
+  await Promise.all([
+    invalidateCache(`website:notices:${cleanId}:*`),
+    invalidateCache(`website:${cleanId}:binding:*`),
+  ]);
+  safeRevalidateWebsiteTags(cleanId);
 }
 
 export async function fetchClubsCache<T = any>(
@@ -2043,7 +2046,12 @@ export async function invalidateNewsCache(websiteId?: number | string): Promise<
     await invalidateCache('website:news:*');
     return;
   }
-  await invalidateCache(`website:news:${String(websiteId).trim()}:*`);
+  const cleanId = String(websiteId).trim();
+  await Promise.all([
+    invalidateCache(`website:news:${cleanId}:*`),
+    invalidateCache(`website:${cleanId}:binding:*`),
+  ]);
+  safeRevalidateWebsiteTags(cleanId);
 }
 
 export async function fetchAwardsCache<T = any>(
@@ -2081,7 +2089,12 @@ export async function invalidateEventsCache(websiteId?: number | string): Promis
     await invalidateCache('website:events:*');
     return;
   }
-  await invalidateCache(`website:events:${String(websiteId).trim()}:*`);
+  const cleanId = String(websiteId).trim();
+  await Promise.all([
+    invalidateCache(`website:events:${cleanId}:*`),
+    invalidateCache(`website:${cleanId}:binding:*`),
+  ]);
+  safeRevalidateWebsiteTags(cleanId);
 }
 
 export async function fetchAlumniCache<T = any>(
@@ -2183,7 +2196,12 @@ export async function invalidateCoursesCache(websiteId?: number | string): Promi
     await invalidateCache('website:courses:*');
     return;
   }
-  await invalidateCache(`website:courses:${String(websiteId).trim()}:*`);
+  const cleanId = String(websiteId).trim();
+  await Promise.all([
+    invalidateCache(`website:courses:${cleanId}:*`),
+    invalidateCache(`website:${cleanId}:binding:*`),
+  ]);
+  safeRevalidateWebsiteTags(cleanId);
 }
 
 export async function fetchEducationalExpensesCache<T = any>(
@@ -2203,4 +2221,104 @@ export async function invalidateEducationalExpensesCache(websiteId?: number | st
     return;
   }
   await invalidateCache(`website:educational-expenses:${String(websiteId).trim()}:*`);
+}
+
+export function safeRevalidateWebsiteTags(websiteId?: number | string, slug?: string): void {
+  if (!websiteId) return;
+  const cleanId = String(websiteId).trim();
+  if (!cleanId) return;
+  try {
+    void import('next/cache')
+      .then((mod: any) => {
+        if (typeof mod?.revalidateTag === 'function') {
+          try {
+            mod.revalidateTag(`website:${cleanId}`, 'max');
+            if (slug) {
+              const cleanSlug = String(slug).trim().toLowerCase().replace(/^\/+|\/+$/g, '');
+              if (cleanSlug) {
+                mod.revalidateTag(`website:${cleanId}:page:${cleanSlug}`, 'max');
+              }
+            }
+          } catch {}
+        }
+      })
+      .catch(() => {});
+  } catch {}
+}
+
+export async function fetchWebsiteThemeCache<T = any>(
+  websiteId: number | string,
+  fetcher: () => Promise<T>,
+  ttlSeconds: number = 180
+): Promise<T> {
+  const cleanId = String(websiteId || '').trim();
+  if (!cleanId) return fetcher();
+  return fetchWithCache(`website:${cleanId}`, fetcher, ttlSeconds);
+}
+
+export async function fetchWebsitePageCache<T = any>(
+  websiteId: number | string,
+  slug: string,
+  fetcher: () => Promise<T>,
+  ttlSeconds: number = 180
+): Promise<T> {
+  const cleanId = String(websiteId || '').trim();
+  const cleanSlug = String(slug || 'home').trim().toLowerCase().replace(/^\/+|\/+$/g, '') || 'home';
+  if (!cleanId) return fetcher();
+  return fetchWithCache(`website:${cleanId}:page:${cleanSlug}`, fetcher, ttlSeconds);
+}
+
+export async function invalidateWebsiteThemeAndPagesCache(
+  websiteId?: number | string,
+  slug?: string
+): Promise<void> {
+  if (!websiteId) {
+    await Promise.all([
+      invalidateCache('website:[0-9]*'),
+      invalidateCache('website:*:page:*'),
+      invalidateCache('website:*:modular-files'),
+      invalidateCache('website:*:binding:*'),
+    ]);
+    return;
+  }
+  const cleanId = String(websiteId).trim();
+  const tasks: Array<Promise<any>> = [
+    invalidateCache(`website:${cleanId}`),
+    invalidateCache(`website:${cleanId}:modular-files`),
+    invalidateCache(`website:${cleanId}:binding:*`),
+  ];
+  if (slug) {
+    const cleanSlug = String(slug).trim().toLowerCase().replace(/^\/+|\/+$/g, '');
+    if (cleanSlug) {
+      tasks.push(invalidateCache(`website:${cleanId}:page:${cleanSlug}`));
+    }
+  } else {
+    tasks.push(invalidateCache(`website:${cleanId}:page:*`));
+  }
+  await Promise.all(tasks);
+  safeRevalidateWebsiteTags(cleanId, slug);
+}
+
+export async function fetchPublicThemesShowcaseCache<T = any>(
+  subKey: string,
+  fetcher: () => Promise<T>,
+  ttlSeconds: number = 300
+): Promise<T> {
+  const cleanSub = normalizeCacheSubKey(subKey || 'list');
+  return fetchWithCache(`public:themes:${cleanSub}`, fetcher, ttlSeconds);
+}
+
+export async function invalidatePublicThemesShowcaseCache(): Promise<void> {
+  await invalidateCache('public:themes:*');
+  try {
+    void import('next/cache')
+      .then((mod: any) => {
+        if (typeof mod?.revalidateTag === 'function') {
+          try {
+            mod.revalidateTag('public-themes', 'max');
+          } catch {}
+        }
+      })
+      .catch(() => {});
+  } catch {}
 }

@@ -119,9 +119,7 @@ export async function GET(request: any) {
                 websitesUsed,
                 websitesRemaining,
                 canCreateWebsite: is_active && websitesRemaining > 0,
-                home_modules: pkgBundle?.home_modules || [],
                 control_modules: pkgBundle?.control_modules || [],
-                home_module_paths: pkgBundle?.home_module_paths || [],
             };
         });
         const activeSubscriptions = allSubscriptions.filter((s: any) => s.is_active);

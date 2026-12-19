@@ -27,35 +27,6 @@ async function fetchFullPackageBySlugOrId(slugOrId: any) {
               (
                 SELECT json_agg(
                   json_build_object(
-                    'id', hm.id,
-                    'name', hm.name,
-                    'slug', hm.slug,
-                    'path', hm.path,
-                    'category', hm.category,
-                    'description', hm.description,
-                    'icon', hm.icon,
-                    'is_active', hm.is_active,
-                    'display_order', hm.display_order
-                  ) ORDER BY hm.display_order ASC, hm.id ASC
-                )
-                FROM package_home_modules phm
-                JOIN website_home_modules hm ON phm.home_module_id = hm.id
-                WHERE phm.package_id = p.id
-              ),
-              '[]'::json
-            ) AS home_modules,
-            COALESCE(
-              (
-                SELECT json_agg(phm.home_module_id ORDER BY phm.home_module_id ASC)
-                FROM package_home_modules phm
-                WHERE phm.package_id = p.id
-              ),
-              '[]'::json
-            ) AS home_module_ids,
-            COALESCE(
-              (
-                SELECT json_agg(
-                  json_build_object(
                     'id', cm.id,
                     'name', cm.name,
                     'slug', cm.slug,
@@ -295,23 +266,6 @@ export async function PUT(request: any, { params }: any) {
             featuresJson, isPopular, isPublic, isActive, isTrial, trialDays, gracePeriod, sortOrder,
             current.id
         ]);
-        if (data.home_module_ids !== undefined || data.home_modules !== undefined) {
-            let homeIds: any[] = [];
-            if (Array.isArray(data.home_module_ids)) {
-                homeIds = data.home_module_ids.map(Number).filter((n: any) => !isNaN(n) && n > 0);
-            }
-            else if (Array.isArray(data.home_modules)) {
-                homeIds = data.home_modules
-                    .map((m: any) => (typeof m === 'object' && m !== null ? Number(m.id) : Number(m)))
-                    .filter((n: any) => !isNaN(n) && n > 0);
-            }
-            await queryDb('DELETE FROM package_home_modules WHERE package_id = $1', [current.id]).catch(() => { });
-            if (homeIds.length > 0) {
-                await queryDb(`INSERT INTO package_home_modules (package_id, home_module_id)
-           SELECT $1, unnest($2::bigint[])
-           ON CONFLICT (package_id, home_module_id) DO NOTHING`, [current.id, homeIds]).catch((e: any) => console.warn('Error syncing package_home_module batch:', e.message));
-            }
-        }
         if (data.control_module_ids !== undefined || data.control_modules !== undefined) {
             let controlIds: any[] = [];
             if (Array.isArray(data.control_module_ids)) {

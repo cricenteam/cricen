@@ -250,27 +250,6 @@ CREATE OR REPLACE TRIGGER update_package_features_updated_at
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ----------------------------------------------------------------------------
--- 9B. WEBSITE HOME MODULES TABLE (Public Institutional Website Pages & Features)
--- ----------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS website_home_modules (
-    id BIGSERIAL PRIMARY KEY,
-    name VARCHAR(150) NOT NULL,
-    slug VARCHAR(100) UNIQUE NOT NULL,
-    path VARCHAR(255) NOT NULL,
-    category VARCHAR(100) DEFAULT 'General',
-    description TEXT,
-    icon VARCHAR(100),
-    is_active BOOLEAN DEFAULT TRUE,
-    display_order INT DEFAULT 0,
-    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
-);
-CREATE INDEX IF NOT EXISTS idx_schema_home_modules_slug ON website_home_modules(slug);
-CREATE OR REPLACE TRIGGER update_website_home_modules_updated_at
-    BEFORE UPDATE ON website_home_modules
-    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
--- ----------------------------------------------------------------------------
 -- 9C. WEBSITE CONTROL MODULES TABLE (Administrative Staff Panel & Portal Workstations)
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS website_control_modules (
@@ -290,17 +269,6 @@ CREATE INDEX IF NOT EXISTS idx_schema_control_modules_slug ON website_control_mo
 CREATE OR REPLACE TRIGGER update_website_control_modules_updated_at
     BEFORE UPDATE ON website_control_modules
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
--- 10A. PACKAGE HOME MODULES TABLE (Connects Package with Public Website Home Modules)
-CREATE TABLE IF NOT EXISTS package_home_modules (
-    id BIGSERIAL PRIMARY KEY,
-    package_id BIGINT NOT NULL REFERENCES packages(id) ON DELETE CASCADE,
-    home_module_id BIGINT NOT NULL REFERENCES website_home_modules(id) ON DELETE CASCADE,
-    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE(package_id, home_module_id)
-);
-CREATE INDEX IF NOT EXISTS idx_pkg_home_mods_pkg ON package_home_modules(package_id);
-CREATE INDEX IF NOT EXISTS idx_pkg_home_mods_mod ON package_home_modules(home_module_id);
 
 -- 10B. PACKAGE CONTROL MODULES TABLE (Connects Package with Staff Workstation Control Modules)
 CREATE TABLE IF NOT EXISTS package_control_modules (

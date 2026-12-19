@@ -51,30 +51,18 @@ export async function GET(request: any, context: any) {
                 ? new Set(staffAllowedRaw)
                 : null;
 
-        let homeModules: any[] = [];
-        let controlModules: any[] = [];
-        if (type === 'all' || type === 'home') {
-            const baseHome = Array.isArray(website.allowed_home_modules) ? website.allowed_home_modules : [];
-            homeModules = filterModuleList(baseHome, { active, category, search }).map((m: any) => ({
-                ...m,
-                in_package: true,
-            }));
+        let baseControl = Array.isArray(website.allowed_control_modules) ? website.allowed_control_modules : [];
+        if (scope === 'staff') {
+            baseControl = baseControl.filter((m: any) => String(m.path || '').startsWith('/staff-panel/'));
         }
-        if (type === 'all' || type === 'control') {
-            let baseControl = Array.isArray(website.allowed_control_modules) ? website.allowed_control_modules : [];
-            if (scope === 'staff') {
-                baseControl = baseControl.filter((m: any) => String(m.path || '').startsWith('/staff-panel/'));
-            }
-            if (staffAllowedSet && scope !== 'all') {
-                baseControl = baseControl.filter((m: any) => staffAllowedSet.has(String(m.slug || '').toLowerCase()));
-            }
-            controlModules = filterModuleList(baseControl, { active, category, search }).map((m: any) => ({
-                ...m,
-                in_package: true,
-                permitted: staffAllowedSet ? staffAllowedSet.has(String(m.slug || '').toLowerCase()) : true,
-            }));
+        if (staffAllowedSet && scope !== 'all') {
+            baseControl = baseControl.filter((m: any) => staffAllowedSet.has(String(m.slug || '').toLowerCase()));
         }
-        const homeCategories = Array.from(new Set(homeModules.map((m: any) => m.category).filter(Boolean)));
+        const controlModules = filterModuleList(baseControl, { active, category, search }).map((m: any) => ({
+            ...m,
+            in_package: true,
+            permitted: staffAllowedSet ? staffAllowedSet.has(String(m.slug || '').toLowerCase()) : true,
+        }));
         const controlCategories = Array.from(new Set(controlModules.map((m: any) => m.category).filter(Boolean)));
         return NextResponse.json({
             success: true,
@@ -82,13 +70,10 @@ export async function GET(request: any, context: any) {
             institution_name: website.name,
             package: website.package || null,
             type,
-            home_modules: homeModules,
             control_modules: controlModules,
             summary: {
-                total_home: homeModules.length,
                 total_control: controlModules.length,
-                total_all: homeModules.length + controlModules.length,
-                home_categories: homeCategories,
+                total_all: controlModules.length,
                 control_categories: controlCategories,
                 package_name: website.package?.name || null,
                 cached: true,
@@ -114,11 +99,11 @@ export async function PATCH(request: any, context: any) {
             return NextResponse.json({ success: false, error: 'Unauthorized: Staff or creator session required.' }, { status: 401 });
         }
         const body = await request.json();
-        const { type, id, slug, is_active, display_order, description, name } = body;
-        if (!type || (!id && !slug)) {
-            return NextResponse.json({ success: false, error: 'Module type ("home" or "control") and id or slug are required.' }, { status: 400 });
+        const { id, slug, is_active, display_order, description, name } = body;
+        if (!id && !slug) {
+            return NextResponse.json({ success: false, error: 'Module id or slug is required.' }, { status: 400 });
         }
-        const tableName = type.toLowerCase() === 'home' ? 'website_home_modules' : 'website_control_modules';
+        const tableName = 'website_control_modules';
         const identifierCol = id ? 'id' : 'slug';
         const identifierVal = id || slug;
         const updates: any[] = [];
@@ -162,7 +147,7 @@ export async function PATCH(request: any, context: any) {
         ]).catch(() => { });
         return NextResponse.json({
             success: true,
-            message: `${type === 'home' ? 'Home' : 'Control'} module updated successfully.`,
+            message: 'Control module updated successfully.',
             module: res.rows[0],
         });
     }

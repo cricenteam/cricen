@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import { useThemeCardStyle } from 'src/component/themes/TenantThemeContext';
 import { useStoredThemeCard } from 'src/component/themes/cardBridge';
+import { sanitizeSafeUrl } from 'src/lib/themes/validation';
 const TeacherCard = ({ teacher, className = '' }: any) => {
     const { tenantUrl } = useTenantWebsite();
     const themeCard = useThemeCardStyle();
@@ -15,7 +16,8 @@ const TeacherCard = ({ teacher, className = '' }: any) => {
     if (storedCard)
         return <>{storedCard}</>;
     const targetUrl = tenantUrl(`/teachers/${teacher.username || teacher.id}`);
-    const imageSrc = teacher.image || teacher.photo_url || null;
+    const rawImg = teacher.image || teacher.photo_url || '';
+    const imageSrc = rawImg ? sanitizeSafeUrl(rawImg, '', { allowDataImage: true }) : null;
     const designationText = teacher.designation || teacher.designation_title || 'Faculty Member';
     return (<motion.div whileHover={{ y: -5, transition: { duration: 0.2 } }} className="h-full">
       <Link href={targetUrl} style={themeCard.cardStyle} className={`group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs hover:shadow-lg hover:shadow-primary/5 hover:border-primary/40 transition-colors duration-200 flex flex-col overflow-hidden h-full ${themeCard.cardClassName} ${className}`}>

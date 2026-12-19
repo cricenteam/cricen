@@ -3,6 +3,8 @@ import { fileURLToPath } from 'url';
 import { uploadTables } from './tables.ts';
 import { seedModules } from './modules.ts';
 import { seedDeveloper } from './developer.ts';
+import { seedThemes } from './themes.ts';
+import { seedModularThemes } from './modularThemes.ts';
 import { pool } from './db.ts';
 
 export async function runAllSeeds(options: any = {}): Promise<{
@@ -20,6 +22,8 @@ export async function runAllSeeds(options: any = {}): Promise<{
   try {
     results.tables = await uploadTables();
     results.modules = await seedModules();
+    results.themes = await seedThemes();
+    results.modularThemes = await seedModularThemes();
     results.developer = await seedDeveloper(options);
 
     const elapsed = ((Date.now() - startTime) / 1000).toFixed(2);
@@ -28,8 +32,9 @@ export async function runAllSeeds(options: any = {}): Promise<{
     console.log('================================================================');
     console.log(`- Database Tables Verified:     ${results.tables.total_tables}`);
     console.log(`- Platform Developer Modules:   ${results.modules.platform_modules_seeded} (Total: ${results.modules.platform_modules_total})`);
-    console.log(`- Website Home Modules:         ${results.modules.home_modules_seeded} (Total: ${results.modules.home_modules_total})`);
     console.log(`- Website Control Modules:      ${results.modules.control_modules_seeded} (Total: ${results.modules.control_modules_total})`);
+    console.log(`- Starter Themes & Pages:       ${results.themes.themes_seeded} themes, ${results.themes.pages_seeded} pages`);
+    console.log(`- Modular Starter Theme:        theme #${results.modularThemes.theme_id} (${results.modularThemes.files_seeded} template files)`);
     console.log(`- Developer Admin Account:      ${results.developer.email} (${results.developer.roles_seeded} roles, ${results.developer.permissions_granted} full module perms)`);
     console.log('================================================================\n');
 

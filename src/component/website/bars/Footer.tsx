@@ -8,17 +8,18 @@ import { ThemedFooterRenderer } from 'src/component/themes/ThemeRenderer';
 import { SCHOOL_NAME } from 'src/lib/database/secret';
 import LanguageSwitcher from 'src/component/common/LanguageSwitcher';
 import { resolvePrimaryNavbarPoint } from 'src/lib/modules/academicNavbarHelper';
-import { isWebsiteDestinationAllowed } from 'src/lib/modules/homeModuleAccess';
+import { sanitizeSafeUrl } from 'src/lib/themes/validation';
 import useTranslation from 'next-translate/useTranslation';
 const Footer = () => {
   const { t } = useTranslation('common');
-    const { website, slug, departments, classes, sessions, sections, academicConfig, websiteSettings, tenantUrl, isDark, toggleTheme, secondaryColor, } = useContext<any>(TenantWebsiteContext);
+    const { website, departments, classes, sessions, sections, academicConfig, websiteSettings, tenantUrl, isDark, toggleTheme, secondaryColor, } = useContext<any>(TenantWebsiteContext);
     const { hasCustomTheme, activeTheme } = useTenantTheme();
-    const checkAllowed = (path: string) => isWebsiteDestinationAllowed(
-        path,
-        website,
-        slug || website?.slug || website?.subdomain
-    );
+    const checkAllowed = (path: string) => {
+        if (!website) return true;
+        if (path === '/auth/student') return website.is_available_student_panel !== false;
+        if (path === '/auth/access/teacher') return website.is_available_teacher_panel !== false;
+        return true;
+    };
     const primaryNav = resolvePrimaryNavbarPoint({
         academicConfig: academicConfig || website?.academic_config || website?.academicConfig,
         departments,
@@ -48,14 +49,21 @@ const Footer = () => {
     const renderFooterMap = () => {
         if (!mapUrl)
             return null;
-        if (mapUrl.includes('<iframe')) {
-            return (<div className="w-full h-full [&>iframe]:w-full [&>iframe]:h-full [&>iframe]:border-0" dangerouslySetInnerHTML={{ __html: mapUrl }}/>);
+        let iframeSrc = String(mapUrl || '').trim();
+        if (iframeSrc.toLowerCase().includes('<iframe')) {
+            const srcMatch = iframeSrc.match(/\ssrc\s*=\s*["']([^"']+)["']/i);
+            iframeSrc = srcMatch?.[1] ? srcMatch[1].trim() : '';
         }
-        let iframeSrc = mapUrl;
-        if (mapUrl.includes('google.com/maps') && !mapUrl.includes('embed') && address) {
+        if (iframeSrc.includes('google.com/maps') && !iframeSrc.includes('embed') && address) {
+            iframeSrc = `https://maps.google.com/maps?q=${encodeURIComponent(address)}&t=&z=13&ie=UTF8&iwloc=&output=embed`;
+        } else if (!iframeSrc && address) {
             iframeSrc = `https://maps.google.com/maps?q=${encodeURIComponent(address)}&t=&z=13&ie=UTF8&iwloc=&output=embed`;
         }
-        return (<iframe src={iframeSrc} width="100%" height="100%" style={{ border: 0 }} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" title="Campus Map"/>);
+        const safeSrc = sanitizeSafeUrl(iframeSrc, '', { allowDataImage: false });
+        if (!safeSrc || !/^https:\/\//i.test(safeSrc)) {
+            return null;
+        }
+        return (<iframe src={safeSrc} width="100%" height="100%" style={{ border: 0 }} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" title="Campus Map"/>);
     };
     const linkColClass = 'flex flex-col space-y-2 text-xs';
     const navLinkClass = 'text-white/80 hover:text-white transition-colors duration-150 py-0.5 inline-flex items-center gap-1.5';

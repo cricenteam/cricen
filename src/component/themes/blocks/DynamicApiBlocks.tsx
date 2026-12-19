@@ -10,8 +10,10 @@ import { CardRecordContext } from 'src/component/themes/CardRecordContext';
 import { useSafeHomeRouteParams } from 'src/component/themes/TenantRouteParamsContext';
 import { getApiSourceSpec, TENANT_API_DATA_SOURCES } from 'src/lib/themes/apiDataSources';
 import {
+    buildCanonicalFeedEndpoint,
     fetchTenantPublicApiCached,
     formatBoundValue,
+    getSyncedTenantPublicApiCache,
     resolveJsonPath,
 } from 'src/lib/themes/liveApiFetchCache';
 import {
@@ -175,6 +177,14 @@ export const DynamicApiCollectionBlock: ComponentConfig<any> = {
             ],
         },
         limit: { type: 'number', label: 'Max Items to Display' },
+        sort: {
+            type: 'select',
+            label: 'Sort Direction',
+            options: [
+                { label: 'Newest First (desc)', value: 'desc' },
+                { label: 'Oldest First (asc)', value: 'asc' },
+            ],
+        },
         enableSearch: {
             type: 'radio',
             label: 'Show Live Search Box',
@@ -302,13 +312,21 @@ function DynamicApiCollectionRenderer(props: any) {
         () => (mappedCardKey && !props.titleField && !props.descriptionField ? findCardByKey(mappedCardKey) : null),
         [mappedCardKey, props.titleField, props.descriptionField, findCardByKey]
     );
-    const endpoint = props.sourceKey === 'custom'
+    const rawEndpoint = props.sourceKey === 'custom'
         ? (props.customEndpoint || 'notices')
         : (spec?.endpoint || 'notices');
+    const endpoint = buildCanonicalFeedEndpoint(rawEndpoint, null, {
+        limit: props.limit ?? 24,
+        sort: props.sort ?? 'desc',
+    });
     const responseKey = props.customResponseKey || spec?.responseKey;
+    const preseededUrl = api.buildApiUrl(endpoint) || api.buildApiUrl(rawEndpoint);
+    const initialCached = preseededUrl ? getSyncedTenantPublicApiCache(preseededUrl) : null;
 
-    const [items, setItems] = useState<any[]>([]);
-    const [loading, setLoading] = useState<boolean>(false);
+    const [items, setItems] = useState<any[]>(() =>
+        initialCached ? extractListFromApiJson(initialCached, responseKey) : (api.isLive ? [] : (spec?.sampleItems || []))
+    );
+    const [loading, setLoading] = useState<boolean>(() => Boolean(api.isLive && !initialCached));
     const [search, setSearch] = useState('');
     const [openAccordionIdx, setOpenAccordionIdx] = useState<number | null>(0);
     const [fetchError, setFetchError] = useState('');
@@ -317,6 +335,12 @@ function DynamicApiCollectionRenderer(props: any) {
         const url = api.buildApiUrl(endpoint);
         if (!url) {
             setItems(spec?.sampleItems || []);
+            setLoading(false);
+            return;
+        }
+        const cached = getSyncedTenantPublicApiCache(url) || (preseededUrl ? getSyncedTenantPublicApiCache(preseededUrl) : null);
+        if (cached) {
+            setItems(extractListFromApiJson(cached, responseKey));
             setLoading(false);
             return;
         }
@@ -341,7 +365,7 @@ function DynamicApiCollectionRenderer(props: any) {
         return () => {
             cancelled = true;
         };
-    }, [api.isLive, api.domain, endpoint, responseKey, spec]);
+    }, [api.isLive, api.domain, endpoint, preseededUrl, responseKey, spec]);
 
     const titleField = props.titleField || spec?.defaultTitleField || 'title';
     const subtitleField = props.subtitleField || spec?.defaultSubtitleField || '';

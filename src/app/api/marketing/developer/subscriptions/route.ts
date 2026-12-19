@@ -69,7 +69,6 @@ export async function GET(request: any) {
                     const pkgBundle = row.package_id ? await getPackageModulesBundle(row.package_id).catch(() => null) : null;
                     return {
                         ...row,
-                        home_modules_count: pkgBundle?.home_modules?.length || 0,
                         control_modules_count: pkgBundle?.control_modules?.length || 0,
                     };
                 })

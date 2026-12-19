@@ -6,6 +6,7 @@ import {
   BASE_HOST,
   getBaseUrl,
   getWebsiteDomain,
+  isValidHostname,
   CREATOR_TOKEN,
   JWT_SECRET,
 } from './lib/database/secret';
@@ -65,14 +66,21 @@ export function proxy(request: any) {
     pathname.startsWith('/_next') ||
     pathname.startsWith('/icon.png') ||
     pathname.startsWith('/favicon.ico') ||
-    pathname.startsWith('/robots.txt') ||
-    pathname.startsWith('/sitemap.xml') ||
     pathname.match(/\.(png|jpe?g|gif|svg|ico|webp|woff2?|ttf|css|js|map)$/i)
   ) {
     return NextResponse.next();
   }
 
+  const rawHeaderHost = (request.headers?.get?.('x-forwarded-host') || request.headers?.get?.('host') || '').split(',')[0].trim().toLowerCase();
+  const rawHostOnly = rawHeaderHost.split(':')[0];
+  if (rawHostOnly && !isValidHostname(rawHostOnly)) {
+    return new NextResponse('Invalid Host header', { status: 400 });
+  }
+
   const tenantDomain = getWebsiteDomain(request);
+  if (!tenantDomain && (pathname.startsWith('/robots.txt') || pathname.startsWith('/sitemap.xml'))) {
+    return NextResponse.next();
+  }
   const loggedInCreatorId = getLoggedInCreatorId(request);
   const primaryBase = getBaseUrl(request);
 
@@ -196,6 +204,7 @@ export function proxy(request: any) {
           !PLATFORM_RESERVED.has(apiParts[1].toLowerCase())
         ) {
           const explicitHeaders = new Headers(request.headers);
+          explicitHeaders.delete('x-website-id');
           explicitHeaders.set('x-website-domain', apiParts[1]);
           explicitHeaders.set('x-domain', apiParts[1]);
           return NextResponse.next({ request: { headers: explicitHeaders } });
@@ -225,6 +234,7 @@ export function proxy(request: any) {
 
         if (previewTenant && !pathname.startsWith(`/api/${previewTenant}`)) {
           const requestHeaders = new Headers(request.headers);
+          requestHeaders.delete('x-website-id');
           requestHeaders.set('x-website-domain', previewTenant);
           requestHeaders.set('x-domain', previewTenant);
           const apiRest = pathname === '/api' ? '' : pathname.slice(4);
@@ -239,6 +249,7 @@ export function proxy(request: any) {
       const first = pathParts[0].toLowerCase();
       if (!PLATFORM_RESERVED.has(first)) {
         const requestHeaders = new Headers(request.headers);
+        requestHeaders.delete('x-website-id');
         requestHeaders.set('x-website-domain', first);
         requestHeaders.set('x-domain', first);
         const response = NextResponse.next({ request: { headers: requestHeaders } });
@@ -283,6 +294,7 @@ export function proxy(request: any) {
        pathname === '/auth' || pathname.startsWith('/auth/'))
     ) {
       const requestHeaders = new Headers(request.headers);
+      requestHeaders.delete('x-website-id');
       requestHeaders.set('x-website-domain', candidateTenant);
       requestHeaders.set('x-domain', candidateTenant);
       const targetPath = pathname.startsWith('/officer-panel')
@@ -296,6 +308,7 @@ export function proxy(request: any) {
   }
 
   const requestHeaders = new Headers(request.headers);
+  requestHeaders.delete('x-website-id');
   requestHeaders.set('x-website-domain', tenantDomain);
   requestHeaders.set('x-domain', tenantDomain);
 

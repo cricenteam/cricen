@@ -12,6 +12,7 @@ import {
 } from 'src/component/themes/ThemeRenderer';
 import { matchThemePageByPath } from 'src/lib/themes/homePagesPreset';
 import { calculateColorShades } from 'src/lib/utils/colors';
+import { buildPreviewInitialDataMap } from 'src/lib/themes/previewFixtures';
 import LoadingScreen from 'src/component/common/LoadingScreen';
 import useTranslation from 'next-translate/useTranslation';
 
@@ -80,6 +81,10 @@ function ThemeIsolatedPreviewContent() {
     const activePage = useMemo(
         () => pages.find((p: any) => p.slug === selectedSlug) || pages.find((p: any) => p.is_homepage) || pages[0] || null,
         [pages, selectedSlug]
+    );
+    const previewInitialDataMap = useMemo(
+        () => (activePage?.puck_data ? buildPreviewInitialDataMap(activePage.puck_data) : undefined),
+        [activePage?.puck_data]
     );
 
     const navigateInPreview = useCallback(
@@ -265,6 +270,7 @@ function ThemeIsolatedPreviewContent() {
             },
             slug: 'preview',
             tenantUrl: buildPreviewHref,
+            getApiEndpoint: (ep: string) => `/api/preview/${String(ep || '').replace(/^\/+/, '')}`,
             primaryColor: primaryShades.base,
             secondaryColor: secondaryShades.base,
             isDark: darkPreview,
@@ -371,7 +377,12 @@ function ThemeIsolatedPreviewContent() {
 
                     <main className="w-full flex-1 flex flex-col">
                         {activePage ? (
-                            <PuckPageRenderer data={activePage.puck_data} routeParams={routeParams} />
+                            <PuckPageRenderer
+                                key={activePage.slug || String(activePage.id)}
+                                data={activePage.puck_data}
+                                routeParams={routeParams}
+                                initialDataMap={previewInitialDataMap}
+                            />
                         ) : (
                             <div className="py-20 text-center text-xs text-slate-500">
                                 {t('No pages published inside this theme yet.')}

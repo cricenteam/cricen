@@ -158,6 +158,13 @@ export const getWebsiteUrl = (website: any, request: any = null): string => {
   return getBaseUrl(request);
 };
 
+export function isValidHostname(hostNoPort: string): boolean {
+  if (!hostNoPort || hostNoPort.length > 253 || hostNoPort.includes('..')) {
+    return false;
+  }
+  return /^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/.test(hostNoPort);
+}
+
 export const getWebsiteDomain = (request: any): string | null => {
   if (!request) return null;
 
@@ -177,6 +184,10 @@ export const getWebsiteDomain = (request: any): string | null => {
 
   const cleanHostWithPort = rawHost.split(',')[0].trim().toLowerCase();
   const cleanHost = cleanHostWithPort.split(':')[0];
+
+  if (!isValidHostname(cleanHost)) {
+    return null;
+  }
 
   const baseDomain = BASE_DOMAIN.toLowerCase();
   const baseHost = BASE_HOST.toLowerCase();

@@ -9,6 +9,7 @@ import {
   calculateDiscountAmount,
   validateCourseDiscountCode,
 } from '@/lib/courses/settlement';
+import { PaginatedQuerySchema } from '@/lib/themes/validation';
 
 async function resolveCourseGateways(websiteId: any, course: any, isVerifiedStudent: boolean) {
   const courseCurrency = String(course.currency_code || '').toUpperCase().trim();
@@ -223,11 +224,49 @@ export async function GET(request: any, context: any) {
       });
     }
 
-    const catalogKey = `catalog:${allowedAudiences.join(',')}`;
-    const courses = await fetchCoursesCache(
+    const rawLimit = searchParams.get('limit');
+    const rawCategoryId = searchParams.get('categoryId');
+    const categoryId = rawCategoryId && /^\d+$/.test(rawCategoryId.trim()) ? Number(rawCategoryId.trim()) : null;
+    const parsedQuery = PaginatedQuerySchema.safeParse({
+      limit: rawLimit !== null ? rawLimit : 24,
+      offset: searchParams.get('offset'),
+      sort: searchParams.get('sort'),
+      search: searchParams.get('search'),
+    });
+    const { limit, offset, sort, search } = parsedQuery.success
+      ? parsedQuery.data
+      : { limit: 24, offset: 0, sort: 'desc' as const, search: '' };
+    const orderDir = sort === 'asc' ? 'ASC' : 'DESC';
+
+    const catalogKey = `catalog:${allowedAudiences.join(',')}:lim=${limit}:off=${offset}:sort=${sort}:cat=${categoryId || 'all'}:q=${search.toLowerCase()}`;
+    const catalogData = await fetchCoursesCache(
       websiteId,
       catalogKey,
       async () => {
+        const params: any[] = [websiteId, allowedAudiences];
+        let whereSql = `
+           FROM website_courses c
+           LEFT JOIN website_subjects s ON c.subject_id = s.id
+           LEFT JOIN website_classes cl ON c.class_id = cl.id
+           LEFT JOIN website_currencies cur ON c.currency_id = cur.id
+           LEFT JOIN website_teachers t ON c.instructor_id = t.id
+           WHERE c.website_id = $1
+             AND c.is_published = TRUE
+             AND c.audience = ANY($2::text[])
+        `;
+        if (categoryId) {
+          params.push(categoryId);
+          whereSql += ` AND (c.class_id = $${params.length} OR c.subject_id = $${params.length})`;
+        }
+        if (search) {
+          params.push(`%${search}%`);
+          whereSql += ` AND (c.title ILIKE $${params.length} OR COALESCE(c.description, '') ILIKE $${params.length} OR COALESCE(s.name, '') ILIKE $${params.length})`;
+        }
+
+        const countRes = await queryDb(`SELECT COUNT(*)::int AS total ${whereSql}`, params);
+        const total = Number(countRes.rows[0]?.total || 0);
+
+        const listParams = [...params, limit, offset];
         const listRes = await queryDb(
           `SELECT c.id, c.title, c.slug, c.description, c.price, c.is_free, c.currency_code,
                   c.seat_limit, c.payment_gateway_account_id,
@@ -237,18 +276,12 @@ export async function GET(request: any, context: any) {
                   t.name AS primary_teacher_name,
                   (SELECT COUNT(*)::int FROM website_course_enrollments e WHERE e.course_id = c.id AND e.status IN ('active', 'completed')) AS enrolled_count,
                   (SELECT COUNT(*)::int FROM website_course_contents cc WHERE cc.course_id = c.id AND cc.is_published = TRUE) AS lessons_count
-           FROM website_courses c
-           LEFT JOIN website_subjects s ON c.subject_id = s.id
-           LEFT JOIN website_classes cl ON c.class_id = cl.id
-           LEFT JOIN website_currencies cur ON c.currency_id = cur.id
-           LEFT JOIN website_teachers t ON c.instructor_id = t.id
-           WHERE c.website_id = $1
-             AND c.is_published = TRUE
-             AND c.audience = ANY($2::text[])
-           ORDER BY c.created_at DESC`,
-          [websiteId, allowedAudiences]
+           ${whereSql}
+           ORDER BY c.created_at ${orderDir}, c.id ${orderDir}
+           LIMIT $${listParams.length - 1} OFFSET $${listParams.length}`,
+          listParams
         );
-        return listRes.rows.map((r: any) => {
+        const rows = listRes.rows.map((r: any) => {
           const seatLimit = r.seat_limit !== null && r.seat_limit !== undefined ? Number(r.seat_limit) : null;
           const enrolled = Number(r.enrolled_count || 0);
           return {
@@ -256,9 +289,13 @@ export async function GET(request: any, context: any) {
             seats_remaining: seatLimit !== null ? Math.max(0, seatLimit - enrolled) : null,
           };
         });
+        return { courses: rows, total };
       },
       120
     );
+
+    const courses = Array.isArray(catalogData?.courses) ? catalogData.courses : [];
+    const totalCourses = Number(catalogData?.total ?? courses.length);
 
     let myEnrollments: any[] = [];
     if (isVerifiedStudent || learnerSession) {
@@ -278,6 +315,13 @@ export async function GET(request: any, context: any) {
 
     return NextResponse.json({
       success: true,
+      data: courses,
+      meta: {
+        total: totalCourses,
+        limit,
+        offset,
+        hasMore: offset + courses.length < totalCourses,
+      },
       courses,
       myEnrollments,
       viewer: {

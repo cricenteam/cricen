@@ -9,7 +9,6 @@ import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import { useTenantTheme } from 'src/component/themes/TenantThemeContext';
 import { ThemedSidebarRenderer } from 'src/component/themes/ThemeRenderer';
 import { resolvePrimaryNavbarPoint } from 'src/lib/modules/academicNavbarHelper';
-import { isWebsiteDestinationAllowed } from 'src/lib/modules/homeModuleAccess';
 import { SCHOOL_NAME } from 'src/lib/database/secret';
 const linkGroups = [
     {
@@ -76,12 +75,15 @@ const linkGroups = [
 ];
 const Sidebar = () => {
     const { t } = useTranslation('common');
-    const { sidebar, setSidebar, website, slug, websiteSettings, departments, classes, sessions, sections, academicConfig, tenantUrl, primaryColor, } = useContext<any>(TenantWebsiteContext);
-    const checkAllowed = (path: string) => isWebsiteDestinationAllowed(
-        path,
-        website,
-        slug || website?.slug || website?.subdomain
-    );
+    const { sidebar, setSidebar, website, websiteSettings, departments, classes, sessions, sections, academicConfig, tenantUrl, primaryColor, } = useContext<any>(TenantWebsiteContext);
+    const checkAllowed = (path: string) => {
+        if (!website) return true;
+        if (path === '/auth/student') return website.is_available_student_panel !== false;
+        if (path === '/auth/access') {
+            return website.is_available_teacher_panel !== false || website.is_available_staff_panel !== false || website.is_available_officer_panel !== false;
+        }
+        return true;
+    };
     const primaryNav = resolvePrimaryNavbarPoint({
         academicConfig: academicConfig || website?.academic_config || website?.academicConfig,
         departments,

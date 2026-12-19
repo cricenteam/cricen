@@ -469,8 +469,6 @@ export function TenantWebsiteProvider({ children, initialWebsite = null, slug: p
         package: website?.package || null,
         allowedModules: website?.allowed_modules || [],
         allowedModuleSlugs: website?.allowed_module_slugs || [],
-        allowedHomeModules: website?.allowed_home_modules || [],
-        allowedHomeModulePaths: website?.allowed_home_module_paths || [],
         allowedControlModules: website?.allowed_control_modules || [],
         allowedControlModulePaths: website?.allowed_control_module_paths || [],
         isAvailableStudentPanel: website?.is_available_student_panel ?? true,

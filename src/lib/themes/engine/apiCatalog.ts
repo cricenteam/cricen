@@ -1,0 +1,473 @@
+export interface ApiCatalogEndpointSpec {
+    api: string;
+    label: string;
+    category: 'Bulletins' | 'Academics & Courses' | 'Admissions' | 'Campus Life & Profile';
+    single?: boolean;
+    supportedFilters: string[];
+    description: string;
+    samplePayload: any;
+}
+
+export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
+    // Bulletins
+    {
+        api: 'notices',
+        label: 'Notices List',
+        category: 'Bulletins',
+        supportedFilters: ['limit', 'offset', 'sort', 'search', 'audience', 'home'],
+        description: 'Official campus notices & circulars with pagination and search.',
+        samplePayload: {
+            success: true,
+            data: [
+                {
+                    id: 1,
+                    title: 'Fall Semester Academic Orientation & ID Verification Schedule',
+                    slug: 'fall-academic-orientation',
+                    description: 'All incoming cohorts must complete verification at Registrar Desk B.',
+                    target_audience: 'all',
+                    is_pinned: true,
+                    published_date: '2026-12-15T09:00:00Z',
+                },
+                {
+                    id: 2,
+                    title: 'Mid-Term Examination Hall Routine Published',
+                    slug: 'midterm-exam-routine',
+                    description: 'Download official admit cards from the Student Portal.',
+                    target_audience: 'students',
+                    is_pinned: false,
+                    published_date: '2026-12-12T10:30:00Z',
+                },
+            ],
+            meta: { total: 2, limit: 10, offset: 0, hasMore: false },
+        },
+    },
+    {
+        api: 'notices/[slug]',
+        label: 'Single Notice Detail',
+        category: 'Bulletins',
+        single: true,
+        supportedFilters: ['slug'],
+        description: 'Detailed notice circular and downloadable PDF file.',
+        samplePayload: {
+            id: 1,
+            title: 'Fall Semester Academic Orientation Schedule',
+            slug: 'fall-academic-orientation',
+            description: 'Full notice directives, classroom reporting times, and registrar desk schedule.',
+            target_audience: 'all',
+            published_date: '2026-12-15T09:00:00Z',
+            file_url: '',
+        },
+    },
+    {
+        api: 'announcements',
+        label: 'Campus Announcements',
+        category: 'Bulletins',
+        supportedFilters: ['limit', 'sort'],
+        description: 'Short high-priority announcement bar messages.',
+        samplePayload: { data: [{ id: 1, title: 'Admissions Open for 2027 Session', message: 'Apply online before January 31.' }] },
+    },
+    {
+        api: 'events',
+        label: 'Campus Events',
+        category: 'Bulletins',
+        supportedFilters: ['limit', 'offset', 'sort', 'search', 'home'],
+        description: 'Upcoming and past campus events.',
+        samplePayload: {
+            data: [
+                { id: 1, title: 'Annual Science & Robotics Expo', slug: 'science-expo', location: 'Central Auditorium', event_date: '2026-12-28T10:00:00Z' },
+                { id: 2, title: 'Parliamentary Debate Finals', slug: 'debate-finals', location: 'Senate Hall', event_date: '2027-01-05T14:00:00Z' },
+            ],
+        },
+    },
+    {
+        api: 'events/[slug]',
+        label: 'Single Event Detail',
+        category: 'Bulletins',
+        single: true,
+        supportedFilters: ['slug'],
+        description: 'Event schedule, venue, and registration flag.',
+        samplePayload: { id: 1, title: 'Annual Science & Robotics Expo', slug: 'science-expo', location: 'Central Auditorium', description: 'Live showcase of autonomous robotics.', event_date: '2026-12-28T10:00:00Z' },
+    },
+    {
+        api: 'news',
+        label: 'Campus News & Press',
+        category: 'Bulletins',
+        supportedFilters: ['limit', 'offset', 'sort', 'search', 'home'],
+        description: 'Campus journalism, honors, and press releases.',
+        samplePayload: {
+            data: [
+                { id: 1, title: 'New AI Research Studio Opens', slug: 'ai-studio-opens', summary: 'Workstations launched for CS scholars.', category: 'Infrastructure', published_date: '2026-12-14T08:00:00Z' },
+            ],
+        },
+    },
+    {
+        api: 'news/[slug]',
+        label: 'Single News Article Detail',
+        category: 'Bulletins',
+        single: true,
+        supportedFilters: ['slug'],
+        description: 'Full news story and gallery images.',
+        samplePayload: { id: 1, title: 'New AI Research Studio Opens', slug: 'ai-studio-opens', content: 'Detailed article content here.', category: 'Infrastructure' },
+    },
+    {
+        api: 'contact',
+        label: 'Campus Contact Directory',
+        category: 'Bulletins',
+        single: true,
+        supportedFilters: [],
+        description: 'Address, phone, and support email settings.',
+        samplePayload: { email: 'admissions@campus.edu', phone: '+880 1700-000000', address: '120 Academic Avenue' },
+    },
+
+    // Academics & Courses
+    {
+        api: 'academic-config',
+        label: 'Academic Config & Hierarchy',
+        category: 'Academics & Courses',
+        single: true,
+        supportedFilters: [],
+        description: 'Active hierarchy mode, sessions, semesters, and labels.',
+        samplePayload: { hierarchy_type: 'DEPT_CLASS', labels: { department: 'Department', class: 'Class', session: 'Session', semester: 'Semester' } },
+    },
+    {
+        api: 'departments',
+        label: 'Departments List',
+        category: 'Academics & Courses',
+        supportedFilters: ['limit', 'search'],
+        description: 'Active academic departments.',
+        samplePayload: { data: [{ id: 1, name: 'Computer Science & Engineering', slug: 'cse', code: 'CSE' }] },
+    },
+    {
+        api: 'departments/[slug]',
+        label: 'Single Department Detail',
+        category: 'Academics & Courses',
+        single: true,
+        supportedFilters: ['slug'],
+        description: 'Department overview, head of department, and courses.',
+        samplePayload: { id: 1, name: 'Computer Science & Engineering', slug: 'cse', code: 'CSE', description: 'Undergraduate and research programs.' },
+    },
+    {
+        api: 'classes',
+        label: 'Classes / Grade Programs',
+        category: 'Academics & Courses',
+        supportedFilters: ['limit', 'search'],
+        description: 'Published academic classes and grade levels.',
+        samplePayload: { data: [{ id: 1, name: 'Grade XI — Science', code: 'G11' }] },
+    },
+    {
+        api: 'classes/[id]',
+        label: 'Single Class Detail',
+        category: 'Academics & Courses',
+        single: true,
+        supportedFilters: ['id'],
+        description: 'Class curriculum and assigned subjects.',
+        samplePayload: { id: 1, name: 'Grade XI — Science', code: 'G11' },
+    },
+    {
+        api: 'academic-subject',
+        label: 'Academic Subjects Catalog',
+        category: 'Academics & Courses',
+        supportedFilters: ['limit', 'search'],
+        description: 'Department/class/session subjects catalog.',
+        samplePayload: { data: [{ id: 1, name: 'Higher Mathematics', code: 'MATH-101' }] },
+    },
+    {
+        api: 'academic-subject-teachers',
+        label: 'Subject Teachers Assignment',
+        category: 'Academics & Courses',
+        supportedFilters: ['limit'],
+        description: 'Subject-to-faculty mappings.',
+        samplePayload: { data: [{ id: 1, subject_name: 'Physics', teacher_name: 'Dr. Farhana Rahman' }] },
+    },
+    {
+        api: 'teachers',
+        label: 'Faculty & Teachers Directory',
+        category: 'Academics & Courses',
+        supportedFilters: ['limit', 'offset', 'sort', 'search'],
+        description: 'Active faculty directory ordered by designation rank.',
+        samplePayload: { data: [{ id: 1, name: 'Dr. Farhana Rahman', designation: 'Professor, Physics', username: 'farhana-rahman' }] },
+    },
+    {
+        api: 'teachers/[username]',
+        label: 'Single Teacher Profile',
+        category: 'Academics & Courses',
+        single: true,
+        supportedFilters: ['username'],
+        description: 'Faculty biography, designation, and qualifications.',
+        samplePayload: { id: 1, name: 'Dr. Farhana Rahman', designation: 'Professor, Physics', username: 'farhana-rahman' },
+    },
+    {
+        api: 'designations',
+        label: 'Faculty Designations',
+        category: 'Academics & Courses',
+        supportedFilters: ['limit'],
+        description: 'Academic rank titles.',
+        samplePayload: { data: [{ id: 1, title: 'Professor' }, { id: 2, title: 'Lecturer' }] },
+    },
+    {
+        api: 'educational-expenses',
+        label: 'Educational Fee Schedule',
+        category: 'Academics & Courses',
+        supportedFilters: ['limit'],
+        description: 'Public tuition and fee schedule by class/department.',
+        samplePayload: { data: [{ id: 1, title: 'Annual Tuition Fee', amount: 18000, currency: 'BDT' }] },
+    },
+    {
+        api: 'courses',
+        label: 'Courses Catalog',
+        category: 'Academics & Courses',
+        supportedFilters: ['limit', 'offset', 'sort', 'search', 'categoryId', 'scope', 'slug', 'promo'],
+        description: 'Public and enrolled-audience courses with fees and seat counts.',
+        samplePayload: {
+            data: [
+                { id: 1, title: 'Higher Mathematics Calculus Cohort', slug: 'higher-math', price: 1800, is_free: false, currency_symbol: '৳', primary_teacher_name: 'Nadia Karim', seats_remaining: 16 },
+                { id: 2, title: 'Full-Stack Web Engineering', slug: 'fullstack-web', price: 2500, is_free: false, currency_symbol: '৳', primary_teacher_name: 'Prof. Mahmud Hasan', seats_remaining: 8 },
+            ],
+        },
+    },
+
+    // Admissions
+    {
+        api: 'public/admission-status',
+        label: 'Admission Status & Open Circulars',
+        category: 'Admissions',
+        supportedFilters: ['limit', 'offset', 'sort', 'search'],
+        description: 'Open and upcoming admission circular windows.',
+        samplePayload: {
+            status: 'open',
+            hasOpen: true,
+            activeWindow: { id: 101, title: '2027 Session Admissions Open', status: 'open', end_date: '2027-01-31' },
+            data: [{ id: 101, title: '2027 Session Admissions Open', status: 'open', end_date: '2027-01-31' }],
+        },
+    },
+    {
+        api: 'admissions/results',
+        label: 'Published Admission Merit Results',
+        category: 'Admissions',
+        supportedFilters: ['limit', 'search'],
+        description: 'Published admission selection and merit rolls.',
+        samplePayload: { data: [{ id: 1, title: 'Undergraduate Admission Result 2027' }] },
+    },
+
+    // Campus Life & Profile
+    {
+        api: 'clubs',
+        label: 'Student Clubs & Societies',
+        category: 'Campus Life & Profile',
+        supportedFilters: ['limit'],
+        description: 'Active student clubs and moderators.',
+        samplePayload: { data: [{ id: 1, name: 'Robotics & AI Society', slug: 'robotics', motto: 'Build for Tomorrow' }] },
+    },
+    {
+        api: 'clubs/[slug]',
+        label: 'Single Club Detail',
+        category: 'Campus Life & Profile',
+        single: true,
+        supportedFilters: ['slug'],
+        description: 'Club details, motto, and activities.',
+        samplePayload: { id: 1, name: 'Robotics & AI Society', slug: 'robotics', motto: 'Build for Tomorrow' },
+    },
+    {
+        api: 'club-news',
+        label: 'Club News & Announcements',
+        category: 'Campus Life & Profile',
+        supportedFilters: ['limit'],
+        description: 'Updates from campus clubs.',
+        samplePayload: { data: [{ id: 1, title: 'Autonomous Bot Workshop', slug: 'bot-workshop' }] },
+    },
+    {
+        api: 'club-news/[slug]',
+        label: 'Single Club News Detail',
+        category: 'Campus Life & Profile',
+        single: true,
+        supportedFilters: ['slug'],
+        description: 'Detailed club article.',
+        samplePayload: { id: 1, title: 'Autonomous Bot Workshop', slug: 'bot-workshop' },
+    },
+    {
+        api: 'awards',
+        label: 'Awards & Accreditations',
+        category: 'Campus Life & Profile',
+        supportedFilters: ['limit', 'search', 'year'],
+        description: 'Institutional honors and regulatory distinctions.',
+        samplePayload: { data: [{ id: 1, title: 'Best STEM Institution Award', issuer: 'Education Council', year: 2026 }] },
+    },
+    {
+        api: 'awards/[slug]',
+        label: 'Single Award Detail',
+        category: 'Campus Life & Profile',
+        single: true,
+        supportedFilters: ['slug'],
+        description: 'Award description and gallery.',
+        samplePayload: { id: 1, title: 'Best STEM Institution Award', issuer: 'Education Council', year: 2026 },
+    },
+    {
+        api: 'facilities',
+        label: 'Campus Facilities & Labs',
+        category: 'Campus Life & Profile',
+        supportedFilters: ['limit'],
+        description: 'Campus libraries, laboratories, and auditoriums.',
+        samplePayload: { data: [{ id: 1, title: 'Central Computing Lab', category: 'Laboratory' }] },
+    },
+    {
+        api: 'hostels',
+        label: 'Residential Hostels',
+        category: 'Campus Life & Profile',
+        supportedFilters: ['limit', 'id'],
+        description: 'Residential halls and seat capacities.',
+        samplePayload: { data: [{ id: 1, name: 'Scholars Hall', capacity: 240 }] },
+    },
+    {
+        api: 'infrastructure',
+        label: 'Campus Infrastructure',
+        category: 'Campus Life & Profile',
+        supportedFilters: ['limit'],
+        description: 'Academic buildings and campus blocks.',
+        samplePayload: { data: [{ id: 1, title: 'Main Academic Building' }] },
+    },
+    {
+        api: 'campus-data',
+        label: 'Campus Overview Data',
+        category: 'Campus Life & Profile',
+        supportedFilters: ['limit'],
+        description: 'Campus grounds, locations, and quick info.',
+        samplePayload: { data: [{ id: 1, title: 'Main Campus Grounds' }] },
+    },
+    {
+        api: 'collaborations',
+        label: 'Partners & Collaborations',
+        category: 'Campus Life & Profile',
+        supportedFilters: ['limit'],
+        description: 'Academic & industry MOUs.',
+        samplePayload: { data: [{ id: 1, title: 'STEM Research Consortium' }] },
+    },
+    {
+        api: 'abouts',
+        label: 'About Institutional Sections',
+        category: 'Campus Life & Profile',
+        supportedFilters: ['limit'],
+        description: 'Overview and institutional profile sections.',
+        samplePayload: { data: [{ id: 1, title: 'About Our Campus', description: 'Committed to inclusive quality education.' }] },
+    },
+    {
+        api: 'histories',
+        label: 'Institutional History',
+        category: 'Campus Life & Profile',
+        supportedFilters: ['limit'],
+        description: 'Historical milestones.',
+        samplePayload: { data: [{ id: 1, title: 'Founded in 1998' }] },
+    },
+    {
+        api: 'missions',
+        label: 'Mission Statements',
+        category: 'Campus Life & Profile',
+        supportedFilters: ['limit'],
+        description: 'Institutional mission.',
+        samplePayload: { data: [{ id: 1, title: 'Our Mission', description: 'Empower scholars through inquiry.' }] },
+    },
+    {
+        api: 'visions',
+        label: 'Vision Statements',
+        category: 'Campus Life & Profile',
+        supportedFilters: ['limit'],
+        description: 'Institutional vision.',
+        samplePayload: { data: [{ id: 1, title: 'Our Vision', description: 'Global leadership in science and humanities.' }] },
+    },
+    {
+        api: 'milestones',
+        label: 'Milestones',
+        category: 'Campus Life & Profile',
+        supportedFilters: ['limit'],
+        description: 'Key institutional milestones.',
+        samplePayload: { data: [{ id: 1, year: 2025, title: 'Digital Campus Transformation' }] },
+    },
+    {
+        api: 'board-members',
+        label: 'Governing Board Members',
+        category: 'Campus Life & Profile',
+        supportedFilters: ['limit'],
+        description: 'Trustees and board governors.',
+        samplePayload: { data: [{ id: 1, name: 'Justice M. Rahman (Retd.)', role: 'Chair' }] },
+    },
+    {
+        api: 'alumni',
+        label: 'Alumni Directory',
+        category: 'Campus Life & Profile',
+        supportedFilters: ['limit'],
+        description: 'Graduated alumni showcase.',
+        samplePayload: { data: [{ id: 1, name: 'Tasnim Kabir', department: 'CSE', batch: '2022' }] },
+    },
+    {
+        api: 'institutional',
+        label: 'Institutional Registry Summary',
+        category: 'Campus Life & Profile',
+        supportedFilters: [],
+        description: 'EIIN and official registration details.',
+        samplePayload: { data: [{ eiin: '108452', institution_type: 'College' }] },
+    },
+    {
+        api: 'gallery',
+        label: 'Campus Photo Gallery',
+        category: 'Campus Life & Profile',
+        supportedFilters: ['limit'],
+        description: 'Photo gallery media.',
+        samplePayload: { data: [{ id: 1, title: 'Annual Convocation Hall' }] },
+    },
+    {
+        api: 'home/gallery',
+        label: 'Home Photo Gallery',
+        category: 'Campus Life & Profile',
+        supportedFilters: ['limit'],
+        description: 'Home gallery endpoint alias.',
+        samplePayload: { data: [{ id: 1, title: 'Campus Library Wing' }] },
+    },
+    {
+        api: 'faqs',
+        label: 'Frequently Asked Questions',
+        category: 'Campus Life & Profile',
+        supportedFilters: ['limit'],
+        description: 'Published FAQs.',
+        samplePayload: { data: [{ id: 1, question: 'How do students apply online?', answer: 'Visit /admission/apply to submit an application.' }] },
+    },
+    {
+        api: 'policies',
+        label: 'Campus Policies',
+        category: 'Campus Life & Profile',
+        supportedFilters: ['limit'],
+        description: 'Academic and conduct policies.',
+        samplePayload: { data: [{ id: 1, title: 'Academic Integrity Code' }] },
+    },
+    {
+        api: 'stats',
+        label: 'Live Campus Statistics',
+        category: 'Campus Life & Profile',
+        single: true,
+        supportedFilters: [],
+        description: 'Counts of students, teachers, classes, and departments.',
+        samplePayload: { totalStudents: 1240, totalTeachers: 68, totalClasses: 24, totalDepartments: 6 },
+    },
+    {
+        api: 'website-settings',
+        label: 'Website Profile Settings',
+        category: 'Campus Life & Profile',
+        single: true,
+        supportedFilters: [],
+        description: 'Institution motto, social links, and settings.',
+        samplePayload: { school_name: 'Cricen Academy', motto: 'Knowledge, Discipline & Innovation' },
+    },
+];
+
+export function normalizeApiBindingPath(rawApi: string): string {
+    return String(rawApi || '')
+        .trim()
+        .replace(/^https?:\/\/[^/]+/i, '')
+        .replace(/^\/+/, '')
+        .replace(/^api\/[^/]+\//i, '')
+        .replace(/^api\//i, '')
+        .replace(/\.\./g, '');
+}
+
+export function getCatalogEndpointSpec(rawApi: string): ApiCatalogEndpointSpec | undefined {
+    const clean = normalizeApiBindingPath(rawApi).split('?')[0].toLowerCase();
+    return MODULAR_API_CATALOG.find((item) => item.api.toLowerCase() === clean);
+}

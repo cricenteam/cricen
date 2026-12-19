@@ -7,6 +7,7 @@ import {
     listDeveloperThemes,
     updateDeveloperTheme,
 } from 'src/lib/themes/themeService';
+import { ThemeUpdateSchema, sanitizePuckDataUrls } from 'src/lib/themes/validation';
 
 export async function GET(request: any) {
     try {
@@ -108,13 +109,26 @@ export async function PATCH(request: any) {
         if (!auth.success) {
             return NextResponse.json({ success: false, error: auth.message || 'Forbidden' }, { status: auth.status || 403 });
         }
-        const body = await request.json();
-        const id = Number(body.id);
-        if (!id) {
+        const rawBody = await request.json().catch(() => null);
+        const id = Number(rawBody?.id);
+        if (!Number.isInteger(id) || id <= 0) {
             return NextResponse.json({ success: false, error: 'Theme id is required' }, { status: 400 });
         }
+        const parsed = ThemeUpdateSchema.safeParse(rawBody);
+        if (!parsed.success) {
+            return NextResponse.json(
+                { success: false, error: parsed.error.issues[0]?.message || 'Invalid theme update payload' },
+                { status: 400 }
+            );
+        }
+        const body = parsed.data;
         const updated = await updateDeveloperTheme(id, {
             ...body,
+            design_tokens: body.design_tokens ? sanitizePuckDataUrls(body.design_tokens) : undefined,
+            navbar_data: body.navbar_data ? sanitizePuckDataUrls(body.navbar_data) : undefined,
+            footer_data: body.footer_data ? sanitizePuckDataUrls(body.footer_data) : undefined,
+            sidebar_data: body.sidebar_data ? sanitizePuckDataUrls(body.sidebar_data) : undefined,
+            card_styles: body.card_styles ? sanitizePuckDataUrls(body.card_styles) : undefined,
             developerId: auth.user?.id || null,
         });
         if (!updated) {
@@ -123,7 +137,7 @@ export async function PATCH(request: any) {
         return NextResponse.json({ success: true, theme: updated });
     } catch (error: any) {
         console.error('Developer themes PATCH error:', error);
-        return NextResponse.json({ success: false, error: error.message || 'Failed to update theme' }, { status: 500 });
+        return NextResponse.json({ success: false, error: 'Failed to update theme' }, { status: 500 });
     }
 }
 

@@ -2,6 +2,12 @@ import pool, { queryDb } from '../database/db';
 import { deleteImage } from '../database/cloudinary';
 import { invalidateWebsiteCache } from '../middleware/websiteResolver';
 import {
+    fetchWebsiteThemeCache,
+    invalidateWebsiteThemeAndPagesCache,
+    fetchPublicThemesShowcaseCache,
+    invalidatePublicThemesShowcaseCache,
+} from '../redis/redisClient';
+import {
     DEFAULT_CARD_STYLES,
     DEFAULT_DESIGN_TOKENS,
     normalizePuckData,
@@ -25,6 +31,7 @@ import {
 } from './presets';
 import { ALL_HOME_PAGE_BLUEPRINTS } from './homePagesPreset';
 import { migrateLegacyZonesToSlots } from './puckMigrate';
+import { sanitizeCustomCss, sanitizePuckDataUrls, sanitizeSafeUrl } from './validation';
 
 export function slugifyTheme(text: string): string {
     return (text || '')
@@ -401,13 +408,13 @@ export async function updateDeveloperTheme(
     if (resolvedCoverId !== undefined) pushField('cover_image_id', resolvedCoverId);
     if (updates.is_active !== undefined) pushField('is_active', Boolean(updates.is_active));
     if (updates.is_featured !== undefined) pushField('is_featured', Boolean(updates.is_featured));
-    if (updates.design_tokens !== undefined) pushField('design_tokens', updates.design_tokens, true);
-    if (updates.navbar_data !== undefined) pushField('navbar_data', migrateLegacyZonesToSlots(updates.navbar_data), true);
-    if (updates.footer_data !== undefined) pushField('footer_data', migrateLegacyZonesToSlots(updates.footer_data), true);
-    if (updates.sidebar_data !== undefined) pushField('sidebar_data', migrateLegacyZonesToSlots(updates.sidebar_data), true);
+    if (updates.design_tokens !== undefined) pushField('design_tokens', sanitizePuckDataUrls(updates.design_tokens), true);
+    if (updates.navbar_data !== undefined) pushField('navbar_data', sanitizePuckDataUrls(migrateLegacyZonesToSlots(updates.navbar_data)), true);
+    if (updates.footer_data !== undefined) pushField('footer_data', sanitizePuckDataUrls(migrateLegacyZonesToSlots(updates.footer_data)), true);
+    if (updates.sidebar_data !== undefined) pushField('sidebar_data', sanitizePuckDataUrls(migrateLegacyZonesToSlots(updates.sidebar_data)), true);
     if (updates.card_styles !== undefined) {
         const mergedCards = updates.card_styles.cards !== undefined ? updates.card_styles.cards : prevCardStyles.cards;
-        pushField('card_styles', { ...updates.card_styles, ...(mergedCards ? { cards: mergedCards } : {}) }, true);
+        pushField('card_styles', sanitizePuckDataUrls({ ...updates.card_styles, ...(mergedCards ? { cards: mergedCards } : {}) }), true);
     }
     if (updates.developerId) pushField('updated_by_developer_id', updates.developerId);
 
@@ -461,6 +468,7 @@ export async function updateDeveloperTheme(
             }
         }
         await invalidateWebsiteCache().catch(() => {});
+        await invalidatePublicThemesShowcaseCache().catch(() => {});
         return getDeveloperThemeWithPages(themeId);
     } catch (err) {
         await client.query('ROLLBACK');
@@ -491,6 +499,7 @@ export async function deleteDeveloperTheme(themeId: number): Promise<boolean> {
                 await deleteImage(oldImageId).catch(() => {});
             }
         }
+        await invalidatePublicThemesShowcaseCache().catch(() => {});
     }
     return res.rows.length > 0;
 }
@@ -511,7 +520,7 @@ export async function upsertDeveloperThemePage(
     }
 ): Promise<ThemePageRecord> {
     const cleanSlug = normalizeThemePageSlug(page.slug || page.title);
-    const puckJson = JSON.stringify(normalizePuckData(page.puck_data));
+    const puckJson = JSON.stringify(sanitizePuckDataUrls(normalizePuckData(page.puck_data)));
 
     if (page.is_homepage) {
         await queryDb(`UPDATE themes_pages SET is_homepage = FALSE WHERE theme_id = $1`, [themeId]);
@@ -578,6 +587,7 @@ export async function upsertDeveloperThemePage(
         ]
     );
     await invalidateWebsiteCache().catch(() => {});
+    await invalidatePublicThemesShowcaseCache().catch(() => {});
     return hydratePageRow(res.rows[0]);
 }
 
@@ -588,6 +598,7 @@ export async function deleteDeveloperThemePage(themeId: number, pageId: number):
     );
     if (res.rows.length > 0) {
         await invalidateWebsiteCache().catch(() => {});
+        await invalidatePublicThemesShowcaseCache().catch(() => {});
     }
     return res.rows.length > 0;
 }
@@ -668,6 +679,7 @@ export async function extractDeveloperThemeForCreator(params: {
     websiteId?: number | null;
     customName?: string;
     applyImmediately?: boolean;
+    preserveContent?: boolean;
 }): Promise<CreatorThemeRecord> {
     const source = await getDeveloperThemeWithPages(params.sourceThemeId);
     if (!source || !source.is_active || (!source.is_published && !source.is_default)) {
@@ -677,14 +689,6 @@ export async function extractDeveloperThemeForCreator(params: {
         throw new Error('website_id is required to extract theme into custom_themes and custom_pages');
     }
 
-    const wCheck = await queryDb(
-        `SELECT id FROM websites WHERE id = $1 AND creator_id = $2 LIMIT 1`,
-        [params.websiteId, params.creatorId]
-    );
-    if (!wCheck.rows.length) {
-        throw new Error('Website not owned by creator');
-    }
-
     const themeName = (params.customName || `${source.name}`).trim();
     const slug = `${slugifyTheme(themeName)}-${Date.now().toString(36).slice(-4)}`;
     const shouldActivate = params.applyImmediately !== false;
@@ -692,6 +696,35 @@ export async function extractDeveloperThemeForCreator(params: {
     const client = await pool.connect();
     try {
         await client.query('BEGIN');
+
+        // Row-level lock on websites prevents concurrent Apply/Clone races
+        const wLockRes = await client.query(
+            `SELECT id, creator_id, active_custom_theme_id, theme_id
+             FROM websites
+             WHERE id = $1 AND creator_id = $2
+             FOR UPDATE`,
+            [params.websiteId, params.creatorId]
+        );
+        if (!wLockRes.rows.length) {
+            throw new Error('Website not owned by creator');
+        }
+        const previousActiveCustomThemeId = wLockRes.rows[0].active_custom_theme_id
+            ? Number(wLockRes.rows[0].active_custom_theme_id)
+            : null;
+
+        const preservedBySlug = new Map<string, any>();
+        if (params.preserveContent && previousActiveCustomThemeId) {
+            const existingPagesRes = await client.query(
+                `SELECT * FROM custom_pages
+                 WHERE website_id = $1 AND custom_theme_id = $2
+                 ORDER BY is_homepage DESC, sort_order ASC, id ASC`,
+                [params.websiteId, previousActiveCustomThemeId]
+            );
+            for (const row of existingPagesRes.rows || []) {
+                const key = normalizeThemePageSlug(row.slug || row.title);
+                if (key) preservedBySlug.set(key, row);
+            }
+        }
 
         if (shouldActivate) {
             await client.query(
@@ -703,7 +736,7 @@ export async function extractDeveloperThemeForCreator(params: {
         const coverImg = source.cover_image || source.image || source.preview_image || null;
         const coverImgId = source.cover_image_id || source.image_id || null;
         const mergedCards = source.cards && source.cards.length > 0 ? source.cards : buildDefaultThemeCards();
-        const cardStyles = {
+        const cardStyles = sanitizePuckDataUrls({
             ...(source.card_styles || DEFAULT_CARD_STYLES),
             cards: mergedCards.map((sc: any, idx: number) => ({
                 id: idx + 1,
@@ -716,7 +749,7 @@ export async function extractDeveloperThemeForCreator(params: {
                 is_active: sc.is_active !== false,
                 sort_order: sc.sort_order ?? idx,
             })),
-        };
+        });
 
         const insertRes = await client.query(
             `INSERT INTO custom_themes (
@@ -737,10 +770,10 @@ export async function extractDeveloperThemeForCreator(params: {
                 coverImg,
                 coverImgId,
                 coverImg,
-                JSON.stringify(source.design_tokens || DEFAULT_DESIGN_TOKENS),
-                JSON.stringify(normalizePuckData(source.navbar_data)),
-                JSON.stringify(normalizePuckData(source.footer_data)),
-                JSON.stringify(normalizePuckData(source.sidebar_data)),
+                JSON.stringify(sanitizePuckDataUrls(source.design_tokens || DEFAULT_DESIGN_TOKENS)),
+                JSON.stringify(sanitizePuckDataUrls(normalizePuckData(source.navbar_data))),
+                JSON.stringify(sanitizePuckDataUrls(normalizePuckData(source.footer_data))),
+                JSON.stringify(sanitizePuckDataUrls(normalizePuckData(source.sidebar_data))),
                 JSON.stringify(cardStyles),
                 shouldActivate,
             ]
@@ -748,8 +781,13 @@ export async function extractDeveloperThemeForCreator(params: {
 
         const newId = Number(insertRes.rows[0].id);
         const sourcePages = source.pages || [];
+        const insertedSlugs = new Set<string>();
         for (let i = 0; i < sourcePages.length; i++) {
             const sp = sourcePages[i];
+            const slugKey = normalizeThemePageSlug(sp.slug || sp.title);
+            const preserved = params.preserveContent ? preservedBySlug.get(slugKey) : null;
+            insertedSlugs.add(slugKey);
+
             await client.query(
                 `INSERT INTO custom_pages (
                     website_id, custom_theme_id, source_theme_page_id,
@@ -760,17 +798,172 @@ export async function extractDeveloperThemeForCreator(params: {
                     params.websiteId,
                     newId,
                     sp.id,
-                    sp.title,
+                    preserved?.title || sp.title,
                     sp.slug,
-                    sp.page_type,
-                    JSON.stringify(normalizePuckData(sp.puck_data)),
-                    sp.meta_title ?? null,
-                    sp.meta_description ?? null,
+                    preserved?.page_type || sp.page_type,
+                    JSON.stringify(
+                        sanitizePuckDataUrls(normalizePuckData(preserved?.puck_data ?? sp.puck_data))
+                    ),
+                    preserved?.meta_title ?? sp.meta_title ?? null,
+                    preserved?.meta_description ?? sp.meta_description ?? null,
                     Boolean(sp.is_homepage),
-                    sp.is_published !== false,
+                    preserved ? preserved.is_published !== false : sp.is_published !== false,
                     sp.sort_order ?? i,
                 ]
             );
+        }
+
+        if (params.preserveContent && preservedBySlug.size > 0) {
+            let extraOrder = sourcePages.length;
+            for (const [slugKey, customPg] of preservedBySlug.entries()) {
+                if (insertedSlugs.has(slugKey)) continue;
+                await client.query(
+                    `INSERT INTO custom_pages (
+                        website_id, custom_theme_id, source_theme_page_id,
+                        title, slug, page_type, puck_data, meta_title, meta_description,
+                        is_homepage, is_published, sort_order
+                    ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
+                    ON CONFLICT (custom_theme_id, slug) DO NOTHING`,
+                    [
+                        params.websiteId,
+                        newId,
+                        customPg.source_theme_page_id ?? null,
+                        customPg.title,
+                        customPg.slug,
+                        customPg.page_type || 'page',
+                        JSON.stringify(sanitizePuckDataUrls(normalizePuckData(customPg.puck_data))),
+                        customPg.meta_title ?? null,
+                        customPg.meta_description ?? null,
+                        false,
+                        customPg.is_published !== false,
+                        extraOrder++,
+                    ]
+                );
+            }
+        }
+
+        // Atomically clone modular theme_files -> custom_theme_files with 2-pass layout_file_id remapping
+        const preservedFilesByKey = new Map<string, any>();
+        const preservedFilesByRoute = new Map<string, any>();
+        if (params.preserveContent && previousActiveCustomThemeId) {
+            const prevFilesRes = await client.query(
+                `SELECT * FROM custom_theme_files
+                 WHERE website_id = $1 AND custom_theme_id = $2
+                 ORDER BY sort_order ASC, id ASC`,
+                [params.websiteId, previousActiveCustomThemeId]
+            );
+            for (const pf of prevFilesRes.rows || []) {
+                const fileKey = `${pf.folder_path || 'pages'}::${pf.file_name}`;
+                preservedFilesByKey.set(fileKey, pf);
+                if (pf.route_path) {
+                    preservedFilesByRoute.set(String(pf.route_path), pf);
+                }
+            }
+        }
+
+        const sourceFilesRes = await client.query(
+            `SELECT * FROM theme_files WHERE theme_id = $1 ORDER BY sort_order ASC, id ASC`,
+            [source.id]
+        );
+        const sourceFileIdToCustomFileId = new Map<number, number>();
+        const pendingLayoutRemaps: Array<{ customFileId: number; sourceLayoutFileId: number }> = [];
+        const insertedFileKeys = new Set<string>();
+
+        for (const tf of sourceFilesRes.rows || []) {
+            const fileKey = `${tf.folder_path || 'pages'}::${tf.file_name}`;
+            insertedFileKeys.add(fileKey);
+            const isContentPreservable = tf.file_type === 'page' || tf.file_type === 'partial';
+            const preserved =
+                params.preserveContent && isContentPreservable
+                    ? preservedFilesByKey.get(fileKey) ||
+                      (tf.route_path ? preservedFilesByRoute.get(String(tf.route_path)) : null)
+                    : null;
+
+            const insertedFileRes = await client.query(
+                `INSERT INTO custom_theme_files (
+                    website_id, custom_theme_id, source_file_id,
+                    folder_path, file_name, file_type, route_path,
+                    content, data_bindings, layout_file_id,
+                    meta_title, meta_description, is_homepage, is_published, sort_order
+                ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10,$11,$12,$13,$14,$15)
+                RETURNING id`,
+                [
+                    params.websiteId,
+                    newId,
+                    tf.id,
+                    tf.folder_path,
+                    tf.file_name,
+                    tf.file_type,
+                    tf.route_path ?? null,
+                    preserved ? preserved.content : tf.content || '',
+                    JSON.stringify(preserved ? preserved.data_bindings || [] : tf.data_bindings || []),
+                    null,
+                    preserved?.meta_title ?? tf.meta_title ?? null,
+                    preserved?.meta_description ?? tf.meta_description ?? null,
+                    Boolean(tf.is_homepage),
+                    preserved ? preserved.is_published !== false : tf.is_published !== false,
+                    Number(tf.sort_order ?? 0),
+                ]
+            );
+            const newCustomFileId = Number(insertedFileRes.rows[0].id);
+            sourceFileIdToCustomFileId.set(Number(tf.id), newCustomFileId);
+            if (tf.layout_file_id) {
+                pendingLayoutRemaps.push({
+                    customFileId: newCustomFileId,
+                    sourceLayoutFileId: Number(tf.layout_file_id),
+                });
+            }
+        }
+
+        for (const remap of pendingLayoutRemaps) {
+            const targetCustomLayoutId = sourceFileIdToCustomFileId.get(remap.sourceLayoutFileId) || null;
+            if (targetCustomLayoutId) {
+                await client.query(
+                    `UPDATE custom_theme_files SET layout_file_id = $1 WHERE id = $2 AND website_id = $3`,
+                    [targetCustomLayoutId, remap.customFileId, params.websiteId]
+                );
+            }
+        }
+
+        if (params.preserveContent && preservedFilesByKey.size > 0) {
+            let extraFileOrder = (sourceFilesRes.rows || []).length;
+            const defaultMainLayoutId = (() => {
+                const match = (sourceFilesRes.rows || []).find(
+                    (r: any) => r.file_type === 'layout' && r.file_name === 'main.tpl'
+                );
+                return match ? sourceFileIdToCustomFileId.get(Number(match.id)) || null : null;
+            })();
+
+            for (const [fileKey, prevFile] of preservedFilesByKey.entries()) {
+                if (insertedFileKeys.has(fileKey)) continue;
+                if (prevFile.file_type !== 'page' && prevFile.file_type !== 'partial') continue;
+                await client.query(
+                    `INSERT INTO custom_theme_files (
+                        website_id, custom_theme_id, source_file_id,
+                        folder_path, file_name, file_type, route_path,
+                        content, data_bindings, layout_file_id,
+                        meta_title, meta_description, is_homepage, is_published, sort_order
+                    ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10,$11,$12,$13,$14,$15)
+                    ON CONFLICT (custom_theme_id, folder_path, file_name) DO NOTHING`,
+                    [
+                        params.websiteId,
+                        newId,
+                        null,
+                        prevFile.folder_path,
+                        prevFile.file_name,
+                        prevFile.file_type,
+                        prevFile.route_path ?? null,
+                        prevFile.content || '',
+                        JSON.stringify(prevFile.data_bindings || []),
+                        prevFile.file_type === 'page' ? defaultMainLayoutId : null,
+                        prevFile.meta_title ?? null,
+                        prevFile.meta_description ?? null,
+                        false,
+                        prevFile.is_published !== false,
+                        extraFileOrder++,
+                    ]
+                );
+            }
         }
 
         if (shouldActivate) {
@@ -792,6 +985,29 @@ export async function extractDeveloperThemeForCreator(params: {
     } finally {
         client.release();
     }
+}
+
+export async function cloneThemeForWebsite(
+    websiteId: number,
+    themeId: number,
+    options?: { creatorId?: number; preserveContent?: boolean; applyImmediately?: boolean; customName?: string }
+): Promise<CreatorThemeRecord> {
+    let resolvedCreatorId = options?.creatorId;
+    if (!resolvedCreatorId) {
+        const ownerRes = await queryDb(`SELECT creator_id FROM websites WHERE id = $1 LIMIT 1`, [websiteId]);
+        if (!ownerRes.rows.length) {
+            throw new Error('Website not found');
+        }
+        resolvedCreatorId = Number(ownerRes.rows[0].creator_id);
+    }
+    return extractDeveloperThemeForCreator({
+        creatorId: resolvedCreatorId,
+        sourceThemeId: themeId,
+        websiteId,
+        customName: options?.customName,
+        applyImmediately: options?.applyImmediately ?? true,
+        preserveContent: options?.preserveContent ?? false,
+    });
 }
 
 export async function ensureWebsiteCustomThemeExtracted(params: {
@@ -889,14 +1105,14 @@ export async function updateCreatorTheme(
     const resolvedCoverId = updates.cover_image_id !== undefined ? updates.cover_image_id : updates.image_id;
     if (resolvedCoverId !== undefined) pushField('cover_image_id', resolvedCoverId);
     if (updates.website_id !== undefined) pushField('website_id', updates.website_id);
-    if (updates.design_tokens !== undefined) pushField('design_tokens', updates.design_tokens, true);
-    if (updates.navbar_data !== undefined) pushField('navbar_data', normalizePuckData(updates.navbar_data), true);
-    if (updates.footer_data !== undefined) pushField('footer_data', normalizePuckData(updates.footer_data), true);
-    if (updates.sidebar_data !== undefined) pushField('sidebar_data', normalizePuckData(updates.sidebar_data), true);
+    if (updates.design_tokens !== undefined) pushField('design_tokens', sanitizePuckDataUrls(updates.design_tokens), true);
+    if (updates.navbar_data !== undefined) pushField('navbar_data', sanitizePuckDataUrls(normalizePuckData(updates.navbar_data)), true);
+    if (updates.footer_data !== undefined) pushField('footer_data', sanitizePuckDataUrls(normalizePuckData(updates.footer_data)), true);
+    if (updates.sidebar_data !== undefined) pushField('sidebar_data', sanitizePuckDataUrls(normalizePuckData(updates.sidebar_data)), true);
     if (updates.card_styles !== undefined) {
         const prevCards = existing.card_styles?.cards;
         const nextCards = updates.card_styles.cards !== undefined ? updates.card_styles.cards : prevCards;
-        pushField('card_styles', { ...updates.card_styles, ...(nextCards ? { cards: nextCards } : {}) }, true);
+        pushField('card_styles', sanitizePuckDataUrls({ ...updates.card_styles, ...(nextCards ? { cards: nextCards } : {}) }), true);
     }
 
     if (fields.length > 0) {
@@ -969,7 +1185,7 @@ export async function upsertCreatorThemePage(
     if (!existing || !existing.website_id) throw new Error('Custom theme not found or unauthorized');
 
     const cleanSlug = normalizeThemePageSlug(page.slug || page.title);
-    const puckJson = JSON.stringify(normalizePuckData(page.puck_data));
+    const puckJson = JSON.stringify(sanitizePuckDataUrls(normalizePuckData(page.puck_data)));
 
     if (page.is_homepage) {
         await queryDb(`UPDATE custom_pages SET is_homepage = FALSE WHERE custom_theme_id = $1`, [customThemeId]);
@@ -1040,6 +1256,7 @@ export async function upsertCreatorThemePage(
 
     if (existing.is_active && existing.website_id) {
         await invalidateWebsiteCache(existing.website_id);
+        await invalidateWebsiteThemeAndPagesCache(existing.website_id, cleanSlug);
     }
     return saved;
 }
@@ -1080,11 +1297,12 @@ export async function deleteCreatorThemePage(customThemeId: number, creatorId: n
     const existing = await getCreatorThemeWithPages(customThemeId, creatorId);
     if (!existing) return false;
     const res = await queryDb(
-        `DELETE FROM custom_pages WHERE id = $1 AND custom_theme_id = $2 RETURNING id`,
+        `DELETE FROM custom_pages WHERE id = $1 AND custom_theme_id = $2 RETURNING id, slug`,
         [pageId, customThemeId]
     );
     if (res.rows.length > 0 && existing.is_active && existing.website_id) {
         await invalidateWebsiteCache(existing.website_id);
+        await invalidateWebsiteThemeAndPagesCache(existing.website_id, res.rows[0].slug);
     }
     return res.rows.length > 0;
 }
@@ -1093,15 +1311,8 @@ export async function applyCreatorThemeToWebsite(params: {
     creatorId: number;
     creatorThemeId: number;
     websiteId: number;
+    preserveContent?: boolean;
 }): Promise<CreatorThemeRecord> {
-    const wCheck = await queryDb(
-        `SELECT id FROM websites WHERE id = $1 AND creator_id = $2 LIMIT 1`,
-        [params.websiteId, params.creatorId]
-    );
-    if (!wCheck.rows.length) {
-        throw new Error('Website not owned by creator');
-    }
-
     const theme = await getCreatorThemeWithPages(params.creatorThemeId, params.creatorId);
     if (!theme) {
         throw new Error('Custom theme not found');
@@ -1110,6 +1321,83 @@ export async function applyCreatorThemeToWebsite(params: {
     const client = await pool.connect();
     try {
         await client.query('BEGIN');
+
+        const wLockRes = await client.query(
+            `SELECT id, active_custom_theme_id
+             FROM websites
+             WHERE id = $1 AND creator_id = $2
+             FOR UPDATE`,
+            [params.websiteId, params.creatorId]
+        );
+        if (!wLockRes.rows.length) {
+            throw new Error('Website not owned by creator');
+        }
+        const previousActiveCustomThemeId = wLockRes.rows[0].active_custom_theme_id
+            ? Number(wLockRes.rows[0].active_custom_theme_id)
+            : null;
+
+        if (
+            params.preserveContent &&
+            previousActiveCustomThemeId &&
+            previousActiveCustomThemeId !== params.creatorThemeId
+        ) {
+            const prevPagesRes = await client.query(
+                `SELECT slug, title, page_type, puck_data, meta_title, meta_description, is_published
+                 FROM custom_pages
+                 WHERE website_id = $1 AND custom_theme_id = $2`,
+                [params.websiteId, previousActiveCustomThemeId]
+            );
+            for (const prevPg of prevPagesRes.rows || []) {
+                await client.query(
+                    `UPDATE custom_pages
+                     SET puck_data = $1,
+                         title = COALESCE($2, title),
+                         meta_title = COALESCE($3, meta_title),
+                         meta_description = COALESCE($4, meta_description),
+                         updated_at = CURRENT_TIMESTAMP
+                     WHERE website_id = $5 AND custom_theme_id = $6 AND slug = $7`,
+                    [
+                        JSON.stringify(sanitizePuckDataUrls(normalizePuckData(prevPg.puck_data))),
+                        prevPg.title,
+                        prevPg.meta_title ?? null,
+                        prevPg.meta_description ?? null,
+                        params.websiteId,
+                        params.creatorThemeId,
+                        prevPg.slug,
+                    ]
+                );
+            }
+
+            const prevFilesRes = await client.query(
+                `SELECT folder_path, file_name, file_type, route_path, content, data_bindings, meta_title, meta_description
+                 FROM custom_theme_files
+                 WHERE website_id = $1 AND custom_theme_id = $2`,
+                [params.websiteId, previousActiveCustomThemeId]
+            );
+            for (const prevFile of prevFilesRes.rows || []) {
+                if (prevFile.file_type !== 'page' && prevFile.file_type !== 'partial') continue;
+                await client.query(
+                    `UPDATE custom_theme_files
+                     SET content = $1,
+                         data_bindings = $2::jsonb,
+                         meta_title = COALESCE($3, meta_title),
+                         meta_description = COALESCE($4, meta_description),
+                         updated_at = CURRENT_TIMESTAMP
+                     WHERE website_id = $5 AND custom_theme_id = $6 AND folder_path = $7 AND file_name = $8`,
+                    [
+                        prevFile.content || '',
+                        JSON.stringify(prevFile.data_bindings || []),
+                        prevFile.meta_title ?? null,
+                        prevFile.meta_description ?? null,
+                        params.websiteId,
+                        params.creatorThemeId,
+                        prevFile.folder_path,
+                        prevFile.file_name,
+                    ]
+                );
+            }
+        }
+
         await client.query(
             `UPDATE custom_themes SET is_active = FALSE WHERE creator_id = $1 AND website_id = $2`,
             [params.creatorId, params.websiteId]
@@ -1176,7 +1464,7 @@ export async function deleteCreatorTheme(customThemeId: number, creatorId: numbe
 function upsertCardInList(currentCards: ThemeCardRecord[], card: any): { nextCards: ThemeCardRecord[]; saved: ThemeCardRecord } {
     const cleanKey = normalizeCardKey(card.card_key || card.title);
     const schema = getCardSchemaSpec(cleanKey);
-    const puckData = migrateLegacyZonesToSlots(card.puck_data);
+    const puckData = sanitizePuckDataUrls(migrateLegacyZonesToSlots(card.puck_data));
     const sourceTable = (card.source_table || schema?.sourceTable || 'website_notices').trim();
 
     let nextCards = [...currentCards];
@@ -1240,6 +1528,7 @@ export async function upsertDeveloperThemeCard(
         [JSON.stringify({ ...(theme.card_styles || DEFAULT_CARD_STYLES), cards: nextCards }), themeId]
     );
     await invalidateWebsiteCache().catch(() => {});
+    await invalidatePublicThemesShowcaseCache().catch(() => {});
     return saved;
 }
 
@@ -1256,6 +1545,7 @@ export async function deleteDeveloperThemeCard(themeId: number, cardId: number):
         [JSON.stringify({ ...(theme.card_styles || DEFAULT_CARD_STYLES), cards: nextCards }), themeId]
     );
     await invalidateWebsiteCache().catch(() => {});
+    await invalidatePublicThemesShowcaseCache().catch(() => {});
     return true;
 }
 
@@ -1309,6 +1599,7 @@ export async function upsertCreatorThemeCard(
     );
     if (existing.is_active && existing.website_id) {
         await invalidateWebsiteCache(existing.website_id);
+        await invalidateWebsiteThemeAndPagesCache(existing.website_id);
     }
     return saved;
 }
@@ -1357,6 +1648,162 @@ export async function seedMissingCreatorThemeCards(customThemeId: number, creato
         }
     }
     return added;
+}
+
+export interface PublicShowcaseThemeSummary {
+    id: number;
+    name: string;
+    slug: string;
+    category: string;
+    description: string;
+    cover_image: string | null;
+    preview_image: string | null;
+    is_featured: boolean;
+    is_default: boolean;
+    design_tokens: ThemeDesignTokens;
+    card_styles: ThemeCardStyles;
+    pages_count: number;
+    created_at?: string;
+    published_at?: string | null;
+}
+
+export interface PublicShowcaseThemeDetail extends PublicShowcaseThemeSummary {
+    navbar_data: any;
+    footer_data: any;
+    sidebar_data: any;
+    pages: ThemePageRecord[];
+    images: ThemeImageRecord[];
+}
+
+function toPublicSanitizedTokens(rawTokens: any): ThemeDesignTokens {
+    const sanitized = sanitizePuckDataUrls(rawTokens || DEFAULT_DESIGN_TOKENS);
+    return {
+        ...DEFAULT_DESIGN_TOKENS,
+        ...sanitized,
+        customCss: sanitized?.customCss ? sanitizeCustomCss(sanitized.customCss) : undefined,
+    };
+}
+
+function toPublicSanitizedCardStyles(rawCardStyles: any): ThemeCardStyles {
+    const sanitized = sanitizePuckDataUrls(rawCardStyles || DEFAULT_CARD_STYLES);
+    return {
+        ...DEFAULT_CARD_STYLES,
+        ...sanitized,
+        customCss: sanitized?.customCss ? sanitizeCustomCss(sanitized.customCss) : undefined,
+    };
+}
+
+/**
+ * Cached public showcase query: reads ONLY active, published rows from `website_themes`
+ * (never customer `custom_themes` or `custom_pages`).
+ */
+export async function listPublicShowcaseThemes(): Promise<PublicShowcaseThemeSummary[]> {
+    return fetchPublicThemesShowcaseCache('list', async () => {
+        const res = await queryDb(
+            `SELECT t.id, t.name, t.slug, t.category, t.description,
+                    t.cover_image, t.preview_image, t.is_featured, t.is_default,
+                    t.design_tokens, t.card_styles, t.created_at, t.published_at,
+                    (SELECT COUNT(*)::int FROM themes_pages tp WHERE tp.theme_id = t.id AND tp.is_published = TRUE) AS pages_count
+             FROM website_themes t
+             WHERE t.is_published = TRUE AND t.status = 'published' AND t.is_active = TRUE
+             ORDER BY t.is_featured DESC, t.is_default DESC, t.published_at DESC NULLS LAST, t.id DESC`
+        );
+        return (res.rows || []).map((row: any) => {
+            const rawThumb = row.cover_image || row.preview_image || '';
+            const safeThumb = rawThumb ? sanitizeSafeUrl(rawThumb, '', { allowDataImage: false }) || null : null;
+            return {
+                id: Number(row.id),
+                name: String(row.name || ''),
+                slug: String(row.slug || ''),
+                category: String(row.category || 'Academic'),
+                description: String(row.description || ''),
+                cover_image: safeThumb,
+                preview_image: safeThumb,
+                is_featured: Boolean(row.is_featured),
+                is_default: Boolean(row.is_default),
+                design_tokens: toPublicSanitizedTokens(row.design_tokens),
+                card_styles: toPublicSanitizedCardStyles(row.card_styles),
+                pages_count: Number(row.pages_count || 0),
+                created_at: row.created_at,
+                published_at: row.published_at ?? null,
+            };
+        });
+    }, 300);
+}
+
+/**
+ * Cached single public theme showcase lookup by slug or numeric ID (`website_themes` + `themes_pages`).
+ * Never exposes private developer IDs or inactive/draft themes.
+ */
+export async function getPublicShowcaseThemeBySlugOrId(slugOrId: string): Promise<PublicShowcaseThemeDetail | null> {
+    const cleanKey = String(slugOrId || '').trim().toLowerCase();
+    if (!cleanKey || !/^[a-z0-9_-]{1,150}$/i.test(cleanKey)) {
+        return null;
+    }
+
+    return fetchPublicThemesShowcaseCache(`detail:${cleanKey}`, async () => {
+        const isNum = /^\d+$/.test(cleanKey);
+        const res = await queryDb(
+            `SELECT t.id, t.name, t.slug, t.category, t.description,
+                    t.cover_image, t.preview_image, t.is_featured, t.is_default,
+                    t.design_tokens, t.card_styles, t.navbar_data, t.footer_data, t.sidebar_data,
+                    t.created_at, t.published_at
+             FROM website_themes t
+             WHERE (LOWER(t.slug) = $1 OR ($2 = TRUE AND t.id = $3::bigint))
+               AND t.is_published = TRUE AND t.status = 'published' AND t.is_active = TRUE
+             LIMIT 1`,
+            [cleanKey, isNum, isNum ? Number(cleanKey) : -1]
+        );
+        if (!res.rows.length) return null;
+        const row = res.rows[0];
+        const themeId = Number(row.id);
+
+        const [pagesRes, images] = await Promise.all([
+            queryDb(
+                `SELECT id, theme_id, title, slug, page_type, puck_data,
+                        meta_title, meta_description, is_homepage, is_published, sort_order,
+                        created_at, updated_at
+                 FROM themes_pages
+                 WHERE theme_id = $1 AND is_published = TRUE
+                 ORDER BY is_homepage DESC, sort_order ASC, id ASC`,
+                [themeId]
+            ),
+            listThemeImagesByThemeId(themeId),
+        ]);
+
+        const rawThumb = row.cover_image || row.preview_image || '';
+        const safeThumb = rawThumb ? sanitizeSafeUrl(rawThumb, '', { allowDataImage: false }) || null : null;
+        const hydratedPages = (pagesRes.rows || []).map((pRow: any) => {
+            const hydrated = hydratePageRow(pRow);
+            hydrated.puck_data = sanitizePuckDataUrls(hydrated.puck_data);
+            return hydrated;
+        });
+
+        return {
+            id: themeId,
+            name: String(row.name || ''),
+            slug: String(row.slug || ''),
+            category: String(row.category || 'Academic'),
+            description: String(row.description || ''),
+            cover_image: safeThumb,
+            preview_image: safeThumb,
+            is_featured: Boolean(row.is_featured),
+            is_default: Boolean(row.is_default),
+            design_tokens: toPublicSanitizedTokens(row.design_tokens),
+            card_styles: toPublicSanitizedCardStyles(row.card_styles),
+            navbar_data: sanitizePuckDataUrls(migrateLegacyZonesToSlots(row.navbar_data || DEFAULT_STARTER_NAVBAR_DATA)),
+            footer_data: sanitizePuckDataUrls(migrateLegacyZonesToSlots(row.footer_data || DEFAULT_STARTER_FOOTER_DATA)),
+            sidebar_data: sanitizePuckDataUrls(migrateLegacyZonesToSlots(row.sidebar_data || DEFAULT_STARTER_SIDEBAR_DATA)),
+            pages: hydratedPages,
+            pages_count: hydratedPages.length,
+            images: images.map((img) => ({
+                ...img,
+                image: sanitizeSafeUrl(img.image, '', { allowDataImage: false }),
+            })),
+            created_at: row.created_at,
+            published_at: row.published_at ?? null,
+        };
+    }, 300);
 }
 
 // ---------------------------------------------------------------------------
@@ -1416,47 +1863,49 @@ export async function getDefaultDeveloperThemeForWebsite(websiteId?: number, pre
 }
 
 export async function getActiveTenantFrontendTheme(websiteId: number): Promise<CreatorThemeRecord | null> {
-    const res = await queryDb(
-        `SELECT ct.*
-         FROM websites w
-         JOIN custom_themes ct ON ct.id = w.active_custom_theme_id
-         WHERE w.id = $1
-         LIMIT 1`,
-        [websiteId]
-    );
-    let row = res.rows[0];
-    if (!row) {
-        const fallbackRes = await queryDb(
-            `SELECT * FROM custom_themes WHERE website_id = $1 AND is_active = TRUE ORDER BY updated_at DESC, id DESC LIMIT 1`,
+    return fetchWebsiteThemeCache(websiteId, async () => {
+        const res = await queryDb(
+            `SELECT ct.*
+             FROM websites w
+             JOIN custom_themes ct ON ct.id = w.active_custom_theme_id
+             WHERE w.id = $1
+             LIMIT 1`,
             [websiteId]
         );
-        row = fallbackRes.rows[0];
-    }
-
-    if (!row) {
-        const wRes = await queryDb(`SELECT creator_id, theme_id FROM websites WHERE id = $1 LIMIT 1`, [websiteId]);
-        const wRow = wRes.rows[0];
-        if (wRow?.theme_id && wRow?.creator_id) {
-            const extracted = await ensureWebsiteCustomThemeExtracted({
-                websiteId,
-                creatorId: Number(wRow.creator_id),
-                themeId: Number(wRow.theme_id),
-            }).catch(() => null);
-            if (extracted) return extracted;
+        let row = res.rows[0];
+        if (!row) {
+            const fallbackRes = await queryDb(
+                `SELECT * FROM custom_themes WHERE website_id = $1 AND is_active = TRUE ORDER BY updated_at DESC, id DESC LIMIT 1`,
+                [websiteId]
+            );
+            row = fallbackRes.rows[0];
         }
-        return getDefaultDeveloperThemeForWebsite(websiteId, wRow?.theme_id || null);
-    }
 
-    const [pagesRes, themeImages] = await Promise.all([
-        queryDb(
-            `SELECT * FROM custom_pages WHERE custom_theme_id = $1 AND is_published = TRUE ORDER BY is_homepage DESC, sort_order ASC, id ASC`,
-            [row.id]
-        ),
-        row.theme_id ? listThemeImagesByThemeId(Number(row.theme_id)) : Promise.resolve([]),
-    ]);
-    const theme = hydrateCreatorThemeRow(row);
-    theme.pages = (pagesRes.rows || []).map(hydratePageRow);
-    theme.pages_count = theme.pages.length;
-    theme.images = themeImages;
-    return theme;
+        if (!row) {
+            const wRes = await queryDb(`SELECT creator_id, theme_id FROM websites WHERE id = $1 LIMIT 1`, [websiteId]);
+            const wRow = wRes.rows[0];
+            if (wRow?.theme_id && wRow?.creator_id) {
+                const extracted = await ensureWebsiteCustomThemeExtracted({
+                    websiteId,
+                    creatorId: Number(wRow.creator_id),
+                    themeId: Number(wRow.theme_id),
+                }).catch(() => null);
+                if (extracted) return extracted;
+            }
+            return getDefaultDeveloperThemeForWebsite(websiteId, wRow?.theme_id || null);
+        }
+
+        const [pagesRes, themeImages] = await Promise.all([
+            queryDb(
+                `SELECT * FROM custom_pages WHERE custom_theme_id = $1 AND is_published = TRUE ORDER BY is_homepage DESC, sort_order ASC, id ASC`,
+                [row.id]
+            ),
+            row.theme_id ? listThemeImagesByThemeId(Number(row.theme_id)) : Promise.resolve([]),
+        ]);
+        const theme = hydrateCreatorThemeRow(row);
+        theme.pages = (pagesRes.rows || []).map(hydratePageRow);
+        theme.pages_count = theme.pages.length;
+        theme.images = themeImages;
+        return theme;
+    }, 180);
 }

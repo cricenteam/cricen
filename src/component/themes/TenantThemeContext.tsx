@@ -14,6 +14,7 @@ import {
 import { matchThemePageByPath } from 'src/lib/themes/homePagesPreset';
 import { calculateColorShades } from 'src/lib/utils/colors';
 import { getWebsiteFontStack, NORMAL_SYSTEM_SANS_STACK } from 'src/lib/themes/fonts';
+import { sanitizeCustomCss } from 'src/lib/themes/validation';
 
 export interface TenantThemeContextValue {
     activeTheme: CreatorThemeRecord | null;
@@ -246,12 +247,18 @@ export function TenantThemeProvider({
         if (!hasCustomTheme) return '';
         const primaryShades = calculateColorShades(designTokens.primaryColor, '#1e40af');
         const secondaryShades = calculateColorShades(designTokens.secondaryColor, '#0f172a');
-        const headingStack = NORMAL_SYSTEM_SANS_STACK;
-        const bodyStack = NORMAL_SYSTEM_SANS_STACK;
-        const customCss = [designTokens.customCss || '', cardStyles.customCss || ''].filter(Boolean).join('\n');
+        const headingStack = getWebsiteFontStack(designTokens.headingFont, NORMAL_SYSTEM_SANS_STACK);
+        const bodyStack = getWebsiteFontStack(designTokens.bodyFont, NORMAL_SYSTEM_SANS_STACK);
+        const customCss = sanitizeCustomCss(
+            [designTokens.customCss || '', cardStyles.customCss || ''].filter(Boolean).join('\n')
+        );
 
         return `
           .tenant-home-theme-scope {
+            --brand-primary: ${primaryShades.base};
+            --brand-secondary: ${secondaryShades.base};
+            --brand-accent: ${designTokens.accentColor || '#f59e0b'};
+            --font-heading: ${headingStack};
             --primary: ${primaryShades.base};
             --primary-light: ${primaryShades.light};
             --primary-dark: ${primaryShades.dark};

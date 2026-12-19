@@ -9,6 +9,7 @@ import {
     listCreatorThemes,
     listPublishedThemesForCreator,
 } from 'src/lib/themes/themeService';
+import { CreatorThemeExtractSchema, CreatorThemePatchSchema } from 'src/lib/themes/validation';
 
 export async function GET(request: any) {
     try {
@@ -37,7 +38,7 @@ export async function GET(request: any) {
         });
     } catch (error: any) {
         console.error('Creator themes GET error:', error);
-        return NextResponse.json({ success: false, error: error.message || 'Failed to fetch creator themes' }, { status: 500 });
+        return NextResponse.json({ success: false, error: 'Failed to fetch creator themes' }, { status: 500 });
     }
 }
 
@@ -47,7 +48,15 @@ export async function POST(request: any) {
         if (!creator) {
             return NextResponse.json({ success: false, error: 'Unauthorized: Creator login required' }, { status: 401 });
         }
-        const body = await request.json();
+        const rawBody = await request.json().catch(() => null);
+        const parsed = CreatorThemeExtractSchema.safeParse(rawBody);
+        if (!parsed.success) {
+            return NextResponse.json(
+                { success: false, error: parsed.error.issues[0]?.message || 'Invalid extraction request' },
+                { status: 400 }
+            );
+        }
+        const body = parsed.data;
         const sourceThemeId = Number(body.source_theme_id || body.theme_id);
         if (!sourceThemeId) {
             return NextResponse.json({ success: false, error: 'source_theme_id is required' }, { status: 400 });
@@ -59,6 +68,7 @@ export async function POST(request: any) {
             websiteId,
             customName: body.name,
             applyImmediately: Boolean(websiteId && body.apply_immediately),
+            preserveContent: Boolean(body.preserve_content),
         });
         if (websiteId && body.apply_immediately && body.sync_website_colors && extracted?.design_tokens) {
             const pCol = extracted.design_tokens.primaryColor;
@@ -77,7 +87,13 @@ export async function POST(request: any) {
         return NextResponse.json({ success: true, theme: extracted }, { status: 201 });
     } catch (error: any) {
         console.error('Creator themes POST (extract) error:', error);
-        return NextResponse.json({ success: false, error: error.message || 'Failed to extract theme' }, { status: 500 });
+        const safeErr =
+            error?.message === 'Published website theme not found' ||
+            error?.message === 'Website not owned by creator' ||
+            error?.message?.includes('required')
+                ? error.message
+                : 'Failed to extract theme';
+        return NextResponse.json({ success: false, error: safeErr }, { status: error?.message === 'Website not owned by creator' ? 403 : 500 });
     }
 }
 
@@ -87,32 +103,41 @@ export async function PATCH(request: any) {
         if (!creator) {
             return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
         }
-        const body = await request.json();
-        const action = body.action || 'apply_to_website';
+        const rawBody = await request.json().catch(() => null);
+        const parsed = CreatorThemePatchSchema.safeParse(rawBody);
+        if (!parsed.success) {
+            return NextResponse.json(
+                { success: false, error: parsed.error.issues[0]?.message || 'Invalid theme action payload' },
+                { status: 400 }
+            );
+        }
+        const body = parsed.data;
+        const websiteId = Number(body.website_id);
 
-        if (action === 'detach_from_website') {
-            const websiteId = Number(body.website_id);
-            if (!websiteId) {
-                return NextResponse.json({ success: false, error: 'website_id is required' }, { status: 400 });
-            }
+        if (body.action === 'detach_from_website') {
             await detachWebsiteTheme(Number(creator.id), websiteId);
             return NextResponse.json({ success: true, website_id: websiteId });
         }
 
-        const creatorThemeId = Number(body.creator_theme_id || body.id);
-        const websiteId = Number(body.website_id);
-        if (!creatorThemeId || !websiteId) {
+        const creatorThemeId = Number(body.creator_theme_id || body.theme_id);
+        if (!creatorThemeId) {
             return NextResponse.json({ success: false, error: 'creator_theme_id and website_id are required' }, { status: 400 });
         }
         const applied = await applyCreatorThemeToWebsite({
             creatorId: Number(creator.id),
             creatorThemeId,
             websiteId,
+            preserveContent: Boolean(body.preserve_content),
         });
         return NextResponse.json({ success: true, theme: applied });
     } catch (error: any) {
         console.error('Creator themes PATCH error:', error);
-        return NextResponse.json({ success: false, error: error.message || 'Failed to apply theme' }, { status: 500 });
+        const safeErr =
+            error?.message === 'Custom theme not found' ||
+            error?.message === 'Website not owned by creator'
+                ? error.message
+                : 'Failed to apply theme';
+        return NextResponse.json({ success: false, error: safeErr }, { status: error?.message === 'Website not owned by creator' ? 403 : 500 });
     }
 }
 
@@ -124,7 +149,7 @@ export async function DELETE(request: any) {
         }
         const { searchParams } = new URL(request.url);
         const creatorThemeId = Number(searchParams.get('id'));
-        if (!creatorThemeId) {
+        if (!Number.isInteger(creatorThemeId) || creatorThemeId <= 0) {
             return NextResponse.json({ success: false, error: 'Theme id is required' }, { status: 400 });
         }
         const ok = await deleteCreatorTheme(creatorThemeId, Number(creator.id));
@@ -133,6 +158,7 @@ export async function DELETE(request: any) {
         }
         return NextResponse.json({ success: true, id: creatorThemeId });
     } catch (error: any) {
-        return NextResponse.json({ success: false, error: error.message || 'Failed to delete creator theme' }, { status: 500 });
+        console.error('Creator themes DELETE error:', error);
+        return NextResponse.json({ success: false, error: 'Failed to delete creator theme' }, { status: 500 });
     }
 }

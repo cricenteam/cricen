@@ -135,8 +135,6 @@ export default function AdminPackagesPage() {
                 pkg.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
                 pkg.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
                 pkg.tagline?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                (Array.isArray(pkg.home_modules) &&
-                    pkg.home_modules.some((m: any) => (m.name || m.slug || '').toLowerCase().includes(searchTerm.toLowerCase()))) ||
                 (Array.isArray(pkg.control_modules) &&
                     pkg.control_modules.some((m: any) => (m.name || m.slug || '').toLowerCase().includes(searchTerm.toLowerCase())));
             const matchesStatus = statusFilter === 'ALL' ||
@@ -297,7 +295,6 @@ export default function AdminPackagesPage() {
                     {t("No packages found matching your criteria.")}</td>
                 </tr>) : (filtered.map((pkg: any) => {
             const isRowActive = pkg.is_active !== false;
-            const homeCount = Array.isArray(pkg.home_modules) ? pkg.home_modules.length : 0;
             const controlCount = Array.isArray(pkg.control_modules) ? pkg.control_modules.length : 0;
             const featuresCount = Array.isArray(pkg.package_features) ? pkg.package_features.length : 0;
             const monthlyUsd = Number(pkg.usd_per_month ?? 0);
@@ -399,8 +396,6 @@ export default function AdminPackagesPage() {
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-primary/10 dark:bg-primary/90 text-primary dark:text-primary/80 border border-primary/25 dark:border-primary">
                             {controlCount} {t("Control")}</span>
-                          <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-primary/10 dark:bg-primary/90 text-primary dark:text-primary/80 border border-primary/25 dark:border-primary">
-                            {homeCount} {t("Home")}</span>
                           <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-secondary/10 dark:bg-secondary/90 text-secondary dark:text-secondary/80 border border-secondary/25 dark:border-secondary">
                             {featuresCount} {t("Features")}</span>
                         </div>

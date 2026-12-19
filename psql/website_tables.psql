@@ -6400,24 +6400,6 @@ JOIN website_control_modules ref ON ref.id = pcm.control_module_id AND ref.slug 
 JOIN website_control_modules cm ON cm.slug = 'transactions'
 ON CONFLICT (package_id, control_module_id) DO NOTHING;
 
-INSERT INTO website_home_modules (name, slug, path, category, description, icon, is_active, display_order)
-VALUES
-    ('Online Courses', 'courses', '/courses', 'Academic', 'Public and institutional course catalog, enrollment checkout, and learner portal access', 'BiBookReader', TRUE, 27)
-ON CONFLICT (slug) DO UPDATE SET
-    name = EXCLUDED.name,
-    path = EXCLUDED.path,
-    category = EXCLUDED.category,
-    description = EXCLUDED.description,
-    icon = EXCLUDED.icon,
-    is_active = TRUE;
-
-INSERT INTO package_home_modules (package_id, home_module_id)
-SELECT DISTINCT pcm.package_id, hm.id
-FROM package_control_modules pcm
-JOIN website_control_modules ref ON ref.id = pcm.control_module_id AND ref.slug IN ('lms-courses', 'classrooms')
-JOIN website_home_modules hm ON hm.slug = 'courses'
-ON CONFLICT (package_id, home_module_id) DO NOTHING;
-
 INSERT INTO website_control_modules (name, slug, path, category, description, icon, is_active, display_order)
 VALUES
     ('Courses Management', 'courses', '/staff-panel/courses', 'True LMS & Live Classes', 'Create courses, set multi-currency pricing, assign instructors, manage discounts, enrollments, and payments', 'BiBookContent', TRUE, 247),
