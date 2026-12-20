@@ -317,11 +317,11 @@ export default function StudentCardsPortfolioPage() {
         return <TenantLoader fullScreen={false}/>;
     }
     return (<div className="w-full space-y-5 pb-12">
-      <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800 gap-3">
+      <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-border gap-3">
         <div>
-          <h1 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white tracking-tight">
+          <h1 className="text-base sm:text-lg font-semibold text-fg tracking-tight">
             {t("Issued Student Cards & Identity Passes")}</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-fg-muted mt-0.5">
             {t("Access, inspect, and print your official institutional credentials, examination admit cards, and campus passes.")}</p>
         </div>
         <div className="flex items-center gap-2">
@@ -333,27 +333,27 @@ export default function StudentCardsPortfolioPage() {
                     expiry_date: data.idCard.expiry_date
                 };
                 handlePrintCard(idCardItem);
-            }} className="px-3 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium cursor-pointer shadow-xs transition flex items-center gap-1.5">
+            }} className="magic-btn-primary text-xs py-1.5 cursor-pointer flex items-center gap-1.5">
               <span>{t("Print Primary ID Card")}</span>
             </button>)}
-          <Link href={tenantUrl('/student/fees')} className="px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium transition cursor-pointer">
+          <Link href={tenantUrl('/student/fees')} className="magic-btn-secondary text-xs py-1.5 cursor-pointer">
             {t("Check Fee Clearance")}</Link>
         </div>
       </div>
 
-      {student && (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-2xs">
+      {student && (<div className="w-full magic-card p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 overflow-hidden flex items-center justify-center font-bold text-slate-600 dark:text-slate-300 shrink-0">
+            <div className="w-12 h-12 rounded-lg bg-surface-muted border border-border overflow-hidden flex items-center justify-center font-bold text-fg-muted shrink-0">
               {student.image ? (<img src={student.image} alt={student.name} className="w-full h-full object-cover"/>) : (student.name?.slice(0, 2).toUpperCase() || 'ST')}
             </div>
             <div className="space-y-0.5">
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-sm font-semibold text-slate-900 dark:text-white">{student.name}</h2>
-                <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-secondary/10 text-secondary-dark border border-secondary/30 dark:bg-secondary/15 dark:text-secondary-light dark:border-secondary/30">
+                <h2 className="text-sm font-semibold text-fg">{student.name}</h2>
+                <span className="magic-pill-secondary text-[10px]">
                   {t("Enrolled & Verified")}</span>
               </div>
-              <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400 font-mono">
-                <span>{t("Reg")}{":"}{' '}<strong className="text-slate-700 dark:text-slate-200">{student.registration_number}</strong></span>
+              <div className="flex flex-wrap items-center gap-3 text-xs text-fg-muted font-mono tabular-nums">
+                <span>{t("Reg")}{":"}{' '}<strong className="text-fg">{student.registration_number}</strong></span>
                 {student.roll && <span>{t("Roll: #")}{student.roll}</span>}
                 <span>{t("Class")}{":"}{' '}{student.class_name} ({student.section_name})</span>
                 <span>{t("Session")}{":"}{' '}{student.session_name}</span>
@@ -361,20 +361,20 @@ export default function StudentCardsPortfolioPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-4 border-t md:border-t-0 md:border-l border-slate-100 dark:border-slate-800 pt-3 md:pt-0 md:pl-5 shrink-0">
+          <div className="flex items-center gap-4 border-t md:border-t-0 md:border-l border-border pt-3 md:pt-0 md:pl-5 shrink-0">
             <div className="text-center">
-              <p className="text-xs text-slate-400">{t("Total Cards")}</p>
-              <p className="text-sm font-bold text-slate-900 dark:text-white">{stats.total}</p>
+              <p className="text-xs text-fg-subtle">{t("Total Cards")}</p>
+              <p className="text-sm font-bold text-fg tabular-nums">{stats.total}</p>
             </div>
-            <div className="w-px h-7 bg-slate-200 dark:bg-slate-800"/>
+            <div className="w-px h-7 bg-border"/>
             <div className="text-center">
-              <p className="text-xs text-slate-400">{t("Active Passes")}</p>
-              <p className="text-sm font-bold text-secondary dark:text-secondary-light">{stats.active}</p>
+              <p className="text-xs text-fg-subtle">{t("Active Passes")}</p>
+              <p className="text-sm font-bold text-secondary tabular-nums">{stats.active}</p>
             </div>
-            <div className="w-px h-7 bg-slate-200 dark:bg-slate-800"/>
+            <div className="w-px h-7 bg-border"/>
             <div className="text-center">
-              <p className="text-xs text-slate-400">{t("Exam Permits")}</p>
-              <p className="text-sm font-bold text-primary">{stats.admitCount}</p>
+              <p className="text-xs text-fg-subtle">{t("Exam Permits")}</p>
+              <p className="text-sm font-bold text-primary tabular-nums">{stats.admitCount}</p>
             </div>
           </div>
         </div>)}
@@ -387,25 +387,25 @@ export default function StudentCardsPortfolioPage() {
             { id: 'admit', label: 'Exam Permits', count: stats.admitCount },
             { id: 'campus', label: 'Campus Passes', count: allCards.filter((c: any) => c.type === 'library_card' || c.type === 'residence_card').length },
         ].map((tab: any) => (<button key={tab.id} type="button" onClick={() => setSelectedFilter(tab.id)} className={`px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition cursor-pointer flex items-center gap-1.5 ${selectedFilter === tab.id
-                ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-2xs'
-                : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800'}`}>
+                ? 'magic-btn-primary'
+                : 'magic-btn-secondary'}`}>
               <span>{tab.label}</span>
-              <span className={`px-1.5 py-0.2 rounded-full text-[10px] ${selectedFilter === tab.id
-                ? 'bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'}`}>
+              <span className={`px-1.5 py-0.2 rounded-full text-[10px] tabular-nums ${selectedFilter === tab.id
+                ? 'bg-light/20 text-light'
+                : 'bg-surface-muted text-fg-muted'}`}>
                 {tab.count}
               </span>
             </button>))}
         </div>
 
         <div className="w-full sm:w-64">
-          <input type="text" value={searchQuery} onChange={(e: any) => setSearchQuery(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
+          <input type="text" value={searchQuery} onChange={(e: any) => setSearchQuery(e.target.value)} className="input-style text-xs py-1.5"/>
         </div>
       </div>
 
-      {filteredCards.length === 0 ? (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-10 text-center space-y-2">
-          <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">{t("No Matching Cards Found")}</p>
-          <p className="text-xs text-slate-400">
+      {filteredCards.length === 0 ? (<div className="w-full magic-card p-10 text-center space-y-2">
+          <p className="text-xs font-semibold text-fg">{t("No Matching Cards Found")}</p>
+          <p className="text-xs text-fg-subtle">
             {searchQuery ? 'No issued card matches your query.' : 'There are no credentials issued under this category at this time.'}
           </p>
           {searchQuery && (<button type="button" onClick={() => setSearchQuery('')} className="px-3 py-1 text-xs text-primary hover:underline font-medium cursor-pointer">
@@ -414,32 +414,32 @@ export default function StudentCardsPortfolioPage() {
           {filteredCards.map((card: any) => {
                 const isAdmit = card.type === 'admit_card';
                 const isExpanded = isAdmit && expandedExamId === card.data?.id;
-                return (<div key={card.id} className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-2xs hover:shadow-md transition-shadow flex flex-col justify-between">
-                <div className={`p-4 bg-gradient-to-br ${card.gradient || 'from-slate-800 to-slate-950'} text-white relative overflow-hidden`}>
-                  <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:12px_12px]"/>
+                return (<div key={card.id} className="w-full magic-card overflow-hidden flex flex-col justify-between">
+                <div className={`p-4 bg-gradient-to-br ${card.gradient || 'from-primary-dark to-dark'} text-light relative overflow-hidden`}>
+                  <div className="absolute inset-0 opacity-15 magic-dot-bg"/>
 
                   <div className="relative z-10 flex items-center justify-between pb-2">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-white/20 backdrop-blur-xs text-white">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-light/20 backdrop-blur-xs text-light">
                       {card.badge}
                     </span>
-                    <div className="w-7 h-5 rounded bg-primary-light border border-primary/30 flex items-center justify-center">
+                    <div className="w-7 h-5 rounded bg-primary-light border border-primary-border flex items-center justify-center">
                       <div className="w-4 h-3 border border-primary rounded-xs"/>
                     </div>
                   </div>
 
                   <div className="relative z-10 pt-1 space-y-0.5">
-                    <h3 className="text-sm font-bold tracking-tight text-white leading-tight">
+                    <h3 className="text-sm font-bold tracking-tight text-light leading-tight">
                       {card.title}
                     </h3>
-                    <p className="text-[11px] text-white/80 line-clamp-1">
+                    <p className="text-[11px] text-light/80 line-clamp-1">
                       {card.subtitle}
                     </p>
                   </div>
 
                   <div className="relative z-10 pt-4 flex items-center justify-between">
                     <div>
-                      <p className="text-[9px] uppercase tracking-wider text-white/60">{t("Credential Number")}</p>
-                      <p className="font-mono text-xs font-semibold tracking-wider text-white">
+                      <p className="text-[9px] uppercase tracking-wider text-light/70">{t("Credential Number")}</p>
+                      <p className="font-mono text-xs font-semibold tracking-wider text-light tabular-nums">
                         {card.card_number}
                       </p>
                     </div>
@@ -454,52 +454,52 @@ export default function StudentCardsPortfolioPage() {
                 <div className="p-4 space-y-3 flex-1 flex flex-col justify-between">
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     <div>
-                      <span className="text-[10px] text-slate-400 uppercase tracking-wider block">{t("Issue Date")}</span>
-                      <span className="font-mono text-slate-700 dark:text-slate-300 font-medium">
+                      <span className="text-[10px] text-fg-subtle uppercase tracking-wider block">{t("Issue Date")}</span>
+                      <span className="font-mono tabular-nums text-fg font-medium">
                         {card.issue_date || 'Enrolled'}
                       </span>
                     </div>
                     <div>
-                      <span className="text-[10px] text-slate-400 uppercase tracking-wider block">{t("Valid Until")}</span>
-                      <span className="font-mono text-slate-700 dark:text-slate-300 font-medium">
+                      <span className="text-[10px] text-fg-subtle uppercase tracking-wider block">{t("Valid Until")}</span>
+                      <span className="font-mono tabular-nums text-fg font-medium">
                         {card.expiry_date || 'Active Session'}
                       </span>
                     </div>
                   </div>
 
-                  {card.details && (<div className="pt-2 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 gap-x-2 gap-y-1 text-[11px]">
+                  {card.details && (<div className="pt-2 border-t border-border grid grid-cols-2 gap-x-2 gap-y-1 text-[11px]">
                       {Object.entries(card.details).slice(0, 4).map(([k, v]: any) => (<div key={k} className="truncate">
-                          <span className="text-slate-400">{k.replace(/_/g, ' ')}: </span>
-                          <span className="font-medium text-slate-700 dark:text-slate-200">{v}</span>
+                          <span className="text-fg-subtle">{k.replace(/_/g, ' ')}: </span>
+                          <span className="font-medium text-fg">{v}</span>
                         </div>))}
                     </div>)}
 
-                  <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-                    <button type="button" onClick={() => setActiveModalCard(card)} className="px-2.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium transition cursor-pointer flex-1 text-center">
+                  <div className="pt-3 border-t border-border flex items-center justify-between gap-2">
+                    <button type="button" onClick={() => setActiveModalCard(card)} className="magic-btn-secondary px-2.5 py-1.5 text-xs cursor-pointer flex-1 text-center">
                       {t("Inspect Pass")}</button>
 
-                    {isAdmit && (<button type="button" onClick={() => setExpandedExamId(isExpanded ? null : card.data?.id)} className="px-2.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 text-xs font-medium transition cursor-pointer" title={isExpanded ? 'Hide Routine' : 'View Timetable'}>
+                    {isAdmit && (<button type="button" onClick={() => setExpandedExamId(isExpanded ? null : card.data?.id)} className="magic-btn-secondary px-2.5 py-1.5 text-xs cursor-pointer" title={isExpanded ? 'Hide Routine' : 'View Timetable'}>
                         {isExpanded ? 'Routine ▲' : 'Routine ▼'}
                       </button>)}
 
-                    <button type="button" disabled={!card.is_downloadable} onClick={() => handlePrintCard(card)} className="px-3 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium transition cursor-pointer shadow-2xs disabled:opacity-50 flex items-center gap-1 shrink-0">
+                    <button type="button" disabled={!card.is_downloadable} onClick={() => handlePrintCard(card)} className="magic-btn-primary px-3 py-1.5 text-xs cursor-pointer disabled:opacity-50 flex items-center gap-1 shrink-0">
                       {t("Print")}</button>
                   </div>
                 </div>
 
-                {isExpanded && (<div className="p-3 bg-slate-50 dark:bg-slate-850 border-t border-slate-200 dark:border-slate-800 text-xs space-y-2">
-                    <span className="font-semibold text-slate-800 dark:text-slate-200 block text-[11px] uppercase tracking-wider">
+                {isExpanded && (<div className="p-3 bg-surface-muted border-t border-border text-xs space-y-2">
+                    <span className="font-semibold text-fg block text-[11px] uppercase tracking-wider">
                       Subject Schedules ({card.data?.schedules?.length || 0})
                     </span>
-                    {(!card.data?.schedules || card.data.schedules.length === 0) ? (<p className="text-[11px] text-slate-400 italic">{t("No subject timetable mapped.")}</p>) : (<div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
-                        {card.data.schedules.map((sch: any, idx: any) => (<div key={idx} className="p-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded flex items-center justify-between text-[11px]">
+                    {(!card.data?.schedules || card.data.schedules.length === 0) ? (<p className="text-[11px] text-fg-subtle italic">{t("No subject timetable mapped.")}</p>) : (<div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                        {card.data.schedules.map((sch: any, idx: any) => (<div key={idx} className="p-1.5 bg-surface border border-border rounded flex items-center justify-between text-[11px]">
                             <div>
-                              <p className="font-medium text-slate-900 dark:text-white leading-tight">{sch.subject_name}</p>
-                              <span className="text-[10px] text-slate-400 font-mono">{sch.subject_code || 'General'}</span>
+                              <p className="font-medium text-fg leading-tight">{sch.subject_name}</p>
+                              <span className="text-[10px] text-fg-subtle font-mono">{sch.subject_code || 'General'}</span>
                             </div>
                             <div className="text-right">
-                              <p className="font-mono font-medium text-slate-700 dark:text-slate-300">{sch.exam_date || 'TBA'}</p>
-                              <span className="text-[10px] text-slate-400">{sch.start_time || '10:00 AM'}</span>
+                              <p className="font-mono tabular-nums font-medium text-fg">{sch.exam_date || 'TBA'}</p>
+                              <span className="text-[10px] text-fg-subtle tabular-nums">{sch.start_time || '10:00 AM'}</span>
                             </div>
                           </div>))}
                       </div>)}
@@ -508,18 +508,18 @@ export default function StudentCardsPortfolioPage() {
             })}
         </div>)}
 
-      {activeModalCard && (<div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl w-full max-w-lg shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+      {activeModalCard && (<div className="fixed inset-0 z-50 bg-dark/70 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="magic-card w-full max-w-lg shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="px-5 py-4 border-b border-border flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                <h3 className="text-sm font-bold text-fg">
                   {activeModalCard.title}
                 </h3>
-                <p className="text-xs text-slate-500 font-mono mt-0.5">
+                <p className="text-xs text-fg-muted font-mono tabular-nums mt-0.5">
                   {t("ID")}{":"}{' '}{activeModalCard.card_number}
                 </p>
               </div>
-              <button type="button" onClick={() => setActiveModalCard(null)} className="w-7 h-7 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center text-sm font-semibold transition cursor-pointer">
+              <button type="button" onClick={() => setActiveModalCard(null)} className="w-7 h-7 rounded-md hover:bg-surface-hover text-fg-muted hover:text-fg flex items-center justify-center text-sm font-semibold transition cursor-pointer">
                 ✕
               </button>
             </div>
@@ -528,12 +528,12 @@ export default function StudentCardsPortfolioPage() {
               {activeModalCard.type === 'id_card' && (<div className="space-y-3">
                   <div className="flex items-center justify-center gap-2">
                     <button type="button" onClick={() => setIdCardSide('front')} className={`px-3 py-1 rounded text-xs font-medium cursor-pointer transition ${idCardSide === 'front'
-                    ? 'bg-primary text-white shadow-xs'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'}`}>
+                    ? 'magic-btn-primary'
+                    : 'magic-btn-secondary'}`}>
                       {t("Front Side")}</button>
                     <button type="button" onClick={() => setIdCardSide('back')} className={`px-3 py-1 rounded text-xs font-medium cursor-pointer transition ${idCardSide === 'back'
-                    ? 'bg-primary text-white shadow-xs'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'}`}>
+                    ? 'magic-btn-primary'
+                    : 'magic-btn-secondary'}`}>
                       {t("Back Side & Terms")}</button>
                   </div>
 
@@ -561,87 +561,87 @@ export default function StudentCardsPortfolioPage() {
                         }}
                       />
                     </div>
-                  ) : idCardSide === 'front' ? (<div className="w-full max-w-xs mx-auto aspect-[1.586] rounded-xl bg-gradient-to-br from-primary via-primary-dark to-slate-900 text-white p-4 shadow-lg flex flex-col justify-between relative overflow-hidden">
+                  ) : idCardSide === 'front' ? (<div className="w-full max-w-xs mx-auto aspect-[1.586] rounded-xl bg-gradient-to-br from-primary via-primary-dark to-dark text-light p-4 shadow-lg flex flex-col justify-between relative overflow-hidden">
                       <div className="flex items-center justify-between">
                         <span className="text-[10px] font-bold tracking-wider uppercase opacity-80">{institution?.name || 'CAMPUS ID'}</span>
-                        <span className="px-2 py-0.5 rounded text-[8px] font-bold bg-white/20 uppercase">{t("Student")}</span>
+                        <span className="px-2 py-0.5 rounded text-[8px] font-bold bg-light/20 uppercase">{t("Student")}</span>
                       </div>
                       <div className="flex items-center gap-3">
-                        <div className="w-14 h-14 rounded-lg bg-white/20 border border-white/30 overflow-hidden flex items-center justify-center font-bold text-lg">
+                        <div className="w-14 h-14 rounded-lg bg-light/20 border border-light/30 overflow-hidden flex items-center justify-center font-bold text-lg">
                           {student?.image ? (<img src={student.image} alt={student.name} className="w-full h-full object-cover"/>) : (student?.name?.slice(0, 2).toUpperCase() || 'ST')}
                         </div>
                         <div className="space-y-0.5">
                           <p className="text-xs font-bold leading-tight">{student?.name}</p>
                           <p className="text-[10px] font-mono opacity-80">{t("Class")}{":"}{' '}{student?.class_name} ({student?.section_name})</p>
-                          <p className="text-[10px] font-mono opacity-80">{t("Roll: #")}{student?.roll || 'N/A'}</p>
+                          <p className="text-[10px] font-mono opacity-80 tabular-nums">{t("Roll: #")}{student?.roll || 'N/A'}</p>
                         </div>
                       </div>
-                      <div className="flex items-center justify-between pt-1 border-t border-white/20 text-[9px] font-mono">
+                      <div className="flex items-center justify-between pt-1 border-t border-light/20 text-[9px] font-mono tabular-nums">
                         <span>{activeModalCard.card_number}</span>
                         <span>{t("Exp")}{":"}{' '}{activeModalCard.expiry_date || 'Session Final'}</span>
                       </div>
-                    </div>) : (<div className="w-full max-w-xs mx-auto aspect-[1.586] rounded-xl bg-slate-900 text-white p-4 shadow-lg flex flex-col justify-between border border-slate-800">
+                    </div>) : (<div className="w-full max-w-xs mx-auto aspect-[1.586] rounded-xl bg-dark text-light p-4 shadow-lg flex flex-col justify-between border border-border">
                       <div>
                         <p className="text-[9px] font-bold text-secondary-light uppercase tracking-wider text-center">
                           {t("Official Institutional Terms")}</p>
-                        <p className="text-[8px] text-slate-300 mt-1 leading-relaxed">
+                        <p className="text-[8px] text-light/80 mt-1 leading-relaxed">
                           {"• "}{t("Certified identity pass of")}{' '}{institution?.name || 'the institution'}.<br />
                           {"• "}{t("Non-transferable; must be presented on demand")}{"."}<br />
                           {"• "}{t("Emergency Contact")}{":"}{' '}{student?.emergency_phone || institution?.phone || '+880 1700-000000'}
                         </p>
                       </div>
-                      <div className="text-center pt-2 border-t border-slate-800">
-                        <p className="text-[8px] font-mono text-slate-400">{t("Barcode")}{":"}{' '}{activeModalCard.card_number}</p>
+                      <div className="text-center pt-2 border-t border-border">
+                        <p className="text-[8px] font-mono text-light/60">{t("Barcode")}{":"}{' '}{activeModalCard.card_number}</p>
                       </div>
                     </div>)}
                 </div>)}
 
-              <div className="bg-slate-50 dark:bg-slate-800/60 rounded-lg p-3.5 space-y-2 border border-slate-200 dark:border-slate-700/60 text-xs">
+              <div className="bg-surface-muted rounded-lg p-3.5 space-y-2 border border-border text-xs">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <span className="text-[10px] text-slate-400 uppercase block">{t("Holder Legal Name")}</span>
-                    <span className="font-semibold text-slate-900 dark:text-white">{student?.name}</span>
+                    <span className="text-[10px] text-fg-subtle uppercase block">{t("Holder Legal Name")}</span>
+                    <span className="font-semibold text-fg">{student?.name}</span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-400 uppercase block">{t("Registration Number")}</span>
-                    <span className="font-mono font-semibold text-slate-900 dark:text-white">{student?.registration_number}</span>
+                    <span className="text-[10px] text-fg-subtle uppercase block">{t("Registration Number")}</span>
+                    <span className="font-mono tabular-nums font-semibold text-fg">{student?.registration_number}</span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-400 uppercase block">{t("Class & Section")}</span>
-                    <span className="text-slate-800 dark:text-slate-200">{student?.class_name} ({student?.section_name})</span>
+                    <span className="text-[10px] text-fg-subtle uppercase block">{t("Class & Section")}</span>
+                    <span className="text-fg">{student?.class_name} ({student?.section_name})</span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-400 uppercase block">{t("Academic Session")}</span>
-                    <span className="text-slate-800 dark:text-slate-200">{student?.session_name}</span>
+                    <span className="text-[10px] text-fg-subtle uppercase block">{t("Academic Session")}</span>
+                    <span className="text-fg">{student?.session_name}</span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-400 uppercase block">{t("Issue Date")}</span>
-                    <span className="font-mono text-slate-800 dark:text-slate-200">{activeModalCard.issue_date || 'Enrolled'}</span>
+                    <span className="text-[10px] text-fg-subtle uppercase block">{t("Issue Date")}</span>
+                    <span className="font-mono tabular-nums text-fg">{activeModalCard.issue_date || 'Enrolled'}</span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-400 uppercase block">{t("Validity Status")}</span>
-                    <span className="text-secondary-dark dark:text-secondary-light font-semibold">{activeModalCard.status_label}</span>
+                    <span className="text-[10px] text-fg-subtle uppercase block">{t("Validity Status")}</span>
+                    <span className="text-secondary font-semibold">{activeModalCard.status_label}</span>
                   </div>
                 </div>
 
-                {activeModalCard.details && (<div className="pt-2 border-t border-slate-200 dark:border-slate-700 space-y-1">
-                    <span className="text-[10px] text-slate-400 uppercase font-semibold block">{t("Specific Parameters")}</span>
+                {activeModalCard.details && (<div className="pt-2 border-t border-border space-y-1">
+                    <span className="text-[10px] text-fg-subtle uppercase font-semibold block">{t("Specific Parameters")}</span>
                     <div className="grid grid-cols-2 gap-2">
                       {Object.entries(activeModalCard.details).map(([k, v]: any) => (<div key={k}>
-                          <span className="text-[10px] text-slate-400 block capitalize">{k.replace(/_/g, ' ')}</span>
-                          <span className="font-medium text-slate-800 dark:text-slate-200">{v}</span>
+                          <span className="text-[10px] text-fg-subtle block capitalize">{k.replace(/_/g, ' ')}</span>
+                          <span className="font-medium text-fg">{v}</span>
                         </div>))}
                     </div>
                   </div>)}
               </div>
 
               {activeModalCard.type === 'admit_card' && (<div className="space-y-2">
-                  <h4 className="text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider">
+                  <h4 className="text-xs font-semibold text-fg uppercase tracking-wider">
                     Examination Timetable ({activeModalCard.data?.schedules?.length || 0} {t("Subjects")}{")"}</h4>
-                  {(!activeModalCard.data?.schedules || activeModalCard.data.schedules.length === 0) ? (<p className="text-xs text-slate-400 italic">{t("No schedules mapped for this examination.")}</p>) : (<div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-md">
+                  {(!activeModalCard.data?.schedules || activeModalCard.data.schedules.length === 0) ? (<p className="text-xs text-fg-subtle italic">{t("No schedules mapped for this examination.")}</p>) : (<div className="overflow-x-auto border border-border rounded-md">
                       <table className="w-full text-left text-xs">
                         <thead>
-                          <tr className="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-[10px] uppercase">
+                          <tr className="bg-surface-muted text-fg-muted text-[10px] uppercase">
                             <th className="py-1.5 px-2.5">{t("Subject")}</th>
                             <th className="py-1.5 px-2.5">{t("Code")}</th>
                             <th className="py-1.5 px-2.5">{t("Date")}</th>
@@ -649,13 +649,13 @@ export default function StudentCardsPortfolioPage() {
                             <th className="py-1.5 px-2.5">{t("Room")}</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                          {activeModalCard.data.schedules.map((sch: any, sIdx: any) => (<tr key={sIdx} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                              <td className="py-1.5 px-2.5 font-medium text-slate-900 dark:text-white">{sch.subject_name}</td>
-                              <td className="py-1.5 px-2.5 font-mono text-slate-500">{sch.subject_code || '—'}</td>
-                              <td className="py-1.5 px-2.5 font-mono text-slate-700 dark:text-slate-300">{sch.exam_date || 'TBA'}</td>
-                              <td className="py-1.5 px-2.5 font-mono text-slate-500">{sch.start_time || '10:00 AM'}</td>
-                              <td className="py-1.5 px-2.5 text-slate-700 dark:text-slate-300">{sch.room_number || 'Hall A'}</td>
+                        <tbody className="divide-y divide-border">
+                          {activeModalCard.data.schedules.map((sch: any, sIdx: any) => (<tr key={sIdx} className="hover:bg-surface-hover/50">
+                              <td className="py-1.5 px-2.5 font-medium text-fg">{sch.subject_name}</td>
+                              <td className="py-1.5 px-2.5 font-mono text-fg-muted">{sch.subject_code || '—'}</td>
+                              <td className="py-1.5 px-2.5 font-mono tabular-nums text-fg">{sch.exam_date || 'TBA'}</td>
+                              <td className="py-1.5 px-2.5 font-mono tabular-nums text-fg-muted">{sch.start_time || '10:00 AM'}</td>
+                              <td className="py-1.5 px-2.5 text-fg">{sch.room_number || 'Hall A'}</td>
                             </tr>))}
                         </tbody>
                       </table>
@@ -663,10 +663,10 @@ export default function StudentCardsPortfolioPage() {
                 </div>)}
             </div>
 
-            <div className="px-5 py-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-900/80">
-              <button type="button" onClick={() => setActiveModalCard(null)} className="px-3.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium cursor-pointer transition">
+            <div className="px-5 py-3 border-t border-border flex items-center justify-between bg-bg-subtle">
+              <button type="button" onClick={() => setActiveModalCard(null)} className="magic-btn-secondary px-3.5 py-1.5 text-xs cursor-pointer">
                 {t("Close Inspector")}</button>
-              <button type="button" disabled={!activeModalCard.is_downloadable} onClick={() => handlePrintCard(activeModalCard)} className="px-4 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium cursor-pointer shadow-xs transition disabled:opacity-50 flex items-center gap-1.5">
+              <button type="button" disabled={!activeModalCard.is_downloadable} onClick={() => handlePrintCard(activeModalCard)} className="magic-btn-primary px-4 py-1.5 text-xs cursor-pointer disabled:opacity-50 flex items-center gap-1.5">
                 <span>{t("Print Official Document")}</span>
               </button>
             </div>

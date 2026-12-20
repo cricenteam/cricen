@@ -111,54 +111,54 @@ const AttendancePage = () => {
         },
     ];
     return (<div className="w-full space-y-4 pb-8">
-      <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800 gap-2">
+      <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between pb-2 border-b border-border gap-2">
         <div>
-          <h1 className="text-base font-semibold text-slate-900 dark:text-white">
+          <h1 className="text-base font-semibold text-fg tracking-tight">
             {t("Attendance Records & Logs")}</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-fg-muted mt-0.5">
             {t("Monitor daily roll-call logs, course attendance percentages, and examination eligibility.")}</p>
         </div>
         <div className="flex items-center gap-2">
           <span className={`px-2.5 py-1 text-xs font-medium rounded ${rate >= 75
-            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800'
-            : 'bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-800'}`}>
+            ? 'magic-pill-secondary'
+            : 'magic-pill-primary'}`}>
             {rate >= 75 ? 'Exam Eligible (>=75%)' : 'Below Exam Threshold (<75%)'}
           </span>
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        {kpis.map((kpi: any, idx: any) => (<div key={idx} className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 space-y-1">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{kpi.label}</span>
-            <div className={`text-lg font-semibold font-mono ${kpi.isWarning
-                ? 'text-rose-600 dark:text-rose-400'
+        {kpis.map((kpi: any, idx: any) => (<div key={idx} className="w-full magic-card p-4 space-y-1">
+            <span className="text-xs font-medium text-fg-muted">{kpi.label}</span>
+            <div className={`text-lg font-semibold font-mono tabular-nums ${kpi.isWarning
+                ? 'text-primary'
                 : kpi.isSuccess
-                    ? 'text-emerald-600 dark:text-emerald-400'
-                    : 'text-slate-900 dark:text-white'}`}>
+                    ? 'text-secondary'
+                    : 'text-fg'}`}>
               {kpi.value}
             </div>
-            <p className="text-[11px] text-slate-400 dark:text-slate-500">{kpi.sub}</p>
+            <p className="text-[11px] text-fg-subtle">{kpi.sub}</p>
           </div>))}
       </div>
 
-      <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 sm:p-5 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800 gap-3">
+      <div className="w-full magic-card p-4 sm:p-5 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-border gap-3">
           <div className="flex items-center gap-2">
             <button type="button" onClick={() => setActiveTab('logs')} className={`px-3 py-1.5 text-xs font-medium rounded-md transition cursor-pointer ${activeTab === 'logs'
-            ? 'bg-primary text-white shadow-xs'
-            : 'border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'}`}>
+            ? 'magic-btn-primary'
+            : 'magic-btn-secondary'}`}>
               Daily Attendance Logs ({filteredHistory.length})
             </button>
             <button type="button" onClick={() => setActiveTab('subjects')} className={`px-3 py-1.5 text-xs font-medium rounded-md transition cursor-pointer ${activeTab === 'subjects'
-            ? 'bg-primary text-white shadow-xs'
-            : 'border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'}`}>
+            ? 'magic-btn-primary'
+            : 'magic-btn-secondary'}`}>
               Subject-Wise Breakdown ({subjectStats.length})
             </button>
           </div>
 
           {activeTab === 'logs' && (<div className="flex items-center gap-2">
-              <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="px-2.5 py-1 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden"/>
-              <select value={statusFilter} onChange={(e: any) => setStatusFilter(e.target.value)} className="px-2.5 py-1 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden cursor-pointer">
+              <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="input-style text-xs py-1 w-auto"/>
+              <select value={statusFilter} onChange={(e: any) => setStatusFilter(e.target.value)} className="input-style text-xs py-1 w-auto cursor-pointer">
                 <option value="all">{t("All Statuses")}</option>
                 <option value="present">{t("Present")}</option>
                 <option value="late">{t("Late")}</option>
@@ -169,11 +169,11 @@ const AttendancePage = () => {
         </div>
 
         {activeTab === 'logs' && (<div>
-            {filteredHistory.length === 0 ? (<div className="py-8 text-center text-xs text-slate-400 border border-dashed border-slate-200 dark:border-slate-800 rounded">
+            {filteredHistory.length === 0 ? (<div className="py-8 text-center text-xs text-fg-subtle border border-dashed border-border rounded-lg">
                 {t("No attendance logs found matching filters.")}</div>) : (<div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50">
+                    <tr className="border-b border-border text-fg-muted bg-surface-muted">
                       <th className="py-2.5 px-3 font-medium">{t("Date")}</th>
                       <th className="py-2.5 px-3 font-medium">{t("Session / Subject")}</th>
                       <th className="py-2.5 px-3 font-medium">{t("Check-In")}</th>
@@ -182,35 +182,35 @@ const AttendancePage = () => {
                       <th className="py-2.5 px-3 font-medium">{t("Remarks")}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <tbody className="divide-y divide-border">
                     {filteredHistory.map((row: any) => {
                     const st = (row.status || '').toLowerCase();
                     const isPresent = st === 'present';
                     const isLate = st === 'late';
                     const isAbsent = st === 'absent';
-                    return (<tr key={row.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                          <td className="py-2.5 px-3 font-mono font-medium text-slate-900 dark:text-white whitespace-nowrap">
+                    return (<tr key={row.id} className="hover:bg-surface-hover/50">
+                          <td className="py-2.5 px-3 font-mono tabular-nums font-medium text-fg whitespace-nowrap">
                             {row.date ? new Date(row.date).toLocaleDateString('en-GB') : '—'}
                           </td>
-                          <td className="py-2.5 px-3 text-slate-700 dark:text-slate-300">
+                          <td className="py-2.5 px-3 text-fg-muted">
                             {row.subject_name || 'Daily Roll Call'}
-                            {row.subject_code && (<span className="block text-[10px] text-slate-400 font-mono">({row.subject_code})</span>)}
+                            {row.subject_code && (<span className="block text-[10px] text-fg-subtle font-mono">({row.subject_code})</span>)}
                           </td>
-                          <td className="py-2.5 px-3 font-mono text-slate-600 dark:text-slate-400">
+                          <td className="py-2.5 px-3 font-mono tabular-nums text-fg-muted">
                             {row.in_time || '—'}
                           </td>
-                          <td className="py-2.5 px-3 font-mono text-slate-600 dark:text-slate-400">
+                          <td className="py-2.5 px-3 font-mono tabular-nums text-fg-muted">
                             {row.out_time || '—'}
                           </td>
                           <td className="py-2.5 px-3 text-center">
-                            {isPresent ? (<span className="px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800">
-                                {t("Present")}</span>) : isLate ? (<span className="px-2 py-0.5 rounded text-[10px] font-medium bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800">
-                                {t("Late")}</span>) : isAbsent ? (<span className="px-2 py-0.5 rounded text-[10px] font-medium bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-800">
-                                {t("Absent")}</span>) : (<span className="px-2 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-600 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">
+                            {isPresent ? (<span className="magic-pill-secondary text-[10px]">
+                                {t("Present")}</span>) : isLate ? (<span className="magic-pill bg-surface-muted text-fg border-border text-[10px]">
+                                {t("Late")}</span>) : isAbsent ? (<span className="magic-pill-primary text-[10px]">
+                                {t("Absent")}</span>) : (<span className="magic-pill text-[10px]">
                                 {row.status || 'Logged'}
                               </span>)}
                           </td>
-                          <td className="py-2.5 px-3 text-slate-500 dark:text-slate-400">
+                          <td className="py-2.5 px-3 text-fg-muted">
                             {row.remark || '—'}
                           </td>
                         </tr>);
@@ -223,7 +223,7 @@ const AttendancePage = () => {
         {activeTab === 'subjects' && (<div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50">
+                <tr className="border-b border-border text-fg-muted bg-surface-muted">
                   <th className="py-2.5 px-3 font-medium">{t("Subject Name")}</th>
                   <th className="py-2.5 px-3 font-medium">{t("Total Held")}</th>
                   <th className="py-2.5 px-3 font-medium">{t("Attended")}</th>
@@ -232,19 +232,19 @@ const AttendancePage = () => {
                   <th className="py-2.5 px-3 font-medium text-right">{t("Eligibility")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {subjectStats.map((sub: any, idx: any) => (<tr key={idx} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                    <td className="py-2.5 px-3 font-medium text-slate-900 dark:text-white">
+              <tbody className="divide-y divide-border">
+                {subjectStats.map((sub: any, idx: any) => (<tr key={idx} className="hover:bg-surface-hover/50">
+                    <td className="py-2.5 px-3 font-medium text-fg">
                       {sub.name}
-                      {sub.code && <span className="block text-[10px] text-slate-400 font-mono">({sub.code})</span>}
+                      {sub.code && <span className="block text-[10px] text-fg-subtle font-mono">({sub.code})</span>}
                     </td>
-                    <td className="py-2.5 px-3 font-mono text-slate-700 dark:text-slate-300">{sub.total}</td>
-                    <td className="py-2.5 px-3 font-mono text-emerald-700 dark:text-emerald-400 font-medium">{sub.present + sub.late}</td>
-                    <td className="py-2.5 px-3 font-mono text-rose-600 dark:text-rose-400">{sub.absent}</td>
-                    <td className="py-2.5 px-3 font-mono font-medium text-slate-900 dark:text-white">{sub.rate}%</td>
+                    <td className="py-2.5 px-3 font-mono tabular-nums text-fg-muted">{sub.total}</td>
+                    <td className="py-2.5 px-3 font-mono tabular-nums text-secondary font-medium">{sub.present + sub.late}</td>
+                    <td className="py-2.5 px-3 font-mono tabular-nums text-primary">{sub.absent}</td>
+                    <td className="py-2.5 px-3 font-mono tabular-nums font-medium text-fg">{sub.rate}%</td>
                     <td className="py-2.5 px-3 text-right">
-                      {sub.isEligible ? (<span className="px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800">
-                          {t("Eligible")}</span>) : (<span className="px-2 py-0.5 rounded text-[10px] font-medium bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-800">
+                      {sub.isEligible ? (<span className="magic-pill-secondary text-[10px]">
+                          {t("Eligible")}</span>) : (<span className="magic-pill-primary text-[10px]">
                           {t("Ineligible")}</span>)}
                     </td>
                   </tr>))}
