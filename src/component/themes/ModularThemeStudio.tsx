@@ -2,22 +2,22 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
-    ArrowLeft,
-    Code2,
-    Database,
-    FileCode2,
-    Folder,
-    Layout,
-    Monitor,
-    Paintbrush,
-    Plus,
-    RefreshCw,
-    Save,
-    Smartphone,
-    Sparkles,
-    Tablet,
-    Trash2,
-} from 'lucide-react';
+    FiArrowLeft,
+    FiCode,
+    FiDatabase,
+    FiFileText,
+    FiFolder,
+    FiLayout,
+    FiMonitor,
+    FiSliders,
+    FiPlus,
+    FiRefreshCw,
+    FiSave,
+    FiSmartphone,
+    FiZap,
+    FiTablet,
+    FiTrash2,
+} from 'react-icons/fi';
 import { MODULAR_API_CATALOG, ApiCatalogEndpointSpec } from 'src/lib/themes/engine/apiCatalog';
 import { DataBindingSpec, ModularFileKind, ThemeFileRecord } from 'src/lib/themes/engine/types';
 
@@ -397,11 +397,11 @@ export default function ModularThemeStudio({
                         href={backHref}
                         className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
                     >
-                        <ArrowLeft className="w-3.5 h-3.5" />
+                        <FiArrowLeft className="w-3.5 h-3.5" />
                         Back
                     </Link>
                     <div className="flex items-center gap-2 truncate">
-                        <Code2 className="w-4 h-4 text-sky-400 shrink-0" />
+                        <FiCode className="w-4 h-4 text-sky-400 shrink-0" />
                         <span className="text-sm font-semibold text-white truncate">
                             Modular Theme IDE — Theme #{themeId}
                         </span>
@@ -430,7 +430,7 @@ export default function ModularThemeStudio({
                             onClick={onSwitchToVisual}
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
                         >
-                            <Layout className="w-3.5 h-3.5" />
+                            <FiLayout className="w-3.5 h-3.5" />
                             Visual Builder
                         </button>
                     )}
@@ -442,7 +442,7 @@ export default function ModularThemeStudio({
                             className={`p-1.5 rounded ${viewport === 'desktop' ? 'bg-sky-600 text-white' : 'text-slate-400 hover:text-white'}`}
                             title="Desktop 100%"
                         >
-                            <Monitor className="w-3.5 h-3.5" />
+                            <FiMonitor className="w-3.5 h-3.5" />
                         </button>
                         <button
                             type="button"
@@ -450,7 +450,7 @@ export default function ModularThemeStudio({
                             className={`p-1.5 rounded ${viewport === 'tablet' ? 'bg-sky-600 text-white' : 'text-slate-400 hover:text-white'}`}
                             title="Tablet 768px"
                         >
-                            <Tablet className="w-3.5 h-3.5" />
+                            <FiTablet className="w-3.5 h-3.5" />
                         </button>
                         <button
                             type="button"
@@ -458,7 +458,7 @@ export default function ModularThemeStudio({
                             className={`p-1.5 rounded ${viewport === 'mobile' ? 'bg-sky-600 text-white' : 'text-slate-400 hover:text-white'}`}
                             title="Mobile 390px"
                         >
-                            <Smartphone className="w-3.5 h-3.5" />
+                            <FiSmartphone className="w-3.5 h-3.5" />
                         </button>
                     </div>
 
@@ -467,7 +467,7 @@ export default function ModularThemeStudio({
                         onClick={() => runPreview(activeFile, files, previewParamSlug)}
                         className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
                     >
-                        <RefreshCw className={`w-3.5 h-3.5 ${previewLoading ? 'animate-spin' : ''}`} />
+                        <FiRefreshCw className={`w-3.5 h-3.5 ${previewLoading ? 'animate-spin' : ''}`} />
                         Refresh
                     </button>
 
@@ -478,7 +478,7 @@ export default function ModularThemeStudio({
                             disabled={saving}
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 disabled:opacity-60 text-white"
                         >
-                            <Save className="w-3.5 h-3.5" />
+                            <FiSave className="w-3.5 h-3.5" />
                             {saving ? 'Saving...' : dirtyIds.has(activeFile.id) ? 'Save Changes *' : 'Save File'}
                         </button>
                     )}
@@ -499,7 +499,7 @@ export default function ModularThemeStudio({
                                 onClick={() => setShowNewForm((s) => !s)}
                                 className="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold bg-sky-600 hover:bg-sky-500 text-white"
                             >
-                                <Plus className="w-3 h-3" />
+                                <FiPlus className="w-3 h-3" />
                                 New
                             </button>
                         )}
@@ -569,7 +569,7 @@ export default function ModularThemeStudio({
                                 return (
                                     <div key={group.folder}>
                                         <div className="flex items-center gap-1.5 px-2 py-1 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">
-                                            <Folder className="w-3.5 h-3.5 text-amber-400" />
+                                            <FiFolder className="w-3.5 h-3.5 text-amber-400" />
                                             <span>{group.folder}/</span>
                                         </div>
                                         <div className="mt-1 space-y-0.5 pl-2">
@@ -591,9 +591,9 @@ export default function ModularThemeStudio({
                                                         >
                                                             <div className="flex items-center gap-1.5 min-w-0">
                                                                 {file.file_kind === 'style' ? (
-                                                                    <Paintbrush className="w-3.5 h-3.5 text-pink-400 shrink-0" />
+                                                                    <FiSliders className="w-3.5 h-3.5 text-pink-400 shrink-0" />
                                                                 ) : (
-                                                                    <FileCode2 className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                                                                    <FiFileText className="w-3.5 h-3.5 text-sky-400 shrink-0" />
                                                                 )}
                                                                 <span className="truncate font-mono text-[11.5px]">
                                                                     {file.file_name}
@@ -622,7 +622,7 @@ export default function ModularThemeStudio({
                                                                         className="opacity-0 group-hover:opacity-100 p-0.5 text-slate-400 hover:text-rose-400"
                                                                         title="Delete file"
                                                                     >
-                                                                        <Trash2 className="w-3 h-3" />
+                                                                        <FiTrash2 className="w-3 h-3" />
                                                                     </button>
                                                                 )
                                                             )}
@@ -654,7 +654,7 @@ export default function ModularThemeStudio({
                                                 : 'text-slate-400 hover:text-slate-200'
                                         }`}
                                     >
-                                        <Code2 className="w-3.5 h-3.5" />
+                                        <FiCode className="w-3.5 h-3.5" />
                                         Template Code
                                     </button>
                                     <button
@@ -666,7 +666,7 @@ export default function ModularThemeStudio({
                                                 : 'text-slate-400 hover:text-slate-200'
                                         }`}
                                     >
-                                        <Database className="w-3.5 h-3.5" />
+                                        <FiDatabase className="w-3.5 h-3.5" />
                                         API Bindings ({(activeFile.data_bindings || []).length})
                                     </button>
                                     <button
@@ -690,7 +690,7 @@ export default function ModularThemeStudio({
                             {centerTab === 'code' && (
                                 <div className="flex-1 flex flex-col min-h-0">
                                     <div className="px-3 py-1.5 bg-slate-900/30 border-b border-slate-800/80 text-[11px] text-slate-400 flex items-center gap-2 flex-wrap">
-                                        <Sparkles className="w-3 h-3 text-sky-400 shrink-0" />
+                                        <FiZap className="w-3 h-3 text-sky-400 shrink-0" />
                                         <span>Syntax:</span>
                                         <code className="text-sky-300">{'{{ variable }}'}</code>
                                         <code className="text-sky-300">{'{% include "partials/name.tpl" %}'}</code>
@@ -756,7 +756,7 @@ export default function ModularThemeStudio({
                                                                     onClick={() => handleRemoveBinding(b.as)}
                                                                     className="p-1 rounded text-slate-400 hover:text-rose-400"
                                                                 >
-                                                                    <Trash2 className="w-3.5 h-3.5" />
+                                                                    <FiTrash2 className="w-3.5 h-3.5" />
                                                                 </button>
                                                             )}
                                                         </div>

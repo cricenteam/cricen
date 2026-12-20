@@ -4,7 +4,7 @@ import { CustomField, useGetPuck } from '@puckeditor/core';
 import { useTenantTheme } from 'src/component/themes/TenantThemeContext';
 import { calculateColorShades } from 'src/lib/utils/colors';
 import { getApiSourceSpec, TENANT_API_DATA_SOURCES } from 'src/lib/themes/apiDataSources';
-import { HOME_MODULE_LINK_CATALOG, HOME_MODULE_LINK_GROUPS } from 'src/lib/modules/homeModuleLinks';
+import { WEBSITE_PATH_CATALOG, WEBSITE_PATH_GROUPS } from 'src/lib/modules/websitePathCatalog';
 
 export const API_ROUTE_OPTIONS = [
     { label: 'None (Static / Default)', value: '' },
@@ -405,7 +405,7 @@ export function createApiFieldPickerField(
     };
 }
 
-function HomeModulePathFieldInput({
+function WebsitePathFieldInput({
     label,
     placeholder,
     value,
@@ -419,7 +419,7 @@ function HomeModulePathFieldInput({
     readOnly?: boolean;
 }) {
     const safeVal = typeof value === 'string' ? value : '';
-    const matched = HOME_MODULE_LINK_CATALOG.find((item) => item.path === safeVal.trim());
+    const matched = WEBSITE_PATH_CATALOG.find((item) => item.path === safeVal.trim());
 
     return (
         <div className="space-y-1.5">
@@ -433,7 +433,7 @@ function HomeModulePathFieldInput({
                 className="w-full border border-slate-300 rounded px-2 py-1 text-[11px] bg-white text-slate-900"
             >
                 <option value="">-- Select Website Page / Portal Path --</option>
-                {HOME_MODULE_LINK_GROUPS.map((grp) => (
+                {WEBSITE_PATH_GROUPS.map((grp) => (
                     <optgroup key={grp.category} label={grp.category}>
                         {grp.items.map((item) => (
                             <option key={item.path} value={item.path}>
@@ -455,15 +455,15 @@ function HomeModulePathFieldInput({
     );
 }
 
-export function createHomeModulePathField(
-    label = 'Home Module / Path / URL',
+export function createWebsitePathField(
+    label = 'Page / Path / URL',
     placeholder = '/notices or https://...'
 ): CustomField<string> {
     return {
         type: 'custom',
         label,
         render: ({ value, onChange, readOnly }: any) => (
-            <HomeModulePathFieldInput
+            <WebsitePathFieldInput
                 label={label}
                 placeholder={placeholder}
                 value={value}
@@ -474,7 +474,7 @@ export function createHomeModulePathField(
     };
 }
 
-function HomeModuleMultiLinksFieldInput({
+function WebsiteMultiLinksFieldInput({
     label,
     value,
     onChange,
@@ -488,15 +488,15 @@ function HomeModuleMultiLinksFieldInput({
     const safeVal = typeof value === 'string' ? value : '';
     const [selectedPath, setSelectedPath] = useState<string>('');
 
-    const appendModuleLink = (pathToAdd: string) => {
-        const mod = HOME_MODULE_LINK_CATALOG.find((m) => m.path === pathToAdd);
-        if (!mod) return;
-        const line = `${mod.label}|${mod.path}`;
+    const appendPathLink = (pathToAdd: string) => {
+        const item = WEBSITE_PATH_CATALOG.find((m) => m.path === pathToAdd);
+        if (!item) return;
+        const line = `${item.label}|${item.path}`;
         const existingLines = safeVal
             .split(/\r?\n/)
             .map((l) => l.trim())
             .filter(Boolean);
-        if (existingLines.some((l) => l.split('|')[1]?.trim().toLowerCase() === mod.path.toLowerCase())) {
+        if (existingLines.some((l) => l.split('|')[1]?.trim().toLowerCase() === item.path.toLowerCase())) {
             return;
         }
         const nextVal = existingLines.length > 0 ? `${existingLines.join('\n')}\n${line}` : line;
@@ -523,7 +523,7 @@ function HomeModuleMultiLinksFieldInput({
                         className="flex-1 min-w-0 border border-slate-300 rounded px-2 py-1 text-[11px] bg-white text-slate-900"
                     >
                         <option value="">+ Add Website Page Link...</option>
-                        {HOME_MODULE_LINK_GROUPS.map((grp) => (
+                        {WEBSITE_PATH_GROUPS.map((grp) => (
                             <optgroup key={grp.category} label={grp.category}>
                                 {grp.items.map((item) => (
                                     <option key={item.path} value={item.path}>
@@ -536,7 +536,7 @@ function HomeModuleMultiLinksFieldInput({
                     <button
                         type="button"
                         disabled={!selectedPath}
-                        onClick={() => appendModuleLink(selectedPath)}
+                        onClick={() => appendPathLink(selectedPath)}
                         className="px-2 py-1 rounded bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white text-[10px] font-semibold cursor-pointer shrink-0"
                     >
                         Add
@@ -547,14 +547,14 @@ function HomeModuleMultiLinksFieldInput({
     );
 }
 
-export function createHomeModuleMultiLinksField(
+export function createWebsiteMultiLinksField(
     label = 'Links (one per line: Label|/path)'
 ): CustomField<string> {
     return {
         type: 'custom',
         label,
         render: ({ value, onChange, readOnly }: any) => (
-            <HomeModuleMultiLinksFieldInput
+            <WebsiteMultiLinksFieldInput
                 label={label}
                 value={value}
                 onChange={onChange}

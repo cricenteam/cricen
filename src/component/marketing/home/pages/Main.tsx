@@ -17,7 +17,7 @@ const Main = () => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 items-center">
-          <div className="hidden sm:flex items-center justify-center">
+          <div className="hidden lg:flex items-center justify-center">
             <Image
               src="/teacher.png"
               alt={t('Teacher')}
@@ -38,7 +38,7 @@ const Main = () => {
               className="w-full max-w-[300px] lg:max-w-[360px] h-auto object-contain"
             />
           </div>
-          <div className="hidden md:flex items-center justify-center">
+          <div className="hidden sm:flex items-center justify-center">
             <Image
               src="/student2.png"
               alt={t('Student')}

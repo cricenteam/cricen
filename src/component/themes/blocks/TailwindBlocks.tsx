@@ -19,7 +19,7 @@ import {
     API_ROUTE_OPTIONS,
     createApiFieldPickerField,
     createColorPickerField,
-    createHomeModulePathField,
+    createWebsitePathField,
     createThemeImagePickerField,
 } from 'src/component/themes/puckFields';
 import { getApiSourceSpec } from 'src/lib/themes/apiDataSources';
@@ -709,7 +709,7 @@ export const TailwindButton: ComponentConfig<any> = {
     inline: true,
     fields: {
         label: { type: 'text', label: 'Button Label' },
-        href: createHomeModulePathField('Home Module / Path / URL', '/admission/apply'),
+        href: createWebsitePathField('Home Module / Path / URL', '/admission/apply'),
         variant: {
             type: 'select',
             label: 'Style Preset (Primary / Secondary Shades)',
@@ -1351,7 +1351,7 @@ export const TailwindButtonRow: ComponentConfig<any> = {
             getItemSummary: (item: any) => item.label || 'Button',
             arrayFields: {
                 label: { type: 'text', label: 'Label' },
-                href: createHomeModulePathField('Home Module / Path / URL', '/admission/apply'),
+                href: createWebsitePathField('Home Module / Path / URL', '/admission/apply'),
                 variant: {
                     type: 'select',
                     label: 'Style Preset (Primary / Secondary Shades)',

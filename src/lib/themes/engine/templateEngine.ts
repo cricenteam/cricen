@@ -216,7 +216,9 @@ type AstNode =
     | { type: 'for'; itemVar: string; collectionExpr: string; body: AstNode[]; elseBody: AstNode[] }
     | { type: 'if'; branches: Array<{ cond: string | null; body: AstNode[] }> };
 
-function parseTokens(tokens: Token[], stopTags: Set<string>, cursor = { i: 0 }): { nodes: AstNode[]; stoppedBy?: Token } {
+type TagToken = Extract<Token, { kind: 'tag' }>;
+
+function parseTokens(tokens: Token[], stopTags: Set<string>, cursor = { i: 0 }): { nodes: AstNode[]; stoppedBy?: TagToken } {
     const nodes: AstNode[] = [];
 
     while (cursor.i < tokens.length) {

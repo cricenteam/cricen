@@ -15,8 +15,8 @@ import {
 } from 'src/lib/puck/tailwindStyleHelpers';
 import {
     createColorPickerField,
-    createHomeModuleMultiLinksField,
-    createHomeModulePathField,
+    createWebsiteMultiLinksField,
+    createWebsitePathField,
 } from 'src/component/themes/puckFields';
 import { InlinePuckText } from './InlinePuckText';
 import NoticeCard from 'src/component/website/cards/NoticeCard';
@@ -205,7 +205,7 @@ export const NavbarLinkItemElement: ComponentConfig<any> = {
     inline: true,
     fields: {
         label: { type: 'text', label: 'Link Label' },
-        href: createHomeModulePathField('Home Module / Path / URL', '/notices'),
+        href: createWebsitePathField('Home Module / Path / URL', '/notices'),
         group: {
             type: 'select',
             label: 'Dynamic Dropdown Menu',
@@ -475,7 +475,7 @@ export const NavbarLinksElement: ComponentConfig<any> = {
             getItemSummary: (item: any) => item.label || 'Nav Link',
             arrayFields: {
                 label: { type: 'text', label: 'Label' },
-                href: createHomeModulePathField('Home Module / Path / URL', '/notices'),
+                href: createWebsitePathField('Home Module / Path / URL', '/notices'),
                 group: {
                     type: 'select',
                     label: 'Dynamic Dropdown',
@@ -795,7 +795,7 @@ export const NavbarHeaderBlock: ComponentConfig<any> = {
             ],
         },
         announcementText: { type: 'text', label: 'Legacy Announcement Text' },
-        announcementLink: createHomeModulePathField('Legacy Announcement Path', '/admission/apply'),
+        announcementLink: createWebsitePathField('Legacy Announcement Path', '/admission/apply'),
         showThemeToggle: {
             type: 'radio',
             label: 'Legacy Light/Dark Toggle',
@@ -813,14 +813,14 @@ export const NavbarHeaderBlock: ComponentConfig<any> = {
             ],
         },
         primaryCtaLabel: { type: 'text', label: 'Legacy Primary CTA Label' },
-        primaryCtaHref: createHomeModulePathField('Legacy Primary CTA Path', '/admission/apply'),
+        primaryCtaHref: createWebsitePathField('Legacy Primary CTA Path', '/admission/apply'),
         navItems: {
             type: 'array',
             label: 'Legacy Navigation Links (optional)',
             getItemSummary: (item: any) => item.label || 'Nav Link',
             arrayFields: {
                 label: { type: 'text', label: 'Label' },
-                href: createHomeModulePathField('Home Module / Path / URL', '/notices'),
+                href: createWebsitePathField('Home Module / Path / URL', '/notices'),
                 group: {
                     type: 'select',
                     label: 'Dynamic Dropdown',
@@ -1322,7 +1322,7 @@ export const NavbarAnnouncementBlock: ComponentConfig<any> = {
         content: { type: 'slot' },
         message: { type: 'text', label: 'Legacy Banner Message (optional)' },
         ctaText: { type: 'text', label: 'Legacy Link Label (optional)' },
-        ctaHref: createHomeModulePathField('Legacy Link Path (optional)', '/admission'),
+        ctaHref: createWebsitePathField('Legacy Link Path (optional)', '/admission'),
         bgColor: createColorPickerField('Background Color', 'var(--secondary-dark)'),
         textColor: createColorPickerField('Text Color', '#ffffff'),
         tailwindClasses: { type: 'text', label: 'Custom Tailwind Classes' },
@@ -1459,7 +1459,7 @@ export const FooterLinkColumnElement: ComponentConfig<any> = {
     inline: true,
     fields: {
         heading: { type: 'text', label: 'Column Heading' },
-        linksText: createHomeModuleMultiLinksField('Footer Links (one per line: Label|/path)'),
+        linksText: createWebsiteMultiLinksField('Footer Links (one per line: Label|/path)'),
         textColor: createColorPickerField('Heading & Link Color', ''),
         borderColor: createColorPickerField('Divider Color', ''),
         ...TAILWIND_ITEM_LAYOUT_FIELDS,
@@ -1556,7 +1556,7 @@ export const FooterLayoutBlock: ComponentConfig<any> = {
             getItemSummary: (col: any) => col.heading || 'Column',
             arrayFields: {
                 heading: { type: 'text', label: 'Column Heading' },
-                linksText: createHomeModuleMultiLinksField('Links (one per line: Label|/path)'),
+                linksText: createWebsiteMultiLinksField('Links (one per line: Label|/path)'),
             },
         },
     },
@@ -1795,7 +1795,7 @@ export const SidebarLinkGroupElement: ComponentConfig<any> = {
     inline: true,
     fields: {
         title: { type: 'text', label: 'Section Title' },
-        linksText: createHomeModuleMultiLinksField('Sidebar Links (one per line: Label|/path)'),
+        linksText: createWebsiteMultiLinksField('Sidebar Links (one per line: Label|/path)'),
         textColor: createColorPickerField('Section Text Color', ''),
         ...TAILWIND_ITEM_LAYOUT_FIELDS,
     },
@@ -1942,9 +1942,9 @@ export const SidebarDrawerBlock: ComponentConfig<any> = {
             ],
         },
         quickPrimaryLabel: { type: 'text', label: 'Legacy Primary Action Label' },
-        quickPrimaryHref: createHomeModulePathField('Legacy Primary Action Path', '/admission/apply'),
+        quickPrimaryHref: createWebsitePathField('Legacy Primary Action Path', '/admission/apply'),
         quickSecondaryLabel: { type: 'text', label: 'Legacy Secondary Action Label' },
-        quickSecondaryHref: createHomeModulePathField('Legacy Secondary Action Path', '/pay'),
+        quickSecondaryHref: createWebsitePathField('Legacy Secondary Action Path', '/pay'),
         showPortalFooter: {
             type: 'radio',
             label: 'Legacy Student/Staff Portal Footer',
@@ -1959,7 +1959,7 @@ export const SidebarDrawerBlock: ComponentConfig<any> = {
             getItemSummary: (sec: any) => sec.title || 'Group',
             arrayFields: {
                 title: { type: 'text', label: 'Section Title' },
-                linksText: createHomeModuleMultiLinksField('Links (one per line: Label|/path)'),
+                linksText: createWebsiteMultiLinksField('Links (one per line: Label|/path)'),
             },
         },
     },
