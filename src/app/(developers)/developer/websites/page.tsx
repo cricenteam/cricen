@@ -25,7 +25,7 @@ export default function AdminWebsitesPage() {
         try {
             if (showLoading)
                 setLoading(true);
-            const res = await fetch('/api/marketing/developer/websites');
+            const res = await fetch('/api/developer/websites');
             const data = await res.json();
             if (data.success) {
                 setWebsites(data.records || []);
@@ -42,7 +42,7 @@ export default function AdminWebsitesPage() {
         let ignore = false;
         if (!canView)
             return;
-        fetch('/api/marketing/developer/websites')
+        fetch('/api/developer/websites')
             .then((res: any) => res.json())
             .then((data: any) => {
             if (!ignore) {
@@ -68,7 +68,7 @@ export default function AdminWebsitesPage() {
         setDeletingId(scheduleTarget.id);
         setActionFeedback(null);
         try {
-            const res = await fetch(`/api/marketing/developer/websites?id=${scheduleTarget.id}`, {
+            const res = await fetch(`/api/developer/websites?id=${scheduleTarget.id}`, {
                 method: 'DELETE',
             });
             const data = await res.json();
@@ -92,7 +92,7 @@ export default function AdminWebsitesPage() {
         setDeletingId(id);
         setActionFeedback(null);
         try {
-            const res = await fetch('/api/marketing/developer/websites', {
+            const res = await fetch('/api/developer/websites', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ id, action: 'cancel_deletion' }),

@@ -91,7 +91,7 @@ export default function CashflowPage() {
       if (categoryFilter !== 'all') params.set('category', categoryFilter);
       if (currencyFilter !== 'all') params.set('currency', currencyFilter);
 
-      const res = await fetch(`/api/marketing/developer/cashflow?${params.toString()}`);
+      const res = await fetch(`/api/developer/cashflow?${params.toString()}`);
       const data = await res.json();
       if (data.success) {
         setRecords(data.records || []);
@@ -115,7 +115,7 @@ export default function CashflowPage() {
     setReconciling(true);
     setMessage(null);
     try {
-      const res = await fetch('/api/marketing/developer/balance', {
+      const res = await fetch('/api/developer/balance', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'reconcile' })
@@ -145,7 +145,7 @@ export default function CashflowPage() {
 
     setSubmitting(true);
     try {
-      const res = await fetch('/api/marketing/developer/cashflow', {
+      const res = await fetch('/api/developer/cashflow', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -191,16 +191,16 @@ export default function CashflowPage() {
     balances[0];
 
   return (
-    <div className="w-full space-y-4 text-xs text-slate-800 dark:text-slate-200">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs">
+    <div className="w-full space-y-4 text-xs text-fg">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 magic-card p-4">
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+          <div className="p-2 rounded-lg bg-surface-muted border border-border text-fg">
             <ArrowLeftRight className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-xl sm:text-2xl font-medium text-slate-900 dark:text-white tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-semibold text-fg tracking-tight">
               {t("Treasury & Cashflow Ledger")}</h1>
-            <p className="text-xs font-normal text-slate-500 dark:text-slate-400">
+            <p className="text-xs font-normal text-fg-muted">
               {t("Unified inflow/outflow ledger tracking package sales, investments, expenses, and withdrawals.")}</p>
           </div>
         </div>
@@ -210,7 +210,7 @@ export default function CashflowPage() {
             type="button"
             onClick={handleReconcile}
             disabled={reconciling}
-            className="px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-normal cursor-pointer flex items-center gap-1.5"
+            className="magic-btn-secondary px-3 py-1.5 text-xs cursor-pointer"
           >
             <Scale className={`w-3.5 h-3.5 ${reconciling ? 'animate-spin' : ''}`} />
             {reconciling ? 'Reconciling...' : 'Reconcile Balance'}
@@ -219,14 +219,14 @@ export default function CashflowPage() {
             type="button"
             onClick={fetchCashflow}
             disabled={loading}
-            className="px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-normal cursor-pointer flex items-center gap-1.5"
+            className="magic-btn-secondary px-3 py-1.5 text-xs cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             {t("Refresh")}</button>
           <button
             type="button"
             onClick={() => setShowCreatePanel(!showCreatePanel)}
-            className="px-3.5 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 text-xs font-medium cursor-pointer flex items-center gap-1.5"
+            className="magic-btn-primary px-3.5 py-1.5 text-xs cursor-pointer"
           >
             {showCreatePanel ? <X className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
             {showCreatePanel ? 'Close Form' : 'Record Entry'}
@@ -234,17 +234,17 @@ export default function CashflowPage() {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5 border-b border-slate-200 dark:border-slate-800 pb-2">
+      <div className="flex flex-wrap items-center gap-1.5 border-b border-border pb-2">
         {FINANCE_TABS.map((tab) => {
           const isActive = tab.href === '/developer/cashflow';
           return (
             <Link
               key={tab.href}
               href={tab.href}
-              className={`px-3 py-1.5 rounded text-xs font-medium transition-colors ${
+              className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
                 isActive
-                  ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                  : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  ? 'bg-primary text-light'
+                  : 'text-fg-muted hover:text-fg hover:bg-surface-hover'
               }`}
             >
               {tab.label}
@@ -255,10 +255,10 @@ export default function CashflowPage() {
 
       {message && (
         <div
-          className={`flex items-center justify-between gap-2 px-4 py-2.5 rounded border text-xs font-normal ${
+          className={`flex items-center justify-between gap-2 px-4 py-2.5 rounded-lg border text-xs font-normal ${
             message.type === 'success'
-              ? 'bg-primary/10 border-primary/25 text-primary dark:bg-primary/90 dark:border-primary dark:text-primary/80'
-              : 'bg-secondary/10 border-secondary/25 text-secondary dark:bg-secondary/90 dark:border-secondary dark:text-secondary/80'
+              ? 'bg-secondary-soft border-secondary-border text-secondary'
+              : 'bg-primary-soft border-primary-border text-primary'
           }`}
         >
           <div className="flex items-center gap-2">
@@ -272,7 +272,7 @@ export default function CashflowPage() {
           <button
             type="button"
             onClick={() => setMessage(null)}
-            className="text-slate-500 hover:text-slate-700 dark:text-slate-400 cursor-pointer"
+            className="text-fg-muted hover:text-fg cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -280,58 +280,58 @@ export default function CashflowPage() {
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+        <div className="magic-card p-4 space-y-1">
+          <div className="flex items-center justify-between text-fg-muted">
             <span className="text-xs font-normal">{t("Available Balance")}</span>
             <Wallet className="w-3.5 h-3.5" />
           </div>
-          <div className="text-lg font-medium text-slate-900 dark:text-white">
+          <div className="text-lg font-semibold text-fg tabular-nums">
             {activeBalance?.currency || stats.currency || 'BDT'}{' '}
             {Number(activeBalance?.available_balance || 0).toLocaleString()}
           </div>
-          <p className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
+          <p className="text-[11px] font-normal text-fg-subtle">
             {t("Current treasury liquidity")}</p>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+        <div className="magic-card p-4 space-y-1">
+          <div className="flex items-center justify-between text-fg-muted">
             <span className="text-xs font-normal">{t("Total Inflow")}</span>
-            <ArrowDownLeft className="w-3.5 h-3.5 text-primary" />
+            <ArrowDownLeft className="w-3.5 h-3.5 text-secondary" />
           </div>
-          <div className="text-lg font-medium text-primary dark:text-primary">
+          <div className="text-lg font-semibold text-secondary tabular-nums">
             {stats.currency || 'BDT'} {Number(stats.totalInflow || 0).toLocaleString()}
           </div>
-          <p className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
+          <p className="text-[11px] font-normal text-fg-subtle">
             {t("Package sales & capital injections")}</p>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+        <div className="magic-card p-4 space-y-1">
+          <div className="flex items-center justify-between text-fg-muted">
             <span className="text-xs font-normal">{t("Total Outflow")}</span>
-            <ArrowUpRight className="w-3.5 h-3.5 text-secondary" />
+            <ArrowUpRight className="w-3.5 h-3.5 text-primary" />
           </div>
-          <div className="text-lg font-medium text-secondary dark:text-secondary">
+          <div className="text-lg font-semibold text-primary tabular-nums">
             {stats.currency || 'BDT'} {Number(stats.totalOutflow || 0).toLocaleString()}
           </div>
-          <p className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
+          <p className="text-[11px] font-normal text-fg-subtle">
             {t("Salaries, expenses & withdrawals")}</p>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+        <div className="magic-card p-4 space-y-1">
+          <div className="flex items-center justify-between text-fg-muted">
             <span className="text-xs font-normal">{t("Net Cashflow")}</span>
             <ArrowLeftRight className="w-3.5 h-3.5" />
           </div>
           <div
-            className={`text-lg font-medium ${
+            className={`text-lg font-semibold tabular-nums ${
               Number(stats.netCashflow || 0) >= 0
-                ? 'text-slate-900 dark:text-white'
-                : 'text-secondary dark:text-secondary'
+                ? 'text-secondary'
+                : 'text-primary'
             }`}
           >
             {stats.currency || 'BDT'} {Number(stats.netCashflow || 0).toLocaleString()}
           </div>
-          <p className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
+          <p className="text-[11px] font-normal text-fg-subtle tabular-nums">
             {stats.totalTransactions} {t("recorded movements")}</p>
         </div>
       </div>
@@ -339,19 +339,19 @@ export default function CashflowPage() {
       {showCreatePanel && (
         <form
           onSubmit={handleCreateEntry}
-          className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 shadow-xs space-y-4"
+          className="magic-card p-5 space-y-4"
         >
-          <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+          <div className="flex items-center justify-between border-b border-border pb-3">
             <div>
-              <h2 className="text-sm font-medium text-slate-900 dark:text-white">
+              <h2 className="text-sm font-semibold text-fg tracking-tight">
                 {t("Record Manual Cashflow Entry")}</h2>
-              <p className="text-xs font-normal text-slate-500 dark:text-slate-400">
+              <p className="text-xs font-normal text-fg-muted">
                 {t("Add a direct adjustment or off-system cash inflow/outflow to the ledger.")}</p>
             </div>
             <button
               type="button"
               onClick={() => setShowCreatePanel(false)}
-              className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 cursor-pointer"
+              className="text-fg-subtle hover:text-fg cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -359,24 +359,24 @@ export default function CashflowPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             <div className="sm:col-span-2">
-              <label className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-medium text-fg-muted uppercase tracking-wider mb-1">
                 {t("Entry Title")}</label>
               <input
                 type="text"
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-400"
+                className="input-style text-xs"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-medium text-fg-muted uppercase tracking-wider mb-1">
                 {t("Flow Type")}</label>
               <select
                 value={flowType}
                 onChange={(e) => setFlowType(e.target.value as 'inflow' | 'outflow')}
-                className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-400"
+                className="input-style text-xs"
               >
                 <option value="inflow">Inflow (Credit)</option>
                 <option value="outflow">Outflow (Debit)</option>
@@ -384,7 +384,7 @@ export default function CashflowPage() {
             </div>
 
             <div>
-              <label className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-medium text-fg-muted uppercase tracking-wider mb-1">
                 {t("Amount")}</label>
               <input
                 type="number"
@@ -393,17 +393,17 @@ export default function CashflowPage() {
                 required
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-400"
+                className="input-style text-xs font-mono tabular-nums"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-medium text-fg-muted uppercase tracking-wider mb-1">
                 {t("Currency")}</label>
               <select
                 value={currency}
                 onChange={(e) => setCurrency(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-400"
+                className="input-style text-xs"
               >
                 <option value="BDT">{t("BDT")}</option>
                 <option value="USD">{t("USD")}</option>
@@ -413,12 +413,12 @@ export default function CashflowPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-medium text-fg-muted uppercase tracking-wider mb-1">
                 {t("Category")}</label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-400"
+                className="input-style text-xs"
               >
                 <option value="operations">{t("Operations")}</option>
                 <option value="package_sale">{t("Package Sale")}</option>
@@ -431,28 +431,28 @@ export default function CashflowPage() {
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-medium text-fg-muted uppercase tracking-wider mb-1">
                 {t("Notes")}</label>
               <input
                 type="text"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-400"
+                className="input-style text-xs"
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
             <button
               type="button"
               onClick={() => setShowCreatePanel(false)}
-              className="px-3.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-normal hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+              className="magic-btn-secondary px-3.5 py-1.5 text-xs cursor-pointer"
             >
               {t("Cancel")}</button>
             <button
               type="submit"
               disabled={submitting}
-              className="px-4 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 text-xs font-medium cursor-pointer disabled:opacity-50"
+              className="magic-btn-primary px-4 py-1.5 text-xs cursor-pointer disabled:opacity-50"
             >
               {submitting ? 'Saving...' : 'Record Entry'}
             </button>
@@ -460,22 +460,22 @@ export default function CashflowPage() {
         </form>
       )}
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-4">
+      <div className="magic-card p-4 space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
           <div className="lg:col-span-2">
             <label
               htmlFor="cashflowSearch"
-              className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1"
+              className="block text-[11px] font-medium text-fg-muted uppercase tracking-wider mb-1"
             >
               {t("Search Transactions")}</label>
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-fg-subtle absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 id="cashflowSearch"
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-8 pr-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-400"
+                className="input-style pl-8 pr-3 py-1.5 text-xs"
               />
             </div>
           </div>
@@ -483,14 +483,14 @@ export default function CashflowPage() {
           <div>
             <label
               htmlFor="cashflowFlowFilter"
-              className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1"
+              className="block text-[11px] font-medium text-fg-muted uppercase tracking-wider mb-1"
             >
               {t("Flow Type")}</label>
             <select
               id="cashflowFlowFilter"
               value={flowFilter}
               onChange={(e) => setFlowFilter(e.target.value)}
-              className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-400"
+              className="input-style py-1.5 text-xs"
             >
               <option value="all">{t("All Flows")}</option>
               <option value="inflow">{t("Inflow Only")}</option>
@@ -501,14 +501,14 @@ export default function CashflowPage() {
           <div>
             <label
               htmlFor="cashflowCategoryFilter"
-              className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1"
+              className="block text-[11px] font-medium text-fg-muted uppercase tracking-wider mb-1"
             >
               {t("Category")}</label>
             <select
               id="cashflowCategoryFilter"
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-400"
+              className="input-style py-1.5 text-xs"
             >
               <option value="all">{t("All Categories")}</option>
               <option value="package_sale">{t("Package Sale")}</option>
@@ -524,14 +524,14 @@ export default function CashflowPage() {
           <div>
             <label
               htmlFor="cashflowCurrencyFilter"
-              className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1"
+              className="block text-[11px] font-medium text-fg-muted uppercase tracking-wider mb-1"
             >
               {t("Currency")}</label>
             <select
               id="cashflowCurrencyFilter"
               value={currencyFilter}
               onChange={(e) => setCurrencyFilter(e.target.value)}
-              className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-400"
+              className="input-style py-1.5 text-xs"
             >
               <option value="BDT">{t("BDT")}</option>
               <option value="USD">{t("USD")}</option>
@@ -543,7 +543,7 @@ export default function CashflowPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] font-medium text-slate-500 uppercase tracking-wider">
+              <tr className="border-b border-border bg-bg-subtle text-[11px] font-medium text-fg-muted uppercase tracking-wider">
                 <th className="py-2.5 px-3">{t("Date")}</th>
                 <th className="py-2.5 px-3">{t("Description")}</th>
                 <th className="py-2.5 px-3">{t("Category")}</th>
@@ -552,15 +552,15 @@ export default function CashflowPage() {
                 <th className="py-2.5 px-3">{t("Notes")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+            <tbody className="divide-y divide-border">
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-slate-500 font-normal">
+                  <td colSpan={6} className="py-8 text-center text-fg-muted font-normal">
                     {t("Loading cashflow transactions...")}</td>
                 </tr>
               ) : filteredRecords.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-slate-500 font-normal">
+                  <td colSpan={6} className="py-8 text-center text-fg-muted font-normal">
                     {t("No cashflow transactions match your filters.")}</td>
                 </tr>
               ) : (
@@ -569,25 +569,25 @@ export default function CashflowPage() {
                   return (
                     <tr
                       key={rec.id}
-                      className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors"
+                      className="hover:bg-surface-hover transition-colors"
                     >
-                      <td className="py-2.5 px-3 font-normal text-slate-600 dark:text-slate-400 whitespace-nowrap">
+                      <td className="py-2.5 px-3 font-normal text-fg-muted whitespace-nowrap tabular-nums">
                         {new Date(rec.created_at).toLocaleString()}
                       </td>
-                      <td className="py-2.5 px-3 font-medium text-slate-900 dark:text-white">
+                      <td className="py-2.5 px-3 font-medium text-fg">
                         {rec.title}
                       </td>
                       <td className="py-2.5 px-3">
-                        <span className="px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[11px] font-normal capitalize">
+                        <span className="magic-pill text-[11px] capitalize">
                           {rec.category.replace('_', ' ')}
                         </span>
                       </td>
                       <td className="py-2.5 px-3">
                         <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[11px] font-medium capitalize ${
+                          className={`text-[11px] capitalize ${
                             isInflow
-                              ? 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary/80 dark:border-primary'
-                              : 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary/80 dark:border-secondary'
+                              ? 'magic-pill-secondary'
+                              : 'magic-pill-primary'
                           }`}
                         >
                           {isInflow ? (
@@ -599,16 +599,16 @@ export default function CashflowPage() {
                         </span>
                       </td>
                       <td
-                        className={`py-2.5 px-3 text-right font-medium whitespace-nowrap ${
+                        className={`py-2.5 px-3 text-right font-mono font-semibold whitespace-nowrap tabular-nums ${
                           isInflow
-                            ? 'text-primary dark:text-primary'
-                            : 'text-secondary dark:text-secondary'
+                            ? 'text-secondary'
+                            : 'text-primary'
                         }`}
                       >
                         {isInflow ? '+' : '-'} {rec.currency}{' '}
                         {Number(rec.amount || 0).toLocaleString()}
                       </td>
-                      <td className="py-2.5 px-3 font-normal text-slate-500 dark:text-slate-400 max-w-xs truncate">
+                      <td className="py-2.5 px-3 font-normal text-fg-muted max-w-xs truncate">
                         {rec.notes || '-'}
                       </td>
                     </tr>

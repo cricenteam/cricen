@@ -233,7 +233,7 @@ export default function IdCardPuckStudio({
     const fetchApiData = useCallback(async () => {
         setLoadingApi(true);
         try {
-            const url = apiDataUrl || `/api/marketing/developer/templates/id-data?task=${encodeURIComponent(taskKey)}`;
+            const url = apiDataUrl || `/api/developer/templates/id-data?task=${encodeURIComponent(taskKey)}`;
             const res = await fetch(url, { cache: 'no-store' });
             const json = await res.json();
             if (res.ok && json.success) {
@@ -404,13 +404,13 @@ export default function IdCardPuckStudio({
     );
 
     return (
-        <div className="h-screen w-screen flex flex-col bg-slate-950 text-slate-100 overflow-hidden">
+        <div className="h-screen w-screen flex flex-col bg-bg text-fg overflow-hidden">
             {/* Compact Studio Top Bar (Exact same pattern as PuckThemeStudio) */}
-            <div className="px-3 py-2 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div className="px-3 py-2 bg-surface border-b border-border flex flex-wrap items-center justify-between gap-2 shrink-0">
                 <div className="flex items-center gap-2 min-w-0">
                     <Link
                         href={onExitUrl}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium shrink-0"
+                        className="magic-btn-secondary px-2.5 py-1.5 text-xs font-medium shrink-0"
                     >
                         <FiArrowLeft className="w-3.5 h-3.5" />
                         <span>{__t("Back")}</span>
@@ -420,28 +420,28 @@ export default function IdCardPuckStudio({
                         type="text"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        className="bg-slate-800 border border-slate-700 rounded px-2.5 py-1 text-xs font-semibold text-white w-40 sm:w-52"
+                        className="input-style py-1 px-2.5 text-xs font-semibold w-40 sm:w-52"
                         placeholder={__t("ID Template Name")}
                     />
 
-                    <span className="hidden lg:inline-block text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-indigo-950/80 text-indigo-300 border border-indigo-700">
+                    <span className="hidden lg:inline-flex magic-pill magic-pill-primary text-[10px] uppercase font-bold">
                         {mode === 'developer' ? 'ID Card Studio' : 'School ID Studio'}
                     </span>
 
-                    <div className="flex items-center bg-slate-950 p-0.5 rounded border border-slate-800 text-xs shrink-0">
+                    <div className="flex items-center bg-surface-muted p-0.5 rounded-md border border-border text-xs shrink-0">
                         <button
                             type="button"
                             onClick={() => setActiveSide('front')}
-                            className={`px-2.5 py-1 rounded font-medium cursor-pointer ${
-                                activeSide === 'front' ? 'bg-sky-600 text-white' : 'text-slate-400 hover:text-white'
+                            className={`px-2.5 py-1 rounded font-medium cursor-pointer transition-colors ${
+                                activeSide === 'front' ? 'bg-primary text-light' : 'text-fg-muted hover:text-fg'
                             }`}
                         >
                             {__t("Front")}</button>
                         <button
                             type="button"
                             onClick={() => setActiveSide('back')}
-                            className={`px-2.5 py-1 rounded font-medium cursor-pointer ${
-                                activeSide === 'back' ? 'bg-sky-600 text-white' : 'text-slate-400 hover:text-white'
+                            className={`px-2.5 py-1 rounded font-medium cursor-pointer transition-colors ${
+                                activeSide === 'back' ? 'bg-primary text-light' : 'text-fg-muted hover:text-fg'
                             }`}
                         >
                             {__t("Back")}</button>
@@ -469,7 +469,7 @@ export default function IdCardPuckStudio({
                     <select
                         value={selectedRecordId}
                         onChange={(e) => setSelectedRecordId(e.target.value)}
-                        className="bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-slate-200 max-w-[160px]"
+                        className="input-style py-1 px-2 text-xs max-w-[160px]"
                         title={__t("Preview API Record")}
                     >
                         {apiRecords.map((r: any) => (
@@ -479,12 +479,12 @@ export default function IdCardPuckStudio({
                         ))}
                     </select>
 
-                    <label className="inline-flex items-center gap-1 px-2 py-1 rounded bg-slate-800 border border-slate-700 text-[11px] text-slate-200 cursor-pointer">
+                    <label className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-surface-muted border border-border text-[11px] text-fg cursor-pointer">
                         <input
                             type="checkbox"
                             checked={useLivePreview}
                             onChange={(e) => setUseLivePreview(e.target.checked)}
-                            className="accent-sky-500"
+                            className="accent-primary"
                         />
                         <span>{__t("Live Data")}</span>
                     </label>
@@ -492,10 +492,10 @@ export default function IdCardPuckStudio({
                     <button
                         type="button"
                         onClick={() => setShowAddables((v) => !v)}
-                        className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded border text-xs cursor-pointer ${
+                        className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border text-xs cursor-pointer transition-colors ${
                             showAddables
-                                ? 'bg-sky-600 border-sky-500 text-white'
-                                : 'bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700'
+                                ? 'bg-primary border-primary text-light'
+                                : 'bg-surface border-border text-fg hover:bg-surface-hover'
                         }`}
                     >
                         <FiDatabase className="w-3.5 h-3.5" />
@@ -505,10 +505,10 @@ export default function IdCardPuckStudio({
                     <button
                         type="button"
                         onClick={() => setShowGrid((v) => !v)}
-                        className={`p-1.5 rounded border text-xs cursor-pointer ${
+                        className={`p-1.5 rounded-md border text-xs cursor-pointer transition-colors ${
                             showGrid
-                                ? 'bg-sky-600/20 border-sky-500 text-sky-300'
-                                : 'bg-slate-800 border-slate-700 text-slate-400'
+                                ? 'bg-primary-soft border-primary-border text-primary'
+                                : 'bg-surface border-border text-fg-muted hover:text-fg'
                         }`}
                         title={__t("Toggle Grid")}
                     >
@@ -518,7 +518,7 @@ export default function IdCardPuckStudio({
                     <button
                         type="button"
                         onClick={handleResetStarter}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-slate-700 bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 cursor-pointer"
+                        className="magic-btn-secondary px-2.5 py-1.5 text-xs cursor-pointer"
                     >
                         <FiRefreshCw className="w-3.5 h-3.5" />
                         <span>{__t("Starter")}</span>
@@ -528,7 +528,7 @@ export default function IdCardPuckStudio({
                         type="button"
                         disabled={saving}
                         onClick={() => handleSaveAll()}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-secondary hover:bg-secondary-dark text-light text-xs font-semibold cursor-pointer disabled:opacity-50 transition-colors"
                     >
                         <FiSave className="w-3.5 h-3.5" />
                         <span>{saving ? 'Saving...' : 'Save ID'}</span>
@@ -539,9 +539,9 @@ export default function IdCardPuckStudio({
             {/* Workspace: Optional Addables Sidebar + Native Puck Editor */}
             <div className="flex-1 min-h-0 flex overflow-hidden">
                 {showAddables && (
-                    <div className="w-64 bg-slate-900 border-r border-slate-800 flex flex-col shrink-0 text-xs">
-                        <div className="p-2.5 border-b border-slate-800 flex items-center justify-between">
-                            <span className="font-semibold text-sky-400 uppercase tracking-wider text-[11px]">
+                    <div className="w-64 bg-surface border-r border-border flex flex-col shrink-0 text-xs">
+                        <div className="p-2.5 border-b border-border flex items-center justify-between">
+                            <span className="font-semibold text-primary uppercase tracking-wider text-[11px]">
                                 Addable API Fields ({filteredThings.length})
                             </span>
                             <div className="flex items-center gap-1">
@@ -549,26 +549,26 @@ export default function IdCardPuckStudio({
                                     type="button"
                                     onClick={fetchApiData}
                                     disabled={loadingApi}
-                                    className="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] text-slate-300 hover:text-white cursor-pointer"
+                                    className="px-1.5 py-0.5 rounded bg-surface-muted border border-border text-[10px] text-fg-muted hover:text-fg cursor-pointer"
                                 >
                                     {loadingApi ? '...' : 'Sync'}
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => setShowAddables(false)}
-                                    className="p-1 text-slate-400 hover:text-white cursor-pointer"
+                                    className="p-1 text-fg-muted hover:text-fg cursor-pointer"
                                 >
                                     <FiX className="w-3.5 h-3.5" />
                                 </button>
                             </div>
                         </div>
-                        <div className="p-2 border-b border-slate-800 space-y-1.5">
+                        <div className="p-2 border-b border-border space-y-1.5">
                             <input
                                 type="text"
                                 value={addableSearch}
                                 onChange={(e) => setAddableSearch(e.target.value)}
                                 placeholder={__t("Search fields...")}
-                                className="w-full px-2 py-1 rounded bg-slate-800 border border-slate-700 text-[11px] text-white"
+                                className="input-style px-2 py-1 text-[11px]"
                             />
                             <div className="flex flex-wrap gap-1">
                                 {['all', 'identity', 'contact', 'media', 'security', 'layout', 'organization'].map((c) => (
@@ -576,8 +576,8 @@ export default function IdCardPuckStudio({
                                         key={c}
                                         type="button"
                                         onClick={() => setAddableCat(c)}
-                                        className={`px-1.5 py-0.5 rounded text-[9.5px] uppercase cursor-pointer ${
-                                            addableCat === c ? 'bg-sky-600 text-white' : 'bg-slate-800 text-slate-400'
+                                        className={`px-1.5 py-0.5 rounded text-[9.5px] uppercase cursor-pointer transition-colors ${
+                                            addableCat === c ? 'bg-primary text-light' : 'bg-surface-muted text-fg-muted hover:text-fg'
                                         }`}
                                     >
                                         {c === 'organization' ? 'org' : c}
@@ -591,22 +591,22 @@ export default function IdCardPuckStudio({
                                     key={thing.id}
                                     type="button"
                                     onClick={() => handleInsertAddable(thing)}
-                                    className="w-full text-left px-2 py-1.5 rounded bg-slate-800/80 hover:bg-sky-900/50 border border-slate-800 hover:border-sky-600/50 flex items-center justify-between gap-2 cursor-pointer"
+                                    className="w-full text-left px-2 py-1.5 rounded-md bg-bg-subtle hover:bg-primary-soft border border-border hover:border-primary-border flex items-center justify-between gap-2 cursor-pointer transition-colors"
                                 >
                                     <div className="min-w-0">
-                                        <div className="font-medium text-slate-100 truncate text-[11px]">{thing.label}</div>
+                                        <div className="font-medium text-fg truncate text-[11px]">{thing.label}</div>
                                         {thing.tag && (
-                                            <div className="text-[9.5px] font-mono text-sky-400 truncate">{thing.tag}</div>
+                                            <div className="text-[9.5px] font-mono text-primary truncate">{thing.tag}</div>
                                         )}
                                     </div>
-                                    <FiPlus className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                    <FiPlus className="w-3.5 h-3.5 text-fg-muted shrink-0" />
                                 </button>
                             ))}
                         </div>
                     </div>
                 )}
 
-                <div className="flex-1 min-w-0 min-h-0 overflow-hidden bg-white text-slate-900">
+                <div className="flex-1 min-w-0 min-h-0 overflow-hidden bg-surface text-fg">
                     <Puck
                         key={`${taskKey}-${initialTemplate?.id}-${activeSide}-${canvasRevision}`}
                         config={ID_CARD_PUCK_CONFIG}

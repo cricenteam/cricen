@@ -1,12 +1,15 @@
 'use client';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import useTranslation from 'next-translate/useTranslation';
-export default function LibraryCirculationWorkstation({ targetType = 'student', defaultTab = 'all' }: any) {
+import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+export default function LibraryCirculationWorkstation({ targetType = 'student', defaultTab = 'all', isOfficer = false }: any) {
   const { t: __t } = useTranslation('common');
+    const { getApiEndpoint } = useTenantWebsite();
+    const libPrefix = isOfficer ? 'officer/library' : 'staff-panel/library';
     const isStudent = targetType === 'student';
-    const apiBase = isStudent
-        ? '/api/library/student-circulation'
-        : '/api/library/teacher-circulation';
+    const apiBase = getApiEndpoint(isStudent
+        ? `${libPrefix}/student-circulation`
+        : `${libPrefix}/teacher-circulation`);
     const [activeTab, setActiveTab] = useState<any>(defaultTab);
     const [issues, setIssues] = useState<any>([]);
     const [metrics, setMetrics] = useState<any>({});
@@ -75,7 +78,7 @@ export default function LibraryCirculationWorkstation({ targetType = 'student', 
         const fetchTargets = async () => {
             try {
                 const type = isStudent ? 'students' : 'teachers';
-                const res = await fetch(`/api/library/search-targets?type=${type}&q=${encodeURIComponent(targetSearch)}`);
+                const res = await fetch(getApiEndpoint(`${libPrefix}/search-targets?type=${type}&q=${encodeURIComponent(targetSearch)}`));
                 const data = await res.json();
                 if (data.success)
                     setTargetList(data.targets || []);
@@ -92,7 +95,7 @@ export default function LibraryCirculationWorkstation({ targetType = 'student', 
             return;
         const fetchBooks = async () => {
             try {
-                const res = await fetch(`/api/library/search-targets?type=books&in_stock_only=true&q=${encodeURIComponent(bookSearch)}`);
+                const res = await fetch(getApiEndpoint(`${libPrefix}/search-targets?type=books&in_stock_only=true&q=${encodeURIComponent(bookSearch)}`));
                 const data = await res.json();
                 if (data.success)
                     setBookList(data.targets || []);

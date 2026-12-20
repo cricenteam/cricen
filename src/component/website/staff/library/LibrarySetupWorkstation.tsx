@@ -1,8 +1,11 @@
 'use client';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import useTranslation from 'next-translate/useTranslation';
-export default function LibrarySetupWorkstation({ initialTab = 'categories' }: any) {
+import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+export default function LibrarySetupWorkstation({ initialTab = 'categories', isOfficer = false }: any) {
   const { t } = useTranslation('common');
+    const { getApiEndpoint } = useTenantWebsite();
+    const libPrefix = isOfficer ? 'officer/library' : 'staff-panel/library';
     const [activeTab, setActiveTab] = useState<any>(initialTab);
     const [items, setItems] = useState<any>([]);
     const [loading, setLoading] = useState<any>(true);
@@ -23,8 +26,8 @@ export default function LibrarySetupWorkstation({ initialTab = 'categories' }: a
         publishers: '/api/library/publishers',
     };
     const getApiUrl = useCallback(() => {
-        return `/api/library/${activeTab}?search=${encodeURIComponent(searchTerm)}&status=${statusFilter}`;
-    }, [activeTab, searchTerm, statusFilter]);
+        return getApiEndpoint(`${libPrefix}/${activeTab}?search=${encodeURIComponent(searchTerm)}&status=${statusFilter}`);
+    }, [getApiEndpoint, libPrefix, activeTab, searchTerm, statusFilter]);
     const loadData = useCallback(async () => {
         setLoading(true);
         try {
@@ -81,7 +84,7 @@ export default function LibrarySetupWorkstation({ initialTab = 'categories' }: a
         setSubmitting(true);
         setFeedback(null);
         const method = modalMode === 'add' ? 'POST' : 'PUT';
-        const url = `/api/library/${activeTab}`;
+        const url = getApiEndpoint(`${libPrefix}/${activeTab}`);
         try {
             const res = await fetch(url, {
                 method,
@@ -113,7 +116,7 @@ export default function LibrarySetupWorkstation({ initialTab = 'categories' }: a
             return;
         setSubmitting(true);
         try {
-            const res = await fetch(`/api/library/${activeTab}?id=${deleteTarget.id}`, {
+            const res = await fetch(getApiEndpoint(`${libPrefix}/${activeTab}?id=${deleteTarget.id}`), {
                 method: 'DELETE',
             });
             const data = await res.json();

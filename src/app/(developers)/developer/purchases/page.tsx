@@ -18,7 +18,7 @@ export default function PurchasesPage() {
     const fetchPurchases = async () => {
         try {
             setLoading(true);
-            const res = await fetch('/api/marketing/developer/purchases');
+            const res = await fetch('/api/developer/purchases');
             const data = await res.json();
             if (data.success) {
                 setPurchases(data.records || []);
@@ -33,7 +33,7 @@ export default function PurchasesPage() {
     };
     useEffect(() => {
         let ignore = false;
-        fetch('/api/marketing/developer/purchases')
+        fetch('/api/developer/purchases')
             .then((res: any) => res.json())
             .then((data: any) => {
             if (!ignore && data.success) {
@@ -55,7 +55,7 @@ export default function PurchasesPage() {
             return;
         setUpdating(true);
         try {
-            const res = await fetch('/api/marketing/developer/purchases', {
+            const res = await fetch('/api/developer/purchases', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -86,7 +86,7 @@ export default function PurchasesPage() {
         
         setDeletingId(id);
         try {
-            const res = await fetch(`/api/marketing/developer/purchases?id=${id}`, {
+            const res = await fetch(`/api/developer/purchases?id=${id}`, {
                 method: 'DELETE',
             });
             const data = await res.json();

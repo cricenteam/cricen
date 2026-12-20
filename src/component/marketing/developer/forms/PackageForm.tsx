@@ -106,7 +106,7 @@ function getInitialControlIds(initialData: any) {
     }
     return [];
 }
-export default function PackageForm({ initialData = null, onSuccess, onCancel, apiEndpoint = '/api/marketing/developer/packages', }: any) {
+export default function PackageForm({ initialData = null, onSuccess, onCancel, apiEndpoint = '/api/developer/packages', }: any) {
   const { t } = useTranslation('common');
     const isEditing = Boolean(initialData?.id);
     const [formData, setFormData] = useState<any>(() => buildInitialFormData(initialData));
@@ -121,7 +121,7 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
     const [successMessage, setSuccessMessage] = useState<any>('');
     useEffect(() => {
         let isMounted = true;
-        fetch('/api/marketing/developer/tenant-modules?type=control')
+        fetch('/api/developer/tenant-modules?type=control')
             .then((res: any) => res.json())
             .then((data: any) => {
             if (!isMounted)
@@ -272,9 +272,9 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
         };
         try {
             const targetUrl = isEditing && initialData?.id
-                ? apiEndpoint !== '/api/marketing/developer/packages'
+                ? apiEndpoint !== '/api/developer/packages'
                     ? apiEndpoint
-                    : `/api/marketing/developer/packages?id=${initialData.id}`
+                    : `/api/developer/packages?id=${initialData.id}`
                 : apiEndpoint;
             const res = await fetch(targetUrl, {
                 method: isEditing ? 'PUT' : 'POST',
@@ -301,187 +301,187 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
             setLoading(false);
         }
     };
-    return (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-4">
-      <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+    return (<div className="w-full magic-card p-4 space-y-4">
+      <div className="flex items-center justify-between pb-3 border-b border-border">
         <div>
-          <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+          <h3 className="text-sm font-semibold text-fg tracking-tight">
             {isEditing ? `Edit Package: ${initialData.name}` : 'Create Platform Package'}
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-fg-muted mt-0.5">
             {isEditing
             ? `Updating package #${initialData.id} rates, capacity quotas, fee models, and linked modules.`
             : 'Configure subscription pricing, capacity quotas, fee models, and linked home & control modules.'}
           </p>
         </div>
-        {onCancel && (<button type="button" onClick={onCancel} className="px-2.5 py-1 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 text-xs font-medium rounded border border-slate-200 dark:border-slate-700 cursor-pointer">
+        {onCancel && (<button type="button" onClick={onCancel} className="magic-btn-secondary px-2.5 py-1 text-xs cursor-pointer">
             {t("Close")}</button>)}
       </div>
 
-      {error && (<div className="p-3 rounded border border-secondary/25 bg-secondary/10 text-secondary text-xs font-medium">
+      {error && (<div className="p-3 rounded-lg border border-primary-border bg-primary-soft text-primary text-xs font-medium">
           {error}
         </div>)}
 
-      {successMessage && (<div className="p-3 rounded border border-primary/25 bg-primary/10 text-primary text-xs font-medium">
+      {successMessage && (<div className="p-3 rounded-lg border border-secondary-border bg-secondary-soft text-secondary text-xs font-medium">
           {successMessage}
         </div>)}
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-              {t("Package Name")}{' '}<span className="text-secondary">*</span>
+            <label className="block text-xs font-medium text-fg mb-1">
+              {t("Package Name")}{' '}<span className="text-primary">*</span>
             </label>
-            <input type="text" required value={formData.name} onChange={(e: any) => setFormData({ ...formData, name: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
+            <input type="text" required value={formData.name} onChange={(e: any) => setFormData({ ...formData, name: e.target.value })} className="input-style text-xs"/>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-xs font-medium text-fg mb-1">
               {t("Plan Tagline")}</label>
-            <input type="text" value={formData.tagline} onChange={(e: any) => setFormData({ ...formData, tagline: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
+            <input type="text" value={formData.tagline} onChange={(e: any) => setFormData({ ...formData, tagline: e.target.value })} className="input-style text-xs"/>
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+          <label className="block text-xs font-medium text-fg mb-1">
             {t("Short Description")}</label>
-          <input type="text" value={formData.short_description} onChange={(e: any) => setFormData({ ...formData, short_description: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
+          <input type="text" value={formData.short_description} onChange={(e: any) => setFormData({ ...formData, short_description: e.target.value })} className="input-style text-xs"/>
         </div>
 
-        <div className="p-4 rounded bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-700 pb-2">
+        <div className="p-4 rounded-lg bg-bg-subtle border border-border space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border pb-2">
             <div>
-              <h4 className="text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider">
+              <h4 className="text-xs font-semibold text-fg uppercase tracking-wider">
                 {t("Multi-Currency Monthly Pricing Configuration")}</h4>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="text-[11px] text-fg-muted mt-0.5">
                 {t("Monthly rates for BDT (৳), USD ($), EUR (€), GBP (£), AUD (A$), and CAD (C$). Annual billing calculates 12 months dynamically.")}</p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-[11px] text-slate-500 font-medium">{t("Discount")}{" %:"}</span>
-              <input type="number" min="0" max="100" step="0.5" value={formData.discount_percentage} onChange={(e: any) => setFormData({ ...formData, discount_percentage: e.target.value })} className="w-20 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-xs font-mono font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-800"/>
+              <span className="text-[11px] text-fg-muted font-medium">{t("Discount")}{" %:"}</span>
+              <input type="number" min="0" max="100" step="0.5" value={formData.discount_percentage} onChange={(e: any) => setFormData({ ...formData, discount_percentage: e.target.value })} className="input-style w-20 px-2 py-1 text-xs font-mono font-medium tabular-nums"/>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            <div className="p-3 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+            <div className="p-3 rounded-lg bg-surface border border-border">
               <div className="flex items-center justify-between mb-1">
-                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="text-xs font-medium text-fg">
                   BDT Monthly (৳)
                 </label>
-                <span className="text-[9px] font-medium px-1.5 py-0.2 rounded border bg-primary/10 text-primary border-primary/25">
+                <span className="magic-pill-primary text-[9px]">
                   {t("BDT / mo")}</span>
               </div>
-              <input type="number" step="0.01" min="0" required value={formData.bdt_per_month} onChange={(e: any) => setFormData({ ...formData, bdt_per_month: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs font-mono font-medium text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
-              <p className="text-[10px] text-slate-400 mt-1">{t("Taka rate per month")}</p>
+              <input type="number" step="0.01" min="0" required value={formData.bdt_per_month} onChange={(e: any) => setFormData({ ...formData, bdt_per_month: e.target.value })} className="input-style text-xs font-mono font-medium tabular-nums"/>
+              <p className="text-[10px] text-fg-subtle mt-1">{t("Taka rate per month")}</p>
             </div>
 
-            <div className="p-3 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+            <div className="p-3 rounded-lg bg-surface border border-border">
               <div className="flex items-center justify-between mb-1">
-                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="text-xs font-medium text-fg">
                   USD Monthly ($)
                 </label>
-                <span className="text-[9px] font-medium px-1.5 py-0.2 rounded border bg-primary/10 text-primary border-primary/25">
+                <span className="magic-pill-primary text-[9px]">
                   {t("USD / mo")}</span>
               </div>
-              <input type="number" step="0.01" min="0" required value={formData.usd_per_month} onChange={(e: any) => setFormData({ ...formData, usd_per_month: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs font-mono font-medium text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
-              <p className="text-[10px] text-slate-400 mt-1">{t("Dollar rate per month")}</p>
+              <input type="number" step="0.01" min="0" required value={formData.usd_per_month} onChange={(e: any) => setFormData({ ...formData, usd_per_month: e.target.value })} className="input-style text-xs font-mono font-medium tabular-nums"/>
+              <p className="text-[10px] text-fg-subtle mt-1">{t("Dollar rate per month")}</p>
             </div>
 
-            <div className="p-3 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+            <div className="p-3 rounded-lg bg-surface border border-border">
               <div className="flex items-center justify-between mb-1">
-                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="text-xs font-medium text-fg">
                   EUR Monthly (€)
                 </label>
-                <span className="text-[9px] font-medium px-1.5 py-0.2 rounded border bg-primary/10 text-primary border-primary/25">
+                <span className="magic-pill-primary text-[9px]">
                   {t("EUR / mo")}</span>
               </div>
-              <input type="number" step="0.01" min="0" required value={formData.eur_per_month} onChange={(e: any) => setFormData({ ...formData, eur_per_month: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs font-mono font-medium text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
-              <p className="text-[10px] text-slate-400 mt-1">{t("Euro rate per month")}</p>
+              <input type="number" step="0.01" min="0" required value={formData.eur_per_month} onChange={(e: any) => setFormData({ ...formData, eur_per_month: e.target.value })} className="input-style text-xs font-mono font-medium tabular-nums"/>
+              <p className="text-[10px] text-fg-subtle mt-1">{t("Euro rate per month")}</p>
             </div>
 
-            <div className="p-3 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+            <div className="p-3 rounded-lg bg-surface border border-border">
               <div className="flex items-center justify-between mb-1">
-                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="text-xs font-medium text-fg">
                   GBP Monthly (£)
                 </label>
-                <span className="text-[9px] font-medium px-1.5 py-0.2 rounded border bg-secondary/10 text-secondary border-secondary/25">
+                <span className="magic-pill-secondary text-[9px]">
                   {t("GBP / mo")}</span>
               </div>
-              <input type="number" step="0.01" min="0" required value={formData.gbp_per_month} onChange={(e: any) => setFormData({ ...formData, gbp_per_month: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs font-mono font-medium text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
-              <p className="text-[10px] text-slate-400 mt-1">{t("British Pound rate per month")}</p>
+              <input type="number" step="0.01" min="0" required value={formData.gbp_per_month} onChange={(e: any) => setFormData({ ...formData, gbp_per_month: e.target.value })} className="input-style text-xs font-mono font-medium tabular-nums"/>
+              <p className="text-[10px] text-fg-subtle mt-1">{t("British Pound rate per month")}</p>
             </div>
 
-            <div className="p-3 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+            <div className="p-3 rounded-lg bg-surface border border-border">
               <div className="flex items-center justify-between mb-1">
-                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="text-xs font-medium text-fg">
                   AUD Monthly (A$)
                 </label>
-                <span className="text-[9px] font-medium px-1.5 py-0.2 rounded border bg-secondary/10 text-secondary border-secondary/25">
+                <span className="magic-pill-secondary text-[9px]">
                   {t("AUD / mo")}</span>
               </div>
-              <input type="number" step="0.01" min="0" required value={formData.aud_per_month} onChange={(e: any) => setFormData({ ...formData, aud_per_month: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs font-mono font-medium text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
-              <p className="text-[10px] text-slate-400 mt-1">{t("Australian Dollar rate per month")}</p>
+              <input type="number" step="0.01" min="0" required value={formData.aud_per_month} onChange={(e: any) => setFormData({ ...formData, aud_per_month: e.target.value })} className="input-style text-xs font-mono font-medium tabular-nums"/>
+              <p className="text-[10px] text-fg-subtle mt-1">{t("Australian Dollar rate per month")}</p>
             </div>
 
-            <div className="p-3 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+            <div className="p-3 rounded-lg bg-surface border border-border">
               <div className="flex items-center justify-between mb-1">
-                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="text-xs font-medium text-fg">
                   CAD Monthly (C$)
                 </label>
-                <span className="text-[9px] font-medium px-1.5 py-0.2 rounded border bg-primary/10 text-primary border-primary/25">
+                <span className="magic-pill-primary text-[9px]">
                   {t("CAD / mo")}</span>
               </div>
-              <input type="number" step="0.01" min="0" required value={formData.cad_per_month} onChange={(e: any) => setFormData({ ...formData, cad_per_month: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs font-mono font-medium text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
-              <p className="text-[10px] text-slate-400 mt-1">{t("Canadian Dollar rate per month")}</p>
+              <input type="number" step="0.01" min="0" required value={formData.cad_per_month} onChange={(e: any) => setFormData({ ...formData, cad_per_month: e.target.value })} className="input-style text-xs font-mono font-medium tabular-nums"/>
+              <p className="text-[10px] text-fg-subtle mt-1">{t("Canadian Dollar rate per month")}</p>
             </div>
           </div>
         </div>
 
-        <div className="p-4 rounded bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-3">
-          <div className="border-b border-slate-200 dark:border-slate-700 pb-2">
-            <h4 className="text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider">
+        <div className="p-4 rounded-lg bg-bg-subtle border border-border space-y-3">
+          <div className="border-b border-border pb-2">
+            <h4 className="text-xs font-semibold text-fg uppercase tracking-wider">
               {t("School Capacity Quotas & Limit Allocations")}</h4>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-[11px] text-fg-muted mt-0.5">
               {t("Account thresholds provisioned for client educational institutions subscribing to this package tier.")}</p>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-fg mb-1">
                 {t("Max Students")}</label>
-              <input type="number" min={0} required value={formData.max_students} onChange={(e: any) => setFormData({ ...formData, max_students: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs font-mono font-medium text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
-              <span className="text-[10px] text-slate-400 mt-0.5 block">{t("Active students (all - exited)")}</span>
+              <input type="number" min={0} required value={formData.max_students} onChange={(e: any) => setFormData({ ...formData, max_students: e.target.value })} className="input-style text-xs font-mono font-medium tabular-nums"/>
+              <span className="text-[10px] text-fg-subtle mt-0.5 block">{t("Active students (all - exited)")}</span>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-fg mb-1">
                 {t("Max Teachers")}</label>
-              <input type="number" min={0} required value={formData.max_teachers} onChange={(e: any) => setFormData({ ...formData, max_teachers: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs font-mono font-medium text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
-              <span className="text-[10px] text-slate-400 mt-0.5 block">{t("Faculty staff")}</span>
+              <input type="number" min={0} required value={formData.max_teachers} onChange={(e: any) => setFormData({ ...formData, max_teachers: e.target.value })} className="input-style text-xs font-mono font-medium tabular-nums"/>
+              <span className="text-[10px] text-fg-subtle mt-0.5 block">{t("Faculty staff")}</span>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-fg mb-1">
                 {t("Max Staff")}</label>
-              <input type="number" min={0} required value={formData.max_staff} onChange={(e: any) => setFormData({ ...formData, max_staff: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs font-mono font-medium text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
-              <span className="text-[10px] text-slate-400 mt-0.5 block">{t("Admin personnel")}</span>
+              <input type="number" min={0} required value={formData.max_staff} onChange={(e: any) => setFormData({ ...formData, max_staff: e.target.value })} className="input-style text-xs font-mono font-medium tabular-nums"/>
+              <span className="text-[10px] text-fg-subtle mt-0.5 block">{t("Admin personnel")}</span>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-fg mb-1">
                 {t("Max Officers")}</label>
-              <input type="number" min={0} required value={formData.max_officers} onChange={(e: any) => setFormData({ ...formData, max_officers: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs font-mono font-medium text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
-              <span className="text-[10px] text-slate-400 mt-0.5 block">{t("Officer seats")}</span>
+              <input type="number" min={0} required value={formData.max_officers} onChange={(e: any) => setFormData({ ...formData, max_officers: e.target.value })} className="input-style text-xs font-mono font-medium tabular-nums"/>
+              <span className="text-[10px] text-fg-subtle mt-0.5 block">{t("Officer seats")}</span>
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="text-xs font-medium text-fg">
                   Storage (MB)
                 </label>
-                <span className="text-[10px] font-mono text-slate-500">
+                <span className="text-[10px] font-mono tabular-nums text-fg-muted">
                   {(Number(formData.max_storage_mb || 0) / 1024).toFixed(1)} {t("GB")}</span>
               </div>
-              <input type="number" min={100} required value={formData.max_storage_mb} onChange={(e: any) => setFormData({ ...formData, max_storage_mb: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs font-mono font-medium text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
+              <input type="number" min={100} required value={formData.max_storage_mb} onChange={(e: any) => setFormData({ ...formData, max_storage_mb: e.target.value })} className="input-style text-xs font-mono font-medium tabular-nums"/>
               <div className="flex items-center gap-1 mt-1 flex-wrap">
                 {[
             { label: '1GB', mb: 1024 },
@@ -490,204 +490,204 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
             { label: '20GB', mb: 20480 },
             { label: '50GB', mb: 51200 },
             { label: '100GB', mb: 102400 },
-        ].map((preset: any) => (<button key={preset.mb} type="button" onClick={() => handleStoragePreset(preset.mb)} className={`text-[9px] px-1 py-0.2 rounded border transition-colors cursor-pointer ${Number(formData.max_storage_mb) === preset.mb
-                ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 border-transparent font-medium'
-                : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'}`}>
+        ].map((preset: any) => (<button key={preset.mb} type="button" onClick={() => handleStoragePreset(preset.mb)} className={`text-[9px] px-1.5 py-0.5 rounded border transition-colors cursor-pointer ${Number(formData.max_storage_mb) === preset.mb
+                ? 'bg-primary text-light border-primary font-medium'
+                : 'border-border text-fg-muted hover:bg-surface-hover'}`}>
                     {preset.label}
                   </button>))}
               </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-200 dark:border-slate-700">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-border">
             <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-fg mb-1">
                 {t("Monthly SMS Quota")}</label>
-              <input type="number" min={0} disabled={!formData.is_sms_allowed} value={formData.is_sms_allowed ? formData.monthly_sms_limit : 0} onChange={(e: any) => setFormData({ ...formData, monthly_sms_limit: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs font-mono font-medium text-slate-900 dark:text-white disabled:opacity-50 focus:outline-none focus:border-slate-800"/>
-              <span className="text-[10px] text-slate-400 mt-0.5 block">{t("Requires SMS Dispatch toggle")}</span>
+              <input type="number" min={0} disabled={!formData.is_sms_allowed} value={formData.is_sms_allowed ? formData.monthly_sms_limit : 0} onChange={(e: any) => setFormData({ ...formData, monthly_sms_limit: e.target.value })} className="input-style text-xs font-mono font-medium tabular-nums disabled:opacity-50"/>
+              <span className="text-[10px] text-fg-subtle mt-0.5 block">{t("Requires SMS Dispatch toggle")}</span>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-fg mb-1">
                 {t("Monthly Mail Quota")}</label>
-              <input type="number" min={0} value={formData.monthly_mail_limit} onChange={(e: any) => setFormData({ ...formData, monthly_mail_limit: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs font-mono font-medium text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
-              <span className="text-[10px] text-slate-400 mt-0.5 block">{t("Fallback & transactional emails")}</span>
+              <input type="number" min={0} value={formData.monthly_mail_limit} onChange={(e: any) => setFormData({ ...formData, monthly_mail_limit: e.target.value })} className="input-style text-xs font-mono font-medium tabular-nums"/>
+              <span className="text-[10px] text-fg-subtle mt-0.5 block">{t("Fallback & transactional emails")}</span>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-fg mb-1">
                 {t("Max Courses")}</label>
-              <input type="number" min={0} disabled={!formData.is_course_allowed} value={formData.is_course_allowed ? formData.max_courses : 0} onChange={(e: any) => setFormData({ ...formData, max_courses: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs font-mono font-medium text-slate-900 dark:text-white disabled:opacity-50 focus:outline-none focus:border-slate-800"/>
-              <span className="text-[10px] text-slate-400 mt-0.5 block">{t("Requires Course Module toggle")}</span>
+              <input type="number" min={0} disabled={!formData.is_course_allowed} value={formData.is_course_allowed ? formData.max_courses : 0} onChange={(e: any) => setFormData({ ...formData, max_courses: e.target.value })} className="input-style text-xs font-mono font-medium tabular-nums disabled:opacity-50"/>
+              <span className="text-[10px] text-fg-subtle mt-0.5 block">{t("Requires Course Module toggle")}</span>
             </div>
           </div>
         </div>
 
-        <div className="p-4 rounded bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-3">
-          <div className="border-b border-slate-200 dark:border-slate-700 pb-2">
-            <h4 className="text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider">
+        <div className="p-4 rounded-lg bg-bg-subtle border border-border space-y-3">
+          <div className="border-b border-border pb-2">
+            <h4 className="text-xs font-semibold text-fg uppercase tracking-wider">
               {t("Feature Availability & Access Controls")}</h4>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-[11px] text-fg-muted mt-0.5">
               {t("Dedicated portals and custom branding options provisioned with this package tier.")}</p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <label className="flex items-start gap-2.5 p-3 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer">
-              <input type="checkbox" checked={formData.is_available_student_panel} onChange={(e: any) => setFormData({ ...formData, is_available_student_panel: e.target.checked })} className="mt-0.5 rounded border-slate-300 text-slate-900 focus:ring-slate-900 w-4 h-4 cursor-pointer"/>
+            <label className="flex items-start gap-2.5 p-3 rounded-lg bg-surface border border-border hover:border-border-hover cursor-pointer transition-colors">
+              <input type="checkbox" checked={formData.is_available_student_panel} onChange={(e: any) => setFormData({ ...formData, is_available_student_panel: e.target.checked })} className="mt-0.5 rounded accent-primary w-4 h-4 cursor-pointer"/>
               <div>
-                <span className="text-xs font-semibold text-slate-900 dark:text-white block">
+                <span className="text-xs font-semibold text-fg block">
                   {t("Student Portal Access")}</span>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                <span className="text-[11px] text-fg-muted">
                   {t("Grants student attendance, grades, routine, and fee payment panel.")}</span>
               </div>
             </label>
 
-            <label className="flex items-start gap-2.5 p-3 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer">
-              <input type="checkbox" checked={formData.is_available_teacher_panel} onChange={(e: any) => setFormData({ ...formData, is_available_teacher_panel: e.target.checked })} className="mt-0.5 rounded border-slate-300 text-slate-900 focus:ring-slate-900 w-4 h-4 cursor-pointer"/>
+            <label className="flex items-start gap-2.5 p-3 rounded-lg bg-surface border border-border hover:border-border-hover cursor-pointer transition-colors">
+              <input type="checkbox" checked={formData.is_available_teacher_panel} onChange={(e: any) => setFormData({ ...formData, is_available_teacher_panel: e.target.checked })} className="mt-0.5 rounded accent-primary w-4 h-4 cursor-pointer"/>
               <div>
-                <span className="text-xs font-semibold text-slate-900 dark:text-white block">
+                <span className="text-xs font-semibold text-fg block">
                   {t("Teacher Portal Access")}</span>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                <span className="text-[11px] text-fg-muted">
                   {t("Grants teachers classroom attendance, assignments, and gradebooks.")}</span>
               </div>
             </label>
 
-            <label className="flex items-start gap-2.5 p-3 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer">
-              <input type="checkbox" checked={Boolean(formData.is_available_staff_panel)} onChange={(e: any) => setFormData({ ...formData, is_available_staff_panel: e.target.checked })} className="mt-0.5 rounded border-slate-300 text-slate-900 focus:ring-slate-900 w-4 h-4 cursor-pointer"/>
+            <label className="flex items-start gap-2.5 p-3 rounded-lg bg-surface border border-border hover:border-border-hover cursor-pointer transition-colors">
+              <input type="checkbox" checked={Boolean(formData.is_available_staff_panel)} onChange={(e: any) => setFormData({ ...formData, is_available_staff_panel: e.target.checked })} className="mt-0.5 rounded accent-primary w-4 h-4 cursor-pointer"/>
               <div>
-                <span className="text-xs font-semibold text-slate-900 dark:text-white block">
+                <span className="text-xs font-semibold text-fg block">
                   {t("Staff Admin Panel Access")}</span>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                <span className="text-[11px] text-fg-muted">
                   {t("Grants staff control panel access for institution operations and records.")}</span>
               </div>
             </label>
 
-            <label className="flex items-start gap-2.5 p-3 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer">
-              <input type="checkbox" checked={Boolean(formData.is_available_officer_panel)} onChange={(e: any) => setFormData({ ...formData, is_available_officer_panel: e.target.checked })} className="mt-0.5 rounded border-slate-300 text-slate-900 focus:ring-slate-900 w-4 h-4 cursor-pointer"/>
+            <label className="flex items-start gap-2.5 p-3 rounded-lg bg-surface border border-border hover:border-border-hover cursor-pointer transition-colors">
+              <input type="checkbox" checked={Boolean(formData.is_available_officer_panel)} onChange={(e: any) => setFormData({ ...formData, is_available_officer_panel: e.target.checked })} className="mt-0.5 rounded accent-primary w-4 h-4 cursor-pointer"/>
               <div>
-                <span className="text-xs font-semibold text-slate-900 dark:text-white block">
+                <span className="text-xs font-semibold text-fg block">
                   {t("Officer Portal Access")}</span>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                <span className="text-[11px] text-fg-muted">
                   {t("Grants campus officers library, hostel, finance counter, and events tools.")}</span>
               </div>
             </label>
 
-            <label className="flex items-start gap-2.5 p-3 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer">
-              <input type="checkbox" checked={Boolean(formData.is_available_applicant_panel)} onChange={(e: any) => setFormData({ ...formData, is_available_applicant_panel: e.target.checked })} className="mt-0.5 rounded border-slate-300 text-slate-900 focus:ring-slate-900 w-4 h-4 cursor-pointer"/>
+            <label className="flex items-start gap-2.5 p-3 rounded-lg bg-surface border border-border hover:border-border-hover cursor-pointer transition-colors">
+              <input type="checkbox" checked={Boolean(formData.is_available_applicant_panel)} onChange={(e: any) => setFormData({ ...formData, is_available_applicant_panel: e.target.checked })} className="mt-0.5 rounded accent-primary w-4 h-4 cursor-pointer"/>
               <div>
-                <span className="text-xs font-semibold text-slate-900 dark:text-white block">
+                <span className="text-xs font-semibold text-fg block">
                   {t("Applicant Portal Access")}</span>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                <span className="text-[11px] text-fg-muted">
                   {t("Enables prospective admission applicants to track circulars, admit cards, and results.")}</span>
               </div>
             </label>
 
-            <label className="flex items-start gap-2.5 p-3 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer">
-              <input type="checkbox" checked={Boolean(formData.is_available_learner_panel)} onChange={(e: any) => setFormData({ ...formData, is_available_learner_panel: e.target.checked })} className="mt-0.5 rounded border-slate-300 text-slate-900 focus:ring-slate-900 w-4 h-4 cursor-pointer"/>
+            <label className="flex items-start gap-2.5 p-3 rounded-lg bg-surface border border-border hover:border-border-hover cursor-pointer transition-colors">
+              <input type="checkbox" checked={Boolean(formData.is_available_learner_panel)} onChange={(e: any) => setFormData({ ...formData, is_available_learner_panel: e.target.checked })} className="mt-0.5 rounded accent-primary w-4 h-4 cursor-pointer"/>
               <div>
-                <span className="text-xs font-semibold text-slate-900 dark:text-white block">
+                <span className="text-xs font-semibold text-fg block">
                   {t("Course Learner Portal")}</span>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                <span className="text-[11px] text-fg-muted">
                   {t("Enables dedicated learner dashboard for video playlists, lessons, and chats.")}</span>
               </div>
             </label>
 
-            <label className="flex items-start gap-2.5 p-3 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer">
-              <input type="checkbox" checked={formData.is_available_custom_domain} onChange={(e: any) => setFormData({ ...formData, is_available_custom_domain: e.target.checked })} className="mt-0.5 rounded border-slate-300 text-slate-900 focus:ring-slate-900 w-4 h-4 cursor-pointer"/>
+            <label className="flex items-start gap-2.5 p-3 rounded-lg bg-surface border border-border hover:border-border-hover cursor-pointer transition-colors">
+              <input type="checkbox" checked={formData.is_available_custom_domain} onChange={(e: any) => setFormData({ ...formData, is_available_custom_domain: e.target.checked })} className="mt-0.5 rounded accent-primary w-4 h-4 cursor-pointer"/>
               <div>
-                <span className="text-xs font-semibold text-slate-900 dark:text-white block">
+                <span className="text-xs font-semibold text-fg block">
                   {t("Custom Domain Mapping")}</span>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                <span className="text-[11px] text-fg-muted">
                   {t("Enables institutions to attach their custom domain name.")}</span>
               </div>
             </label>
 
-            <label className="flex items-start gap-2.5 p-3 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer">
-              <input type="checkbox" checked={Boolean(formData.is_sms_allowed)} onChange={(e: any) => setFormData({ ...formData, is_sms_allowed: e.target.checked })} className="mt-0.5 rounded border-slate-300 text-slate-900 focus:ring-slate-900 w-4 h-4 cursor-pointer"/>
+            <label className="flex items-start gap-2.5 p-3 rounded-lg bg-surface border border-border hover:border-border-hover cursor-pointer transition-colors">
+              <input type="checkbox" checked={Boolean(formData.is_sms_allowed)} onChange={(e: any) => setFormData({ ...formData, is_sms_allowed: e.target.checked })} className="mt-0.5 rounded accent-primary w-4 h-4 cursor-pointer"/>
               <div>
-                <span className="text-xs font-semibold text-slate-900 dark:text-white block">
+                <span className="text-xs font-semibold text-fg block">
                   {t("SMS Dispatch Allowance")}</span>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                <span className="text-[11px] text-fg-muted">
                   Enables institutional SMS sending up to monthly quota (auto-falls back to Email when off).
                 </span>
               </div>
             </label>
 
-            <label className="flex items-start gap-2.5 p-3 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer">
-              <input type="checkbox" checked={Boolean(formData.is_course_allowed)} onChange={(e: any) => setFormData({ ...formData, is_course_allowed: e.target.checked })} className="mt-0.5 rounded border-slate-300 text-slate-900 focus:ring-slate-900 w-4 h-4 cursor-pointer"/>
+            <label className="flex items-start gap-2.5 p-3 rounded-lg bg-surface border border-border hover:border-border-hover cursor-pointer transition-colors">
+              <input type="checkbox" checked={Boolean(formData.is_course_allowed)} onChange={(e: any) => setFormData({ ...formData, is_course_allowed: e.target.checked })} className="mt-0.5 rounded accent-primary w-4 h-4 cursor-pointer"/>
               <div>
-                <span className="text-xs font-semibold text-slate-900 dark:text-white block">
+                <span className="text-xs font-semibold text-fg block">
                   {t("Online Course & LMS Allowance")}</span>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                <span className="text-[11px] text-fg-muted">
                   {t("Allows creating paid/free courses and enrolling learners up to max course limit.")}</span>
               </div>
             </label>
 
-            <label className="flex items-start gap-2.5 p-3 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer">
-              <input type="checkbox" checked={Boolean(formData.is_payment_gateway_allowed)} onChange={(e: any) => setFormData({ ...formData, is_payment_gateway_allowed: e.target.checked })} className="mt-0.5 rounded border-slate-300 text-slate-900 focus:ring-slate-900 w-4 h-4 cursor-pointer"/>
+            <label className="flex items-start gap-2.5 p-3 rounded-lg bg-surface border border-border hover:border-border-hover cursor-pointer transition-colors">
+              <input type="checkbox" checked={Boolean(formData.is_payment_gateway_allowed)} onChange={(e: any) => setFormData({ ...formData, is_payment_gateway_allowed: e.target.checked })} className="mt-0.5 rounded accent-primary w-4 h-4 cursor-pointer"/>
               <div>
-                <span className="text-xs font-semibold text-slate-900 dark:text-white block">
+                <span className="text-xs font-semibold text-fg block">
                   {t("Payment Gateway Allowance")}</span>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                <span className="text-[11px] text-fg-muted">
                   {t("Permits institution staff, officers, and creators to configure and assign online payment gateways.")}</span>
               </div>
             </label>
           </div>
         </div>
 
-        <div className="p-4 rounded bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-3">
-          <div className="border-b border-slate-200 dark:border-slate-700 pb-2">
-            <h4 className="text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider">
+        <div className="p-4 rounded-lg bg-bg-subtle border border-border space-y-3">
+          <div className="border-b border-border pb-2">
+            <h4 className="text-xs font-semibold text-fg uppercase tracking-wider">
               {t("Showcase Package Features")}</h4>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-[11px] text-fg-muted mt-0.5">
               {t("Informational highlights shown to customers for this package. Slugs are generated automatically by the server.")}</p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
             <div className="sm:col-span-10">
-              <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-[11px] font-medium text-fg-muted mb-1">
                 {t("Feature Title")}</label>
               <input type="text" value={newFeatureTitle} onChange={(e: any) => setNewFeatureTitle(e.target.value)} onKeyDown={(e: any) => {
             if (e.key === 'Enter') {
                 e.preventDefault();
                 handleAddFeature(e);
             }
-        }} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
+        }} className="input-style text-xs"/>
             </div>
             <div className="sm:col-span-2">
-              <button type="button" onClick={handleAddFeature} className="w-full px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-white text-xs font-medium cursor-pointer">
+              <button type="button" onClick={handleAddFeature} className="magic-btn-primary w-full px-3 py-1.5 text-xs cursor-pointer">
                 {t("Add Feature")}</button>
             </div>
           </div>
 
           {(formData.package_features || []).length > 0 ? (<div className="space-y-2 pt-1">
-              {formData.package_features.map((feature: ShowcaseFeatureItem, idx: number) => (<div key={feature.id || idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center p-2 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+              {formData.package_features.map((feature: ShowcaseFeatureItem, idx: number) => (<div key={feature.id || idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center p-2 rounded-lg bg-surface border border-border">
                   <div className="sm:col-span-10">
-                    <input type="text" value={feature.title} onChange={(e: any) => handleFeatureChange(idx, 'title', e.target.value)} className="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded px-2.5 py-1 text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
+                    <input type="text" value={feature.title} onChange={(e: any) => handleFeatureChange(idx, 'title', e.target.value)} className="input-style px-2.5 py-1 text-xs font-medium"/>
                   </div>
                   <div className="sm:col-span-2 flex items-center justify-end gap-2">
-                    <label className="inline-flex items-center gap-1 text-[11px] text-slate-600 dark:text-slate-400 cursor-pointer">
-                      <input type="checkbox" checked={feature.is_active !== false} onChange={(e: any) => handleFeatureChange(idx, 'is_active', e.target.checked)} className="rounded border-slate-300 cursor-pointer"/>
+                    <label className="inline-flex items-center gap-1 text-[11px] text-fg-muted cursor-pointer">
+                      <input type="checkbox" checked={feature.is_active !== false} onChange={(e: any) => handleFeatureChange(idx, 'is_active', e.target.checked)} className="rounded accent-primary cursor-pointer"/>
                       <span>{t("Active")}</span>
                     </label>
-                    <button type="button" onClick={() => handleRemoveFeature(idx)} className="px-2 py-1 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-[11px] font-medium cursor-pointer">
+                    <button type="button" onClick={() => handleRemoveFeature(idx)} className="px-2 py-1 rounded border border-primary-border text-primary bg-primary-soft hover:bg-primary hover:text-light text-[11px] font-medium transition-colors cursor-pointer">
                       {t("Remove")}</button>
                   </div>
                 </div>))}
-            </div>) : (<p className="text-xs text-slate-400 italic">{t("No showcase features added yet.")}</p>)}
+            </div>) : (<p className="text-xs text-fg-subtle italic">{t("No showcase features added yet.")}</p>)}
         </div>
 
-        <div className="p-4 rounded bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-700 pb-2">
+        <div className="p-4 rounded-lg bg-bg-subtle border border-border space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border pb-2">
             <div>
-              <h4 className="text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider">
+              <h4 className="text-xs font-semibold text-fg uppercase tracking-wider">
                 {t("Control Panel Module Entitlements")}</h4>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="text-[11px] text-fg-muted mt-0.5">
                 {t("Assign staff workstation panels included in this package.")}</p>
             </div>
 
-            <div className="flex items-center gap-1 bg-slate-200 dark:bg-slate-700 p-0.5 rounded">
-              <span className="px-3 py-1 text-xs font-medium rounded bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs">
+            <div className="flex items-center gap-1 bg-surface-muted p-0.5 rounded-md border border-border">
+              <span className="px-3 py-1 text-xs font-medium rounded bg-surface text-fg tabular-nums">
                 Control Panels ({selectedControlIds.length}/{controlModules.length})
               </span>
             </div>
@@ -696,7 +696,7 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
           <div className="space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <select value={controlCategoryFilter} onChange={(e: any) => setControlCategoryFilter(e.target.value)} className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1 text-xs text-slate-800 dark:text-slate-200">
+                  <select value={controlCategoryFilter} onChange={(e: any) => setControlCategoryFilter(e.target.value)} className="input-style w-auto px-2.5 py-1 text-xs">
                     <option value="ALL">All Categories ({controlCategories.length})</option>
                     {controlCategories.map((c: any) => (<option key={c} value={c}>
                         {c}
@@ -704,36 +704,34 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
                   </select>
                   <div>
                     <label className="sr-only">{t("Search control modules")}</label>
-                    <input type="text" value={controlSearch} onChange={(e: any) => setControlSearch(e.target.value)} className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1 text-xs text-slate-800 dark:text-slate-200 w-44"/>
+                    <input type="text" value={controlSearch} onChange={(e: any) => setControlSearch(e.target.value)} className="input-style px-2.5 py-1 text-xs w-44"/>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-1.5">
-                  <button type="button" onClick={() => setSelectedControlIds(controlModules.map((m: any) => Number(m.id)))} className="px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 rounded border border-slate-300 dark:border-slate-600 transition-colors cursor-pointer">
+                  <button type="button" onClick={() => setSelectedControlIds(controlModules.map((m: any) => Number(m.id)))} className="magic-btn-secondary px-2.5 py-1 text-xs cursor-pointer">
                     {t("Select All")}</button>
-                  <button type="button" onClick={() => setSelectedControlIds([])} className="px-2.5 py-1 text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 rounded border border-slate-300 dark:border-slate-600 transition-colors cursor-pointer">
+                  <button type="button" onClick={() => setSelectedControlIds([])} className="magic-btn-secondary px-2.5 py-1 text-xs cursor-pointer">
                     {t("Clear All")}</button>
                 </div>
               </div>
 
-              {loadingModules ? (<div className="py-8 text-center text-xs text-slate-400">{t("Loading control modules...")}</div>) : filteredControlModules.length === 0 ? (<div className="py-6 text-center text-xs text-slate-400">{t("No control modules matched.")}</div>) : (<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-80 overflow-y-auto p-1">
+              {loadingModules ? (<div className="py-8 text-center text-xs text-fg-subtle">{t("Loading control modules...")}</div>) : filteredControlModules.length === 0 ? (<div className="py-6 text-center text-xs text-fg-subtle">{t("No control modules matched.")}</div>) : (<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-80 overflow-y-auto p-1">
                   {filteredControlModules.map((mod: any) => {
                     const isSelected = selectedControlIds.includes(Number(mod.id));
-                    return (<button key={mod.id} type="button" onClick={() => toggleControlModule(mod.id)} className={`flex items-start justify-between p-2.5 rounded border text-left transition-colors cursor-pointer ${isSelected
-                            ? 'bg-white dark:bg-slate-900 border-slate-900 dark:border-white text-slate-900 dark:text-white'
-                            : 'bg-white/60 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-slate-300'}`}>
+                    return (<button key={mod.id} type="button" onClick={() => toggleControlModule(mod.id)} className={`flex items-start justify-between p-2.5 rounded-lg border text-left transition-colors cursor-pointer ${isSelected
+                            ? 'bg-surface border-primary text-fg'
+                            : 'bg-surface/70 border-border text-fg-muted hover:border-border-hover'}`}>
                         <div className="min-w-0 flex-1 pr-2">
                           <div className="font-medium text-xs truncate flex items-center gap-1.5">
-                            <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0"></span>
+                            <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${isSelected ? 'bg-secondary' : 'bg-primary'}`}></span>
                             <span>{mod.name}</span>
                           </div>
-                          <span className="text-[9px] font-mono text-slate-400 block mt-0.5 truncate">
+                          <span className="text-[9px] font-mono text-fg-subtle block mt-0.5 truncate">
                             {mod.path}
                           </span>
                         </div>
-                        <span className={`text-[9px] font-medium px-1.5 py-0.2 rounded border shrink-0 ${isSelected
-                            ? 'bg-primary/10 text-primary border-primary/25'
-                            : 'bg-slate-100 text-slate-600 border-slate-200'}`}>
+                        <span className={isSelected ? 'magic-pill-secondary text-[9px] shrink-0' : 'magic-pill text-[9px] shrink-0'}>
                           {isSelected ? 'Included' : 'Add'}
                         </span>
                       </button>);
@@ -744,28 +742,28 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="sm:col-span-2 space-y-1">
-            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+            <label className="block text-xs font-medium text-fg">
               {t("Description & Highlights")}</label>
-            <textarea rows={3} value={formData.description} onChange={(e: any) => setFormData({ ...formData, description: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
+            <textarea rows={3} value={formData.description} onChange={(e: any) => setFormData({ ...formData, description: e.target.value })} className="input-style text-xs"/>
           </div>
 
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-[11px] font-medium text-fg-muted mb-1">
                   Grace Period (Days)
                 </label>
-                <input type="number" min="0" value={formData.grace_period} onChange={(e: any) => setFormData({ ...formData, grace_period: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs font-mono font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-800"/>
+                <input type="number" min="0" value={formData.grace_period} onChange={(e: any) => setFormData({ ...formData, grace_period: e.target.value })} className="input-style text-xs font-mono font-medium tabular-nums"/>
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-[11px] font-medium text-fg-muted mb-1">
                   {t("Sort Order")}</label>
-                <input type="number" value={formData.sort_order} onChange={(e: any) => setFormData({ ...formData, sort_order: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs font-mono font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-800"/>
+                <input type="number" value={formData.sort_order} onChange={(e: any) => setFormData({ ...formData, sort_order: e.target.value })} className="input-style text-xs font-mono font-medium tabular-nums"/>
               </div>
             </div>
 
             <div className="space-y-2 pt-1">
-              <label className="flex items-start gap-2 cursor-pointer p-2 bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-700">
+              <label className="flex items-start gap-2 cursor-pointer p-2.5 bg-surface rounded-lg border border-border hover:border-border-hover">
                 <input
                   type="checkbox"
                   checked={Boolean(formData.is_trial)}
@@ -788,18 +786,18 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
                         : {}),
                     }));
                   }}
-                  className="mt-0.5 rounded border-slate-300 cursor-pointer"
+                  className="mt-0.5 rounded accent-primary cursor-pointer"
                 />
                 <div className="flex flex-col flex-1 gap-1.5">
-                  <span className="text-xs font-medium text-slate-800 dark:text-slate-200">
+                  <span className="text-xs font-medium text-fg">
                     {t("Free 1-Time Trial Package (Zero Balance)")}
                   </span>
-                  <span className="text-[10px] text-slate-500 font-normal">
+                  <span className="text-[10px] text-fg-muted font-normal">
                     {t("Available only once per creator for one period; after expiry they can only upgrade to a paid plan.")}
                   </span>
                   {formData.is_trial && (
                     <div className="flex items-center gap-2 pt-1">
-                      <label className="text-[11px] font-medium text-slate-700 dark:text-slate-300">
+                      <label className="text-[11px] font-medium text-fg-muted">
                         {t("Trial Period (Days)")}:
                       </label>
                       <input
@@ -808,43 +806,43 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
                         max="365"
                         value={formData.trial_days ?? 14}
                         onChange={(e: any) => setFormData({ ...formData, trial_days: e.target.value })}
-                        className="w-20 bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-xs font-mono"
+                        className="input-style w-20 px-2 py-1 text-xs font-mono tabular-nums"
                       />
                     </div>
                   )}
                 </div>
               </label>
 
-              <label className="flex items-start gap-2 cursor-pointer p-2 bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-700">
-                <input type="checkbox" checked={formData.is_public} onChange={(e: any) => setFormData({ ...formData, is_public: e.target.checked })} className="mt-0.5 rounded border-slate-300 cursor-pointer"/>
+              <label className="flex items-start gap-2 cursor-pointer p-2.5 bg-surface rounded-lg border border-border hover:border-border-hover">
+                <input type="checkbox" checked={formData.is_public} onChange={(e: any) => setFormData({ ...formData, is_public: e.target.checked })} className="mt-0.5 rounded accent-primary cursor-pointer"/>
                 <div className="flex flex-col">
-                  <span className="text-xs font-medium text-slate-800 dark:text-slate-200">
+                  <span className="text-xs font-medium text-fg">
                     Public Plan (Shown on /packages)
                   </span>
-                  <span className="text-[10px] text-slate-500 font-normal">
+                  <span className="text-[10px] text-fg-muted font-normal">
                     {t("Uncheck for custom/private plans exclusively used in developer subscriptions")}</span>
                 </div>
               </label>
 
-              <label className="flex items-center gap-2 cursor-pointer p-2 bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-700">
-                <input type="checkbox" checked={formData.is_popular} onChange={(e: any) => setFormData({ ...formData, is_popular: e.target.checked })} className="rounded border-slate-300 cursor-pointer"/>
-                <span className="text-xs font-medium text-slate-800 dark:text-slate-200">
+              <label className="flex items-center gap-2 cursor-pointer p-2.5 bg-surface rounded-lg border border-border hover:border-border-hover">
+                <input type="checkbox" checked={formData.is_popular} onChange={(e: any) => setFormData({ ...formData, is_popular: e.target.checked })} className="rounded accent-primary cursor-pointer"/>
+                <span className="text-xs font-medium text-fg">
                   {t("Popular / Featured Tier")}</span>
               </label>
 
-              <label className="flex items-center gap-2 cursor-pointer p-2 bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-700">
-                <input type="checkbox" checked={formData.is_active} onChange={(e: any) => setFormData({ ...formData, is_active: e.target.checked })} className="rounded border-slate-300 cursor-pointer"/>
-                <span className="text-xs font-medium text-slate-800 dark:text-slate-200">
+              <label className="flex items-center gap-2 cursor-pointer p-2.5 bg-surface rounded-lg border border-border hover:border-border-hover">
+                <input type="checkbox" checked={formData.is_active} onChange={(e: any) => setFormData({ ...formData, is_active: e.target.checked })} className="rounded accent-primary cursor-pointer"/>
+                <span className="text-xs font-medium text-fg">
                   {t("Active & Published")}</span>
               </label>
             </div>
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
-          {onCancel && (<button type="button" onClick={onCancel} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+        <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
+          {onCancel && (<button type="button" onClick={onCancel} className="magic-btn-secondary px-3 py-1.5 text-xs cursor-pointer">
               {t("Cancel")}</button>)}
-          <button type="submit" disabled={loading} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-xs font-medium disabled:opacity-50 transition-colors cursor-pointer">
+          <button type="submit" disabled={loading} className="magic-btn-primary px-3 py-1.5 text-xs disabled:opacity-50 cursor-pointer">
             {loading
             ? isEditing
                 ? 'Updating Package...'

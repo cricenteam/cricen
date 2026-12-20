@@ -12,7 +12,7 @@ const CATEGORY_SUGGESTIONS = [
     'School Management',
     'Announcements',
 ];
-export default function BlogForm({ blog = null, initialData = null, onSuccess, onCancel, apiEndpoint = '/api/marketing/developer/blogs', }: any) {
+export default function BlogForm({ blog = null, initialData = null, onSuccess, onCancel, apiEndpoint = '/api/developer/blogs', }: any) {
   const { t } = useTranslation('common');
     const currentBlog = blog || initialData;
     const isEditing = Boolean(currentBlog?.id);
@@ -261,126 +261,126 @@ export default function BlogForm({ blog = null, initialData = null, onSuccess, o
         }
     };
     return (<div className="w-full space-y-4">
-      {error && (<div className="p-3 bg-secondary/10 border border-secondary/25 text-secondary text-xs rounded font-medium flex items-center justify-between">
+      {error && (<div className="p-3 bg-primary-soft border border-primary-border text-primary text-xs rounded-lg font-medium flex items-center justify-between">
           <span>{error}</span>
-          <button type="button" onClick={() => setError('')} className="text-secondary hover:text-secondary text-sm font-semibold cursor-pointer">
+          <button type="button" onClick={() => setError('')} className="text-primary hover:opacity-80 text-sm font-semibold cursor-pointer">
             ✕
           </button>
         </div>)}
 
-      {successMsg && (<div className="p-3 bg-primary/10 border border-primary/25 text-primary text-xs rounded font-medium flex items-center justify-between">
+      {successMsg && (<div className="p-3 bg-secondary-soft border border-secondary-border text-secondary text-xs rounded-lg font-medium flex items-center justify-between">
           <span>{successMsg}</span>
-          <button type="button" onClick={() => setSuccessMsg('')} className="text-primary hover:text-primary text-sm font-semibold cursor-pointer">
+          <button type="button" onClick={() => setSuccessMsg('')} className="text-secondary hover:opacity-80 text-sm font-semibold cursor-pointer">
             ✕
           </button>
         </div>)}
 
       <form onSubmit={(e: any) => handleSubmit(e, formData.is_published)} className="space-y-4">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div className="lg:col-span-2 space-y-4">
+          <div className="lg:col-span-2 magic-card p-5 space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                {t("Article Title")}{' '}<span className="text-secondary">*</span>
+              <label className="block text-xs font-semibold text-fg mb-1.5">
+                {t("Article Title")}{' '}<span className="text-primary">*</span>
               </label>
-              <input type="text" required value={formData.title} onChange={handleTitleChange} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+              <input type="text" required value={formData.title} onChange={handleTitleChange} className="input-style text-xs"/>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-fg mb-1.5">
                 {t("Category")}</label>
-              <input type="text" list="category-suggestions" value={formData.category} onChange={(e: any) => setFormData({ ...formData, category: e.target.value })} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+              <input type="text" list="category-suggestions" value={formData.category} onChange={(e: any) => setFormData({ ...formData, category: e.target.value })} className="input-style text-xs"/>
               <datalist id="category-suggestions">
                 {CATEGORY_SUGGESTIONS.map((c: any) => (<option key={c} value={c}/>))}
               </datalist>
             </div>
 
             <div>
-              <div className="flex items-center justify-between mb-1">
-                <label className="block text-xs font-semibold text-slate-700">
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="block text-xs font-semibold text-fg">
                   {t("Brief Description")}</label>
-                <span className="text-[10px] text-slate-400 font-mono">
+                <span className="text-[10px] text-fg-subtle font-mono tabular-nums">
                   {formData.excerpt.length} {t("characters")}</span>
               </div>
-              <textarea rows={3} value={formData.excerpt} onChange={(e: any) => setFormData({ ...formData, excerpt: e.target.value })} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+              <textarea rows={3} value={formData.excerpt} onChange={(e: any) => setFormData({ ...formData, excerpt: e.target.value })} className="input-style text-xs"/>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                {t("Article Content Body")}{' '}<span className="text-secondary">*</span>
+              <label className="block text-xs font-semibold text-fg mb-1.5">
+                {t("Article Content Body")}{' '}<span className="text-primary">*</span>
               </label>
-              <textarea rows={16} required value={formData.content} onChange={(e: any) => setFormData({ ...formData, content: e.target.value })} className="w-full font-mono bg-white border border-slate-300 rounded p-3 text-xs text-slate-900 focus:outline-none focus:border-slate-800 leading-relaxed"/>
+              <textarea rows={16} required value={formData.content} onChange={(e: any) => setFormData({ ...formData, content: e.target.value })} className="input-style font-mono p-3 text-xs leading-relaxed"/>
             </div>
           </div>
 
           <div className="space-y-4">
-            <div className="bg-white border border-slate-200 rounded p-4 space-y-3">
-              <h3 className="text-xs font-semibold text-slate-900">
+            <div className="magic-card p-4 space-y-3">
+              <h3 className="text-xs font-semibold tracking-tight text-fg">
                 {t("Publishing Status")}</h3>
 
-              <div className="flex items-center justify-between p-2.5 rounded bg-slate-50 border border-slate-200">
-                <span className="text-xs font-normal text-slate-700">
-                  {formData.is_published ? (<span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-primary/10 text-primary border-primary/25">
-                      {t("Live Published")}</span>) : (<span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-slate-100 text-slate-600 border-slate-200">
+              <div className="flex items-center justify-between p-2.5 rounded-lg bg-surface-muted border border-border">
+                <span className="text-xs font-normal text-fg">
+                  {formData.is_published ? (<span className="magic-pill magic-pill-secondary">
+                      {t("Live Published")}</span>) : (<span className="magic-pill">
                       {t("Draft Article")}</span>)}
                 </span>
 
-                <button type="button" onClick={() => setFormData((prev: any) => ({ ...prev, is_published: !prev.is_published }))} className="px-2.5 py-1 rounded border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-medium cursor-pointer">
+                <button type="button" onClick={() => setFormData((prev: any) => ({ ...prev, is_published: !prev.is_published }))} className="magic-btn-secondary px-2.5 py-1 text-xs cursor-pointer">
                   {formData.is_published ? 'Set as Draft' : 'Mark Published'}
                 </button>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-fg mb-1.5">
                   {t("Publication Schedule")}</label>
-                <input type="datetime-local" value={formData.published_at} onChange={(e: any) => setFormData({ ...formData, published_at: e.target.value })} className="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800 font-mono"/>
+                <input type="datetime-local" value={formData.published_at} onChange={(e: any) => setFormData({ ...formData, published_at: e.target.value })} className="input-style px-2.5 py-1.5 text-xs font-mono"/>
               </div>
             </div>
 
-            <div className="bg-white border border-slate-200 rounded p-4 space-y-3">
+            <div className="magic-card p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-xs font-semibold text-slate-900">
+                  <h3 className="text-xs font-semibold tracking-tight text-fg">
                     {t("Featured Media & Gallery")}</h3>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-fg-muted">
                     {t("Select a primary cover image for article cards")}</p>
                 </div>
-                <button type="button" onClick={handleOpenCloudinaryLibrary} className="text-xs text-slate-600 hover:text-slate-900 font-medium underline cursor-pointer">
+                <button type="button" onClick={handleOpenCloudinaryLibrary} className="text-xs text-primary hover:underline font-medium cursor-pointer">
                   {t("Cloudinary")}</button>
               </div>
 
-              {(gallery.length > 0 || pendingFiles.length > 0) && (<div className="grid grid-cols-2 gap-2 max-h-56 overflow-y-auto p-1 border border-slate-100 rounded">
-                  {gallery.map((img: any, idx: any) => (<div key={img.id || idx} className={`relative group rounded border overflow-hidden aspect-video bg-slate-100 ${img.is_primary ? 'border-slate-900 ring-2 ring-slate-900/10' : 'border-slate-200'}`}>
+              {(gallery.length > 0 || pendingFiles.length > 0) && (<div className="grid grid-cols-2 gap-2 max-h-56 overflow-y-auto p-1.5 border border-border rounded-lg bg-bg-subtle">
+                  {gallery.map((img: any, idx: any) => (<div key={img.id || idx} className={`relative group rounded-lg border overflow-hidden aspect-video bg-surface-muted ${img.is_primary ? 'border-primary ring-2 ring-primary-soft' : 'border-border'}`}>
                       <img src={img.image} alt="Gallery upload" className="w-full h-full object-cover"/>
-                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1.5 p-1">
-                        {!img.is_primary && (<button type="button" onClick={() => handleSetPrimary(img.id || img.image, false)} className="px-2 py-0.5 rounded bg-white text-slate-900 text-[10px] font-medium hover:bg-slate-100 cursor-pointer">
+                      <div className="absolute inset-0 bg-dark/55 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1.5 p-1">
+                        {!img.is_primary && (<button type="button" onClick={() => handleSetPrimary(img.id || img.image, false)} className="px-2 py-0.5 rounded bg-surface text-fg text-[10px] font-medium hover:bg-surface-hover cursor-pointer">
                             {t("Set Cover")}</button>)}
-                        <button type="button" onClick={() => handleRemoveGalleryImage(img.id || img.image)} className="px-2 py-0.5 rounded bg-secondary text-white text-[10px] font-medium hover:bg-secondary cursor-pointer">
+                        <button type="button" onClick={() => handleRemoveGalleryImage(img.id || img.image)} className="px-2 py-0.5 rounded bg-primary text-light text-[10px] font-medium hover:bg-primary-dark cursor-pointer">
                           {t("Remove")}</button>
                       </div>
-                      {img.is_primary && (<span className="absolute top-1 left-1 px-1.5 py-0.2 rounded text-[9px] font-medium bg-slate-900 text-white">
+                      {img.is_primary && (<span className="absolute top-1 left-1 px-1.5 py-0.5 rounded text-[9px] font-medium bg-primary text-light">
                           {t("Cover")}</span>)}
                     </div>))}
 
-                  {pendingFiles.map((item: any) => (<div key={item.id} className={`relative group rounded border overflow-hidden aspect-video bg-slate-100 ${item.is_primary ? 'border-slate-900 ring-2 ring-slate-900/10' : 'border-slate-200'}`}>
+                  {pendingFiles.map((item: any) => (<div key={item.id} className={`relative group rounded-lg border overflow-hidden aspect-video bg-surface-muted ${item.is_primary ? 'border-primary ring-2 ring-primary-soft' : 'border-border'}`}>
                       <img src={item.preview} alt="New upload" className="w-full h-full object-cover"/>
-                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1.5 p-1">
-                        {!item.is_primary && (<button type="button" onClick={() => handleSetPrimary(item.id, true)} className="px-2 py-0.5 rounded bg-white text-slate-900 text-[10px] font-medium hover:bg-slate-100 cursor-pointer">
+                      <div className="absolute inset-0 bg-dark/55 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1.5 p-1">
+                        {!item.is_primary && (<button type="button" onClick={() => handleSetPrimary(item.id, true)} className="px-2 py-0.5 rounded bg-surface text-fg text-[10px] font-medium hover:bg-surface-hover cursor-pointer">
                             {t("Set Cover")}</button>)}
-                        <button type="button" onClick={() => handleRemovePending(item.id)} className="px-2 py-0.5 rounded bg-secondary text-white text-[10px] font-medium hover:bg-secondary cursor-pointer">
+                        <button type="button" onClick={() => handleRemovePending(item.id)} className="px-2 py-0.5 rounded bg-primary text-light text-[10px] font-medium hover:bg-primary-dark cursor-pointer">
                           {t("Cancel")}</button>
                       </div>
-                      <span className="absolute bottom-1 right-1 px-1.5 py-0.2 rounded text-[9px] font-medium bg-secondary text-white">
+                      <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded text-[9px] font-medium bg-secondary text-light">
                         {t("Pending")}</span>
                     </div>))}
                 </div>)}
 
               <div className="space-y-2">
                 <input type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif" ref={fileInputRef} onChange={handleFileSelect} className="hidden" id="blog-gallery-upload"/>
-                <label htmlFor="blog-gallery-upload" className="w-full border border-dashed border-slate-300 hover:border-slate-800 rounded p-3 text-center cursor-pointer flex flex-col items-center justify-center gap-0.5 text-slate-600 transition-colors">
-                  <span className="text-xs font-medium text-slate-800">
+                <label htmlFor="blog-gallery-upload" className="w-full border border-dashed border-border hover:border-primary rounded-lg p-3 text-center cursor-pointer flex flex-col items-center justify-center gap-0.5 text-fg-muted hover:bg-surface-hover transition-colors">
+                  <span className="text-xs font-medium text-fg">
                     Upload Images (Click to Select)
                   </span>
-                  <span className="text-[10px] text-slate-400">{t("PNG, JPG, WEBP")}</span>
+                  <span className="text-[10px] text-fg-subtle">{t("PNG, JPG, WEBP")}</span>
                 </label>
 
                 <div className="flex items-center gap-1.5 pt-1">
@@ -391,39 +391,39 @@ export default function BlogForm({ blog = null, initialData = null, onSuccess, o
                 e.preventDefault();
                 handleAddCustomUrl();
             }
-        }} className="w-full bg-white border border-slate-300 rounded px-2.5 py-1 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+        }} className="input-style px-2.5 py-1 text-xs"/>
                   </div>
-                  <button type="button" onClick={handleAddCustomUrl} className="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-xs font-medium transition-colors cursor-pointer shrink-0">
+                  <button type="button" onClick={handleAddCustomUrl} className="magic-btn-secondary px-2.5 py-1 text-xs cursor-pointer shrink-0">
                     {t("Add")}</button>
                 </div>
               </div>
             </div>
 
-            <div className="bg-white border border-slate-200 rounded p-4 space-y-3">
-              <h3 className="text-xs font-semibold text-slate-900">
+            <div className="magic-card p-4 space-y-3">
+              <h3 className="text-xs font-semibold tracking-tight text-fg">
                 {t("SEO & Meta Tags")}</h3>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-fg mb-1.5">
                   {t("Meta Title")}</label>
-                <input type="text" value={formData.meta_title} onChange={(e: any) => setFormData({ ...formData, meta_title: e.target.value })} className="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+                <input type="text" value={formData.meta_title} onChange={(e: any) => setFormData({ ...formData, meta_title: e.target.value })} className="input-style px-2.5 py-1.5 text-xs"/>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-fg mb-1.5">
                   {t("Meta Description")}</label>
-                <textarea rows={2} value={formData.meta_description} onChange={(e: any) => setFormData({ ...formData, meta_description: e.target.value })} className="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+                <textarea rows={2} value={formData.meta_description} onChange={(e: any) => setFormData({ ...formData, meta_description: e.target.value })} className="input-style px-2.5 py-1.5 text-xs"/>
               </div>
 
-              <div className="p-2.5 rounded bg-slate-50 border border-slate-200 space-y-1">
-                <div className="text-[10px] uppercase font-semibold text-slate-400">
+              <div className="p-2.5 rounded-lg bg-surface-muted border border-border space-y-1">
+                <div className="text-[10px] uppercase font-semibold text-fg-subtle">
                   {t("Preview")}</div>
-                <div className="text-xs font-medium text-slate-900 truncate">
+                <div className="text-xs font-medium text-fg truncate">
                   {formData.meta_title || formData.title || 'Untitled Article'}
                 </div>
-                <div className="text-[10px] text-slate-500 truncate font-mono">
+                <div className="text-[10px] text-secondary truncate font-mono">
                   {"/"}{t("blogs")}{"/..."}</div>
-                <div className="text-[11px] text-slate-600 line-clamp-2 leading-relaxed">
+                <div className="text-[11px] text-fg-muted line-clamp-2 leading-relaxed">
                   {formData.meta_description || formData.excerpt || 'Read the latest updates and insights.'}
                 </div>
               </div>
@@ -431,36 +431,36 @@ export default function BlogForm({ blog = null, initialData = null, onSuccess, o
           </div>
         </div>
 
-        <div className="pt-3 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="pt-3 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            {onCancel && (<button type="button" onClick={onCancel} className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium text-xs transition-colors cursor-pointer">
+            {onCancel && (<button type="button" onClick={onCancel} className="magic-btn-secondary px-3 py-1.5 text-xs cursor-pointer">
                 {t("Cancel")}</button>)}
 
-            {currentBlog?.slug && (<a href={`/blogs/${currentBlog.slug}`} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 text-xs text-slate-600 hover:text-slate-900 font-medium">
+            {currentBlog?.slug && (<a href={`/blogs/${currentBlog.slug}`} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 text-xs text-primary hover:underline font-medium">
                 {t("View Live")}</a>)}
           </div>
 
           <div className="flex items-center gap-2 w-full sm:w-auto">
-            <button type="button" disabled={loading} onClick={(e: any) => handleSubmit(e, false)} className="flex-1 sm:flex-initial px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium text-xs transition-colors cursor-pointer disabled:opacity-50">
+            <button type="button" disabled={loading} onClick={(e: any) => handleSubmit(e, false)} className="flex-1 sm:flex-initial magic-btn-secondary px-3 py-1.5 text-xs cursor-pointer disabled:opacity-50">
               {loading ? 'Saving...' : 'Save as Draft'}
             </button>
 
-            <button type="submit" disabled={loading} onClick={(e: any) => handleSubmit(e, true)} className="flex-1 sm:flex-initial px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs transition-colors cursor-pointer disabled:opacity-50">
+            <button type="submit" disabled={loading} onClick={(e: any) => handleSubmit(e, true)} className="flex-1 sm:flex-initial magic-btn-primary px-3.5 py-1.5 text-xs cursor-pointer disabled:opacity-50">
               {loading ? 'Publishing...' : isEditing ? 'Update & Publish' : 'Publish Live'}
             </button>
           </div>
         </div>
       </form>
 
-      {showCloudinaryLibrary && (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded shadow-xs w-full flex flex-col overflow-hidden">
-            <div className="p-3.5 border-b border-slate-200 flex items-center justify-between">
+      {showCloudinaryLibrary && (<div className="magic-card w-full flex flex-col overflow-hidden">
+            <div className="p-3.5 border-b border-border flex items-center justify-between bg-bg-subtle">
               <div>
-                <h3 className="text-sm font-semibold text-slate-900">
+                <h3 className="text-sm font-semibold tracking-tight text-fg">
                   {t("Cloudinary Media Library")}</h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-fg-muted">
                   {t("Select an asset to add to the article gallery")}</p>
               </div>
-              <button type="button" onClick={() => setShowCloudinaryLibrary(false)} className="text-slate-400 hover:text-slate-700 p-1 text-base cursor-pointer">
+              <button type="button" onClick={() => setShowCloudinaryLibrary(false)} className="text-fg-muted hover:text-fg p-1 text-base cursor-pointer">
                 ✕
               </button>
             </div>
@@ -468,11 +468,11 @@ export default function BlogForm({ blog = null, initialData = null, onSuccess, o
             <div className="p-4 flex-1 overflow-y-auto">
               {loadingAssets ? (<div className="p-12 flex justify-center items-center">
                   <div className="loader loader-sm"/>
-                </div>) : cloudinaryAssets.length === 0 ? (<div className="p-12 text-center text-slate-400 text-xs">
+                </div>) : cloudinaryAssets.length === 0 ? (<div className="p-12 text-center text-fg-subtle text-xs">
                   {t("No Cloudinary assets found.")}</div>) : (<div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                  {cloudinaryAssets.map((asset: any) => (<button key={asset.public_id} type="button" onClick={() => handleSelectCloudinaryAsset(asset)} className="group relative rounded border border-slate-200 overflow-hidden hover:border-slate-800 text-left transition-all cursor-pointer aspect-video bg-slate-100">
+                  {cloudinaryAssets.map((asset: any) => (<button key={asset.public_id} type="button" onClick={() => handleSelectCloudinaryAsset(asset)} className="group relative rounded-lg border border-border overflow-hidden hover:border-primary text-left transition-all cursor-pointer aspect-video bg-surface-muted">
                       <img src={asset.secure_url} alt={asset.public_id} className="w-full h-full object-cover"/>
-                      <div className="absolute inset-x-0 bottom-0 bg-slate-900/80 p-1 text-[10px] text-white truncate">
+                      <div className="absolute inset-x-0 bottom-0 bg-dark/75 p-1 text-[10px] text-light truncate">
                         {asset.public_id}
                       </div>
                     </button>))}

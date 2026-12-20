@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import useTranslation from 'next-translate/useTranslation';
+import { studentFetch } from '../api';
 export default function StudentAssignmentsPage() {
   const { t } = useTranslation('common');
     const { getApiEndpoint } = useTenantWebsite();
@@ -17,7 +18,7 @@ export default function StudentAssignmentsPage() {
     const fetchAssignments = async () => {
         setLoading(true);
         try {
-            const res = await fetch(getApiEndpoint('student/assignments'));
+            const res = await studentFetch(getApiEndpoint, 'student/assignments');
             if (res.ok) {
                 const data = await res.json();
                 setAssignments(data.assignments || data.payload?.assignments || []);
@@ -52,7 +53,7 @@ export default function StudentAssignmentsPage() {
         }
         setSubmitting(true);
         try {
-            const res = await fetch(getApiEndpoint('student/assignments'), {
+            const res = await studentFetch(getApiEndpoint, 'student/assignments', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({

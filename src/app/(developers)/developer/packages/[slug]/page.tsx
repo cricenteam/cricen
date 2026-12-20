@@ -49,7 +49,7 @@ export default function PackageDetailPage({ params }: any) {
         try {
             setLoading(true);
             setError('');
-            const res = await fetch(`/api/marketing/developer/packages/${encodeURIComponent(slug)}`);
+            const res = await fetch(`/api/developer/packages/${encodeURIComponent(slug)}`);
             const data = await res.json();
             if (data.success && data.record) {
                 setPkg(data.record);
@@ -67,7 +67,7 @@ export default function PackageDetailPage({ params }: any) {
     };
     useEffect(() => {
         let isMounted = true;
-        fetch(`/api/marketing/developer/packages/${encodeURIComponent(slug)}`)
+        fetch(`/api/developer/packages/${encodeURIComponent(slug)}`)
             .then((res: any) => res.json())
             .then((data: any) => {
             if (!isMounted)
@@ -101,7 +101,7 @@ export default function PackageDetailPage({ params }: any) {
         try {
             setDeleting(true);
             setError('');
-            const res = await fetch(`/api/marketing/developer/packages/${encodeURIComponent(slug)}`, {
+            const res = await fetch(`/api/developer/packages/${encodeURIComponent(slug)}`, {
                 method: 'DELETE',
             });
             const data = await res.json();
@@ -197,6 +197,6 @@ export default function PackageDetailPage({ params }: any) {
           {actionMessage}
         </div>)}
 
-      {pkg && (<PackageForm key={pkg.id || pkg.slug} initialData={pkg} apiEndpoint={`/api/marketing/developer/packages/${encodeURIComponent(slug)}`} onSuccess={handleUpdateSuccess} onCancel={() => router.push('/developer/packages')}/>)}
+      {pkg && (<PackageForm key={pkg.id || pkg.slug} initialData={pkg} apiEndpoint={`/api/developer/packages/${encodeURIComponent(slug)}`} onSuccess={handleUpdateSuccess} onCancel={() => router.push('/developer/packages')}/>)}
     </div>);
 }

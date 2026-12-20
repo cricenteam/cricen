@@ -209,140 +209,88 @@ export default function PaymentHandlersPage() {
   };
 
   return (
-    <div className="text-slate-900 dark:text-slate-100 w-full antialiased pt-6">
-      {/* Editorial Hero matching (home)/about */}
-      <section className="w-full p-4 md:p-10 lg:p-20">
-        <motion.div initial="hidden" animate="visible" variants={stagger} className="w-full">
-          <motion.span
-            variants={fadeUp}
-            className="inline-block uppercase tracking-[0.25em] text-xs font-semibold text-slate-400 dark:text-slate-500 mb-8"
-          >
-            {t("Payment Gateway Architecture")}</motion.span>
+    <div className="text-fg bg-bg w-full antialiased pt-6">
+      <section className="w-full p-4 md:p-10 lg:p-20 bg-bg-subtle magic-grid-bg border-b border-border">
+        <motion.div initial="hidden" animate="visible" variants={stagger} className="w-full max-w-6xl mx-auto">
+          <motion.span variants={fadeUp} className="magic-pill uppercase tracking-[0.2em] text-xs font-semibold text-fg-muted mb-6">
+            {t("Payment Gateway Architecture")}
+          </motion.span>
 
-          <motion.h1
-            variants={fadeUp}
-            className="text-4xl sm:text-5xl lg:text-8xl font-semibold leading-[1.05] tracking-tight text-slate-900 dark:text-white mb-10"
-          >
+          <motion.h1 variants={fadeUp} className="text-4xl sm:text-5xl lg:text-7xl font-semibold leading-[1.05] tracking-tight text-fg mb-8">
             <>
               {t("Multi-Currency")}<br />
-              <span className="text-transparent bg-clip-text bg-linear-to-r from-slate-900 via-primary to-secondary dark:from-white dark:via-primary-light dark:to-secondary-light">
-                {t("Payment Handlers")}
-              </span>
+              <span className="text-primary">{t("Payment Handlers")}</span>
             </>
           </motion.h1>
 
-          <motion.p
-            variants={fadeUp}
-            className="text-2xl md:text-3xl font-medium leading-snug text-slate-600 dark:text-slate-300 mb-10 max-w-4xl"
-          >
+          <motion.p variants={fadeUp} className="text-xl md:text-2xl font-medium leading-snug text-fg-muted mb-6 max-w-4xl">
             <>
               {t("Connect institutional merchant accounts directly")}—{' '}
-              <span className="text-slate-900 dark:text-white font-semibold">
+              <span className="text-fg font-semibold">
                 {t("encrypted at rest, routed by fee purpose, and verified before settlement.")}
               </span>
             </>
           </motion.p>
 
-          <motion.p
-            variants={fadeUp}
-            className="text-lg text-slate-500 dark:text-slate-400 leading-relaxed mb-14 max-w-4xl"
-          >
+          <motion.p variants={fadeUp} className="text-base text-fg-muted leading-relaxed mb-10 max-w-4xl">
             {t('Every educational portal configures its own domestic and international payment gateways across sandbox and live environments. From frontend checkout modals to server-side driver dispatchers and webhook integrity validators, every payment step stays isolated, auditable, and resilient.')}
           </motion.p>
 
-          <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-4">
-            <Link
-              href="/systems/academics"
-              className="inline-flex items-center justify-center px-8 py-4 bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold rounded-full hover:bg-primary dark:hover:bg-primary dark:hover:text-white transition-all duration-300 shadow-md"
-            >
-              {t("Explore Academic Architecture")}{" →"}</Link>
-            <Link
-              href="/packages"
-              className="inline-flex items-center justify-center px-8 py-4 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 font-semibold rounded-full hover:border-primary-light hover:text-primary hover:bg-primary/10 transition-all duration-300"
-            >
-              {t("Explore Packages")}</Link>
+          <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-3">
+            <Link href="/systems/academics" className="magic-btn-primary px-6 py-3 text-sm">
+              {t("Explore Academic Architecture")} →
+            </Link>
+            <Link href="/packages" className="magic-btn-secondary px-6 py-3 text-sm">
+              {t("Explore Packages")}
+            </Link>
           </motion.div>
         </motion.div>
       </section>
 
-      <div className="w-full h-px bg-slate-100 dark:bg-slate-800" />
-
-      {/* 3 Core Architectural Highlights */}
-      <section className="w-full py-24 px-6 mx-auto">
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: false, margin: '-40px' }}
-          variants={stagger}
-          className="grid grid-cols-1 md:grid-cols-3 gap-12"
-        >
+      <section className="w-full py-20 px-6 max-w-7xl mx-auto border-b border-border">
+        <motion.div initial="hidden" whileInView="visible" viewport={{ once: false, margin: '-40px' }} variants={stagger} className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {CORE_HIGHLIGHTS.map((item, i) => (
-            <motion.div key={i} variants={fadeUp} className="flex flex-col gap-4">
-              <div className="p-3 bg-slate-50 dark:bg-slate-800/80 rounded-xl w-fit border border-slate-100 dark:border-slate-700">
+            <motion.div key={i} variants={fadeUp} className="magic-card p-6 flex flex-col gap-4">
+              <div className="p-2.5 bg-surface-muted rounded-md w-fit border border-border">
                 {item.icon}
               </div>
-              <h2 className="text-xl font-semibold text-slate-900 dark:text-white tracking-tight">{t(item.title)}</h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{t(item.desc)}</p>
+              <h2 className="text-lg font-semibold text-fg tracking-tight">{t(item.title)}</h2>
+              <p className="text-sm text-fg-muted leading-relaxed">{t(item.desc)}</p>
             </motion.div>
           ))}
         </motion.div>
       </section>
 
-      <div className="w-full h-px bg-slate-100 dark:bg-slate-800" />
-
-      {/* All 10 Supported Payment Gateway Integrations Shown Sequentially One After Another */}
-      <section className="w-full py-24 px-6 bg-slate-50 dark:bg-slate-900/40">
-        <div className="mx-auto grid md:grid-cols-[1fr_2fr] gap-20 items-start">
-          <motion.div
-            className="md:sticky md:top-28"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: false }}
-            variants={fadeUp}
-          >
-            <span className="text-xs font-semibold tracking-widest text-primary uppercase block mb-3">
-              {t("Gateway Adapter Drivers")}</span>
-            <h2 className="text-4xl md:text-5xl font-semibold text-slate-900 dark:text-white leading-tight mb-6">
-              {t("10 Supported Payment")}<br />
-              {t("Gateway Integrations")}</h2>
-            <p className="text-lg text-slate-500 dark:text-slate-400 leading-relaxed">
-              {t("Each provider runs through a dedicated adapter file supporting connection testing, checkout creation, live status polling, and cryptographic verification—allowing institutions to run multiple gateways in parallel.")}</p>
+      <section className="w-full py-20 px-6 bg-bg-subtle border-b border-border">
+        <div className="max-w-6xl mx-auto grid md:grid-cols-[1fr_2fr] gap-16 items-start">
+          <motion.div className="md:sticky md:top-24" initial="hidden" whileInView="visible" viewport={{ once: false }} variants={fadeUp}>
+            <span className="magic-pill magic-pill-primary uppercase tracking-wider mb-3">{t("Gateway Adapter Drivers")}</span>
+            <h2 className="text-3xl md:text-4xl font-semibold text-fg leading-tight mb-4 tracking-tight">
+              {t("10 Supported Payment")}<br />{t("Gateway Integrations")}
+            </h2>
+            <p className="text-base text-fg-muted leading-relaxed">
+              {t("Each provider runs through a dedicated adapter file supporting connection testing, checkout creation, live status polling, and cryptographic verification—allowing institutions to run multiple gateways in parallel.")}
+            </p>
           </motion.div>
 
-          <motion.div
-            className="flex flex-col gap-0"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: false, margin: '-80px' }}
-            variants={stagger}
-          >
+          <motion.div className="flex flex-col gap-0" initial="hidden" whileInView="visible" viewport={{ once: false, margin: '-80px' }} variants={stagger}>
             {GATEWAY_INTEGRATIONS.map((gw, idx) => (
-              <motion.div
-                key={gw.name}
-                variants={fadeUp}
-                className="relative pl-10 pb-14 border-l-2 border-slate-200 dark:border-slate-700 last:border-transparent group"
-              >
-                <div className="absolute -left-2.25 top-1 w-4 h-4 rounded-full bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-600 group-hover:border-primary group-hover:bg-primary/10 transition-all duration-300" />
+              <motion.div key={gw.name} variants={fadeUp} className="relative pl-8 pb-12 border-l border-border last:border-transparent group">
+                <div className="absolute -left-2 top-1 w-3.5 h-3.5 rounded-full bg-surface border-2 border-border group-hover:border-primary group-hover:bg-primary-soft transition-all duration-200" />
                 <div className="flex flex-wrap items-center gap-2 mb-2">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-primary tabular-nums">
                     0{idx + 1} • {t(gw.category)}
                   </span>
                   <div className="flex flex-wrap gap-1.5">
                     {gw.currencies.map((cur) => (
-                      <span
-                        key={cur}
-                        className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
-                      >
-                        {cur}
-                      </span>
+                      <span key={cur} className="magic-pill text-[10px] font-mono font-semibold">{cur}</span>
                     ))}
                   </div>
                 </div>
-                <h3 className="text-2xl font-semibold text-slate-900 dark:text-white mb-2">{t(gw.name)}</h3>
-                <p className="text-base text-slate-500 dark:text-slate-400 leading-relaxed mb-3">{t(gw.desc)}</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  <span className="font-semibold text-slate-700 dark:text-slate-200">{t("Merchant Credentials")}{":"}</span>{' '}
-                  {t(gw.setupNeeds)}
+                <h3 className="text-xl font-semibold text-fg mb-2 tracking-tight">{t(gw.name)}</h3>
+                <p className="text-sm text-fg-muted leading-relaxed mb-3">{t(gw.desc)}</p>
+                <p className="text-xs text-fg-muted">
+                  <span className="font-semibold text-fg">{t("Merchant Credentials")}:</span> {t(gw.setupNeeds)}
                 </p>
               </motion.div>
             ))}
@@ -350,63 +298,40 @@ export default function PaymentHandlersPage() {
         </div>
       </section>
 
-      <div className="w-full h-px bg-slate-100 dark:bg-slate-800" />
-
-      {/* Purpose Routing Matrix */}
-      <section className="w-full py-24 px-6">
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: false }}
-          variants={stagger}
-          className="text-center mb-16 max-w-3xl mx-auto"
-        >
-          <motion.span
-            variants={fadeUp}
-            className="text-xs font-semibold tracking-widest text-primary uppercase block mb-2"
-          >
-            {t("Intelligent Routing Engine")}</motion.span>
-          <motion.h2
-            variants={fadeUp}
-            className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 dark:text-white mb-4"
-          >
-            {t("Fee Purpose Assignment & Failover Matrix")}</motion.h2>
-          <motion.p variants={fadeUp} className="text-sm sm:text-base text-slate-500 dark:text-slate-400">
-            {t("Assign universal defaults or map dedicated primary and fallback merchant accounts—including per-hostel residential overrides—to all seven institutional fee workflows.")}</motion.p>
+      <section className="w-full py-20 px-6 max-w-7xl mx-auto">
+        <motion.div initial="hidden" whileInView="visible" viewport={{ once: false }} variants={stagger} className="text-center mb-12 max-w-3xl mx-auto">
+          <motion.span variants={fadeUp} className="magic-pill magic-pill-primary uppercase tracking-wider mb-3">
+            {t("Intelligent Routing Engine")}
+          </motion.span>
+          <motion.h2 variants={fadeUp} className="text-3xl sm:text-4xl font-semibold tracking-tight text-fg mb-3">
+            {t("Fee Purpose Assignment & Failover Matrix")}
+          </motion.h2>
+          <motion.p variants={fadeUp} className="text-sm sm:text-base text-fg-muted">
+            {t("Assign universal defaults or map dedicated primary and fallback merchant accounts—including per-hostel residential overrides—to all seven institutional fee workflows.")}
+          </motion.p>
         </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {FEE_PURPOSES.map((fp) => (
-            <div
-              key={fp.title}
-              className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md hover:border-primary/40 transition-all space-y-2.5"
-            >
+            <div key={fp.title} className="magic-card p-6 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <FiCreditCard className="text-primary" />
-                <FiGlobe className="text-slate-400" />
+                <FiGlobe className="text-fg-subtle" />
               </div>
-              <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{t(fp.title)}</h3>
-              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{t(fp.desc)}</p>
+              <h3 className="text-lg font-semibold text-fg tracking-tight">{t(fp.title)}</h3>
+              <p className="text-xs sm:text-sm text-fg-muted leading-relaxed">{t(fp.desc)}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Dark Contrast Band: 4-Stage Orchestration & Anti-Tamper Guarantee */}
-      <section className="w-full py-28 px-6 bg-slate-900">
-        <motion.div
-          className="mx-auto text-center flex flex-col items-center max-w-5xl"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: false }}
-          variants={fadeUp}
-        >
-          <span className="text-xs font-semibold tracking-widest text-primary-light uppercase mb-4">
-            {t("Four-Stage Orchestration Pipeline")}</span>
-          <h2 className="text-4xl sm:text-6xl font-semibold tracking-tight leading-[1.08] text-white mb-10">
-            {t("Encrypt. Route.")}<br />
-            {t("Initiate. Settle.")}</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 w-full text-left">
+      <section className="w-full py-20 px-6 bg-bg-subtle border-y border-border magic-dot-bg">
+        <motion.div className="mx-auto text-center flex flex-col items-center max-w-5xl" initial="hidden" whileInView="visible" viewport={{ once: false }} variants={fadeUp}>
+          <span className="magic-pill magic-pill-primary uppercase tracking-wider mb-4">{t("Four-Stage Orchestration Pipeline")}</span>
+          <h2 className="text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.08] text-fg mb-8">
+            {t("Encrypt. Route.")}<br />{t("Initiate. Settle.")}
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full text-left">
             {[
               {
                 num: '01',
@@ -429,41 +354,37 @@ export default function PaymentHandlersPage() {
                 text: 'HMAC signatures, risk flags, amount totals, and currency parity are verified prior to atomic invoice settlement.',
               },
             ].map((st) => (
-              <div key={st.num} className="p-6 rounded-3xl bg-white/5 border border-white/10 space-y-2">
-                <span className="text-xs font-mono font-bold text-primary-light">{t("STAGE")}{' '}{st.num}</span>
-                <h3 className="text-base font-semibold text-white">{t(st.title)}</h3>
-                <p className="text-xs text-slate-300 leading-relaxed">{t(st.text)}</p>
+              <div key={st.num} className="magic-card p-6 space-y-2">
+                <span className="text-xs font-mono font-semibold text-primary tabular-nums">{t("STAGE")} {st.num}</span>
+                <h3 className="text-base font-semibold text-fg">{t(st.title)}</h3>
+                <p className="text-xs text-fg-muted leading-relaxed">{t(st.text)}</p>
               </div>
             ))}
           </div>
         </motion.div>
       </section>
 
-      {/* Frontend Payment Systems */}
-      <section className="w-full py-24 px-6 bg-slate-50 dark:bg-slate-900/40">
-        <div className="text-center mb-16 max-w-3xl mx-auto">
-          <span className="text-xs font-semibold tracking-widest text-primary uppercase block mb-2">
-            {t("Frontend Systems")}</span>
-          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 dark:text-white mb-4">
-            {t("Interactive Checkout & Administration Interfaces")}</h2>
+      <section className="w-full py-20 px-6 max-w-7xl mx-auto border-b border-border">
+        <div className="text-center mb-12 max-w-3xl mx-auto">
+          <span className="magic-pill magic-pill-primary uppercase tracking-wider mb-3">{t("Frontend Systems")}</span>
+          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-fg">
+            {t("Interactive Checkout & Administration Interfaces")}
+          </h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {FRONTEND_EXPERIENCES.map((ui) => (
-            <div
-              key={ui.title}
-              className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4"
-            >
-              <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div key={ui.title} className="magic-card p-6 space-y-4">
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-border">
                 <div className="flex items-center gap-2.5">
                   <FiLayout className="text-primary" />
-                  <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{t(ui.title)}</h3>
+                  <h3 className="text-base font-semibold text-fg">{t(ui.title)}</h3>
                 </div>
-                <span className="text-xs text-slate-500 dark:text-slate-400">{t(ui.sub)}</span>
+                <span className="text-xs text-fg-muted">{t(ui.sub)}</span>
               </div>
               <ul className="space-y-2.5">
                 {ui.points.map((pt, i) => (
-                  <li key={i} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                  <li key={i} className="flex items-start gap-2.5 text-xs sm:text-sm text-fg-muted">
                     <FiCheckCircle className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                     <span>{t(pt)}</span>
                   </li>
@@ -474,33 +395,18 @@ export default function PaymentHandlersPage() {
         </div>
       </section>
 
-      <div className="w-full h-px bg-slate-100 dark:bg-slate-800" />
-
-      {/* Backend Payment Handler Services */}
-      <section className="w-full py-24 px-6">
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: false }}
-          variants={stagger}
-          className="text-center mb-16 max-w-3xl mx-auto"
-        >
-          <motion.span
-            variants={fadeUp}
-            className="text-xs font-semibold tracking-widest text-primary uppercase block mb-2"
-          >
-            {t("Backend Handler Pipeline")}</motion.span>
-          <motion.h2
-            variants={fadeUp}
-            className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 dark:text-white mb-4"
-          >
-            {t("Server-Side Processing, Callbacks & Webhooks")}</motion.h2>
+      <section className="w-full py-20 px-6 max-w-7xl mx-auto">
+        <motion.div initial="hidden" whileInView="visible" viewport={{ once: false }} variants={stagger} className="text-center mb-12 max-w-3xl mx-auto">
+          <motion.span variants={fadeUp} className="magic-pill magic-pill-primary uppercase tracking-wider mb-3">{t("Backend Handler Pipeline")}</motion.span>
+          <motion.h2 variants={fadeUp} className="text-3xl sm:text-4xl font-semibold tracking-tight text-fg">
+            {t("Server-Side Processing, Callbacks & Webhooks")}
+          </motion.h2>
         </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
           {BACKEND_HANDLERS.map((svc, idx) => (
-            <div key={svc.title} className="border-t border-slate-200 dark:border-slate-800 pt-6 space-y-2">
-              <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white text-base">
+            <div key={svc.title} className="magic-card p-6 space-y-2">
+              <div className="flex items-center gap-2 font-semibold text-fg text-base">
                 {idx % 2 === 0 ? (
                   <FiServer className="w-5 h-5 text-primary shrink-0" />
                 ) : (
@@ -508,14 +414,15 @@ export default function PaymentHandlersPage() {
                 )}
                 <span>{t(svc.title)}</span>
               </div>
-              <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm leading-relaxed pl-7">{t(svc.desc)}</p>
+              <p className="text-fg-muted text-xs sm:text-sm leading-relaxed pl-7">{t(svc.desc)}</p>
             </div>
           ))}
         </div>
 
-        <div className="mt-16 pt-10 border-t border-slate-100 dark:border-slate-800 text-center">
-          <div className="inline-flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-4">
-            <FiLayers className="text-primary" /> {t("Built with full tenant ledger isolation, currency sync, and receipt automation")}</div>
+        <div className="mt-12 pt-8 border-t border-border text-center">
+          <div className="inline-flex items-center gap-2 text-xs text-fg-muted">
+            <FiLayers className="text-primary" /> {t("Built with full tenant ledger isolation, currency sync, and receipt automation")}
+          </div>
         </div>
       </section>
     </div>

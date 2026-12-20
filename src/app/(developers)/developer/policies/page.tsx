@@ -53,7 +53,7 @@ export default function DeveloperPoliciesPage() {
     const fetchPolicies = async () => {
         try {
             setLoading(true);
-            const res = await fetch('/api/marketing/developer/policies');
+            const res = await fetch('/api/developer/policies');
             const data = await res.json();
             if (data.success) {
                 setPolicies(data.records || []);
@@ -68,7 +68,7 @@ export default function DeveloperPoliciesPage() {
     };
     useEffect(() => {
         let active = true;
-        fetch('/api/marketing/developer/policies')
+        fetch('/api/developer/policies')
             .then((res: any) => res.json())
             .then((data: any) => {
             if (!active)
@@ -155,7 +155,7 @@ export default function DeveloperPoliciesPage() {
                 is_published: Boolean(formData.is_published),
                 id: editingPolicy?.id,
             };
-            const res = await fetch('/api/marketing/developer/policies', {
+            const res = await fetch('/api/developer/policies', {
                 method,
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload),
@@ -187,7 +187,7 @@ export default function DeveloperPoliciesPage() {
         }
         const nextState = !policy.is_published;
         try {
-            const res = await fetch('/api/marketing/developer/policies', {
+            const res = await fetch('/api/developer/policies', {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ id: policy.id, is_published: nextState }),
@@ -216,7 +216,7 @@ export default function DeveloperPoliciesPage() {
         
         setDeletingId(id);
         try {
-            const res = await fetch(`/api/marketing/developer/policies?id=${id}`, {
+            const res = await fetch(`/api/developer/policies?id=${id}`, {
                 method: 'DELETE',
             });
             const data = await res.json();
@@ -254,22 +254,22 @@ export default function DeveloperPoliciesPage() {
     const publishedCount = policies.filter((p: any) => p.is_published !== false).length;
     const draftCount = totalCount - publishedCount;
     return (<div className="w-full space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4">
+      <div className="magic-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-base font-semibold text-slate-900 dark:text-white">
+            <h1 className="text-base font-semibold tracking-tight text-fg">
               {t("Company Policies & Compliance")}</h1>
-            <span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-slate-100 dark:bg-slate-800 text-slate-700 border-slate-200">
+            <span className="magic-pill text-[9px]">
               {t("Governance")}</span>
-            {!canCreate && !canEdit && !canDelete && (<span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-secondary/10 text-secondary border-secondary/25">
+            {!canCreate && !canEdit && !canDelete && (<span className="magic-pill magic-pill-primary text-[9px]">
                 {t("Read-Only")}</span>)}
           </div>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-fg-muted mt-0.5">
             {t("Manage public legal standards, terms of service, privacy disclosures, and compliance guidelines.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
-          <button type="button" onClick={fetchPolicies} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 hover:bg-slate-50 font-medium text-xs transition-colors cursor-pointer">
+          <button type="button" onClick={fetchPolicies} className="magic-btn-secondary px-3 py-1.5 text-xs cursor-pointer">
             {t("Refresh")}</button>
 
           {canCreate && (<button type="button" onClick={() => {
@@ -279,64 +279,64 @@ export default function DeveloperPoliciesPage() {
                 else {
                     openCreateInPage();
                 }
-            }} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs transition-colors cursor-pointer">
+            }} className="magic-btn-primary px-3 py-1.5 text-xs cursor-pointer">
               {isEditorOpen && !editingPolicy ? 'Close Form' : 'New Policy'}
             </button>)}
         </div>
       </div>
 
-      {!canCreate && !canEdit && !canDelete && (<div className="bg-secondary/10 border border-secondary/25 text-secondary rounded p-3 text-xs">
+      {!canCreate && !canEdit && !canDelete && (<div className="bg-primary-soft border border-primary-border text-primary rounded-xl p-3 text-xs font-medium">
           {t("You are currently viewing policies in read-only mode.")}</div>)}
 
-      {feedback.message && (<div className={`p-3 rounded flex items-center justify-between text-xs font-normal ${feedback.type === 'error'
-                ? 'bg-secondary/10 text-secondary border border-secondary/25'
-                : 'bg-primary/10 text-primary border border-primary/25'}`}>
+      {feedback.message && (<div className={`p-3 rounded-xl flex items-center justify-between text-xs font-medium ${feedback.type === 'error'
+                ? 'bg-primary-soft text-primary border border-primary-border'
+                : 'bg-secondary-soft text-secondary border border-secondary-border'}`}>
           <span>{feedback.message}</span>
-          <button type="button" onClick={() => setFeedback({ type: '', message: '' })} className="text-slate-500 hover:text-slate-800 font-medium cursor-pointer">
+          <button type="button" onClick={() => setFeedback({ type: '', message: '' })} className="text-fg-muted hover:text-fg font-medium cursor-pointer">
             ✕
           </button>
         </div>)}
 
-      {isEditorOpen && (<div ref={editorRef} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-3">
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+      {isEditorOpen && (<div ref={editorRef} className="magic-card p-5 space-y-3">
+          <div className="flex items-center justify-between border-b border-border pb-2.5">
+            <h2 className="text-sm font-semibold tracking-tight text-fg">
               {editingPolicy ? `Edit Policy: "${editingPolicy.title}"` : 'Create New Policy Document'}
             </h2>
-            <button type="button" onClick={closeEditor} className="text-slate-400 hover:text-slate-600 text-sm cursor-pointer">
+            <button type="button" onClick={closeEditor} className="text-fg-subtle hover:text-fg text-sm cursor-pointer">
               ✕
             </button>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                {t("Policy Document Title")}{' '}<span className="text-secondary">*</span>
+              <label className="block text-xs font-semibold text-fg mb-1.5">
+                {t("Policy Document Title")}{' '}<span className="text-primary">*</span>
               </label>
-              <input type="text" required value={formData.title} onChange={(e: any) => setFormData({ ...formData, title: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
+              <input type="text" required value={formData.title} onChange={(e: any) => setFormData({ ...formData, title: e.target.value })} className="input-style px-3 py-1.5 text-xs"/>
             </div>
 
             <div>
-              <div className="flex items-center justify-between mb-1">
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  {t("Policy Content / Text")}{' '}<span className="text-secondary">*</span>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="block text-xs font-semibold text-fg">
+                  {t("Policy Content / Text")}{' '}<span className="text-primary">*</span>
                 </label>
-                <span className="text-[10px] text-slate-400 font-mono">
+                <span className="text-[10px] text-fg-subtle font-mono tabular-nums">
                   {formData.description?.length || 0} {t("characters")}</span>
               </div>
-              <textarea rows={7} required value={formData.description} onChange={(e: any) => setFormData({ ...formData, description: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded p-3 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800 leading-relaxed font-sans"/>
+              <textarea rows={7} required value={formData.description} onChange={(e: any) => setFormData({ ...formData, description: e.target.value })} className="input-style p-3 text-xs leading-relaxed font-sans"/>
             </div>
 
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2.5 border-t border-border">
               <label className="inline-flex items-center gap-2 cursor-pointer select-none">
-                <input type="checkbox" checked={formData.is_published} onChange={(e: any) => setFormData({ ...formData, is_published: e.target.checked })} className="rounded border-slate-300 dark:border-slate-700 text-slate-900 focus:ring-slate-900 w-4 h-4 cursor-pointer"/>
-                <span className="text-xs text-slate-700 dark:text-slate-300 font-normal">
+                <input type="checkbox" checked={formData.is_published} onChange={(e: any) => setFormData({ ...formData, is_published: e.target.checked })} className="rounded border-border text-primary focus:ring-primary w-4 h-4 cursor-pointer"/>
+                <span className="text-xs text-fg font-normal">
                   {t("Publish publicly on platform website")}</span>
               </label>
 
               <div className="flex items-center justify-end gap-2">
-                <button type="button" onClick={closeEditor} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 hover:bg-slate-50 text-xs font-medium cursor-pointer">
+                <button type="button" onClick={closeEditor} className="magic-btn-secondary px-3 py-1.5 text-xs cursor-pointer">
                   {t("Cancel")}</button>
-                <button type="submit" disabled={submitting} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium disabled:opacity-50 cursor-pointer">
+                <button type="submit" disabled={submitting} className="magic-btn-primary px-3.5 py-1.5 text-xs disabled:opacity-50 cursor-pointer">
                   {submitting ? 'Saving...' : editingPolicy ? 'Update Policy' : 'Create Policy'}
                 </button>
               </div>
@@ -344,27 +344,27 @@ export default function DeveloperPoliciesPage() {
           </form>
         </div>)}
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-3">
+      <div className="magic-card p-4 space-y-3">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-sm">
-            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+            <label className="block text-[11px] font-semibold text-fg-muted mb-1">
               {t("Search Policies")}</label>
             <div className="relative">
-              <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
-              {searchTerm && (<button type="button" onClick={() => setSearchTerm('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs cursor-pointer">
+              <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="input-style px-3 py-1.5 text-xs"/>
+              {searchTerm && (<button type="button" onClick={() => setSearchTerm('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-fg-subtle hover:text-fg text-xs cursor-pointer">
                   ✕
                 </button>)}
             </div>
           </div>
 
-          <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded self-end">
+          <div className="flex items-center gap-1 bg-surface-muted border border-border p-1 rounded-lg self-end">
             {[
             { key: 'ALL', label: `All (${totalCount})` },
             { key: 'PUBLISHED', label: `Published (${publishedCount})` },
             { key: 'DRAFT', label: `Drafts (${draftCount})` },
-        ].map((tab: any) => (<button key={tab.key} type="button" onClick={() => setStatusFilter(tab.key)} className={`px-2.5 py-1 rounded text-xs transition-colors cursor-pointer ${statusFilter === tab.key
-                ? 'bg-white dark:bg-slate-900 text-slate-900 font-medium shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'}`}>
+        ].map((tab: any) => (<button key={tab.key} type="button" onClick={() => setStatusFilter(tab.key)} className={`px-2.5 py-1 rounded-md text-xs transition-colors cursor-pointer tabular-nums ${statusFilter === tab.key
+                ? 'bg-surface text-fg font-medium border border-border'
+                : 'text-fg-muted hover:text-fg'}`}>
                 {tab.label}
               </button>))}
           </div>
@@ -373,7 +373,7 @@ export default function DeveloperPoliciesPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 text-[10px] uppercase font-semibold">
+              <tr className="border-b border-border text-fg-subtle text-[10px] uppercase font-semibold">
                 <th className="pb-2 w-12">#</th>
                 <th className="pb-2">{t("Policy Title & Description")}</th>
                 <th className="pb-2 text-center w-24">{t("Status")}</th>
@@ -381,13 +381,13 @@ export default function DeveloperPoliciesPage() {
                 <th className="pb-2 text-right w-28">{t("Actions")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-normal text-slate-700 dark:text-slate-300">
+            <tbody className="divide-y divide-border font-normal text-fg-muted">
               {loading ? (<tr>
                   <td colSpan={5} className="py-8 text-center">
                     <LoadingScreen fullScreen={false} size="sm" label="Loading policies..."/>
                   </td>
                 </tr>) : filtered.length === 0 ? (<tr>
-                  <td colSpan={5} className="py-8 text-center text-slate-400">
+                  <td colSpan={5} className="py-8 text-center text-fg-subtle">
                     {t("No policy documents found.")}</td>
                 </tr>) : (filtered.map((policy: any) => {
             const isCurrentlyEditing = editingPolicy?.id === policy.id && isEditorOpen;
@@ -398,48 +398,48 @@ export default function DeveloperPoliciesPage() {
                     year: 'numeric',
                 })
                 : '—';
-            return (<tr key={policy.id} className={`hover:bg-slate-50 transition-colors ${isCurrentlyEditing ? 'bg-slate-50 dark:bg-slate-950 font-medium' : ''}`}>
-                      <td className="py-2.5 font-mono text-[11px] text-slate-400">
+            return (<tr key={policy.id} className={`hover:bg-surface-hover transition-colors ${isCurrentlyEditing ? 'bg-primary-soft/50 font-medium' : ''}`}>
+                      <td className="py-2.5 font-mono text-[11px] text-fg-subtle tabular-nums">
                         #{policy.id}
                       </td>
 
                       <td className="py-2.5">
                         <div className="space-y-0.5">
                           <div className="flex items-center gap-2">
-                            {canEdit ? (<button type="button" onClick={() => openEditInPage(policy)} className="text-xs font-semibold text-slate-900 dark:text-white hover:underline text-left cursor-pointer">
+                            {canEdit ? (<button type="button" onClick={() => openEditInPage(policy)} className="text-xs font-semibold text-fg hover:underline text-left cursor-pointer">
                                 {policy.title}
-                              </button>) : (<span className="text-xs font-semibold text-slate-900 dark:text-white">
+                              </button>) : (<span className="text-xs font-semibold text-fg">
                                 {policy.title}
                               </span>)}
-                            {isCurrentlyEditing && (<span className="text-[9px] font-medium px-1.5 py-0.2 rounded border bg-slate-100 dark:bg-slate-800 text-slate-700 border-slate-200">
+                            {isCurrentlyEditing && (<span className="magic-pill magic-pill-primary text-[9px]">
                                 {t("Editing")}</span>)}
                           </div>
-                          {policy.description && (<p className="text-[11px] text-slate-500 line-clamp-1 max-w-md">
+                          {policy.description && (<p className="text-[11px] text-fg-muted line-clamp-1 max-w-md">
                               {policy.description}
                             </p>)}
                         </div>
                       </td>
 
                       <td className="py-2.5 text-center">
-                        <button type="button" onClick={() => canEdit && handleToggleStatus(policy)} disabled={!canEdit} className={`text-[9px] font-medium px-1.5 py-0.5 rounded border transition-colors ${canEdit ? 'cursor-pointer' : 'cursor-default'} ${policy.is_published !== false
-                    ? 'bg-primary/10 text-primary border-primary/25 hover:bg-primary/10'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 border-slate-200 hover:bg-slate-200'}`}>
+                        <button type="button" onClick={() => canEdit && handleToggleStatus(policy)} disabled={!canEdit} className={`magic-pill text-[9px] transition-colors ${canEdit ? 'cursor-pointer' : 'cursor-default'} ${policy.is_published !== false
+                    ? 'magic-pill-secondary'
+                    : ''}`}>
                           {policy.is_published !== false ? 'Published' : 'Draft'}
                         </button>
                       </td>
 
-                      <td className="py-2.5 text-center text-xs text-slate-500 hidden sm:table-cell font-mono">
+                      <td className="py-2.5 text-center text-xs text-fg-muted hidden sm:table-cell font-mono tabular-nums">
                         {formattedDate}
                       </td>
 
                       <td className="py-2.5 text-right">
                         <div className="flex items-center justify-end gap-1.5">
-                          {policy.slug && (<Link href={`/policies?slug=${policy.slug}`} target="_blank" rel="noreferrer" className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 hover:bg-slate-50 text-xs font-medium">
+                          {policy.slug && (<Link href={`/policies?slug=${policy.slug}`} target="_blank" rel="noreferrer" className="magic-btn-secondary px-2 py-1 text-xs">
                               {t("View")}</Link>)}
 
-                          {canEdit && (<button type="button" onClick={() => openEditInPage(policy)} className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 hover:bg-slate-50 text-xs font-medium cursor-pointer">
+                          {canEdit && (<button type="button" onClick={() => openEditInPage(policy)} className="magic-btn-secondary px-2 py-1 text-xs cursor-pointer">
                               {t("Edit")}</button>)}
-                          {canDelete && (confirmInlineDeleteKey === ("handleDelete:" + String(policy.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDelete(policy.id, policy.title); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">{t("Confirm")}</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 dark:border-slate-700 text-slate-600 text-[11px] cursor-pointer">{t("Cancel")}</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDelete:" + String(policy.id))} className="px-2 py-1 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs font-medium cursor-pointer disabled:opacity-50">
+                          {canDelete && (confirmInlineDeleteKey === ("handleDelete:" + String(policy.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDelete(policy.id, policy.title); setConfirmInlineDeleteKey(null); }} className="magic-btn-primary px-2 py-0.5 text-[11px] cursor-pointer">{t("Confirm")}</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="magic-btn-secondary px-2 py-0.5 text-[11px] cursor-pointer">{t("Cancel")}</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDelete:" + String(policy.id))} className="px-2 py-1 rounded-md border border-primary-border bg-primary-soft text-primary hover:bg-primary hover:text-light text-xs font-medium transition-colors cursor-pointer disabled:opacity-50">
                               {t("Delete")}</button>))}
                         </div>
                       </td>

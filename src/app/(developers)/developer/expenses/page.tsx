@@ -121,7 +121,7 @@ export default function ExpensesPage() {
       if (categoryFilter !== 'all') params.set('category', categoryFilter);
       if (statusFilter !== 'all') params.set('status', statusFilter);
 
-      const res = await fetch(`/api/marketing/developer/expenses?${params.toString()}`);
+      const res = await fetch(`/api/developer/expenses?${params.toString()}`);
       const data = await res.json();
       if (data.success) {
         setExpenses(data.expenses || []);
@@ -153,7 +153,7 @@ export default function ExpensesPage() {
 
     setCreating(true);
     try {
-      const res = await fetch('/api/marketing/developer/expenses', {
+      const res = await fetch('/api/developer/expenses', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -214,7 +214,7 @@ export default function ExpensesPage() {
 
     setDisbursing(true);
     try {
-      const res = await fetch('/api/marketing/developer/expenses/transactions', {
+      const res = await fetch('/api/developer/expenses/transactions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -245,7 +245,7 @@ export default function ExpensesPage() {
     setDeletingId(id);
     setMessage(null);
     try {
-      const res = await fetch(`/api/marketing/developer/expenses?id=${id}`, {
+      const res = await fetch(`/api/developer/expenses?id=${id}`, {
         method: 'DELETE'
       });
       const data = await res.json();
@@ -289,25 +289,25 @@ export default function ExpensesPage() {
   const getStatusBadge = (status: string) => {
     const s = status.toLowerCase();
     if (s === 'paid') {
-      return 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary/80 dark:border-primary';
+      return 'magic-pill-secondary';
     }
     if (s === 'partial') {
-      return 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary/80 dark:border-secondary';
+      return 'magic-pill-primary';
     }
-    return 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700';
+    return 'magic-pill';
   };
 
   return (
-    <div className="w-full space-y-4 text-xs text-slate-800 dark:text-slate-200">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs">
+    <div className="w-full space-y-4 text-xs text-fg">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 magic-card p-4">
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+          <div className="p-2 rounded-lg bg-surface-muted border border-border text-fg">
             <Receipt className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-xl sm:text-2xl font-medium text-slate-900 dark:text-white tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-semibold text-fg tracking-tight">
               {t("Expense & Disbursement Ledger")}</h1>
-            <p className="text-xs font-normal text-slate-500 dark:text-slate-400">
+            <p className="text-xs font-normal text-fg-muted">
               {t("Record operating expenses, review salary outflows, and disburse vendor payments.")}</p>
           </div>
         </div>
@@ -317,7 +317,7 @@ export default function ExpensesPage() {
             type="button"
             onClick={fetchExpenses}
             disabled={loading}
-            className="px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-normal cursor-pointer flex items-center gap-1.5"
+            className="magic-btn-secondary px-3 py-1.5 text-xs cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             {t("Refresh")}</button>
@@ -327,7 +327,7 @@ export default function ExpensesPage() {
               setShowCreatePanel(!showCreatePanel);
               setDisbursingExpense(null);
             }}
-            className="px-3.5 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 text-xs font-medium cursor-pointer flex items-center gap-1.5"
+            className="magic-btn-primary px-3.5 py-1.5 text-xs cursor-pointer"
           >
             {showCreatePanel ? <X className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
             {showCreatePanel ? 'Close Form' : 'New Expense'}
@@ -335,17 +335,17 @@ export default function ExpensesPage() {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5 border-b border-slate-200 dark:border-slate-800 pb-2">
+      <div className="flex flex-wrap items-center gap-1.5 border-b border-border pb-2">
         {FINANCE_TABS.map((tab) => {
           const isActive = tab.href === '/developer/expenses';
           return (
             <Link
               key={tab.href}
               href={tab.href}
-              className={`px-3 py-1.5 rounded text-xs font-medium transition-colors ${
+              className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
                 isActive
-                  ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                  : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  ? 'bg-primary text-light'
+                  : 'text-fg-muted hover:text-fg hover:bg-surface-hover'
               }`}
             >
               {tab.label}
@@ -356,10 +356,10 @@ export default function ExpensesPage() {
 
       {message && (
         <div
-          className={`flex items-center justify-between gap-2 px-4 py-2.5 rounded border text-xs font-normal ${
+          className={`flex items-center justify-between gap-2 px-4 py-2.5 rounded-lg border text-xs font-normal ${
             message.type === 'success'
-              ? 'bg-primary/10 border-primary/25 text-primary dark:bg-primary/90 dark:border-primary dark:text-primary/80'
-              : 'bg-secondary/10 border-secondary/25 text-secondary dark:bg-secondary/90 dark:border-secondary dark:text-secondary/80'
+              ? 'bg-secondary-soft border-secondary-border text-secondary'
+              : 'bg-primary-soft border-primary-border text-primary'
           }`}
         >
           <div className="flex items-center gap-2">
@@ -373,7 +373,7 @@ export default function ExpensesPage() {
           <button
             type="button"
             onClick={() => setMessage(null)}
-            className="text-slate-500 hover:text-slate-700 dark:text-slate-400 cursor-pointer"
+            className="text-fg-muted hover:text-fg cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -381,65 +381,65 @@ export default function ExpensesPage() {
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+        <div className="magic-card p-4 space-y-1">
+          <div className="flex items-center justify-between text-fg-muted">
             <span className="text-xs font-normal">{t("Total Recorded")}</span>
             <Receipt className="w-3.5 h-3.5" />
           </div>
-          <div className="text-lg font-medium text-slate-900 dark:text-white">
+          <div className="text-lg font-semibold text-fg tabular-nums">
             {t("BDT")}{' '}{Number(stats.total_recorded || 0).toLocaleString()}
           </div>
-          <p className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
+          <p className="text-[11px] font-normal text-fg-subtle tabular-nums">
             {stats.total_count} {t("ledger items")}</p>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+        <div className="magic-card p-4 space-y-1">
+          <div className="flex items-center justify-between text-fg-muted">
             <span className="text-xs font-normal">{t("Total Paid Out")}</span>
             <ArrowUpRight className="w-3.5 h-3.5 text-primary" />
           </div>
-          <div className="text-lg font-medium text-primary dark:text-primary">
+          <div className="text-lg font-semibold text-primary tabular-nums">
             {t("BDT")}{' '}{Number(stats.total_paid_out || 0).toLocaleString()}
           </div>
-          <p className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
+          <p className="text-[11px] font-normal text-fg-subtle">
             {t("Settled disbursements")}</p>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+        <div className="magic-card p-4 space-y-1">
+          <div className="flex items-center justify-between text-fg-muted">
             <span className="text-xs font-normal">{t("Salary Expenses")}</span>
             <CreditCard className="w-3.5 h-3.5" />
           </div>
-          <div className="text-lg font-medium text-slate-900 dark:text-white">
+          <div className="text-lg font-semibold text-fg tabular-nums">
             {t("BDT")}{' '}{Number(stats.salary_total || 0).toLocaleString()}
           </div>
-          <p className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
+          <p className="text-[11px] font-normal text-fg-subtle tabular-nums">
             {t("Custom: BDT")}{' '}{Number(stats.custom_total || 0).toLocaleString()}
           </p>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+        <div className="magic-card p-4 space-y-1">
+          <div className="flex items-center justify-between text-fg-muted">
             <span className="text-xs font-normal">{t("This Month")}</span>
             <Receipt className="w-3.5 h-3.5" />
           </div>
-          <div className="text-lg font-medium text-slate-900 dark:text-white">
+          <div className="text-lg font-semibold text-fg tabular-nums">
             {t("BDT")}{' '}{Number(stats.current_month_total || 0).toLocaleString()}
           </div>
-          <p className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
+          <p className="text-[11px] font-normal text-fg-subtle">
             {t("Current billing cycle")}</p>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+        <div className="magic-card p-4 space-y-1">
+          <div className="flex items-center justify-between text-fg-muted">
             <span className="text-xs font-normal">{t("Treasury Balance")}</span>
-            <Wallet className="w-3.5 h-3.5" />
+            <Wallet className="w-3.5 h-3.5 text-secondary" />
           </div>
-          <div className="text-lg font-medium text-slate-900 dark:text-white">
+          <div className="text-lg font-semibold text-secondary tabular-nums">
             {primaryBalance?.currency || 'BDT'}{' '}
             {Number(primaryBalance?.available_balance || 0).toLocaleString()}
           </div>
-          <p className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
+          <p className="text-[11px] font-normal text-fg-subtle">
             {t("Available liquidity")}</p>
         </div>
       </div>
@@ -447,19 +447,19 @@ export default function ExpensesPage() {
       {showCreatePanel && (
         <form
           onSubmit={handleCreateExpense}
-          className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 shadow-xs space-y-4"
+          className="magic-card p-5 space-y-4"
         >
-          <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+          <div className="flex items-center justify-between border-b border-border pb-3">
             <div>
-              <h2 className="text-sm font-medium text-slate-900 dark:text-white">
+              <h2 className="text-sm font-semibold text-fg tracking-tight">
                 {t("Record New Expense")}</h2>
-              <p className="text-xs font-normal text-slate-500 dark:text-slate-400">
+              <p className="text-xs font-normal text-fg-muted">
                 {t("Create an expense item and optionally settle it immediately from company balance.")}</p>
             </div>
             <button
               type="button"
               onClick={() => setShowCreatePanel(false)}
-              className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 cursor-pointer"
+              className="text-fg-subtle hover:text-fg cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -467,24 +467,24 @@ export default function ExpensesPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="sm:col-span-2">
-              <label className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-medium text-fg-muted uppercase tracking-wider mb-1">
                 {t("Expense Title")}</label>
               <input
                 type="text"
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-400"
+                className="input-style text-xs"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-medium text-fg-muted uppercase tracking-wider mb-1">
                 {t("Category")}</label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-400"
+                className="input-style text-xs"
               >
                 <option value="operations">{t("Operations")}</option>
                 <option value="infrastructure">{t("Infrastructure")}</option>
@@ -497,19 +497,19 @@ export default function ExpensesPage() {
             </div>
 
             <div>
-              <label className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-medium text-fg-muted uppercase tracking-wider mb-1">
                 {t("Expense Date")}</label>
               <input
                 type="date"
                 required
                 value={expenseDate}
                 onChange={(e) => setExpenseDate(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-400"
+                className="input-style text-xs tabular-nums"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-medium text-fg-muted uppercase tracking-wider mb-1">
                 {t("Amount")}</label>
               <input
                 type="number"
@@ -518,17 +518,17 @@ export default function ExpensesPage() {
                 required
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-400"
+                className="input-style text-xs font-mono tabular-nums"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-medium text-fg-muted uppercase tracking-wider mb-1">
                 {t("Currency")}</label>
               <select
                 value={currency}
                 onChange={(e) => setCurrency(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-400"
+                className="input-style text-xs"
               >
                 <option value="BDT">{t("BDT")}</option>
                 <option value="USD">{t("USD")}</option>
@@ -536,23 +536,23 @@ export default function ExpensesPage() {
             </div>
 
             <div>
-              <label className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-medium text-fg-muted uppercase tracking-wider mb-1">
                 {t("Payee Name")}</label>
               <input
                 type="text"
                 value={payeeName}
                 onChange={(e) => setPayeeName(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-400"
+                className="input-style text-xs"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-medium text-fg-muted uppercase tracking-wider mb-1">
                 {t("Payee Type")}</label>
               <select
                 value={payeeType}
                 onChange={(e) => setPayeeType(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-400"
+                className="input-style text-xs"
               >
                 <option value="vendor">{t("Vendor")}</option>
                 <option value="provider">{t("Service Provider")}</option>
@@ -563,18 +563,18 @@ export default function ExpensesPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-border">
             <div className="flex items-center gap-2 pt-2">
               <input
                 id="payImmediately"
                 type="checkbox"
                 checked={payImmediately}
                 onChange={(e) => setPayImmediately(e.target.checked)}
-                className="rounded border-slate-300 dark:border-slate-700"
+                className="rounded accent-primary"
               />
               <label
                 htmlFor="payImmediately"
-                className="text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer"
+                className="text-xs font-medium text-fg cursor-pointer"
               >
                 {t("Disburse payment immediately")}</label>
             </div>
@@ -582,12 +582,12 @@ export default function ExpensesPage() {
             {payImmediately && (
               <>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1">
+                  <label className="block text-[11px] font-medium text-fg-muted uppercase tracking-wider mb-1">
                     {t("Payment Method")}</label>
                   <select
                     value={paymentMethod}
                     onChange={(e) => setPaymentMethod(e.target.value)}
-                    className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-400"
+                    className="input-style text-xs"
                   >
                     <option value="bank_transfer">{t("Bank Transfer")}</option>
                     <option value="bkash">{t("bKash")}</option>
@@ -598,13 +598,13 @@ export default function ExpensesPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1">
+                  <label className="block text-[11px] font-medium text-fg-muted uppercase tracking-wider mb-1">
                     {t("Payment Reference")}</label>
                   <input
                     type="text"
                     value={paymentReference}
                     onChange={(e) => setPaymentReference(e.target.value)}
-                    className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-400"
+                    className="input-style text-xs font-mono"
                   />
                 </div>
               </>
@@ -612,27 +612,27 @@ export default function ExpensesPage() {
           </div>
 
           <div>
-            <label className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1">
+            <label className="block text-[11px] font-medium text-fg-muted uppercase tracking-wider mb-1">
               {t("Notes")}</label>
             <textarea
               rows={2}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-400"
+              className="input-style text-xs"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
             <button
               type="button"
               onClick={() => setShowCreatePanel(false)}
-              className="px-3.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-normal hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+              className="magic-btn-secondary px-3.5 py-1.5 text-xs cursor-pointer"
             >
               {t("Cancel")}</button>
             <button
               type="submit"
               disabled={creating}
-              className="px-4 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 text-xs font-medium cursor-pointer disabled:opacity-50"
+              className="magic-btn-primary px-4 py-1.5 text-xs cursor-pointer disabled:opacity-50"
             >
               {creating ? 'Recording...' : 'Save Expense'}
             </button>
@@ -643,21 +643,21 @@ export default function ExpensesPage() {
       {disbursingExpense && (
         <form
           onSubmit={handleDisbursePayment}
-          className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 shadow-xs space-y-4"
+          className="magic-card p-5 space-y-4"
         >
-          <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+          <div className="flex items-center justify-between border-b border-border pb-3">
             <div>
-              <h2 className="text-sm font-medium text-slate-900 dark:text-white">
+              <h2 className="text-sm font-semibold text-fg tracking-tight">
                 {t("Disburse Payment for")}{' '}{disbursingExpense.title}
               </h2>
-              <p className="text-xs font-normal text-slate-500 dark:text-slate-400">
+              <p className="text-xs font-normal text-fg-muted tabular-nums">
                 {t("Total")}{":"}{' '}{disbursingExpense.currency} {Number(disbursingExpense.amount).toLocaleString()} {"| "}{t("Paid so far")}{":"}{' '}{disbursingExpense.currency} {Number(disbursingExpense.paid_amount || 0).toLocaleString()}
               </p>
             </div>
             <button
               type="button"
               onClick={() => setDisbursingExpense(null)}
-              className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 cursor-pointer"
+              className="text-fg-subtle hover:text-fg cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -665,7 +665,7 @@ export default function ExpensesPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
             <div>
-              <label className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-medium text-fg-muted uppercase tracking-wider mb-1">
                 Disbursement Amount ({disbursingExpense.currency})
               </label>
               <input
@@ -675,17 +675,17 @@ export default function ExpensesPage() {
                 required
                 value={disburseAmount}
                 onChange={(e) => setDisburseAmount(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-400"
+                className="input-style text-xs font-mono tabular-nums"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-medium text-fg-muted uppercase tracking-wider mb-1">
                 {t("Method")}</label>
               <select
                 value={disburseMethod}
                 onChange={(e) => setDisburseMethod(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-400"
+                className="input-style text-xs"
               >
                 <option value="bank_transfer">{t("Bank Transfer")}</option>
                 <option value="bkash">{t("bKash")}</option>
@@ -696,39 +696,39 @@ export default function ExpensesPage() {
             </div>
 
             <div>
-              <label className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-medium text-fg-muted uppercase tracking-wider mb-1">
                 {t("Transaction Reference")}</label>
               <input
                 type="text"
                 value={disburseReference}
                 onChange={(e) => setDisburseReference(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-400"
+                className="input-style text-xs font-mono"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-medium text-fg-muted uppercase tracking-wider mb-1">
                 {t("Payment Notes")}</label>
               <input
                 type="text"
                 value={disburseNotes}
                 onChange={(e) => setDisburseNotes(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-400"
+                className="input-style text-xs"
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
             <button
               type="button"
               onClick={() => setDisbursingExpense(null)}
-              className="px-3.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-normal hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+              className="magic-btn-secondary px-3.5 py-1.5 text-xs cursor-pointer"
             >
               {t("Cancel")}</button>
             <button
               type="submit"
               disabled={disbursing}
-              className="px-4 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 text-xs font-medium cursor-pointer disabled:opacity-50"
+              className="magic-btn-primary px-4 py-1.5 text-xs cursor-pointer disabled:opacity-50"
             >
               {disbursing ? 'Processing...' : 'Confirm Disbursement'}
             </button>
@@ -736,22 +736,22 @@ export default function ExpensesPage() {
         </form>
       )}
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-4">
+      <div className="magic-card p-4 space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
           <div className="lg:col-span-2">
             <label
               htmlFor="expenseSearch"
-              className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1"
+              className="block text-[11px] font-medium text-fg-muted uppercase tracking-wider mb-1"
             >
               {t("Search Expenses & Transactions")}</label>
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-fg-subtle absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 id="expenseSearch"
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-8 pr-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-400"
+                className="input-style pl-8 pr-3 py-1.5 text-xs"
               />
             </div>
           </div>
@@ -759,14 +759,14 @@ export default function ExpensesPage() {
           <div>
             <label
               htmlFor="expenseCategoryFilter"
-              className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1"
+              className="block text-[11px] font-medium text-fg-muted uppercase tracking-wider mb-1"
             >
               {t("Category")}</label>
             <select
               id="expenseCategoryFilter"
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-400"
+              className="input-style py-1.5 text-xs"
             >
               <option value="all">{t("All Categories")}</option>
               <option value="salary">{t("Salary")}</option>
@@ -782,14 +782,14 @@ export default function ExpensesPage() {
           <div>
             <label
               htmlFor="expenseStatusFilter"
-              className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1"
+              className="block text-[11px] font-medium text-fg-muted uppercase tracking-wider mb-1"
             >
               {t("Status")}</label>
             <select
               id="expenseStatusFilter"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-400"
+              className="input-style py-1.5 text-xs"
             >
               <option value="all">{t("All Statuses")}</option>
               <option value="paid">{t("Paid")}</option>
@@ -799,14 +799,14 @@ export default function ExpensesPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 border-t border-slate-100 dark:border-slate-800 pt-3">
+        <div className="flex items-center gap-2 border-t border-border pt-3">
           <button
             type="button"
             onClick={() => setActiveTab('expenses')}
-            className={`px-3 py-1.5 rounded text-xs font-medium cursor-pointer ${
+            className={`px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer tabular-nums ${
               activeTab === 'expenses'
-                ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                : 'border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                ? 'bg-primary text-light'
+                : 'border border-border text-fg-muted hover:text-fg hover:bg-surface-hover'
             }`}
           >
             Expense Ledger ({filteredExpenses.length})
@@ -814,10 +814,10 @@ export default function ExpensesPage() {
           <button
             type="button"
             onClick={() => setActiveTab('transactions')}
-            className={`px-3 py-1.5 rounded text-xs font-medium cursor-pointer ${
+            className={`px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer tabular-nums ${
               activeTab === 'transactions'
-                ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                : 'border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                ? 'bg-primary text-light'
+                : 'border border-border text-fg-muted hover:text-fg hover:bg-surface-hover'
             }`}
           >
             Disbursement Transactions ({filteredTransactions.length})
@@ -828,7 +828,7 @@ export default function ExpensesPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] font-medium text-slate-500 uppercase tracking-wider">
+                <tr className="border-b border-border bg-bg-subtle text-[11px] font-medium text-fg-muted uppercase tracking-wider">
                   <th className="py-2.5 px-3">{t("Date")}</th>
                   <th className="py-2.5 px-3">{t("Title")}</th>
                   <th className="py-2.5 px-3">{t("Category")}</th>
@@ -839,15 +839,15 @@ export default function ExpensesPage() {
                   <th className="py-2.5 px-3 text-right">{t("Actions")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+              <tbody className="divide-y divide-border">
                 {loading ? (
                   <tr>
-                    <td colSpan={8} className="py-8 text-center text-slate-500 font-normal">
+                    <td colSpan={8} className="py-8 text-center text-fg-muted font-normal">
                       {t("Loading expenses...")}</td>
                   </tr>
                 ) : filteredExpenses.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="py-8 text-center text-slate-500 font-normal">
+                    <td colSpan={8} className="py-8 text-center text-fg-muted font-normal">
                       {t("No expense records match the current filters.")}</td>
                   </tr>
                 ) : (
@@ -858,39 +858,39 @@ export default function ExpensesPage() {
                     return (
                       <tr
                         key={exp.id}
-                        className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors"
+                        className="hover:bg-surface-hover transition-colors"
                       >
-                        <td className="py-2.5 px-3 font-normal text-slate-600 dark:text-slate-400 whitespace-nowrap">
+                        <td className="py-2.5 px-3 font-normal text-fg-muted whitespace-nowrap tabular-nums">
                           {exp.expense_date ? new Date(exp.expense_date).toLocaleDateString() : '-'}
                         </td>
                         <td className="py-2.5 px-3">
-                          <div className="font-medium text-slate-900 dark:text-white">
+                          <div className="font-medium text-fg">
                             {exp.title}
                           </div>
                           {exp.notes && (
-                            <div className="text-[11px] font-normal text-slate-500 dark:text-slate-400 truncate max-w-xs">
+                            <div className="text-[11px] font-normal text-fg-muted truncate max-w-xs">
                               {exp.notes}
                             </div>
                           )}
                         </td>
                         <td className="py-2.5 px-3">
-                          <span className="px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[11px] font-normal capitalize">
+                          <span className="magic-pill text-[11px] capitalize">
                             {exp.category}
                           </span>
                         </td>
-                        <td className="py-2.5 px-3 font-normal text-slate-600 dark:text-slate-300">
+                        <td className="py-2.5 px-3 font-normal text-fg-muted">
                           {exp.payee_name || '-'}
                           {exp.payee_type ? ` (${exp.payee_type})` : ''}
                         </td>
-                        <td className="py-2.5 px-3 text-right font-medium text-slate-900 dark:text-white whitespace-nowrap">
+                        <td className="py-2.5 px-3 text-right font-mono font-semibold text-fg whitespace-nowrap tabular-nums">
                           {exp.currency} {totalAmt.toLocaleString()}
                         </td>
-                        <td className="py-2.5 px-3 text-right font-normal text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                        <td className="py-2.5 px-3 text-right font-mono font-normal text-fg-muted whitespace-nowrap tabular-nums">
                           {exp.currency} {paidAmt.toLocaleString()}
                         </td>
                         <td className="py-2.5 px-3">
                           <span
-                            className={`px-2 py-0.5 rounded border text-[11px] font-medium capitalize ${getStatusBadge(
+                            className={`text-[11px] capitalize ${getStatusBadge(
                               exp.status
                             )}`}
                           >
@@ -903,7 +903,7 @@ export default function ExpensesPage() {
                               <button
                                 type="button"
                                 onClick={() => openDisbursePanel(exp)}
-                                className="px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-[11px] font-medium cursor-pointer"
+                                className="magic-btn-secondary px-2.5 py-1 text-[11px] cursor-pointer"
                               >
                                 {t("Pay")}</button>
                             )}
@@ -914,14 +914,14 @@ export default function ExpensesPage() {
                                   type="button"
                                   onClick={() => handleDeleteExpense(exp.id)}
                                   disabled={deletingId === exp.id}
-                                  className="px-2 py-1 rounded bg-secondary hover:bg-secondary text-white text-[11px] font-medium cursor-pointer"
+                                  className="magic-btn-primary px-2 py-1 text-[11px] cursor-pointer"
                                 >
                                   {deletingId === exp.id ? '...' : 'Confirm'}
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => setConfirmDeleteId(null)}
-                                  className="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-[11px] font-normal cursor-pointer"
+                                  className="magic-btn-secondary px-2 py-1 text-[11px] cursor-pointer"
                                 >
                                   {t("Cancel")}</button>
                               </div>
@@ -929,7 +929,7 @@ export default function ExpensesPage() {
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteId(exp.id)}
-                                className="p-1 rounded border border-slate-200 dark:border-slate-700 hover:bg-secondary/10 dark:hover:bg-secondary/90 text-slate-500 hover:text-secondary cursor-pointer"
+                                className="p-1.5 rounded border border-border hover:bg-primary-soft hover:border-primary-border text-fg-muted hover:text-primary transition-colors cursor-pointer"
                                 title={t("Delete expense")}
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -948,7 +948,7 @@ export default function ExpensesPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] font-medium text-slate-500 uppercase tracking-wider">
+                <tr className="border-b border-border bg-bg-subtle text-[11px] font-medium text-fg-muted uppercase tracking-wider">
                   <th className="py-2.5 px-3">{t("Date")}</th>
                   <th className="py-2.5 px-3">{t("Expense Item")}</th>
                   <th className="py-2.5 px-3">{t("Method")}</th>
@@ -957,41 +957,41 @@ export default function ExpensesPage() {
                   <th className="py-2.5 px-3">{t("Notes")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+              <tbody className="divide-y divide-border">
                 {loading ? (
                   <tr>
-                    <td colSpan={6} className="py-8 text-center text-slate-500 font-normal">
+                    <td colSpan={6} className="py-8 text-center text-fg-muted font-normal">
                       {t("Loading transactions...")}</td>
                   </tr>
                 ) : filteredTransactions.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-8 text-center text-slate-500 font-normal">
+                    <td colSpan={6} className="py-8 text-center text-fg-muted font-normal">
                       {t("No disbursement transactions found.")}</td>
                   </tr>
                 ) : (
                   filteredTransactions.map((tx) => (
                     <tr
                       key={tx.id}
-                      className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors"
+                      className="hover:bg-surface-hover transition-colors"
                     >
-                      <td className="py-2.5 px-3 font-normal text-slate-600 dark:text-slate-400 whitespace-nowrap">
+                      <td className="py-2.5 px-3 font-normal text-fg-muted whitespace-nowrap tabular-nums">
                         {tx.paid_at || tx.created_at
                           ? new Date(tx.paid_at || tx.created_at || '').toLocaleDateString()
                           : '-'}
                       </td>
-                      <td className="py-2.5 px-3 font-medium text-slate-900 dark:text-white">
+                      <td className="py-2.5 px-3 font-medium text-fg">
                         {tx.expense_title || `Expense #${tx.expense_id}`}
                       </td>
-                      <td className="py-2.5 px-3 font-normal text-slate-600 dark:text-slate-300 capitalize">
+                      <td className="py-2.5 px-3 font-normal text-fg-muted capitalize">
                         {(tx.payment_method || '-').replace('_', ' ')}
                       </td>
-                      <td className="py-2.5 px-3 font-normal text-slate-600 dark:text-slate-400">
+                      <td className="py-2.5 px-3 font-mono font-normal text-fg-muted">
                         {tx.payment_reference || '-'}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-medium text-primary dark:text-primary whitespace-nowrap">
+                      <td className="py-2.5 px-3 text-right font-mono font-semibold text-primary whitespace-nowrap tabular-nums">
                         {tx.currency} {Number(tx.amount || 0).toLocaleString()}
                       </td>
-                      <td className="py-2.5 px-3 font-normal text-slate-500 dark:text-slate-400 max-w-xs truncate">
+                      <td className="py-2.5 px-3 font-normal text-fg-muted max-w-xs truncate">
                         {tx.notes || '-'}
                       </td>
                     </tr>

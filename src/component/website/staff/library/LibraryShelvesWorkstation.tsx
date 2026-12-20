@@ -1,8 +1,11 @@
 'use client';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import useTranslation from 'next-translate/useTranslation';
-export default function LibraryShelvesWorkstation() {
+import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+export default function LibraryShelvesWorkstation({ isOfficer = false }: { isOfficer?: boolean }) {
   const { t } = useTranslation('common');
+    const { getApiEndpoint } = useTenantWebsite();
+    const libPrefix = isOfficer ? 'officer/library' : 'staff-panel/library';
     const [shelves, setShelves] = useState<any>([]);
     const [metrics, setMetrics] = useState<any>({});
     const [loading, setLoading] = useState<any>(true);
@@ -33,7 +36,7 @@ export default function LibraryShelvesWorkstation() {
     const loadShelves = useCallback(async () => {
         setLoading(true);
         try {
-            const url = `/api/library/shelves?search=${encodeURIComponent(searchTerm)}&status=${statusFilter}`;
+            const url = getApiEndpoint(`${libPrefix}/shelves?search=${encodeURIComponent(searchTerm)}&status=${statusFilter}`);
             const res = await fetch(url);
             const data = await res.json();
             if (data.success) {
@@ -98,7 +101,7 @@ export default function LibraryShelvesWorkstation() {
         setRosterShelf(shelf);
         setRosterLoading(true);
         try {
-            const res = await fetch(`/api/library/shelves?shelf_id=${shelf.id}`);
+            const res = await fetch(getApiEndpoint(`${libPrefix}/shelves?shelf_id=${shelf.id}`));
             const data = await res.json();
             if (data.success) {
                 setRosterShelf(data.shelf || shelf);
@@ -122,7 +125,7 @@ export default function LibraryShelvesWorkstation() {
         const method = modalMode === 'add' ? 'POST' : 'PUT';
         const payload = modalMode === 'add' ? formData : { ...formData, id: currentItem.id };
         try {
-            const res = await fetch('/api/library/shelves', {
+            const res = await fetch(getApiEndpoint(`${libPrefix}/shelves`), {
                 method,
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload),
@@ -152,7 +155,7 @@ export default function LibraryShelvesWorkstation() {
             return;
         setSubmitting(true);
         try {
-            const res = await fetch(`/api/library/shelves?id=${deleteTarget.id}`, { method: 'DELETE' });
+            const res = await fetch(getApiEndpoint(`${libPrefix}/shelves?id=${deleteTarget.id}`), { method: 'DELETE' });
             const data = await res.json();
             if (data.success) {
                 setFeedback({ type: 'success', message: data.message || 'Shelf deleted successfully.' });

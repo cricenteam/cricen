@@ -38,7 +38,7 @@ export default function ContactDetailPage({ params }: any) {
             if (showLoading)
                 setLoading(true);
             setError('');
-            const res = await fetch(`/api/marketing/developer/contacts/${contactId}`);
+            const res = await fetch(`/api/developer/contacts/${contactId}`);
             const data = await res.json();
             if (data.success && data.contact) {
                 setContact(data.contact);
@@ -73,7 +73,7 @@ export default function ContactDetailPage({ params }: any) {
         }
         setReplySending(true);
         try {
-            const res = await fetch('/api/marketing/developer/contacts/reply', {
+            const res = await fetch('/api/developer/contacts/reply', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -101,7 +101,7 @@ export default function ContactDetailPage({ params }: any) {
     const handleStatusChange = async (newStatus: any) => {
         setStatusLoading(true);
         try {
-            const res = await fetch('/api/marketing/developer/contacts', {
+            const res = await fetch('/api/developer/contacts', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -129,7 +129,7 @@ export default function ContactDetailPage({ params }: any) {
     const handleSaveNotes = async () => {
         setNotesSaving(true);
         try {
-            const res = await fetch('/api/marketing/developer/contacts', {
+            const res = await fetch('/api/developer/contacts', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -160,7 +160,7 @@ export default function ContactDetailPage({ params }: any) {
         
         setDeleting(true);
         try {
-            const res = await fetch(`/api/marketing/developer/contacts/${contact.id}`, {
+            const res = await fetch(`/api/developer/contacts/${contact.id}`, {
                 method: 'DELETE',
             });
             const data = await res.json();
@@ -185,52 +185,52 @@ export default function ContactDetailPage({ params }: any) {
         return <LoadingScreen fullScreen={false} label="Loading inquiry details..."/>;
     }
     if (error || !contact) {
-        return (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-12 text-center space-y-4">
-        <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">{error || 'Inquiry Not Found'}</h3>
-        <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+        return (<div className="w-full magic-card p-12 text-center space-y-4">
+        <h3 className="text-base font-semibold tracking-tight text-fg">{error || 'Inquiry Not Found'}</h3>
+        <p className="text-xs text-fg-muted max-w-md mx-auto">
           {t("The requested contact message could not be loaded or may have been deleted.")}</p>
-        <Link href="/developer/contacts" className="inline-block px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs transition-colors cursor-pointer">
+        <Link href="/developer/contacts" className="magic-btn-primary px-3 py-1.5 text-xs cursor-pointer">
           {t("Back to All Contacts")}</Link>
       </div>);
     }
     const isClosed = String(statusVal).toLowerCase() === 'closed';
     const isReplied = ['replied', 'resolved', 'closed'].includes(String(statusVal).toLowerCase());
     return (<div className="w-full space-y-4">
-      {actionNotice.text && (<div className={`p-3 rounded flex items-center justify-between text-xs font-medium transition-all ${actionNotice.type === 'error'
-                ? 'bg-secondary/10 border border-secondary/25 text-secondary dark:bg-secondary/90 dark:border-secondary dark:text-secondary/80'
-                : 'bg-primary/10 border border-primary/25 text-primary dark:bg-primary/90 dark:border-primary dark:text-primary/80'}`}>
+      {actionNotice.text && (<div className={`p-3 rounded-xl flex items-center justify-between text-xs font-medium transition-all ${actionNotice.type === 'error'
+                ? 'bg-primary-soft border border-primary-border text-primary'
+                : 'bg-secondary-soft border border-secondary-border text-secondary'}`}>
           <span>{actionNotice.text}</span>
-          <button onClick={() => setActionNotice({ text: '', type: '' })} className="text-xs text-slate-500 hover:text-slate-700 cursor-pointer">
+          <button onClick={() => setActionNotice({ text: '', type: '' })} className="text-xs text-fg-muted hover:text-fg cursor-pointer">
             {t("Dismiss")}</button>
         </div>)}
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4">
+      <div className="magic-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1.5">
-            <Link href="/developer/contacts" className="text-xs font-medium text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 transition-colors">
+            <Link href="/developer/contacts" className="text-xs font-medium text-fg-muted hover:text-fg transition-colors">
               {t("Contacts")}</Link>
-            <span className="text-slate-300 dark:text-slate-700">/</span>
-            <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">{t("Inquiry #")}{contact.id}</span>
+            <span className="text-border">/</span>
+            <span className="text-xs font-semibold text-fg tabular-nums">{t("Inquiry #")}{contact.id}</span>
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-100">{contact.subject}</h1>
-            <span className={`text-[9px] font-medium px-1.5 py-0.5 rounded border uppercase ${isReplied
-            ? 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary/80 dark:border-primary'
-            : 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary/80 dark:border-primary'}`}>
+            <h1 className="text-base sm:text-lg font-semibold tracking-tight text-fg">{contact.subject}</h1>
+            <span className={`magic-pill text-[9px] uppercase ${isReplied
+            ? 'magic-pill-secondary'
+            : 'magic-pill-primary'}`}>
               {statusVal}
             </span>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            {t("Received from")}{' '}<strong className="text-slate-800 dark:text-slate-200 font-medium">{contact.name}</strong> {t("on")}{' '}
+          <p className="text-xs text-fg-muted mt-1">
+            {t("Received from")}{' '}<strong className="text-fg font-medium">{contact.name}</strong> {t("on")}{' '}
             {new Date(contact.created_at).toLocaleString()}
           </p>
         </div>
 
         <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
           <div className="flex items-center gap-1.5">
-            <span className="text-xs font-medium text-slate-500">{t("Status")}{":"}</span>
-            <select value={statusVal} disabled={statusLoading} onChange={(e: any) => handleStatusChange(e.target.value)} className="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1 text-xs text-slate-800 dark:text-slate-100 font-medium focus:outline-none focus:border-slate-800 cursor-pointer">
+            <span className="text-xs font-medium text-fg-muted">{t("Status")}{":"}</span>
+            <select value={statusVal} disabled={statusLoading} onChange={(e: any) => handleStatusChange(e.target.value)} className="input-style w-auto px-2.5 py-1 text-xs font-medium cursor-pointer">
               <option value="new">{t("New")}</option>
               <option value="read">{t("Read")}</option>
               <option value="in_progress">{t("In Progress")}</option>
@@ -239,94 +239,94 @@ export default function ContactDetailPage({ params }: any) {
             </select>
           </div>
 
-          <button type="button" onClick={() => fetchContact(true)} className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors cursor-pointer">
+          <button type="button" onClick={() => fetchContact(true)} className="magic-btn-secondary px-2.5 py-1 text-xs cursor-pointer">
             {t("Refresh")}</button>
 
-          {canDelete && (confirmDeleteEntity ? (<span className="inline-flex items-center gap-1.5"><button type="button" onClick={handleDelete} className="px-2.5 py-1 rounded bg-secondary text-white text-xs font-medium cursor-pointer">{t("Confirm Delete")}</button><button type="button" onClick={() => setConfirmDeleteEntity(false)} className="px-2.5 py-1 rounded border border-slate-300 text-slate-600 text-xs cursor-pointer">{t("Cancel")}</button></span>) : (<button type="button" onClick={() => setConfirmDeleteEntity(true)} className="px-2.5 py-1 rounded border border-secondary/25 dark:border-secondary text-secondary bg-secondary/10 dark:bg-secondary/90 hover:bg-secondary/10 text-xs font-medium transition-colors cursor-pointer disabled:opacity-50">
+          {canDelete && (confirmDeleteEntity ? (<span className="inline-flex items-center gap-1.5"><button type="button" onClick={handleDelete} disabled={deleting} className="magic-btn-primary px-2.5 py-1 text-xs cursor-pointer">{t("Confirm Delete")}</button><button type="button" onClick={() => setConfirmDeleteEntity(false)} className="magic-btn-secondary px-2.5 py-1 text-xs cursor-pointer">{t("Cancel")}</button></span>) : (<button type="button" onClick={() => setConfirmDeleteEntity(true)} className="px-2.5 py-1 rounded-md border border-primary-border text-primary bg-primary-soft hover:bg-primary hover:text-light text-xs font-medium transition-colors cursor-pointer disabled:opacity-50">
               {t("Delete")}</button>))}
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-3">
-          <h2 className="text-[10px] font-semibold text-slate-400 uppercase">
+        <div className="magic-card p-4 space-y-3">
+          <h2 className="text-[10px] font-semibold text-fg-subtle uppercase">
             {t("Sender Information")}</h2>
 
           <div className="space-y-2 text-xs">
             <div>
-              <span className="font-semibold text-slate-900 dark:text-slate-100 block">{contact.name}</span>
-              <span className="text-[11px] text-slate-400">{t("Inquiry Sender")}</span>
+              <span className="font-semibold text-fg block">{contact.name}</span>
+              <span className="text-[11px] text-fg-subtle">{t("Inquiry Sender")}</span>
             </div>
 
             <div>
-              <a href={`mailto:${contact.email}`} className="font-mono text-slate-800 dark:text-slate-200 hover:underline break-all block">
+              <a href={`mailto:${contact.email}`} className="font-mono text-primary hover:underline break-all block">
                 {contact.email}
               </a>
             </div>
 
             {contact.phone && (<div>
-                <span className="font-mono text-slate-700 dark:text-slate-300">{contact.phone}</span>
+                <span className="font-mono text-fg">{contact.phone}</span>
               </div>)}
 
             {contact.institution && (<div>
-                <span className="text-slate-700 dark:text-slate-300 font-medium">{contact.institution}</span>
-                <span className="text-[11px] text-slate-400 block">{t("Institution / Company")}</span>
+                <span className="text-fg font-medium">{contact.institution}</span>
+                <span className="text-[11px] text-fg-subtle block">{t("Institution / Company")}</span>
               </div>)}
           </div>
 
-          <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
-            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+          <div className="pt-3 border-t border-border space-y-2">
+            <label className="block text-xs font-medium text-fg">
               {t("Staff Internal Notes")}</label>
-            <textarea rows={3} value={adminNotes} onChange={(e: any) => setAdminNotes(e.target.value)} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded p-2 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-slate-800 resize-none"/>
-            <button type="button" disabled={notesSaving} onClick={handleSaveNotes} className="w-full py-1.5 px-3 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors cursor-pointer">
+            <textarea rows={3} value={adminNotes} onChange={(e: any) => setAdminNotes(e.target.value)} className="input-style p-2 text-xs resize-none"/>
+            <button type="button" disabled={notesSaving} onClick={handleSaveNotes} className="w-full magic-btn-secondary py-1.5 px-3 text-xs cursor-pointer">
               {notesSaving ? 'Saving...' : 'Save Internal Note'}
             </button>
           </div>
         </div>
 
         <div className="md:col-span-2 space-y-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-2">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
-              <h2 className="text-xs font-semibold text-slate-800 dark:text-slate-200">{t("Inquiry Message")}</h2>
-              <span className="text-xs text-slate-400">
+          <div className="magic-card p-4 space-y-2">
+            <div className="flex items-center justify-between pb-2 border-b border-border">
+              <h2 className="text-xs font-semibold text-fg">{t("Inquiry Message")}</h2>
+              <span className="text-xs text-fg-subtle tabular-nums">
                 {new Date(contact.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
               </span>
             </div>
-            <div className="bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 p-3 rounded text-xs text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-wrap">
+            <div className="bg-bg-subtle border border-border p-3 rounded-lg text-xs text-fg leading-relaxed whitespace-pre-wrap">
               {contact.message}
             </div>
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4">
-            <div className="flex items-center justify-between pb-2 mb-3 border-b border-slate-100 dark:border-slate-800">
-              <h3 className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+          <div className="magic-card p-4">
+            <div className="flex items-center justify-between pb-2 mb-3 border-b border-border">
+              <h3 className="text-xs font-semibold text-fg">
                 {isClosed ? 'Sent Reply (Closed)' : isReplied ? 'Previous Response / Send Follow-Up' : 'Compose Email Reply'}
               </h3>
-              {contact.replied_by_name && (<span className="text-[11px] text-slate-400">
-                  {t("Last reply by")}{":"}{' '}<span className="font-medium text-slate-700 dark:text-slate-300">{contact.replied_by_name}</span>
+              {contact.replied_by_name && (<span className="text-[11px] text-fg-subtle">
+                  {t("Last reply by")}{":"}{' '}<span className="font-medium text-fg">{contact.replied_by_name}</span>
                 </span>)}
             </div>
 
             {isClosed ? (<div className="space-y-3">
-                <div className="p-3 rounded bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-wrap">
+                <div className="p-3 rounded-lg bg-bg-subtle border border-border text-xs text-fg leading-relaxed whitespace-pre-wrap">
                   {contact.reply || 'This contact inquiry has been closed.'}
                 </div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                <p className="text-[11px] text-fg-muted">
                   {t("This contact inquiry has been replied to and closed. Allowed developers can view this record in read-only mode.")}</p>
               </div>) : (<form onSubmit={handleSendReply} className="space-y-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-medium text-fg mb-1.5">
                     {t("Email Message to")}{' '}{contact.email}
                   </label>
-                  <textarea rows={5} required value={replyText} onChange={(e: any) => setReplyText(e.target.value)} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded p-2.5 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-slate-800 resize-none"/>
+                  <textarea rows={5} required value={replyText} onChange={(e: any) => setReplyText(e.target.value)} className="input-style p-2.5 text-xs resize-none"/>
                 </div>
 
                 <div className="flex items-center justify-between gap-3 pt-1">
-                  <span className="text-[11px] text-slate-400">
+                  <span className="text-[11px] text-fg-subtle">
                     {t("Automatically sends as: Dear")}{' '}{contact.name || 'Name'}, your message, - Disibin
                   </span>
 
-                  <button type="submit" disabled={replySending || !replyText.trim() || !canReply} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white text-xs font-medium transition-colors cursor-pointer">
+                  <button type="submit" disabled={replySending || !replyText.trim() || !canReply} className="magic-btn-primary px-3.5 py-1.5 disabled:opacity-40 text-xs cursor-pointer">
                     {replySending ? 'Sending...' : 'Send Email Reply & Close'}
                   </button>
                 </div>

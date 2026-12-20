@@ -1,11 +1,14 @@
 'use client';
 import { useState } from 'react';
 import useTranslation from 'next-translate/useTranslation';
+import { homeSubscribeNewsletter } from 'src/app/(home)/api';
+
 export default function SubscribeForm({ source = 'HOME_FOOTER' }: any) {
   const { t } = useTranslation('common');
   const [email, setEmail] = useState<any>('');
   const [loading, setLoading] = useState<any>(false);
   const [status, setStatus] = useState<any>({ type: '', message: '' });
+
   const handleSubmit = async (e: any) => {
     e.preventDefault();
     const cleanEmail = email.trim().toLowerCase();
@@ -21,83 +24,76 @@ export default function SubscribeForm({ source = 'HOME_FOOTER' }: any) {
     setLoading(true);
     setStatus({ type: '', message: '' });
     try {
-      const res = await fetch('/api/marketing/subscribers', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: cleanEmail, source }),
-      });
-      const data = await res.json().catch(() => ({
-        success: false,
-        error: t('Subscription request failed.'),
-      }));
-      if (res.ok && data.success) {
+      const { ok, data } = await homeSubscribeNewsletter(cleanEmail, source);
+      if (ok && data.success) {
         if (data.alreadySubscribed) {
           setStatus({
             type: 'info',
             message: data.message ? t(data.message) : t("You're already subscribed! Thanks for staying connected."),
           });
-        }
-        else {
+        } else {
           setStatus({
             type: 'success',
             message: data.message ? t(data.message) : t('Thank you for subscribing! Check your inbox soon.'),
           });
           setEmail('');
         }
-      }
-      else {
+      } else {
         setStatus({
           type: 'error',
           message: data.error || data.message ? t(data.error || data.message) : t('Something went wrong. Please try again.'),
         });
       }
-    }
-    catch (_: any) {
+    } catch {
       setStatus({
         type: 'error',
         message: t('Network connection error. Please try again later.'),
       });
-    }
-    finally {
+    } finally {
       setLoading(false);
     }
   };
+
   return (<div className="w-full space-y-3">
     <div className="space-y-1">
-      <div className="flex items-center gap-2">
-
-        <h4 className="text-base sm:text-lg md:text-2xl uppercase font-semibold text-white tracking-tight">
-          {t("Stay Updated")}</h4>
-      </div>
-      <p className="text-xs text-slate-300 dark:text-primary leading-relaxed font-normal">
-        {t("Get creator insights, new theme drops, and product release updates right to your inbox.")}</p>
+      <h4 className="text-base sm:text-lg font-semibold text-fg tracking-tight">
+        {t("Stay Updated")}
+      </h4>
+      <p className="text-xs sm:text-sm text-fg-muted leading-relaxed font-normal">
+        {t("Get creator insights, new theme drops, and product release updates right to your inbox.")}
+      </p>
     </div>
 
     <form onSubmit={handleSubmit} className="space-y-2">
       <div className="flex flex-col sm:flex-row items-stretch gap-2">
-        <input type="email" required value={email} onChange={(e: any) => {
-          setEmail(e.target.value);
-          if (status.type)
-            setStatus({ type: '', message: '' });
-        }} aria-label={t("Email for newsletter subscription")} className="flex-1 px-3 py-2 rounded bg-secondary-dark text-lg border border-slate-700 text-white placeholder-primary font-normal focus:outline-none focus:border-primary transition-colors" />
+        <input
+          type="email"
+          required
+          value={email}
+          placeholder="you@institution.edu"
+          onChange={(e: any) => {
+            setEmail(e.target.value);
+            if (status.type) setStatus({ type: '', message: '' });
+          }}
+          aria-label={t("Email for newsletter subscription")}
+          className="input-style flex-1"
+        />
 
-        <button type="submit" disabled={loading} className="px-4 py-2 rounded bg-white hover:bg-slate-100 text-slate-900 text-xs font-semibold transition-colors disabled:opacity-60 cursor-pointer shrink-0">
+        <button type="submit" disabled={loading} className="magic-btn-primary text-xs sm:text-sm disabled:opacity-60 cursor-pointer shrink-0">
           {loading ? t('Joining...') : `${t('Join Free')} →`}
         </button>
       </div>
 
-      {status.message && (<div role="alert" className={`p-2.5 rounded text-xs flex items-start gap-2 border font-medium ${status.type === 'success'
-        ? 'bg-primary/20 border-primary/40 text-white'
+      {status.message && (<div role="alert" className={`p-2.5 rounded-md text-xs flex items-start gap-2 border font-medium ${status.type === 'success'
+        ? 'bg-secondary-soft border-secondary-border text-fg'
         : status.type === 'info'
-          ? 'bg-white/10 border-white/25 text-white'
-          : 'bg-secondary-dark/80 border-white/30 text-white'}`}>
-        <span className="text-[10px] uppercase font-semibold px-1 py-0.2 rounded bg-white/10 shrink-0">
+          ? 'bg-surface-muted border-border text-fg'
+          : 'bg-primary-soft border-primary-border text-primary'}`}>
+        <span className="magic-pill text-[10px] uppercase shrink-0">
           {status.type === 'success' ? t('Success') : status.type === 'info' ? t('Info') : t('Alert')}
         </span>
         <span className="leading-snug">{status.message}</span>
       </div>)}
-
-
     </form>
   </div>);
 }

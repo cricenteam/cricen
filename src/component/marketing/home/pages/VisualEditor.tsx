@@ -273,13 +273,13 @@ const VisualEditor: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-white text-slate-700 flex flex-col md:flex-row font-sans select-none">
+    <div className="min-h-screen bg-bg text-fg flex flex-col md:flex-row font-sans select-none border-b border-border">
       {/* Sidebar / Mobile Top Palette */}
-      <aside className="w-full md:w-64 lg:w-72 bg-slate-50 border-b md:border-b-0 md:border-r border-slate-200 p-4 sm:p-5 flex flex-col shrink-0 md:sticky md:top-0 md:h-screen overflow-y-auto">
+      <aside className="w-full md:w-64 lg:w-72 bg-bg-subtle border-b md:border-b-0 md:border-r border-border p-4 sm:p-5 flex flex-col shrink-0 md:sticky md:top-0 md:h-screen overflow-y-auto">
         <div className="flex items-center justify-between md:justify-center mb-3 sm:mb-4">
-          <h2 className="text-sm font-medium text-slate-600">
+          <h2 className="text-sm font-medium text-fg-muted tracking-tight">
             {t("Layout Elements")}</h2>
-          <span className="text-[11px] text-slate-400 md:hidden">
+          <span className="text-[11px] text-fg-subtle md:hidden">
             {t("Tap or drag")}</span>
         </div>
 
@@ -293,9 +293,9 @@ const VisualEditor: React.FC = () => {
                 onClick={() => handleQuickAdd(item)}
                 onDragStart={(e) => handleSidebarDragStart(e, item)}
                 onDragEnd={resetDragState}
-                className="w-full py-2.5 sm:py-3.5 px-3 sm:px-4 bg-white border border-slate-400 rounded-md shadow-xs flex items-center justify-center gap-2 text-xs sm:text-sm font-medium text-slate-700 cursor-grab active:cursor-grabbing hover:border-slate-700 hover:shadow-sm active:scale-[0.98] transition"
+                className="w-full py-2.5 sm:py-3 px-3 sm:px-4 bg-surface border border-border rounded-md flex items-center justify-center gap-2 text-xs sm:text-sm font-medium text-fg cursor-grab active:cursor-grabbing hover:border-border-hover hover:bg-surface-hover active:scale-[0.98] transition"
               >
-                <Icon className="w-4 h-4 text-slate-500 shrink-0" />
+                <Icon className="w-4 h-4 text-fg-muted shrink-0" />
                 <span className="truncate">{t(item.label)}</span>
               </div>
             );
@@ -303,8 +303,8 @@ const VisualEditor: React.FC = () => {
         </div>
 
         {/* Content / Text Element Section */}
-        <div className="mt-4 pt-4 border-t border-slate-200">
-          <h3 className="text-center text-xs font-medium text-slate-500 mb-2.5">
+        <div className="mt-4 pt-4 border-t border-border">
+          <h3 className="text-center text-xs font-medium text-fg-muted mb-2.5">
             {t("Content Elements")}</h3>
           <div
             draggable
@@ -325,25 +325,25 @@ const VisualEditor: React.FC = () => {
               setElements((prev) => [...prev, textBlock]);
               setEditingBoxId(textBlock.columns[0].id);
             }}
-            className="w-full py-2.5 sm:py-3 px-4 bg-white border border-slate-400 rounded-md shadow-xs flex items-center justify-center gap-2 text-xs sm:text-sm font-medium text-slate-700 cursor-grab active:cursor-grabbing hover:border-slate-700 hover:shadow-sm transition"
+            className="w-full py-2.5 sm:py-3 px-4 bg-surface border border-border rounded-md flex items-center justify-center gap-2 text-xs sm:text-sm font-medium text-fg cursor-grab active:cursor-grabbing hover:border-border-hover hover:bg-surface-hover transition"
           >
-            <FiType className="w-4 h-4 text-slate-500 shrink-0" />
+            <FiType className="w-4 h-4 text-fg-muted shrink-0" />
             <span>{t("Add Text")}</span>
           </div>
         </div>
 
-        <p className="hidden md:block mt-5 text-xs text-slate-400 text-center leading-relaxed">
+        <p className="hidden md:block mt-5 text-xs text-fg-subtle text-center leading-relaxed">
           {t("Click any box on the canvas to write directly, or drag")}{' '}
-          <strong className="font-medium text-slate-500">{t("Add Text")}</strong> {t("into a column.")}</p>
+          <strong className="font-medium text-fg-muted">{t("Add Text")}</strong> {t("into a column.")}</p>
       </aside>
 
       {/* Main Canvas */}
       <main
-        className="flex-1 p-3 sm:p-6 bg-white overflow-y-auto"
+        className="flex-1 p-3 sm:p-6 bg-bg overflow-y-auto"
         onDragOver={(e: React.DragEvent<HTMLElement>) => e.preventDefault()}
         onDrop={(e) => handleDrop(e, elements.length)}
       >
-        <div className="max-w-4xl mx-auto border border-slate-200 rounded-md p-3 sm:p-5 min-h-[460px] sm:min-h-[560px] space-y-3 sm:space-y-4">
+        <div className="max-w-4xl mx-auto border border-border rounded-xl p-3 sm:p-5 min-h-[460px] sm:min-h-[560px] space-y-3 sm:space-y-4 bg-surface">
           {elements.map((el, index) => (
             <div
               key={el.id}
@@ -353,13 +353,13 @@ const VisualEditor: React.FC = () => {
                 e.preventDefault()
               }
               onDrop={(e) => handleDrop(e, index)}
-              className={`group bg-slate-50/80 border border-slate-300 rounded p-3 sm:p-4 transition ${draggedIndex === index ? 'opacity-40' : 'opacity-100'
+              className={`group bg-surface-muted border border-border rounded-lg p-3 sm:p-4 transition ${draggedIndex === index ? 'opacity-40' : 'opacity-100'
                 }`}
             >
               {/* Row / Block Header */}
               <div className="flex items-center justify-between gap-2 mb-2.5 sm:mb-3">
-                <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
-                  <FiMove className="w-3.5 h-3.5 cursor-grab text-slate-400 shrink-0" />
+                <div className="flex items-center gap-1.5 text-xs font-medium text-fg-muted">
+                  <FiMove className="w-3.5 h-3.5 cursor-grab text-fg-subtle shrink-0" />
                   <span>{t(el.label)}</span>
                 </div>
 
@@ -368,7 +368,7 @@ const VisualEditor: React.FC = () => {
                     type="button"
                     onClick={() => moveElement(index, 'up')}
                     disabled={index === 0}
-                    className="p-1 rounded bg-white border border-slate-300 text-slate-500 hover:bg-slate-100 disabled:opacity-30 md:hidden"
+                    className="p-1 rounded bg-surface border border-border text-fg-muted hover:bg-surface-hover disabled:opacity-30 md:hidden"
                     title={t("Move Up")}
                   >
                     <FiArrowUp className="w-3 h-3" />
@@ -377,7 +377,7 @@ const VisualEditor: React.FC = () => {
                     type="button"
                     onClick={() => moveElement(index, 'down')}
                     disabled={index === elements.length - 1}
-                    className="p-1 rounded bg-white border border-slate-300 text-slate-500 hover:bg-slate-100 disabled:opacity-30 md:hidden"
+                    className="p-1 rounded bg-surface border border-border text-fg-muted hover:bg-surface-hover disabled:opacity-30 md:hidden"
                     title={t("Move Down")}
                   >
                     <FiArrowDown className="w-3 h-3" />
@@ -386,7 +386,7 @@ const VisualEditor: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => addColumn(el.id)}
-                      className="text-[11px] flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-600 hover:bg-slate-100"
+                      className="text-[11px] flex items-center gap-1 px-2 py-0.5 rounded bg-surface border border-border text-fg-muted hover:bg-surface-hover"
                       title={t("Add Column")}
                     >
                       <FiPlus className="w-3 h-3" /> {t("Col")}</button>
@@ -394,7 +394,7 @@ const VisualEditor: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => removeElement(el.id)}
-                    className="p-1 rounded bg-white border border-slate-300 text-slate-500 hover:text-secondary hover:border-secondary/40"
+                    className="p-1 rounded bg-surface border border-border text-fg-muted hover:text-primary hover:border-primary-border"
                     title={t("Remove")}
                   >
                     <FiTrash2 className="w-3 h-3" />
@@ -428,11 +428,11 @@ const VisualEditor: React.FC = () => {
                         if (hoveredBoxId === box.id) setHoveredBoxId(null);
                       }}
                       onDrop={(e) => handleBoxDrop(e, el.id, box.id)}
-                      className={`relative bg-white border rounded min-h-[84px] sm:min-h-[104px] p-3 flex flex-col justify-center transition cursor-text ${isEditing
-                          ? 'border-slate-700 ring-2 ring-slate-200'
+                      className={`relative bg-surface border rounded-md min-h-[84px] sm:min-h-[104px] p-3 flex flex-col justify-center transition cursor-text ${isEditing
+                          ? 'border-primary ring-2 ring-[var(--ring)]'
                           : isHoveredForText
-                            ? 'border-dashed border-slate-700 bg-slate-50'
-                            : 'border-slate-300 hover:border-slate-400'
+                            ? 'border-dashed border-primary bg-primary-soft'
+                            : 'border-border hover:border-border-hover'
                         }`}
                     >
                       {isEditing ? (
@@ -448,14 +448,14 @@ const VisualEditor: React.FC = () => {
                           onKeyDown={(e) => {
                             if (e.key === 'Escape') setEditingBoxId(null);
                           }}
-                          className="w-full h-full resize-none bg-transparent text-xs sm:text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none select-text"
+                          className="w-full h-full resize-none bg-transparent text-xs sm:text-sm text-fg placeholder:text-fg-subtle focus:outline-none select-text"
                         />
                       ) : box.text.trim() ? (
-                        <div className="w-full text-left text-xs sm:text-sm text-slate-700 whitespace-pre-wrap break-words">
+                        <div className="w-full text-left text-xs sm:text-sm text-fg whitespace-pre-wrap break-words">
                           {box.text}
                         </div>
                       ) : (
-                        <div className="flex items-center justify-center gap-1.5 text-xs text-slate-400">
+                        <div className="flex items-center justify-center gap-1.5 text-xs text-fg-subtle">
                           <span>{box.placeholder.startsWith('Column ') ? `${t('Column')} ${box.placeholder.slice(7)}` : t(box.placeholder)}</span>
                           <FiEdit2 className="w-3 h-3 opacity-60" />
                         </div>
@@ -475,9 +475,9 @@ const VisualEditor: React.FC = () => {
             }}
             onDragLeave={() => setIsOverDropZone(false)}
             onDrop={(e) => handleDrop(e, elements.length)}
-            className={`h-20 sm:h-24 rounded border-2 border-dashed flex items-center justify-center text-xs text-center px-4 transition ${isOverDropZone || draggedItem || draggedTextTool
-                ? 'border-slate-500 bg-slate-50 text-slate-600 font-medium'
-                : 'border-slate-400 text-slate-400 md:text-transparent'
+            className={`h-20 sm:h-24 rounded-md border border-dashed flex items-center justify-center text-xs text-center px-4 transition ${isOverDropZone || draggedItem || draggedTextTool
+                ? 'border-primary bg-primary-soft text-fg font-medium'
+                : 'border-border text-fg-subtle md:text-transparent'
               }`}
           >
             {t("Drop or tap an element to add here")}</div>

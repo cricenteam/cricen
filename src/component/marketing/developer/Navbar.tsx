@@ -60,7 +60,7 @@ export default function AdminNavbar({ onToggleSidebar, currentUser = null }: any
             setIsSearching(true);
             try {
                 const res = await fetch(
-                    `/api/marketing/developer/module-search?q=${encodeURIComponent(currentQuery)}`,
+                    `/api/developer/module-search?q=${encodeURIComponent(currentQuery)}`,
                     { signal: controller.signal }
                 );
                 if (res.ok) {
@@ -172,7 +172,7 @@ export default function AdminNavbar({ onToggleSidebar, currentUser = null }: any
 
     const handleLogout = async () => {
         try {
-            await fetch('/api/marketing/developer/me/logout', {
+            await fetch('/api/developer/me/logout', {
                 method: 'POST',
             });
         }
@@ -185,14 +185,14 @@ export default function AdminNavbar({ onToggleSidebar, currentUser = null }: any
         if (!searchOpen) {
             return null;
         }
-        return (<div role="listbox" aria-label={t("Allowed developer modules")} className="absolute left-0 right-0 top-full mt-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-lg overflow-hidden z-50">
-            <div className="px-2.5 py-1.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between text-[10px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">
+        return (<div role="listbox" aria-label={t("Allowed developer modules")} className="absolute left-0 right-0 top-full mt-1.5 rounded-xl border border-border bg-surface overflow-hidden z-50">
+            <div className="px-3 py-1.5 border-b border-border bg-surface-muted flex items-center justify-between text-[10px] font-medium uppercase tracking-wider text-fg-subtle tabular-nums">
                 <span>Allowed Modules ({filteredModules.length}){isSearching ? ' · Searching...' : ''}</span>
                 <span className="hidden sm:inline font-normal normal-case">{t("↑↓ navigate · ↵ open · Esc close")}</span>
             </div>
 
-            <div className="max-h-72 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/70">
-                {filteredModules.length === 0 ? (<div className="px-3 py-5 text-center text-xs text-slate-500 dark:text-slate-400">
+            <div className="max-h-72 overflow-y-auto divide-y divide-border">
+                {filteredModules.length === 0 ? (<div className="px-3 py-5 text-center text-xs text-fg-muted">
                     {t("No allowed modules match &ldquo")}{";"}{searchQuery}{t("&rdquo")}{";."}</div>) : (filteredModules.map((item: any, idx: number) => {
                     const Icon = getDeveloperModuleIcon(item.iconKey);
                     const isSelected = idx === safeActiveIndex;
@@ -200,10 +200,10 @@ export default function AdminNavbar({ onToggleSidebar, currentUser = null }: any
                         e.preventDefault();
                         handleSelectModule(item.href);
                     }} className={`w-full flex items-center justify-between gap-2 px-3 py-2 text-left transition-colors cursor-pointer ${isSelected
-                        ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white'
-                        : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60'}`}>
+                        ? 'bg-primary-soft text-primary'
+                        : 'text-fg-muted hover:bg-surface-hover hover:text-fg'}`}>
                         <div className="flex items-center gap-2.5 min-w-0">
-                            {Icon && <Icon className={`w-3.5 h-3.5 shrink-0 ${isSelected ? 'text-slate-900 dark:text-white' : 'text-slate-400 dark:text-slate-500'}`} />}
+                            {Icon && <Icon className={`w-3.5 h-3.5 shrink-0 ${isSelected ? 'text-primary' : 'text-fg-subtle'}`} />}
                             <span className="text-xs font-medium truncate">{item.label}</span>
                         </div>
                     </button>);
@@ -212,15 +212,15 @@ export default function AdminNavbar({ onToggleSidebar, currentUser = null }: any
         </div>);
     };
 
-    return (<header ref={searchContainerRef} className="w-full bg-white dark:bg-slate-900 sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800">
-        <nav className="w-full flex flex-row items-center justify-between gap-2 px-4 lg:px-6 h-16">
+    return (<header ref={searchContainerRef} className="w-full glass sticky top-0 z-30 border-b border-border">
+        <nav className="w-full flex flex-row items-center justify-between gap-2 px-4 lg:px-6 h-14">
             <div className="flex items-center gap-2.5 shrink-0">
-                <button type="button" onClick={onToggleSidebar} className="md:hidden inline-flex items-center gap-1.5 text-xs font-normal text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 px-2 py-1 rounded hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer" aria-label={t("Toggle navigation")}>
+                <button type="button" onClick={onToggleSidebar} className="md:hidden magic-btn-secondary px-2 py-1 text-xs" aria-label={t("Toggle navigation")}>
                     <FiMenu className="w-3.5 h-3.5" />
                     <span className="sr-only sm:not-sr-only">{t("Menu")}</span>
                 </button>
-                <Link href="/developer" className="inline-flex items-center gap-2 text-sm font-medium text-slate-900 dark:text-white hover:opacity-90 transition-opacity">
-                    <span className="inline-flex items-center justify-center w-6 h-6 rounded bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 shrink-0">
+                <Link href="/developer" className="inline-flex items-center gap-2 text-sm font-semibold tracking-tight text-fg hover:opacity-90 transition-opacity">
+                    <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-primary text-light shrink-0">
                         <FiBox className="w-3.5 h-3.5" />
                     </span>
                     <span className="truncate max-w-[140px] sm:max-w-none">{t("Developer")}</span>
@@ -229,19 +229,19 @@ export default function AdminNavbar({ onToggleSidebar, currentUser = null }: any
 
             <div className="hidden sm:block relative flex-1 max-w-sm lg:max-w-md mx-2">
                 <div className="relative flex items-center">
-                    <FiSearch className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-2.5 pointer-events-none" />
+                    <FiSearch className="w-3.5 h-3.5 text-fg-subtle absolute left-2.5 pointer-events-none"
                     <input ref={searchInputRef} type="text" value={searchQuery} onFocus={() => setSearchOpen(true)} onChange={(e) => {
                         setSearchQuery(e.target.value);
                         setSearchOpen(true);
                         setActiveIndex(0);
-                    }} onKeyDown={handleSearchKeyDown} placeholder={t("Search allowed modules...")} aria-label={t("Search allowed modules")} className="w-full pl-8 pr-16 py-1 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-slate-400 dark:focus:border-slate-500 focus:bg-white dark:focus:bg-slate-900 transition-colors" />
+                    }} onKeyDown={handleSearchKeyDown} placeholder={t("Search allowed modules...")} aria-label={t("Search allowed modules")} className="input-style w-full pl-8 pr-16 py-1.5 text-xs" />
                     {searchQuery ? (<button type="button" onClick={() => {
                         setSearchQuery('');
                         setActiveIndex(0);
                         searchInputRef.current?.focus();
-                    }} className="absolute right-2 p-0.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer" aria-label={t("Clear search")}>
+                    }} className="absolute right-2 p-0.5 text-fg-subtle hover:text-fg cursor-pointer" aria-label={t("Clear search")}>
                         <FiX className="w-3.5 h-3.5" />
-                    </button>) : (<kbd className="absolute right-2 pointer-events-none inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded">
+                    </button>) : (<kbd className="absolute right-2 pointer-events-none inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono text-fg-subtle bg-surface border border-border rounded">
                         Ctrl+K
                     </kbd>)}
                 </div>
@@ -261,50 +261,50 @@ export default function AdminNavbar({ onToggleSidebar, currentUser = null }: any
                         }
                         return next;
                     });
-                }} className="sm:hidden inline-flex items-center justify-center p-1.5 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer" title={t("Search allowed modules (Ctrl+K)")} aria-label={t("Search allowed modules")}>
+                }} className="sm:hidden magic-btn-secondary p-1.5" title={t("Search allowed modules (Ctrl+K)")} aria-label={t("Search allowed modules")}>
                     <FiSearch className="w-3.5 h-3.5" />
                 </button>
 
                 <LanguageSwitcher scope="platform" variant="compact" />
-                <button type="button" onClick={toggleTheme} className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-normal cursor-pointer" title={`Switch to ${isDark ? 'Light' : 'Dark'} mode`} aria-label={`Switch to ${isDark ? 'Light' : 'Dark'} mode`}>
+                <button type="button" onClick={toggleTheme} className="magic-btn-secondary px-2 sm:px-2.5 py-1 text-xs" title={`Switch to ${isDark ? 'Light' : 'Dark'} mode`} aria-label={`Switch to ${isDark ? 'Light' : 'Dark'} mode`}>
                     {isDark ? <FiSun className="w-3.5 h-3.5" /> : <FiMoon className="w-3.5 h-3.5" />}
                     <span className="hidden lg:inline">{isDark ? 'Light' : 'Dark'}</span>
                 </button>
 
                 <NotificationBellControl
-                    apiUrl={currentUser?.id ? '/api/marketing/developer/notifications' : null}
+                    apiUrl={currentUser?.id ? '/api/developer/notifications' : null}
                     room={currentUser?.id ? `developer:${currentUser.id}` : null}
                     socketEvent="developer:notification"
                     storageKey={`dev_${currentUser?.id || 'guest'}`}
                     pageHref="/developer/notifications"
                 />
 
-                <Link href="/developer/profile" className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 text-xs font-normal text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800" title="My Profile">
-                    <FiUser className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
+                <Link href="/developer/profile" className="hidden sm:inline-flex magic-btn-secondary px-2.5 py-1 text-xs" title="My Profile">
+                    <FiUser className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
                     <span className="max-w-[120px] truncate">{currentUser?.name || currentUser?.email || 'Profile'}</span>
                 </Link>
 
-                <Link href="/developer/settings" className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-normal" title="Settings" aria-label="Settings">
+                <Link href="/developer/settings" className="magic-btn-secondary px-2 sm:px-2.5 py-1 text-xs" title="Settings" aria-label="Settings">
                     <FiSettings className="w-3.5 h-3.5" />
                     <span className="hidden md:inline">{t("Settings")}</span>
                 </Link>
 
-                <button type="button" onClick={handleLogout} className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-900 hover:text-white dark:hover:bg-white dark:hover:text-slate-900 text-xs font-normal transition-colors cursor-pointer" title={t("Log Out")} aria-label={t("Log Out")}>
+                <button type="button" onClick={handleLogout} className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-md border border-border text-fg-muted hover:bg-primary hover:text-light hover:border-primary text-xs font-medium transition-colors cursor-pointer" title={t("Log Out")} aria-label={t("Log Out")}>
                     <FiLogOut className="w-3.5 h-3.5" />
                     <span className="hidden md:inline">{t("Log Out")}</span>
                 </button>
             </div>
         </nav>
 
-        {mobileSearchOpen && (<div className="sm:hidden px-4 pb-2.5 pt-1 border-t border-slate-100 dark:border-slate-800">
+        {mobileSearchOpen && (<div className="sm:hidden px-4 pb-2.5 pt-1 border-t border-border bg-surface">
             <div className="relative flex items-center">
-                <FiSearch className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-2.5 pointer-events-none" />
+                <FiSearch className="w-3.5 h-3.5 text-fg-subtle absolute left-2.5 pointer-events-none"
                 <input ref={mobileSearchInputRef} type="text" value={searchQuery} onFocus={() => setSearchOpen(true)} onChange={(e) => {
                     setSearchQuery(e.target.value);
                     setSearchOpen(true);
                     setActiveIndex(0);
-                }} onKeyDown={handleSearchKeyDown} placeholder={t("Search allowed modules...")} aria-label={t("Search allowed modules")} className="w-full pl-8 pr-8 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-slate-400 dark:focus:border-slate-500" />
-                <button type="button" onClick={closeSearch} className="absolute right-2 p-0.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer" aria-label={t("Close search")}>
+                }} onKeyDown={handleSearchKeyDown} placeholder={t("Search allowed modules...")} aria-label={t("Search allowed modules")} className="input-style w-full pl-8 pr-8 py-1.5 text-xs" />
+                <button type="button" onClick={closeSearch} className="absolute right-2 p-0.5 text-fg-subtle hover:text-fg cursor-pointer" aria-label={t("Close search")}>
                     <FiX className="w-3.5 h-3.5" />
                 </button>
                 {renderResultsDropdown()}

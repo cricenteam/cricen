@@ -7,7 +7,7 @@ export const metadata: any = {
   description: `Academy website builder ${SITE_NAME}`,
 };
 export default function HomeLayout({ children }: any) {
-  return (<div className="min-h-screen w-full overflow-x-hidden bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 relative transition-colors duration-200">
+  return (<div className="min-h-screen w-full overflow-x-hidden bg-bg text-fg relative transition-colors duration-200 antialiased">
     <HomeNavbar />
     <main className="flex-1">{children}</main>
     <Footer />

@@ -39,7 +39,7 @@ export default function SingleSupportTicketPage() {
         setTimeout(() => setActionNotice({ text: '', type: '' }), 5000);
     };
     useEffect(() => {
-        fetch('/api/marketing/developer/support')
+        fetch('/api/developer/support')
             .then((r: any) => r.json())
             .then((data: any) => {
             if (data.success && Array.isArray(data.records)) {
@@ -59,7 +59,7 @@ export default function SingleSupportTicketPage() {
         if (!ticketId)
             return;
         try {
-            const res = await fetch(`/api/marketing/developer/support/${ticketId}`);
+            const res = await fetch(`/api/developer/support/${ticketId}`);
             const data = await res.json();
             if (data.success && data.ticket) {
                 setError('');
@@ -130,7 +130,7 @@ export default function SingleSupportTicketPage() {
             return;
         setStatusLoading(true);
         try {
-            const res = await fetch(`/api/marketing/developer/support/${ticketId}`, {
+            const res = await fetch(`/api/developer/support/${ticketId}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ status: newStatus }),
@@ -156,7 +156,7 @@ export default function SingleSupportTicketPage() {
         if (!ticketId)
             return;
         try {
-            const res = await fetch(`/api/marketing/developer/support/${ticketId}`, {
+            const res = await fetch(`/api/developer/support/${ticketId}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ assigned_developer_id: devId }),
@@ -237,7 +237,7 @@ export default function SingleSupportTicketPage() {
             if (selectedImage) {
                 formData.append('image', selectedImage as any);
             }
-            const res = await fetch(`/api/marketing/developer/support/${ticketId}/messages`, {
+            const res = await fetch(`/api/developer/support/${ticketId}/messages`, {
                 method: 'POST',
                 body: formData,
             });
@@ -274,7 +274,7 @@ export default function SingleSupportTicketPage() {
         
         setDeleting(true);
         try {
-            const res = await fetch(`/api/marketing/developer/support?id=${ticketId}`, {
+            const res = await fetch(`/api/developer/support?id=${ticketId}`, {
                 method: 'DELETE',
             });
             const data = await res.json();

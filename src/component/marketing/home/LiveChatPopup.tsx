@@ -3,6 +3,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { BiMessageRoundedDots, BiX, BiMinus, BiSend, BiSupport, BiPowerOff, BiTime } from 'react-icons/bi';
 import { useSocketRooms } from 'src/lib/realtime/useSocket';
 import useTranslation from 'next-translate/useTranslation';
+import { homeFetchLiveChat, homePostLiveChat } from 'src/app/(home)/api';
 const COOKIE_EXPIRY_MS = 24 * 60 * 60 * 1000;
 
 /** Deduplicate chat messages by stringified ID while preserving chronological order. */
@@ -84,7 +85,7 @@ export default function LiveChatPopup() {
     useEffect(() => {
         let isMounted = true;
         getLiveCookie();
-        fetch('/api/marketing/live_chats')
+        fetch('/api/home/live_chats')
             .then((res: any) => (res.ok ? res.json() : { success: false }))
             .then((data: any) => {
                 if (!isMounted)
@@ -170,7 +171,7 @@ export default function LiveChatPopup() {
         const intervalTime = isOpen ? 5000 : 10000;
         const interval = setInterval(async () => {
             try {
-                const res = await fetch('/api/marketing/live_chats');
+                const res = await fetch('/api/home/live_chats');
                 if (!res.ok)
                     return;
                 const data = await res.json();
@@ -229,18 +230,13 @@ export default function LiveChatPopup() {
                         : 'Browser',
         };
         try {
-            const res = await fetch('/api/marketing/live_chats', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    action: 'start_chat',
-                    visitor_name: visitorName.trim(),
-                    visitor_email: visitorEmail.trim() || null,
-                    device,
-                }),
+            const data = await homePostLiveChat({
+                action: 'start_chat',
+                visitor_name: visitorName.trim(),
+                visitor_email: visitorEmail.trim() || null,
+                device,
             });
-            const data = await res.json().catch(() => ({ success: false, error: t('Failed to start chat session.') }));
-            if (res.ok && data.success && data.chat) {
+            if (data.success && data.chat) {
                 const deduped = dedupeMessages(data.messages || []);
                 setChatSession(data.chat);
                 setMessages(deduped);
@@ -289,18 +285,13 @@ export default function LiveChatPopup() {
         setMessages((prev: any) => [...prev, tempMsg]);
         lastMessageCountRef.current += 1;
         try {
-            const res = await fetch('/api/marketing/live_chats', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    action: 'send_message',
-                    chat_id: chatSession.id,
-                    sender_name: chatSession.visitor_name,
-                    message: text,
-                }),
+            const data = await homePostLiveChat({
+                action: 'send_message',
+                chat_id: chatSession.id,
+                sender_name: chatSession.visitor_name,
+                message: text,
             });
-            const data = await res.json().catch(() => ({ success: false, error: t('Failed to send message.') }));
-            if (res.ok && data.success && data.message) {
+            if (data.success && data.message) {
                 setMessages((prev: any[]) => {
                     const alreadyHasReal = prev.some((m: any) => String(m.id) === String(data.message.id));
                     const next = alreadyHasReal
@@ -337,13 +328,9 @@ export default function LiveChatPopup() {
     const handleEndChat = async () => {
         setChatError('');
         try {
-            await fetch('/api/marketing/live_chats', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    action: 'end_chat',
-                    chat_id: chatSession?.id,
-                }),
+            await homePostLiveChat({
+                action: 'end_chat',
+                chat_id: chatSession?.id,
             });
         }
         catch (_: any) { }
@@ -356,100 +343,99 @@ export default function LiveChatPopup() {
         lastMessageCountRef.current = 0;
     };
     return (<>
-        {isOpen && (<div className="fixed right-4 sm:right-6 bottom-24 w-[min(420px,calc(100vw-2rem))] h-[min(540px,80vh)] z-60 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl rounded-xl flex flex-col overflow-hidden transition-all duration-200 animate-in fade-in slide-in-from-bottom-3 font-sans">
-            <div className="bg-primary px-4 py-3.5 text-white flex items-center justify-between border-b border-primary-dark shrink-0">
-                <div className="flex items-center gap-2.5 ">
+        {isOpen && (<div className="fixed right-4 sm:right-6 bottom-24 w-[min(420px,calc(100vw-2rem))] h-[min(540px,80vh)] z-60 bg-surface border border-border rounded-xl flex flex-col overflow-hidden transition-all duration-200 font-sans">
+            <div className="bg-primary px-4 py-3.5 text-light flex items-center justify-between border-b border-primary-dark shrink-0">
+                <div className="flex items-center gap-2.5">
                     <div className="relative">
-                        <div className="w-8 h-8 rounded-full bg-white text-secondary flex items-center justify-center font-bold text-sm shadow-sm">
+                        <div className="w-8 h-8 rounded-full bg-light text-secondary flex items-center justify-center font-semibold text-sm">
                             <BiSupport className="text-lg" />
                         </div>
-                        <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-secondary-light border-2 border-primary-dark rounded-full" />
+                        <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-secondary border-2 border-primary-dark rounded-full" />
                     </div>
                     <div>
-                        <h3 className="text-sm font-bold leading-tight">{t("Live Chat")}</h3>
-
+                        <h3 className="text-sm font-semibold leading-tight">{t("Live Chat")}</h3>
                     </div>
                 </div>
 
                 <div className="flex items-center gap-1">
-                    {chatSession && (<button type="button" onClick={handleEndChat} className="p-1.5 text-white/75 hover:text-white rounded-lg transition-colors cursor-pointer" title={t("End chat session (clears 24h cookie)")} aria-label={t("End chat session")}>
+                    {chatSession && (<button type="button" onClick={handleEndChat} className="p-1.5 text-light/80 hover:text-light rounded-md transition-colors cursor-pointer" title={t("End chat session (clears 24h cookie)")} aria-label={t("End chat session")}>
                         <BiPowerOff className="text-base" />
                     </button>)}
-                    <button type="button" onClick={() => setIsOpen(false)} className="p-1.5 text-white/75 hover:text-white rounded-lg transition-colors cursor-pointer" title={t("Minimize chat")} aria-label={t("Minimize chat")}>
+                    <button type="button" onClick={() => setIsOpen(false)} className="p-1.5 text-light/80 hover:text-light rounded-md transition-colors cursor-pointer" title={t("Minimize chat")} aria-label={t("Minimize chat")}>
                         <BiMinus className="text-lg" />
                     </button>
-                    <button type="button" onClick={() => setIsOpen(false)} className="p-1.5 text-white/75 hover:text-white rounded-lg transition-colors cursor-pointer" title={t("Close chat")} aria-label={t("Close chat")}>
+                    <button type="button" onClick={() => setIsOpen(false)} className="p-1.5 text-light/80 hover:text-light rounded-md transition-colors cursor-pointer" title={t("Close chat")} aria-label={t("Close chat")}>
                         <BiX className="text-xl" />
                     </button>
                 </div>
             </div>
 
-            {!chatSession ? (<div className="flex-1 p-6 flex flex-col justify-between overflow-y-auto bg-slate-50 dark:bg-slate-950">
+            {!chatSession ? (<div className="flex-1 p-6 flex flex-col justify-between overflow-y-auto bg-bg-subtle">
                 <div className="space-y-4">
-                    <div className="w-12 h-12 rounded-2xl bg-secondary/10 text-secondary flex items-center justify-center text-2xl mx-auto mb-2 border border-secondary/20">
+                    <div className="w-12 h-12 rounded-xl bg-secondary-soft text-secondary flex items-center justify-center text-2xl mx-auto mb-2 border border-secondary-border">
                         <BiMessageRoundedDots />
                     </div>
                     <div className="text-center space-y-1">
-                        <h4 className="text-base font-bold text-slate-900 dark:text-white">{t("How can we help you?")}</h4>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                        <h4 className="text-base font-semibold text-fg">{t("How can we help you?")}</h4>
+                        <p className="text-xs text-fg-muted leading-relaxed">
                             {t("Connect directly with a dedicated developer or support specialist. A 24-hour cookie keeps your session saved across visits.")}</p>
                     </div>
 
                     {chatError && (
-                        <div className="p-2.5 rounded-lg bg-primary/10 border border-primary/25 text-primary text-xs font-medium">
+                        <div className="p-2.5 rounded-md bg-primary-soft border border-primary-border text-primary text-xs font-medium">
                             {chatError}
                         </div>
                     )}
 
                     <form onSubmit={handleStartChat} className="space-y-3 pt-2">
                         <div>
-                            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                            <label className="block text-xs font-medium text-fg mb-1">
                                 {t("Your Full Name")}{' '}<span className="text-primary">*</span>
                             </label>
-                            <input type="text" required value={visitorName} onChange={(e: any) => setVisitorName(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-secondary transition-colors shadow-2xs" />
+                            <input type="text" required value={visitorName} onChange={(e: any) => setVisitorName(e.target.value)} className="input-style text-xs" />
                         </div>
 
                         <div>
-                            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                            <label className="block text-xs font-medium text-fg mb-1">
                                 {t("Email Address")} ({t("Optional")})
                             </label>
-                            <input type="email" value={visitorEmail} onChange={(e: any) => setVisitorEmail(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-secondary transition-colors shadow-2xs" />
+                            <input type="email" value={visitorEmail} onChange={(e: any) => setVisitorEmail(e.target.value)} className="input-style text-xs" />
                         </div>
 
-                        <button type="submit" disabled={loading || !visitorName.trim()} className="w-full py-2.5 rounded-xl bg-primary hover:bg-primary-dark disabled:opacity-50 text-white text-xs font-bold shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 mt-4">
+                        <button type="submit" disabled={loading || !visitorName.trim()} className="w-full magic-btn-primary text-xs mt-4 disabled:opacity-50 cursor-pointer">
                             {loading ? (<div className="loader loader-sm loader-white" />) : (<span>{t("Start Live Chat")}{" →"}</span>)}
                         </button>
                     </form>
                 </div>
 
-            </div>) : (<div className="flex-1 flex flex-col h-full overflow-hidden bg-slate-50 dark:bg-slate-950">
-                <div className="px-4 py-2 bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-300 flex items-center justify-between shrink-0">
+            </div>) : (<div className="flex-1 flex flex-col h-full overflow-hidden bg-bg-subtle">
+                <div className="px-4 py-2 bg-surface border-b border-border text-[11px] text-fg-muted flex items-center justify-between shrink-0">
                     <span className="truncate">
-                        {t("Chatting as")}{' '}<strong className="text-slate-800 dark:text-white">{chatSession.visitor_name}</strong>
+                        {t("Chatting as")}{' '}<strong className="text-fg">{chatSession.visitor_name}</strong>
                     </span>
                 </div>
 
                 {chatError && (
-                    <div className="mx-3 mt-2 p-2 rounded-lg bg-primary/10 border border-primary/25 text-primary text-xs font-medium">
+                    <div className="mx-3 mt-2 p-2 rounded-md bg-primary-soft border border-primary-border text-primary text-xs font-medium">
                         {chatError}
                     </div>
                 )}
 
-                <div className="flex-1 p-4 overflow-y-auto space-y-3.5">
+                <div className="flex-1 p-4 overflow-y-auto space-y-3">
                     {messages.map((msg: any, idx: any) => {
                         const isVisitor = String(msg.sender_type || '').toUpperCase() === 'VISITOR';
                         return (<div key={msg.id != null && msg.id !== '' ? String(msg.id) : `idx-${idx}`} className={`flex flex-col ${isVisitor ? 'items-end' : 'items-start'}`}>
                             <div className="flex items-center gap-1 mb-1 px-1">
-                                <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                                <span className="text-[10px] font-medium text-fg-subtle">
                                     {isVisitor ? t('You') : 'Cricen'}
                                 </span>
                             </div>
-                            <div className={`max-w-[85%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed shadow-2xs ${isVisitor
-                                ? 'bg-primary text-white rounded-br-xs'
-                                : 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 rounded-bl-xs'}`}>
+                            <div className={`max-w-[85%] px-3.5 py-2.5 rounded-xl text-xs leading-relaxed ${isVisitor
+                                ? 'bg-primary text-light rounded-br-xs'
+                                : 'bg-surface text-fg border border-border rounded-bl-xs'}`}>
                                 {msg.message}
                             </div>
-                            <span className="text-[9px] text-slate-400 mt-0.5 px-1">
+                            <span className="text-[9px] text-fg-subtle mt-0.5 px-1">
                                 {msg.created_at
                                     ? new Date(msg.created_at).toLocaleTimeString([], {
                                         hour: '2-digit',
@@ -462,9 +448,9 @@ export default function LiveChatPopup() {
                     <div ref={messagesEndRef} />
                 </div>
 
-                <form onSubmit={handleSendMessage} className="p-3 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2 shrink-0">
-                    <input type="text" value={inputMessage} onChange={(e: any) => setInputMessage(e.target.value)} className="flex-1 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-secondary focus:bg-white dark:focus:bg-slate-900 transition-all shadow-2xs" />
-                    <button type="submit" disabled={!inputMessage.trim() || sending} className="p-2.5 rounded-xl bg-primary hover:bg-primary-dark disabled:opacity-40 text-white transition-all cursor-pointer shadow-xs" title={t("Send message")} aria-label={t("Send message")}>
+                <form onSubmit={handleSendMessage} className="p-3 bg-surface border-t border-border flex items-center gap-2 shrink-0">
+                    <input type="text" value={inputMessage} onChange={(e: any) => setInputMessage(e.target.value)} className="input-style flex-1 text-xs py-2" />
+                    <button type="submit" disabled={!inputMessage.trim() || sending} className="magic-btn-primary p-2.5 disabled:opacity-40 cursor-pointer" title={t("Send message")} aria-label={t("Send message")}>
                         {sending ? (<div className="loader loader-sm loader-white" />) : (<BiSend className="text-base" />)}
                     </button>
                 </form>
@@ -472,16 +458,16 @@ export default function LiveChatPopup() {
         </div>)}
 
         <div className="fixed right-4 bottom-4 sm:right-6 sm:bottom-6 z-70 font-sans select-none">
-            <button type="button" onClick={() => setIsOpen((prev: any) => !prev)} className="relative flex items-center justify-center w-14 h-14 rounded-full bg-primary hover:bg-primary-dark text-white shadow-2xl hover:scale-105 active:scale-95 transition-transform duration-150 select-none cursor-pointer" aria-label={t("Live Chat")} title={t("Live Chat")}>
+            <button type="button" onClick={() => setIsOpen((prev: any) => !prev)} className="relative flex items-center justify-center w-14 h-14 rounded-full bg-primary hover:bg-primary-dark text-light border border-primary-dark transition-transform duration-150 select-none cursor-pointer" aria-label={t("Live Chat")} title={t("Live Chat")}>
                 {isOpen ? (<BiX className="text-2xl pointer-events-none" />) : (<>
                     <BiMessageRoundedDots className="text-2xl pointer-events-none" />
 
                     <span className="absolute -top-1 -right-1 flex h-4 w-4 pointer-events-none">
                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary-light opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-4 w-4 bg-secondary border-2 border-white"></span>
+                        <span className="relative inline-flex rounded-full h-4 w-4 bg-secondary border-2 border-light"></span>
                     </span>
 
-                    {unreadCount > 0 && (<span className="absolute -top-2 -left-2 bg-secondary text-white text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center border-2 border-white shadow-md animate-bounce pointer-events-none">
+                    {unreadCount > 0 && (<span className="absolute -top-2 -left-2 bg-secondary text-light text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-light pointer-events-none tabular-nums">
                         {unreadCount}
                     </span>)}
                 </>)}

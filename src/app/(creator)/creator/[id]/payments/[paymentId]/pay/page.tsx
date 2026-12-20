@@ -43,7 +43,7 @@ export default function CreatorPaymentPayPage({ params }: any) {
   useEffect(() => {
     let isMounted = true;
     if (creatorId && paymentId) {
-      fetch(`/api/marketing/creator/payments?id=${paymentId}&creatorId=${creatorId}`)
+      fetch(`/api/creator/payments?id=${paymentId}&creatorId=${creatorId}`)
         .then((res) => res.json())
         .then((data) => {
           if (!isMounted) return;
@@ -81,7 +81,7 @@ export default function CreatorPaymentPayPage({ params }: any) {
     setError('');
 
     try {
-      const res = await fetch('/api/payment/paystation/initiate', {
+      const res = await fetch('/api/creator/payments/paystation/initiate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -118,20 +118,18 @@ export default function CreatorPaymentPayPage({ params }: any) {
 
   if (!payment) {
     return (
-      <div className="w-full space-y-4 text-xs text-slate-800">
-        <div className="bg-white border border-slate-200 rounded p-4 flex items-center justify-between">
+      <div className="w-full space-y-4 text-xs text-fg">
+        <div className="magic-card p-4 flex items-center justify-between">
           <div>
-            <h1 className="text-base font-semibold text-slate-900">{t("Invoice Checkout")}</h1>
-            <p className="text-slate-500 text-xs mt-0.5">{t("Unable to load invoice record.")}</p>
+            <h1 className="text-base font-semibold tracking-tight text-fg">{t("Invoice Checkout")}</h1>
+            <p className="text-fg-muted text-xs mt-0.5">{t("Unable to load invoice record.")}</p>
           </div>
-          <Link
-            href={`/creator/${creatorId}/payments`}
-            className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium transition-colors"
-          >
-            {"← "}{t("Back to Invoices")}</Link>
+          <Link href={`/creator/${creatorId}/payments`} className="magic-btn-secondary text-xs">
+            {"← "}{t("Back to Invoices")}
+          </Link>
         </div>
 
-        <div className="p-4 rounded bg-secondary/10 border border-secondary/30 text-secondary font-medium">
+        <div className="p-4 rounded-xl bg-primary-soft border border-primary-border text-primary font-medium">
           {error || 'Invoice record not found.'}
         </div>
       </div>
@@ -139,7 +137,6 @@ export default function CreatorPaymentPayPage({ params }: any) {
   }
 
   const isAlreadyPaid = ['successful', 'completed', 'paid'].includes(String(payment.status || '').toLowerCase());
-  const isFailedOrCancelled = ['failed', 'cancelled'].includes(String(payment.status || '').toLowerCase());
   const isTrialOrder = Boolean(payment.is_trial) || String(payment.billing_cycle || '').toLowerCase() === 'trial';
   const storedCurrency = normalizePaystationCurrency(payment.currency, 'BDT');
   const currency = !isAlreadyPaid && !isTrialOrder && payment.package_id ? selectedCurrency : storedCurrency;
@@ -166,114 +163,106 @@ export default function CreatorPaymentPayPage({ params }: any) {
   }
 
   return (
-    <div className="w-full space-y-4 text-xs text-slate-800">
+    <div className="w-full space-y-5 text-xs text-fg">
       {/* Header Bar */}
-      <div className="bg-white border border-slate-200 rounded p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="magic-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 magic-grid-bg">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-base font-semibold text-slate-900">
+            <h1 className="text-base font-bold tracking-tight text-fg tabular-nums">
               {t("Settle Invoice #")}{payment.invoice_no || payment.id}
             </h1>
             <span
-              className={`text-[9px] font-medium px-1.5 py-0.2 rounded border uppercase ${
-                isAlreadyPaid
-                  ? 'bg-primary/10 text-primary border-primary/20'
-                  : isFailedOrCancelled
-                  ? 'bg-secondary/10 text-secondary border-secondary/30'
-                  : 'bg-slate-100 text-slate-700 border-slate-200'
+              className={`magic-pill !text-[10px] !py-0.5 uppercase ${
+                isAlreadyPaid ? 'magic-pill-secondary' : 'magic-pill-primary'
               }`}
             >
               {payment.status || 'unpaid'}
             </span>
           </div>
-          <p className="text-slate-500 text-xs mt-0.5">
-            {t("Complete your subscription payment securely online or review your invoice details.")}</p>
+          <p className="text-fg-muted text-xs mt-0.5">
+            {t("Complete your subscription payment securely online or review your invoice details.")}
+          </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Link
-            href={`/creator/${creatorId}/payments/${paymentId}`}
-            className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium transition-colors"
-          >
-            {t("View Invoice")}</Link>
-          <Link
-            href={`/creator/${creatorId}/payments`}
-            className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium transition-colors"
-          >
-            {t("All Invoices")}</Link>
+        <div className="flex items-center gap-2 shrink-0">
+          <Link href={`/creator/${creatorId}/payments/${paymentId}`} className="magic-btn-secondary text-xs">
+            {t("View Invoice")}
+          </Link>
+          <Link href={`/creator/${creatorId}/payments`} className="magic-btn-secondary text-xs">
+            {t("All Invoices")}
+          </Link>
         </div>
       </div>
 
       {error && (
-        <div className="p-3 rounded bg-secondary/10 border border-secondary/30 text-secondary font-medium">
+        <div className="p-3.5 rounded-xl bg-primary-soft border border-primary-border text-primary font-medium">
           {error}
         </div>
       )}
 
       {/* Invoice Summary Metric Row */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-white border border-slate-200 rounded p-3">
-          <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-1">{t("Total Payable")}</span>
-          <div className="text-sm font-semibold text-slate-900 font-mono">
+        <div className="magic-card p-3.5">
+          <span className="text-[10px] uppercase tracking-wider font-semibold text-fg-subtle block mb-1">{t("Total Payable")}</span>
+          <div className="text-sm font-bold text-fg font-mono tabular-nums">
             {symbol}{totalAmount.toLocaleString()} {currency}
           </div>
-          <span className="text-[10px] text-slate-500">{t("Invoice #")}{payment.id}</span>
+          <span className="text-[10px] text-fg-muted tabular-nums">{t("Invoice #")}{payment.id}</span>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded p-3">
-          <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-1">{t("Package Plan")}</span>
-          <div className="text-sm font-semibold text-slate-900 truncate">
+        <div className="magic-card p-3.5">
+          <span className="text-[10px] uppercase tracking-wider font-semibold text-fg-subtle block mb-1">{t("Package Plan")}</span>
+          <div className="text-sm font-bold text-fg truncate">
             {payment.package_name || 'SaaS Subscription'}
           </div>
-          <span className="text-[10px] text-slate-500">{t("Included tier")}</span>
+          <span className="text-[10px] text-fg-muted">{t("Included tier")}</span>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded p-3">
-          <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-1">{t("Billing Cycle")}</span>
-          <div className="text-sm font-semibold text-slate-900 capitalize">
+        <div className="magic-card p-3.5">
+          <span className="text-[10px] uppercase tracking-wider font-semibold text-fg-subtle block mb-1">{t("Billing Cycle")}</span>
+          <div className="text-sm font-bold text-fg capitalize">
             {payment.billing_interval || payment.billing_cycle || 'Monthly'}
           </div>
-          <span className="text-[10px] text-slate-500">{t("Renewal term")}</span>
+          <span className="text-[10px] text-fg-muted">{t("Renewal term")}</span>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded p-3">
-          <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-1">{t("Transaction Ref")}</span>
-          <div className="text-sm font-semibold text-slate-900 font-mono truncate">
+        <div className="magic-card p-3.5">
+          <span className="text-[10px] uppercase tracking-wider font-semibold text-fg-subtle block mb-1">{t("Transaction Ref")}</span>
+          <div className="text-sm font-bold text-fg font-mono tabular-nums truncate">
             {payment.transaction_id || `PAY-${payment.id}`}
           </div>
-          <span className="text-[10px] text-slate-500">{t("Gateway reference")}</span>
+          <span className="text-[10px] text-fg-muted">{t("Gateway reference")}</span>
         </div>
       </div>
 
       {/* Main Payment Card & Sidebar Info */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2 bg-white border border-slate-200 rounded p-4 space-y-4">
-          <div className="border-b border-slate-100 pb-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className="lg:col-span-2 magic-card p-5 space-y-4">
+          <div className="border-b border-border pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">{t("Online Payment Gateway")}</h2>
-              <p className="text-[11px] text-slate-500">
-                {t("Instant automated verification and subscription activation after payment.")}</p>
+              <h2 className="text-sm font-semibold tracking-tight text-fg">{t("Online Payment Gateway")}</h2>
+              <p className="text-[11px] text-fg-muted">
+                {t("Instant automated verification and subscription activation after payment.")}
+              </p>
             </div>
-            <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700 text-[10px] font-mono font-medium self-start sm:self-auto">
-              {t("Online Pay")}</span>
+            <span className="magic-pill font-mono text-[10px] self-start sm:self-auto">
+              {t("Online Pay")}
+            </span>
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
             {['bKash', 'Nagad', 'Rocket', 'Visa', 'Mastercard', 'Net Banking'].map((method) => (
-              <span
-                key={method}
-                className="px-2 py-0.5 rounded bg-slate-50 border border-slate-200 text-slate-700 text-[11px] font-medium"
-              >
+              <span key={method} className="magic-pill !text-[11px] !text-fg">
                 {method}
               </span>
             ))}
           </div>
 
           {!isAlreadyPaid && !isTrialOrder && Boolean(payment.package_id) && allowedCurrencies.length > 1 && (
-            <div className="p-3 rounded bg-slate-50 border border-slate-200/80 space-y-2">
+            <div className="p-3.5 rounded-xl bg-surface-muted border border-border space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold text-slate-700">{t("Pay With Currency")}</span>
-                <span className="text-[10px] font-mono text-slate-500">{currency} ({symbol})</span>
+                <span className="text-[11px] font-semibold text-fg">{t("Pay With Currency")}</span>
+                <span className="text-[10px] font-mono tabular-nums text-fg-muted">{currency} ({symbol})</span>
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {allowedCurrencies.map((code) => {
@@ -289,12 +278,12 @@ export default function CreatorPaymentPayPage({ params }: any) {
                         setError('');
                         setSelectedCurrency(code);
                       }}
-                      className={`px-2.5 py-1 rounded border text-[11px] font-mono transition-colors ${
+                      className={`px-2.5 py-1 rounded-md border text-[11px] font-mono tabular-nums transition-colors ${
                         active
-                          ? 'bg-slate-900 border-slate-900 text-white font-semibold cursor-pointer'
+                          ? 'bg-primary border-primary text-light font-semibold cursor-pointer'
                           : disabled
-                          ? 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed'
-                          : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer'
+                          ? 'bg-surface-muted border-border text-fg-subtle opacity-60 cursor-not-allowed'
+                          : 'bg-surface border-border text-fg hover:bg-surface-hover cursor-pointer'
                       }`}
                     >
                       {code} ({getCurrencySymbol(code)})
@@ -303,92 +292,99 @@ export default function CreatorPaymentPayPage({ params }: any) {
                 })}
               </div>
               {currencyRateMissing && (
-                <p className="text-[11px] text-secondary font-medium">
+                <p className="text-[11px] text-primary font-medium">
                   {t("This plan has no rate configured in")} {currency}. {t("Please choose another currency.")}
                 </p>
               )}
             </div>
           )}
 
-          <div className="p-3 rounded bg-slate-50 border border-slate-200/80 space-y-1.5">
-            <div className="flex justify-between text-slate-600">
+          <div className="p-3.5 rounded-xl bg-surface-muted border border-border space-y-1.5">
+            <div className="flex justify-between text-fg-muted">
               <span>{t("Package Subtotal")}</span>
-              <span className="font-mono text-slate-900 font-medium">
+              <span className="font-mono tabular-nums text-fg font-medium">
                 {symbol}{baseAmount.toLocaleString()} {currency}
               </span>
             </div>
             {discountAmount > 0 && (
-              <div className="flex justify-between text-primary">
+              <div className="flex justify-between text-secondary">
                 <span>{t("Promo Discount")}</span>
-                <span className="font-mono font-medium">
+                <span className="font-mono tabular-nums font-medium">
                   -{symbol}{discountAmount.toLocaleString()} {currency}
                 </span>
               </div>
             )}
-            <div className="flex justify-between border-t border-slate-200 pt-1.5 font-semibold text-slate-900">
+            <div className="flex justify-between border-t border-border pt-2 font-semibold text-fg">
               <span>{t("Total Payable")}</span>
-              <span className="font-mono">
+              <span className="font-mono tabular-nums text-primary">
                 {symbol}{totalAmount.toLocaleString()} {currency}
               </span>
             </div>
           </div>
 
           {isAlreadyPaid ? (
-            <div className="p-4 rounded bg-primary/5 border border-primary/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="p-4 rounded-xl bg-secondary-soft border border-secondary-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <p className="font-semibold text-primary">{t("Invoice Paid & Verified")}</p>
-                <p className="text-[11px] text-slate-600">
-                  {t("This invoice has already been settled and your subscription is active.")}</p>
+                <p className="font-semibold text-secondary">{t("Invoice Paid & Verified")}</p>
+                <p className="text-[11px] text-fg-muted">
+                  {t("This invoice has already been settled and your subscription is active.")}
+                </p>
               </div>
               <Link
                 href={`/creator/${creatorId}/payments/${paymentId}`}
-                className="px-3 py-1.5 rounded bg-primary hover:bg-primary/90 text-white font-medium text-center transition-colors shrink-0"
+                className="px-3.5 py-2 rounded-md bg-secondary hover:bg-secondary-dark text-light font-medium text-center transition-colors shrink-0"
               >
-                {t("View Official Receipt")}{" →"}</Link>
+                {t("View Official Receipt")}{" →"}
+              </Link>
             </div>
           ) : totalAmount <= 0 ? (
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-fg-muted">
                 {t("Zero-balance invoice. Activate immediately without online gateway payment.")}
               </p>
               <button
                 type="button"
                 onClick={handlePayPaystation}
                 disabled={initiating}
-                className="px-4 py-2 rounded bg-primary hover:bg-primary/90 text-white font-medium text-xs transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+                className="magic-btn-primary text-xs cursor-pointer disabled:opacity-50 shrink-0"
               >
                 {initiating ? t('Activating...') : t('Activate Free Plan Now →')}
               </button>
             </div>
           ) : !merchantConfigured ? (
-            <div className="p-4 rounded bg-secondary/5 border border-secondary/30 space-y-3">
+            <div className="p-4 rounded-xl bg-primary-soft border border-primary-border space-y-3">
               <div className="space-y-1">
-                <h3 className="text-xs font-semibold text-slate-900">
-                  {t("Merchant Gateway Not Configured — Contact Support Panel")}</h3>
-                <p className="text-[11px] text-slate-600 leading-relaxed">
-                  {t("Online payment merchant processing is not active on this server yet. Please contact the Support Panel and share Invoice Ref")}{' '}<strong className="font-mono text-slate-900">#{payment.invoice_no || payment.id}</strong> {"("}{t("Payment ID")}{' '}<strong className="font-mono text-slate-900">#{payment.id}</strong>) so our team can assist you with payment verification and activation.
+                <h3 className="text-xs font-semibold text-fg">
+                  {t("Merchant Gateway Not Configured — Contact Support Panel")}
+                </h3>
+                <p className="text-[11px] text-fg-muted leading-relaxed">
+                  {t("Online payment merchant processing is not active on this server yet. Please contact the Support Panel and share Invoice Ref")}{' '}
+                  <strong className="font-mono tabular-nums text-fg">#{payment.invoice_no || payment.id}</strong> {"("}{t("Payment ID")}{' '}
+                  <strong className="font-mono tabular-nums text-fg">#{payment.id}</strong>) so our team can assist you with payment verification and activation.
                 </p>
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-secondary/20">
-                <span className="text-[11px] font-mono text-slate-600">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-primary-border">
+                <span className="text-[11px] font-mono tabular-nums text-fg-muted">
                   {t("Amount Due")}{":"}{' '}{symbol}{totalAmount.toLocaleString()} {currency}
                 </span>
                 <Link
                   href={`/creator/${creatorId}/tickets?subject=${encodeURIComponent(`Payment Settlement Request - Invoice #${payment.invoice_no || payment.id}`)}`}
-                  className="px-4 py-2 rounded bg-primary hover:bg-primary/90 text-white font-medium text-xs transition-colors shrink-0"
+                  className="magic-btn-primary text-xs shrink-0"
                 >
-                  {t("Open Support Ticket")}{" →"}</Link>
+                  {t("Open Support Ticket")}{" →"}
+                </Link>
               </div>
             </div>
           ) : (
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-              <p className="text-[11px] text-slate-500">
-                {t("You will be redirected to the payment page to authorize your payment and return automatically.")}</p>
+              <p className="text-[11px] text-fg-muted">
+                {t("You will be redirected to the payment page to authorize your payment and return automatically.")}
+              </p>
               <button
                 type="button"
                 onClick={handlePayPaystation}
                 disabled={initiating || currencyRateMissing}
-                className="px-4 py-2 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+                className="magic-btn-primary text-xs cursor-pointer disabled:opacity-50 shrink-0 tabular-nums"
               >
                 {initiating ? 'Connecting to Payment Gateway...' : `Pay ${symbol}${totalAmount.toLocaleString()} ${currency} Online →`}
               </button>
@@ -396,40 +392,42 @@ export default function CreatorPaymentPayPage({ params }: any) {
           )}
         </div>
 
-        <div className="bg-white border border-slate-200 rounded p-4 space-y-3">
-          <div className="border-b border-slate-100 pb-2">
-            <h2 className="text-sm font-semibold text-slate-900">{t("Account & Settlement Info")}</h2>
-            <p className="text-[11px] text-slate-500">{t("Billing account and manual verification details.")}</p>
+        <div className="magic-card p-5 space-y-3">
+          <div className="border-b border-border pb-2.5">
+            <h2 className="text-sm font-semibold tracking-tight text-fg">{t("Account & Settlement Info")}</h2>
+            <p className="text-[11px] text-fg-muted">{t("Billing account and manual verification details.")}</p>
           </div>
 
-          <div className="space-y-2 text-xs">
-            <div className="p-2.5 rounded bg-slate-50 border border-slate-200/80 space-y-0.5">
-              <span className="text-[10px] uppercase font-semibold text-slate-400 block">{t("Billed To")}</span>
-              <div className="font-medium text-slate-900">{payment.creator_name || `Creator #${creatorId}`}</div>
-              <div className="text-[11px] text-slate-500 truncate">{payment.creator_email || '—'}</div>
+          <div className="space-y-2.5 text-xs">
+            <div className="p-3 rounded-lg bg-surface-muted border border-border space-y-0.5">
+              <span className="text-[10px] uppercase font-semibold text-fg-subtle block">{t("Billed To")}</span>
+              <div className="font-medium text-fg">{payment.creator_name || `Creator #${creatorId}`}</div>
+              <div className="text-[11px] text-fg-muted truncate">{payment.creator_email || '—'}</div>
             </div>
 
-            <div className="p-2.5 rounded bg-slate-50 border border-slate-200/80 space-y-1">
-              <div className="flex justify-between text-slate-600">
+            <div className="p-3 rounded-lg bg-surface-muted border border-border space-y-1.5">
+              <div className="flex justify-between text-fg-muted">
                 <span>{t("Payment ID")}{":"}</span>
-                <span className="font-mono font-semibold text-slate-900">#{payment.id}</span>
+                <span className="font-mono tabular-nums font-semibold text-fg">#{payment.id}</span>
               </div>
               {payment.purchase_id && (
-                <div className="flex justify-between text-slate-600">
+                <div className="flex justify-between text-fg-muted">
                   <span>{t("Order ID")}{":"}</span>
-                  <span className="font-mono text-slate-800">#{payment.purchase_id}</span>
+                  <span className="font-mono tabular-nums text-fg">#{payment.purchase_id}</span>
                 </div>
               )}
-              <div className="flex justify-between text-slate-600">
+              <div className="flex justify-between text-fg-muted">
                 <span>{t("Method")}{":"}</span>
-                <span className="font-mono uppercase text-slate-800">
+                <span className="font-mono uppercase text-fg">
                   {String(payment.payment_method || '').toLowerCase() === 'paystation' ? 'PayStation Online' : (payment.payment_method || 'PayStation Online')}
                 </span>
               </div>
             </div>
 
-            <p className="text-[11px] text-slate-500 leading-relaxed pt-1">
-              {t("For direct bank transfer or manual developer settlement, share Payment ID")}{' '}<strong className="font-mono text-slate-800">#{payment.id}</strong> {t("with platform support.")}</p>
+            <p className="text-[11px] text-fg-muted leading-relaxed pt-1">
+              {t("For direct bank transfer or manual developer settlement, share Payment ID")}{' '}
+              <strong className="font-mono tabular-nums text-fg">#{payment.id}</strong> {t("with platform support.")}
+            </p>
           </div>
         </div>
       </div>

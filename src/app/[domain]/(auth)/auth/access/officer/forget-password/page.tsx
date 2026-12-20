@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import useTranslation from 'next-translate/useTranslation';
+import { authFetch } from 'src/app/[domain]/(auth)/auth/api';
 function OfficerForgetPasswordContent() {
   const { t } = useTranslation('common');
     const router = useRouter();
@@ -26,8 +27,7 @@ function OfficerForgetPasswordContent() {
         }
         setRequestLoading(true);
         try {
-            const endpoint = getApiEndpoint('officer/recovery');
-            const res = await fetch(endpoint, {
+            const res = await authFetch(getApiEndpoint, 'auth/officer/recovery', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email: email.trim() }),
@@ -63,8 +63,7 @@ function OfficerForgetPasswordContent() {
         }
         setResetLoading(true);
         try {
-            const endpoint = getApiEndpoint('officer/recovery');
-            const res = await fetch(endpoint, {
+            const res = await authFetch(getApiEndpoint, 'auth/officer/recovery', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -86,15 +85,24 @@ function OfficerForgetPasswordContent() {
             setResetLoading(false);
         }
     };
-    return (<div className="w-full min-h-[80vh] flex flex-col items-center justify-center py-12 px-4 sm:px-6">
-      <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-6 sm:p-8 shadow-2xs space-y-6">
+    return (<div className="w-full min-h-screen flex flex-col items-center justify-center py-12 px-4 sm:px-6 animate-fade-in">
+      <div className="w-full max-w-md magic-card p-6 sm:p-8 shadow-xs space-y-6 animate-fade-up">
 
-        <div className="text-center space-y-1.5 border-b border-slate-100 dark:border-slate-800 pb-5">
-
-          <h1 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-white tracking-tight">
+        <div className="text-center space-y-2 border-b border-border pb-5">
+          {website?.logo && (
+            <img
+              src={website.logo}
+              alt={website.name || 'Campus Logo'}
+              className="h-10 w-auto mx-auto object-contain mb-2"
+            />
+          )}
+          <span className="magic-pill magic-pill-primary">
+            {website?.name || t("Officer Recovery")}
+          </span>
+          <h1 className="text-xl sm:text-2xl font-semibold text-fg tracking-tight pt-1">
             {step === 'reset' ? 'Reset Officer Password' : 'Officer Password Recovery'}
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-fg-muted">
             {step === 'reset'
             ? 'Enter your recovery code and establish a new secure password.'
             : 'Enter your registered officer email to receive a secure recovery code.'}
@@ -103,40 +111,40 @@ function OfficerForgetPasswordContent() {
 
         {step === 'reset' ? (<form onSubmit={handleResetSubmit} className="space-y-4">
             {!tokenParam && (<div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                <label className="block text-xs font-medium text-fg-muted uppercase tracking-wider mb-1.5">
                   {t("Recovery Passcode")}{" *"}</label>
-                <input type="text" required value={token} onChange={(e: any) => setToken(e.target.value)} className="w-full px-3 py-2 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400 transition"/>
+                <input type="text" required value={token} onChange={(e: any) => setToken(e.target.value)} className="input-style text-xs font-mono"/>
               </div>)}
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+              <label className="block text-xs font-medium text-fg-muted uppercase tracking-wider mb-1.5">
                 {t("New Password")}{" *"}</label>
-              <input type="password" required minLength={6} value={newPassword} onChange={(e: any) => setNewPassword(e.target.value)} className="w-full px-3 py-2 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400 transition"/>
+              <input type="password" required minLength={6} value={newPassword} onChange={(e: any) => setNewPassword(e.target.value)} className="input-style text-xs"/>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+              <label className="block text-xs font-medium text-fg-muted uppercase tracking-wider mb-1.5">
                 {t("Confirm New Password")}{" *"}</label>
-              <input type="password" required minLength={6} value={confirmPassword} onChange={(e: any) => setConfirmPassword(e.target.value)} className="w-full px-3 py-2 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400 transition"/>
+              <input type="password" required minLength={6} value={confirmPassword} onChange={(e: any) => setConfirmPassword(e.target.value)} className="input-style text-xs"/>
             </div>
 
-            <button type="submit" disabled={resetLoading} className="w-full py-2 px-4 rounded text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white transition-colors cursor-pointer disabled:opacity-50">
+            <button type="submit" disabled={resetLoading} className="w-full magic-btn-primary py-2.5 text-xs font-semibold cursor-pointer disabled:opacity-50">
               {resetLoading ? 'Saving New Password...' : 'Update Password & Return to Login'}
             </button>
           </form>) : (<form onSubmit={handleRequestSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+              <label className="block text-xs font-medium text-fg-muted uppercase tracking-wider mb-1.5">
                 {t("Registered Officer Email")}{" *"}</label>
-              <input type="email" required value={email} onChange={(e: any) => setEmail(e.target.value)} className="w-full px-3 py-2 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400 transition"/>
+              <input type="email" required value={email} onChange={(e: any) => setEmail(e.target.value)} className="input-style text-xs"/>
             </div>
 
-            <button type="submit" disabled={requestLoading} className="w-full py-2 px-4 rounded text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white transition-colors cursor-pointer disabled:opacity-50">
+            <button type="submit" disabled={requestLoading} className="w-full magic-btn-primary py-2.5 text-xs font-semibold cursor-pointer disabled:opacity-50">
               {requestLoading ? 'Dispatching Recovery Code...' : 'Send Password Recovery Code'}
             </button>
           </form>)}
 
-        <div className="border-t border-slate-100 dark:border-slate-800 pt-4 text-center">
-          <Link href={tenantUrl('/auth/access/officer/login')} className="text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium">
+        <div className="border-t border-border pt-4 text-center">
+          <Link href={tenantUrl('/auth/access/officer/login')} className="text-xs text-fg-muted hover:text-primary font-medium transition-colors">
             {"← "}{t("Back to Officer Portal Login")}</Link>
         </div>
 

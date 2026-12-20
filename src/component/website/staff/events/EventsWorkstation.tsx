@@ -46,12 +46,12 @@ export default function EventsWorkstation({ portalType = 'staff' }: any) {
     const apiEventsUrl = useMemo(() => {
         return portalType === 'officer'
             ? getApiEndpoint('officer/events')
-            : getApiEndpoint('staff/panel/events');
+            : getApiEndpoint('staff-panel/events');
     }, [portalType, getApiEndpoint]);
     const apiApplicantsUrl = useMemo(() => {
         return portalType === 'officer'
             ? getApiEndpoint('officer/events/applicants')
-            : getApiEndpoint('staff/panel/events/applicants');
+            : getApiEndpoint('staff-panel/events/applicants');
     }, [portalType, getApiEndpoint]);
     const imagePreview = useMemo(() => {
         if (selectedImageFile) {

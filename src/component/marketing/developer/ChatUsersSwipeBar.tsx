@@ -4,11 +4,11 @@ import Link from 'next/link';
 import Image from 'next/image';
 import useTranslation from 'next-translate/useTranslation';
 const AVATAR_COLORS = [
-    'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700',
-    'bg-slate-200 text-slate-800 dark:bg-slate-800 dark:text-slate-200 border-slate-300 dark:border-slate-600',
-    'bg-primary/10 text-primary dark:bg-primary/90 dark:text-primary/80 border-primary/25 dark:border-primary',
-    'bg-secondary/10 text-secondary dark:bg-secondary/90 dark:text-secondary/80 border-secondary/25 dark:border-secondary',
-    'bg-secondary/10 text-secondary dark:bg-secondary/90 dark:text-secondary/80 border-secondary/25 dark:border-secondary',
+    'bg-surface-muted text-fg border-border',
+    'bg-surface-hover text-fg border-border-hover',
+    'bg-primary-soft text-primary border-primary-border',
+    'bg-secondary-soft text-secondary border-secondary-border',
+    'bg-secondary-soft text-secondary border-secondary-border',
 ];
 function getColorForName(name: any = '') {
     let hash = 0;
@@ -112,8 +112,8 @@ export default function ChatUsersSwipeBar({ users = [], activeId = null, onSelec
     };
     if (sortedUsers.length === 0)
         return null;
-    return (<div className={`relative w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-2.5 select-none ${className}`}>
-      {canScrollLeft && (<button type="button" onClick={handleScrollPrev} aria-label={t("Previous chat users")} className="absolute left-1.5 top-1/2 -translate-y-1/2 z-10 px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer shadow-xs">
+    return (<div className={`relative w-full magic-card p-2.5 select-none ${className}`}>
+      {canScrollLeft && (<button type="button" onClick={handleScrollPrev} aria-label={t("Previous chat users")} className="absolute left-1.5 top-1/2 -translate-y-1/2 z-10 px-2 py-1 rounded-md bg-surface border border-border text-xs font-semibold text-fg hover:bg-surface-hover cursor-pointer shadow-xs transition-colors">
           ‹
         </button>)}
 
@@ -125,19 +125,19 @@ export default function ChatUsersSwipeBar({ users = [], activeId = null, onSelec
             const initial = (name.trim().charAt(0) || 'U').toUpperCase();
             const colorClass = getColorForName(name);
             const content = (<div className="flex flex-col items-center shrink-0 group" title={name}>
-              <div className={`w-10 h-10 rounded relative flex items-center justify-center font-medium text-xs border ${isActive
-                    ? 'border-slate-900 dark:border-slate-100 bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
-                    : 'border-slate-200 dark:border-slate-700 group-hover:border-slate-400'} ${isValidAvatar(avatarUrl) ? 'bg-slate-100 dark:bg-slate-800 overflow-hidden' : colorClass}`}>
-                {isValidAvatar(avatarUrl) ? (<Image src={avatarUrl} alt={name} width={40} height={40} unoptimized className="w-full h-full object-cover rounded pointer-events-none"/>) : (<span className="pointer-events-none">{initial}</span>)}
+              <div className={`w-10 h-10 rounded-lg relative flex items-center justify-center font-medium text-xs border transition-colors ${isActive
+                    ? 'border-primary bg-primary text-light'
+                    : 'border-border group-hover:border-border-hover'} ${isValidAvatar(avatarUrl) ? 'bg-surface-muted overflow-hidden' : colorClass}`}>
+                {isValidAvatar(avatarUrl) ? (<Image src={avatarUrl} alt={name} width={40} height={40} unoptimized className="w-full h-full object-cover rounded-lg pointer-events-none"/>) : (<span className="pointer-events-none">{initial}</span>)}
 
-                {user.unreadCount > 0 && (<span className="absolute -top-1 -right-1 text-[9px] font-medium px-1 rounded bg-secondary/10 text-secondary border border-secondary/25" title={`${user.unreadCount} unread`}>
+                {user.unreadCount > 0 && (<span className="absolute -top-1 -right-1 text-[9px] font-semibold px-1 rounded-full bg-primary text-light border border-primary-border tabular-nums" title={`${user.unreadCount} unread`}>
                     {user.unreadCount}
                   </span>)}
               </div>
 
-              <span className={`text-[11px] truncate w-14 sm:w-16 text-center mt-1 pointer-events-none leading-none ${isActive
-                    ? 'text-slate-900 dark:text-slate-100 font-semibold'
-                    : 'text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-slate-100 font-normal'}`}>
+              <span className={`text-[11px] truncate w-14 sm:w-16 text-center mt-1 pointer-events-none leading-none transition-colors ${isActive
+                    ? 'text-fg font-semibold'
+                    : 'text-fg-muted group-hover:text-fg font-normal'}`}>
                 {name}
               </span>
             </div>);
@@ -152,7 +152,7 @@ export default function ChatUsersSwipeBar({ users = [], activeId = null, onSelec
         })}
       </div>
 
-      {canScrollRight && (<button type="button" onClick={handleScrollNext} aria-label={t("Next chat users")} className="absolute right-1.5 top-1/2 -translate-y-1/2 z-10 px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer shadow-xs">
+      {canScrollRight && (<button type="button" onClick={handleScrollNext} aria-label={t("Next chat users")} className="absolute right-1.5 top-1/2 -translate-y-1/2 z-10 px-2 py-1 rounded-md bg-surface border border-border text-xs font-semibold text-fg hover:bg-surface-hover cursor-pointer shadow-xs transition-colors">
           ›
         </button>)}
     </div>);

@@ -29,7 +29,7 @@ export default function WebsiteDetailsPage({ params }: any) {
     const [feedback, setFeedback] = useState<any>(null);
     const [availableThemes, setAvailableThemes] = useState<any[]>([]);
     useEffect(() => {
-        fetch('/api/marketing/themes')
+        fetch('/api/developer/themes')
             .then((r) => r.json())
             .then((d) => {
                 if (d?.success && Array.isArray(d.themes)) setAvailableThemes(d.themes);
@@ -187,7 +187,7 @@ export default function WebsiteDetailsPage({ params }: any) {
         try {
             setLoading(true);
             setError(null);
-            const res = await fetch(`/api/marketing/developer/websites/${websiteId}`);
+            const res = await fetch(`/api/developer/websites/${websiteId}`);
             const json = await res.json();
             if (json.success) {
                 syncStateFromData(json);
@@ -208,7 +208,7 @@ export default function WebsiteDetailsPage({ params }: any) {
         let ignore = false;
         if (!isAuthorized || !websiteId)
             return;
-        fetch(`/api/marketing/developer/websites/${websiteId}`)
+        fetch(`/api/developer/websites/${websiteId}`)
             .then((res: any) => res.json())
             .then((json: any) => {
             if (!ignore) {
@@ -235,7 +235,7 @@ export default function WebsiteDetailsPage({ params }: any) {
     const handleQuickStatusChange = async (newStatus: any) => {
         setQuickStatusLoading(true);
         try {
-            const res = await fetch(`/api/marketing/developer/websites/${websiteId}`, {
+            const res = await fetch(`/api/developer/websites/${websiteId}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -264,7 +264,7 @@ export default function WebsiteDetailsPage({ params }: any) {
         setQuickStatusLoading(true);
         const nextMaintenance = !websiteForm.is_maintenance_mode;
         try {
-            const res = await fetch(`/api/marketing/developer/websites/${websiteId}`, {
+            const res = await fetch(`/api/developer/websites/${websiteId}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -296,7 +296,7 @@ export default function WebsiteDetailsPage({ params }: any) {
         setQuickStatusLoading(true);
         const nextVerified = !websiteForm.custom_domain_verified;
         try {
-            const res = await fetch(`/api/marketing/developer/websites/${websiteId}`, {
+            const res = await fetch(`/api/developer/websites/${websiteId}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -327,7 +327,7 @@ export default function WebsiteDetailsPage({ params }: any) {
             e.preventDefault();
         setSaving(true);
         try {
-            const res = await fetch(`/api/marketing/developer/websites/${websiteId}`, {
+            const res = await fetch(`/api/developer/websites/${websiteId}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -368,7 +368,7 @@ export default function WebsiteDetailsPage({ params }: any) {
             parsedDetails = { raw: verificationForm.other_details_text };
         }
         try {
-            const res = await fetch(`/api/marketing/developer/websites/${websiteId}`, {
+            const res = await fetch(`/api/developer/websites/${websiteId}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -414,7 +414,7 @@ export default function WebsiteDetailsPage({ params }: any) {
             e.preventDefault();
         setSaving(true);
         try {
-            const res = await fetch(`/api/marketing/developer/websites/${websiteId}`, {
+            const res = await fetch(`/api/developer/websites/${websiteId}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -447,7 +447,7 @@ export default function WebsiteDetailsPage({ params }: any) {
         }
         setQuickStatusLoading(true);
         try {
-            const res = await fetch(`/api/marketing/developer/websites/${websiteId}`, {
+            const res = await fetch(`/api/developer/websites/${websiteId}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -479,7 +479,7 @@ export default function WebsiteDetailsPage({ params }: any) {
         }
         setQuickStatusLoading(true);
         try {
-            const res = await fetch(`/api/marketing/developer/websites/${websiteId}`, {
+            const res = await fetch(`/api/developer/websites/${websiteId}`, {
                 method: 'DELETE',
             });
             const json = await res.json();
@@ -502,7 +502,7 @@ export default function WebsiteDetailsPage({ params }: any) {
     const handleCancelScheduledDeletion = async () => {
         setQuickStatusLoading(true);
         try {
-            const res = await fetch(`/api/marketing/developer/websites/${websiteId}`, {
+            const res = await fetch(`/api/developer/websites/${websiteId}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ action: 'cancel_deletion' }),

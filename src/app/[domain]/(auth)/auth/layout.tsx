@@ -6,7 +6,7 @@ export const metadata: any = {
 };
 export default function CampusAuthLayout({ children }: any) {
     return (
-        <div className="relative min-h-screen">
+        <div className="relative min-h-screen bg-bg-subtle text-fg magic-grid-bg">
             <div className="fixed top-3 right-3 z-40">
                 <LanguageSwitcher variant="compact" scope="website" />
             </div>

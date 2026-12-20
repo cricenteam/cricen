@@ -95,7 +95,7 @@ export default function ShareholdersPage() {
   const fetchShareholdersData = async () => {
     try {
       setLoading(true);
-      const res = await fetch('/api/marketing/developer/shareholders?currency=BDT');
+      const res = await fetch('/api/developer/shareholders?currency=BDT');
       const data = await res.json();
       if (data.success) {
         setShareholders(data.shareholders || []);
@@ -189,7 +189,7 @@ export default function ShareholdersPage() {
     };
 
     try {
-      const url = '/api/marketing/developer/shareholders';
+      const url = '/api/developer/shareholders';
       const method = editingShareholder ? 'PUT' : 'POST';
       const payload: any = {
         name: formName.trim(),
@@ -260,7 +260,7 @@ export default function ShareholdersPage() {
         ? (JSON.parse(dividendTarget.account_details || '{}') || {})
         : (dividendTarget.account_details || {});
 
-      const res = await fetch('/api/marketing/developer/withdraws', {
+      const res = await fetch('/api/developer/withdraws', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -295,7 +295,7 @@ export default function ShareholdersPage() {
     setErrorMessage('');
 
     try {
-      const res = await fetch(`/api/marketing/developer/shareholders?id=${target.id}`, {
+      const res = await fetch(`/api/developer/shareholders?id=${target.id}`, {
         method: 'DELETE',
       });
       const data = await res.json();

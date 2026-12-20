@@ -45,7 +45,7 @@ export default function AdminLiveChatsPage() {
     async (showLoading: boolean = false) => {
       try {
         if (showLoading) setLoading(true);
-        const res = await fetch('/api/marketing/developer/live_chats');
+        const res = await fetch('/api/developer/live_chats');
         const data = await res.json();
         if (data.success && Array.isArray(data.records)) {
           setChats(data.records);
@@ -85,7 +85,7 @@ export default function AdminLiveChatsPage() {
     if (!chatId) return;
     try {
       if (showLoading) setLoadingMessages(true);
-      const res = await fetch(`/api/marketing/developer/live_chats?chatId=${chatId}`);
+      const res = await fetch(`/api/developer/live_chats?chatId=${chatId}`);
       const data = await res.json();
       if (data.success && data.chat) {
         setActiveChat(data.chat);
@@ -156,7 +156,7 @@ export default function AdminLiveChatsPage() {
     if (!text || !activeChatId || sendingReply) return;
     setSendingReply(true);
     try {
-      const res = await fetch('/api/marketing/developer/live_chats', {
+      const res = await fetch('/api/developer/live_chats', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -189,7 +189,7 @@ export default function AdminLiveChatsPage() {
   const handleToggleStatus = async (newStatus: string) => {
     if (!activeChatId) return;
     try {
-      const res = await fetch('/api/marketing/developer/live_chats', {
+      const res = await fetch('/api/developer/live_chats', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

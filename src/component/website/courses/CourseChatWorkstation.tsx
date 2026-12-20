@@ -8,9 +8,13 @@ import useTranslation from 'next-translate/useTranslation';
 
 interface CourseChatWorkstationProps {
   portalLabel: string;
+  apiEndpoint?: string;
 }
 
-export default function CourseChatWorkstation({ portalLabel }: CourseChatWorkstationProps) {
+export default function CourseChatWorkstation({
+  portalLabel,
+  apiEndpoint = 'courses/chat',
+}: CourseChatWorkstationProps) {
   const { t } = useTranslation('common');
   const { getApiEndpoint } = useContext<any>(TenantWebsiteContext);
   const searchParams = useSearchParams();
@@ -30,7 +34,7 @@ export default function CourseChatWorkstation({ portalLabel }: CourseChatWorksta
     try {
       setLoading(true);
       const qs = courseIdParam ? `?courseId=${courseIdParam}` : '';
-      const res = await fetch(getApiEndpoint(`courses/chat${qs}`));
+      const res = await fetch(getApiEndpoint(`${apiEndpoint}${qs}`));
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to load discussions');
       setCourses(data.courses || []);
@@ -42,7 +46,7 @@ export default function CourseChatWorkstation({ portalLabel }: CourseChatWorksta
     } finally {
       setLoading(false);
     }
-  }, [getApiEndpoint]);
+  }, [getApiEndpoint, apiEndpoint]);
 
   useEffect(() => {
     const parsed = initialCourseIdParam && Number.isFinite(Number(initialCourseIdParam))
@@ -62,7 +66,7 @@ export default function CourseChatWorkstation({ portalLabel }: CourseChatWorksta
     if (!activeCourseId || !newMessage.trim()) return;
     setPosting(true);
     try {
-      const res = await fetch(getApiEndpoint('courses/chat'), {
+      const res = await fetch(getApiEndpoint(apiEndpoint), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -87,7 +91,7 @@ export default function CourseChatWorkstation({ portalLabel }: CourseChatWorksta
     if (!activeCourseId || busyMessageId !== null) return;
     setBusyMessageId(msgId);
     try {
-      const res = await fetch(getApiEndpoint('courses/chat'), {
+      const res = await fetch(getApiEndpoint(apiEndpoint), {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -112,7 +116,7 @@ export default function CourseChatWorkstation({ portalLabel }: CourseChatWorksta
     if (!activeCourseId || busyMessageId !== null) return;
     setBusyMessageId(msgId);
     try {
-      const res = await fetch(getApiEndpoint(`courses/chat?id=${msgId}&courseId=${activeCourseId}`), {
+      const res = await fetch(getApiEndpoint(`${apiEndpoint}?id=${msgId}&courseId=${activeCourseId}`), {
         method: 'DELETE',
       });
       const data = await res.json();

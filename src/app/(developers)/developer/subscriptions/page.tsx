@@ -18,7 +18,7 @@ export default function AdminSubscriptionsPage() {
         try {
             if (showLoading)
                 setLoading(true);
-            const res = await fetch('/api/marketing/developer/subscriptions');
+            const res = await fetch('/api/developer/subscriptions');
             const data = await res.json();
             if (data.success) {
                 setSubs(data.records || data.subscriptions || []);
@@ -33,7 +33,7 @@ export default function AdminSubscriptionsPage() {
     };
     useEffect(() => {
         let ignore = false;
-        fetch('/api/marketing/developer/subscriptions')
+        fetch('/api/developer/subscriptions')
             .then((res: any) => res.json())
             .then((data: any) => {
             if (!ignore) {
@@ -61,7 +61,7 @@ export default function AdminSubscriptionsPage() {
         
         setDeletingId(id);
         try {
-            const res = await fetch(`/api/marketing/developer/subscriptions?id=${id}`, {
+            const res = await fetch(`/api/developer/subscriptions?id=${id}`, {
                 method: 'DELETE',
             });
             const data = await res.json();
@@ -128,7 +128,7 @@ export default function AdminSubscriptionsPage() {
           {feedback}
         </div>)}
 
-      {showForm && (<SubscriptionForm apiEndpoint="/api/marketing/developer/subscriptions" onSuccess={() => {
+      {showForm && (<SubscriptionForm apiEndpoint="/api/developer/subscriptions" onSuccess={() => {
                 setShowForm(false);
                 fetchSubs();
             }} onCancel={() => setShowForm(false)}/>)}

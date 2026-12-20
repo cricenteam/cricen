@@ -23,7 +23,7 @@ export default function SupportDetailsPage() {
         try {
             if (showLoading)
                 setLoading(true);
-            const res = await fetch('/api/marketing/developer/support');
+            const res = await fetch('/api/developer/support');
             const data = await res.json();
             if (data.success && Array.isArray(data.records)) {
                 setTickets(data.records);
@@ -62,7 +62,7 @@ export default function SupportDetailsPage() {
         
         setDeletingId(id);
         try {
-            const res = await fetch(`/api/marketing/developer/support/${id}`, {
+            const res = await fetch(`/api/developer/support/${id}`, {
                 method: 'DELETE',
             });
             const data = await res.json();

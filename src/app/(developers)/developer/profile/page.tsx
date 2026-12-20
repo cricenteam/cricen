@@ -34,7 +34,7 @@ export default function DeveloperProfilePage() {
     const fetchProfile = async () => {
         try {
             setLoading(true);
-            const res = await fetch('/api/marketing/developer/profile');
+            const res = await fetch('/api/developer/profile');
             const data = await res.json();
             if (data.success && data.developer) {
                 setProfile(data.developer);
@@ -61,8 +61,8 @@ export default function DeveloperProfilePage() {
         try {
             setRevokingSessionId(revokeOthers ? 'others' : sessionId);
             const url = revokeOthers
-                ? '/api/marketing/developer/profile?revokeOthers=true'
-                : `/api/marketing/developer/profile?sessionId=${sessionId}`;
+                ? '/api/developer/profile?revokeOthers=true'
+                : `/api/developer/profile?sessionId=${sessionId}`;
             const res = await fetch(url, { method: 'DELETE' });
             const data = await res.json();
             if (data.success) {
@@ -144,7 +144,7 @@ export default function DeveloperProfilePage() {
                 payload.currentPassword = editForm.currentPassword;
                 payload.newPassword = editForm.newPassword;
             }
-            const res = await fetch('/api/marketing/developer/profile', {
+            const res = await fetch('/api/developer/profile', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 credentials: 'include',
@@ -201,177 +201,177 @@ export default function DeveloperProfilePage() {
         return <LoadingScreen fullScreen={false} label="Loading profile data..."/>;
     }
     return (<div className="w-full space-y-4">
-      {feedback.message && (<div className={`p-3 rounded border text-xs font-normal flex items-center justify-between ${feedback.type === 'error'
-                ? 'bg-secondary/10 dark:bg-secondary/90 border-secondary/25 dark:border-secondary text-secondary dark:text-secondary/80'
-                : 'bg-primary/10 dark:bg-primary/90 border-primary/25 dark:border-primary text-primary dark:text-primary/80'}`}>
+      {feedback.message && (<div className={`p-3 rounded-lg border text-xs font-normal flex items-center justify-between ${feedback.type === 'error'
+                ? 'bg-primary-soft border-primary-border text-primary'
+                : 'bg-secondary-soft border-secondary-border text-secondary'}`}>
           <span>{feedback.message}</span>
-          <button type="button" onClick={() => setFeedback({ type: '', message: '' })} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 ml-2 cursor-pointer">
+          <button type="button" onClick={() => setFeedback({ type: '', message: '' })} className="text-fg-muted hover:text-fg ml-2 cursor-pointer">
             {t("Dismiss")}</button>
         </div>)}
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="magic-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 flex items-center justify-center text-sm font-medium border border-slate-200 dark:border-slate-700 shrink-0">
+          <div className="w-14 h-14 rounded-xl bg-primary-soft text-primary flex items-center justify-center text-sm font-semibold border border-primary-border shrink-0">
             {profile?.name ? profile.name.slice(0, 2).toUpperCase() : 'DV'}
           </div>
 
           <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <h1 className="text-base font-medium text-slate-900 dark:text-white">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-base font-semibold tracking-tight text-fg">
                 {profile?.name || 'Developer'}
               </h1>
-              <span className="text-[10px] font-normal uppercase px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
+              <span className="magic-pill text-[10px] uppercase">
                 {profile?.role_name || profile?.role || 'Developer'}
               </span>
-              <span className="text-[10px] font-normal text-primary dark:text-primary">
+              <span className={`magic-pill text-[10px] ${profile?.email_verified ? 'magic-pill-secondary' : 'magic-pill-primary'}`}>
                 {profile?.email_verified ? 'Verified' : 'Unverified'}
               </span>
             </div>
-            <p className="text-xs text-slate-400 font-mono font-normal">{profile?.email}</p>
+            <p className="text-xs text-fg-muted font-mono font-normal">{profile?.email}</p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <button type="button" onClick={handleOpenEdit} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-xs font-medium cursor-pointer">
+          <button type="button" onClick={handleOpenEdit} className="magic-btn-primary py-1.5 px-3 text-xs cursor-pointer">
             {t("Edit Profile")}</button>
-          <Link href="/developer/settings" className="px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-normal">
+          <Link href="/developer/settings" className="magic-btn-secondary py-1.5 px-3 text-xs">
             {t("Account Settings")}</Link>
         </div>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4">
-          <div className="text-xs font-normal text-slate-500">{t("Active Sessions")}</div>
-          <div className="text-xl font-medium text-slate-900 dark:text-white mt-1">{activeSessions}</div>
+        <div className="magic-card p-4">
+          <div className="text-xs font-normal text-fg-muted">{t("Active Sessions")}</div>
+          <div className="text-xl font-semibold text-fg mt-1 tabular-nums">{activeSessions}</div>
         </div>
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4">
-          <div className="text-xs font-normal text-slate-500">{t("Assigned Tickets")}</div>
-          <div className="text-xl font-medium text-slate-900 dark:text-white mt-1">
+        <div className="magic-card p-4">
+          <div className="text-xs font-normal text-fg-muted">{t("Assigned Tickets")}</div>
+          <div className="text-xl font-semibold text-fg mt-1 tabular-nums">
             {profile?.stats?.assigned_tickets ?? 0}
           </div>
         </div>
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4">
-          <div className="text-xs font-normal text-slate-500">{t("Ticket Replies")}</div>
-          <div className="text-xl font-medium text-slate-900 dark:text-white mt-1">
+        <div className="magic-card p-4">
+          <div className="text-xs font-normal text-fg-muted">{t("Ticket Replies")}</div>
+          <div className="text-xl font-semibold text-fg mt-1 tabular-nums">
             {profile?.stats?.ticket_replies_count ?? 0}
           </div>
         </div>
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4">
-          <div className="text-xs font-normal text-slate-500">{t("Permissions")}</div>
-          <div className="text-xl font-medium text-slate-900 dark:text-white mt-1">
+        <div className="magic-card p-4">
+          <div className="text-xs font-normal text-fg-muted">{t("Permissions")}</div>
+          <div className="text-xl font-semibold text-fg mt-1 tabular-nums">
             {profile?.permissions?.length ?? 0}
           </div>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-4">
-          <h2 className="text-sm font-medium text-slate-900 dark:text-white pb-2 border-b border-slate-100 dark:border-slate-800">
+        <div className="magic-card p-5 space-y-4">
+          <h2 className="text-sm font-semibold tracking-tight text-fg pb-2 border-b border-border">
             {t("Account Information")}</h2>
 
           <div className="space-y-3 text-xs">
-            <div className="flex justify-between py-1 border-b border-slate-50 dark:border-slate-800/60">
-              <span className="text-slate-500">{t("Full Name")}</span>
-              <span className="font-normal text-slate-900 dark:text-white">{profile?.name || '—'}</span>
+            <div className="flex justify-between py-1.5 border-b border-border">
+              <span className="text-fg-muted">{t("Full Name")}</span>
+              <span className="font-medium text-fg">{profile?.name || '—'}</span>
             </div>
 
-            <div className="flex justify-between py-1 border-b border-slate-50 dark:border-slate-800/60">
-              <span className="text-slate-500">{t("Email Address")}</span>
-              <span className="font-mono text-slate-900 dark:text-white">{profile?.email || '—'}</span>
+            <div className="flex justify-between py-1.5 border-b border-border">
+              <span className="text-fg-muted">{t("Email Address")}</span>
+              <span className="font-mono text-fg">{profile?.email || '—'}</span>
             </div>
 
-            <div className="flex justify-between py-1 border-b border-slate-50 dark:border-slate-800/60">
-              <span className="text-slate-500">{t("Phone")}</span>
-              <span className="font-normal text-slate-900 dark:text-white">{profile?.phone || 'Not set'}</span>
+            <div className="flex justify-between py-1.5 border-b border-border">
+              <span className="text-fg-muted">{t("Phone")}</span>
+              <span className="font-normal text-fg">{profile?.phone || 'Not set'}</span>
             </div>
 
-            <div className="flex justify-between py-1 border-b border-slate-50 dark:border-slate-800/60">
-              <span className="text-slate-500">{t("GitHub")}</span>
-              <span className="font-normal text-slate-900 dark:text-white">{profile?.github_profile || 'Not linked'}</span>
+            <div className="flex justify-between py-1.5 border-b border-border">
+              <span className="text-fg-muted">{t("GitHub")}</span>
+              <span className="font-normal text-fg">{profile?.github_profile || 'Not linked'}</span>
             </div>
 
-            <div className="flex justify-between py-1 border-b border-slate-50 dark:border-slate-800/60">
-              <span className="text-slate-500">{t("LinkedIn")}</span>
-              <span className="font-normal text-slate-900 dark:text-white">{profile?.linkedin_profile || 'Not linked'}</span>
+            <div className="flex justify-between py-1.5 border-b border-border">
+              <span className="text-fg-muted">{t("LinkedIn")}</span>
+              <span className="font-normal text-fg">{profile?.linkedin_profile || 'Not linked'}</span>
             </div>
 
-            <div className="flex justify-between py-1 border-b border-slate-50 dark:border-slate-800/60">
-              <span className="text-slate-500">{t("Member Since")}</span>
-              <span className="font-normal text-slate-900 dark:text-white">
+            <div className="flex justify-between py-1.5 border-b border-border">
+              <span className="text-fg-muted">{t("Member Since")}</span>
+              <span className="font-normal text-fg tabular-nums">
                 {profile?.created_at ? new Date(profile.created_at).toLocaleDateString() : '—'}
               </span>
             </div>
 
             <div className="flex justify-between py-1">
-              <span className="text-slate-500">{t("Last Login")}</span>
-              <span className="font-normal text-slate-900 dark:text-white">
+              <span className="text-fg-muted">{t("Last Login")}</span>
+              <span className="font-normal text-fg tabular-nums">
                 {profile?.last_login_at ? new Date(profile.last_login_at).toLocaleString() : '—'}
               </span>
             </div>
 
-            {profile?.bio && (<div className="pt-2 border-t border-slate-100 dark:border-slate-800">
-                <span className="text-slate-500 block mb-1">{t("Biography")}</span>
-                <p className="text-slate-700 dark:text-slate-300 font-normal leading-relaxed">{profile.bio}</p>
+            {profile?.bio && (<div className="pt-2 border-t border-border">
+                <span className="text-fg-muted block mb-1">{t("Biography")}</span>
+                <p className="text-fg font-normal leading-relaxed">{profile.bio}</p>
               </div>)}
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-4">
-          <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
-            <h2 className="text-sm font-medium text-slate-900 dark:text-white">
+        <div className="magic-card p-5 space-y-4">
+          <div className="flex items-center justify-between pb-2 border-b border-border">
+            <h2 className="text-sm font-semibold tracking-tight text-fg">
               Active Sessions ({sessionsList.length})
             </h2>
-            {sessionsList.length > 1 && (<button type="button" onClick={() => handleRevokeSession(null, true)} disabled={revokingSessionId === 'others'} className="text-xs font-normal text-secondary dark:text-secondary hover:underline disabled:opacity-50 cursor-pointer">
+            {sessionsList.length > 1 && (<button type="button" onClick={() => handleRevokeSession(null, true)} disabled={revokingSessionId === 'others'} className="text-xs font-medium text-primary hover:underline disabled:opacity-50 cursor-pointer">
                 {revokingSessionId === 'others' ? 'Revoking...' : 'Revoke Other Sessions'}
               </button>)}
           </div>
 
           <div className="space-y-2">
-            {sessionsList.length === 0 ? (<p className="text-xs text-slate-400 font-normal">{t("No active sessions found.")}</p>) : (sessionsList.map((sess: any) => (<div key={sess.id} className="p-3 rounded border border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs">
+            {sessionsList.length === 0 ? (<p className="text-xs text-fg-subtle font-normal">{t("No active sessions found.")}</p>) : (sessionsList.map((sess: any) => (<div key={sess.id} className="p-3 rounded-lg border border-border bg-bg-subtle flex items-center justify-between text-xs">
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2">
-                      <span className="font-medium text-slate-900 dark:text-white">
+                      <span className="font-medium text-fg tabular-nums">
                         {sess.ip_address || '127.0.0.1'}
                       </span>
-                      {sess.is_current && (<span className="text-[10px] font-normal px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
+                      {sess.is_current && (<span className="magic-pill magic-pill-secondary text-[10px]">
                           {t("Current")}</span>)}
                     </div>
-                    <p className="text-[11px] text-slate-500 font-normal line-clamp-1">
+                    <p className="text-[11px] text-fg-muted font-normal line-clamp-1">
                       {sess.user_agent || 'Unknown Client'}
                     </p>
-                    <p className="text-[10px] text-slate-400 font-normal">
+                    <p className="text-[10px] text-fg-subtle font-normal tabular-nums">
                       {t("Last active")}{":"}{' '}{sess.last_active_at ? new Date(sess.last_active_at).toLocaleString() : 'Just now'}
                     </p>
                   </div>
 
-                  {!sess.is_current && (<button type="button" disabled={revokingSessionId === sess.id} onClick={() => handleRevokeSession(sess.id)} className="text-xs font-normal text-secondary dark:text-secondary hover:underline disabled:opacity-50 cursor-pointer">
+                  {!sess.is_current && (<button type="button" disabled={revokingSessionId === sess.id} onClick={() => handleRevokeSession(sess.id)} className="text-xs font-medium text-primary hover:underline disabled:opacity-50 cursor-pointer">
                       {revokingSessionId === sess.id ? 'Revoking...' : 'Revoke'}
                     </button>)}
                 </div>)))}
           </div>
 
-          <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
-            <h3 className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("Recent Login Activity")}</h3>
+          <div className="pt-3 border-t border-border space-y-2">
+            <h3 className="text-xs font-medium text-fg">{t("Recent Login Activity")}</h3>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-[11px]">
                 <thead>
-                  <tr className="border-b border-slate-100 dark:border-slate-800 text-slate-400 font-normal">
+                  <tr className="border-b border-border text-fg-muted font-medium">
                     <th className="py-1.5">{t("Status")}</th>
                     <th className="py-1.5">{t("IP Address")}</th>
                     <th className="py-1.5">{t("Date & Time")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-600 dark:text-slate-400">
+                <tbody className="divide-y divide-border text-fg-muted">
                   {recentLogins.slice(0, 5).map((log: any) => (<tr key={log.id}>
                       <td className="py-1.5">
                         <span className={log.status === 'Success'
-                ? 'text-primary dark:text-primary'
-                : 'text-secondary dark:text-secondary'}>
+                ? 'text-secondary font-medium'
+                : 'text-primary font-medium'}>
                           {log.status}
                         </span>
                       </td>
-                      <td className="py-1.5 font-mono">{log.ip_address || '—'}</td>
-                      <td className="py-1.5">{log.login_time ? new Date(log.login_time).toLocaleString() : '—'}</td>
+                      <td className="py-1.5 font-mono tabular-nums">{log.ip_address || '—'}</td>
+                      <td className="py-1.5 tabular-nums">{log.login_time ? new Date(log.login_time).toLocaleString() : '—'}</td>
                     </tr>))}
                 </tbody>
               </table>
@@ -380,105 +380,103 @@ export default function DeveloperProfilePage() {
         </div>
       </div>
 
-      {editModalOpen && (<div className="bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 w-full p-4 space-y-4 shadow-xs">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-              <h3 className="text-sm font-medium text-slate-900 dark:text-white">{t("Edit Profile Details")}</h3>
-              <button type="button" onClick={handleCloseEdit} className="text-xs font-normal text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer">
+      {editModalOpen && (<div className="magic-card p-5 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-border">
+              <h3 className="text-sm font-semibold tracking-tight text-fg">{t("Edit Profile Details")}</h3>
+              <button type="button" onClick={handleCloseEdit} className="text-xs font-normal text-fg-muted hover:text-fg cursor-pointer">
                 {t("Close")}</button>
             </div>
 
-            {modalFeedback.message && (<div className={`p-2.5 rounded text-xs font-normal ${modalFeedback.type === 'error'
-                    ? 'bg-secondary/10 dark:bg-secondary/90 border border-secondary/25 dark:border-secondary text-secondary dark:text-secondary/80'
-                    : modalFeedback.type === 'info'
-                        ? 'bg-primary/10 dark:bg-primary/90 border border-primary/25 dark:border-primary text-primary dark:text-primary/80'
-                        : 'bg-primary/10 dark:bg-primary/90 border border-primary/25 dark:border-primary text-primary dark:text-primary/80'}`}>
+            {modalFeedback.message && (<div className={`p-2.5 rounded-lg text-xs font-normal border ${modalFeedback.type === 'error'
+                    ? 'bg-primary-soft border-primary-border text-primary'
+                    : 'bg-secondary-soft border-secondary-border text-secondary'}`}>
                 {modalFeedback.message}
               </div>)}
 
             <form onSubmit={handleSaveProfile} className="space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">{t("Full Name")}</label>
-                  <input type="text" required value={editForm.name} onChange={(e: any) => setEditForm({ ...editForm, name: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-500 focus:bg-white dark:focus:bg-slate-800"/>
+                  <label className="block text-xs font-medium text-fg">{t("Full Name")}</label>
+                  <input type="text" required value={editForm.name} onChange={(e: any) => setEditForm({ ...editForm, name: e.target.value })} className="input-style text-xs"/>
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">{t("Email Address")}</label>
-                  <input type="email" required value={editForm.email} onChange={(e: any) => setEditForm({ ...editForm, email: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-500 focus:bg-white dark:focus:bg-slate-800"/>
+                  <label className="block text-xs font-medium text-fg">{t("Email Address")}</label>
+                  <input type="email" required value={editForm.email} onChange={(e: any) => setEditForm({ ...editForm, email: e.target.value })} className="input-style text-xs"/>
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">{t("Phone")}</label>
-                <input type="text" value={editForm.phone} onChange={(e: any) => setEditForm({ ...editForm, phone: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-500 focus:bg-white dark:focus:bg-slate-800"/>
+                <label className="block text-xs font-medium text-fg">{t("Phone")}</label>
+                <input type="text" value={editForm.phone} onChange={(e: any) => setEditForm({ ...editForm, phone: e.target.value })} className="input-style text-xs"/>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">{t("GitHub Profile URL")}</label>
-                  <input type="text" value={editForm.github_profile} onChange={(e: any) => setEditForm({ ...editForm, github_profile: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-500 focus:bg-white dark:focus:bg-slate-800"/>
+                  <label className="block text-xs font-medium text-fg">{t("GitHub Profile URL")}</label>
+                  <input type="text" value={editForm.github_profile} onChange={(e: any) => setEditForm({ ...editForm, github_profile: e.target.value })} className="input-style text-xs"/>
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">{t("LinkedIn Profile URL")}</label>
-                  <input type="text" value={editForm.linkedin_profile} onChange={(e: any) => setEditForm({ ...editForm, linkedin_profile: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-500 focus:bg-white dark:focus:bg-slate-800"/>
+                  <label className="block text-xs font-medium text-fg">{t("LinkedIn Profile URL")}</label>
+                  <input type="text" value={editForm.linkedin_profile} onChange={(e: any) => setEditForm({ ...editForm, linkedin_profile: e.target.value })} className="input-style text-xs"/>
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">{t("Bio")}</label>
-                <textarea rows={2} value={editForm.bio} onChange={(e: any) => setEditForm({ ...editForm, bio: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-500 focus:bg-white dark:focus:bg-slate-800"/>
+                <label className="block text-xs font-medium text-fg">{t("Bio")}</label>
+                <textarea rows={2} value={editForm.bio} onChange={(e: any) => setEditForm({ ...editForm, bio: e.target.value })} className="input-style text-xs"/>
               </div>
 
-              <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
-                <label className="inline-flex items-center gap-2 text-xs font-normal text-slate-700 dark:text-slate-300 cursor-pointer">
-                  <input type="checkbox" checked={editForm.changePassword} onChange={(e: any) => setEditForm({ ...editForm, changePassword: e.target.checked })} className="rounded"/>
+              <div className="pt-2 border-t border-border">
+                <label className="inline-flex items-center gap-2 text-xs font-medium text-fg cursor-pointer">
+                  <input type="checkbox" checked={editForm.changePassword} onChange={(e: any) => setEditForm({ ...editForm, changePassword: e.target.checked })} className="rounded accent-primary"/>
                   <span>{t("Change Password")}</span>
                 </label>
 
-                {editForm.changePassword && (<div className="mt-3 space-y-3 p-3 rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40">
+                {editForm.changePassword && (<div className="mt-3 space-y-3 p-3 rounded-lg border border-border bg-bg-subtle">
                     <div className="space-y-1">
-                      <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">{t("Current Password")}</label>
-                      <input type="password" required={editForm.changePassword} value={editForm.currentPassword} onChange={(e: any) => setEditForm({ ...editForm, currentPassword: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-500"/>
+                      <label className="block text-xs font-medium text-fg">{t("Current Password")}</label>
+                      <input type="password" required={editForm.changePassword} value={editForm.currentPassword} onChange={(e: any) => setEditForm({ ...editForm, currentPassword: e.target.value })} className="input-style text-xs"/>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div className="space-y-1">
-                        <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">{t("New Password")}</label>
-                        <input type="password" required={editForm.changePassword} value={editForm.newPassword} onChange={(e: any) => setEditForm({ ...editForm, newPassword: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-500"/>
+                        <label className="block text-xs font-medium text-fg">{t("New Password")}</label>
+                        <input type="password" required={editForm.changePassword} value={editForm.newPassword} onChange={(e: any) => setEditForm({ ...editForm, newPassword: e.target.value })} className="input-style text-xs"/>
                       </div>
 
                       <div className="space-y-1">
-                        <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">{t("Confirm Password")}</label>
-                        <input type="password" required={editForm.changePassword} value={editForm.confirmPassword} onChange={(e: any) => setEditForm({ ...editForm, confirmPassword: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-500"/>
+                        <label className="block text-xs font-medium text-fg">{t("Confirm Password")}</label>
+                        <input type="password" required={editForm.changePassword} value={editForm.confirmPassword} onChange={(e: any) => setEditForm({ ...editForm, confirmPassword: e.target.value })} className="input-style text-xs"/>
                       </div>
                     </div>
                   </div>)}
               </div>
 
-              {otpRequired && (<div className="p-3 rounded border border-primary/25 dark:border-primary bg-primary/10 dark:bg-primary/90 space-y-2">
+              {otpRequired && (<div className="p-3 rounded-lg border border-secondary-border bg-secondary-soft space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-primary dark:text-primary/80">
+                    <span className="text-xs font-medium text-secondary">
                       {t("Security Verification Code Required")}</span>
                     <button type="button" onClick={() => {
                     setOtpRequired(false);
                     setOtpCode('');
-                }} className="text-[11px] text-primary dark:text-primary hover:underline cursor-pointer">
+                }} className="text-[11px] text-secondary hover:underline cursor-pointer">
                       {t("Cancel OTP")}</button>
                   </div>
-                  <p className="text-[11px] text-slate-600 dark:text-slate-400">
+                  <p className="text-[11px] text-fg-muted">
                     {t("A 6-digit verification code has been dispatched to your email address to confirm updating your contact details.")}</p>
                   <div className="space-y-1">
-                    <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">
+                    <label className="block text-xs font-medium text-fg">
                       {t("Enter 6-Digit OTP Code")}{" *"}</label>
-                    <input type="text" required maxLength={6} value={otpCode} onChange={(e: any) => setOtpCode(e.target.value.replace(/\D/g, ''))} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-center text-sm tracking-widest font-mono text-slate-900 dark:text-white focus:outline-none focus:border-slate-500"/>
+                    <input type="text" required maxLength={6} value={otpCode} onChange={(e: any) => setOtpCode(e.target.value.replace(/\D/g, ''))} className="input-style text-center text-sm tracking-widest font-mono tabular-nums"/>
                   </div>
                 </div>)}
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
-                <button type="button" onClick={handleCloseEdit} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-normal hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
+                <button type="button" onClick={handleCloseEdit} className="magic-btn-secondary py-1.5 px-3 text-xs cursor-pointer">
                   {t("Cancel")}</button>
-                <button type="submit" disabled={saving || (otpRequired && otpCode.length < 6)} className="px-3.5 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-xs font-medium disabled:opacity-50 cursor-pointer">
+                <button type="submit" disabled={saving || (otpRequired && otpCode.length < 6)} className="magic-btn-primary py-1.5 px-3.5 text-xs disabled:opacity-50 cursor-pointer">
                   {saving ? 'Saving...' : otpRequired ? 'Verify OTP & Save Profile' : 'Save Profile'}
                 </button>
               </div>

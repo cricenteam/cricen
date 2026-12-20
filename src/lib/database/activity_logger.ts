@@ -201,14 +201,14 @@ export function recordDeveloperHttpActivity(request: any, developer: any): void 
 
     const parsedUrl = new URL(urlStr, 'http://localhost');
     const pathname = parsedUrl.pathname || '';
-    if (!pathname.startsWith('/api/marketing/developer') && !pathname.startsWith('/api/developer')) {
+    if (!pathname.startsWith('/api/developer')) {
       return;
     }
 
     if (
-      pathname === '/api/marketing/developer/me/login' ||
-      pathname === '/api/marketing/developer/me/recovery' ||
-      pathname === '/api/marketing/developer/me/resend-code'
+      pathname === '/api/developer/me/login' ||
+      pathname === '/api/developer/me/recovery' ||
+      pathname === '/api/developer/me/resend-code'
     ) {
       return;
     }

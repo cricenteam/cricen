@@ -262,8 +262,8 @@ export default function PuckThemeStudio({
     const [seedingPages, setSeedingPages] = useState(false);
 
     const apiBase = mode === 'developer'
-        ? `/api/marketing/developer/themes/${themeId}`
-        : `/api/marketing/creator/themes/${themeId}`;
+        ? `/api/developer/themes/${themeId}`
+        : `/api/creator/themes/${themeId}`;
 
     const pagesApiBase = `${apiBase}/pages`;
     const cardsApiBase = `${apiBase}/cards`;
@@ -698,7 +698,7 @@ export default function PuckThemeStudio({
         }
         try {
             setSaving(true);
-            const res = await fetch('/api/marketing/creator/themes', {
+            const res = await fetch('/api/creator/themes', {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -926,7 +926,7 @@ export default function PuckThemeStudio({
             const fd = new FormData();
             fd.append('file', file);
             fd.append('title', newAssetTitle.trim() || file.name.replace(/\.[^.]+$/, ''));
-            const res = await fetch(`/api/marketing/developer/themes/${themeId}/images`, {
+            const res = await fetch(`/api/developer/themes/${themeId}/images`, {
                 method: 'POST',
                 body: fd,
             });
@@ -948,7 +948,7 @@ export default function PuckThemeStudio({
         if (mode !== 'developer') return;
         try {
             const res = await fetch(
-                `/api/marketing/developer/themes/${themeId}/images?imageId=${asset.id}`,
+                `/api/developer/themes/${themeId}/images?imageId=${asset.id}`,
                 { method: 'DELETE' }
             );
             const json = await res.json();
@@ -1103,7 +1103,7 @@ export default function PuckThemeStudio({
 
     if (loading) {
         return (
-            <div className="h-screen w-screen flex items-center justify-center bg-slate-950 text-slate-300 text-xs">
+            <div className="h-screen w-screen flex items-center justify-center bg-bg text-fg-muted text-xs">
                 {__t("Loading Responsive Puck Theme Studio...")}</div>
         );
     }
@@ -1111,13 +1111,13 @@ export default function PuckThemeStudio({
     return (
         <TenantWebsiteContext.Provider value={previewWebsiteCtx}>
             <TenantThemeContext.Provider value={previewThemeCtx}>
-                <div className="h-screen w-screen flex flex-col bg-slate-950 text-slate-100 overflow-hidden">
+                <div className="h-screen w-screen flex flex-col bg-bg text-fg overflow-hidden">
                     {/* Top Studio Header Bar */}
-                    <div className="h-12 px-3 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-3 shrink-0 overflow-x-auto">
+                    <div className="h-12 px-3 bg-surface border-b border-border flex items-center justify-between gap-3 shrink-0 overflow-x-auto">
                         <div className="flex items-center gap-2.5 min-w-0">
                             <Link
                                 href={backHref}
-                                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium shrink-0"
+                                className="magic-btn-secondary px-2.5 py-1.5 text-xs font-medium shrink-0"
                             >
                                 <FiArrowLeft className="w-3.5 h-3.5" />
                                 <span>{__t("Back")}</span>
@@ -1128,28 +1128,28 @@ export default function PuckThemeStudio({
                                 value={themeName}
                                 onChange={(e) => setThemeName(e.target.value)}
                                 disabled={!canEdit}
-                                className="bg-slate-800 border border-slate-700 rounded px-2.5 py-1 text-xs font-semibold text-white w-44 sm:w-56 focus:outline-none focus:border-sky-500"
+                                className="input-style py-1 px-2.5 text-xs font-semibold w-44 sm:w-56"
                                 placeholder={__t("Theme Name")}
                             />
 
                             {mode === 'developer' ? (
                                 <span
-                                    className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded border shrink-0 ${
+                                    className={`magic-pill text-[10px] uppercase font-bold shrink-0 ${
                                         isPublished
-                                            ? 'bg-emerald-950/70 text-emerald-300 border-emerald-700'
-                                            : 'bg-amber-950/70 text-amber-300 border-amber-700'
+                                            ? 'magic-pill-secondary'
+                                            : 'magic-pill-primary'
                                     }`}
                                 >
                                     {isPublished ? 'Published' : 'Draft'}
                                 </span>
                             ) : (
-                                <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded border bg-indigo-950/70 text-indigo-300 border-indigo-700 shrink-0">
+                                <span className="magic-pill magic-pill-primary text-[10px] uppercase font-bold shrink-0">
                                     {__t("Creator Copy")}</span>
                             )}
                         </div>
 
                         {/* Surface Switcher */}
-                        <div className="flex items-center gap-1 bg-slate-950 p-1 rounded border border-slate-800 shrink-0">
+                        <div className="flex items-center gap-1 bg-surface-muted p-1 rounded-md border border-border shrink-0">
                             {SURFACE_TABS.map((tab) => {
                                 const Icon = tab.icon;
                                 const active = activeSurface === tab.id;
@@ -1160,8 +1160,8 @@ export default function PuckThemeStudio({
                                         onClick={() => setActiveSurface(tab.id)}
                                         className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium cursor-pointer transition-colors ${
                                             active
-                                                ? 'bg-sky-600 text-white'
-                                                : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                                                ? 'bg-primary text-light'
+                                                : 'text-fg-muted hover:text-fg hover:bg-surface-hover'
                                         }`}
                                     >
                                         <Icon className="w-3.5 h-3.5" />
@@ -1173,17 +1173,17 @@ export default function PuckThemeStudio({
 
                         {/* Right Controls */}
                         <div className="flex items-center gap-2 shrink-0">
-                            <div className="hidden xl:flex items-center gap-1 bg-slate-800 border border-slate-700 rounded px-2 py-1 text-[11px]">
-                                <span className="text-slate-400">{__t("Preview Site")}{":"}</span>
+                            <div className="hidden xl:flex items-center gap-1 bg-surface-muted border border-border rounded-md px-2 py-1 text-[11px]">
+                                <span className="text-fg-muted">{__t("Preview Site")}{":"}</span>
                                 {websites.length > 0 ? (
                                     <select
                                         value={previewDomainInput}
                                         onChange={(e) => setPreviewDomainInput(e.target.value)}
-                                        className="bg-transparent text-sky-300 font-mono focus:outline-none max-w-[130px]"
+                                        className="bg-transparent text-primary font-mono focus:outline-none max-w-[130px]"
                                     >
-                                        <option value="" className="bg-slate-900">{__t("Sample Data")}</option>
+                                        <option value="" className="bg-surface text-fg">{__t("Sample Data")}</option>
                                         {websites.map((w) => (
-                                            <option key={w.id} value={w.domain || w.slug} className="bg-slate-900">
+                                            <option key={w.id} value={w.domain || w.slug} className="bg-surface text-fg">
                                                 {w.slug || w.domain}
                                             </option>
                                         ))}
@@ -1194,7 +1194,7 @@ export default function PuckThemeStudio({
                                         value={previewDomainInput}
                                         onChange={(e) => setPreviewDomainInput(e.target.value)}
                                         placeholder={__t("domain slug")}
-                                        className="bg-transparent text-sky-300 font-mono w-24 focus:outline-none"
+                                        className="bg-transparent text-primary font-mono w-24 focus:outline-none"
                                     />
                                 )}
                             </div>
@@ -1202,10 +1202,10 @@ export default function PuckThemeStudio({
                             <button
                                 type="button"
                                 onClick={() => setShowImagesBar((v) => !v)}
-                                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border text-xs font-medium cursor-pointer ${
+                                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs font-medium cursor-pointer transition-colors ${
                                     showImagesBar
-                                        ? 'bg-sky-600 border-sky-500 text-white'
-                                        : 'border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200'
+                                        ? 'bg-primary border-primary text-light'
+                                        : 'border-border bg-surface hover:bg-surface-hover text-fg'
                                 }`}
                                 title={__t('Manage Cloudinary Theme Images (website_theme_images)')}
                             >
@@ -1216,10 +1216,10 @@ export default function PuckThemeStudio({
                             <button
                                 type="button"
                                 onClick={() => setShowTokensBar((v) => !v)}
-                                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border text-xs font-medium cursor-pointer ${
+                                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs font-medium cursor-pointer transition-colors ${
                                     showTokensBar
-                                        ? 'bg-amber-600 border-amber-500 text-white'
-                                        : 'border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200'
+                                        ? 'bg-primary border-primary text-light'
+                                        : 'border-border bg-surface hover:bg-surface-hover text-fg'
                                 }`}
                                 title={__t('Theme Metadata, Cover Image & Global Colors')}
                             >
@@ -1234,10 +1234,10 @@ export default function PuckThemeStudio({
                                     setShowApiExplorer(next);
                                     if (next) handleFetchApiExplorer(selectedApiKey, activePreviewDomain);
                                 }}
-                                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border text-xs font-medium cursor-pointer ${
+                                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs font-medium cursor-pointer transition-colors ${
                                     showApiExplorer
-                                        ? 'bg-emerald-600 border-emerald-500 text-white'
-                                        : 'border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200'
+                                        ? 'bg-secondary border-secondary text-light'
+                                        : 'border-border bg-surface hover:bg-surface-hover text-fg'
                                 }`}
                             >
                                 <FiDatabase className="w-3.5 h-3.5" />
@@ -1247,10 +1247,10 @@ export default function PuckThemeStudio({
                             <button
                                 type="button"
                                 onClick={() => setPreviewDarkMode((v) => !v)}
-                                className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded border text-xs font-medium cursor-pointer ${
+                                className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border text-xs font-medium cursor-pointer transition-colors ${
                                     previewDarkMode
-                                        ? 'bg-slate-100 text-slate-900 border-white'
-                                        : 'border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200'
+                                        ? 'bg-fg text-bg border-fg'
+                                        : 'border-border bg-surface hover:bg-surface-hover text-fg'
                                 }`}
                                 title={__t("Toggle Light/Dark Canvas Preview Mode")}
                             >
@@ -1261,7 +1261,7 @@ export default function PuckThemeStudio({
                             <button
                                 type="button"
                                 onClick={() => setShowStarterBar((v) => !v)}
-                                className="px-2.5 py-1.5 rounded border border-slate-700 bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 cursor-pointer"
+                                className="magic-btn-secondary px-2.5 py-1.5 text-xs cursor-pointer"
                             >
                                 {__t("Presets")}</button>
 
@@ -1277,7 +1277,7 @@ export default function PuckThemeStudio({
                                         saveThemePayload();
                                     }
                                 }}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                                className="magic-btn-primary px-3 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-50"
                             >
                                 <FiSave className="w-3.5 h-3.5" />
                                 <span>{saving ? 'Saving...' : 'Save'}</span>
@@ -1294,10 +1294,10 @@ export default function PuckThemeStudio({
                                                 `"${themeName}" is now the platform Default Theme.`
                                             )
                                         }
-                                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold border shrink-0 ${
+                                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border shrink-0 transition-colors ${
                                             isDefault
-                                                ? 'bg-amber-500/20 border-amber-400 text-amber-200 cursor-default'
-                                                : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200 cursor-pointer'
+                                                ? 'bg-primary-soft border-primary-border text-primary cursor-default'
+                                                : 'bg-surface hover:bg-surface-hover border-border text-fg cursor-pointer'
                                         }`}
                                         title={__t("Keep one theme as default in DB for tenant websites")}
                                     >
@@ -1313,10 +1313,10 @@ export default function PuckThemeStudio({
                                                 isPublished ? 'Theme moved to Draft.' : 'Theme published to Creator Library!'
                                             )
                                         }
-                                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold cursor-pointer ${
+                                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-colors ${
                                             isPublished
-                                                ? 'bg-amber-600 hover:bg-amber-500 text-white'
-                                                : 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                                                ? 'bg-primary-soft border border-primary-border text-primary hover:bg-primary hover:text-light'
+                                                : 'bg-secondary hover:bg-secondary-dark text-light'
                                         }`}
                                     >
                                         <FiGlobe className="w-3.5 h-3.5" />
@@ -1330,7 +1330,7 @@ export default function PuckThemeStudio({
                                     <select
                                         value={selectedWebsiteId}
                                         onChange={(e) => setSelectedWebsiteId(e.target.value)}
-                                        className="bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-slate-100 max-w-[140px]"
+                                        className="input-style py-1 px-2 text-xs max-w-[140px]"
                                     >
                                         <option value="">{__t("Select Website")}</option>
                                         {websites.map((w) => (
@@ -1343,7 +1343,7 @@ export default function PuckThemeStudio({
                                         type="button"
                                         disabled={saving || !selectedWebsiteId}
                                         onClick={handleApplyToWebsite}
-                                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-secondary hover:bg-secondary-dark text-light text-xs font-semibold cursor-pointer disabled:opacity-50 transition-colors"
                                     >
                                         <FiCheck className="w-3.5 h-3.5" />
                                         <span>{isAppliedToWebsite ? 'Re-Apply Live' : 'Apply Live'}</span>
@@ -1357,8 +1357,8 @@ export default function PuckThemeStudio({
                     {(error || notice) && (
                         <div className={`px-4 py-1.5 text-xs font-medium flex items-center justify-between border-b shrink-0 ${
                             error
-                                ? 'bg-rose-950/80 border-rose-800 text-rose-200'
-                                : 'bg-emerald-950/80 border-emerald-800 text-emerald-200'
+                                ? 'bg-primary-soft border-primary-border text-primary'
+                                : 'bg-secondary-soft border-secondary-border text-secondary'
                         }`}>
                             <span>{error || notice}</span>
                             <button type="button" onClick={() => { setError(''); setNotice(''); }} className="underline text-[11px] cursor-pointer">
@@ -1368,15 +1368,15 @@ export default function PuckThemeStudio({
 
                     {/* Inline Starter Presets Strip */}
                     {showStarterBar && (
-                        <div className="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
-                            <span className="text-slate-300 font-medium">Load Starter Layout Tokens (updates Navbar, Footer, Sidebar, Cards):</span>
+                        <div className="px-4 py-2.5 bg-bg-subtle border-b border-border flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+                            <span className="text-fg-muted font-medium">Load Starter Layout Tokens (updates Navbar, Footer, Sidebar, Cards):</span>
                             <div className="flex flex-wrap items-center gap-2">
                                 {THEME_STARTER_BLUEPRINTS.map((bp) => (
                                     <button
                                         key={bp.key}
                                         type="button"
                                         onClick={() => handleApplyStarterBlueprint(bp.key)}
-                                        className="px-2.5 py-1 rounded bg-slate-800 hover:bg-sky-600 border border-slate-700 text-slate-100 cursor-pointer"
+                                        className="magic-btn-secondary px-2.5 py-1 text-xs cursor-pointer"
                                     >
                                         {bp.label}
                                     </button>
@@ -1387,10 +1387,10 @@ export default function PuckThemeStudio({
 
                     {/* Inline DB API Data Explorer Drawer (No Popup Modal) */}
                     {showApiExplorer && (
-                        <div className="px-4 py-3 bg-slate-900 border-b border-slate-800 text-xs shrink-0 space-y-2.5 max-h-72 overflow-y-auto">
+                        <div className="px-4 py-3 bg-bg-subtle border-b border-border text-xs shrink-0 space-y-2.5 max-h-72 overflow-y-auto">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                                 <div className="flex items-center gap-2 flex-wrap">
-                                    <span className="font-bold text-emerald-300 uppercase tracking-wider text-[11px] flex items-center gap-1">
+                                    <span className="font-bold text-secondary uppercase tracking-wider text-[11px] flex items-center gap-1">
                                         <FiDatabase className="w-3.5 h-3.5" /> {__t("Live DB API Data Explorer")}</span>
                                     <select
                                         value={selectedApiKey}
@@ -1398,7 +1398,7 @@ export default function PuckThemeStudio({
                                             setSelectedApiKey(e.target.value);
                                             handleFetchApiExplorer(e.target.value, activePreviewDomain);
                                         }}
-                                        className="bg-slate-950 border border-slate-700 rounded px-2.5 py-1 text-slate-100"
+                                        className="input-style w-auto px-2.5 py-1 text-xs"
                                     >
                                         {TENANT_API_DATA_SOURCES.map((s) => (
                                             <option key={s.key} value={s.key}>
@@ -1411,13 +1411,13 @@ export default function PuckThemeStudio({
                                         value={previewDomainInput}
                                         onChange={(e) => setPreviewDomainInput(e.target.value)}
                                         placeholder={__t("Tenant slug (e.g. alpha)")}
-                                        className="bg-slate-950 border border-slate-700 rounded px-2.5 py-1 text-sky-300 font-mono w-40"
+                                        className="input-style px-2.5 py-1 text-primary font-mono w-40 text-xs"
                                     />
                                     <button
                                         type="button"
                                         onClick={() => handleFetchApiExplorer(selectedApiKey, activePreviewDomain)}
                                         disabled={apiExplorerLoading}
-                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sky-600 hover:bg-sky-500 text-white font-semibold cursor-pointer disabled:opacity-50"
+                                        className="magic-btn-primary px-2.5 py-1 text-xs font-semibold cursor-pointer disabled:opacity-50"
                                     >
                                         <FiRefreshCw className={`w-3 h-3 ${apiExplorerLoading ? 'animate-spin' : ''}`} />
                                         <span>{__t("Fetch DB Data")}</span>
@@ -1430,7 +1430,7 @@ export default function PuckThemeStudio({
                                             <button
                                                 type="button"
                                                 onClick={() => handleInsertApiBlockToActivePage(selectedApiKey, false)}
-                                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold cursor-pointer"
+                                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-secondary hover:bg-secondary-dark text-light font-semibold cursor-pointer transition-colors"
                                             >
                                                 <FiPlus className="w-3.5 h-3.5" />
                                                 <span>{__t("Add Live Data Grid")}</span>
@@ -1438,7 +1438,7 @@ export default function PuckThemeStudio({
                                             <button
                                                 type="button"
                                                 onClick={() => handleInsertApiBlockToActivePage(selectedApiKey, true)}
-                                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sky-600 hover:bg-sky-500 text-white font-semibold cursor-pointer"
+                                                className="magic-btn-primary px-2.5 py-1 text-xs font-semibold cursor-pointer"
                                                 title={__t("Insert a modular card repeater where every inner layer can be moved and edited")}
                                             >
                                                 <FiLayers className="w-3.5 h-3.5" />
@@ -1446,7 +1446,7 @@ export default function PuckThemeStudio({
                                             </button>
                                         </>
                                     )}
-                                    <button type="button" onClick={() => setShowApiExplorer(false)} className="text-slate-400 hover:text-white underline">
+                                    <button type="button" onClick={() => setShowApiExplorer(false)} className="text-fg-muted hover:text-fg underline cursor-pointer">
                                         {__t("Close")}</button>
                                 </div>
                             </div>
@@ -1455,8 +1455,8 @@ export default function PuckThemeStudio({
                                 const spec = getApiSourceSpec(selectedApiKey);
                                 return spec ? (
                                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                                        <div className="bg-slate-950 border border-slate-800 rounded p-2.5 space-y-2">
-                                            <div className="text-[11px] text-slate-400">
+                                        <div className="bg-surface border border-border rounded-lg p-2.5 space-y-2">
+                                            <div className="text-[11px] text-fg-muted">
                                                 Available Field Tokens (click to copy for DynamicApiCollectionBlock mappings):
                                             </div>
                                             <div className="flex flex-wrap gap-1.5">
@@ -1468,7 +1468,7 @@ export default function PuckThemeStudio({
                                                             navigator.clipboard?.writeText(`{{${field}}}`);
                                                             flash(`Copied {{${field}}} token`);
                                                         }}
-                                                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 font-mono text-[11px] text-sky-300 cursor-pointer"
+                                                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-muted hover:bg-primary-soft border border-border hover:border-primary-border font-mono text-[11px] text-primary cursor-pointer transition-colors"
                                                     >
                                                         <FiCopy className="w-2.5 h-2.5" />
                                                         <span>{`{{${field}}}`}</span>
@@ -1476,11 +1476,11 @@ export default function PuckThemeStudio({
                                                 ))}
                                             </div>
                                             {apiExplorerError && (
-                                                <div className="text-[11px] text-amber-300">{apiExplorerError}</div>
+                                                <div className="text-[11px] text-primary">{apiExplorerError}</div>
                                             )}
                                         </div>
 
-                                        <pre className="bg-slate-950 border border-slate-800 rounded p-2.5 text-[10.5px] font-mono text-emerald-300 overflow-auto max-h-40">
+                                        <pre className="bg-surface border border-border rounded-lg p-2.5 text-[10.5px] font-mono text-secondary overflow-auto max-h-40">
                                             {JSON.stringify(apiExplorerData || spec.sampleItems, null, 2)}
                                         </pre>
                                     </div>
@@ -1491,9 +1491,9 @@ export default function PuckThemeStudio({
 
                     {/* Inline Theme Images Drawer (website_theme_images + Cloudinary) */}
                     {showImagesBar && (
-                        <div className="px-4 py-3 bg-slate-900 border-b border-slate-800 text-xs shrink-0 space-y-3 max-h-72 overflow-y-auto">
+                        <div className="px-4 py-3 bg-bg-subtle border-b border-border text-xs shrink-0 space-y-3 max-h-72 overflow-y-auto">
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                                <span className="font-bold text-sky-300 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+                                <span className="font-bold text-primary uppercase tracking-wider text-[11px] flex items-center gap-1.5">
                                     <FiImage className="w-3.5 h-3.5" />
                                     <span>Theme Images Library (website_theme_images)</span>
                                 </span>
@@ -1505,9 +1505,9 @@ export default function PuckThemeStudio({
                                                 value={newAssetTitle}
                                                 onChange={(e) => setNewAssetTitle(e.target.value)}
                                                 placeholder="Image Title (optional)"
-                                                className="bg-slate-950 border border-slate-700 rounded px-2.5 py-1 text-slate-100 w-44"
+                                                className="input-style px-2.5 py-1 text-xs w-44"
                                             />
-                                            <label className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-sky-600 hover:bg-sky-500 text-white font-semibold cursor-pointer">
+                                            <label className="magic-btn-primary px-3 py-1 text-xs font-semibold cursor-pointer">
                                                 <FiPlus className="w-3.5 h-3.5" />
                                                 <span>{uploadingAsset ? 'Uploading...' : 'Upload Theme Image (Cloudinary)'}</span>
                                                 <input
@@ -1524,25 +1524,25 @@ export default function PuckThemeStudio({
                                             </label>
                                         </>
                                     )}
-                                    <button type="button" onClick={() => setShowImagesBar(false)} className="text-slate-400 hover:text-white underline cursor-pointer">
+                                    <button type="button" onClick={() => setShowImagesBar(false)} className="text-fg-muted hover:text-fg underline cursor-pointer">
                                         {__t('Close')}
                                     </button>
                                 </div>
                             </div>
 
                             {themeImages.length === 0 ? (
-                                <div className="py-4 text-center text-slate-400 border border-dashed border-slate-800 rounded">
+                                <div className="py-4 text-center text-fg-muted border border-dashed border-border rounded-lg">
                                     No custom theme images uploaded yet. Upload images here or directly from any Image Block inspector — saved separately in website_theme_images via Cloudinary.
                                 </div>
                             ) : (
                                 <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
                                     {themeImages.map((img) => (
-                                        <div key={img.id} className="bg-slate-950 border border-slate-800 rounded overflow-hidden flex flex-col">
-                                            <div className="h-20 bg-slate-900 overflow-hidden">
+                                        <div key={img.id} className="bg-surface border border-border rounded-lg overflow-hidden flex flex-col">
+                                            <div className="h-20 bg-surface-muted overflow-hidden">
                                                 <img src={img.image} alt={img.title || 'Theme asset'} className="w-full h-full object-cover" />
                                             </div>
                                             <div className="p-2 space-y-1.5 flex-1 flex flex-col justify-between">
-                                                <div className="text-[11px] font-medium text-slate-200 truncate" title={img.title}>
+                                                <div className="text-[11px] font-medium text-fg truncate" title={img.title}>
                                                     {img.title || `Image #${img.id}`}
                                                 </div>
                                                 <div className="flex items-center gap-1">
@@ -1552,7 +1552,7 @@ export default function PuckThemeStudio({
                                                             navigator.clipboard?.writeText(img.image);
                                                             flash('Copied theme image URL.');
                                                         }}
-                                                        className="flex-1 px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-sky-300 text-[10px] cursor-pointer"
+                                                        className="flex-1 px-1.5 py-0.5 rounded bg-surface-muted hover:bg-surface-hover border border-border text-primary text-[10px] cursor-pointer"
                                                     >
                                                         Copy
                                                     </button>
@@ -1560,7 +1560,7 @@ export default function PuckThemeStudio({
                                                         <button
                                                             type="button"
                                                             onClick={() => handleInsertThemeImageToActivePage(img)}
-                                                            className="flex-1 px-1.5 py-0.5 rounded bg-emerald-700 hover:bg-emerald-600 text-white text-[10px] cursor-pointer"
+                                                            className="flex-1 px-1.5 py-0.5 rounded bg-secondary hover:bg-secondary-dark text-light text-[10px] cursor-pointer"
                                                         >
                                                             + Page
                                                         </button>
@@ -1569,7 +1569,7 @@ export default function PuckThemeStudio({
                                                         <button
                                                             type="button"
                                                             onClick={() => handleDeleteThemeAsset(img)}
-                                                            className="px-1.5 py-0.5 rounded bg-rose-950 hover:bg-rose-800 text-rose-300 text-[10px] cursor-pointer"
+                                                            className="px-1.5 py-0.5 rounded bg-primary-soft hover:bg-primary text-primary hover:text-light border border-primary-border text-[10px] cursor-pointer transition-colors"
                                                             title="Delete from DB & Cloudinary"
                                                         >
                                                             <FiTrash2 className="w-2.5 h-2.5" />
@@ -1586,48 +1586,48 @@ export default function PuckThemeStudio({
 
                     {/* Global Theme Info, Cover Image & Color Tokens Drawer (All Surfaces) */}
                     {showTokensBar && (
-                        <div className="px-4 py-3 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center gap-3 text-xs shrink-0">
+                        <div className="px-4 py-3 bg-bg-subtle border-b border-border flex flex-wrap items-center gap-3 text-xs shrink-0">
                             <label className="flex items-center gap-1.5">
-                                <span className="text-slate-400">Category:</span>
+                                <span className="text-fg-muted">Category:</span>
                                 <input
                                     type="text"
                                     value={themeCategory}
                                     onChange={(e) => setThemeCategory(e.target.value)}
-                                    className="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-white w-28"
+                                    className="input-style px-2 py-1 text-xs w-28"
                                 />
                             </label>
                             <label className="flex items-center gap-1.5">
-                                <span className="text-slate-400">Description:</span>
+                                <span className="text-fg-muted">Description:</span>
                                 <input
                                     type="text"
                                     value={themeDescription}
                                     onChange={(e) => setThemeDescription(e.target.value)}
                                     placeholder="Theme summary"
-                                    className="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-white w-56"
+                                    className="input-style px-2 py-1 text-xs w-56"
                                 />
                             </label>
                             <label className="flex items-center gap-2">
-                                <span className="text-slate-300">{__t("Primary")}{":"}</span>
+                                <span className="text-fg">{__t("Primary")}{":"}</span>
                                 <input
                                     type="color"
                                     value={designTokens.primaryColor || '#1e40af'}
                                     onChange={(e) => setDesignTokens({ ...designTokens, primaryColor: e.target.value })}
-                                    className="w-7 h-7 rounded border border-slate-600 cursor-pointer"
+                                    className="w-7 h-7 rounded border border-border cursor-pointer"
                                 />
-                                <span className="font-mono text-slate-300">{designTokens.primaryColor}</span>
+                                <span className="font-mono text-fg-muted">{designTokens.primaryColor}</span>
                             </label>
                             <label className="flex items-center gap-2">
-                                <span className="text-slate-300">{__t("Secondary")}{":"}</span>
+                                <span className="text-fg">{__t("Secondary")}{":"}</span>
                                 <input
                                     type="color"
                                     value={designTokens.secondaryColor || '#0f172a'}
                                     onChange={(e) => setDesignTokens({ ...designTokens, secondaryColor: e.target.value })}
-                                    className="w-7 h-7 rounded border border-slate-600 cursor-pointer"
+                                    className="w-7 h-7 rounded border border-border cursor-pointer"
                                 />
-                                <span className="font-mono text-slate-300">{designTokens.secondaryColor}</span>
+                                <span className="font-mono text-fg-muted">{designTokens.secondaryColor}</span>
                             </label>
                             <label className="flex items-center gap-2">
-                                <span className="text-slate-300">Font:</span>
+                                <span className="text-fg">Font:</span>
                                 <select
                                     value={designTokens.bodyFont === 'mono' ? 'mono' : 'sans'}
                                     onChange={(e) =>
@@ -1637,18 +1637,18 @@ export default function PuckThemeStudio({
                                             headingFont: e.target.value,
                                         })
                                     }
-                                    className="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-white"
+                                    className="input-style w-auto px-2 py-1 text-xs"
                                 >
                                     <option value="sans">Normal System Sans (Standard)</option>
                                     <option value="mono">Monospace</option>
                                 </select>
                             </label>
                             <label className="flex items-center gap-2">
-                                <span className="text-slate-300">{__t("Card Box Radius")}{":"}</span>
+                                <span className="text-fg">{__t("Card Box Radius")}{":"}</span>
                                 <select
                                     value={cardStyles.borderRadius || '16px'}
                                     onChange={(e) => setCardStyles({ ...cardStyles, borderRadius: e.target.value })}
-                                    className="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-white"
+                                    className="input-style w-auto px-2 py-1 text-xs"
                                 >
                                     <option value="0px">Sharp (0px)</option>
                                     <option value="6px">Small (6px)</option>
@@ -1658,47 +1658,47 @@ export default function PuckThemeStudio({
                                 </select>
                             </label>
                             <label className="flex items-center gap-2">
-                                <span className="text-slate-300">{__t("Card Bg")}{":"}</span>
+                                <span className="text-fg">{__t("Card Bg")}{":"}</span>
                                 <input
                                     type="color"
                                     value={/^#[0-9a-fA-F]{6}$/.test(cardStyles.backgroundColor || '') ? cardStyles.backgroundColor : '#ffffff'}
                                     onChange={(e) => setCardStyles({ ...cardStyles, backgroundColor: e.target.value })}
-                                    className="w-7 h-7 rounded border border-slate-600 cursor-pointer"
+                                    className="w-7 h-7 rounded border border-border cursor-pointer"
                                 />
                                 <button
                                     type="button"
                                     onClick={() => setCardStyles({ ...cardStyles, backgroundColor: '' })}
-                                    className="text-[10px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 hover:text-white cursor-pointer"
+                                    className="magic-btn-secondary text-[10px] px-1.5 py-0.5 cursor-pointer"
                                 >
                                     {__t("Reset")}
                                 </button>
                             </label>
                             <label className="flex items-center gap-2">
-                                <span className="text-slate-300">{__t("Card Border")}{":"}</span>
+                                <span className="text-fg">{__t("Card Border")}{":"}</span>
                                 <input
                                     type="color"
                                     value={/^#[0-9a-fA-F]{6}$/.test(cardStyles.borderColor || '') ? cardStyles.borderColor : '#cbd5e1'}
                                     onChange={(e) => setCardStyles({ ...cardStyles, borderColor: e.target.value })}
-                                    className="w-7 h-7 rounded border border-slate-600 cursor-pointer"
+                                    className="w-7 h-7 rounded border border-border cursor-pointer"
                                 />
                                 <button
                                     type="button"
                                     onClick={() => setCardStyles({ ...cardStyles, borderColor: '' })}
-                                    className="text-[10px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 hover:text-white cursor-pointer"
+                                    className="magic-btn-secondary text-[10px] px-1.5 py-0.5 cursor-pointer"
                                 >
                                     {__t("Reset")}
                                 </button>
                             </label>
                             <label className="flex items-center gap-2">
-                                <span className="text-slate-300">{__t("Cover Image")}{":"}</span>
+                                <span className="text-fg">{__t("Cover Image")}{":"}</span>
                                 {themeImage && (
                                     <img
                                         src={themeImage}
                                         alt="Cover"
-                                        className="w-10 h-7 object-cover rounded border border-slate-600"
+                                        className="w-10 h-7 object-cover rounded border border-border"
                                     />
                                 )}
-                                <label className="px-2 py-1 rounded bg-slate-950 border border-slate-700 text-white cursor-pointer hover:border-primary">
+                                <label className="magic-btn-secondary px-2 py-1 text-xs cursor-pointer">
                                     {uploadingCover ? __t('Uploading...') : themeImage ? __t('Change Cover') : __t('Upload Cover')}
                                     <input
                                         type="file"
@@ -1714,8 +1714,8 @@ export default function PuckThemeStudio({
                                                 fd.append('file', file);
                                                 if (themeImageId) fd.append('old_image_id', themeImageId);
                                                 const endpoint = mode === 'developer'
-                                                    ? '/api/marketing/developer/themes/upload'
-                                                    : '/api/marketing/creator/themes/upload';
+                                                    ? '/api/developer/themes/upload'
+                                                    : '/api/creator/themes/upload';
                                                 const upRes = await fetch(endpoint, { method: 'POST', body: fd });
                                                 const upJson = await upRes.json();
                                                 if (!upRes.ok || !upJson.success) {
@@ -1740,23 +1740,23 @@ export default function PuckThemeStudio({
                                 type="button"
                                 disabled={saving || !canEdit}
                                 onClick={() => saveThemePayload({}, 'Theme metadata, cover, colors & settings saved.')}
-                                className="px-3 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold cursor-pointer"
+                                className="inline-flex items-center px-3 py-1 rounded-md bg-secondary hover:bg-secondary-dark text-light font-semibold cursor-pointer transition-colors"
                             >
                                 {__t("Save Settings")}
                             </button>
                         </div>
                     )}
                     {activeSurface === 'pages' && (
-                        <div className="px-3 py-2 bg-slate-900/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+                        <div className="px-3 py-2 bg-surface border-b border-border flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
                             <div className="flex items-center gap-2 flex-wrap">
-                                <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
+                                <span className="text-[11px] uppercase tracking-wider text-fg-muted font-semibold">
                                     <FiLayers className="inline w-3.5 h-3.5 mr-1" />
                                     Page ({pages.length}):
                                 </span>
                                 <select
                                     value={selectedPageId ? String(selectedPageId) : ''}
                                     onChange={(e) => setSelectedPageId(Number(e.target.value))}
-                                    className="bg-slate-950 border border-slate-700 rounded px-2.5 py-1 text-xs font-medium text-white max-w-xs focus:outline-none focus:border-sky-500"
+                                    className="input-style w-auto px-2.5 py-1 text-xs font-medium max-w-xs"
                                 >
                                     {pages.map((pg) => (
                                         <option key={pg.id} value={String(pg.id)}>
@@ -1769,7 +1769,7 @@ export default function PuckThemeStudio({
                                         <button
                                             type="button"
                                             onClick={() => setShowNewPageBar((v) => !v)}
-                                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sky-600/20 border border-sky-500/40 text-sky-300 hover:bg-sky-600/30 cursor-pointer"
+                                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-primary-soft border border-primary-border text-primary hover:bg-primary hover:text-light transition-colors cursor-pointer"
                                         >
                                             <FiPlus className="w-3.5 h-3.5" />
                                             <span>{__t("Add Page")}</span>
@@ -1778,7 +1778,7 @@ export default function PuckThemeStudio({
                                             type="button"
                                             disabled={seedingPages}
                                             onClick={handleSeedAllHomePages}
-                                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-indigo-600/20 border border-indigo-500/40 text-indigo-300 hover:bg-indigo-600/30 cursor-pointer disabled:opacity-50"
+                                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-secondary-soft border border-secondary-border text-secondary hover:bg-secondary hover:text-light transition-colors cursor-pointer disabled:opacity-50"
                                             title={__t("Populate any missing (home) route pages into this theme")}
                                         >
                                             <FiRefreshCw className={`w-3 h-3 ${seedingPages ? 'animate-spin' : ''}`} />
@@ -1794,7 +1794,7 @@ export default function PuckThemeStudio({
                                         <button
                                             type="button"
                                             onClick={() => handleSetHomepage(activePage)}
-                                            className="px-2 py-1 rounded bg-slate-800 border border-slate-700 text-slate-200 hover:bg-slate-700 cursor-pointer"
+                                            className="magic-btn-secondary px-2 py-1 text-xs cursor-pointer"
                                         >
                                             {__t("Set as Homepage")}</button>
                                     )}
@@ -1802,7 +1802,7 @@ export default function PuckThemeStudio({
                                         <button
                                             type="button"
                                             onClick={() => handleDeletePage(activePage)}
-                                            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-rose-950/60 border border-rose-800 text-rose-300 hover:bg-rose-900/60 cursor-pointer"
+                                            className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-primary-soft border border-primary-border text-primary hover:bg-primary hover:text-light transition-colors cursor-pointer"
                                         >
                                             <FiTrash2 className="w-3 h-3" />
                                             <span>{__t("Delete Page")}</span>
@@ -1815,26 +1815,26 @@ export default function PuckThemeStudio({
 
                     {/* Inline New Page Form (No Popup Modals) */}
                     {activeSurface === 'pages' && showNewPageBar && (
-                        <form onSubmit={handleCreatePage} className="px-4 py-2.5 bg-slate-800 border-b border-slate-700 flex flex-wrap items-center gap-2 text-xs shrink-0">
+                        <form onSubmit={handleCreatePage} className="px-4 py-2.5 bg-bg-subtle border-b border-border flex flex-wrap items-center gap-2 text-xs shrink-0">
                             <input
                                 type="text"
                                 value={newPageTitle}
                                 onChange={(e) => setNewPageTitle(e.target.value)}
                                 placeholder={__t("Page Title (e.g. Scholarships)")}
                                 required
-                                className="bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white w-48"
+                                className="input-style px-2.5 py-1.5 text-xs w-48"
                             />
                             <input
                                 type="text"
                                 value={newPageSlug}
                                 onChange={(e) => setNewPageSlug(e.target.value)}
                                 placeholder={__t("Slug (e.g. scholarships)")}
-                                className="bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white w-44 font-mono"
+                                className="input-style px-2.5 py-1.5 text-xs w-44 font-mono"
                             />
                             <select
                                 value={newPageType}
                                 onChange={(e) => setNewPageType(e.target.value)}
-                                className="bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white"
+                                className="input-style w-auto px-2.5 py-1.5 text-xs"
                             >
                                 <option value="page">{__t("Custom Page")}</option>
                                 <option value="home">{__t("Home Page")}</option>
@@ -1843,26 +1843,26 @@ export default function PuckThemeStudio({
                                 <option value="notices">{__t("Notices Page")}</option>
                                 <option value="courses">{__t("Courses Page")}</option>
                             </select>
-                            <button type="submit" disabled={saving} className="px-3 py-1.5 rounded bg-sky-600 text-white font-semibold cursor-pointer">
+                            <button type="submit" disabled={saving} className="magic-btn-primary px-3 py-1.5 text-xs font-semibold cursor-pointer">
                                 {__t("Create Page")}</button>
-                            <button type="button" onClick={() => setShowNewPageBar(false)} className="px-2.5 py-1.5 rounded bg-slate-700 text-slate-200 cursor-pointer">
+                            <button type="button" onClick={() => setShowNewPageBar(false)} className="magic-btn-secondary px-2.5 py-1.5 text-xs cursor-pointer">
                                 {__t("Cancel")}</button>
                         </form>
                     )}
 
                     {/* Cards & Tokens Sub-bar when Cards Surface is Active */}
                     {activeSurface === 'cards' && (
-                        <div className="bg-slate-900/90 border-b border-slate-800 text-xs shrink-0">
+                        <div className="bg-surface border-b border-border text-xs shrink-0">
                             <div className="px-3 py-2 flex flex-wrap items-center justify-between gap-2">
                                 <div className="flex items-center gap-2 flex-wrap">
-                                    <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
+                                    <span className="text-[11px] uppercase tracking-wider text-fg-muted font-semibold">
                                         <FiGrid className="inline w-3.5 h-3.5 mr-1" />
                                         Card ({cards.length}):
                                     </span>
                                     <select
                                         value={activeCard ? String(activeCard.id) : ''}
                                         onChange={(e) => setSelectedCardId(Number(e.target.value))}
-                                        className="bg-slate-950 border border-slate-700 rounded px-2.5 py-1 text-xs font-medium text-white max-w-xs focus:outline-none focus:border-sky-500"
+                                        className="input-style w-auto px-2.5 py-1 text-xs font-medium max-w-xs"
                                     >
                                         {cards.length === 0 && <option value="">{__t("No cards stored — click Sync Schema Cards")}</option>}
                                         {cards.map((cd) => (
@@ -1876,7 +1876,7 @@ export default function PuckThemeStudio({
                                             <button
                                                 type="button"
                                                 onClick={() => setShowNewCardBar((v) => !v)}
-                                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sky-600/20 border border-sky-500/40 text-sky-300 hover:bg-sky-600/30 cursor-pointer"
+                                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-primary-soft border border-primary-border text-primary hover:bg-primary hover:text-light transition-colors cursor-pointer"
                                             >
                                                 <FiPlus className="w-3.5 h-3.5" />
                                                 <span>{__t("Add Card")}</span>
@@ -1885,7 +1885,7 @@ export default function PuckThemeStudio({
                                                 type="button"
                                                 disabled={seedingCards}
                                                 onClick={handleSeedAllCards}
-                                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-indigo-600/20 border border-indigo-500/40 text-indigo-300 hover:bg-indigo-600/30 cursor-pointer disabled:opacity-50"
+                                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-secondary-soft border border-secondary-border text-secondary hover:bg-secondary hover:text-light transition-colors cursor-pointer disabled:opacity-50"
                                                 title={__t("Populate card layouts linked to website_tables.psql schemas")}
                                             >
                                                 <FiRefreshCw className={`w-3 h-3 ${seedingCards ? 'animate-spin' : ''}`} />
@@ -1896,10 +1896,10 @@ export default function PuckThemeStudio({
                                     <button
                                         type="button"
                                         onClick={() => setShowTokensBar((v) => !v)}
-                                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded border cursor-pointer ${
+                                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md border cursor-pointer transition-colors ${
                                             showTokensBar
-                                                ? 'bg-amber-600/30 border-amber-500 text-amber-200'
-                                                : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'
+                                                ? 'bg-primary text-light border-primary'
+                                                : 'bg-surface border-border text-fg hover:bg-surface-hover'
                                         }`}
                                     >
                                         <FiSliders className="w-3 h-3" />
@@ -1909,13 +1909,13 @@ export default function PuckThemeStudio({
 
                                 {activeCard && canEdit && (
                                     <div className="flex items-center gap-2">
-                                        <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-slate-800 text-emerald-300 border border-slate-700">
+                                        <span className="magic-pill magic-pill-secondary font-mono text-[11px]">
                                             {__t("Table")}{":"}{' '}{activeCard.source_table}
                                         </span>
                                         <button
                                             type="button"
                                             onClick={() => handleDeleteCard(activeCard)}
-                                            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-rose-950/60 border border-rose-800 text-rose-300 hover:bg-rose-900/60 cursor-pointer"
+                                            className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-primary-soft border border-primary-border text-primary hover:bg-primary hover:text-light transition-colors cursor-pointer"
                                         >
                                             <FiTrash2 className="w-3 h-3" />
                                             <span>{__t("Delete Card")}</span>
@@ -1925,8 +1925,8 @@ export default function PuckThemeStudio({
                             </div>
 
                             {activeCard && canEdit && (
-                                <div className="px-3 py-1.5 bg-slate-950/70 border-t border-slate-800 flex items-center gap-1.5 flex-wrap">
-                                    <span className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold mr-1">
+                                <div className="px-3 py-1.5 bg-bg-subtle border-t border-border flex items-center gap-1.5 flex-wrap">
+                                    <span className="text-[10px] uppercase tracking-wider text-fg-muted font-semibold mr-1">
                                         Add Schema Data ({activeCard.source_table}):
                                     </span>
                                     {getCardColumnsForKey(activeCard.card_key).map((col) => (
@@ -1934,7 +1934,7 @@ export default function PuckThemeStudio({
                                             key={col.key}
                                             type="button"
                                             onClick={() => handleInsertCardField(col.key, col.type)}
-                                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-800 hover:bg-sky-700 border border-slate-700 text-[10.5px] font-mono text-sky-300 hover:text-white cursor-pointer transition-colors"
+                                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface hover:bg-primary border border-border hover:border-primary text-[10.5px] font-mono text-primary hover:text-light cursor-pointer transition-colors"
                                             title={`Click to add ${col.label} (${col.key}) into this card`}
                                         >
                                             <FiPlus className="w-2.5 h-2.5" />
@@ -1945,14 +1945,14 @@ export default function PuckThemeStudio({
                             )}
 
                             {showNewCardBar && (
-                                <form onSubmit={handleCreateCard} className="px-4 py-2.5 bg-slate-800 border-t border-slate-700 flex flex-wrap items-center gap-2 text-xs">
+                                <form onSubmit={handleCreateCard} className="px-4 py-2.5 bg-bg-subtle border-t border-border flex flex-wrap items-center gap-2 text-xs">
                                     <input
                                         type="text"
                                         value={newCardTitle}
                                         onChange={(e) => setNewCardTitle(e.target.value)}
                                         placeholder={__t("Card Title (e.g. Custom Event Card)")}
                                         required
-                                        className="bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white w-48"
+                                        className="input-style px-2.5 py-1.5 text-xs w-48"
                                     />
                                     <select
                                         value={newCardKey}
@@ -1962,7 +1962,7 @@ export default function PuckThemeStudio({
                                             const spec = getCardSchemaSpec(k);
                                             if (spec) setNewCardTable(spec.sourceTable);
                                         }}
-                                        className="bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white"
+                                        className="input-style w-auto px-2.5 py-1.5 text-xs"
                                     >
                                         {WEBSITE_CARD_SCHEMAS.map((s) => (
                                             <option key={s.cardKey} value={s.cardKey}>
@@ -1975,11 +1975,11 @@ export default function PuckThemeStudio({
                                         value={newCardTable}
                                         onChange={(e) => setNewCardTable(e.target.value)}
                                         placeholder={__t("Source DB Table")}
-                                        className="bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-sky-300 font-mono w-44"
+                                        className="input-style px-2.5 py-1.5 text-primary font-mono w-44 text-xs"
                                     />
-                                    <button type="submit" disabled={saving} className="px-3 py-1.5 rounded bg-sky-600 text-white font-semibold cursor-pointer">
+                                    <button type="submit" disabled={saving} className="magic-btn-primary px-3 py-1.5 text-xs font-semibold cursor-pointer">
                                         {__t("Create Card")}</button>
-                                    <button type="button" onClick={() => setShowNewCardBar(false)} className="px-2.5 py-1.5 rounded bg-slate-700 text-slate-200 cursor-pointer">
+                                    <button type="button" onClick={() => setShowNewCardBar(false)} className="magic-btn-secondary px-2.5 py-1.5 text-xs cursor-pointer">
                                         {__t("Cancel")}</button>
                                 </form>
                             )}
@@ -1988,7 +1988,7 @@ export default function PuckThemeStudio({
 
                     {/* Main Interactive Puck Canvas Workspace (All Surfaces: Pages, Navbar, Footer, Sidebar, Cards) */}
                     <div
-                        className="flex-1 min-h-0 overflow-hidden bg-white text-slate-900"
+                        className="flex-1 min-h-0 overflow-hidden bg-surface text-fg"
                         style={{
                             ['--primary' as any]: computedPrimaryShades.base,
                             ['--primary-light' as any]: computedPrimaryShades.light,

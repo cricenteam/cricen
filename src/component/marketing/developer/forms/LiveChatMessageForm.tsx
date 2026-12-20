@@ -16,7 +16,7 @@ export default function LiveChatMessageForm({ chats = [], onSuccess, onCancel }:
         setLoading(true);
         setError('');
         try {
-            const res = await fetch('/api/marketing/developer/live_chats', {
+            const res = await fetch('/api/developer/live_chats', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -50,50 +50,50 @@ export default function LiveChatMessageForm({ chats = [], onSuccess, onCancel }:
             setLoading(false);
         }
     };
-    return (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 mb-4">
-      <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100 dark:border-slate-800">
+    return (<div className="magic-card p-5 mb-4">
+      <div className="flex items-center justify-between pb-3 mb-4 border-b border-border">
         <div>
-          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{t("Dispatch Live Chat Message")}</h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400">{t("Post a response or log an entry to an active live chat stream.")}</p>
+          <h3 className="text-sm font-semibold tracking-tight text-fg">{t("Dispatch Live Chat Message")}</h3>
+          <p className="text-xs text-fg-muted mt-0.5">{t("Post a response or log an entry to an active live chat stream.")}</p>
         </div>
-        {onCancel && (<button type="button" onClick={onCancel} className="px-2 py-1 text-slate-500 hover:text-slate-700 text-xs font-medium cursor-pointer">
+        {onCancel && (<button type="button" onClick={onCancel} className="magic-btn-secondary px-2.5 py-1 text-xs cursor-pointer">
             {t("Cancel")}</button>)}
       </div>
 
-      {error && (<div className="p-3 mb-3 rounded bg-secondary/10 border border-secondary/25 text-secondary dark:bg-secondary/90 dark:border-secondary dark:text-secondary/80 text-xs">
+      {error && (<div className="p-3 mb-4 rounded-lg bg-primary-soft border border-primary-border text-primary text-xs font-medium">
           {error}
         </div>)}
 
-      <form onSubmit={handleSubmit} className="space-y-3">
+      <form onSubmit={handleSubmit} className="space-y-3.5">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">{t("Live Chat ID")}</label>
-            <input type="number" required value={formData.chat_id} onChange={(e: any) => setFormData({ ...formData, chat_id: e.target.value })} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-slate-800"/>
+            <label className="block text-xs font-medium text-fg mb-1.5">{t("Live Chat ID")}</label>
+            <input type="number" required value={formData.chat_id} onChange={(e: any) => setFormData({ ...formData, chat_id: e.target.value })} className="input-style text-xs tabular-nums"/>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">{t("Sender Type")}</label>
-            <select value={formData.sender_type} onChange={(e: any) => setFormData({ ...formData, sender_type: e.target.value })} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-slate-800">
+            <label className="block text-xs font-medium text-fg mb-1.5">{t("Sender Type")}</label>
+            <select value={formData.sender_type} onChange={(e: any) => setFormData({ ...formData, sender_type: e.target.value })} className="input-style text-xs">
               <option value="ADMIN">{t("Support Staff")}</option>
               <option value="VISITOR">{t("Visitor")}</option>
             </select>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">{t("Sender Name")}</label>
-            <input type="text" required value={formData.sender_name} onChange={(e: any) => setFormData({ ...formData, sender_name: e.target.value })} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-slate-800"/>
+            <label className="block text-xs font-medium text-fg mb-1.5">{t("Sender Name")}</label>
+            <input type="text" required value={formData.sender_name} onChange={(e: any) => setFormData({ ...formData, sender_name: e.target.value })} className="input-style text-xs"/>
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">{t("Message Body")}</label>
-          <textarea rows={3} required value={formData.message} onChange={(e: any) => setFormData({ ...formData, message: e.target.value })} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-slate-800"/>
+          <label className="block text-xs font-medium text-fg mb-1.5">{t("Message Body")}</label>
+          <textarea rows={3} required value={formData.message} onChange={(e: any) => setFormData({ ...formData, message: e.target.value })} className="input-style text-xs"/>
         </div>
 
-        <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-          {onCancel && (<button type="button" onClick={onCancel} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+        <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
+          {onCancel && (<button type="button" onClick={onCancel} className="magic-btn-secondary px-3 py-1.5 text-xs cursor-pointer">
               {t("Cancel")}</button>)}
-          <button type="submit" disabled={loading} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium shadow-xs disabled:opacity-50 transition-colors cursor-pointer">
+          <button type="submit" disabled={loading} className="magic-btn-primary px-3.5 py-1.5 text-xs disabled:opacity-50 cursor-pointer">
             {loading ? 'Sending...' : 'Post Message'}
           </button>
         </div>

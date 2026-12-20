@@ -16,7 +16,7 @@ export default function LogoPage() {
   };
   return (
     <section
-      className="min-h-[calc(100vh-8rem)] w-full flex flex-col items-center justify-center px-4 py-24 bg-slate-50 dark:bg-slate-950 transition-colors"
+      className="min-h-[calc(100vh-8rem)] w-full flex flex-col items-center justify-center px-4 py-24 bg-bg magic-dot-bg transition-colors"
       aria-label={`${SITE_NAME} Logo`}
     >
       <script
@@ -24,7 +24,7 @@ export default function LogoPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <figure className="flex flex-col items-center justify-center gap-4 p-8 sm:p-12 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+      <figure className="magic-card flex flex-col items-center justify-center gap-4 p-8 sm:p-12">
         <Image
           src={LOGO_URL}
           alt={`${SITE_NAME} Logo`}
@@ -34,7 +34,7 @@ export default function LogoPage() {
           className="w-48 h-48 sm:w-60 sm:h-60 object-contain"
         />
         <figcaption className="text-center">
-          <h1 className="text-lg sm:text-xl font-semibold text-slate-900 dark:text-white tracking-tight">
+          <h1 className="text-lg sm:text-xl font-semibold text-fg tracking-tight">
             {SITE_NAME}
           </h1>
         </figcaption>

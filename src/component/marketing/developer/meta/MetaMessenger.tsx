@@ -62,7 +62,7 @@ export default function MetaMessenger({
   const fetchConversations = useCallback(
     async (silent: boolean = false) => {
       try {
-        const url = `/api/marketing/developer/meta/conversations?platform=${platform}&status=ALL`;
+        const url = `/api/developer/meta/conversations?platform=${platform}&status=ALL`;
         const res = await fetch(url);
         const data = await res.json();
         if (data.success && Array.isArray(data.records)) {
@@ -102,7 +102,7 @@ export default function MetaMessenger({
     if (!convId) return;
     try {
       if (!silent) setLoadingMsgs(true);
-      const res = await fetch(`/api/marketing/developer/meta/messages?conversationId=${convId}`);
+      const res = await fetch(`/api/developer/meta/messages?conversationId=${convId}`);
       const data = await res.json();
       if (data.success && Array.isArray(data.records)) {
         setMessages(data.records);
@@ -174,7 +174,7 @@ export default function MetaMessenger({
     setSending(true);
     setApiNotice(null);
     try {
-      const res = await fetch('/api/marketing/developer/meta/messages', {
+      const res = await fetch('/api/developer/meta/messages', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -208,7 +208,7 @@ export default function MetaMessenger({
     const newStatus = selectedConv.status === 'OPEN' ? 'RESOLVED' : 'OPEN';
     setStatusUpdating(true);
     try {
-      const res = await fetch('/api/marketing/developer/meta/conversations', {
+      const res = await fetch('/api/developer/meta/conversations', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: selectedConv.id, status: newStatus }),
@@ -231,7 +231,7 @@ export default function MetaMessenger({
     if (!deleteConfirmModal?.id || isDeleting) return;
     setIsDeleting(true);
     try {
-      const res = await fetch(`/api/marketing/developer/meta/conversations?id=${deleteConfirmModal.id}`, {
+      const res = await fetch(`/api/developer/meta/conversations?id=${deleteConfirmModal.id}`, {
         method: 'DELETE',
       });
       const data = await res.json();
@@ -279,10 +279,10 @@ export default function MetaMessenger({
 
   if (!canManage) {
     return (
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-8 text-center max-w-md mx-auto my-12">
-        <h2 className="text-base font-semibold text-slate-900 dark:text-white mb-2">{t("Access Restricted")}</h2>
-        <p className="text-xs text-slate-600 dark:text-slate-400">
-          Your account role (<span className="font-medium capitalize">{user?.role || 'developer'}</span>) does not have permission to manage {title}.
+      <div className="magic-card p-8 text-center max-w-md mx-auto my-12">
+        <h2 className="text-base font-semibold tracking-tight text-fg mb-2">{t("Access Restricted")}</h2>
+        <p className="text-xs text-fg-muted">
+          Your account role (<span className="font-medium capitalize text-fg">{user?.role || 'developer'}</span>) does not have permission to manage {title}.
         </p>
       </div>
     );
@@ -290,44 +290,44 @@ export default function MetaMessenger({
 
   return (
     <div className="w-full space-y-4">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+      <div className="magic-card p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-base font-semibold text-slate-900 dark:text-white">{title}</h1>
+            <h1 className="text-base font-semibold tracking-tight text-fg">{title}</h1>
 
             <span
-              className={`inline-flex items-center gap-1 text-[9px] font-medium px-1.5 py-0.5 rounded border ${
+              className={`magic-pill text-[10px] ${
                 socketConnected
-                  ? 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary/80 dark:border-primary'
-                  : 'bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'
+                  ? 'magic-pill-secondary'
+                  : ''
               }`}
             >
-              <span className={`w-1.5 h-1.5 rounded-full ${socketConnected ? 'bg-primary' : 'bg-slate-400'}`} />
+              <span className={`w-1.5 h-1.5 rounded-full ${socketConnected ? 'bg-secondary' : 'bg-fg-subtle'}`} />
               {socketConnected ? 'Live' : 'Syncing'}
             </span>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{subtitle}</p>
+          <p className="text-xs text-fg-muted mt-0.5">{subtitle}</p>
         </div>
 
         <div className="flex flex-wrap items-end gap-2.5">
           <div className="w-full sm:w-56">
-            <label className="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">
+            <label className="block text-[10px] font-semibold text-fg-muted mb-1">
               {t("Search Conversations")}</label>
             <input
               type="text"
               value={searchTerm}
               onChange={(e: any) => setSearchTerm(e.target.value)}
-              className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-slate-800"
+              className="input-style px-2.5 py-1 text-xs"
             />
           </div>
 
           <div>
-            <label className="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">
+            <label className="block text-[10px] font-semibold text-fg-muted mb-1">
               {t("Status")}</label>
             <select
               value={statusFilter}
               onChange={(e: any) => setStatusFilter(e.target.value)}
-              className="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1 text-xs text-slate-700 dark:text-slate-300 focus:outline-none focus:border-slate-800 cursor-pointer"
+              className="input-style px-2.5 py-1 text-xs cursor-pointer"
             >
               <option value="ALL">{t("All Status")}</option>
               <option value="OPEN">{t("Open Only")}</option>
@@ -340,12 +340,12 @@ export default function MetaMessenger({
             <button
               type="button"
               onClick={() => fetchConversations(false)}
-              className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors cursor-pointer"
+              className="magic-btn-secondary px-2.5 py-1 text-xs cursor-pointer"
             >
               {t("Refresh")}</button>
             <Link
               href={`/developer/${platform}-messages/details`}
-              className="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-xs font-medium transition-colors cursor-pointer"
+              className="magic-btn-primary px-2.5 py-1 text-xs cursor-pointer"
             >
               {t("Table View")}</Link>
           </div>
@@ -366,14 +366,14 @@ export default function MetaMessenger({
       />
 
       {loadingConvs && conversations.length === 0 ? (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-12 flex items-center justify-center">
+        <div className="magic-card p-12 flex items-center justify-center">
           <div className="loader loader-md" />
         </div>
       ) : filteredConversations.length === 0 ? (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-12 text-center">
-          <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 mb-1">
+        <div className="magic-card p-12 text-center">
+          <h3 className="text-base font-semibold tracking-tight text-fg mb-1">
             {t("No conversations found")}</h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
+          <p className="text-xs text-fg-muted mb-4">
             {searchTerm || statusFilter !== 'ALL'
               ? 'No conversations match your search keyword or status filter.'
               : `There are currently no active ${title} customer conversations.`}
@@ -385,40 +385,40 @@ export default function MetaMessenger({
                 setSearchTerm('');
                 setStatusFilter('ALL');
               }}
-              className="inline-block px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition-colors cursor-pointer"
+              className="magic-btn-primary px-3 py-1.5 text-xs cursor-pointer"
             >
               {t("Clear Filters")}</button>
           ) : (
             <Link
               href={`/developer/${platform}-messages/details`}
-              className="inline-block px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs transition-colors cursor-pointer"
+              className="magic-btn-primary px-3 py-1.5 text-xs cursor-pointer"
             >
               {t("Workspace Details")}</Link>
           )}
         </div>
       ) : selectedConv ? (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded overflow-hidden flex flex-col h-[650px]">
-          <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 bg-slate-50/50 dark:bg-slate-900/50">
+        <div className="magic-card overflow-hidden flex flex-col h-[650px]">
+          <div className="px-4 py-3 border-b border-border flex items-center justify-between gap-3 bg-bg-subtle">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 flex items-center justify-center font-semibold text-xs shrink-0">
+              <div className="w-8 h-8 rounded-lg bg-primary-soft text-primary border border-primary-border flex items-center justify-center font-semibold text-xs shrink-0">
                 {(selectedConv.recipient_name?.[0] || 'C').toUpperCase()}
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+                  <h2 className="text-sm font-semibold tracking-tight text-fg truncate">
                     {selectedConv.recipient_name || 'Customer'}
                   </h2>
                   <span
-                    className={`text-[9px] font-medium uppercase px-1.5 py-0.5 rounded border ${
+                    className={`magic-pill text-[9px] uppercase ${
                       selectedConv.status === 'OPEN'
-                        ? 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary/80 dark:border-primary'
-                        : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'
+                        ? 'magic-pill-primary'
+                        : 'magic-pill-secondary'
                     }`}
                   >
                     {selectedConv.status || 'OPEN'}
                   </span>
                 </div>
-                <div className="flex items-center gap-2 text-[11px] text-slate-400 truncate">
+                <div className="flex items-center gap-2 text-[11px] text-fg-subtle truncate">
                   <span>{t("ID")}{":"}{' '}{selectedConv.recipient_id}</span>
                   {selectedConv.recipient_phone && (
                     <>
@@ -435,10 +435,10 @@ export default function MetaMessenger({
                 type="button"
                 onClick={handleToggleStatus}
                 disabled={statusUpdating}
-                className={`px-2.5 py-1 text-xs font-medium rounded border transition-colors cursor-pointer ${
+                className={`px-2.5 py-1 text-xs font-medium rounded-md border transition-colors cursor-pointer ${
                   selectedConv.status === 'OPEN'
-                    ? 'text-primary border-primary/25 bg-primary/10 hover:bg-primary/10 dark:bg-primary/90 dark:text-primary/80 dark:border-primary'
-                    : 'text-slate-700 border-slate-300 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'
+                    ? 'text-secondary border-secondary-border bg-secondary-soft hover:opacity-90'
+                    : 'text-primary border-primary-border bg-primary-soft hover:opacity-90'
                 }`}
               >
                 {selectedConv.status === 'OPEN' ? 'Resolve' : 'Re-open'}
@@ -446,7 +446,7 @@ export default function MetaMessenger({
 
               <Link
                 href={`/developer/${platform}-messages/details`}
-                className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors"
+                className="magic-btn-secondary px-2.5 py-1 text-xs"
               >
                 {t("Details")}</Link>
 
@@ -454,7 +454,7 @@ export default function MetaMessenger({
                 <button
                   type="button"
                   onClick={() => setDeleteConfirmModal(selectedConv)}
-                  className="px-2 py-1 text-xs font-medium rounded border border-secondary/25 dark:border-secondary text-secondary hover:bg-secondary/10 dark:hover:bg-secondary/90 transition-colors cursor-pointer"
+                  className="px-2 py-1 text-xs font-medium rounded-md border border-primary-border text-primary bg-primary-soft hover:bg-primary hover:text-light transition-colors cursor-pointer"
                 >
                   {t("Delete")}</button>
               )}
@@ -462,24 +462,24 @@ export default function MetaMessenger({
           </div>
 
           {apiNotice && (
-            <div className="mx-4 mt-2.5 p-2 bg-secondary/10 dark:bg-secondary/90 border border-secondary/25 dark:border-secondary rounded text-xs text-secondary dark:text-secondary/80 flex items-center justify-between gap-2">
+            <div className="mx-4 mt-2.5 p-2 bg-secondary-soft border border-secondary-border rounded-lg text-xs text-secondary flex items-center justify-between gap-2">
               <span>{apiNotice}</span>
               <button
                 type="button"
                 onClick={() => setApiNotice(null)}
-                className="text-secondary font-semibold cursor-pointer"
+                className="text-secondary font-semibold cursor-pointer hover:underline"
               >
                 {t("Dismiss")}</button>
             </div>
           )}
 
-          <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/30 dark:bg-slate-900/30">
+          <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-bg-subtle magic-dot-bg">
             {loadingMsgs && messages.length === 0 ? (
               <div className="h-full flex items-center justify-center p-8">
                 <div className="loader loader-sm" />
               </div>
             ) : messages.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center text-slate-400 text-xs">
+              <div className="h-full flex flex-col items-center justify-center text-fg-subtle text-xs">
                 <p>{t("No messages in this conversation yet.")}</p>
               </div>
             ) : (
@@ -491,19 +491,19 @@ export default function MetaMessenger({
                     className={`flex items-end gap-2 ${isOutbound ? 'justify-end' : 'justify-start'}`}
                   >
                     {!isOutbound && (
-                      <div className="w-7 h-7 rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center font-semibold text-[10px] shrink-0 mb-1">
+                      <div className="w-7 h-7 rounded-lg bg-surface-muted border border-border text-fg flex items-center justify-center font-semibold text-[10px] shrink-0 mb-1">
                         {(m.sender_name?.[0] || 'C').toUpperCase()}
                       </div>
                     )}
                     <div
-                      className={`max-w-[75%] sm:max-w-md rounded p-3 text-xs leading-relaxed ${
+                      className={`max-w-[75%] sm:max-w-md rounded-xl p-3 text-xs leading-relaxed ${
                         isOutbound
-                          ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
-                          : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100'
+                          ? 'bg-primary text-light'
+                          : 'bg-surface border border-border text-fg'
                       }`}
                     >
                       <p className="whitespace-pre-wrap break-words">{m.message_text}</p>
-                      <div className="flex items-center justify-end gap-1 mt-1 text-[10px] opacity-75">
+                      <div className="flex items-center justify-end gap-1 mt-1 text-[10px] opacity-75 tabular-nums">
                         <span>
                           {m.created_at
                             ? new Date(m.created_at).toLocaleTimeString([], {
@@ -528,7 +528,7 @@ export default function MetaMessenger({
 
           <form
             onSubmit={handleSendMessage}
-            className="p-3 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center gap-2"
+            className="p-3 border-t border-border bg-surface flex items-center gap-2"
           >
             <input
               type="text"
@@ -536,12 +536,12 @@ export default function MetaMessenger({
               value={inputText}
               onChange={(e: any) => setInputText(e.target.value)}
               disabled={sending}
-              className="flex-1 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-slate-800"
+              className="input-style flex-1 px-3 py-1.5 text-xs"
             />
             <button
               type="submit"
               disabled={!inputText.trim() || sending}
-              className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-xs font-medium transition-colors cursor-pointer shrink-0"
+              className="magic-btn-primary px-3.5 py-1.5 text-xs disabled:opacity-50 cursor-pointer shrink-0"
             >
               {sending ? 'Sending...' : 'Send'}
             </button>
@@ -550,12 +550,12 @@ export default function MetaMessenger({
       ) : null}
 
       {deleteConfirmModal && (
-        <div className="bg-white dark:bg-slate-900 border border-secondary/30 rounded w-full p-5 space-y-3 shadow-xs">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+        <div className="magic-card border-primary-border w-full p-5 space-y-3">
+            <h3 className="text-sm font-semibold tracking-tight text-fg">
               {t("Delete Conversation")}</h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400">
+            <p className="text-xs text-fg-muted">
               {t("Are you sure you want to delete the conversation thread with")}{' '}
-              <span className="font-semibold text-slate-900 dark:text-white">
+              <span className="font-semibold text-fg">
                 {deleteConfirmModal.recipient_name || 'this customer'}
               </span>
               {t("? All local message history for this thread will be permanently erased.")}</p>
@@ -563,14 +563,14 @@ export default function MetaMessenger({
               <button
                 type="button"
                 onClick={() => setDeleteConfirmModal(null)}
-                className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors cursor-pointer"
+                className="magic-btn-secondary px-3 py-1.5 text-xs cursor-pointer"
               >
                 {t("Cancel")}</button>
               <button
                 type="button"
                 disabled={isDeleting}
                 onClick={handleConfirmDelete}
-                className="px-3 py-1.5 rounded bg-secondary hover:bg-secondary/90 text-white text-xs font-medium transition-colors cursor-pointer disabled:opacity-50"
+                className="magic-btn-primary px-3 py-1.5 text-xs cursor-pointer disabled:opacity-50"
               >
                 {isDeleting ? 'Deleting...' : 'Delete Thread'}
               </button>

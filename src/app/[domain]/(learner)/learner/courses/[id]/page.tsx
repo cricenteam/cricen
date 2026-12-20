@@ -13,6 +13,7 @@ export default function LearnerCourseRoomPage() {
       courseId={courseId}
       backHref="/learner"
       chatHref="/learner/course-chat"
+      apiEndpoint="learner/courses"
     />
   );
 }

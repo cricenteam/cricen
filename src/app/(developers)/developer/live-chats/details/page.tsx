@@ -19,7 +19,7 @@ export default function LiveChatDetailsPage() {
         try {
             if (showLoading)
                 setLoading(true);
-            const res = await fetch('/api/marketing/developer/live_chats');
+            const res = await fetch('/api/developer/live_chats');
             const data = await res.json();
             if (data.success && Array.isArray(data.records)) {
                 setChats(data.records);
@@ -37,7 +37,7 @@ export default function LiveChatDetailsPage() {
     }, []);
     useEffect(() => {
         let ignore = false;
-        fetch('/api/marketing/developer/live_chats')
+        fetch('/api/developer/live_chats')
             .then((r: any) => r.json())
             .then((data: any) => {
             if (!ignore && data.success && Array.isArray(data.records)) {
@@ -74,7 +74,7 @@ export default function LiveChatDetailsPage() {
         
         setDeletingId(id);
         try {
-            const res = await fetch(`/api/marketing/developer/live_chats?id=${id}`, {
+            const res = await fetch(`/api/developer/live_chats?id=${id}`, {
                 method: 'DELETE',
             });
             const data = await res.json();

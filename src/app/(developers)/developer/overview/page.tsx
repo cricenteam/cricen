@@ -26,7 +26,7 @@ export default function PlatformOverviewPage() {
         const fetchOverviewData = async () => {
             try {
                 setLoading(true);
-                const res = await fetch('/api/marketing/developer/overview');
+                const res = await fetch('/api/developer/overview');
                 const data = await res.json();
                 if (isMounted && data.success) {
                     if (data.developer)
@@ -199,40 +199,39 @@ export default function PlatformOverviewPage() {
             ],
         },
     ];
-    return (<div className="w-full space-y-4">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
+    return (<div className="w-full space-y-5">
+      <div className="magic-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1.5">
           <div className="flex items-center gap-2">
-
-            <span className="text-xs text-slate-500 font-normal">{SITE_NAME} {t("Operations Overview")}</span>
+            <span className="magic-pill magic-pill-primary text-[11px]">{SITE_NAME} {t("Operations Overview")}</span>
           </div>
-          <h1 className="text-base font-semibold text-slate-900 dark:text-white">
+          <h1 className="text-lg font-semibold tracking-tight text-fg">
             {SITE_NAME} {t("Platform Overview")}</h1>
-          <p className="text-xs text-slate-500 max-w-xl font-normal">
+          <p className="text-xs text-fg-muted max-w-xl font-normal">
             {t("Real-time platform metrics, revenue tracking, website portfolios, and operational directories.")}</p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <Link href="/developer" className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 font-medium text-xs transition-colors cursor-pointer">
+        <div className="flex items-center gap-2 shrink-0 flex-wrap">
+          <Link href="/developer" className="magic-btn-primary py-1.5 px-3 text-xs cursor-pointer">
             {t("Developer Console")}</Link>
-          <Link href="/developer/profile" className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 font-medium text-xs transition-colors cursor-pointer">
+          <Link href="/developer/profile" className="magic-btn-secondary py-1.5 px-3 text-xs cursor-pointer">
             {t("My Profile")}</Link>
-          <Link href="/developer/settings" className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 font-medium text-xs transition-colors cursor-pointer">
+          <Link href="/developer/settings" className="magic-btn-secondary py-1.5 px-3 text-xs cursor-pointer">
             {t("Settings")}</Link>
         </div>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-        {statCards.map((stat: any, idx: any) => (<Link key={idx} href={stat.href} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 hover:border-slate-400 dark:hover:border-slate-600 transition-colors flex flex-col justify-between group">
+        {statCards.map((stat: any, idx: any) => (<Link key={idx} href={stat.href} className="magic-card p-4 flex flex-col justify-between group">
             <div>
-              <div className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 truncate">
+              <div className="text-[10px] uppercase font-semibold tracking-wider text-fg-muted truncate">
                 {stat.title}
               </div>
-              <div className="text-sm font-semibold text-slate-900 dark:text-white mt-1 truncate">
+              <div className="text-base font-semibold text-fg mt-1 truncate tabular-nums">
                 {loading ? '—' : stat.value}
               </div>
             </div>
-            <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-2 truncate font-normal">
+            <div className="text-[11px] text-fg-subtle mt-2 truncate font-normal group-hover:text-primary transition-colors">
               {stat.sub}
             </div>
           </Link>))}
@@ -240,27 +239,27 @@ export default function PlatformOverviewPage() {
 
       <div className="space-y-3">
         <div>
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-white">{t("Platform Operations Directory")}</h2>
-          <p className="text-xs text-slate-500 font-normal mt-0.5">
+          <h2 className="text-sm font-semibold tracking-tight text-fg">{t("Platform Operations Directory")}</h2>
+          <p className="text-xs text-fg-muted font-normal mt-0.5">
             {t("Full directory of platform consoles, administration modules, and commerce tools.")}</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-          {operationsDirectory.map((cat: any, idx: any) => (<div key={idx} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 space-y-2.5">
-              <h3 className="text-xs font-semibold text-slate-800 dark:text-slate-200 pb-2 border-b border-slate-100 dark:border-slate-800">
+          {operationsDirectory.map((cat: any, idx: any) => (<div key={idx} className="magic-card p-4 space-y-2.5">
+              <h3 className="text-xs font-semibold text-fg pb-2 border-b border-border">
                 {cat.category}
               </h3>
-              <div className="space-y-1.5">
-                {cat.items.map((item: any, i: any) => (<Link key={i} href={item.path} className="block p-2 rounded hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors group">
+              <div className="space-y-1">
+                {cat.items.map((item: any, i: any) => (<Link key={i} href={item.path} className="block p-2 rounded-lg hover:bg-surface-hover transition-colors group">
                     <div className="flex items-center justify-between gap-1">
-                      <span className="text-xs font-medium text-slate-900 dark:text-white group-hover:text-slate-700 dark:group-hover:text-slate-200">
+                      <span className="text-xs font-medium text-fg group-hover:text-primary transition-colors">
                         {item.label}
                       </span>
-                      <span className="text-slate-400 text-xs font-sans group-hover:translate-x-0.5 transition-transform">
+                      <span className="text-fg-subtle text-xs font-sans group-hover:text-primary group-hover:translate-x-0.5 transition-all">
                         &rarr;
                       </span>
                     </div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1 font-normal mt-0.5">
+                    <div className="text-[11px] text-fg-muted line-clamp-1 font-normal mt-0.5">
                       {item.desc}
                     </div>
                   </Link>))}

@@ -25,7 +25,7 @@ export default function AdminDatabaseModulesPage() {
     const fetchModules = async () => {
         try {
             setLoading(true);
-            const res = await fetch(`/api/marketing/developer/modules?filter=all`);
+            const res = await fetch(`/api/developer/modules?filter=all`);
             const data = await res.json();
             if (data.success) {
                 setModules(data.modules || []);
@@ -56,7 +56,7 @@ export default function AdminDatabaseModulesPage() {
         setInspectData(null);
         setInspectTab('schema');
         try {
-            const res = await fetch(`/api/marketing/developer/modules?table=${encodeURIComponent(tableName)}`);
+            const res = await fetch(`/api/developer/modules?table=${encodeURIComponent(tableName)}`);
             const data = await res.json();
             if (data.success) {
                 setInspectData(data);
@@ -73,7 +73,7 @@ export default function AdminDatabaseModulesPage() {
         const nextActive = !item.is_active;
         setTogglingId(`${type}-${item.id}`);
         try {
-            const res = await fetch('/api/marketing/developer/tenant-modules', {
+            const res = await fetch('/api/developer/tenant-modules', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({

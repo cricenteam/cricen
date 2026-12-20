@@ -9,7 +9,7 @@ export default function LibraryManagementHub({ isOfficer = false }: any) {
     const [stats, setStats] = useState<any>(null);
     const [loading, setLoading] = useState<any>(true);
     useEffect(() => {
-        fetch(getApiEndpoint('library/stats'))
+        fetch(getApiEndpoint(isOfficer ? 'officer/library/stats' : 'staff-panel/library/stats'))
             .then((res: any) => res.json())
             .then((data: any) => {
             if (data.success)

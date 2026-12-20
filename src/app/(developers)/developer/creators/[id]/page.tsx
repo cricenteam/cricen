@@ -48,7 +48,7 @@ export default function CreatorDetailsPage({ params }: any) {
             if (isRefresh)
                 setLoading(true);
             setError(null);
-            const res = await fetch(`/api/marketing/developer/creators/${creatorId}`);
+            const res = await fetch(`/api/developer/creators/${creatorId}`);
             const json = await res.json();
             if (json.success) {
                 setData(json);
@@ -82,7 +82,7 @@ export default function CreatorDetailsPage({ params }: any) {
         if (!isAuthorized || !creatorId) {
             return;
         }
-        fetch(`/api/marketing/developer/creators/${creatorId}`)
+        fetch(`/api/developer/creators/${creatorId}`)
             .then((res: any) => res.json())
             .then((json: any) => {
             if (!ignore) {
@@ -123,7 +123,7 @@ export default function CreatorDetailsPage({ params }: any) {
             return;
         try {
             setActionLoading(true);
-            const res = await fetch(`/api/marketing/developer/creators/${creatorId}`, {
+            const res = await fetch(`/api/developer/creators/${creatorId}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 credentials: 'include',
@@ -165,7 +165,7 @@ export default function CreatorDetailsPage({ params }: any) {
         }
         try {
             setPasswordLoading(true);
-            const res = await fetch(`/api/marketing/developer/creators/${creatorId}`, {
+            const res = await fetch(`/api/developer/creators/${creatorId}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 credentials: 'include',
@@ -201,7 +201,7 @@ export default function CreatorDetailsPage({ params }: any) {
         setEditMsg('');
         try {
             setEditLoading(true);
-            const res = await fetch(`/api/marketing/developer/creators/${creatorId}`, {
+            const res = await fetch(`/api/developer/creators/${creatorId}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 credentials: 'include',

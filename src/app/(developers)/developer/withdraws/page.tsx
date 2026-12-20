@@ -58,8 +58,8 @@ export default function DeveloperWithdrawsPage() {
       if (currencyFilter !== 'ALL') params.set('currency', currencyFilter);
 
       const [resW, resS] = await Promise.all([
-        fetch(`/api/marketing/developer/withdraws?${params.toString()}`),
-        fetch('/api/marketing/developer/shareholders?currency=BDT'),
+        fetch(`/api/developer/withdraws?${params.toString()}`),
+        fetch('/api/developer/shareholders?currency=BDT'),
       ]);
 
       const dataW = await resW.json();
@@ -142,7 +142,7 @@ export default function DeveloperWithdrawsPage() {
         payload.shareholder_id = Number(selectedShareholderId);
       }
 
-      const res = await fetch('/api/marketing/developer/withdraws', {
+      const res = await fetch('/api/developer/withdraws', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -176,7 +176,7 @@ export default function DeveloperWithdrawsPage() {
     setErrorMessage('');
 
     try {
-      const res = await fetch('/api/marketing/developer/withdraws', {
+      const res = await fetch('/api/developer/withdraws', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

@@ -6,6 +6,7 @@ import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import { exportElementAsPdf } from 'src/lib/export/documentExporter';
 import DocumentTemplateRenderer from 'src/component/templates/DocumentTemplateRenderer';
 import useTranslation from 'next-translate/useTranslation';
+import { studentFetch } from '../api';
 export default function StudentCertificatesPage() {
   const { t } = useTranslation('common');
     const { website, getApiEndpoint } = useTenantWebsite();
@@ -22,7 +23,7 @@ export default function StudentCertificatesPage() {
     useEffect(() => {
         const fetchCertificates = async () => {
             try {
-                const res = await fetch(getApiEndpoint('student/certificates'));
+                const res = await studentFetch(getApiEndpoint, 'student/certificates');
                 if (res.ok) {
                     const data = await res.json();
                     if (data.success) {

@@ -44,7 +44,7 @@ export default function GenericBuilderDispatcherPage() {
                 return;
             }
             try {
-                const res = await fetch(`/api/marketing/developer/templates/${id}`);
+                const res = await fetch(`/api/developer/templates/${id}`);
                 const data = await res.json();
                 if (data.success && data.task && data.task.key) {
                     const targetPrefix = TASK_ROUTE_MAP[data.task.key] || TASK_ROUTE_MAP[data.task.category];
@@ -62,16 +62,16 @@ export default function GenericBuilderDispatcherPage() {
         dispatch();
     }, [id, taskQuery, router]);
     if (error) {
-        return (<div className="h-screen w-full flex flex-col items-center justify-center bg-slate-950 text-slate-200 gap-3 p-6 text-center">
-        <span className="text-[10px] uppercase font-semibold text-secondary bg-secondary/90 border border-secondary px-2 py-0.5 rounded">
+        return (<div className="h-screen w-full flex flex-col items-center justify-center bg-bg magic-grid-bg text-fg gap-3 p-6 text-center">
+        <span className="magic-pill magic-pill-primary text-[10px] uppercase font-semibold">
           {t("Builder Routing Error")}</span>
-        <h2 className="text-base font-semibold text-white">{error}</h2>
-        <button type="button" onClick={() => router.push('/developer/templates/student-id-card')} className="px-3 py-1.5 rounded bg-primary hover:bg-primary text-white font-medium text-xs transition-colors cursor-pointer">
+        <h2 className="text-base font-semibold text-fg tracking-tight">{error}</h2>
+        <button type="button" onClick={() => router.push('/developer/templates/student-id-card')} className="magic-btn-primary text-xs cursor-pointer">
           {t("Return to Templates")}</button>
       </div>);
     }
-    return (<div className="h-screen w-full flex flex-col items-center justify-center bg-slate-950 text-slate-400 gap-2">
-      <span className="text-xs font-mono uppercase tracking-wider text-primary">{t("Template Studio Dispatcher")}</span>
-      <p className="text-xs text-slate-500">{status}</p>
+    return (<div className="h-screen w-full flex flex-col items-center justify-center bg-bg magic-grid-bg text-fg-muted gap-2">
+      <span className="magic-pill magic-pill-primary text-xs font-mono uppercase tracking-wider">{t("Template Studio Dispatcher")}</span>
+      <p className="text-xs text-fg-subtle">{status}</p>
     </div>);
 }

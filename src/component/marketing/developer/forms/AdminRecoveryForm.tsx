@@ -39,7 +39,7 @@ export default function AdminRecoveryForm() {
             return;
         }
         try {
-            const res = await fetch('/api/marketing/developer/me/recovery', {
+            const res = await fetch('/api/developer/me/recovery', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -79,7 +79,7 @@ export default function AdminRecoveryForm() {
         }
         setLoading(true);
         try {
-            const res = await fetch('/api/marketing/developer/me/recovery', {
+            const res = await fetch('/api/developer/me/recovery', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -104,56 +104,59 @@ export default function AdminRecoveryForm() {
             setLoading(false);
         }
     };
-    return (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-6 shadow-xs space-y-5">
-      <div className="space-y-1">
-        <h1 className="text-xl font-medium text-slate-900 dark:text-white">
+    return (<div className="w-full magic-card p-6 sm:p-7 space-y-5">
+      <div className="space-y-1.5">
+        <div className="flex items-center gap-2">
+          <span className="magic-pill magic-pill-primary text-[11px]">{t("Password Recovery")}</span>
+        </div>
+        <h1 className="text-xl font-semibold tracking-tight text-fg">
           {SITE_NAME} {t("Password Recovery")}</h1>
-        <p className="text-xs font-normal text-slate-500 dark:text-slate-400">
+        <p className="text-xs font-normal text-fg-muted">
           {t("Request a security recovery token and set a new password.")}</p>
       </div>
 
-      {error && (<div className="p-3 rounded border border-secondary/40 dark:border-secondary bg-secondary/10 dark:bg-secondary/90 text-secondary dark:text-secondary/80 text-xs font-normal">
+      {error && (<div className="p-3 rounded-lg border border-primary-border bg-primary-soft text-primary text-xs font-normal">
           {error}
         </div>)}
 
       {step === 'success' && (<div className="space-y-4">
-          <div className="p-3 rounded border border-primary/40 dark:border-primary bg-primary/10 dark:bg-primary/90 text-primary dark:text-primary/80 text-xs font-normal space-y-1">
+          <div className="p-3 rounded-lg border border-secondary-border bg-secondary-soft text-secondary text-xs font-normal space-y-1">
             <p className="font-medium">{t("Password Reset Complete")}</p>
             <p>{t("Your password has been updated. You can now login with your new password.")}</p>
           </div>
-          <Link href="/developer-auth/login" className="block text-center w-full py-2.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-xs font-medium transition-colors">
+          <Link href="/developer-auth/login" className="w-full magic-btn-primary py-2.5 text-xs">
             {t("Login with New Password")}</Link>
         </div>)}
 
       {step === 'reset' && (<form onSubmit={handleResetPassword} autoComplete="off" className="space-y-4">
-          {successMessage && (<div className="p-3 rounded border border-primary/40 dark:border-primary bg-primary/10 dark:bg-primary/90 text-primary dark:text-primary/80 text-xs font-normal">
+          {successMessage && (<div className="p-3 rounded-lg border border-secondary-border bg-secondary-soft text-secondary text-xs font-normal">
               {successMessage}
             </div>)}
 
-          <div className="space-y-1">
-            <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">
+          <div className="space-y-1.5">
+            <label className="block text-xs font-medium text-fg">
               {t("Security Token")}{" *"}</label>
-            <input type="text" name="developer_recovery_token" autoComplete="off" required value={token} onChange={(e: any) => setToken(e.target.value)} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-mono font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-500 focus:bg-white dark:focus:bg-slate-800"/>
+            <input type="text" name="developer_recovery_token" autoComplete="off" required value={token} onChange={(e: any) => setToken(e.target.value)} className="input-style text-xs font-mono"/>
           </div>
 
-          <div className="space-y-1">
-            <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">
+          <div className="space-y-1.5">
+            <label className="block text-xs font-medium text-fg">
               {t("New Password")}{" *"}</label>
-            <input type="password" name="developer_new_password" autoComplete="new-password" required minLength={6} value={newPassword} onChange={(e: any) => setNewPassword(e.target.value)} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-500 focus:bg-white dark:focus:bg-slate-800"/>
+            <input type="password" name="developer_new_password" autoComplete="new-password" required minLength={6} value={newPassword} onChange={(e: any) => setNewPassword(e.target.value)} className="input-style text-xs"/>
           </div>
 
-          <div className="space-y-1">
-            <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">
+          <div className="space-y-1.5">
+            <label className="block text-xs font-medium text-fg">
               {t("Confirm New Password")}{" *"}</label>
-            <input type="password" name="developer_confirm_password" autoComplete="new-password" required minLength={6} value={confirmPassword} onChange={(e: any) => setConfirmPassword(e.target.value)} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-500 focus:bg-white dark:focus:bg-slate-800"/>
+            <input type="password" name="developer_confirm_password" autoComplete="new-password" required minLength={6} value={confirmPassword} onChange={(e: any) => setConfirmPassword(e.target.value)} className="input-style text-xs"/>
           </div>
 
-          <button type="submit" disabled={loading} className="w-full py-2.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-xs font-medium disabled:opacity-50 transition-colors cursor-pointer">
+          <button type="submit" disabled={loading} className="w-full magic-btn-primary py-2.5 text-xs disabled:opacity-50 cursor-pointer">
             {loading ? 'Updating Password...' : 'Save New Password'}
           </button>
 
           <div className="flex items-center justify-end text-xs pt-1">
-            <button type="button" onClick={() => handleRequestToken(null, 'email')} disabled={loading || cooldown > 0} className="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 disabled:opacity-50 cursor-pointer">
+            <button type="button" onClick={() => handleRequestToken(null, 'email')} disabled={loading || cooldown > 0} className="text-xs text-fg-muted hover:text-fg disabled:opacity-50 cursor-pointer transition-colors">
               {cooldown > 0 ? `Resend token (${cooldown}s)` : 'Resend token to email'}
             </button>
           </div>
@@ -164,7 +167,7 @@ export default function AdminRecoveryForm() {
                 setChannel('email');
                 setError('');
                 setSuccessMessage('');
-            }} className="text-xs text-slate-500 dark:text-slate-400 hover:underline cursor-pointer">
+            }} className="text-xs text-fg-muted hover:text-fg hover:underline cursor-pointer transition-colors">
               {t("Change Identifier")}</button>
           </div>
         </form>)}
@@ -172,19 +175,19 @@ export default function AdminRecoveryForm() {
       {step === 'request' && (<form onSubmit={(e: any) => handleRequestToken(e, 'email')} autoComplete="off" className="space-y-4">
           <input type="text" name="decoy_username_prevent_autofill" tabIndex={-1} aria-hidden="true" autoComplete="username" className="sr-only opacity-0 absolute -z-50 pointer-events-none h-0 w-0"/>
 
-          <div className="space-y-1">
-            <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">
+          <div className="space-y-1.5">
+            <label className="block text-xs font-medium text-fg">
               {t("Email or Phone Number")}{" *"}</label>
-            <input type="text" name="dev_rec_identifier" autoComplete="off" required readOnly={readOnly} onFocus={() => setReadOnly(false)} onPointerDown={() => setReadOnly(false)} value={identifier} onChange={(e: any) => setIdentifier(e.target.value)} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-500 focus:bg-white dark:focus:bg-slate-800"/>
+            <input type="text" name="dev_rec_identifier" autoComplete="off" required readOnly={readOnly} onFocus={() => setReadOnly(false)} onPointerDown={() => setReadOnly(false)} value={identifier} onChange={(e: any) => setIdentifier(e.target.value)} className="input-style text-xs"/>
           </div>
 
-          <button type="submit" disabled={loading || cooldown > 0} className="w-full py-2.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-xs font-medium disabled:opacity-50 transition-colors cursor-pointer">
+          <button type="submit" disabled={loading || cooldown > 0} className="w-full magic-btn-primary py-2.5 text-xs disabled:opacity-50 cursor-pointer">
             {loading ? 'Sending Request...' : cooldown > 0 ? `Please wait ${cooldown}s` : 'Send Recovery Token'}
           </button>
         </form>)}
 
-      <div className="pt-2 border-t border-slate-100 dark:border-slate-800 text-center">
-        <Link href="/developer-auth/login" className="text-xs font-normal text-slate-500 dark:text-slate-400 hover:underline">
+      <div className="pt-3 border-t border-border text-center">
+        <Link href="/developer-auth/login" className="text-xs font-normal text-fg-muted hover:text-fg hover:underline transition-colors">
           {t("Return to Login")}</Link>
       </div>
     </div>);

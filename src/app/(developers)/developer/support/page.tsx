@@ -60,7 +60,7 @@ export default function SupportChatPage() {
     async (showLoading: boolean = false) => {
       try {
         if (showLoading) setLoading(true);
-        const res = await fetch('/api/marketing/developer/support');
+        const res = await fetch('/api/developer/support');
         const data = await res.json();
         if (data.success && Array.isArray(data.records)) {
           setTickets(data.records);
@@ -99,7 +99,7 @@ export default function SupportChatPage() {
     if (!ticketId) return;
     try {
       if (showLoading) setLoadingMessages(true);
-      const res = await fetch(`/api/marketing/developer/support/${ticketId}`);
+      const res = await fetch(`/api/developer/support/${ticketId}`);
       const data = await res.json();
       if (data.success && data.ticket) {
         setActiveTicket(data.ticket);
@@ -244,7 +244,7 @@ export default function SupportChatPage() {
       if (selectedImage) {
         formData.append('image', selectedImage);
       }
-      const res = await fetch(`/api/marketing/developer/support/${activeTicketId}/messages`, {
+      const res = await fetch(`/api/developer/support/${activeTicketId}/messages`, {
         method: 'POST',
         body: formData,
       });
@@ -268,7 +268,7 @@ export default function SupportChatPage() {
   const handleToggleStatus = async (newStatus: string) => {
     if (!activeTicketId) return;
     try {
-      const res = await fetch(`/api/marketing/developer/support/${activeTicketId}`, {
+      const res = await fetch(`/api/developer/support/${activeTicketId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: newStatus }),

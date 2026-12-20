@@ -3,6 +3,7 @@ import React, { useEffect, useState, useMemo } from 'react';
 import TenantLoader from 'src/component/tenant/TenantLoader';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import useTranslation from 'next-translate/useTranslation';
+import { studentFetch } from '../api';
 const AttendancePage = () => {
   const { t } = useTranslation('common');
     const { getApiEndpoint } = useTenantWebsite();
@@ -14,7 +15,7 @@ const AttendancePage = () => {
     useEffect(() => {
         const fetchAttendance = async () => {
             try {
-                const res = await fetch(getApiEndpoint('student/attendance'));
+                const res = await studentFetch(getApiEndpoint, 'student/attendance');
                 if (res.ok) {
                     const resData = await res.json();
                     setData(resData.payload || resData.paylod || { history: [], summary: null });

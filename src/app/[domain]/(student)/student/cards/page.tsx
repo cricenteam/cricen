@@ -8,6 +8,7 @@ import { printAdmitCard } from 'src/lib/receipts/admit_card';
 import { printStudentIDCard } from 'src/lib/receipts/student_id_card';
 import { toast } from 'react-hot-toast';
 import useTranslation from 'next-translate/useTranslation';
+import { studentFetch } from '../api';
 export default function StudentCardsPortfolioPage() {
   const { t } = useTranslation('common');
     const { getApiEndpoint, tenantUrl, website } = useTenantWebsite();
@@ -21,7 +22,7 @@ export default function StudentCardsPortfolioPage() {
     useEffect(() => {
         const fetchCards = async () => {
             try {
-                const res = await fetch(getApiEndpoint('student/cards'));
+                const res = await studentFetch(getApiEndpoint, 'student/cards');
                 if (res.ok) {
                     const json = await res.json();
                     const payload = json.payload || json || {};

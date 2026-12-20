@@ -16,6 +16,7 @@ import {
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import { sanitizeHtml } from 'src/lib/security/sanitizeHtml';
 import useTranslation from 'next-translate/useTranslation';
+import { studentFetch } from '../api';
 
 function isSafeLinkUrl(url: any): boolean {
   const s = String(url || '').trim();
@@ -43,7 +44,7 @@ export default function StudentClassroomsPage() {
     async (classroomId: number | string) => {
       setLoadingMaterials(true);
       try {
-        const res = await fetch(getApiEndpoint(`student/classrooms/${classroomId}`));
+        const res = await studentFetch(getApiEndpoint, `student/classrooms/${classroomId}`);
         const data = await res.json();
         if (data.success) {
           setTopics(data.topics || []);
@@ -65,7 +66,7 @@ export default function StudentClassroomsPage() {
   const fetchClassrooms = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch(getApiEndpoint('student/classrooms'));
+      const res = await studentFetch(getApiEndpoint, 'student/classrooms');
       const data = await res.json();
       if (data.success) {
         const list = data.classrooms || [];

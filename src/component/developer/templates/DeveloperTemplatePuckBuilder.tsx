@@ -31,7 +31,7 @@ export default function DeveloperTemplatePuckBuilder({
         if (!id) return;
         let cancelled = false;
         setLoading(true);
-        fetch(`/api/marketing/developer/templates/${id}?task=${encodeURIComponent(taskKey)}`, { cache: 'no-store' })
+        fetch(`/api/developer/templates/${id}?task=${encodeURIComponent(taskKey)}`, { cache: 'no-store' })
             .then((r) => r.json())
             .then((data) => {
                 if (cancelled) return;
@@ -60,7 +60,7 @@ export default function DeveloperTemplatePuckBuilder({
     }, [id, taskKey, title]);
 
     const handleSave = async (payload: any) => {
-        const res = await fetch(`/api/marketing/developer/templates/${id}?task=${encodeURIComponent(taskKey)}`, {
+        const res = await fetch(`/api/developer/templates/${id}?task=${encodeURIComponent(taskKey)}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),
@@ -76,8 +76,8 @@ export default function DeveloperTemplatePuckBuilder({
 
     if (loading) {
         return (
-            <div className="h-screen w-screen flex flex-col items-center justify-center bg-slate-950 text-slate-300 text-xs gap-2">
-                <span className="font-mono uppercase tracking-wider text-primary">{title}</span>
+            <div className="h-screen w-screen flex flex-col items-center justify-center bg-bg magic-grid-bg text-fg-muted text-xs gap-2">
+                <span className="magic-pill magic-pill-primary font-mono uppercase tracking-wider">{title}</span>
                 <span>{t("Loading Template Studio...")}</span>
             </div>
         );
@@ -85,12 +85,12 @@ export default function DeveloperTemplatePuckBuilder({
 
     if (error || !template) {
         return (
-            <div className="h-screen w-screen flex flex-col items-center justify-center bg-slate-950 text-slate-200 gap-3 p-6 text-center">
-                <h2 className="text-base font-semibold text-white">{error || 'Template not found'}</h2>
+            <div className="h-screen w-screen flex flex-col items-center justify-center bg-bg magic-grid-bg text-fg gap-3 p-6 text-center">
+                <h2 className="text-base font-semibold text-fg tracking-tight">{error || 'Template not found'}</h2>
                 <button
                     type="button"
                     onClick={() => router.push(exitUrl)}
-                    className="px-3 py-1.5 rounded bg-primary hover:bg-primary-dark text-white font-medium text-xs cursor-pointer"
+                    className="magic-btn-primary text-xs cursor-pointer"
                 >
                     {t("Return to Templates")}</button>
             </div>

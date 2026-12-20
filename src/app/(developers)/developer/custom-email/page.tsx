@@ -55,7 +55,7 @@ export default function CustomEmailPage() {
   const fetchCustomEmails = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/marketing/developer/custom-email');
+      const res = await fetch('/api/developer/custom-email');
       const data = await res.json();
       if (data.success) {
         setEmails(Array.isArray(data.emails) ? data.emails : []);
@@ -120,7 +120,7 @@ export default function CustomEmailPage() {
         formData.append('attachments', file);
       }
 
-      const res = await fetch('/api/marketing/developer/custom-email', {
+      const res = await fetch('/api/developer/custom-email', {
         method: 'POST',
         body: formData,
       });
@@ -146,7 +146,7 @@ export default function CustomEmailPage() {
   const handleDelete = async (id: number) => {
     setDeletingId(id);
     try {
-      const res = await fetch(`/api/marketing/developer/custom-email?id=${id}`, {
+      const res = await fetch(`/api/developer/custom-email?id=${id}`, {
         method: 'DELETE',
       });
       const data = await res.json();
@@ -423,7 +423,7 @@ export default function CustomEmailPage() {
                             {attList.map((att: any) => (
                               <a
                                 key={att.index}
-                                href={`/api/marketing/developer/custom-email?downloadAttachment=1&emailId=${item.id}&index=${att.index}`}
+                                href={`/api/developer/custom-email?downloadAttachment=1&emailId=${item.id}&index=${att.index}`}
                                 className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[11px] text-slate-700 dark:text-slate-300 hover:underline"
                               >
                                 <FiDownload className="w-3 h-3 shrink-0" />
@@ -513,7 +513,7 @@ export default function CustomEmailPage() {
                   {selectedEmail.attachments.map((att: any) => (
                     <a
                       key={att.index}
-                      href={`/api/marketing/developer/custom-email?downloadAttachment=1&emailId=${selectedEmail.id}&index=${att.index}`}
+                      href={`/api/developer/custom-email?downloadAttachment=1&emailId=${selectedEmail.id}&index=${att.index}`}
                       className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-700 dark:text-slate-200 hover:underline"
                     >
                       <FiDownload className="w-3.5 h-3.5" />

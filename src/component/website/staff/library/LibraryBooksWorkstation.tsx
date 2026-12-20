@@ -1,8 +1,11 @@
 'use client';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import useTranslation from 'next-translate/useTranslation';
-export default function LibraryBooksWorkstation() {
+import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+export default function LibraryBooksWorkstation({ isOfficer = false }: { isOfficer?: boolean }) {
   const { t } = useTranslation('common');
+    const { getApiEndpoint } = useTenantWebsite();
+    const libPrefix = isOfficer ? 'officer/library' : 'staff-panel/library';
     const [books, setBooks] = useState<any>([]);
     const [metrics, setMetrics] = useState<any>({});
     const [categories, setCategories] = useState<any>([]);
@@ -29,10 +32,10 @@ export default function LibraryBooksWorkstation() {
     const loadLookups = useCallback(async () => {
         try {
             const [catRes, wriRes, pubRes, shelfRes] = await Promise.all([
-                fetch('/api/library/categories?status=active').then((r: any) => r.json()),
-                fetch('/api/library/writers?status=active').then((r: any) => r.json()),
-                fetch('/api/library/publishers?status=active').then((r: any) => r.json()),
-                fetch('/api/library/shelves?status=active').then((r: any) => r.json()),
+                fetch(getApiEndpoint(`${libPrefix}/categories?status=active`)).then((r: any) => r.json()),
+                fetch(getApiEndpoint(`${libPrefix}/writers?status=active`)).then((r: any) => r.json()),
+                fetch(getApiEndpoint(`${libPrefix}/publishers?status=active`)).then((r: any) => r.json()),
+                fetch(getApiEndpoint(`${libPrefix}/shelves?status=active`)).then((r: any) => r.json()),
             ]);
             if (catRes.success)
                 setCategories(catRes.categories || []);
@@ -50,7 +53,7 @@ export default function LibraryBooksWorkstation() {
     const loadBooks = useCallback(async () => {
         setLoading(true);
         try {
-            const url = `/api/library/books?search=${encodeURIComponent(searchTerm)}&category_id=${selectedCategory}&shelf_id=${selectedShelf}&availability=${selectedAvailability}`;
+            const url = getApiEndpoint(`${libPrefix}/books?search=${encodeURIComponent(searchTerm)}&category_id=${selectedCategory}&shelf_id=${selectedShelf}&availability=${selectedAvailability}`);
             const res = await fetch(url);
             const data = await res.json();
             if (data.success) {
@@ -142,7 +145,7 @@ export default function LibraryBooksWorkstation() {
         setFeedback(null);
         const method = bookModalMode === 'add' ? 'POST' : 'PUT';
         try {
-            const res = await fetch('/api/library/books', {
+            const res = await fetch(getApiEndpoint(`${libPrefix}/books`), {
                 method,
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(bookForm),
@@ -173,7 +176,7 @@ export default function LibraryBooksWorkstation() {
             return;
         setSubmitting(true);
         try {
-            const res = await fetch('/api/library/books', {
+            const res = await fetch(getApiEndpoint(`${libPrefix}/books`), {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -208,7 +211,7 @@ export default function LibraryBooksWorkstation() {
             return;
         setSubmitting(true);
         try {
-            const res = await fetch(`/api/library/books?id=${deleteTarget.id}`, {
+            const res = await fetch(getApiEndpoint(`${libPrefix}/books?id=${deleteTarget.id}`), {
                 method: 'DELETE',
             });
             const data = await res.json();

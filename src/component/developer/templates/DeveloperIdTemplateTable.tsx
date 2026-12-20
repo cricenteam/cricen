@@ -69,7 +69,7 @@ export default function DeveloperIdTemplateTable() {
         try {
             const params = new URLSearchParams({ task: 'developer_id' });
             if (searchTerm.trim()) params.set('search', searchTerm.trim());
-            const res = await fetch(`/api/marketing/developer/templates?${params.toString()}`, {
+            const res = await fetch(`/api/developer/templates?${params.toString()}`, {
                 cache: 'no-store',
             });
             const data = await res.json();
@@ -93,7 +93,7 @@ export default function DeveloperIdTemplateTable() {
     const fetchDevelopersForId = useCallback(async () => {
         setLoadingDevs(true);
         try {
-            const res = await fetch('/api/marketing/developer/developer-ids', { cache: 'no-store' });
+            const res = await fetch('/api/developer/developer-ids', { cache: 'no-store' });
             const data = await res.json();
             if (data.success) {
                 const devs = data.developers || [];
@@ -141,7 +141,7 @@ export default function DeveloperIdTemplateTable() {
 
     const handleClone = async (id: number, name: string) => {
         try {
-            const res = await fetch(`/api/marketing/developer/templates/${id}?task=developer_id`, {
+            const res = await fetch(`/api/developer/templates/${id}?task=developer_id`, {
                 method: 'POST',
             });
             const data = await res.json();
@@ -159,7 +159,7 @@ export default function DeveloperIdTemplateTable() {
 
     const handleDelete = async (id: number, name: string) => {
         try {
-            const res = await fetch(`/api/marketing/developer/templates/${id}?task=developer_id`, {
+            const res = await fetch(`/api/developer/templates/${id}?task=developer_id`, {
                 method: 'DELETE',
             });
             const data = await res.json();
@@ -183,7 +183,7 @@ export default function DeveloperIdTemplateTable() {
         }
         setIsCreating(true);
         try {
-            const res = await fetch('/api/marketing/developer/templates', {
+            const res = await fetch('/api/developer/templates', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -292,7 +292,7 @@ export default function DeveloperIdTemplateTable() {
                     emergency_contact: edit.emergency_contact,
                 };
             });
-            const res = await fetch('/api/marketing/developer/developer-ids', {
+            const res = await fetch('/api/developer/developer-ids', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -392,23 +392,27 @@ export default function DeveloperIdTemplateTable() {
     return (
         <div className="w-full space-y-5">
             {/* Header + Tabs */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+            <div className="magic-card p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-xl font-semibold text-slate-900 dark:text-white tracking-tight">
+                    <div className="flex items-center gap-2 mb-1">
+                        <span className="magic-pill magic-pill-primary">{__t("Dual-Sided Studio")}</span>
+                        <span className="magic-pill tabular-nums">{templates.length} {__t("template")}{templates.length !== 1 ? 's' : ''}</span>
+                    </div>
+                    <h1 className="text-xl font-semibold text-fg tracking-tight">
                         {__t("Developer ID Cards & Studio")}</h1>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                    <p className="text-xs text-fg-muted mt-1">
                         {__t("Design fixed-size Developer ID cards with full free-area dragging, live API fields, and one-click PDF/JPEG export.")}</p>
                 </div>
 
                 <div className="flex items-center gap-2 flex-wrap">
-                    <div className="flex items-center bg-slate-100 dark:bg-slate-900 p-1 rounded border border-slate-200 dark:border-slate-800 text-xs">
+                    <div className="flex items-center bg-surface-muted p-1 rounded-lg border border-border text-xs">
                         <button
                             type="button"
                             onClick={() => setActiveTab('templates')}
-                            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded font-medium cursor-pointer ${
+                            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md font-medium cursor-pointer transition-colors ${
                                 activeTab === 'templates'
-                                    ? 'bg-slate-900 text-white dark:bg-primary'
-                                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                                    ? 'bg-primary text-light'
+                                    : 'text-fg-muted hover:text-fg'
                             }`}
                         >
                             <FiLayout className="w-3.5 h-3.5" />
@@ -417,10 +421,10 @@ export default function DeveloperIdTemplateTable() {
                         <button
                             type="button"
                             onClick={() => setActiveTab('issue')}
-                            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded font-medium cursor-pointer ${
+                            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md font-medium cursor-pointer transition-colors ${
                                 activeTab === 'issue'
-                                    ? 'bg-slate-900 text-white dark:bg-primary'
-                                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                                    ? 'bg-primary text-light'
+                                    : 'text-fg-muted hover:text-fg'
                             }`}
                         >
                             <FiCreditCard className="w-3.5 h-3.5" />
@@ -432,7 +436,7 @@ export default function DeveloperIdTemplateTable() {
                         <button
                             type="button"
                             onClick={() => setIsNewModalOpen(true)}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-primary hover:bg-primary text-white text-xs font-medium transition-colors cursor-pointer shadow-xs"
+                            className="magic-btn-primary text-xs cursor-pointer"
                         >
                             <FiPlus className="w-3.5 h-3.5" />
                             <span>{__t("Create Developer ID")}</span>
@@ -443,33 +447,33 @@ export default function DeveloperIdTemplateTable() {
 
             {activeTab === 'templates' ? (
                 <>
-                    <div className="flex items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 rounded">
+                    <div className="magic-card flex items-center justify-between gap-4 p-3">
                         <div className="relative w-full max-w-sm">
-                            <FiSearch className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                            <FiSearch className="w-3.5 h-3.5 text-fg-subtle absolute left-3 top-1/2 -translate-y-1/2" />
                             <input
                                 type="text"
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                                 placeholder={__t("Search developer ID templates...")}
-                                className="w-full pl-8 pr-3 py-1.5 rounded bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-primary"
+                                className="input-style pl-8 py-1.5 text-xs"
                             />
                         </div>
-                        <span className="text-xs text-slate-500 font-mono">
+                        <span className="text-xs text-fg-muted font-mono tabular-nums">
                             {templates.length} {__t("template")}{templates.length !== 1 ? 's' : ''}
                         </span>
                     </div>
 
                     {loading ? (
-                        <div className="p-8 text-center text-xs text-slate-500">
+                        <div className="magic-card p-8 text-center text-xs text-fg-muted">
                             {__t("Loading Developer ID templates...")}</div>
                     ) : templates.length === 0 ? (
-                        <div className="p-8 border border-dashed border-slate-300 dark:border-slate-800 rounded text-center space-y-3">
-                            <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
+                        <div className="p-8 border border-dashed border-border rounded-xl bg-surface text-center space-y-3">
+                            <p className="text-sm font-medium text-fg-muted">
                                 {__t("No Developer ID templates found yet.")}</p>
                             <button
                                 type="button"
                                 onClick={() => setIsNewModalOpen(true)}
-                                className="px-3.5 py-1.5 rounded bg-primary hover:bg-primary text-white text-xs font-medium cursor-pointer"
+                                className="magic-btn-primary text-xs cursor-pointer"
                             >
                                 {__t("Create First Developer ID Template")}</button>
                         </div>
@@ -485,20 +489,20 @@ export default function DeveloperIdTemplateTable() {
                                 return (
                                     <div
                                         key={tpl.id}
-                                        className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 flex flex-col justify-between gap-3 shadow-xs"
+                                        className="magic-card p-4 flex flex-col justify-between gap-3"
                                     >
                                         <div className="space-y-2.5">
                                             <div className="flex items-center justify-between">
-                                                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
+                                                <span className="magic-pill font-mono text-[10px] tabular-nums">
                                                     {__t("ID #")}{tpl.id}
                                                 </span>
-                                                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/25">
+                                                <span className="magic-pill magic-pill-primary font-mono text-[10px] tabular-nums">
                                                     {w} × {h} {unit} ({w >= h ? 'Landscape' : 'Portrait'})
                                                 </span>
                                             </div>
 
                                             {/* Mini Live Preview Box */}
-                                            <div className="w-full h-44 bg-slate-100 dark:bg-slate-950 rounded border border-slate-200 dark:border-slate-800 flex items-center justify-center overflow-hidden">
+                                            <div className="w-full h-44 bg-bg-subtle magic-dot-bg rounded-lg border border-border flex items-center justify-center overflow-hidden">
                                                 <div
                                                     style={{
                                                         width: `${pxW}px`,
@@ -512,21 +516,21 @@ export default function DeveloperIdTemplateTable() {
                                             </div>
 
                                             <div>
-                                                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                                                <h3 className="text-sm font-semibold text-fg tracking-tight">
                                                     {tpl.name}
                                                 </h3>
-                                                <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mt-0.5">
+                                                <p className="text-xs text-fg-muted line-clamp-2 mt-0.5">
                                                     {tpl.description || 'Dual-sided Developer ID layout.'}
                                                 </p>
                                             </div>
                                         </div>
 
-                                        <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                                        <div className="pt-3 border-t border-border flex items-center justify-between gap-2">
                                             <div className="flex items-center gap-1.5">
                                                 <button
                                                     type="button"
                                                     onClick={() => handleClone(tpl.id, tpl.name)}
-                                                    className="px-2 py-1 text-[11px] rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                                                    className="magic-btn-secondary px-2.5 py-1 text-[11px] cursor-pointer"
                                                 >
                                                     {__t("Duplicate")}</button>
                                                 {confirmDeleteId === tpl.id ? (
@@ -534,13 +538,13 @@ export default function DeveloperIdTemplateTable() {
                                                         <button
                                                             type="button"
                                                             onClick={() => handleDelete(tpl.id, tpl.name)}
-                                                            className="px-2 py-1 text-[11px] rounded bg-secondary text-white font-medium cursor-pointer"
+                                                            className="px-2.5 py-1 text-[11px] rounded-md bg-primary text-light font-medium cursor-pointer"
                                                         >
                                                             {__t("Confirm")}</button>
                                                         <button
                                                             type="button"
                                                             onClick={() => setConfirmDeleteId(null)}
-                                                            className="px-2 py-1 text-[11px] rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 cursor-pointer"
+                                                            className="magic-btn-secondary px-2 py-1 text-[11px] cursor-pointer"
                                                         >
                                                             {__t("Cancel")}</button>
                                                     </span>
@@ -548,7 +552,7 @@ export default function DeveloperIdTemplateTable() {
                                                     <button
                                                         type="button"
                                                         onClick={() => setConfirmDeleteId(tpl.id)}
-                                                        className="px-2 py-1 text-[11px] rounded border border-secondary/25 dark:border-secondary text-secondary hover:bg-secondary/10 cursor-pointer"
+                                                        className="px-2.5 py-1 text-[11px] rounded-md border border-primary-border bg-primary-soft text-primary hover:bg-primary hover:text-light transition-colors cursor-pointer"
                                                     >
                                                         {__t("Delete")}</button>
                                                 )}
@@ -556,7 +560,7 @@ export default function DeveloperIdTemplateTable() {
 
                                             <Link
                                                 href={`/developer/templates/developer-id-card/builder/${tpl.id}`}
-                                                className="inline-flex items-center gap-1 px-3 py-1 rounded bg-primary hover:bg-primary text-white text-xs font-medium"
+                                                className="magic-btn-primary px-3 py-1 text-xs cursor-pointer"
                                             >
                                                 <FiEdit3 className="w-3 h-3" />
                                                 <span>{__t("Open ID Studio")}</span>
@@ -571,12 +575,12 @@ export default function DeveloperIdTemplateTable() {
             ) : (
                 /* ISSUE & DOWNLOAD TAB */
                 <div className="space-y-4">
-                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div className="magic-card p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                         <div className="flex flex-wrap items-center gap-2">
                             <select
                                 value={selectedTemplateId}
                                 onChange={(e) => setSelectedTemplateId(e.target.value)}
-                                className="px-3 py-1.5 rounded bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white"
+                                className="input-style w-auto py-1.5 text-xs"
                             >
                                 {templates.map((t) => (
                                     <option key={t.id} value={String(t.id)}>
@@ -590,19 +594,19 @@ export default function DeveloperIdTemplateTable() {
                                 value={validUptoInput}
                                 onChange={(e) => setValidUptoInput(e.target.value)}
                                 placeholder={__t("Valid Upto")}
-                                className="w-32 px-2.5 py-1.5 rounded bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white"
+                                className="input-style w-32 py-1.5 text-xs"
                             />
 
-                            <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded text-xs">
+                            <div className="flex items-center bg-surface-muted border border-border p-0.5 rounded-md text-xs">
                                 {(['front', 'back', 'both'] as const).map((mode) => (
                                     <button
                                         key={mode}
                                         type="button"
                                         onClick={() => setSideView(mode)}
-                                        className={`px-2.5 py-1 rounded capitalize cursor-pointer ${
+                                        className={`px-2.5 py-1 rounded capitalize cursor-pointer transition-colors ${
                                             sideView === mode
-                                                ? 'bg-primary text-white font-medium'
-                                                : 'text-slate-600 dark:text-slate-300'
+                                                ? 'bg-primary text-light font-medium'
+                                                : 'text-fg-muted hover:text-fg'
                                         }`}
                                     >
                                         {mode}
@@ -615,7 +619,7 @@ export default function DeveloperIdTemplateTable() {
                                 value={devSearch}
                                 onChange={(e) => setDevSearch(e.target.value)}
                                 placeholder={__t("Filter developers...")}
-                                className="w-44 px-2.5 py-1.5 rounded bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white"
+                                className="input-style w-44 py-1.5 text-xs"
                             />
                         </div>
 
@@ -623,7 +627,7 @@ export default function DeveloperIdTemplateTable() {
                             <button
                                 type="button"
                                 onClick={fetchDevelopersForId}
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                                className="magic-btn-secondary py-1.5 px-2.5 text-xs cursor-pointer"
                             >
                                 <FiRefreshCw className="w-3.5 h-3.5" />
                                 <span>{__t("Refresh")}</span>
@@ -632,7 +636,7 @@ export default function DeveloperIdTemplateTable() {
                                 type="button"
                                 disabled={issuing || selectedDevIds.length === 0}
                                 onClick={handleIssueSelected}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-primary hover:bg-primary text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                                className="magic-btn-primary py-1.5 px-3 text-xs font-semibold cursor-pointer disabled:opacity-50"
                             >
                                 <FiSave className="w-3.5 h-3.5" />
                                 <span>{issuing ? 'Issuing...' : `Issue Selected (${selectedDevIds.length})`}</span>
@@ -641,7 +645,7 @@ export default function DeveloperIdTemplateTable() {
                                 type="button"
                                 disabled={exporting || selectedDevIds.length === 0}
                                 onClick={handleBatchExportPdf}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-primary hover:bg-primary text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-secondary hover:bg-secondary-dark text-light text-xs font-semibold cursor-pointer disabled:opacity-50 transition-colors"
                             >
                                 <FiDownload className="w-3.5 h-3.5" />
                                 <span>{exporting ? 'Exporting...' : 'Batch Export PDF'}</span>
@@ -650,9 +654,9 @@ export default function DeveloperIdTemplateTable() {
                     </div>
 
                     {loadingDevs ? (
-                        <div className="p-8 text-center text-xs text-slate-500">{__t("Loading developers & ID cards...")}</div>
+                        <div className="magic-card p-8 text-center text-xs text-fg-muted">{__t("Loading developers & ID cards...")}</div>
                     ) : !activeTemplate ? (
-                        <div className="p-8 text-center text-xs text-slate-500 border border-dashed border-slate-300 dark:border-slate-800 rounded">
+                        <div className="p-8 text-center text-xs text-fg-muted border border-dashed border-border rounded-xl bg-surface">
                             {__t("Create a Developer ID template first to preview and issue cards.")}</div>
                     ) : (
                         <div className="space-y-4">
@@ -665,9 +669,9 @@ export default function DeveloperIdTemplateTable() {
                                 return (
                                     <div
                                         key={devId}
-                                        className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-4 shadow-xs"
+                                        className="magic-card p-4 space-y-4"
                                     >
-                                        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
+                                        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-border pb-3">
                                             <label className="flex items-center gap-2.5 cursor-pointer">
                                                 <input
                                                     type="checkbox"
@@ -679,25 +683,25 @@ export default function DeveloperIdTemplateTable() {
                                                                 : [...prev, devId]
                                                         )
                                                     }
-                                                    className="accent-sky-600"
+                                                    className="accent-primary"
                                                 />
                                                 <div>
-                                                    <div className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                                                    <div className="text-sm font-semibold text-fg flex items-center gap-2">
                                                         <span>{dev.name}</span>
-                                                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                                                        <span className="magic-pill font-mono text-[10px] tabular-nums">
                                                             {dev.card_number || `DEV-${String(devId).padStart(4, '0')}`}
                                                         </span>
                                                         <span
-                                                            className={`text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded ${
+                                                            className={`magic-pill text-[10px] uppercase font-semibold ${
                                                                 dev.card_status === 'active'
-                                                                    ? 'bg-primary text-primary'
-                                                                    : 'bg-secondary text-secondary'
+                                                                    ? 'magic-pill-secondary'
+                                                                    : 'magic-pill-primary'
                                                             }`}
                                                         >
                                                             {dev.card_status || 'unissued'}
                                                         </span>
                                                     </div>
-                                                    <div className="text-[11px] text-slate-500 font-mono">
+                                                    <div className="text-[11px] text-fg-muted font-mono">
                                                         {dev.email} · {dev.phone} · {dev.role_name || 'Developer'}
                                                     </div>
                                                 </div>
@@ -707,20 +711,20 @@ export default function DeveloperIdTemplateTable() {
                                                 <button
                                                     type="button"
                                                     onClick={() => handleDownloadSingle(dev, 'jpeg', 'front')}
-                                                    className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                                                    className="magic-btn-secondary px-2.5 py-1 text-[11px] cursor-pointer"
                                                 >
                                                     {__t("Front JPEG")}</button>
                                                 <button
                                                     type="button"
                                                     onClick={() => handleDownloadSingle(dev, 'pdf', 'front')}
-                                                    className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                                                    className="magic-btn-secondary px-2.5 py-1 text-[11px] cursor-pointer"
                                                 >
                                                     {__t("Front PDF")}</button>
                                                 {(sideView === 'back' || sideView === 'both') && (
                                                     <button
                                                         type="button"
                                                         onClick={() => handleDownloadSingle(dev, 'pdf', 'back')}
-                                                        className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                                                        className="magic-btn-secondary px-2.5 py-1 text-[11px] cursor-pointer"
                                                     >
                                                         {__t("Back PDF")}</button>
                                                 )}
@@ -739,7 +743,7 @@ export default function DeveloperIdTemplateTable() {
                                                         [devId]: { ...prev[devId], designation: e.target.value },
                                                     }))
                                                 }
-                                                className="px-2.5 py-1.5 rounded bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700"
+                                                className="input-style py-1.5 text-xs"
                                             />
                                             <input
                                                 type="text"
@@ -751,7 +755,7 @@ export default function DeveloperIdTemplateTable() {
                                                         [devId]: { ...prev[devId], department: e.target.value },
                                                     }))
                                                 }
-                                                className="px-2.5 py-1.5 rounded bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700"
+                                                className="input-style py-1.5 text-xs"
                                             />
                                             <input
                                                 type="text"
@@ -763,7 +767,7 @@ export default function DeveloperIdTemplateTable() {
                                                         [devId]: { ...prev[devId], blood_group: e.target.value },
                                                     }))
                                                 }
-                                                className="px-2.5 py-1.5 rounded bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700"
+                                                className="input-style py-1.5 text-xs"
                                             />
                                             <input
                                                 type="text"
@@ -775,7 +779,7 @@ export default function DeveloperIdTemplateTable() {
                                                         [devId]: { ...prev[devId], emergency_contact: e.target.value },
                                                     }))
                                                 }
-                                                className="px-2.5 py-1.5 rounded bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700"
+                                                className="input-style py-1.5 text-xs"
                                             />
                                             <input
                                                 type="text"
@@ -787,15 +791,15 @@ export default function DeveloperIdTemplateTable() {
                                                         [devId]: { ...prev[devId], photo_url: e.target.value },
                                                     }))
                                                 }
-                                                className="px-2.5 py-1.5 rounded bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700"
+                                                className="input-style py-1.5 text-xs"
                                             />
                                         </div>
 
                                         {/* Exact Physical Size Rendered Cards */}
-                                        <div className="flex flex-wrap items-start gap-6 p-4 rounded bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 overflow-x-auto">
+                                        <div className="flex flex-wrap items-start gap-6 p-4 rounded-lg bg-bg-subtle magic-dot-bg border border-border overflow-x-auto">
                                             {(sideView === 'front' || sideView === 'both') && (
                                                 <div className="space-y-1.5 shrink-0">
-                                                    <div className="text-[10px] font-mono uppercase text-slate-500">
+                                                    <div className="text-[10px] font-mono uppercase text-fg-muted tabular-nums">
                                                         Front ({activeTemplate.dimension_width}×{activeTemplate.dimension_height} {activeTemplate.dimension_unit})
                                                     </div>
                                                     <div
@@ -815,7 +819,7 @@ export default function DeveloperIdTemplateTable() {
                                             )}
                                             {(sideView === 'back' || sideView === 'both') && (
                                                 <div className="space-y-1.5 shrink-0">
-                                                    <div className="text-[10px] font-mono uppercase text-slate-500">
+                                                    <div className="text-[10px] font-mono uppercase text-fg-muted tabular-nums">
                                                         Back ({activeTemplate.dimension_width}×{activeTemplate.dimension_height} {activeTemplate.dimension_unit})
                                                     </div>
                                                     <div
@@ -844,21 +848,21 @@ export default function DeveloperIdTemplateTable() {
 
             {/* Create New Developer ID Modal */}
             {isNewModalOpen && (
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded w-full p-5 space-y-4 shadow-xs">
-                        <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
-                            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                <div className="magic-card w-full p-5 space-y-4">
+                        <div className="flex items-center justify-between pb-2 border-b border-border">
+                            <h3 className="text-sm font-semibold text-fg tracking-tight">
                                 {__t("Create Developer ID Card Template")}</h3>
                             <button
                                 type="button"
                                 onClick={() => setIsNewModalOpen(false)}
-                                className="text-xs text-slate-400 hover:text-slate-200 cursor-pointer"
+                                className="text-xs text-fg-muted hover:text-fg cursor-pointer"
                             >
                                 {__t("Close")}</button>
                         </div>
 
                         <form onSubmit={handleCreate} className="space-y-4 text-xs">
                             <div>
-                                <label className="font-medium text-slate-700 dark:text-slate-300 block mb-1">
+                                <label className="font-medium text-fg block mb-1">
                                     {__t("Template Name")}{" *"}</label>
                                 <input
                                     type="text"
@@ -866,54 +870,54 @@ export default function DeveloperIdTemplateTable() {
                                     value={newName}
                                     onChange={(e) => setNewName(e.target.value)}
                                     placeholder="e.g. Executive Platform Engineer ID"
-                                    className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+                                    className="input-style text-xs"
                                 />
                             </div>
 
                             <div>
-                                <label className="font-medium text-slate-700 dark:text-slate-300 block mb-1">
+                                <label className="font-medium text-fg block mb-1">
                                     {__t("Description")}</label>
                                 <textarea
                                     rows={2}
                                     value={newDescription}
                                     onChange={(e) => setNewDescription(e.target.value)}
-                                    className="w-full px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white resize-none"
+                                    className="input-style text-xs resize-none"
                                 />
                             </div>
 
-                            <div className="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-800">
-                                <span className="font-semibold text-slate-700 dark:text-slate-300 block">
+                            <div className="space-y-2 pt-2 border-t border-border">
+                                <span className="font-semibold text-fg block">
                                     {__t("Exact Physical Size & Orientation")}</span>
                                 <div className="grid grid-cols-2 gap-3">
                                     <div>
-                                        <label className="text-slate-500 block mb-1">{__t("Width")}</label>
+                                        <label className="text-fg-muted block mb-1">{__t("Width")}</label>
                                         <input
                                             type="number"
                                             step="0.5"
                                             value={newWidth}
                                             onChange={(e) => setNewWidth(e.target.value)}
-                                            className="w-full px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+                                            className="input-style text-xs tabular-nums"
                                         />
                                     </div>
                                     <div>
-                                        <label className="text-slate-500 block mb-1">{__t("Height")}</label>
+                                        <label className="text-fg-muted block mb-1">{__t("Height")}</label>
                                         <input
                                             type="number"
                                             step="0.5"
                                             value={newHeight}
                                             onChange={(e) => setNewHeight(e.target.value)}
-                                            className="w-full px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+                                            className="input-style text-xs tabular-nums"
                                         />
                                     </div>
                                 </div>
 
                                 <div className="grid grid-cols-2 gap-3">
                                     <div>
-                                        <label className="text-slate-500 block mb-1">{__t("Unit")}</label>
+                                        <label className="text-fg-muted block mb-1">{__t("Unit")}</label>
                                         <select
                                             value={newUnit}
                                             onChange={(e) => setNewUnit(e.target.value as any)}
-                                            className="w-full px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+                                            className="input-style text-xs"
                                         >
                                             <option value="mm">mm (Millimeters)</option>
                                             <option value="px">px (Pixels)</option>
@@ -921,7 +925,7 @@ export default function DeveloperIdTemplateTable() {
                                         </select>
                                     </div>
                                     <div>
-                                        <label className="text-slate-500 block mb-1">{__t("Orientation")}</label>
+                                        <label className="text-fg-muted block mb-1">{__t("Orientation")}</label>
                                         <button
                                             type="button"
                                             onClick={() => {
@@ -929,28 +933,28 @@ export default function DeveloperIdTemplateTable() {
                                                 setNewWidth(newHeight);
                                                 setNewHeight(tmp);
                                             }}
-                                            className="w-full px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white flex items-center justify-between text-xs hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
+                                            className="magic-btn-secondary w-full justify-between text-xs cursor-pointer"
                                         >
                                             <span className="capitalize">
                                                 {parseFloat(newWidth) >= parseFloat(newHeight) ? 'Landscape' : 'Portrait'}
                                             </span>
-                                            <span className="text-[10px] text-slate-400">{__t("⇄ Swap")}</span>
+                                            <span className="text-[10px] text-fg-subtle">{__t("⇄ Swap")}</span>
                                         </button>
                                     </div>
                                 </div>
                             </div>
 
-                            <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-200 dark:border-slate-800">
+                            <div className="pt-2 flex items-center justify-end gap-2 border-t border-border">
                                 <button
                                     type="button"
                                     onClick={() => setIsNewModalOpen(false)}
-                                    className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                                    className="magic-btn-secondary text-xs cursor-pointer"
                                 >
                                     {__t("Cancel")}</button>
                                 <button
                                     type="submit"
                                     disabled={isCreating}
-                                    className="px-3.5 py-1.5 rounded bg-primary hover:bg-primary text-white font-medium cursor-pointer disabled:opacity-50"
+                                    className="magic-btn-primary text-xs cursor-pointer disabled:opacity-50"
                                 >
                                     {isCreating ? 'Creating...' : 'Create & Open ID Studio'}
                                 </button>

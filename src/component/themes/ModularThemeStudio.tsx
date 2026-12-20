@@ -48,8 +48,8 @@ export default function ModularThemeStudio({
     const apiBase = useMemo(
         () =>
             mode === 'developer'
-                ? `/api/marketing/developer/themes/${themeId}/files`
-                : `/api/marketing/creator/themes/${themeId}/files`,
+                ? `/api/developer/themes/${themeId}/files`
+                : `/api/creator/themes/${themeId}/files`,
         [mode, themeId]
     );
 
@@ -389,23 +389,23 @@ export default function ModularThemeStudio({
         viewport === 'mobile' ? 'w-[390px]' : viewport === 'tablet' ? 'w-[768px]' : 'w-full';
 
     return (
-        <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+        <div className="min-h-screen flex flex-col bg-bg text-fg">
             {/* Top Toolbar */}
-            <header className="h-14 px-4 border-b border-slate-800 bg-slate-900 flex items-center justify-between gap-3 shrink-0">
+            <header className="h-14 px-4 border-b border-border bg-surface flex items-center justify-between gap-3 shrink-0">
                 <div className="flex items-center gap-3 min-w-0">
                     <Link
                         href={backHref}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
+                        className="magic-btn-secondary px-2.5 py-1.5 text-xs font-medium"
                     >
                         <FiArrowLeft className="w-3.5 h-3.5" />
                         Back
                     </Link>
                     <div className="flex items-center gap-2 truncate">
-                        <FiCode className="w-4 h-4 text-sky-400 shrink-0" />
-                        <span className="text-sm font-semibold text-white truncate">
+                        <FiCode className="w-4 h-4 text-primary shrink-0" />
+                        <span className="text-sm font-semibold text-fg tracking-tight truncate">
                             Modular Theme IDE — Theme #{themeId}
                         </span>
-                        <span className="hidden sm:inline-flex px-2 py-0.5 rounded text-[11px] font-medium bg-slate-800 text-sky-300 border border-slate-700">
+                        <span className="hidden sm:inline-flex magic-pill magic-pill-primary text-[11px] font-medium">
                             {mode === 'developer' ? 'Base Blueprint' : 'Website Custom Theme'}
                         </span>
                     </div>
@@ -416,8 +416,8 @@ export default function ModularThemeStudio({
                         <span
                             className={`text-xs px-2.5 py-1 rounded-md border ${
                                 statusMessage.type === 'ok'
-                                    ? 'bg-emerald-950/60 border-emerald-700 text-emerald-300'
-                                    : 'bg-rose-950/60 border-rose-700 text-rose-300'
+                                    ? 'bg-secondary-soft border-secondary-border text-secondary'
+                                    : 'bg-primary-soft border-primary-border text-primary'
                             }`}
                         >
                             {statusMessage.text}
@@ -428,18 +428,18 @@ export default function ModularThemeStudio({
                         <button
                             type="button"
                             onClick={onSwitchToVisual}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
+                            className="magic-btn-secondary px-3 py-1.5 text-xs font-medium cursor-pointer"
                         >
                             <FiLayout className="w-3.5 h-3.5" />
                             Visual Builder
                         </button>
                     )}
 
-                    <div className="hidden md:flex items-center bg-slate-800 rounded-lg p-0.5 border border-slate-700">
+                    <div className="hidden md:flex items-center bg-surface-muted rounded-lg p-0.5 border border-border">
                         <button
                             type="button"
                             onClick={() => setViewport('desktop')}
-                            className={`p-1.5 rounded ${viewport === 'desktop' ? 'bg-sky-600 text-white' : 'text-slate-400 hover:text-white'}`}
+                            className={`p-1.5 rounded cursor-pointer transition-colors ${viewport === 'desktop' ? 'bg-primary text-light' : 'text-fg-muted hover:text-fg'}`}
                             title="Desktop 100%"
                         >
                             <FiMonitor className="w-3.5 h-3.5" />
@@ -447,7 +447,7 @@ export default function ModularThemeStudio({
                         <button
                             type="button"
                             onClick={() => setViewport('tablet')}
-                            className={`p-1.5 rounded ${viewport === 'tablet' ? 'bg-sky-600 text-white' : 'text-slate-400 hover:text-white'}`}
+                            className={`p-1.5 rounded cursor-pointer transition-colors ${viewport === 'tablet' ? 'bg-primary text-light' : 'text-fg-muted hover:text-fg'}`}
                             title="Tablet 768px"
                         >
                             <FiTablet className="w-3.5 h-3.5" />
@@ -455,7 +455,7 @@ export default function ModularThemeStudio({
                         <button
                             type="button"
                             onClick={() => setViewport('mobile')}
-                            className={`p-1.5 rounded ${viewport === 'mobile' ? 'bg-sky-600 text-white' : 'text-slate-400 hover:text-white'}`}
+                            className={`p-1.5 rounded cursor-pointer transition-colors ${viewport === 'mobile' ? 'bg-primary text-light' : 'text-fg-muted hover:text-fg'}`}
                             title="Mobile 390px"
                         >
                             <FiSmartphone className="w-3.5 h-3.5" />
@@ -465,7 +465,7 @@ export default function ModularThemeStudio({
                     <button
                         type="button"
                         onClick={() => runPreview(activeFile, files, previewParamSlug)}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
+                        className="magic-btn-secondary px-2.5 py-1.5 text-xs font-medium cursor-pointer"
                     >
                         <FiRefreshCw className={`w-3.5 h-3.5 ${previewLoading ? 'animate-spin' : ''}`} />
                         Refresh
@@ -476,7 +476,7 @@ export default function ModularThemeStudio({
                             type="button"
                             onClick={handleSaveActiveFile}
                             disabled={saving}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 disabled:opacity-60 text-white"
+                            className="magic-btn-primary px-3 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-60"
                         >
                             <FiSave className="w-3.5 h-3.5" />
                             {saving ? 'Saving...' : dirtyIds.has(activeFile.id) ? 'Save Changes *' : 'Save File'}
@@ -488,16 +488,16 @@ export default function ModularThemeStudio({
             {/* Main 3-Pane IDE Body */}
             <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 min-h-0">
                 {/* LEFT: Folder Tree */}
-                <aside className="lg:col-span-2 border-r border-slate-800 bg-slate-900/70 flex flex-col min-h-[320px] lg:max-h-[calc(100vh-3.5rem)] overflow-y-auto">
-                    <div className="p-3 border-b border-slate-800 flex items-center justify-between">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <aside className="lg:col-span-2 border-r border-border bg-bg-subtle flex flex-col min-h-[320px] lg:max-h-[calc(100vh-3.5rem)] overflow-y-auto">
+                    <div className="p-3 border-b border-border flex items-center justify-between">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-fg-muted">
                             Theme Files ({files.length})
                         </span>
                         {canEdit && (
                             <button
                                 type="button"
                                 onClick={() => setShowNewForm((s) => !s)}
-                                className="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold bg-sky-600 hover:bg-sky-500 text-white"
+                                className="magic-btn-primary px-2 py-1 text-[11px] font-semibold cursor-pointer"
                             >
                                 <FiPlus className="w-3 h-3" />
                                 New
@@ -506,7 +506,7 @@ export default function ModularThemeStudio({
                     </div>
 
                     {showNewForm && canEdit && (
-                        <form onSubmit={handleCreateFile} className="p-3 border-b border-slate-800 bg-slate-900 space-y-2">
+                        <form onSubmit={handleCreateFile} className="p-3 border-b border-border bg-surface space-y-2">
                             <select
                                 value={newKind}
                                 onChange={(e) => {
@@ -515,7 +515,7 @@ export default function ModularThemeStudio({
                                     const grp = FOLDER_GROUPS.find((g) => g.kind === k);
                                     setNewFileName(k === 'style' ? 'custom.css' : `custom${grp?.ext || '.tpl'}`);
                                 }}
-                                className="w-full px-2 py-1.5 rounded bg-slate-800 border border-slate-700 text-xs text-slate-100"
+                                className="input-style px-2 py-1.5 text-xs"
                             >
                                 <option value="page">Page (pages/*.tpl)</option>
                                 <option value="partial">Partial (partials/*.tpl)</option>
@@ -527,7 +527,7 @@ export default function ModularThemeStudio({
                                 value={newFileName}
                                 onChange={(e) => setNewFileName(e.target.value)}
                                 placeholder="e.g. about.tpl"
-                                className="w-full px-2 py-1.5 rounded bg-slate-800 border border-slate-700 text-xs text-slate-100"
+                                className="input-style px-2 py-1.5 text-xs"
                                 required
                             />
                             {newKind === 'page' && (
@@ -536,21 +536,21 @@ export default function ModularThemeStudio({
                                     value={newRoutePath}
                                     onChange={(e) => setNewRoutePath(e.target.value)}
                                     placeholder="Route e.g. /about"
-                                    className="w-full px-2 py-1.5 rounded bg-slate-800 border border-slate-700 text-xs text-slate-100"
+                                    className="input-style px-2 py-1.5 text-xs"
                                 />
                             )}
                             <div className="flex gap-1.5">
                                 <button
                                     type="submit"
                                     disabled={saving}
-                                    className="flex-1 py-1.5 rounded bg-sky-600 hover:bg-sky-500 text-xs font-semibold text-white"
+                                    className="magic-btn-primary flex-1 py-1.5 text-xs font-semibold cursor-pointer"
                                 >
                                     Create
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => setShowNewForm(false)}
-                                    className="px-2.5 py-1.5 rounded bg-slate-800 text-xs text-slate-300"
+                                    className="magic-btn-secondary px-2.5 py-1.5 text-xs cursor-pointer"
                                 >
                                     Cancel
                                 </button>
@@ -559,7 +559,7 @@ export default function ModularThemeStudio({
                     )}
 
                     {loading ? (
-                        <div className="p-4 text-xs text-slate-400">Loading template tree...</div>
+                        <div className="p-4 text-xs text-fg-muted">Loading template tree...</div>
                     ) : (
                         <div className="p-2 space-y-3">
                             {FOLDER_GROUPS.map((group) => {
@@ -568,13 +568,13 @@ export default function ModularThemeStudio({
                                 );
                                 return (
                                     <div key={group.folder}>
-                                        <div className="flex items-center gap-1.5 px-2 py-1 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">
-                                            <FiFolder className="w-3.5 h-3.5 text-amber-400" />
+                                        <div className="flex items-center gap-1.5 px-2 py-1 text-[11px] font-semibold text-fg-muted uppercase tracking-wide">
+                                            <FiFolder className="w-3.5 h-3.5 text-secondary" />
                                             <span>{group.folder}/</span>
                                         </div>
                                         <div className="mt-1 space-y-0.5 pl-2">
                                             {groupFiles.length === 0 ? (
-                                                <div className="px-2 py-1 text-[11px] text-slate-600 italic">Empty</div>
+                                                <div className="px-2 py-1 text-[11px] text-fg-subtle italic">Empty</div>
                                             ) : (
                                                 groupFiles.map((file) => {
                                                     const isSelected = Number(file.id) === Number(activeFileId);
@@ -582,18 +582,18 @@ export default function ModularThemeStudio({
                                                     return (
                                                         <div
                                                             key={file.id}
-                                                            className={`group flex items-center justify-between gap-1 rounded-md px-2 py-1.5 text-xs cursor-pointer ${
+                                                            className={`group flex items-center justify-between gap-1 rounded-md px-2 py-1.5 text-xs cursor-pointer transition-colors ${
                                                                 isSelected
-                                                                    ? 'bg-sky-600/20 text-sky-300 border border-sky-500/40'
-                                                                    : 'text-slate-300 hover:bg-slate-800/80 border border-transparent'
+                                                                    ? 'bg-primary-soft text-primary border border-primary-border'
+                                                                    : 'text-fg hover:bg-surface-hover border border-transparent'
                                                             }`}
                                                             onClick={() => setActiveFileId(file.id)}
                                                         >
                                                             <div className="flex items-center gap-1.5 min-w-0">
                                                                 {file.file_kind === 'style' ? (
-                                                                    <FiSliders className="w-3.5 h-3.5 text-pink-400 shrink-0" />
+                                                                    <FiSliders className="w-3.5 h-3.5 text-secondary shrink-0" />
                                                                 ) : (
-                                                                    <FiFileText className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                                                                    <FiFileText className="w-3.5 h-3.5 text-primary shrink-0" />
                                                                 )}
                                                                 <span className="truncate font-mono text-[11.5px]">
                                                                     {file.file_name}
@@ -608,7 +608,7 @@ export default function ModularThemeStudio({
                                                                             e.stopPropagation();
                                                                             handleDeleteFile(file.id);
                                                                         }}
-                                                                        className="px-1.5 py-0.5 rounded bg-rose-600 text-[10px] text-white"
+                                                                        className="px-1.5 py-0.5 rounded bg-primary text-[10px] text-light cursor-pointer"
                                                                     >
                                                                         Confirm
                                                                     </button>
@@ -619,7 +619,7 @@ export default function ModularThemeStudio({
                                                                             e.stopPropagation();
                                                                             setConfirmDeleteId(file.id);
                                                                         }}
-                                                                        className="opacity-0 group-hover:opacity-100 p-0.5 text-slate-400 hover:text-rose-400"
+                                                                        className="opacity-0 group-hover:opacity-100 p-0.5 text-fg-muted hover:text-primary cursor-pointer"
                                                                         title="Delete file"
                                                                     >
                                                                         <FiTrash2 className="w-3 h-3" />
@@ -639,19 +639,19 @@ export default function ModularThemeStudio({
                 </aside>
 
                 {/* CENTER: Code Editor + Data Bindings + Metadata */}
-                <section className="lg:col-span-5 border-r border-slate-800 flex flex-col min-h-[500px] lg:max-h-[calc(100vh-3.5rem)] bg-slate-950">
+                <section className="lg:col-span-5 border-r border-border flex flex-col min-h-[500px] lg:max-h-[calc(100vh-3.5rem)] bg-bg">
                     {activeFile ? (
                         <>
                             {/* Editor Sub-tabs */}
-                            <div className="px-3 py-2 border-b border-slate-800 bg-slate-900/50 flex items-center justify-between gap-2 flex-wrap">
+                            <div className="px-3 py-2 border-b border-border bg-surface flex items-center justify-between gap-2 flex-wrap">
                                 <div className="flex items-center gap-1">
                                     <button
                                         type="button"
                                         onClick={() => setCenterTab('code')}
-                                        className={`px-2.5 py-1 rounded text-xs font-medium flex items-center gap-1.5 ${
+                                        className={`px-2.5 py-1 rounded text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors ${
                                             centerTab === 'code'
-                                                ? 'bg-slate-800 text-white border border-slate-700'
-                                                : 'text-slate-400 hover:text-slate-200'
+                                                ? 'bg-primary-soft text-primary border border-primary-border'
+                                                : 'text-fg-muted hover:text-fg'
                                         }`}
                                     >
                                         <FiCode className="w-3.5 h-3.5" />
@@ -660,10 +660,10 @@ export default function ModularThemeStudio({
                                     <button
                                         type="button"
                                         onClick={() => setCenterTab('bindings')}
-                                        className={`px-2.5 py-1 rounded text-xs font-medium flex items-center gap-1.5 ${
+                                        className={`px-2.5 py-1 rounded text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors ${
                                             centerTab === 'bindings'
-                                                ? 'bg-slate-800 text-white border border-slate-700'
-                                                : 'text-slate-400 hover:text-slate-200'
+                                                ? 'bg-primary-soft text-primary border border-primary-border'
+                                                : 'text-fg-muted hover:text-fg'
                                         }`}
                                     >
                                         <FiDatabase className="w-3.5 h-3.5" />
@@ -672,37 +672,37 @@ export default function ModularThemeStudio({
                                     <button
                                         type="button"
                                         onClick={() => setCenterTab('meta')}
-                                        className={`px-2.5 py-1 rounded text-xs font-medium ${
+                                        className={`px-2.5 py-1 rounded text-xs font-medium cursor-pointer transition-colors ${
                                             centerTab === 'meta'
-                                                ? 'bg-slate-800 text-white border border-slate-700'
-                                                : 'text-slate-400 hover:text-slate-200'
+                                                ? 'bg-primary-soft text-primary border border-primary-border'
+                                                : 'text-fg-muted hover:text-fg'
                                         }`}
                                     >
                                         Route & SEO
                                     </button>
                                 </div>
 
-                                <span className="font-mono text-[11px] text-slate-400">
+                                <span className="font-mono text-[11px] text-fg-muted">
                                     {activeFile.folder_path}/{activeFile.file_name}
                                 </span>
                             </div>
 
                             {centerTab === 'code' && (
                                 <div className="flex-1 flex flex-col min-h-0">
-                                    <div className="px-3 py-1.5 bg-slate-900/30 border-b border-slate-800/80 text-[11px] text-slate-400 flex items-center gap-2 flex-wrap">
-                                        <FiZap className="w-3 h-3 text-sky-400 shrink-0" />
+                                    <div className="px-3 py-1.5 bg-bg-subtle border-b border-border text-[11px] text-fg-muted flex items-center gap-2 flex-wrap">
+                                        <FiZap className="w-3 h-3 text-primary shrink-0" />
                                         <span>Syntax:</span>
-                                        <code className="text-sky-300">{'{{ variable }}'}</code>
-                                        <code className="text-sky-300">{'{% include "partials/name.tpl" %}'}</code>
-                                        <code className="text-sky-300">{'{% for x in items %}...{% endfor %}'}</code>
-                                        <code className="text-sky-300">{'{% if cond %}...{% endif %}'}</code>
+                                        <code className="text-primary">{'{{ variable }}'}</code>
+                                        <code className="text-primary">{'{% include "partials/name.tpl" %}'}</code>
+                                        <code className="text-primary">{'{% for x in items %}...{% endfor %}'}</code>
+                                        <code className="text-primary">{'{% if cond %}...{% endif %}'}</code>
                                     </div>
                                     <textarea
                                         value={activeFile.content || ''}
                                         onChange={(e) => updateActiveFileField({ content: e.target.value })}
                                         readOnly={!canEdit}
                                         spellCheck={false}
-                                        className="flex-1 w-full p-4 bg-slate-950 text-slate-100 font-mono text-[12.5px] leading-relaxed resize-none focus:outline-none"
+                                        className="flex-1 w-full p-4 bg-bg text-fg font-mono text-[12.5px] leading-relaxed resize-none focus:outline-none"
                                     />
                                 </div>
                             )}
@@ -710,11 +710,11 @@ export default function ModularThemeStudio({
                             {centerTab === 'bindings' && (
                                 <div className="flex-1 overflow-y-auto p-4 space-y-4">
                                     <div className="space-y-2">
-                                        <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                                        <h3 className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
                                             Active File Bindings
                                         </h3>
                                         {(activeFile.data_bindings || []).length === 0 ? (
-                                            <div className="p-3 rounded-lg bg-slate-900 border border-slate-800 text-xs text-slate-400">
+                                            <div className="magic-card p-3 text-xs text-fg-muted">
                                                 No API bindings attached to this file yet. Select an endpoint below to attach real data.
                                             </div>
                                         ) : (
@@ -722,18 +722,18 @@ export default function ModularThemeStudio({
                                                 {(activeFile.data_bindings || []).map((b) => (
                                                     <div
                                                         key={b.as}
-                                                        className="p-3 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-between gap-2"
+                                                        className="magic-card p-3 flex items-center justify-between gap-2"
                                                     >
                                                         <div className="min-w-0">
                                                             <div className="flex items-center gap-2">
-                                                                <code className="text-xs font-bold text-sky-300">
+                                                                <code className="text-xs font-bold text-primary">
                                                                     {`{{ ${b.as} }}`}
                                                                 </code>
-                                                                <span className="text-[11px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">
+                                                                <span className="magic-pill text-[11px]">
                                                                     {b.single ? 'Single Object' : 'List Array'}
                                                                 </span>
                                                             </div>
-                                                            <div className="text-[11px] text-slate-400 font-mono truncate mt-0.5">
+                                                            <div className="text-[11px] text-fg-muted font-mono truncate mt-0.5">
                                                                 {b.api}{' '}
                                                                 {b.filters && Object.keys(b.filters).length > 0
                                                                     ? `?${Object.entries(b.filters)
@@ -746,7 +746,7 @@ export default function ModularThemeStudio({
                                                             <button
                                                                 type="button"
                                                                 onClick={() => handleInsertLoopSnippet(b)}
-                                                                className="px-2 py-1 rounded bg-sky-600/20 hover:bg-sky-600/30 border border-sky-500/40 text-[11px] text-sky-300"
+                                                                className="px-2 py-1 rounded bg-primary-soft hover:bg-primary border border-primary-border text-[11px] text-primary hover:text-light transition-colors cursor-pointer"
                                                             >
                                                                 Insert Snippet
                                                             </button>
@@ -754,7 +754,7 @@ export default function ModularThemeStudio({
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => handleRemoveBinding(b.as)}
-                                                                    className="p-1 rounded text-slate-400 hover:text-rose-400"
+                                                                    className="p-1 rounded text-fg-muted hover:text-primary cursor-pointer"
                                                                 >
                                                                     <FiTrash2 className="w-3.5 h-3.5" />
                                                                 </button>
@@ -767,8 +767,8 @@ export default function ModularThemeStudio({
                                     </div>
 
                                     {canEdit && (
-                                        <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-3">
-                                            <h3 className="text-xs font-semibold uppercase tracking-wider text-sky-300">
+                                        <div className="magic-card p-4 space-y-3">
+                                            <h3 className="text-xs font-semibold uppercase tracking-wider text-primary">
                                                 Attach Data from API Catalog
                                             </h3>
                                             <div className="grid grid-cols-2 gap-1.5 max-h-40 overflow-y-auto pr-1">
@@ -777,14 +777,14 @@ export default function ModularThemeStudio({
                                                         key={spec.api}
                                                         type="button"
                                                         onClick={() => handleCatalogSelect(spec)}
-                                                        className={`text-left px-2.5 py-2 rounded-lg border text-xs ${
+                                                        className={`text-left px-2.5 py-2 rounded-lg border text-xs cursor-pointer transition-colors ${
                                                             selectedCatalogApi === spec.api
-                                                                ? 'bg-sky-600/20 border-sky-500 text-sky-200'
-                                                                : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
+                                                                ? 'bg-primary-soft border-primary-border text-primary'
+                                                                : 'bg-bg-subtle border-border text-fg hover:border-border-hover'
                                                         }`}
                                                     >
                                                         <div className="font-semibold truncate">{spec.label}</div>
-                                                        <div className="text-[10px] font-mono text-slate-400 truncate">
+                                                        <div className="text-[10px] font-mono text-fg-muted truncate">
                                                             /api/public/{spec.api}
                                                         </div>
                                                     </button>
@@ -793,43 +793,43 @@ export default function ModularThemeStudio({
 
                                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                                 <div>
-                                                    <label className="block text-[11px] text-slate-400 mb-1">
+                                                    <label className="block text-[11px] text-fg-muted mb-1">
                                                         Template Variable Alias (as)
                                                     </label>
                                                     <input
                                                         type="text"
                                                         value={newBindingAlias}
                                                         onChange={(e) => setNewBindingAlias(e.target.value)}
-                                                        className="w-full px-2.5 py-1.5 rounded bg-slate-950 border border-slate-700 text-xs text-white font-mono"
+                                                        className="input-style px-2.5 py-1.5 text-xs font-mono"
                                                     />
                                                 </div>
                                                 <div>
-                                                    <label className="block text-[11px] text-slate-400 mb-1">
+                                                    <label className="block text-[11px] text-fg-muted mb-1">
                                                         Query Filters (e.g. limit=6&sort=desc)
                                                     </label>
                                                     <input
                                                         type="text"
                                                         value={newBindingFiltersText}
                                                         onChange={(e) => setNewBindingFiltersText(e.target.value)}
-                                                        className="w-full px-2.5 py-1.5 rounded bg-slate-950 border border-slate-700 text-xs text-white font-mono"
+                                                        className="input-style px-2.5 py-1.5 text-xs font-mono"
                                                     />
                                                 </div>
                                             </div>
 
                                             <div className="flex items-center justify-between pt-1">
-                                                <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                                                <label className="inline-flex items-center gap-2 text-xs text-fg cursor-pointer">
                                                     <input
                                                         type="checkbox"
                                                         checked={newBindingSingle}
                                                         onChange={(e) => setNewBindingSingle(e.target.checked)}
-                                                        className="rounded border-slate-700 bg-slate-950"
+                                                        className="accent-primary"
                                                     />
                                                     Return Single Object (not array)
                                                 </label>
                                                 <button
                                                     type="button"
                                                     onClick={handleAddBinding}
-                                                    className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-semibold text-white"
+                                                    className="magic-btn-primary px-3 py-1.5 text-xs font-semibold cursor-pointer"
                                                 >
                                                     Attach Binding
                                                 </button>
@@ -843,23 +843,23 @@ export default function ModularThemeStudio({
                                 <div className="flex-1 overflow-y-auto p-4 space-y-3">
                                     <div className="grid grid-cols-2 gap-3">
                                         <div>
-                                            <label className="block text-[11px] text-slate-400 mb-1">File Name</label>
+                                            <label className="block text-[11px] text-fg-muted mb-1">File Name</label>
                                             <input
                                                 type="text"
                                                 value={activeFile.file_name}
                                                 readOnly={!canEdit}
                                                 onChange={(e) => updateActiveFileField({ file_name: e.target.value })}
-                                                className="w-full px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700 text-xs text-white font-mono"
+                                                className="input-style px-2.5 py-1.5 text-xs font-mono"
                                             />
                                         </div>
                                         <div>
-                                            <label className="block text-[11px] text-slate-400 mb-1">Folder Path</label>
+                                            <label className="block text-[11px] text-fg-muted mb-1">Folder Path</label>
                                             <input
                                                 type="text"
                                                 value={activeFile.folder_path}
                                                 readOnly={!canEdit}
                                                 onChange={(e) => updateActiveFileField({ folder_path: e.target.value })}
-                                                className="w-full px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700 text-xs text-white font-mono"
+                                                className="input-style px-2.5 py-1.5 text-xs font-mono"
                                             />
                                         </div>
                                     </div>
@@ -868,7 +868,7 @@ export default function ModularThemeStudio({
                                         <>
                                             <div className="grid grid-cols-2 gap-3">
                                                 <div>
-                                                    <label className="block text-[11px] text-slate-400 mb-1">
+                                                    <label className="block text-[11px] text-fg-muted mb-1">
                                                         Route Path (supports [slug])
                                                     </label>
                                                     <input
@@ -877,11 +877,11 @@ export default function ModularThemeStudio({
                                                         readOnly={!canEdit}
                                                         onChange={(e) => updateActiveFileField({ route_path: e.target.value })}
                                                         placeholder="/notices or /notices/[slug]"
-                                                        className="w-full px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700 text-xs text-white font-mono"
+                                                        className="input-style px-2.5 py-1.5 text-xs font-mono"
                                                     />
                                                 </div>
                                                 <div>
-                                                    <label className="block text-[11px] text-slate-400 mb-1">
+                                                    <label className="block text-[11px] text-fg-muted mb-1">
                                                         Parent Layout
                                                     </label>
                                                     <select
@@ -892,7 +892,7 @@ export default function ModularThemeStudio({
                                                                 layout_file_id: e.target.value ? Number(e.target.value) : null,
                                                             })
                                                         }
-                                                        className="w-full px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700 text-xs text-white"
+                                                        className="input-style px-2.5 py-1.5 text-xs"
                                                     >
                                                         <option value="">No Layout Wrapper</option>
                                                         {layoutFiles.map((lf) => (
@@ -905,45 +905,47 @@ export default function ModularThemeStudio({
                                             </div>
 
                                             <div className="flex items-center gap-6 pt-1">
-                                                <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                                                <label className="inline-flex items-center gap-2 text-xs text-fg cursor-pointer">
                                                     <input
                                                         type="checkbox"
                                                         checked={Boolean(activeFile.is_homepage)}
                                                         disabled={!canEdit}
                                                         onChange={(e) => updateActiveFileField({ is_homepage: e.target.checked })}
+                                                        className="accent-primary"
                                                     />
                                                     Set as Homepage (/)
                                                 </label>
-                                                <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                                                <label className="inline-flex items-center gap-2 text-xs text-fg cursor-pointer">
                                                     <input
                                                         type="checkbox"
                                                         checked={activeFile.is_published !== false}
                                                         disabled={!canEdit}
                                                         onChange={(e) => updateActiveFileField({ is_published: e.target.checked })}
+                                                        className="accent-primary"
                                                     />
                                                     Published
                                                 </label>
                                             </div>
 
                                             <div>
-                                                <label className="block text-[11px] text-slate-400 mb-1">Meta Title</label>
+                                                <label className="block text-[11px] text-fg-muted mb-1">Meta Title</label>
                                                 <input
                                                     type="text"
                                                     value={activeFile.meta_title || ''}
                                                     readOnly={!canEdit}
                                                     onChange={(e) => updateActiveFileField({ meta_title: e.target.value })}
-                                                    className="w-full px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700 text-xs text-white"
+                                                    className="input-style px-2.5 py-1.5 text-xs"
                                                 />
                                             </div>
 
                                             <div>
-                                                <label className="block text-[11px] text-slate-400 mb-1">Meta Description</label>
+                                                <label className="block text-[11px] text-fg-muted mb-1">Meta Description</label>
                                                 <textarea
                                                     rows={3}
                                                     value={activeFile.meta_description || ''}
                                                     readOnly={!canEdit}
                                                     onChange={(e) => updateActiveFileField({ meta_description: e.target.value })}
-                                                    className="w-full px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700 text-xs text-white"
+                                                    className="input-style px-2.5 py-1.5 text-xs"
                                                 />
                                             </div>
                                         </>
@@ -952,38 +954,38 @@ export default function ModularThemeStudio({
                             )}
                         </>
                     ) : (
-                        <div className="flex-1 flex items-center justify-center p-6 text-xs text-slate-400">
+                        <div className="flex-1 flex items-center justify-center p-6 text-xs text-fg-muted">
                             Select a template or stylesheet file on the left, or click + New to start building your modular theme.
                         </div>
                     )}
                 </section>
 
                 {/* RIGHT: Live Preview Frame */}
-                <section className="lg:col-span-5 bg-slate-900/50 flex flex-col min-h-[480px] lg:max-h-[calc(100vh-3.5rem)]">
-                    <div className="px-3 py-2 border-b border-slate-800 flex items-center justify-between gap-2 bg-slate-900/80">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <section className="lg:col-span-5 bg-bg-subtle flex flex-col min-h-[480px] lg:max-h-[calc(100vh-3.5rem)]">
+                    <div className="px-3 py-2 border-b border-border flex items-center justify-between gap-2 bg-surface">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-fg-muted">
                             Live Isolated Preview
                         </span>
                         <div className="flex items-center gap-2">
-                            <span className="text-[11px] text-slate-400">params.slug:</span>
+                            <span className="text-[11px] text-fg-muted">params.slug:</span>
                             <input
                                 type="text"
                                 value={previewParamSlug}
                                 onChange={(e) => setPreviewParamSlug(e.target.value)}
-                                className="w-36 px-2 py-0.5 rounded bg-slate-950 border border-slate-700 text-[11px] font-mono text-sky-300"
+                                className="input-style w-36 px-2 py-0.5 text-[11px] font-mono text-primary"
                             />
                         </div>
                     </div>
 
-                    <div className="flex-1 p-3 overflow-auto flex justify-center bg-slate-950/60">
+                    <div className="flex-1 p-3 overflow-auto flex justify-center bg-bg-subtle magic-dot-bg">
                         <div
-                            className={`${previewWidthClass} max-w-full h-full min-h-[440px] bg-white rounded-xl overflow-hidden shadow-2xl border border-slate-700 transition-all duration-200`}
+                            className={`${previewWidthClass} max-w-full h-full min-h-[440px] bg-surface rounded-xl overflow-hidden shadow-2xl border border-border transition-all duration-200`}
                         >
                             <iframe
                                 title="Modular Theme Live Preview"
                                 srcDoc={srcDocHtml}
                                 sandbox="allow-same-origin"
-                                className="w-full h-full min-h-[440px] border-0 bg-white"
+                                className="w-full h-full min-h-[440px] border-0 bg-surface"
                             />
                         </div>
                     </div>

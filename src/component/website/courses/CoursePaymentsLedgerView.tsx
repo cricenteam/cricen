@@ -9,9 +9,14 @@ import useTranslation from 'next-translate/useTranslation';
 interface CoursePaymentsLedgerViewProps {
   portalLabel: string;
   backHref: string;
+  apiEndpoint?: string;
 }
 
-export default function CoursePaymentsLedgerView({ portalLabel, backHref }: CoursePaymentsLedgerViewProps) {
+export default function CoursePaymentsLedgerView({
+  portalLabel,
+  backHref,
+  apiEndpoint = 'learner/courses',
+}: CoursePaymentsLedgerViewProps) {
   const { t: __t } = useTranslation('common');
   const { getApiEndpoint, tenantUrl } = useContext<any>(TenantWebsiteContext);
   const [loading, setLoading] = useState(true);
@@ -23,7 +28,7 @@ export default function CoursePaymentsLedgerView({ portalLabel, backHref }: Cour
     const load = async () => {
       try {
         setLoading(true);
-        const res = await fetch(getApiEndpoint('learner/courses'));
+        const res = await fetch(getApiEndpoint(apiEndpoint));
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Failed to load course payment records');
         setPayments(data.payments || []);
@@ -35,7 +40,7 @@ export default function CoursePaymentsLedgerView({ portalLabel, backHref }: Cour
       }
     };
     load();
-  }, [getApiEndpoint]);
+  }, [getApiEndpoint, apiEndpoint]);
 
   return (
     <div className="space-y-5">

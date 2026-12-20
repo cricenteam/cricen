@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useCreator } from '../layout';
 import useTranslation from 'next-translate/useTranslation';
+import { creatorFetch } from 'src/app/(creator)/creator/api';
 
 export default function CreatorUpdatesPage() {
   const { t } = useTranslation('common');
@@ -15,13 +16,12 @@ export default function CreatorUpdatesPage() {
   const handleMarkRead = async (updateId: number) => {
     setMarkingId(updateId);
     try {
-      const res = await fetch('/api/marketing/creator/updates', {
+      const { data } = await creatorFetch('updates', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'mark_read', updateId }),
       });
-      const data = await res.json();
-      if (data.success && typeof refetch === 'function') {
+      if (data?.success && typeof refetch === 'function') {
         await refetch();
       }
     } finally {
@@ -32,13 +32,12 @@ export default function CreatorUpdatesPage() {
   const handleMarkAllRead = async () => {
     setMarkingAll(true);
     try {
-      const res = await fetch('/api/marketing/creator/updates', {
+      const { data } = await creatorFetch('updates', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'mark_all_read' }),
       });
-      const data = await res.json();
-      if (data.success && typeof refetch === 'function') {
+      if (data?.success && typeof refetch === 'function') {
         await refetch();
       }
     } finally {
@@ -47,18 +46,24 @@ export default function CreatorUpdatesPage() {
   };
 
   return (
-    <div className="w-full space-y-4 text-xs text-slate-800">
-      <div className="bg-white border border-slate-200 rounded p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="w-full space-y-4 text-xs text-fg">
+      <div className="magic-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-base font-medium text-slate-900">{t("Platform Updates & Changelog")}</h1>
+            <h1 className="text-base font-semibold tracking-tight text-fg">
+              {t('Platform Updates & Changelog')}
+            </h1>
             {unreadCount > 0 && (
-              <span className="px-2 py-0.5 rounded border bg-primary/10 text-primary border-primary/25 text-[10px] font-medium">
-                {unreadCount} {t("new")}</span>
+              <span className="magic-pill-primary text-[10px] tabular-nums">
+                {unreadCount} {t('new')}
+              </span>
             )}
           </div>
-          <p className="text-slate-500 text-xs mt-0.5">
-            {t("New features, platform improvements, and release announcements delivered directly to your account.")}</p>
+          <p className="text-fg-muted text-xs mt-0.5">
+            {t(
+              'New features, platform improvements, and release announcements delivered directly to your account.'
+            )}
+          </p>
         </div>
 
         {unreadCount > 0 && (
@@ -66,7 +71,7 @@ export default function CreatorUpdatesPage() {
             type="button"
             disabled={markingAll}
             onClick={handleMarkAllRead}
-            className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-medium cursor-pointer disabled:opacity-50"
+            className="magic-btn-secondary px-3 py-1.5 text-xs cursor-pointer disabled:opacity-50"
           >
             {markingAll ? 'Updating...' : 'Mark All Read'}
           </button>
@@ -74,23 +79,24 @@ export default function CreatorUpdatesPage() {
       </div>
 
       {updates.length === 0 ? (
-        <div className="p-8 rounded bg-white border border-slate-200 text-center text-xs text-slate-400">
-          {t("No platform update entries posted yet.")}</div>
+        <div className="magic-card p-8 text-center text-xs text-fg-muted">
+          {t('No platform update entries posted yet.')}
+        </div>
       ) : (
         <div className="space-y-3">
           {updates.map((up: any) => (
             <div
               key={up.id}
-              className={`p-4 rounded bg-white border space-y-2 ${
-                !up.is_read ? 'border-slate-400' : 'border-slate-200'
+              className={`magic-card p-4 space-y-2.5 ${
+                !up.is_read ? 'border-primary-border' : ''
               }`}
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2.5">
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-medium font-mono text-slate-900 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
+                  <span className="magic-pill font-mono text-[11px] text-fg">
                     {up.version || 'Release'}
                   </span>
-                  <span className="text-[10px] text-slate-500 font-mono">
+                  <span className="text-[10px] text-fg-muted font-mono tabular-nums">
                     {up.release_date
                       ? new Date(up.release_date).toLocaleDateString()
                       : up.created_at
@@ -102,33 +108,33 @@ export default function CreatorUpdatesPage() {
                 <div className="flex items-center gap-2">
                   {!up.is_read ? (
                     <>
-                      <span className="text-[10px] font-medium px-2 py-0.5 rounded border bg-primary/10 text-primary border-primary/25">
-                        {t("New")}</span>
+                      <span className="magic-pill-primary text-[10px]">
+                        {t('New')}
+                      </span>
                       <button
                         type="button"
                         disabled={markingId === up.id}
                         onClick={() => handleMarkRead(up.id)}
-                        className="px-2 py-0.5 rounded border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 text-[10px] font-medium cursor-pointer"
+                        className="magic-btn-secondary px-2.5 py-0.5 text-[10px] cursor-pointer"
                       >
                         {markingId === up.id ? '...' : 'Mark Read'}
                       </button>
                     </>
                   ) : (
-                    <span className="text-[10px] font-normal px-2 py-0.5 rounded border bg-slate-50 text-slate-500 border-slate-200">
-                      {t("Read")}</span>
+                    <span className="magic-pill text-[10px]">{t('Read')}</span>
                   )}
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <h3 className="text-sm font-medium text-slate-900">{up.title}</h3>
+                <h3 className="text-sm font-semibold text-fg">{up.title}</h3>
                 {up.description && (
-                  <p className="text-xs text-slate-600 leading-relaxed whitespace-pre-wrap">
+                  <p className="text-xs text-fg-muted leading-relaxed whitespace-pre-wrap">
                     {up.description}
                   </p>
                 )}
                 {up.changelog && (
-                  <div className="mt-2 p-3 rounded bg-slate-50 border border-slate-200 text-[11px] font-mono text-slate-700 whitespace-pre-wrap leading-relaxed">
+                  <div className="mt-2 p-3 rounded-lg bg-bg-subtle border border-border text-[11px] font-mono text-fg whitespace-pre-wrap leading-relaxed">
                     {up.changelog}
                   </div>
                 )}

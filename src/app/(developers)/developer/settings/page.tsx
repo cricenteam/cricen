@@ -88,7 +88,7 @@ export default function DeveloperSettingsPage() {
     const fetchProfile = async () => {
         try {
             setLoading(true);
-            const res = await fetch('/api/marketing/developer/profile');
+            const res = await fetch('/api/developer/profile');
             if (res.status === 401) {
                 router.replace('/developer-auth/login');
                 return;
@@ -132,7 +132,7 @@ export default function DeveloperSettingsPage() {
         e.preventDefault();
         setSavingProfile(true);
         try {
-            const res = await fetch('/api/marketing/developer/profile', {
+            const res = await fetch('/api/developer/profile', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 credentials: 'include',
@@ -199,7 +199,7 @@ export default function DeveloperSettingsPage() {
     const handleResendOtp = async () => {
         setSavingProfile(true);
         try {
-            const res = await fetch('/api/marketing/developer/profile', {
+            const res = await fetch('/api/developer/profile', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 credentials: 'include',
@@ -244,7 +244,7 @@ export default function DeveloperSettingsPage() {
         }
         setSavingSecurity(true);
         try {
-            const res = await fetch('/api/marketing/developer/profile', {
+            const res = await fetch('/api/developer/profile', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -280,7 +280,7 @@ export default function DeveloperSettingsPage() {
         try {
             setToggling2fa(true);
             const nextState = !profile.two_factor_enabled;
-            const res = await fetch('/api/marketing/developer/profile', {
+            const res = await fetch('/api/developer/profile', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -317,8 +317,8 @@ export default function DeveloperSettingsPage() {
         try {
             setRevokingSessionId(revokeOthers ? 'others' : sessionId);
             const url = revokeOthers
-                ? '/api/marketing/developer/profile?revokeOthers=true'
-                : `/api/marketing/developer/profile?sessionId=${sessionId}`;
+                ? '/api/developer/profile?revokeOthers=true'
+                : `/api/developer/profile?sessionId=${sessionId}`;
             const res = await fetch(url, { method: 'DELETE' });
             if (res.status === 401) {
                 router.replace('/developer-auth/login');
@@ -344,90 +344,90 @@ export default function DeveloperSettingsPage() {
         return <LoadingScreen fullScreen={false} label="Loading settings..."/>;
     }
     return (<div className="w-full space-y-4">
-      {feedback && (<div className={`p-3 rounded border text-xs font-normal flex items-center justify-between ${feedbackType === 'error'
-                ? 'bg-secondary/10 dark:bg-secondary/90 border-secondary/25 dark:border-secondary text-secondary dark:text-secondary/80'
-                : 'bg-primary/10 dark:bg-primary/90 border-primary/25 dark:border-primary text-primary dark:text-primary/80'}`}>
+      {feedback && (<div className={`p-3 rounded-lg border text-xs font-normal flex items-center justify-between ${feedbackType === 'error'
+                ? 'bg-primary-soft border-primary-border text-primary'
+                : 'bg-secondary-soft border-secondary-border text-secondary'}`}>
           <span>{feedback}</span>
-          <button type="button" onClick={() => setFeedback(null)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 ml-2 cursor-pointer">
+          <button type="button" onClick={() => setFeedback(null)} className="text-fg-muted hover:text-fg ml-2 cursor-pointer">
             {t("Dismiss")}</button>
         </div>)}
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="magic-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-base font-medium text-slate-900 dark:text-white">{t("Account Settings")}</h1>
-          <p className="text-xs text-slate-500 font-normal">
+          <h1 className="text-base font-semibold tracking-tight text-fg">{t("Account Settings")}</h1>
+          <p className="text-xs text-fg-muted font-normal mt-0.5">
             {t("Manage your personal profile details, authentication password, and active devices.")}</p>
         </div>
 
-        <Link href="/developer/profile" className="px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-normal shrink-0">
+        <Link href="/developer/profile" className="magic-btn-secondary py-1.5 px-3 text-xs shrink-0">
           {t("View Profile")}</Link>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-4">
-          <h2 className="text-sm font-medium text-slate-900 dark:text-white pb-2 border-b border-slate-100 dark:border-slate-800">
+        <div className="magic-card p-5 space-y-4">
+          <h2 className="text-sm font-semibold tracking-tight text-fg pb-2 border-b border-border">
             {t("Profile Information")}</h2>
 
           <form onSubmit={handleSaveProfile} className="space-y-3">
             <div className="space-y-1">
-              <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">{t("Full Name")}</label>
-              <input type="text" required value={profile.name} onChange={(e: any) => setProfile({ ...profile, name: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-500 focus:bg-white dark:focus:bg-slate-800"/>
+              <label className="block text-xs font-medium text-fg">{t("Full Name")}</label>
+              <input type="text" required value={profile.name} onChange={(e: any) => setProfile({ ...profile, name: e.target.value })} className="input-style text-xs"/>
             </div>
 
             <div className="space-y-1">
-              <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">{t("Email Address")}</label>
-              <input type="email" required value={profile.email} onChange={(e: any) => setProfile({ ...profile, email: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-500 focus:bg-white dark:focus:bg-slate-800"/>
-              <p className="text-[11px] text-slate-500 font-normal">
+              <label className="block text-xs font-medium text-fg">{t("Email Address")}</label>
+              <input type="email" required value={profile.email} onChange={(e: any) => setProfile({ ...profile, email: e.target.value })} className="input-style text-xs"/>
+              <p className="text-[11px] text-fg-muted font-normal">
                 {t("Updating your email address requires a 6-digit OTP verification code sent to your registered email.")}</p>
             </div>
 
             <div className="space-y-1">
-              <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">{t("Phone")}</label>
-              <input type="text" required value={profile.phone} onChange={(e: any) => setProfile({ ...profile, phone: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-500 focus:bg-white dark:focus:bg-slate-800"/>
-              <p className="text-[11px] text-slate-500 font-normal">
+              <label className="block text-xs font-medium text-fg">{t("Phone")}</label>
+              <input type="text" required value={profile.phone} onChange={(e: any) => setProfile({ ...profile, phone: e.target.value })} className="input-style text-xs"/>
+              <p className="text-[11px] text-fg-muted font-normal">
                 {t("Updating your phone number requires a 6-digit OTP verification code sent to your registered email.")}</p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
-                <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">{t("GitHub Profile URL")}</label>
-                <input type="text" value={profile.github_profile} onChange={(e: any) => setProfile({ ...profile, github_profile: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-500 focus:bg-white dark:focus:bg-slate-800"/>
+                <label className="block text-xs font-medium text-fg">{t("GitHub Profile URL")}</label>
+                <input type="text" value={profile.github_profile} onChange={(e: any) => setProfile({ ...profile, github_profile: e.target.value })} className="input-style text-xs"/>
               </div>
 
               <div className="space-y-1">
-                <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">{t("LinkedIn Profile URL")}</label>
-                <input type="text" value={profile.linkedin_profile} onChange={(e: any) => setProfile({ ...profile, linkedin_profile: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-500 focus:bg-white dark:focus:bg-slate-800"/>
+                <label className="block text-xs font-medium text-fg">{t("LinkedIn Profile URL")}</label>
+                <input type="text" value={profile.linkedin_profile} onChange={(e: any) => setProfile({ ...profile, linkedin_profile: e.target.value })} className="input-style text-xs"/>
               </div>
             </div>
 
             <div className="space-y-1">
-              <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">{t("Bio")}</label>
-              <textarea rows={2} value={profile.bio} onChange={(e: any) => setProfile({ ...profile, bio: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-500 focus:bg-white dark:focus:bg-slate-800"/>
+              <label className="block text-xs font-medium text-fg">{t("Bio")}</label>
+              <textarea rows={2} value={profile.bio} onChange={(e: any) => setProfile({ ...profile, bio: e.target.value })} className="input-style text-xs"/>
             </div>
 
-            {profileOtpRequired ? (<div className="p-3.5 rounded border border-primary/25 dark:border-primary bg-primary/10 dark:bg-primary/90 text-primary dark:text-primary/80 text-xs space-y-2.5">
+            {profileOtpRequired ? (<div className="p-3.5 rounded-lg border border-secondary-border bg-secondary-soft text-secondary text-xs space-y-2.5">
                 <p className="font-medium">{t("Verification Code Sent")}</p>
-                <p className="text-[11px] text-slate-600 dark:text-slate-300">
+                <p className="text-[11px] text-fg-muted">
                   A 6-digit security verification code has been dispatched to your registered email ({profile.email}) to confirm updating your contact details.
                 </p>
                 <div className="space-y-1">
-                  <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">{t("Enter 6-Digit OTP Code")}{" *"}</label>
-                  <input type="text" required maxLength={6} value={profileOtpCode} onChange={(e: any) => setProfileOtpCode(e.target.value.replace(/\D/g, ''))} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-center text-base tracking-widest font-mono font-medium text-slate-900 dark:text-white focus:outline-none focus:border-slate-500"/>
+                  <label className="block text-xs font-medium text-fg">{t("Enter 6-Digit OTP Code")}{" *"}</label>
+                  <input type="text" required maxLength={6} value={profileOtpCode} onChange={(e: any) => setProfileOtpCode(e.target.value.replace(/\D/g, ''))} className="input-style text-center text-base tracking-widest font-mono font-semibold tabular-nums"/>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 pt-1">
-                  <button type="submit" disabled={savingProfile || profileOtpCode.length < 6} className="px-3.5 py-1.5 rounded bg-primary hover:bg-primary text-white text-xs font-medium disabled:opacity-50 cursor-pointer">
+                  <button type="submit" disabled={savingProfile || profileOtpCode.length < 6} className="magic-btn-primary py-1.5 px-3.5 text-xs disabled:opacity-50 cursor-pointer">
                     {savingProfile ? 'Verifying...' : 'Verify OTP & Save Profile'}
                   </button>
-                  <button type="button" onClick={handleResendOtp} disabled={savingProfile} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-50">
+                  <button type="button" onClick={handleResendOtp} disabled={savingProfile} className="magic-btn-secondary py-1.5 px-3 text-xs cursor-pointer disabled:opacity-50">
                     {t("Resend Code")}</button>
                   <button type="button" onClick={() => {
                 setProfileOtpRequired(false);
                 setProfileOtpCode('');
-            }} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
+            }} className="magic-btn-secondary py-1.5 px-3 text-xs cursor-pointer">
                     {t("Cancel")}</button>
                 </div>
               </div>) : (<div className="pt-2">
-                <button type="submit" disabled={savingProfile} className="px-3.5 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-xs font-medium disabled:opacity-50 cursor-pointer">
+                <button type="submit" disabled={savingProfile} className="magic-btn-primary py-1.5 px-3.5 text-xs disabled:opacity-50 cursor-pointer">
                   {savingProfile ? 'Saving...' : 'Save Profile'}
                 </button>
               </div>)}
@@ -435,111 +435,111 @@ export default function DeveloperSettingsPage() {
         </div>
 
         <div className="space-y-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-4">
-            <h2 className="text-sm font-medium text-slate-900 dark:text-white pb-2 border-b border-slate-100 dark:border-slate-800">
+          <div className="magic-card p-5 space-y-4">
+            <h2 className="text-sm font-semibold tracking-tight text-fg pb-2 border-b border-border">
               {t("Change Password")}</h2>
 
             <form onSubmit={handleChangePassword} className="space-y-3">
               <div className="space-y-1">
-                <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">{t("Current Password")}</label>
-                <input type="password" required value={passwordData.currentPassword} onChange={(e: any) => setPasswordData({ ...passwordData, currentPassword: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-500 focus:bg-white dark:focus:bg-slate-800"/>
+                <label className="block text-xs font-medium text-fg">{t("Current Password")}</label>
+                <input type="password" required value={passwordData.currentPassword} onChange={(e: any) => setPasswordData({ ...passwordData, currentPassword: e.target.value })} className="input-style text-xs"/>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">{t("New Password")}</label>
-                  <input type="password" required value={passwordData.newPassword} onChange={(e: any) => setPasswordData({ ...passwordData, newPassword: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-500 focus:bg-white dark:focus:bg-slate-800"/>
+                  <label className="block text-xs font-medium text-fg">{t("New Password")}</label>
+                  <input type="password" required value={passwordData.newPassword} onChange={(e: any) => setPasswordData({ ...passwordData, newPassword: e.target.value })} className="input-style text-xs"/>
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-normal text-slate-700 dark:text-slate-300">{t("Confirm Password")}</label>
-                  <input type="password" required value={passwordData.confirmPassword} onChange={(e: any) => setPasswordData({ ...passwordData, confirmPassword: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-500 focus:bg-white dark:focus:bg-slate-800"/>
+                  <label className="block text-xs font-medium text-fg">{t("Confirm Password")}</label>
+                  <input type="password" required value={passwordData.confirmPassword} onChange={(e: any) => setPasswordData({ ...passwordData, confirmPassword: e.target.value })} className="input-style text-xs"/>
                 </div>
               </div>
 
               <div className="pt-2">
-                <button type="submit" disabled={savingSecurity} className="px-3.5 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-xs font-medium disabled:opacity-50 cursor-pointer">
+                <button type="submit" disabled={savingSecurity} className="magic-btn-primary py-1.5 px-3.5 text-xs disabled:opacity-50 cursor-pointer">
                   {savingSecurity ? 'Updating...' : 'Update Password'}
                 </button>
               </div>
             </form>
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-3">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+          <div className="magic-card p-5 space-y-3">
+            <div className="flex items-center justify-between pb-2 border-b border-border">
               <div>
-                <h2 className="text-sm font-medium text-slate-900 dark:text-white">
+                <h2 className="text-sm font-semibold tracking-tight text-fg">
                   Two-Factor Authentication (2FA)
                 </h2>
-                <p className="text-[11px] text-slate-500 font-normal mt-0.5">
+                <p className="text-[11px] text-fg-muted font-normal mt-0.5">
                   {t("Protect your developer console by requiring a one-time verification code sent to your registered email on login.")}</p>
               </div>
-              <span className={`text-[10px] font-medium px-2 py-0.5 rounded border ${profile.two_factor_enabled
-            ? 'bg-primary/10 dark:bg-primary/90 border-primary/40 dark:border-primary text-primary dark:text-primary'
-            : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'}`}>
+              <span className={`magic-pill text-[10px] ${profile.two_factor_enabled
+            ? 'magic-pill-secondary'
+            : 'bg-surface-muted text-fg-muted border-border'}`}>
                 {profile.two_factor_enabled ? 'Enabled' : 'Disabled'}
               </span>
             </div>
             <div className="flex items-center justify-between pt-1">
-              <span className="text-xs text-slate-700 dark:text-slate-300">
+              <span className="text-xs text-fg">
                 {t("Email verification code upon login")}</span>
-              <button type="button" onClick={handleToggle2FA} disabled={toggling2fa} className={`px-3 py-1.5 rounded text-xs font-medium cursor-pointer transition-colors disabled:opacity-50 ${profile.two_factor_enabled
-            ? 'bg-secondary/10 hover:bg-secondary/10 text-secondary border border-secondary/25 dark:bg-secondary/90 dark:hover:bg-secondary/90 dark:text-secondary dark:border-secondary'
-            : 'bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900'}`}>
+              <button type="button" onClick={handleToggle2FA} disabled={toggling2fa} className={`${profile.two_factor_enabled
+            ? 'px-3 py-1.5 rounded-md text-xs font-medium bg-primary-soft text-primary border border-primary-border hover:bg-primary hover:text-light transition-colors'
+            : 'magic-btn-primary py-1.5 px-3 text-xs'} cursor-pointer disabled:opacity-50`}>
                 {toggling2fa ? 'Updating...' : profile.two_factor_enabled ? 'Disable 2FA' : 'Enable 2FA'}
               </button>
             </div>
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800 gap-2">
+          <div className="magic-card p-5 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-2 border-b border-border gap-2">
               <div>
                 <div className="flex items-center gap-2">
-                  <h2 className="text-sm font-medium text-slate-900 dark:text-white">
+                  <h2 className="text-sm font-semibold tracking-tight text-fg">
                     {t("Logged-in Sessions & Devices")}</h2>
-                  <span className="text-[10px] font-normal px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
+                  <span className="magic-pill text-[10px] tabular-nums">
                     {sessionsList.length} {t("Active")}</span>
                 </div>
-                <p className="text-[11px] text-slate-500 font-normal mt-0.5">
+                <p className="text-[11px] text-fg-muted font-normal mt-0.5">
                   {t("Devices currently authenticated to your developer console. You can log out sessions on devices you don't recognize.")}</p>
               </div>
 
-              {sessionsList.length > 1 && (<button type="button" onClick={() => handleRevokeSession(null, true)} disabled={revokingSessionId === 'others'} className="inline-flex items-center px-2.5 py-1 rounded border border-secondary/25 dark:border-secondary bg-secondary/10 dark:bg-secondary/90 text-secondary dark:text-secondary/80 hover:bg-secondary/10 dark:hover:bg-secondary/90 text-xs font-normal transition-colors disabled:opacity-50 cursor-pointer shrink-0">
+              {sessionsList.length > 1 && (<button type="button" onClick={() => handleRevokeSession(null, true)} disabled={revokingSessionId === 'others'} className="inline-flex items-center px-2.5 py-1 rounded-md border border-primary-border bg-primary-soft text-primary hover:bg-primary hover:text-light text-xs font-medium transition-colors disabled:opacity-50 cursor-pointer shrink-0">
                   <span>{revokingSessionId === 'others' ? 'Logging out...' : 'Log Out Other Devices'}</span>
                 </button>)}
             </div>
 
             <div className="space-y-2">
-              {sessionsList.length === 0 ? (<p className="text-xs text-slate-400 font-normal py-2 text-center">{t("No active sessions found.")}</p>) : (sessionsList.map((sess: any) => {
+              {sessionsList.length === 0 ? (<p className="text-xs text-fg-subtle font-normal py-2 text-center">{t("No active sessions found.")}</p>) : (sessionsList.map((sess: any) => {
             const uaInfo = parseUserAgent(sess.user_agent);
-            return (<div key={sess.id} className={`p-3 rounded border transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs ${sess.is_current
-                    ? 'border-primary/25 dark:border-primary bg-primary/10 dark:bg-primary/90'
-                    : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900'}`}>
+            return (<div key={sess.id} className={`p-3 rounded-lg border transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs ${sess.is_current
+                    ? 'border-secondary-border bg-secondary-soft'
+                    : 'border-border hover:border-border-hover bg-bg-subtle'}`}>
                       <div className="flex items-start gap-3 min-w-0">
-                        <span className="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 shrink-0 self-start mt-0.5">
+                        <span className="magic-pill text-[10px] uppercase font-mono shrink-0 self-start mt-0.5">
                           {uaInfo.isMobile ? 'Mobile' : 'Desktop'}
                         </span>
 
                         <div className="space-y-0.5 min-w-0">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="font-medium text-slate-900 dark:text-white truncate">
+                            <span className="font-medium text-fg truncate">
                               {uaInfo.label}
                             </span>
-                            {sess.is_current && (<span className="inline-flex items-center text-[10px] font-normal px-1.5 py-0.5 rounded border border-primary/25 dark:border-primary bg-primary/10 dark:bg-primary/90 text-primary dark:text-primary/80">
+                            {sess.is_current && (<span className="magic-pill magic-pill-secondary text-[10px]">
                                 {t("This Device")}</span>)}
-                            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-500">
+                            <span className="magic-pill text-[10px] font-mono tabular-nums">
                               {sess.ip_address || '127.0.0.1'}
                             </span>
                           </div>
-                          <div className="flex items-center gap-2 text-[11px] text-slate-500 font-normal">
+                          <div className="flex items-center gap-2 text-[11px] text-fg-muted font-normal tabular-nums">
                             <span>{t("Last active")}{":"}{' '}{formatDate(sess.last_active_at || sess.created_at)}</span>
                           </div>
                         </div>
                       </div>
 
                       <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
-                        {sess.is_current ? (<span className="text-[11px] font-normal text-primary dark:text-primary">
-                            {t("Current Session")}</span>) : (<button type="button" disabled={revokingSessionId === sess.id} onClick={() => handleRevokeSession(sess.id)} className="inline-flex items-center px-2.5 py-1 rounded border border-secondary/25 dark:border-secondary bg-white dark:bg-slate-800 hover:bg-secondary/10 dark:hover:bg-secondary/90 text-secondary dark:text-secondary text-xs font-normal transition-colors disabled:opacity-50 cursor-pointer">
+                        {sess.is_current ? (<span className="text-[11px] font-medium text-secondary">
+                            {t("Current Session")}</span>) : (<button type="button" disabled={revokingSessionId === sess.id} onClick={() => handleRevokeSession(sess.id)} className="inline-flex items-center px-2.5 py-1 rounded-md border border-primary-border bg-surface hover:bg-primary-soft text-primary text-xs font-medium transition-colors disabled:opacity-50 cursor-pointer">
                             <span>{revokingSessionId === sess.id ? 'Logging out...' : 'Log Out'}</span>
                           </button>)}
                       </div>

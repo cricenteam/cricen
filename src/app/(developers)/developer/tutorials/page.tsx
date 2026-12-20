@@ -38,7 +38,7 @@ export default function DeveloperTutorialsPage() {
     const fetchTutorials = async () => {
         try {
             setLoading(true);
-            const res = await fetch('/api/marketing/developer/tutorials');
+            const res = await fetch('/api/developer/tutorials');
             const data = await res.json();
             if (data.success) {
                 setTutorials(data.tutorials || data.records || []);
@@ -53,7 +53,7 @@ export default function DeveloperTutorialsPage() {
     };
     useEffect(() => {
         let active = true;
-        fetch('/api/marketing/developer/tutorials')
+        fetch('/api/developer/tutorials')
             .then((res: any) => res.json())
             .then((data: any) => {
             if (!active)
@@ -135,7 +135,7 @@ export default function DeveloperTutorialsPage() {
             setFeedback({ type: '', message: '' });
             const method = editingTut ? 'PUT' : 'POST';
             const payload = editingTut ? { id: editingTut.id, ...form } : form;
-            const res = await fetch('/api/marketing/developer/tutorials', {
+            const res = await fetch('/api/developer/tutorials', {
                 method,
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload),
@@ -164,7 +164,7 @@ export default function DeveloperTutorialsPage() {
         const nextStatus = !tut.is_published;
         setTogglingId(tut.id);
         try {
-            const res = await fetch('/api/marketing/developer/tutorials', {
+            const res = await fetch('/api/developer/tutorials', {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ id: tut.id, is_published: nextStatus }),
@@ -192,7 +192,7 @@ export default function DeveloperTutorialsPage() {
         
         try {
             setDeletingId(id);
-            const res = await fetch(`/api/marketing/developer/tutorials?id=${id}`, { method: 'DELETE' });
+            const res = await fetch(`/api/developer/tutorials?id=${id}`, { method: 'DELETE' });
             const data = await res.json();
             if (data.success) {
                 setTutorials((prev: any) => prev.filter((t: any) => t.id !== id));
@@ -221,93 +221,93 @@ export default function DeveloperTutorialsPage() {
     });
     const previewId = extractYoutubeId(form.youtube_link);
     return (<div className="w-full space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4">
+      <div className="magic-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-base font-semibold text-slate-900 dark:text-white">
+            <h1 className="text-base font-semibold tracking-tight text-fg">
               {__t("Video Tutorials Management")}</h1>
-            <span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-slate-100 dark:bg-slate-800 text-slate-700 border-slate-200">
+            <span className="magic-pill text-[9px]">
               {__t("Learning Center")}</span>
-            {!canManage && (<span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-secondary/10 text-secondary border-secondary/25">
+            {!canManage && (<span className="magic-pill magic-pill-primary text-[9px]">
                 {__t("Read-Only")}</span>)}
           </div>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-fg-muted mt-0.5">
             {__t("Add YouTube video URLs to publish step-by-step guides on the public /tutorials portal.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
-          <button type="button" onClick={fetchTutorials} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 hover:bg-slate-50 font-medium text-xs transition-colors cursor-pointer">
+          <button type="button" onClick={fetchTutorials} className="magic-btn-secondary px-3 py-1.5 text-xs cursor-pointer">
             {__t("Refresh")}</button>
-          {canManage && (<button type="button" onClick={showForm && !editingTut ? closeForm : openCreateForm} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs transition-colors cursor-pointer">
+          {canManage && (<button type="button" onClick={showForm && !editingTut ? closeForm : openCreateForm} className="magic-btn-primary px-3 py-1.5 text-xs cursor-pointer">
               {showForm && !editingTut ? 'Close Form' : 'New Tutorial'}
             </button>)}
         </div>
       </div>
 
-      {!canManage && (<div className="bg-secondary/10 border border-secondary/25 text-secondary rounded p-3 text-xs">
+      {!canManage && (<div className="bg-primary-soft border border-primary-border text-primary rounded-xl p-3 text-xs font-medium">
           {__t("You are currently viewing video tutorials in read-only mode.")}</div>)}
 
-      {showForm && (<div ref={formRef} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-3">
-          <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+      {showForm && (<div ref={formRef} className="magic-card p-5 space-y-3">
+          <div className="flex items-center justify-between pb-2.5 border-b border-border">
+            <h2 className="text-sm font-semibold tracking-tight text-fg">
               {editingTut ? `Edit Tutorial #${editingTut.id}` : 'Add Video Tutorial'}
             </h2>
-            <button type="button" onClick={closeForm} className="text-slate-400 hover:text-slate-600 text-sm cursor-pointer">
+            <button type="button" onClick={closeForm} className="text-fg-subtle hover:text-fg text-sm cursor-pointer">
               ✕
             </button>
           </div>
 
-          {feedback.message && (<div className={`p-3 rounded text-xs font-normal ${feedback.type === 'error'
-                    ? 'bg-secondary/10 text-secondary border border-secondary/25'
-                    : 'bg-primary/10 text-primary border border-primary/25'}`}>
+          {feedback.message && (<div className={`p-3 rounded-lg text-xs font-medium ${feedback.type === 'error'
+                    ? 'bg-primary-soft text-primary border border-primary-border'
+                    : 'bg-secondary-soft text-secondary border border-secondary-border'}`}>
               <span>{feedback.message}</span>
             </div>)}
 
           <form onSubmit={handleSubmit} className="space-y-3">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  {__t("Tutorial Title")}{' '}<span className="text-secondary">*</span>
+                <label className="block text-xs font-semibold text-fg mb-1.5">
+                  {__t("Tutorial Title")}{' '}<span className="text-primary">*</span>
                 </label>
-                <input type="text" required value={form.title} onChange={(e: any) => setForm({ ...form, title: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
+                <input type="text" required value={form.title} onChange={(e: any) => setForm({ ...form, title: e.target.value })} className="input-style px-3 py-1.5 text-xs"/>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  {__t("YouTube Video URL")}{' '}<span className="text-secondary">*</span>
+                <label className="block text-xs font-semibold text-fg mb-1.5">
+                  {__t("YouTube Video URL")}{' '}<span className="text-primary">*</span>
                 </label>
-                <input type="url" required value={form.youtube_link} onChange={(e: any) => setForm({ ...form, youtube_link: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
+                <input type="url" required value={form.youtube_link} onChange={(e: any) => setForm({ ...form, youtube_link: e.target.value })} className="input-style px-3 py-1.5 text-xs"/>
               </div>
             </div>
 
-            {previewId && (<div className="flex items-center gap-3 p-2.5 bg-slate-50 dark:bg-slate-950 rounded border border-slate-200 dark:border-slate-800">
-                <div className="w-16 h-10 rounded overflow-hidden relative shrink-0 border border-slate-200 dark:border-slate-800 bg-black">
+            {previewId && (<div className="flex items-center gap-3 p-2.5 bg-bg-subtle rounded-lg border border-border">
+                <div className="w-16 h-10 rounded overflow-hidden relative shrink-0 border border-border bg-dark">
                   <Image src={`https://img.youtube.com/vi/${previewId}/hqdefault.jpg`} alt="Preview" fill unoptimized className="object-cover"/>
                 </div>
-                <div className="min-w-0 text-xs text-slate-600 dark:text-slate-400">
-                  <span className="font-medium text-primary">
+                <div className="min-w-0 text-xs text-fg-muted">
+                  <span className="font-medium text-secondary">
                     {__t("YouTube Video Detected")}</span>
-                  <div className="text-[10px] text-slate-400 font-mono">{__t("ID")}{":"}{' '}{previewId}</div>
+                  <div className="text-[10px] text-fg-subtle font-mono">{__t("ID")}{":"}{' '}{previewId}</div>
                 </div>
               </div>)}
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-semibold text-fg mb-1.5">
                 {__t("Description / Overview")}</label>
-              <textarea rows={3} value={form.description} onChange={(e: any) => setForm({ ...form, description: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded p-3 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
+              <textarea rows={3} value={form.description} onChange={(e: any) => setForm({ ...form, description: e.target.value })} className="input-style p-3 text-xs"/>
             </div>
 
-            <div className="flex items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800 flex-wrap">
+            <div className="flex items-center justify-between gap-3 pt-2.5 border-t border-border flex-wrap">
               <label className="flex items-center gap-2 cursor-pointer select-none">
-                <input type="checkbox" checked={form.is_published} onChange={(e: any) => setForm({ ...form, is_published: e.target.checked })} className="rounded border-slate-300 dark:border-slate-700 text-slate-900 focus:ring-slate-900 w-4 h-4 cursor-pointer"/>
-                <span className="text-xs text-slate-700 dark:text-slate-300 font-normal">
+                <input type="checkbox" checked={form.is_published} onChange={(e: any) => setForm({ ...form, is_published: e.target.checked })} className="rounded border-border text-primary focus:ring-primary w-4 h-4 cursor-pointer"/>
+                <span className="text-xs text-fg font-normal">
                   {__t("Publish Immediately")}</span>
               </label>
 
               <div className="flex items-center gap-2">
-                <button type="button" onClick={closeForm} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 hover:bg-slate-50 text-xs font-medium cursor-pointer">
+                <button type="button" onClick={closeForm} className="magic-btn-secondary px-3 py-1.5 text-xs cursor-pointer">
                   {__t("Cancel")}</button>
-                <button type="submit" disabled={saving} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium disabled:opacity-50 cursor-pointer">
+                <button type="submit" disabled={saving} className="magic-btn-primary px-3.5 py-1.5 text-xs disabled:opacity-50 cursor-pointer">
                   {saving ? 'Saving...' : editingTut ? 'Update Tutorial' : 'Publish Tutorial'}
                 </button>
               </div>
@@ -315,23 +315,23 @@ export default function DeveloperTutorialsPage() {
           </form>
         </div>)}
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-3">
+      <div className="magic-card p-4 space-y-3">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-sm">
-            <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
-            {searchTerm && (<button type="button" onClick={() => setSearchTerm('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs cursor-pointer">
+            <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="input-style px-3 py-1.5 text-xs"/>
+            {searchTerm && (<button type="button" onClick={() => setSearchTerm('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-fg-subtle hover:text-fg text-xs cursor-pointer">
                 ✕
               </button>)}
           </div>
 
-          <div className="text-xs text-slate-500 font-medium shrink-0">
-            {__t("Showing")}{' '}<span className="font-semibold text-slate-800 dark:text-slate-100">{filteredTutorials.length}</span> {__t("of")}{' '}{tutorials.length} {__t("tutorials")}</div>
+          <div className="text-xs text-fg-muted font-medium shrink-0 tabular-nums">
+            {__t("Showing")}{' '}<span className="font-semibold text-fg">{filteredTutorials.length}</span> {__t("of")}{' '}{tutorials.length} {__t("tutorials")}</div>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 text-[10px] uppercase font-semibold">
+              <tr className="border-b border-border text-fg-subtle text-[10px] uppercase font-semibold">
                 <th className="pb-2 w-12">#</th>
                 <th className="pb-2 w-20">{__t("Preview")}</th>
                 <th className="pb-2">{__t("Tutorial Title & Details")}</th>
@@ -340,13 +340,13 @@ export default function DeveloperTutorialsPage() {
                 <th className="pb-2 text-right w-28">{__t("Actions")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-normal text-slate-700 dark:text-slate-300">
+            <tbody className="divide-y divide-border font-normal text-fg-muted">
               {loading ? (<tr>
                   <td colSpan={6} className="py-8 text-center">
                     <LoadingScreen fullScreen={false} size="sm" label="Loading video guides..."/>
                   </td>
                 </tr>) : filteredTutorials.length === 0 ? (<tr>
-                  <td colSpan={6} className="py-8 text-center text-slate-400">
+                  <td colSpan={6} className="py-8 text-center text-fg-subtle">
                     {__t("No tutorials found.")}</td>
                 </tr>) : (filteredTutorials.map((tut: any) => {
             const videoId = extractYoutubeId(tut.youtube_link);
@@ -360,56 +360,56 @@ export default function DeveloperTutorialsPage() {
                     year: 'numeric',
                 })
                 : '—';
-            return (<tr key={tut.id} className="hover:bg-slate-50 transition-colors">
-                      <td className="py-2.5 font-mono text-[11px] text-slate-400">
+            return (<tr key={tut.id} className="hover:bg-surface-hover transition-colors">
+                      <td className="py-2.5 font-mono text-[11px] text-fg-subtle tabular-nums">
                         #{tut.id}
                       </td>
 
                       <td className="py-2.5">
-                        <div className="w-14 h-9 rounded overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-900 flex items-center justify-center relative">
-                          {thumbUrl ? (<Image src={thumbUrl} alt="" width={56} height={36} unoptimized className="w-full h-full object-cover"/>) : (<span className="text-[9px] text-slate-400 font-mono">{__t("Video")}</span>)}
+                        <div className="w-14 h-9 rounded-md overflow-hidden border border-border bg-dark flex items-center justify-center relative">
+                          {thumbUrl ? (<Image src={thumbUrl} alt="" width={56} height={36} unoptimized className="w-full h-full object-cover"/>) : (<span className="text-[9px] text-fg-subtle font-mono">{__t("Video")}</span>)}
                         </div>
                       </td>
 
                       <td className="py-2.5">
                         <div className="space-y-0.5">
-                          {canManage ? (<button type="button" onClick={() => openEditForm(tut)} className="text-xs font-semibold text-slate-900 dark:text-white hover:underline text-left cursor-pointer">
+                          {canManage ? (<button type="button" onClick={() => openEditForm(tut)} className="text-xs font-semibold text-fg hover:underline text-left cursor-pointer">
                               {tut.title}
-                            </button>) : (<span className="text-xs font-semibold text-slate-900 dark:text-white">
+                            </button>) : (<span className="text-xs font-semibold text-fg">
                               {tut.title}
                             </span>)}
 
-                          {tut.description ? (<p className="text-[11px] text-slate-500 line-clamp-1 max-w-md">
+                          {tut.description ? (<p className="text-[11px] text-fg-muted line-clamp-1 max-w-md">
                               {tut.description}
-                            </p>) : (<span className="text-[11px] text-slate-400 italic">{__t("No description provided")}</span>)}
+                            </p>) : (<span className="text-[11px] text-fg-subtle italic">{__t("No description provided")}</span>)}
                         </div>
                       </td>
 
                       <td className="py-2.5 text-center hidden sm:table-cell">
-                        {canManage ? (<button type="button" disabled={togglingId === tut.id} onClick={() => handleTogglePublish(tut)} className={`text-[9px] font-medium px-1.5 py-0.5 rounded border cursor-pointer transition-colors ${tut.is_published
-                        ? 'bg-primary/10 text-primary border-primary/25 hover:bg-primary/10'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 border-slate-200 hover:bg-slate-200'}`}>
+                        {canManage ? (<button type="button" disabled={togglingId === tut.id} onClick={() => handleTogglePublish(tut)} className={`magic-pill text-[9px] cursor-pointer transition-colors ${tut.is_published
+                        ? 'magic-pill-secondary'
+                        : ''}`}>
                             {tut.is_published ? 'Published' : 'Draft'}
-                          </button>) : (<span className={`text-[9px] font-medium px-1.5 py-0.5 rounded border ${tut.is_published
-                        ? 'bg-primary/10 text-primary border-primary/25'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 border-slate-200'}`}>
+                          </button>) : (<span className={`magic-pill text-[9px] ${tut.is_published
+                        ? 'magic-pill-secondary'
+                        : ''}`}>
                             {tut.is_published ? 'Published' : 'Draft'}
                           </span>)}
                       </td>
 
-                      <td className="py-2.5 text-center text-xs text-slate-500 hidden sm:table-cell font-mono">
+                      <td className="py-2.5 text-center text-xs text-fg-muted hidden sm:table-cell font-mono tabular-nums">
                         {formattedDate}
                       </td>
 
                       <td className="py-2.5 text-right">
                         <div className="flex items-center justify-end gap-1.5">
-                          {tut.youtube_link && (<a href={tut.youtube_link} target="_blank" rel="noreferrer" className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 hover:bg-slate-50 text-xs font-medium">
+                          {tut.youtube_link && (<a href={tut.youtube_link} target="_blank" rel="noreferrer" className="magic-btn-secondary px-2 py-1 text-xs">
                               {__t("Watch")}</a>)}
 
                           {canManage && (<>
-                              <button type="button" onClick={() => openEditForm(tut)} className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 hover:bg-slate-50 text-xs font-medium cursor-pointer">
+                              <button type="button" onClick={() => openEditForm(tut)} className="magic-btn-secondary px-2 py-1 text-xs cursor-pointer">
                                 {__t("Edit")}</button>
-                              {confirmInlineDeleteKey === ("handleDelete:" + String(tut.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDelete(tut.id, tut.title); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">{__t("Confirm")}</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 dark:border-slate-700 text-slate-600 text-[11px] cursor-pointer">{__t("Cancel")}</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDelete:" + String(tut.id))} className="px-2 py-1 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs font-medium cursor-pointer disabled:opacity-50">
+                              {confirmInlineDeleteKey === ("handleDelete:" + String(tut.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDelete(tut.id, tut.title); setConfirmInlineDeleteKey(null); }} className="magic-btn-primary px-2 py-0.5 text-[11px] cursor-pointer">{__t("Confirm")}</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="magic-btn-secondary px-2 py-0.5 text-[11px] cursor-pointer">{__t("Cancel")}</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDelete:" + String(tut.id))} className="px-2 py-1 rounded-md border border-primary-border bg-primary-soft text-primary hover:bg-primary hover:text-light text-xs font-medium transition-colors cursor-pointer disabled:opacity-50">
                                 {__t("Delete")}</button>)}
                             </>)}
                         </div>

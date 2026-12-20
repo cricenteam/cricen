@@ -45,7 +45,7 @@ function ThemeIsolatedPreviewContent() {
         if (!themeIdParam) return;
         let cancelled = false;
         setLoading(true);
-        fetch(`/api/marketing/themes/${encodeURIComponent(String(themeIdParam))}`, { cache: 'no-store' })
+        fetch(`/api/home/themes/${encodeURIComponent(String(themeIdParam))}`, { cache: 'no-store' })
             .then((r) => r.json())
             .then((json) => {
                 if (cancelled) return;

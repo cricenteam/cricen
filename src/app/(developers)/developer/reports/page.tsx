@@ -31,7 +31,7 @@ export default function AdminReportsPage() {
         try {
             if (showLoading)
                 setLoading(true);
-            const res = await fetch('/api/marketing/developer/reports');
+            const res = await fetch('/api/developer/reports');
             const data = await res.json();
             if (data.success) {
                 setReports(data.records || []);
@@ -63,7 +63,7 @@ export default function AdminReportsPage() {
             return;
         setUpdating(true);
         try {
-            const res = await fetch('/api/marketing/developer/reports', {
+            const res = await fetch('/api/developer/reports', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -100,7 +100,7 @@ export default function AdminReportsPage() {
         
         setDeletingId(id);
         try {
-            const res = await fetch(`/api/marketing/developer/reports?id=${id}`, {
+            const res = await fetch(`/api/developer/reports?id=${id}`, {
                 method: 'DELETE',
             });
             const data = await res.json();
@@ -140,52 +140,52 @@ export default function AdminReportsPage() {
     const inProgressReports = reports.filter((r: any) => r.status?.toUpperCase() === 'IN_PROGRESS').length;
     const resolvedReports = reports.filter((r: any) => r.status?.toUpperCase() === 'RESOLVED').length;
     return (<div className="w-full space-y-4">
-      {actionNotice.text && (<div className={`p-3 rounded flex items-center justify-between text-xs font-medium transition-all ${actionNotice.type === 'error'
-                ? 'bg-secondary/10 border border-secondary/25 text-secondary dark:bg-secondary/90 dark:border-secondary dark:text-secondary/80'
-                : 'bg-primary/10 border border-primary/25 text-primary dark:bg-primary/90 dark:border-primary dark:text-primary/80'}`}>
+      {actionNotice.text && (<div className={`p-3 rounded-lg flex items-center justify-between text-xs font-medium transition-all ${actionNotice.type === 'error'
+                ? 'bg-primary-soft border border-primary-border text-primary'
+                : 'bg-secondary-soft border border-secondary-border text-secondary'}`}>
           <span>{actionNotice.text}</span>
-          <button onClick={() => setActionNotice({ text: '', type: '' })} className="text-xs text-slate-500 hover:text-slate-700 cursor-pointer">
+          <button onClick={() => setActionNotice({ text: '', type: '' })} className="text-xs text-fg-muted hover:text-fg cursor-pointer">
             {t("Dismiss")}</button>
         </div>)}
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 magic-card p-5">
         <div>
           <div className="flex items-center gap-2 mb-0.5 flex-wrap">
-            <h1 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+            <h1 className="text-base font-semibold tracking-tight text-fg">
               {t("Platform Reports & Moderation")}</h1>
-            <span className="text-[9px] font-medium uppercase px-1.5 py-0.2 rounded border bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">
+            <span className="magic-pill text-[9px] uppercase">
               {t("Support & Comms")}</span>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-fg-muted">
             {t("Investigate content moderation flags, DMCA notices, and terms of service inquiries.")}</p>
         </div>
 
         <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
-          <button type="button" onClick={() => fetchReports(true)} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors cursor-pointer">
+          <button type="button" onClick={() => fetchReports(true)} className="magic-btn-secondary py-1.5 px-3 text-xs cursor-pointer">
             {loading ? 'Refreshing...' : 'Refresh'}
           </button>
-          {canManage && (<button type="button" onClick={() => setShowForm(!showForm)} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition-colors cursor-pointer">
+          {canManage && (<button type="button" onClick={() => setShowForm(!showForm)} className="magic-btn-primary py-1.5 px-3 text-xs cursor-pointer">
               {showForm ? 'Close Form' : 'File Report'}
             </button>)}
         </div>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 space-y-1">
-          <div className="text-[10px] uppercase font-semibold text-slate-400">{t("Total Reports")}</div>
-          <div className="text-xl font-semibold text-slate-900 dark:text-slate-100">{totalReports}</div>
+        <div className="magic-card p-4 space-y-1">
+          <div className="text-[10px] uppercase font-semibold tracking-wider text-fg-muted">{t("Total Reports")}</div>
+          <div className="text-xl font-semibold text-fg tabular-nums">{totalReports}</div>
         </div>
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 space-y-1">
-          <div className="text-[10px] uppercase font-semibold text-secondary dark:text-secondary">{t("Open Pending")}</div>
-          <div className="text-xl font-semibold text-secondary dark:text-secondary">{openReports}</div>
+        <div className="magic-card p-4 space-y-1">
+          <div className="text-[10px] uppercase font-semibold tracking-wider text-primary">{t("Open Pending")}</div>
+          <div className="text-xl font-semibold text-primary tabular-nums">{openReports}</div>
         </div>
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 space-y-1">
-          <div className="text-[10px] uppercase font-semibold text-primary dark:text-primary">{t("In Progress")}</div>
-          <div className="text-xl font-semibold text-primary dark:text-primary">{inProgressReports}</div>
+        <div className="magic-card p-4 space-y-1">
+          <div className="text-[10px] uppercase font-semibold tracking-wider text-fg-muted">{t("In Progress")}</div>
+          <div className="text-xl font-semibold text-fg tabular-nums">{inProgressReports}</div>
         </div>
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 space-y-1">
-          <div className="text-[10px] uppercase font-semibold text-primary dark:text-primary">{t("Resolved")}</div>
-          <div className="text-xl font-semibold text-primary dark:text-primary">{resolvedReports}</div>
+        <div className="magic-card p-4 space-y-1">
+          <div className="text-[10px] uppercase font-semibold tracking-wider text-secondary">{t("Resolved")}</div>
+          <div className="text-xl font-semibold text-secondary tabular-nums">{resolvedReports}</div>
         </div>
       </div>
 
@@ -195,51 +195,51 @@ export default function AdminReportsPage() {
                 fetchReports(false);
             }} onCancel={() => setShowForm(false)}/>)}
 
-      {selectedReport && (<div className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded p-4">
-          <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100 dark:border-slate-800">
+      {selectedReport && (<div className="magic-card p-5 space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-border">
             <div className="flex items-center gap-2">
-              <span className="font-mono text-xs font-semibold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200">
+              <span className="magic-pill font-mono text-xs font-semibold tabular-nums">
                 #{selectedReport.id}
               </span>
-              <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+              <h2 className="text-sm font-semibold tracking-tight text-fg truncate">
                 {selectedReport.subject}
               </h2>
             </div>
-            <button type="button" onClick={() => setSelectedReport(null)} className="text-xs text-slate-400 hover:text-slate-600 cursor-pointer">
+            <button type="button" onClick={() => setSelectedReport(null)} className="text-xs text-fg-muted hover:text-fg cursor-pointer">
               {t("Close")}</button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4 text-xs text-slate-600 dark:text-slate-300">
-            <div className="space-y-1.5 bg-slate-50 dark:bg-slate-800/40 p-3 rounded border border-slate-200 dark:border-slate-800">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-fg-muted">
+            <div className="space-y-1.5 bg-bg-subtle p-3 rounded-lg border border-border">
               <div>
-                <span className="font-medium text-slate-500">{t("Reporter")}{":"}</span>
-                <span className="font-semibold text-slate-900 dark:text-slate-100">{selectedReport.reporter_name}</span> ({selectedReport.reporter_email})
+                <span className="font-medium text-fg-muted">{t("Reporter")}{":"}{' '}</span>
+                <span className="font-semibold text-fg">{selectedReport.reporter_name}</span> ({selectedReport.reporter_email})
               </div>
               <div>
-                <span className="font-medium text-slate-500">{t("Category")}{":"}</span>
-                <span className="px-1.5 py-0.2 rounded bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 text-[10px] font-medium">
+                <span className="font-medium text-fg-muted">{t("Category")}{":"}{' '}</span>
+                <span className="magic-pill text-[10px]">
                   {selectedReport.category}
                 </span>
               </div>
               <div>
-                <span className="font-medium text-slate-500">{t("Filed On")}{":"}</span>
-                <span>{selectedReport.created_at ? new Date(selectedReport.created_at).toLocaleString() : '—'}</span>
+                <span className="font-medium text-fg-muted">{t("Filed On")}{":"}{' '}</span>
+                <span className="tabular-nums">{selectedReport.created_at ? new Date(selectedReport.created_at).toLocaleString() : '—'}</span>
               </div>
             </div>
 
-            <div className="bg-slate-50 dark:bg-slate-800/40 p-3 rounded border border-slate-200 dark:border-slate-800">
-              <span className="font-medium text-slate-500 block mb-1">{t("Description")}{":"}</span>
-              <p className="text-xs text-slate-800 dark:text-slate-200 whitespace-pre-wrap leading-relaxed">
+            <div className="bg-bg-subtle p-3 rounded-lg border border-border">
+              <span className="font-medium text-fg-muted block mb-1">{t("Description")}{":"}</span>
+              <p className="text-xs text-fg whitespace-pre-wrap leading-relaxed">
                 {selectedReport.description}
               </p>
             </div>
           </div>
 
-          <form onSubmit={handleUpdateReport} className="space-y-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <form onSubmit={handleUpdateReport} className="space-y-3 pt-3 border-t border-border">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">{t("Update Status")}</label>
-                <select value={updateStatus} onChange={(e: any) => setUpdateStatus(e.target.value)} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-slate-800">
+                <label className="block text-xs font-medium text-fg mb-1">{t("Update Status")}</label>
+                <select value={updateStatus} onChange={(e: any) => setUpdateStatus(e.target.value)} className="input-style py-1.5 text-xs">
                   <option value="OPEN">{t("OPEN")}</option>
                   <option value="IN_PROGRESS">{t("IN_PROGRESS")}</option>
                   <option value="RESOLVED">{t("RESOLVED")}</option>
@@ -248,8 +248,8 @@ export default function AdminReportsPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">{t("Update Priority")}</label>
-                <select value={updatePriority} onChange={(e: any) => setUpdatePriority(e.target.value)} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-slate-800">
+                <label className="block text-xs font-medium text-fg mb-1">{t("Update Priority")}</label>
+                <select value={updatePriority} onChange={(e: any) => setUpdatePriority(e.target.value)} className="input-style py-1.5 text-xs">
                   <option value="LOW">{t("LOW")}</option>
                   <option value="MEDIUM">{t("MEDIUM")}</option>
                   <option value="HIGH">{t("HIGH")}</option>
@@ -259,33 +259,33 @@ export default function AdminReportsPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-fg mb-1">
                 {t("Staff / Admin Resolution Notes")}</label>
-              <textarea rows={2} value={adminResponse} onChange={(e: any) => setAdminResponse(e.target.value)} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-slate-800"/>
+              <textarea rows={2} value={adminResponse} onChange={(e: any) => setAdminResponse(e.target.value)} className="input-style py-1.5 text-xs"/>
             </div>
 
             <div className="flex items-center justify-end gap-2">
-              <button type="button" onClick={() => setSelectedReport(null)} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+              <button type="button" onClick={() => setSelectedReport(null)} className="magic-btn-secondary py-1.5 px-3 text-xs cursor-pointer">
                 {t("Close")}</button>
-              <button type="submit" disabled={updating} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition-colors cursor-pointer disabled:opacity-50">
+              <button type="submit" disabled={updating} className="magic-btn-primary py-1.5 px-3.5 text-xs cursor-pointer disabled:opacity-50">
                 {updating ? 'Saving...' : 'Save Resolution'}
               </button>
             </div>
           </form>
         </div>)}
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded overflow-hidden">
-        <div className="p-3 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-50/50 dark:bg-slate-800/20">
+      <div className="magic-card overflow-hidden">
+        <div className="p-4 border-b border-border flex flex-col sm:flex-row items-center justify-between gap-3 bg-bg-subtle">
           <div className="flex flex-wrap items-end gap-2 w-full sm:w-auto flex-1">
             <div className="w-full sm:w-72">
-              <label className="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">
+              <label className="block text-[10px] font-semibold uppercase tracking-wider text-fg-muted mb-1">
                 {t("Search Reports")}</label>
-              <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-slate-800"/>
+              <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="input-style py-1.5 text-xs"/>
             </div>
             <div>
-              <label className="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">
+              <label className="block text-[10px] font-semibold uppercase tracking-wider text-fg-muted mb-1">
                 {t("Status")}</label>
-              <select value={statusFilter} onChange={(e: any) => setStatusFilter(e.target.value)} className="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-700 dark:text-slate-300 focus:outline-none focus:border-slate-800">
+              <select value={statusFilter} onChange={(e: any) => setStatusFilter(e.target.value)} className="input-style py-1.5 text-xs">
                 <option value="ALL">{t("All Status")}</option>
                 <option value="OPEN">{t("Open")}</option>
                 <option value="IN_PROGRESS">{t("In Progress")}</option>
@@ -294,14 +294,14 @@ export default function AdminReportsPage() {
               </select>
             </div>
           </div>
-          <div className="text-xs text-slate-500 dark:text-slate-400 font-medium self-end sm:self-center">
-            {t("Showing")}{' '}<span className="font-semibold text-slate-800 dark:text-slate-200">{filtered.length}</span> {t("of")}{' '}{reports.length} {t("records")}</div>
+          <div className="text-xs text-fg-muted font-medium self-end sm:self-center tabular-nums">
+            {t("Showing")}{' '}<span className="font-semibold text-fg">{filtered.length}</span> {t("of")}{' '}{reports.length} {t("records")}</div>
         </div>
 
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold uppercase text-[10px]">
+              <tr className="border-b border-border text-fg-muted font-semibold uppercase text-[10px]">
                 <th className="px-4 py-2.5 whitespace-nowrap">{t("ID")}</th>
                 <th className="px-4 py-2.5 whitespace-nowrap">{t("Reporter")}</th>
                 <th className="px-4 py-2.5">{t("Subject & Description")}</th>
@@ -312,54 +312,52 @@ export default function AdminReportsPage() {
                 <th className="px-4 py-2.5 text-right whitespace-nowrap">{t("Actions")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300 font-normal">
+            <tbody className="divide-y divide-border text-fg font-normal">
               {loading ? (<tr>
                   <td colSpan={8} className="py-12 text-center">
                     <LoadingScreen fullScreen={false} size="sm" label="Loading moderation reports..."/>
                   </td>
                 </tr>) : filtered.length === 0 ? (<tr>
-                  <td colSpan={8} className="py-12 text-center text-slate-400">{t("No reports found matching your criteria.")}</td>
-                </tr>) : (filtered.map((r: any) => (<tr key={r.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
-                    <td className="px-4 py-2.5 font-mono font-medium text-slate-500 dark:text-slate-400">#{r.id}</td>
+                  <td colSpan={8} className="py-12 text-center text-fg-subtle">{t("No reports found matching your criteria.")}</td>
+                </tr>) : (filtered.map((r: any) => (<tr key={r.id} className="hover:bg-surface-hover transition-colors">
+                    <td className="px-4 py-2.5 font-mono font-medium text-fg-muted tabular-nums">#{r.id}</td>
                     <td className="px-4 py-2.5">
-                      <div className="font-medium text-slate-800 dark:text-slate-200">{r.reporter_name}</div>
-                      <div className="font-mono text-[11px] text-slate-400 truncate max-w-[140px]">{r.reporter_email}</div>
+                      <div className="font-medium text-fg">{r.reporter_name}</div>
+                      <div className="font-mono text-[11px] text-fg-muted truncate max-w-[140px]">{r.reporter_email}</div>
                     </td>
                     <td className="px-4 py-2.5 max-w-xs">
-                      <div className="font-medium text-slate-800 dark:text-slate-200 truncate">{r.subject}</div>
-                      <div className="text-[11px] text-slate-400 truncate">{r.description}</div>
+                      <div className="font-medium text-fg truncate">{r.subject}</div>
+                      <div className="text-[11px] text-fg-muted truncate">{r.description}</div>
                     </td>
                     <td className="px-4 py-2.5">
-                      <span className="text-[10px] font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700">
+                      <span className="magic-pill text-[10px]">
                         {r.category}
                       </span>
                     </td>
                     <td className="px-4 py-2.5">
-                      <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium uppercase border ${r.priority === 'HIGH' || r.priority === 'URGENT'
-                ? 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary dark:border-secondary'
-                : r.priority === 'MEDIUM'
-                    ? 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary dark:border-secondary'
-                    : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'}`}>
+                      <span className={`magic-pill text-[9px] uppercase ${r.priority === 'HIGH' || r.priority === 'URGENT'
+                ? 'magic-pill-primary'
+                : 'bg-surface-muted text-fg border-border'}`}>
                         {r.priority}
                       </span>
                     </td>
                     <td className="px-4 py-2.5">
-                      <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium uppercase border ${r.status === 'OPEN'
-                ? 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary/80 dark:border-primary'
+                      <span className={`magic-pill text-[9px] uppercase ${r.status === 'OPEN'
+                ? 'magic-pill-primary'
                 : r.status === 'RESOLVED'
-                    ? 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary dark:border-primary'
-                    : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'}`}>
+                    ? 'magic-pill-secondary'
+                    : 'bg-surface-muted text-fg-muted border-border'}`}>
                         {r.status}
                       </span>
                     </td>
-                    <td className="px-4 py-2.5 text-slate-500 dark:text-slate-400 text-[11px] whitespace-nowrap">
+                    <td className="px-4 py-2.5 text-fg-muted text-[11px] whitespace-nowrap tabular-nums">
                       {r.created_at ? new Date(r.created_at).toLocaleDateString() : '—'}
                     </td>
                     <td className="px-4 py-2.5 text-right whitespace-nowrap">
                       <div className="inline-flex items-center gap-2">
-                        <button type="button" onClick={() => openReviewModal(r)} className="text-slate-800 dark:text-slate-200 hover:underline font-medium text-xs cursor-pointer">
+                        <button type="button" onClick={() => openReviewModal(r)} className="text-fg hover:text-primary hover:underline font-medium text-xs cursor-pointer transition-colors">
                           {t("Review")}</button>
-                        {canDelete && (confirmInlineDeleteKey === ("handleDelete:" + String(r.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDelete(r.id); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">{t("Confirm")}</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">{t("Cancel")}</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDelete:" + String(r.id))} className="text-secondary hover:text-secondary font-medium text-xs cursor-pointer">
+                        {canDelete && (confirmInlineDeleteKey === ("handleDelete:" + String(r.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDelete(r.id); setConfirmInlineDeleteKey(null); }} className="magic-btn-primary py-0.5 px-2 text-[11px] cursor-pointer">{t("Confirm")}</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="magic-btn-secondary py-0.5 px-2 text-[11px] cursor-pointer">{t("Cancel")}</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDelete:" + String(r.id))} className="text-primary hover:underline font-medium text-xs cursor-pointer">
                             {t("Delete")}</button>))}
                       </div>
                     </td>
@@ -368,47 +366,47 @@ export default function AdminReportsPage() {
           </table>
         </div>
 
-        <div className="block md:hidden divide-y divide-slate-100 dark:divide-slate-800">
+        <div className="block md:hidden divide-y divide-border">
           {loading ? (<div className="py-10">
               <LoadingScreen fullScreen={false} size="sm" label="Loading reports..."/>
-            </div>) : filtered.length === 0 ? (<div className="py-10 text-center text-slate-400 text-xs">{t("No reports found.")}</div>) : (filtered.map((r: any) => (<div key={r.id} className="p-4 space-y-2">
+            </div>) : filtered.length === 0 ? (<div className="py-10 text-center text-fg-subtle text-xs">{t("No reports found.")}</div>) : (filtered.map((r: any) => (<div key={r.id} className="p-4 space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
-                    <span className="font-mono text-xs font-semibold text-slate-500">#{r.id}</span>
-                    <span className="text-[10px] font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700">
+                    <span className="font-mono text-xs font-semibold text-fg-muted tabular-nums">#{r.id}</span>
+                    <span className="magic-pill text-[10px]">
                       {r.category}
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className={`text-[9px] font-medium px-1.5 py-0.5 rounded border uppercase ${r.status === 'OPEN'
-                ? 'bg-primary/10 text-primary border-primary/25'
+                    <span className={`magic-pill text-[9px] uppercase ${r.status === 'OPEN'
+                ? 'magic-pill-primary'
                 : r.status === 'RESOLVED'
-                    ? 'bg-primary/10 text-primary border-primary/25'
-                    : 'bg-slate-100 text-slate-600 border-slate-200'}`}>
+                    ? 'magic-pill-secondary'
+                    : 'bg-surface-muted text-fg-muted border-border'}`}>
                       {r.status}
                     </span>
-                    <span className={`text-[9px] font-medium px-1.5 py-0.5 rounded border uppercase ${r.priority === 'HIGH' || r.priority === 'URGENT'
-                ? 'bg-secondary/10 text-secondary border-secondary/25'
-                : 'bg-secondary/10 text-secondary border-secondary/25'}`}>
+                    <span className={`magic-pill text-[9px] uppercase ${r.priority === 'HIGH' || r.priority === 'URGENT'
+                ? 'magic-pill-primary'
+                : 'bg-surface-muted text-fg border-border'}`}>
                       {r.priority}
                     </span>
                   </div>
                 </div>
 
                 <div>
-                  <h4 className="text-xs font-semibold text-slate-900 dark:text-slate-100">{r.subject}</h4>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 mt-0.5">{r.description}</p>
+                  <h4 className="text-xs font-semibold text-fg">{r.subject}</h4>
+                  <p className="text-[11px] text-fg-muted line-clamp-2 mt-0.5">{r.description}</p>
                 </div>
 
-                <div className="flex items-center justify-between pt-1 text-[11px] text-slate-400">
+                <div className="flex items-center justify-between pt-1 text-[11px] text-fg-subtle tabular-nums">
                   <div>
-                    <span className="text-slate-700 dark:text-slate-300 font-medium">{r.reporter_name}</span> •{' '}
+                    <span className="text-fg font-medium">{r.reporter_name}</span> •{' '}
                     {r.created_at ? new Date(r.created_at).toLocaleDateString() : '—'}
                   </div>
                   <div className="flex items-center gap-2">
-                    <button type="button" onClick={() => openReviewModal(r)} className="text-xs font-medium text-slate-800 dark:text-slate-200 hover:underline cursor-pointer">
+                    <button type="button" onClick={() => openReviewModal(r)} className="text-xs font-medium text-fg hover:text-primary hover:underline cursor-pointer">
                       {t("Review")}</button>
-                    {canDelete && (confirmInlineDeleteKey === ("handleDelete:" + String(r.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDelete(r.id); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">{t("Confirm")}</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">{t("Cancel")}</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDelete:" + String(r.id))} className="text-xs font-medium text-secondary hover:text-secondary cursor-pointer">
+                    {canDelete && (confirmInlineDeleteKey === ("handleDelete:" + String(r.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDelete(r.id); setConfirmInlineDeleteKey(null); }} className="magic-btn-primary py-0.5 px-2 text-[11px] cursor-pointer">{t("Confirm")}</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="magic-btn-secondary py-0.5 px-2 text-[11px] cursor-pointer">{t("Cancel")}</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDelete:" + String(r.id))} className="text-xs font-medium text-primary hover:underline cursor-pointer">
                         {t("Delete")}</button>))}
                   </div>
                 </div>

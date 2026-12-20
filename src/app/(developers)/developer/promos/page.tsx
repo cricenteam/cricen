@@ -103,7 +103,7 @@ export default function DeveloperPromosPage() {
   const fetchPromosData = async () => {
     try {
       setLoading(true);
-      const res = await fetch('/api/marketing/developer/promos');
+      const res = await fetch('/api/developer/promos');
       const data = await res.json();
       if (data.success) {
         setPromos(data.promos || []);
@@ -184,7 +184,7 @@ export default function DeveloperPromosPage() {
 
     try {
       setIsSaving(true);
-      const url = '/api/marketing/developer/promos';
+      const url = '/api/developer/promos';
       const method = editingPromo ? 'PUT' : 'POST';
       const payload: any = {
         name,
@@ -235,7 +235,7 @@ export default function DeveloperPromosPage() {
     }
     try {
       setTogglingId(promo.id);
-      const res = await fetch('/api/marketing/developer/promos', {
+      const res = await fetch('/api/developer/promos', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: promo.id, toggleActive: true }),
@@ -263,7 +263,7 @@ export default function DeveloperPromosPage() {
     }
     try {
       setTogglingId(promo.id);
-      const res = await fetch('/api/marketing/developer/promos', {
+      const res = await fetch('/api/developer/promos', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: promo.id, togglePublic: true }),
@@ -293,7 +293,7 @@ export default function DeveloperPromosPage() {
     }
     try {
       setIsDeleting(true);
-      const res = await fetch('/api/marketing/developer/promos', {
+      const res = await fetch('/api/developer/promos', {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: deleteConfirmModal.id }),
@@ -390,19 +390,19 @@ export default function DeveloperPromosPage() {
   if (!canView) {
     return (
       <div className="w-full p-6 flex items-center justify-center min-h-[500px]">
-        <div className="max-w-md w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-6 text-center space-y-3">
-          <div className="inline-flex p-3 rounded-full bg-secondary/10 text-secondary mb-1">
+        <div className="max-w-md w-full magic-card p-6 text-center space-y-3">
+          <div className="inline-flex p-3 rounded-full bg-primary-soft text-primary border border-primary-border mb-1">
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
             </svg>
           </div>
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-white">{t("Permission Required")}</h2>
-          <p className="text-xs text-slate-600 dark:text-slate-400">
+          <h2 className="text-sm font-semibold tracking-tight text-fg">{t("Permission Required")}</h2>
+          <p className="text-xs text-fg-muted">
             {t("Your developer role does not have viewing permissions for the Promos & Discounts module. Contact a super administrator to request access.")}</p>
           <div className="pt-2">
             <Link
               href="/developer"
-              className="inline-block px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-xs font-medium transition-colors"
+              className="magic-btn-primary px-3 py-1.5 text-xs"
             >
               {t("Return to Overview")}</Link>
           </div>
@@ -413,19 +413,19 @@ export default function DeveloperPromosPage() {
 
   return (
     <div className="w-full space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4">
+      <div className="magic-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-base font-semibold text-slate-900 dark:text-white">
+            <h1 className="text-base font-semibold tracking-tight text-fg">
               {t("Promotions & Discounts Management")}</h1>
-            <span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700">
+            <span className="magic-pill text-[9px]">
               {t("Marketing")}</span>
             {!canCreate && !canEdit && !canDelete && (
-              <span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-secondary/10 text-secondary border-secondary/25">
+              <span className="magic-pill magic-pill-primary text-[9px]">
                 {t("Read-Only")}</span>
             )}
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-fg-muted mt-0.5">
             {t("Configure promotional voucher codes, percentage discounts, creator redemption limits, and monitor checkout usages.")}</p>
         </div>
 
@@ -433,14 +433,14 @@ export default function DeveloperPromosPage() {
           <button
             type="button"
             onClick={fetchPromosData}
-            className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 font-medium text-xs transition-colors cursor-pointer"
+            className="magic-btn-secondary px-3 py-1.5 text-xs cursor-pointer"
           >
             {t("Refresh")}</button>
           {canCreate && (
             <button
               type="button"
               onClick={openCreateModal}
-              className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 font-medium text-xs transition-colors cursor-pointer"
+              className="magic-btn-primary px-3 py-1.5 text-xs cursor-pointer"
             >
               {t("New Promo")}</button>
           )}
@@ -449,10 +449,10 @@ export default function DeveloperPromosPage() {
 
       {feedback && (
         <div
-          className={`p-3 rounded text-xs font-medium border ${
+          className={`p-3 rounded-xl text-xs font-medium border ${
             feedback.type === 'error'
-              ? 'bg-secondary/10 border-secondary/25 text-secondary dark:bg-secondary/90 dark:border-secondary dark:text-secondary/80'
-              : 'bg-primary/10 border-primary/25 text-primary dark:bg-primary/90 dark:border-primary dark:text-primary/80'
+              ? 'bg-primary-soft border-primary-border text-primary'
+              : 'bg-secondary-soft border-secondary-border text-secondary'
           }`}
         >
           {feedback.message}
@@ -460,60 +460,60 @@ export default function DeveloperPromosPage() {
       )}
 
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
-          <div className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">
+        <div className="magic-card p-3.5">
+          <div className="text-[10px] uppercase font-semibold text-fg-subtle">
             {t("Total Campaigns")}</div>
-          <div className="text-base font-semibold text-slate-900 dark:text-white mt-1">
+          <div className="text-base font-semibold text-fg mt-1 tabular-nums">
             {stats.totalPromos ?? promos.length}
           </div>
-          <p className="text-[11px] text-slate-400 mt-0.5">{t("All registered codes")}</p>
+          <p className="text-[11px] text-fg-subtle mt-0.5">{t("All registered codes")}</p>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
-          <div className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">
+        <div className="magic-card p-3.5">
+          <div className="text-[10px] uppercase font-semibold text-fg-subtle">
             {t("Active Codes")}</div>
-          <div className="text-base font-semibold text-primary dark:text-primary mt-1">
+          <div className="text-base font-semibold text-secondary mt-1 tabular-nums">
             {stats.activePromos ?? promos.filter((p) => p.is_active).length}
           </div>
-          <p className="text-[11px] text-slate-400 mt-0.5">{t("Redeemable at checkout")}</p>
+          <p className="text-[11px] text-fg-subtle mt-0.5">{t("Redeemable at checkout")}</p>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
-          <div className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">
+        <div className="magic-card p-3.5">
+          <div className="text-[10px] uppercase font-semibold text-fg-subtle">
             {t("Public Offers")}</div>
-          <div className="text-base font-semibold text-primary dark:text-primary mt-1">
+          <div className="text-base font-semibold text-primary mt-1 tabular-nums">
             {stats.publicPromos ?? promos.filter((p) => p.is_public).length}
           </div>
-          <p className="text-[11px] text-slate-400 mt-0.5">{t("Homepage sliders")}</p>
+          <p className="text-[11px] text-fg-subtle mt-0.5">{t("Homepage sliders")}</p>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
-          <div className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">
+        <div className="magic-card p-3.5">
+          <div className="text-[10px] uppercase font-semibold text-fg-subtle">
             {t("Total Usages")}</div>
-          <div className="text-base font-semibold text-secondary dark:text-secondary mt-1">
+          <div className="text-base font-semibold text-secondary mt-1 tabular-nums">
             {stats.totalUsages ?? usages.length}
           </div>
-          <p className="text-[11px] text-slate-400 mt-0.5">{t("Checkout redemptions")}</p>
+          <p className="text-[11px] text-fg-subtle mt-0.5">{t("Checkout redemptions")}</p>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 col-span-2 sm:col-span-1">
-          <div className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">
+        <div className="magic-card p-3.5 col-span-2 sm:col-span-1">
+          <div className="text-[10px] uppercase font-semibold text-fg-subtle">
             {t("Discount Granted")}</div>
-          <div className="text-base font-semibold text-secondary dark:text-secondary mt-1 font-mono">
+          <div className="text-base font-semibold text-secondary mt-1 font-mono tabular-nums">
             ৳{Number(stats.totalDiscountGranted || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
           </div>
-          <p className="text-[11px] text-slate-400 mt-0.5">{t("Total creator savings")}</p>
+          <p className="text-[11px] text-fg-subtle mt-0.5">{t("Total creator savings")}</p>
         </div>
       </div>
 
-      <div className="flex items-center gap-1 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex items-center gap-1 border-b border-border">
         <button
           type="button"
           onClick={() => setActiveTab('promos')}
-          className={`px-4 py-2 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
+          className={`px-4 py-2 text-xs font-semibold border-b-2 transition-colors cursor-pointer tabular-nums ${
             activeTab === 'promos'
-              ? 'border-slate-900 dark:border-slate-100 text-slate-900 dark:text-white'
-              : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
+              ? 'border-primary text-fg'
+              : 'border-transparent text-fg-muted hover:text-fg'
           }`}
         >
           Promos Directory ({promos.length})
@@ -521,10 +521,10 @@ export default function DeveloperPromosPage() {
         <button
           type="button"
           onClick={() => setActiveTab('usages')}
-          className={`px-4 py-2 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
+          className={`px-4 py-2 text-xs font-semibold border-b-2 transition-colors cursor-pointer tabular-nums ${
             activeTab === 'usages'
-              ? 'border-slate-900 dark:border-slate-100 text-slate-900 dark:text-white'
-              : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
+              ? 'border-primary text-fg'
+              : 'border-transparent text-fg-muted hover:text-fg'
           }`}
         >
           Redemption History ({usages.length})
@@ -532,27 +532,27 @@ export default function DeveloperPromosPage() {
       </div>
 
       {activeTab === 'promos' && (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-3">
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
+        <div className="magic-card p-4 space-y-3">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-b border-border pb-3">
             <div className="flex-1 max-w-md">
-              <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+              <label className="block text-[11px] font-semibold text-fg-muted mb-1">
                 {t("Search Promo Campaigns")}</label>
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-800"
+                className="input-style px-3 py-1.5 text-xs"
               />
             </div>
 
             <div className="flex flex-wrap items-center gap-2 self-end">
               <div>
-                <label className="block text-[10px] font-semibold text-slate-400 mb-0.5">
+                <label className="block text-[10px] font-semibold text-fg-subtle mb-0.5">
                   {t("Visibility")}</label>
                 <select
                   value={visibilityFilter}
                   onChange={(e) => setVisibilityFilter(e.target.value)}
-                  className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 focus:outline-none focus:border-slate-800 cursor-pointer"
+                  className="input-style px-3 py-1.5 text-xs font-medium cursor-pointer"
                 >
                   <option value="ALL">{t("All Visibility")}</option>
                   <option value="PUBLIC">{t("Public Only")}</option>
@@ -561,12 +561,12 @@ export default function DeveloperPromosPage() {
               </div>
 
               <div>
-                <label className="block text-[10px] font-semibold text-slate-400 mb-0.5">
+                <label className="block text-[10px] font-semibold text-fg-subtle mb-0.5">
                   {t("Status")}</label>
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 focus:outline-none focus:border-slate-800 cursor-pointer"
+                  className="input-style px-3 py-1.5 text-xs font-medium cursor-pointer"
                 >
                   <option value="ALL">{t("All Statuses")}</option>
                   <option value="ACTIVE">{t("Active Only")}</option>
@@ -575,12 +575,12 @@ export default function DeveloperPromosPage() {
               </div>
 
               <div>
-                <label className="block text-[10px] font-semibold text-slate-400 mb-0.5">
+                <label className="block text-[10px] font-semibold text-fg-subtle mb-0.5">
                   {t("Sort By")}</label>
                 <select
                   value={sortOrder}
                   onChange={(e) => setSortOrder(e.target.value)}
-                  className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 focus:outline-none focus:border-slate-800 cursor-pointer"
+                  className="input-style px-3 py-1.5 text-xs font-medium cursor-pointer"
                 >
                   <option value="NEWEST">{t("Newest First")}</option>
                   <option value="DISCOUNT_DESC">{t("Discount: High to Low")}</option>
@@ -590,7 +590,7 @@ export default function DeveloperPromosPage() {
                 </select>
               </div>
 
-              <div className="text-xs text-slate-500 font-medium pl-1 hidden sm:block whitespace-nowrap pt-4">
+              <div className="text-xs text-fg-muted font-medium pl-1 hidden sm:block whitespace-nowrap pt-4 tabular-nums">
                 {filteredPromos.length} {t("of")}{' '}{promos.length}
               </div>
             </div>
@@ -599,7 +599,7 @@ export default function DeveloperPromosPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 text-[10px] uppercase font-semibold">
+                <tr className="border-b border-border text-fg-subtle text-[10px] uppercase font-semibold">
                   <th className="pb-2 whitespace-nowrap">{t("Coupon Code")}</th>
                   <th className="pb-2 whitespace-nowrap">{t("Campaign Name")}</th>
                   <th className="pb-2 whitespace-nowrap">{t("Discount")}</th>
@@ -610,7 +610,7 @@ export default function DeveloperPromosPage() {
                   <th className="pb-2 text-right whitespace-nowrap">{t("Actions")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+              <tbody className="divide-y divide-border text-fg-muted">
                 {loading ? (
                   <tr>
                     <td colSpan={8} className="py-12 text-center">
@@ -619,7 +619,7 @@ export default function DeveloperPromosPage() {
                   </tr>
                 ) : filteredPromos.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="py-12 text-center text-slate-400 text-xs font-normal">
+                    <td colSpan={8} className="py-12 text-center text-fg-subtle text-xs font-normal">
                       {t("No promo campaigns found matching your criteria.")}</td>
                   </tr>
                 ) : (
@@ -629,20 +629,20 @@ export default function DeveloperPromosPage() {
                     const isCopied = copiedCode === promo.code;
 
                     return (
-                      <tr key={promo.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+                      <tr key={promo.id} className="hover:bg-surface-hover transition-colors">
                         <td className="py-2.5">
-                          <div className="inline-flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded border border-slate-200 dark:border-slate-700">
-                            <span className="font-mono font-bold text-slate-900 dark:text-white tracking-wide">
+                          <div className="inline-flex items-center gap-1.5 bg-surface-muted px-2 py-1 rounded-md border border-border">
+                            <span className="font-mono font-bold text-fg tracking-wide">
                               {promo.code}
                             </span>
                             <button
                               type="button"
                               onClick={() => handleCopyCode(promo.code)}
-                              className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer"
+                              className="text-fg-subtle hover:text-fg transition-colors cursor-pointer"
                               title={t("Copy code")}
                             >
                               {isCopied ? (
-                                <svg className="w-3.5 h-3.5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg className="w-3.5 h-3.5 text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
                                 </svg>
                               ) : (
@@ -655,25 +655,25 @@ export default function DeveloperPromosPage() {
                         </td>
 
                         <td className="py-2.5">
-                          <div className="font-medium text-slate-900 dark:text-white truncate max-w-xs">
+                          <div className="font-medium text-fg truncate max-w-xs">
                             {promo.name}
                           </div>
                           {promo.description && (
-                            <div className="text-[11px] text-slate-500 truncate max-w-xs mt-0.5">
+                            <div className="text-[11px] text-fg-muted truncate max-w-xs mt-0.5">
                               {promo.description}
                             </div>
                           )}
                         </td>
 
                         <td className="py-2.5">
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-primary/10 dark:bg-primary/90 text-primary dark:text-primary border border-primary/25 dark:border-primary">
+                          <span className="magic-pill magic-pill-primary text-xs font-bold tabular-nums">
                             {promo.discount_percentage}{"% "}{t("OFF")}</span>
                         </td>
 
                         <td className="py-2.5">
-                          <div className="font-semibold text-slate-800 dark:text-slate-200">
+                          <div className="font-semibold text-fg tabular-nums">
                             {usagesCount} {t("redeemed")}</div>
-                          <div className="text-[10px] text-slate-400">
+                          <div className="text-[10px] text-fg-subtle tabular-nums">
                             {t("Max")}{' '}{promo.max_uses_per_creator || 1}{"/"}{t("creator")}{promo.max_total_uses ? ` • Cap: ${promo.max_total_uses}` : ''}
                           </div>
                         </td>
@@ -683,12 +683,12 @@ export default function DeveloperPromosPage() {
                             type="button"
                             disabled={togglingId === promo.id || !canEdit}
                             onClick={() => handleToggleVisibility(promo)}
-                            className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium border transition-colors ${
+                            className={`magic-pill text-[10px] transition-colors ${
                               !canEdit ? 'cursor-not-allowed opacity-75' : 'cursor-pointer'
                             } ${
                               promo.is_public
-                                ? 'bg-primary/10 dark:bg-primary/90 text-primary dark:text-primary/80 border-primary/25 dark:border-primary'
-                                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700'
+                                ? 'magic-pill-primary'
+                                : ''
                             }`}
                             title={canEdit ? 'Click to toggle public visibility' : 'Edit permission required'}
                           >
@@ -701,12 +701,12 @@ export default function DeveloperPromosPage() {
                             type="button"
                             disabled={togglingId === promo.id || !canEdit}
                             onClick={() => handleToggleStatus(promo)}
-                            className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium border transition-colors ${
+                            className={`magic-pill text-[10px] transition-colors ${
                               !canEdit ? 'cursor-not-allowed opacity-75' : 'cursor-pointer'
                             } ${
                               promo.is_active
-                                ? 'bg-primary/10 dark:bg-primary/90 text-primary dark:text-primary border-primary/25 dark:border-primary'
-                                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700'
+                                ? 'magic-pill-secondary'
+                                : ''
                             }`}
                             title={canEdit ? 'Click to toggle active status' : 'Edit permission required'}
                           >
@@ -715,11 +715,11 @@ export default function DeveloperPromosPage() {
                         </td>
 
                         <td className="py-2.5">
-                          <div className="text-[11px] font-mono text-slate-700 dark:text-slate-300">
+                          <div className="text-[11px] font-mono text-fg tabular-nums">
                             {promo.ending_date ? new Date(promo.ending_date).toLocaleDateString() : 'Permanent'}
                           </div>
                           {isExpired && (
-                            <span className="inline-block text-[9px] font-semibold text-secondary dark:text-secondary">
+                            <span className="inline-block text-[9px] font-semibold text-primary">
                               {t("Expired")}</span>
                           )}
                         </td>
@@ -730,7 +730,7 @@ export default function DeveloperPromosPage() {
                               <button
                                 type="button"
                                 onClick={() => openEditModal(promo)}
-                                className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors cursor-pointer"
+                                className="magic-btn-secondary px-2 py-1 text-xs cursor-pointer"
                               >
                                 {t("Edit")}</button>
                             )}
@@ -738,7 +738,7 @@ export default function DeveloperPromosPage() {
                               <button
                                 type="button"
                                 onClick={() => setDeleteConfirmModal(promo)}
-                                className="px-2 py-1 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs font-medium transition-colors cursor-pointer"
+                                className="px-2 py-1 rounded-md border border-primary-border bg-primary-soft text-primary hover:bg-primary hover:text-light text-xs font-medium transition-colors cursor-pointer"
                               >
                                 {t("Delete")}</button>
                             )}
@@ -755,27 +755,27 @@ export default function DeveloperPromosPage() {
       )}
 
       {activeTab === 'usages' && (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-3">
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
+        <div className="magic-card p-4 space-y-3">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-b border-border pb-3">
             <div className="flex-1 max-w-md">
-              <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+              <label className="block text-[11px] font-semibold text-fg-muted mb-1">
                 {t("Search Creator, Invoice, or Coupon")}</label>
               <input
                 type="text"
                 value={usagesSearchTerm}
                 onChange={(e) => setUsagesSearchTerm(e.target.value)}
-                className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-800"
+                className="input-style px-3 py-1.5 text-xs"
               />
             </div>
 
             <div className="flex items-center gap-2 self-end">
               <div>
-                <label className="block text-[10px] font-semibold text-slate-400 mb-0.5">
+                <label className="block text-[10px] font-semibold text-fg-subtle mb-0.5">
                   {t("Filter by Promo Code")}</label>
                 <select
                   value={usagesPromoFilter}
                   onChange={(e) => setUsagesPromoFilter(e.target.value)}
-                  className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 focus:outline-none focus:border-slate-800 cursor-pointer"
+                  className="input-style px-3 py-1.5 text-xs font-medium cursor-pointer"
                 >
                   <option value="ALL">{t("All Promo Codes")}</option>
                   {distinctPromoCodes.map((code) => (
@@ -786,7 +786,7 @@ export default function DeveloperPromosPage() {
                 </select>
               </div>
 
-              <div className="text-xs text-slate-500 font-medium pl-1 hidden sm:block whitespace-nowrap pt-4">
+              <div className="text-xs text-fg-muted font-medium pl-1 hidden sm:block whitespace-nowrap pt-4 tabular-nums">
                 {filteredUsages.length} {t("of")}{' '}{usages.length}
               </div>
             </div>
@@ -795,7 +795,7 @@ export default function DeveloperPromosPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 text-[10px] uppercase font-semibold">
+                <tr className="border-b border-border text-fg-subtle text-[10px] uppercase font-semibold">
                   <th className="pb-2 whitespace-nowrap">{t("ID / Timestamp")}</th>
                   <th className="pb-2 whitespace-nowrap">{t("Promo Applied")}</th>
                   <th className="pb-2 whitespace-nowrap">{t("Creator Details")}</th>
@@ -804,7 +804,7 @@ export default function DeveloperPromosPage() {
                   <th className="pb-2 text-right whitespace-nowrap">{t("Discount Granted")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+              <tbody className="divide-y divide-border text-fg-muted">
                 {loading ? (
                   <tr>
                     <td colSpan={6} className="py-12 text-center">
@@ -813,45 +813,45 @@ export default function DeveloperPromosPage() {
                   </tr>
                 ) : filteredUsages.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-12 text-center text-slate-400 text-xs font-normal">
+                    <td colSpan={6} className="py-12 text-center text-fg-subtle text-xs font-normal">
                       {t("No promo redemptions found.")}</td>
                   </tr>
                 ) : (
                   filteredUsages.map((usage) => (
-                    <tr key={usage.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+                    <tr key={usage.id} className="hover:bg-surface-hover transition-colors">
                       <td className="py-2.5">
-                        <div className="font-mono font-medium text-slate-900 dark:text-white">
+                        <div className="font-mono font-medium text-fg tabular-nums">
                           #{usage.id}
                         </div>
-                        <div className="text-[10px] text-slate-400 font-mono">
+                        <div className="text-[10px] text-fg-subtle font-mono">
                           {usage.used_at ? new Date(usage.used_at).toLocaleString() : '—'}
                         </div>
                       </td>
 
                       <td className="py-2.5">
                         <div className="inline-flex items-center gap-1.5">
-                          <span className="font-mono font-bold text-slate-900 dark:text-white bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700">
+                          <span className="font-mono font-bold text-fg bg-surface-muted px-1.5 py-0.5 rounded border border-border">
                             {usage.promo_code}
                           </span>
-                          <span className="text-[10px] font-semibold text-primary dark:text-primary">
+                          <span className="text-[10px] font-semibold text-primary tabular-nums">
                             {usage.discount_percentage}{"% "}{t("OFF")}</span>
                         </div>
                         {usage.promo_name && (
-                          <div className="text-[10px] text-slate-400 truncate max-w-xs mt-0.5">
+                          <div className="text-[10px] text-fg-subtle truncate max-w-xs mt-0.5">
                             {usage.promo_name}
                           </div>
                         )}
                       </td>
 
                       <td className="py-2.5">
-                        <div className="font-medium text-slate-900 dark:text-white">
+                        <div className="font-medium text-fg">
                           {usage.creator_name || 'Creator'}
                         </div>
-                        <div className="text-[11px] text-slate-500 font-mono">
+                        <div className="text-[11px] text-fg-muted font-mono">
                           {usage.creator_email}
                         </div>
                         {usage.creator_phone && (
-                          <div className="text-[10px] text-slate-400 font-mono">
+                          <div className="text-[10px] text-fg-subtle font-mono">
                             {usage.creator_phone}
                           </div>
                         )}
@@ -859,25 +859,25 @@ export default function DeveloperPromosPage() {
 
                       <td className="py-2.5">
                         {usage.invoice_no ? (
-                          <span className="font-mono text-slate-800 dark:text-slate-200 font-medium">
+                          <span className="font-mono text-fg font-medium">
                             {usage.invoice_no}
                           </span>
                         ) : (
-                          <span className="text-slate-400 italic">{t("No invoice linked")}</span>
+                          <span className="text-fg-subtle italic">{t("No invoice linked")}</span>
                         )}
                       </td>
 
-                      <td className="py-2.5 font-mono">
+                      <td className="py-2.5 font-mono tabular-nums">
                         {usage.payment_amount ? (
-                          <span className="text-slate-900 dark:text-white font-medium">
+                          <span className="text-fg font-medium">
                             {Number(usage.payment_amount).toFixed(2)} {usage.currency || 'BDT'}
                           </span>
                         ) : (
-                          <span className="text-slate-400">—</span>
+                          <span className="text-fg-subtle">—</span>
                         )}
                       </td>
 
-                      <td className="py-2.5 text-right font-mono font-bold text-primary dark:text-primary">
+                      <td className="py-2.5 text-right font-mono font-bold text-secondary tabular-nums">
                         ৳{Number(usage.discount_amount || 0).toFixed(2)}
                       </td>
                     </tr>
@@ -890,46 +890,46 @@ export default function DeveloperPromosPage() {
       )}
 
       {showModal && (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded w-full p-5 space-y-4 shadow-xs">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <div className="magic-card w-full p-5 space-y-4">
+            <div className="flex items-center justify-between border-b border-border pb-3">
               <div>
-                <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+                <h2 className="text-sm font-semibold tracking-tight text-fg">
                   {editingPromo ? 'Edit Promo Campaign' : 'Create New Promo Code'}
                 </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-xs text-fg-muted mt-0.5">
                   {t("Configure discount percentages, usage caps, and activation rules.")}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-sm font-bold cursor-pointer"
+                className="text-fg-subtle hover:text-fg text-sm font-bold cursor-pointer"
               >
                 ✕
               </button>
             </div>
 
             {modalError && (
-              <div className="p-2.5 rounded bg-secondary/10 border border-secondary/25 text-secondary dark:bg-secondary/90 dark:border-secondary dark:text-secondary/80 text-xs">
+              <div className="p-2.5 rounded-lg bg-primary-soft border border-primary-border text-primary text-xs font-medium">
                 {modalError}
               </div>
             )}
 
-            <form onSubmit={handleSavePromo} className="space-y-3">
+            <form onSubmit={handleSavePromo} className="space-y-3.5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-[11px] font-semibold text-fg mb-1">
                     {t("Campaign Name")}</label>
                   <input
                     type="text"
                     required
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"
+                    className="input-style px-3 py-1.5 text-xs"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-[11px] font-semibold text-fg mb-1">
                     {t("Promo Coupon Code")}</label>
                   <input
                     type="text"
@@ -937,25 +937,25 @@ export default function DeveloperPromosPage() {
                     disabled={Boolean(editingPromo)}
                     value={formData.code}
                     onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
-                    className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white font-mono uppercase focus:outline-none focus:border-slate-800 disabled:opacity-60"
+                    className="input-style px-3 py-1.5 text-xs font-mono uppercase disabled:opacity-60"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-[11px] font-semibold text-fg mb-1">
                   {t("Campaign Description")}</label>
                 <textarea
                   rows={2}
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"
+                  className="input-style px-3 py-1.5 text-xs"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-[11px] font-semibold text-fg mb-1">
                     Discount Percentage (%)
                   </label>
                   <input
@@ -966,12 +966,12 @@ export default function DeveloperPromosPage() {
                     required
                     value={formData.discount_percentage}
                     onChange={(e) => setFormData({ ...formData, discount_percentage: e.target.value })}
-                    className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white font-mono focus:outline-none focus:border-slate-800"
+                    className="input-style px-3 py-1.5 text-xs font-mono tabular-nums"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-[11px] font-semibold text-fg mb-1">
                     {t("Max Uses Per Creator")}</label>
                   <input
                     type="number"
@@ -979,12 +979,12 @@ export default function DeveloperPromosPage() {
                     required
                     value={formData.max_uses_per_creator}
                     onChange={(e) => setFormData({ ...formData, max_uses_per_creator: e.target.value })}
-                    className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white font-mono focus:outline-none focus:border-slate-800"
+                    className="input-style px-3 py-1.5 text-xs font-mono tabular-nums"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-[11px] font-semibold text-fg mb-1">
                     Max Total Uses (Global)
                   </label>
                   <input
@@ -992,48 +992,48 @@ export default function DeveloperPromosPage() {
                     min="1"
                     value={formData.max_total_uses}
                     onChange={(e) => setFormData({ ...formData, max_total_uses: e.target.value })}
-                    className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white font-mono focus:outline-none focus:border-slate-800"
+                    className="input-style px-3 py-1.5 text-xs font-mono tabular-nums"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-[11px] font-semibold text-fg mb-1">
                     {t("Start Date")}</label>
                   <input
                     type="date"
                     value={formData.start_date}
                     onChange={(e) => setFormData({ ...formData, start_date: e.target.value })}
-                    className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"
+                    className="input-style px-3 py-1.5 text-xs"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-[11px] font-semibold text-fg mb-1">
                     Ending Date (Expiration)
                   </label>
                   <input
                     type="date"
                     value={formData.ending_date}
                     onChange={(e) => setFormData({ ...formData, ending_date: e.target.value })}
-                    className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"
+                    className="input-style px-3 py-1.5 text-xs"
                   />
                 </div>
               </div>
 
-              <div className="p-3 bg-slate-50 dark:bg-slate-800/50 rounded border border-slate-200 dark:border-slate-800 space-y-2">
+              <div className="p-3 bg-bg-subtle rounded-lg border border-border space-y-2">
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={formData.is_public}
                     onChange={(e) => setFormData({ ...formData, is_public: e.target.checked })}
-                    className="rounded border-slate-300 text-slate-900 focus:ring-slate-800 cursor-pointer"
+                    className="rounded border-border text-primary focus:ring-primary cursor-pointer"
                   />
                   <div>
-                    <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 block">
+                    <span className="text-xs font-semibold text-fg block">
                       {t("Public Visibility")}</span>
-                    <span className="text-[10px] text-slate-500 block">
+                    <span className="text-[10px] text-fg-muted block">
                       {t("Feature this coupon code on the public homepage banner and marketing offers.")}</span>
                   </div>
                 </label>
@@ -1043,28 +1043,28 @@ export default function DeveloperPromosPage() {
                     type="checkbox"
                     checked={formData.is_active}
                     onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
-                    className="rounded border-slate-300 text-slate-900 focus:ring-slate-800 cursor-pointer"
+                    className="rounded border-border text-primary focus:ring-primary cursor-pointer"
                   />
                   <div>
-                    <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 block">
+                    <span className="text-xs font-semibold text-fg block">
                       {t("Active Campaign")}</span>
-                    <span className="text-[10px] text-slate-500 block">
+                    <span className="text-[10px] text-fg-muted block">
                       {t("Enable this coupon code to be redeemed by creators during checkout.")}</span>
                   </div>
                 </label>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors cursor-pointer"
+                  className="magic-btn-secondary px-3 py-1.5 text-xs cursor-pointer"
                 >
                   {t("Cancel")}</button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="px-4 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-xs font-medium transition-colors cursor-pointer disabled:opacity-50"
+                  className="magic-btn-primary px-4 py-1.5 text-xs cursor-pointer disabled:opacity-50"
                 >
                   {isSaving ? 'Saving...' : editingPromo ? 'Update Promo' : 'Create Promo'}
                 </button>
@@ -1074,12 +1074,12 @@ export default function DeveloperPromosPage() {
       )}
 
       {deleteConfirmModal && (
-        <div className="bg-white dark:bg-slate-900 border border-secondary/30 rounded w-full p-5 space-y-3 shadow-xs">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+        <div className="magic-card border-primary-border w-full p-5 space-y-3">
+            <h3 className="text-sm font-semibold tracking-tight text-fg">
               {t("Confirm Delete Promo Code")}</h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400">
+            <p className="text-xs text-fg-muted">
               {t("Are you sure you want to permanently delete the promo coupon")}{' '}
-              <span className="font-mono font-bold text-slate-900 dark:text-white">
+              <span className="font-mono font-bold text-fg">
                 "{deleteConfirmModal.code}"
               </span>
               {t("? This action cannot be reversed.")}</p>
@@ -1087,14 +1087,14 @@ export default function DeveloperPromosPage() {
               <button
                 type="button"
                 onClick={() => setDeleteConfirmModal(null)}
-                className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors cursor-pointer"
+                className="magic-btn-secondary px-3 py-1.5 text-xs cursor-pointer"
               >
                 {t("Cancel")}</button>
               <button
                 type="button"
                 disabled={isDeleting}
                 onClick={handleDeletePromo}
-                className="px-3 py-1.5 rounded bg-secondary hover:bg-secondary/90 text-white text-xs font-medium transition-colors cursor-pointer disabled:opacity-50"
+                className="magic-btn-primary px-3 py-1.5 text-xs cursor-pointer disabled:opacity-50"
               >
                 {isDeleting ? 'Deleting...' : 'Delete Promo'}
               </button>

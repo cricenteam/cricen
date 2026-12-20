@@ -151,7 +151,7 @@ export const ContextProvider = ({ children }: any) => {
 
         async function loadCurrencies() {
             try {
-                const res = await fetch('/api/marketing/currencies');
+                const res = await fetch('/api/home/currencies');
                 const data = await res.json();
                 if (data.success && Array.isArray(data.currencies) && data.currencies.length > 0) {
                     const activeList = data.currencies.filter((c: any) => String(c.code || '').trim());
@@ -291,8 +291,8 @@ export const ContextProvider = ({ children }: any) => {
         lastScopeRef.current = 'platform';
         try {
             const [devRes, creatorRes] = await Promise.all([
-                fetch('/api/marketing/developer/me').catch(() => null),
-                fetch('/api/marketing/creator/auth', {
+                fetch('/api/developer/me').catch(() => null),
+                fetch('/api/creator/auth', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ action: 'me' }),

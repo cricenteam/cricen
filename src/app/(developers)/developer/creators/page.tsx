@@ -20,7 +20,7 @@ export default function AdminCreatorsPage() {
         try {
             if (isRefresh)
                 setLoading(true);
-            const res = await fetch('/api/marketing/developer/creators');
+            const res = await fetch('/api/developer/creators');
             const data = await res.json();
             if (data.success) {
                 setCreators(data.creators || []);
@@ -38,7 +38,7 @@ export default function AdminCreatorsPage() {
         if (!isAuthorized) {
             return;
         }
-        fetch('/api/marketing/developer/creators')
+        fetch('/api/developer/creators')
             .then((res: any) => res.json())
             .then((data: any) => {
             if (!ignore) {
@@ -61,7 +61,7 @@ export default function AdminCreatorsPage() {
     const handleToggleActive = async (creatorId: any) => {
         try {
             setActionLoadingId(creatorId);
-            const res = await fetch('/api/marketing/developer/creators', {
+            const res = await fetch('/api/developer/creators', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ creatorId, toggle_active: true }),

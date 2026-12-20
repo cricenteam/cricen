@@ -10,6 +10,7 @@ interface CoursePlayerViewProps {
   courseId: string;
   backHref: string;
   chatHref: string;
+  apiEndpoint?: string;
 }
 
 function sanitizeExternalUrl(raw: any): string {
@@ -96,7 +97,12 @@ function SecureVideoCard({ vid }: { vid: any }) {
   );
 }
 
-export default function CoursePlayerView({ courseId, backHref, chatHref }: CoursePlayerViewProps) {
+export default function CoursePlayerView({
+  courseId,
+  backHref,
+  chatHref,
+  apiEndpoint = 'learner/courses',
+}: CoursePlayerViewProps) {
   const { t } = useTranslation('common');
   const { getApiEndpoint, tenantUrl } = useContext<any>(TenantWebsiteContext);
   const [loading, setLoading] = useState(true);
@@ -115,7 +121,7 @@ export default function CoursePlayerView({ courseId, backHref, chatHref }: Cours
   const loadCourse = async () => {
     try {
       setLoading(true);
-      const res = await fetch(getApiEndpoint(`learner/courses?courseId=${courseId}`));
+      const res = await fetch(getApiEndpoint(`${apiEndpoint}?courseId=${courseId}`));
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Unable to load course');
       setEnrollment(data.enrollment || null);
@@ -138,7 +144,7 @@ export default function CoursePlayerView({ courseId, backHref, chatHref }: Cours
 
   useEffect(() => {
     if (courseId) loadCourse();
-  }, [courseId, getApiEndpoint]);
+  }, [courseId, getApiEndpoint, apiEndpoint]);
 
   const progressMap = useMemo(() => {
     const m: Record<number, boolean> = {};
@@ -151,7 +157,7 @@ export default function CoursePlayerView({ courseId, backHref, chatHref }: Cours
   const handleToggleProgress = async (contentId: number, currentVal: boolean) => {
     setToggling(true);
     try {
-      const res = await fetch(getApiEndpoint('learner/courses'), {
+      const res = await fetch(getApiEndpoint(apiEndpoint), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

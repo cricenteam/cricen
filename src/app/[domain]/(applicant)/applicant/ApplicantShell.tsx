@@ -7,6 +7,7 @@ import { toast } from 'react-hot-toast';
 import useTranslation from 'next-translate/useTranslation';
 import LanguageSwitcher from 'src/component/common/LanguageSwitcher';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import { applicantFetch } from './api';
 
 export default function ApplicantShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -20,7 +21,7 @@ export default function ApplicantShell({ children }: { children: React.ReactNode
   useEffect(() => {
     const loadProfile = async () => {
       try {
-        const res = await fetch(getApiEndpoint('applicant/auth'));
+        const res = await applicantFetch(getApiEndpoint, 'applicant/auth');
         if (res.ok) {
           const data = await res.json();
           setApplicant(data.applicant || null);
@@ -34,7 +35,7 @@ export default function ApplicantShell({ children }: { children: React.ReactNode
     if (loggingOut) return;
     setLoggingOut(true);
     try {
-      const res = await fetch(getApiEndpoint('applicant/auth'), {
+      const res = await applicantFetch(getApiEndpoint, 'applicant/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'logout' }),
@@ -61,17 +62,18 @@ export default function ApplicantShell({ children }: { children: React.ReactNode
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col transition-colors">
-      <nav className="fixed top-0 left-0 right-0 h-14 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-4 md:px-6 z-30">
+    <div className="min-h-screen bg-bg-subtle text-fg flex flex-col transition-colors">
+      <nav className="fixed top-0 left-0 right-0 h-14 glass border-b border-border flex items-center justify-between px-4 md:px-6 z-30">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => setSidebarOpen((v) => !v)}
-            className="px-2 py-1 text-xs font-medium rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 md:hidden cursor-pointer"
+            className="px-2.5 py-1 text-xs font-medium rounded-md border border-border bg-surface text-fg-muted hover:bg-surface-hover hover:text-fg md:hidden cursor-pointer transition-colors"
           >
             {t("Menu")}</button>
-          <Link href={tenantUrl('/applicant')} className="font-semibold text-slate-900 dark:text-white text-xs sm:text-sm">
-            {website?.name ? `${website.name} — Applicant Portal` : 'Admission Applicant Portal'}
+          <Link href={tenantUrl('/applicant')} className="font-semibold tracking-tight text-fg text-xs sm:text-sm flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-primary inline-block shrink-0" />
+            <span>{website?.name ? `${website.name} — Applicant Portal` : 'Admission Applicant Portal'}</span>
           </Link>
         </div>
         <div className="flex items-center gap-2">
@@ -79,13 +81,13 @@ export default function ApplicantShell({ children }: { children: React.ReactNode
           <button
             type="button"
             onClick={toggleTheme}
-            className="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-medium cursor-pointer"
+            className="px-2.5 py-1 rounded-md border border-border bg-surface text-fg-muted hover:bg-surface-hover hover:text-fg text-xs font-medium cursor-pointer transition-colors"
           >
             {isDark ? t('controls.light') : t('controls.dark')}
           </button>
           <Link
             href={tenantUrl('/applicant/profile')}
-            className="px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium"
+            className="px-2.5 py-1 rounded-md border border-border bg-surface text-fg hover:bg-surface-hover text-xs font-medium transition-colors"
           >
             {applicant?.name || 'Profile'}
           </Link>
@@ -93,7 +95,7 @@ export default function ApplicantShell({ children }: { children: React.ReactNode
             type="button"
             onClick={handleLogout}
             disabled={loggingOut}
-            className="px-2.5 py-1 min-w-[68px] flex items-center justify-center rounded border border-secondary/30 bg-secondary/10 text-secondary text-xs font-medium cursor-pointer disabled:opacity-50"
+            className="px-2.5 py-1 min-w-[68px] flex items-center justify-center rounded-md border border-secondary-border bg-secondary-soft text-secondary text-xs font-medium cursor-pointer disabled:opacity-50 hover:opacity-90 transition-opacity"
           >
             {loggingOut ? '...' : 'Sign Out'}
           </button>
@@ -101,12 +103,21 @@ export default function ApplicantShell({ children }: { children: React.ReactNode
       </nav>
 
       <div className="flex pt-14 flex-1">
+        {sidebarOpen && (
+          <div
+            className="fixed inset-0 top-14 bg-dark/60 z-10 md:hidden"
+            onClick={() => setSidebarOpen(false)}
+          />
+        )}
         <aside
-          className={`fixed md:static inset-y-0 left-0 pt-14 md:pt-0 w-60 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 z-20 transform transition-transform md:translate-x-0 ${
+          className={`fixed md:static inset-y-0 left-0 pt-14 md:pt-0 w-60 bg-surface border-r border-border z-20 transform transition-transform md:translate-x-0 ${
             sidebarOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
         >
           <div className="p-4 space-y-1">
+            <p className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider px-2.5 pt-1 pb-1.5">
+              {t("Applicant Portal")}
+            </p>
             {links.map((item) => {
               const target = tenantUrl(item.href);
               const active = pathname === target || (item.href !== '/applicant' && pathname?.startsWith(target));
@@ -115,25 +126,25 @@ export default function ApplicantShell({ children }: { children: React.ReactNode
                   key={item.href}
                   href={target}
                   onClick={() => setSidebarOpen(false)}
-                  className={`block px-3 py-2 rounded text-xs font-medium transition ${
+                  className={`block px-3 py-2 rounded-md text-xs font-medium transition-colors ${
                     active
-                      ? 'bg-primary text-white font-semibold'
-                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                      ? 'bg-primary-soft text-primary border border-primary-border font-semibold'
+                      : 'text-fg-muted hover:bg-surface-hover hover:text-fg border border-transparent'
                   }`}
                 >
                   {item.label}
                 </Link>
               );
             })}
-            <div className="pt-3 mt-3 border-t border-slate-200 dark:border-slate-800 space-y-1">
+            <div className="pt-3 mt-3 border-t border-border space-y-1">
               <Link
                 href={tenantUrl('/admission')}
-                className="block px-3 py-2 rounded text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="block px-3 py-2 rounded-md text-xs text-fg-muted hover:bg-surface-hover hover:text-fg transition-colors"
               >
                 {t("Public Admission Page")}</Link>
               <Link
                 href={tenantUrl('/auth/student/setup')}
-                className="block px-3 py-2 rounded text-xs text-primary font-medium hover:bg-primary/5"
+                className="block px-3 py-2 rounded-md text-xs text-primary font-medium hover:bg-primary-soft transition-colors"
               >
                 {t("Student Account Setup")}{" →"}</Link>
             </div>

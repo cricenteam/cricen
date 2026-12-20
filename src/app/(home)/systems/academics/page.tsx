@@ -175,255 +175,182 @@ export default function AcademicsPage() {
   };
 
   return (
-    <div className="text-slate-900 dark:text-slate-100 w-full antialiased pt-6">
-      {/* Editorial Hero matching (home)/about */}
-      <section className="w-full p-4 md:p-10 lg:p-20">
-        <motion.div initial="hidden" animate="visible" variants={stagger} className="w-full">
-          <motion.span
-            variants={fadeUp}
-            className="inline-block uppercase tracking-[0.25em] text-xs font-semibold text-slate-400 dark:text-slate-500 mb-8"
-          >
-            {t("Tenant Academic Architecture")}</motion.span>
+    <div className="text-fg bg-bg w-full antialiased pt-6">
+      <section className="w-full p-4 md:p-10 lg:p-20 bg-bg-subtle magic-grid-bg border-b border-border">
+        <motion.div initial="hidden" animate="visible" variants={stagger} className="w-full max-w-6xl mx-auto">
+          <motion.span variants={fadeUp} className="magic-pill uppercase tracking-[0.2em] text-xs font-semibold text-fg-muted mb-6">
+            {t("Tenant Academic Architecture")}
+          </motion.span>
 
-          <motion.h1
-            variants={fadeUp}
-            className="text-4xl sm:text-5xl lg:text-8xl font-semibold leading-[1.05] tracking-tight text-slate-900 dark:text-white mb-10"
-          >
+          <motion.h1 variants={fadeUp} className="text-4xl sm:text-5xl lg:text-7xl font-semibold leading-[1.05] tracking-tight text-fg mb-8">
             <>
               {t("Modular Systems for")}<br />
-              <span className="text-transparent bg-clip-text bg-linear-to-r from-slate-900 via-primary to-secondary dark:from-white dark:via-primary-light dark:to-secondary-light">
-                {t("Academic Operations")}
-              </span>
+              <span className="text-primary">{t("Academic Operations")}</span>
             </>
           </motion.h1>
 
-          <motion.p
-            variants={fadeUp}
-            className="text-2xl md:text-3xl font-medium leading-snug text-slate-600 dark:text-slate-300 mb-10 max-w-4xl"
-          >
+          <motion.p variants={fadeUp} className="text-xl md:text-2xl font-medium leading-snug text-fg-muted mb-6 max-w-4xl">
             <>
               {t("One adaptable academic engine engineered to")}{' '}
-              <span className="text-slate-900 dark:text-white font-semibold">
+              <span className="text-fg font-semibold">
                 {t("mirror schools, colleges, coaching centers, and universities effortlessly.")}
               </span>
             </>
           </motion.p>
 
-          <motion.p
-            variants={fadeUp}
-            className="text-lg text-slate-500 dark:text-slate-400 leading-relaxed mb-14 max-w-4xl"
-          >
+          <motion.p variants={fadeUp} className="text-base text-fg-muted leading-relaxed mb-10 max-w-4xl">
             {t('From admissions and hierarchy setup to curriculum mapping, weekly timetables, attendance tracking, examinations, promotions, and alumni archives—every institutional portal adapts dynamically with complete tenant isolation.')}
           </motion.p>
 
-          <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-4">
-            <Link
-              href="/systems/payment-handlers"
-              className="inline-flex items-center justify-center px-8 py-4 bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold rounded-full hover:bg-primary dark:hover:bg-primary dark:hover:text-white transition-all duration-300 shadow-md"
-            >
-              {t("Explore Payment Handlers")}{" →"}</Link>
-            <Link
-              href="/packages"
-              className="inline-flex items-center justify-center px-8 py-4 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 font-semibold rounded-full hover:border-primary-light hover:text-primary hover:bg-primary/10 transition-all duration-300"
-            >
-              {t("View Plans & Modules")}</Link>
+          <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-3">
+            <Link href="/systems/payment-handlers" className="magic-btn-primary px-6 py-3 text-sm">
+              {t("Explore Payment Handlers")} →
+            </Link>
+            <Link href="/packages" className="magic-btn-secondary px-6 py-3 text-sm">
+              {t("View Plans & Modules")}
+            </Link>
           </motion.div>
         </motion.div>
       </section>
 
-      <div className="w-full h-px bg-slate-100 dark:bg-slate-800" />
-
-      {/* 3 Core Architectural Pillars */}
-      <section className="w-full py-24 px-6 mx-auto">
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: false, margin: '-40px' }}
-          variants={stagger}
-          className="grid grid-cols-1 md:grid-cols-3 gap-12"
-        >
+      <section className="w-full py-20 px-6 max-w-7xl mx-auto border-b border-border">
+        <motion.div initial="hidden" whileInView="visible" viewport={{ once: false, margin: '-40px' }} variants={stagger} className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {CORE_PILLARS.map((value, i) => (
-            <motion.div key={i} variants={fadeUp} className="flex flex-col gap-4">
-              <div className="p-3 bg-slate-50 dark:bg-slate-800/80 rounded-xl w-fit border border-slate-100 dark:border-slate-700">
+            <motion.div key={i} variants={fadeUp} className="magic-card p-6 flex flex-col gap-4">
+              <div className="p-2.5 bg-surface-muted rounded-md w-fit border border-border">
                 {value.icon}
               </div>
-              <h2 className="text-xl font-semibold text-slate-900 dark:text-white tracking-tight">{t(value.title)}</h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{t(value.desc)}</p>
+              <h2 className="text-lg font-semibold text-fg tracking-tight">{t(value.title)}</h2>
+              <p className="text-sm text-fg-muted leading-relaxed">{t(value.desc)}</p>
             </motion.div>
           ))}
         </motion.div>
       </section>
 
-      <div className="w-full h-px bg-slate-100 dark:bg-slate-800" />
-
-      {/* Sequential List of All 4 Academic Hierarchy Models */}
-      <section className="w-full py-24 px-6 bg-slate-50 dark:bg-slate-900/40">
-        <div className="mx-auto grid md:grid-cols-[1fr_2fr] gap-20 items-start">
-          <motion.div
-            className="md:sticky md:top-28"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: false }}
-            variants={fadeUp}
-          >
-            <span className="text-xs font-semibold tracking-widest text-primary uppercase block mb-3">
-              {t("Hierarchy Engine")}</span>
-            <h2 className="text-4xl md:text-5xl font-semibold text-slate-900 dark:text-white leading-tight mb-6">
-              {t("Four Institutional")}<br />
-              {t("Structure Models")}</h2>
-            <p className="text-lg text-slate-500 dark:text-slate-400 leading-relaxed">
-              {t("Institutions select their structure inside the Staff System & Architecture Studio. Every registration form, class roster, timetable, and exam filters automatically to match the chosen model.")}</p>
+      <section className="w-full py-20 px-6 bg-bg-subtle border-b border-border">
+        <div className="max-w-6xl mx-auto grid md:grid-cols-[1fr_2fr] gap-16 items-start">
+          <motion.div className="md:sticky md:top-24" initial="hidden" whileInView="visible" viewport={{ once: false }} variants={fadeUp}>
+            <span className="magic-pill magic-pill-primary uppercase tracking-wider mb-3">{t("Hierarchy Engine")}</span>
+            <h2 className="text-3xl md:text-4xl font-semibold text-fg leading-tight mb-4 tracking-tight">
+              {t("Four Institutional")}<br />{t("Structure Models")}
+            </h2>
+            <p className="text-base text-fg-muted leading-relaxed">
+              {t("Institutions select their structure inside the Staff System & Architecture Studio. Every registration form, class roster, timetable, and exam filters automatically to match the chosen model.")}
+            </p>
           </motion.div>
 
-          <motion.div
-            className="flex flex-col gap-0"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: false, margin: '-80px' }}
-            variants={stagger}
-          >
+          <motion.div className="flex flex-col gap-0" initial="hidden" whileInView="visible" viewport={{ once: false, margin: '-80px' }} variants={stagger}>
             {HIERARCHY_MODELS.map((model, idx) => (
-              <motion.div
-                key={model.title}
-                variants={fadeUp}
-                className="relative pl-10 pb-14 border-l-2 border-slate-200 dark:border-slate-700 last:border-transparent group"
-              >
-                <div className="absolute -left-2.25 top-1 w-4 h-4 rounded-full bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-600 group-hover:border-primary group-hover:bg-primary/10 transition-all duration-300" />
+              <motion.div key={model.title} variants={fadeUp} className="relative pl-8 pb-12 border-l border-border last:border-transparent group">
+                <div className="absolute -left-2 top-1 w-3.5 h-3.5 rounded-full bg-surface border-2 border-border group-hover:border-primary group-hover:bg-primary-soft transition-all duration-200" />
                 <div className="flex flex-wrap items-center gap-2 mb-2">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-primary tabular-nums">
                     0{idx + 1} • {t(model.audience)}
                   </span>
-                  <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-medium">
-                    {t("Primary Anchor")}{":"}{' '}{t(model.anchor)}
+                  <span className="magic-pill text-[11px]">
+                    {t("Primary Anchor")}: {t(model.anchor)}
                   </span>
                 </div>
-                <h3 className="text-2xl font-semibold text-slate-900 dark:text-white mb-2">{t(model.title)}</h3>
-                <p className="text-base text-slate-500 dark:text-slate-400 leading-relaxed mb-4">{t(model.desc)}</p>
+                <h3 className="text-xl font-semibold text-fg mb-2 tracking-tight">{t(model.title)}</h3>
+                <p className="text-sm text-fg-muted leading-relaxed mb-4">{t(model.desc)}</p>
                 <div className="flex flex-wrap items-center gap-2 mb-2">
                   {model.flow.map((step, sIdx) => (
                     <React.Fragment key={sIdx}>
-                      <span className="px-3 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200">
-                        {t(step)}
-                      </span>
-                      {sIdx < model.flow.length - 1 && (
-                        <span className="text-slate-400 text-xs font-bold">&rarr;</span>
-                      )}
+                      <span className="magic-pill text-xs font-medium text-fg">{t(step)}</span>
+                      {sIdx < model.flow.length - 1 && (<span className="text-fg-subtle text-xs font-semibold">&rarr;</span>)}
                     </React.Fragment>
                   ))}
                 </div>
-                <p className="text-xs text-slate-400 dark:text-slate-500">{t(model.rules)}</p>
+                <p className="text-xs text-fg-subtle">{t(model.rules)}</p>
               </motion.div>
             ))}
           </motion.div>
         </div>
       </section>
 
-      <div className="w-full h-px bg-slate-100 dark:bg-slate-800" />
-
-      {/* Relational Data Architecture */}
-      <section className="w-full py-24 px-6">
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: false }}
-          variants={stagger}
-          className="text-center mb-16 max-w-3xl mx-auto"
-        >
-          <motion.span
-            variants={fadeUp}
-            className="text-xs font-semibold tracking-widest text-primary uppercase block mb-2"
-          >
-            {t("Relational Architecture")}</motion.span>
-          <motion.h2
-            variants={fadeUp}
-            className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 dark:text-white mb-4"
-          >
-            {t("How Tenant Academic Records Connect")}</motion.h2>
-          <motion.p variants={fadeUp} className="text-sm sm:text-base text-slate-500 dark:text-slate-400">
-            {t("Every institution runs inside strict multi-tenant relational boundaries connecting divisions, intake years, curriculum offerings, timetables, assessments, and alumni archives.")}</motion.p>
+      <section className="w-full py-20 px-6 max-w-7xl mx-auto">
+        <motion.div initial="hidden" whileInView="visible" viewport={{ once: false }} variants={stagger} className="text-center mb-12 max-w-3xl mx-auto">
+          <motion.span variants={fadeUp} className="magic-pill magic-pill-primary uppercase tracking-wider mb-3">
+            {t("Relational Architecture")}
+          </motion.span>
+          <motion.h2 variants={fadeUp} className="text-3xl sm:text-4xl font-semibold tracking-tight text-fg mb-3">
+            {t("How Tenant Academic Records Connect")}
+          </motion.h2>
+          <motion.p variants={fadeUp} className="text-sm sm:text-base text-fg-muted">
+            {t("Every institution runs inside strict multi-tenant relational boundaries connecting divisions, intake years, curriculum offerings, timetables, assessments, and alumni archives.")}
+          </motion.p>
         </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {ACADEMIC_DOMAINS.map((domain) => (
-            <div
-              key={domain.title}
-              className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md hover:border-secondary/60 dark:hover:border-secondary/60 transition-all space-y-3"
-            >
+            <div key={domain.title} className="magic-card p-6 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-secondary">
-                  {t(domain.badge)}
-                </span>
-                <FiLayers className="text-slate-400" />
+                <span className="magic-pill magic-pill-secondary text-[11px] uppercase tracking-wider">{t(domain.badge)}</span>
+                <FiLayers className="text-fg-subtle" />
               </div>
-              <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{t(domain.title)}</h3>
-              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{t(domain.desc)}</p>
+              <h3 className="text-lg font-semibold text-fg tracking-tight">{t(domain.title)}</h3>
+              <p className="text-xs sm:text-sm text-fg-muted leading-relaxed">{t(domain.desc)}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Dark Contrast Band */}
-      <section className="w-full py-28 px-6 bg-slate-900">
-        <motion.div
-          className="mx-auto text-center flex flex-col items-center max-w-4xl"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: false }}
-          variants={fadeUp}
-        >
-          <span className="text-xs font-semibold tracking-widest text-primary-light uppercase mb-4">
-            {t("End-to-End Student Lifecycle")}</span>
-          <h2 className="text-4xl sm:text-6xl font-semibold tracking-tight leading-[1.08] text-white mb-8">
-            {t("Admission to Alumni.")}<br />
-            {t("Unified in One Core.")}</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full text-left mt-4">
-            <div className="p-6 rounded-3xl bg-white/5 border border-white/10 space-y-2">
-              <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                <FiCalendar className="text-primary-light" /> {t("Admissions & Enrollment")}</div>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                {t("Approved applicants convert seamlessly into active students preserving their department, class, session, and section assignments without duplicate data entry.")}</p>
+      <section className="w-full py-20 px-6 bg-bg-subtle border-y border-border magic-dot-bg">
+        <motion.div className="mx-auto text-center flex flex-col items-center max-w-5xl" initial="hidden" whileInView="visible" viewport={{ once: false }} variants={fadeUp}>
+          <span className="magic-pill magic-pill-primary uppercase tracking-wider mb-4">{t("End-to-End Student Lifecycle")}</span>
+          <h2 className="text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.08] text-fg mb-8">
+            {t("Admission to Alumni.")}<br />{t("Unified in One Core.")}
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 w-full text-left mt-2">
+            <div className="magic-card p-6 space-y-2">
+              <div className="flex items-center gap-2 text-sm font-semibold text-fg">
+                <FiCalendar className="text-primary" /> {t("Admissions & Enrollment")}
+              </div>
+              <p className="text-xs text-fg-muted leading-relaxed">
+                {t("Approved applicants convert seamlessly into active students preserving their department, class, session, and section assignments without duplicate data entry.")}
+              </p>
             </div>
-            <div className="p-6 rounded-3xl bg-white/5 border border-white/10 space-y-2">
-              <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                <FiBookOpen className="text-secondary-light" /> {t("Teaching, Attendance & Exams")}</div>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                {t("Curriculum offerings drive period timetables, daily attendance tracking, term marksheets, and timed online assessments from one coordinated record set.")}</p>
+            <div className="magic-card p-6 space-y-2">
+              <div className="flex items-center gap-2 text-sm font-semibold text-fg">
+                <FiBookOpen className="text-secondary" /> {t("Teaching, Attendance & Exams")}
+              </div>
+              <p className="text-xs text-fg-muted leading-relaxed">
+                {t("Curriculum offerings drive period timetables, daily attendance tracking, term marksheets, and timed online assessments from one coordinated record set.")}
+              </p>
             </div>
-            <div className="p-6 rounded-3xl bg-white/5 border border-white/10 space-y-2">
-              <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                <FiAward className="text-primary-light" /> {t("Promotion & Credentials")}</div>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                {t("Merit migration records full promotion histories while feeding customizable ID cards, admit cards, testimonials, and transfer certificate studios.")}</p>
+            <div className="magic-card p-6 space-y-2">
+              <div className="flex items-center gap-2 text-sm font-semibold text-fg">
+                <FiAward className="text-primary" /> {t("Promotion & Credentials")}
+              </div>
+              <p className="text-xs text-fg-muted leading-relaxed">
+                {t("Merit migration records full promotion histories while feeding customizable ID cards, admit cards, testimonials, and transfer certificate studios.")}
+              </p>
             </div>
           </div>
         </motion.div>
       </section>
 
-      {/* Multi-Role Frontend Portals */}
-      <section className="w-full py-24 px-6 bg-slate-50 dark:bg-slate-900/40">
-        <div className="text-center mb-16 max-w-3xl mx-auto">
-          <span className="text-xs font-semibold tracking-widest text-primary uppercase block mb-2">
-            {t("Frontend Portals")}</span>
-          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 dark:text-white mb-4">
-            {t("Tailored Interfaces for Every Campus Role")}</h2>
+      <section className="w-full py-20 px-6 max-w-7xl mx-auto border-b border-border">
+        <div className="text-center mb-12 max-w-3xl mx-auto">
+          <span className="magic-pill magic-pill-primary uppercase tracking-wider mb-3">{t("Frontend Portals")}</span>
+          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-fg">
+            {t("Tailored Interfaces for Every Campus Role")}
+          </h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {PORTAL_EXPERIENCES.map((portal) => (
-            <div
-              key={portal.role}
-              className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4"
-            >
-              <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div key={portal.role} className="magic-card p-6 space-y-4">
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-border">
                 <div className="flex items-center gap-2.5">
                   <FiUsers className="text-primary" />
-                  <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{t(portal.role)}</h3>
+                  <h3 className="text-base font-semibold text-fg">{t(portal.role)}</h3>
                 </div>
-                <span className="text-xs text-slate-500 dark:text-slate-400">{t(portal.sub)}</span>
+                <span className="text-xs text-fg-muted">{t(portal.sub)}</span>
               </div>
               <ul className="space-y-2.5">
                 {portal.points.map((pt, i) => (
-                  <li key={i} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                  <li key={i} className="flex items-start gap-2.5 text-xs sm:text-sm text-fg-muted">
                     <FiCheckCircle className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                     <span>{t(pt)}</span>
                   </li>
@@ -434,37 +361,22 @@ export default function AcademicsPage() {
         </div>
       </section>
 
-      <div className="w-full h-px bg-slate-100 dark:bg-slate-800" />
-
-      {/* Backend API Systems */}
-      <section className="w-full py-24 px-6">
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: false }}
-          variants={stagger}
-          className="text-center mb-16 max-w-3xl mx-auto"
-        >
-          <motion.span
-            variants={fadeUp}
-            className="text-xs font-semibold tracking-widest text-primary uppercase block mb-2"
-          >
-            {t("Backend Service Layer")}</motion.span>
-          <motion.h2
-            variants={fadeUp}
-            className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 dark:text-white mb-4"
-          >
-            {t("How Academic Server Handlers Operate")}</motion.h2>
+      <section className="w-full py-20 px-6 max-w-7xl mx-auto">
+        <motion.div initial="hidden" whileInView="visible" viewport={{ once: false }} variants={stagger} className="text-center mb-12 max-w-3xl mx-auto">
+          <motion.span variants={fadeUp} className="magic-pill magic-pill-primary uppercase tracking-wider mb-3">{t("Backend Service Layer")}</motion.span>
+          <motion.h2 variants={fadeUp} className="text-3xl sm:text-4xl font-semibold tracking-tight text-fg">
+            {t("How Academic Server Handlers Operate")}
+          </motion.h2>
         </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
           {BACKEND_SERVICES.map((svc) => (
-            <div key={svc.title} className="border-t border-slate-200 dark:border-slate-800 pt-6 space-y-2">
-              <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white text-base">
+            <div key={svc.title} className="magic-card p-6 space-y-2">
+              <div className="flex items-center gap-2 font-semibold text-fg text-base">
                 <FiServer className="w-5 h-5 text-primary shrink-0" />
                 <span>{t(svc.title)}</span>
               </div>
-              <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm leading-relaxed pl-7">{t(svc.desc)}</p>
+              <p className="text-fg-muted text-xs sm:text-sm leading-relaxed pl-7">{t(svc.desc)}</p>
             </div>
           ))}
         </div>

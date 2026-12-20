@@ -48,7 +48,7 @@ export default function BlogDetailPage({ params }: any) {
         try {
             setLoading(true);
             setError('');
-            const res = await fetch(`/api/marketing/developer/blogs/${encodeURIComponent(slug)}`);
+            const res = await fetch(`/api/developer/blogs/${encodeURIComponent(slug)}`);
             const data = await res.json();
             if (data.success && data.record) {
                 setBlog(data.record);
@@ -69,7 +69,7 @@ export default function BlogDetailPage({ params }: any) {
         let active = true;
         if (!slug)
             return;
-        fetch(`/api/marketing/developer/blogs/${encodeURIComponent(slug)}`)
+        fetch(`/api/developer/blogs/${encodeURIComponent(slug)}`)
             .then((res: any) => res.json())
             .then((data: any) => {
             if (!active)
@@ -100,7 +100,7 @@ export default function BlogDetailPage({ params }: any) {
         
         try {
             setDeleting(true);
-            const res = await fetch(`/api/marketing/developer/blogs/${encodeURIComponent(slug)}`, {
+            const res = await fetch(`/api/developer/blogs/${encodeURIComponent(slug)}`, {
                 method: 'DELETE',
             });
             const data = await res.json();
@@ -130,46 +130,46 @@ export default function BlogDetailPage({ params }: any) {
         return <LoadingScreen fullScreen={false} label="Loading article form..."/>;
     }
     if (error || !blog) {
-        return (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-6 text-center space-y-3">
-        <h2 className="text-sm font-semibold text-slate-900 dark:text-white">{t("Article Not Found")}</h2>
-        <p className="text-xs text-slate-500 leading-relaxed">
+        return (<div className="w-full magic-card p-6 text-center space-y-3">
+        <h2 className="text-sm font-semibold tracking-tight text-fg">{t("Article Not Found")}</h2>
+        <p className="text-xs text-fg-muted leading-relaxed">
           {error || 'The requested blog article was not found in the system.'}
         </p>
-        <Link href="/developer/blogs" className="inline-flex items-center px-3 py-1.5 rounded bg-slate-900 text-white text-xs font-medium">
+        <Link href="/developer/blogs" className="magic-btn-primary px-3 py-1.5 text-xs">
           {t("Return to Blogs")}</Link>
       </div>);
     }
     return (<div className="w-full space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4">
+      <div className="magic-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-1">
-            <Link href="/developer" className="hover:text-slate-800">{t("Dashboard")}</Link>
+          <div className="flex items-center gap-1.5 text-xs text-fg-muted mb-1">
+            <Link href="/developer" className="hover:text-fg">{t("Dashboard")}</Link>
             <span>/</span>
-            <Link href="/developer/blogs" className="hover:text-slate-800">{t("Blogs")}</Link>
+            <Link href="/developer/blogs" className="hover:text-fg">{t("Blogs")}</Link>
             <span>/</span>
-            <span className="text-slate-900 dark:text-white font-medium truncate max-w-[200px]">{blog.title || 'Article'}</span>
+            <span className="text-fg font-medium truncate max-w-[200px]">{blog.title || 'Article'}</span>
           </div>
 
-          <h1 className="text-base font-semibold text-slate-900 dark:text-white">
+          <h1 className="text-base font-semibold tracking-tight text-fg">
             {t("Edit Article")}</h1>
-          <p className="text-xs text-slate-500 mt-0.5 truncate max-w-lg">
+          <p className="text-xs text-fg-muted mt-0.5 truncate max-w-lg">
             {t("Update content, featured media, category, and SEO metadata for")}{" \""}{blog.title}&quot;
           </p>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          <Link href="/developer/blogs" className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 hover:bg-slate-50 text-xs font-medium transition-colors">
+          <Link href="/developer/blogs" className="magic-btn-secondary px-3 py-1.5 text-xs">
             {t("All Blogs")}</Link>
 
-          {blog.is_published && (<a href={`/blogs/${blog.slug}`} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 hover:bg-slate-50 text-xs font-medium transition-colors">
+          {blog.is_published && (<a href={`/blogs/${blog.slug}`} target="_blank" rel="noopener noreferrer" className="magic-btn-secondary px-3 py-1.5 text-xs">
               {t("Public View")}</a>)}
 
-          {canDelete && (confirmDeleteEntity ? (<span className="inline-flex items-center gap-1.5"><button type="button" onClick={handleDelete} className="px-2.5 py-1 rounded bg-secondary text-white text-xs font-medium cursor-pointer">{t("Confirm Delete")}</button><button type="button" onClick={() => setConfirmDeleteEntity(false)} className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-600 text-xs cursor-pointer">{t("Cancel")}</button></span>) : (<button type="button" onClick={() => setConfirmDeleteEntity(true)} className="px-3 py-1.5 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs font-medium transition-colors cursor-pointer disabled:opacity-50">
+          {canDelete && (confirmDeleteEntity ? (<span className="inline-flex items-center gap-1.5"><button type="button" onClick={handleDelete} disabled={deleting} className="magic-btn-primary px-2.5 py-1 text-xs cursor-pointer">{t("Confirm Delete")}</button><button type="button" onClick={() => setConfirmDeleteEntity(false)} className="magic-btn-secondary px-2.5 py-1 text-xs cursor-pointer">{t("Cancel")}</button></span>) : (<button type="button" onClick={() => setConfirmDeleteEntity(true)} className="px-3 py-1.5 rounded-md border border-primary-border bg-primary-soft text-primary hover:bg-primary hover:text-light text-xs font-medium transition-colors cursor-pointer disabled:opacity-50">
               {t("Delete")}</button>))}
         </div>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4">
+      <div className="magic-card p-4">
         <BlogForm blog={blog} initialData={blog} onSuccess={handleUpdateSuccess} onCancel={() => router.push('/developer/blogs')}/>
       </div>
     </div>);

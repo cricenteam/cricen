@@ -28,7 +28,7 @@ export default function UpdateDetailPage({ params }: any) {
         if (!slug)
             return;
         let isMounted = true;
-        fetch(`/api/marketing/developer/updates/${encodeURIComponent(slug)}`)
+        fetch(`/api/developer/updates/${encodeURIComponent(slug)}`)
             .then((res: any) => res.json())
             .then((data: any) => {
             if (!isMounted)
@@ -72,7 +72,7 @@ export default function UpdateDetailPage({ params }: any) {
         setError('');
         try {
             setSaving(true);
-            const res = await fetch(`/api/marketing/developer/updates/${encodeURIComponent(slug)}`, {
+            const res = await fetch(`/api/developer/updates/${encodeURIComponent(slug)}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -110,7 +110,7 @@ export default function UpdateDetailPage({ params }: any) {
         
         try {
             setDeleting(true);
-            const res = await fetch(`/api/marketing/developer/updates/${encodeURIComponent(slug)}`, {
+            const res = await fetch(`/api/developer/updates/${encodeURIComponent(slug)}`, {
                 method: 'DELETE',
             });
             const data = await res.json();
@@ -132,93 +132,93 @@ export default function UpdateDetailPage({ params }: any) {
         return <LoadingScreen fullScreen={false} label="Loading product update..."/>;
     }
     if (error || !update) {
-        return (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-6 text-center space-y-3">
-        <h2 className="text-sm font-semibold text-slate-900 dark:text-white">{t("Update Not Found")}</h2>
-        <p className="text-xs text-slate-500">{error || 'The requested release could not be loaded.'}</p>
-        <Link href="/developer/updates" className="inline-flex items-center px-3 py-1.5 rounded bg-slate-900 text-white text-xs font-medium">
+        return (<div className="w-full magic-card p-6 text-center space-y-3">
+        <h2 className="text-sm font-semibold tracking-tight text-fg">{t("Update Not Found")}</h2>
+        <p className="text-xs text-fg-muted">{error || 'The requested release could not be loaded.'}</p>
+        <Link href="/developer/updates" className="magic-btn-primary px-3 py-1.5 text-xs">
           {t("Back to Updates")}</Link>
       </div>);
     }
     return (<div className="w-full space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4">
+      <div className="magic-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-1">
-            <Link href="/developer" className="hover:text-slate-800">{t("Dashboard")}</Link>
+          <div className="flex items-center gap-1.5 text-xs text-fg-muted mb-1">
+            <Link href="/developer" className="hover:text-fg">{t("Dashboard")}</Link>
             <span>/</span>
-            <Link href="/developer/updates" className="hover:text-slate-800">{t("Updates")}</Link>
+            <Link href="/developer/updates" className="hover:text-fg">{t("Updates")}</Link>
             <span>/</span>
-            <span className="text-slate-900 dark:text-white font-medium">{update.version}</span>
+            <span className="text-fg font-medium">{update.version}</span>
           </div>
-          <h1 className="text-base font-semibold text-slate-900 dark:text-white">
+          <h1 className="text-base font-semibold tracking-tight text-fg">
             {t("Edit Release")}{":"}{' '}{update.version} {"- "}{t("&ldquo")}{";"}{update.title}{t("&rdquo")}{";"}</h1>
         </div>
 
         <div className="flex items-center gap-2">
-          {update.slug && (<Link href={`/updates/${update.slug}`} target="_blank" rel="noreferrer" className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 hover:bg-slate-50 text-xs font-medium">
+          {update.slug && (<Link href={`/updates/${update.slug}`} target="_blank" rel="noreferrer" className="magic-btn-secondary px-3 py-1.5 text-xs">
               {t("View Public")}</Link>)}
 
-          {confirmDeleteEntity ? (<span className="inline-flex items-center gap-1.5"><button type="button" onClick={handleDelete} className="px-2.5 py-1 rounded bg-secondary text-white text-xs font-medium cursor-pointer">{t("Confirm Delete")}</button><button type="button" onClick={() => setConfirmDeleteEntity(false)} className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-600 text-xs cursor-pointer">{t("Cancel")}</button></span>) : (<button type="button" onClick={() => setConfirmDeleteEntity(true)} className="px-3 py-1.5 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs font-medium disabled:opacity-50 cursor-pointer">
+          {confirmDeleteEntity ? (<span className="inline-flex items-center gap-1.5"><button type="button" onClick={handleDelete} disabled={deleting} className="magic-btn-primary px-2.5 py-1 text-xs cursor-pointer">{t("Confirm Delete")}</button><button type="button" onClick={() => setConfirmDeleteEntity(false)} className="magic-btn-secondary px-2.5 py-1 text-xs cursor-pointer">{t("Cancel")}</button></span>) : (<button type="button" onClick={() => setConfirmDeleteEntity(true)} className="px-3 py-1.5 rounded-md border border-primary-border bg-primary-soft text-primary hover:bg-primary hover:text-light text-xs font-medium disabled:opacity-50 transition-colors cursor-pointer">
             {deleting ? 'Deleting...' : 'Delete'}
           </button>)}
         </div>
       </div>
 
-      {successMsg && (<div className="p-3 rounded bg-primary/10 text-primary border border-primary/25 text-xs">
+      {successMsg && (<div className="p-3 rounded-xl bg-secondary-soft text-secondary border border-secondary-border text-xs font-medium">
           {successMsg}
         </div>)}
 
-      {error && (<div className="p-3 rounded bg-secondary/10 text-secondary border border-secondary/25 text-xs">
+      {error && (<div className="p-3 rounded-xl bg-primary-soft text-primary border border-primary-border text-xs font-medium">
           {error}
         </div>)}
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4">
+      <div className="magic-card p-5">
         <form onSubmit={handleSaveEdit} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
             <div className="sm:col-span-4">
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                {t("Version Tag")}{' '}<span className="text-secondary">*</span>
+              <label className="block text-xs font-semibold text-fg mb-1.5">
+                {t("Version Tag")}{' '}<span className="text-primary">*</span>
               </label>
-              <input type="text" required value={editForm.version} onChange={(e: any) => setEditForm({ ...editForm, version: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white font-mono focus:outline-none focus:border-slate-800"/>
+              <input type="text" required value={editForm.version} onChange={(e: any) => setEditForm({ ...editForm, version: e.target.value })} className="input-style px-3 py-1.5 text-xs font-mono"/>
             </div>
 
             <div className="sm:col-span-4">
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-semibold text-fg mb-1.5">
                 {t("Release Date")}</label>
-              <input type="date" value={editForm.release_date} onChange={(e: any) => setEditForm({ ...editForm, release_date: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white font-mono focus:outline-none focus:border-slate-800"/>
+              <input type="date" value={editForm.release_date} onChange={(e: any) => setEditForm({ ...editForm, release_date: e.target.value })} className="input-style px-3 py-1.5 text-xs font-mono"/>
             </div>
 
             <div className="sm:col-span-4 flex items-end pb-1">
               <label className="inline-flex items-center gap-2 cursor-pointer select-none">
-                <input type="checkbox" checked={editForm.is_published} onChange={(e: any) => setEditForm({ ...editForm, is_published: e.target.checked })} className="rounded border-slate-300 dark:border-slate-700 text-slate-900 focus:ring-slate-900 w-4 h-4 cursor-pointer"/>
-                <span className="text-xs text-slate-700 dark:text-slate-300 font-normal">
+                <input type="checkbox" checked={editForm.is_published} onChange={(e: any) => setEditForm({ ...editForm, is_published: e.target.checked })} className="rounded border-border text-primary focus:ring-primary w-4 h-4 cursor-pointer"/>
+                <span className="text-xs text-fg font-normal">
                   {t("Published publicly")}</span>
               </label>
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              {t("Release Title")}{' '}<span className="text-secondary">*</span>
+            <label className="block text-xs font-semibold text-fg mb-1.5">
+              {t("Release Title")}{' '}<span className="text-primary">*</span>
             </label>
-            <input type="text" required value={editForm.title} onChange={(e: any) => setEditForm({ ...editForm, title: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
+            <input type="text" required value={editForm.title} onChange={(e: any) => setEditForm({ ...editForm, title: e.target.value })} className="input-style px-3 py-1.5 text-xs"/>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-xs font-semibold text-fg mb-1.5">
               {t("Release Summary")}</label>
-            <textarea rows={3} value={editForm.description} onChange={(e: any) => setEditForm({ ...editForm, description: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded p-3 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800 leading-relaxed font-sans"/>
+            <textarea rows={3} value={editForm.description} onChange={(e: any) => setEditForm({ ...editForm, description: e.target.value })} className="input-style p-3 text-xs leading-relaxed font-sans"/>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-xs font-semibold text-fg mb-1.5">
               {t("Changelog / Detailed Release Notes")}</label>
-            <textarea rows={6} value={editForm.changelog} onChange={(e: any) => setEditForm({ ...editForm, changelog: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded p-3 text-xs text-slate-900 dark:text-white font-mono focus:outline-none focus:border-slate-800 leading-relaxed"/>
+            <textarea rows={6} value={editForm.changelog} onChange={(e: any) => setEditForm({ ...editForm, changelog: e.target.value })} className="input-style p-3 text-xs font-mono leading-relaxed"/>
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
-            <Link href="/developer/updates" className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 hover:bg-slate-50 text-xs font-medium">
+          <div className="flex justify-end gap-2 pt-3 border-t border-border">
+            <Link href="/developer/updates" className="magic-btn-secondary px-3 py-1.5 text-xs">
               {t("Cancel")}</Link>
-            <button type="submit" disabled={saving} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium disabled:opacity-50 cursor-pointer">
+            <button type="submit" disabled={saving} className="magic-btn-primary px-3.5 py-1.5 text-xs disabled:opacity-50 cursor-pointer">
               {saving ? 'Saving...' : 'Save Changes'}
             </button>
           </div>

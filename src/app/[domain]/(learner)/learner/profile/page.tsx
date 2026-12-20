@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'react-hot-toast';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import useTranslation from 'next-translate/useTranslation';
+import { learnerFetch } from './api';
 
 export default function LearnerProfilePage() {
   const { t } = useTranslation('common');
@@ -22,7 +23,7 @@ export default function LearnerProfilePage() {
   useEffect(() => {
     const load = async () => {
       try {
-        const res = await fetch(getApiEndpoint('learner/me'));
+        const res = await learnerFetch(getApiEndpoint, 'learner/me');
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Failed to load profile');
         if (data.learner) {
@@ -53,7 +54,7 @@ export default function LearnerProfilePage() {
     }
     setSaving(true);
     try {
-      const res = await fetch(getApiEndpoint('learner/me'), {
+      const res = await learnerFetch(getApiEndpoint, 'learner/me', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -88,39 +89,39 @@ export default function LearnerProfilePage() {
   }
 
   return (
-    <div className="max-w-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-5">
-      <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
-        <h1 className="text-lg font-bold text-slate-900 dark:text-white">{t("Learner Account & Security")}</h1>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
-          {t("Learner ID")}{":"}{' '}<span className="font-mono font-semibold">{learner?.enrollment_uid}</span> {"• "}{t("Email")}{":"}{' '}{learner?.email}
+    <div className="max-w-xl magic-card p-6 space-y-5">
+      <div className="border-b border-border pb-4 space-y-1">
+        <h1 className="text-lg font-bold tracking-tight text-fg">{t("Learner Account & Security")}</h1>
+        <p className="text-xs text-fg-muted">
+          {t("Learner ID")}{":"}{' '}<span className="font-mono font-semibold text-fg tabular-nums">{learner?.enrollment_uid}</span> {"• "}{t("Email")}{":"}{' '}{learner?.email}
         </p>
       </div>
 
       <form onSubmit={handleSave} className="space-y-4">
-        <div className="space-y-1">
-          <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">{t("Full Name")}</label>
+        <div className="space-y-1.5">
+          <label className="text-xs font-semibold text-fg block">{t("Full Name")}</label>
           <input
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs text-slate-900 dark:text-white"
+            className="input-style text-xs"
             required
           />
         </div>
-        <div className="space-y-1">
-          <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">{t("Phone Number")}</label>
+        <div className="space-y-1.5">
+          <label className="text-xs font-semibold text-fg block">{t("Phone Number")}</label>
           <input
             type="text"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder={t("+880 1XXX-XXXXXX")}
-            className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs text-slate-900 dark:text-white"
+            className="input-style text-xs"
           />
         </div>
 
-        <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+        <div className="pt-4 border-t border-border space-y-3">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-bold text-slate-700 dark:text-slate-200">Change Password (optional)</p>
+            <p className="text-xs font-bold text-fg">Change Password (optional)</p>
             <button
               type="button"
               onClick={() => setShowPasswords((v) => !v)}
@@ -129,24 +130,24 @@ export default function LearnerProfilePage() {
               {showPasswords ? 'Hide Passwords' : 'Show Passwords'}
             </button>
           </div>
-          <div className="space-y-1">
-            <label className="text-xs text-slate-500 block">{t("Current Password")}</label>
+          <div className="space-y-1.5">
+            <label className="text-xs text-fg-muted block">{t("Current Password")}</label>
             <input
               type={showPasswords ? 'text' : 'password'}
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               placeholder={t("Required when changing password")}
-              className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs text-slate-900 dark:text-white"
+              className="input-style text-xs"
             />
           </div>
-          <div className="space-y-1">
-            <label className="text-xs text-slate-500 block">{t("New Password")}</label>
+          <div className="space-y-1.5">
+            <label className="text-xs text-fg-muted block">{t("New Password")}</label>
             <input
               type={showPasswords ? 'text' : 'password'}
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder={t("Minimum 6 characters")}
-              className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs text-slate-900 dark:text-white"
+              className="input-style text-xs"
             />
           </div>
         </div>
@@ -154,7 +155,7 @@ export default function LearnerProfilePage() {
         <button
           type="submit"
           disabled={saving}
-          className="px-5 py-2.5 min-w-[120px] flex items-center justify-center rounded-lg bg-primary hover:bg-primary-dark disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
+          className="magic-btn-primary min-w-[128px] text-xs cursor-pointer disabled:opacity-50"
         >
           {saving ? <div className="loader loader-sm loader-white" /> : 'Save Changes'}
         </button>

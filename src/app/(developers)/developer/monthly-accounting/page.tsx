@@ -129,7 +129,7 @@ export default function MonthlyAccountingPage() {
     setLoading(true);
     try {
       const res = await fetch(
-        `/api/marketing/developer/monthly-accounting?month=${encodeURIComponent(selectedMonth)}`
+        `/api/developer/monthly-accounting?month=${encodeURIComponent(selectedMonth)}`
       );
       const data = await res.json();
       if (data.success) {
@@ -175,7 +175,7 @@ export default function MonthlyAccountingPage() {
 
     setSubmittingDistribute(true);
     try {
-      const res = await fetch('/api/marketing/developer/dividends/distribute', {
+      const res = await fetch('/api/developer/dividends/distribute', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -245,16 +245,16 @@ export default function MonthlyAccountingPage() {
   );
 
   return (
-    <div className="w-full space-y-4 text-xs text-slate-800 dark:text-slate-200">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs">
+    <div className="w-full space-y-4 text-xs text-fg">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 magic-card p-4">
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+          <div className="p-2 rounded-lg bg-surface-muted border border-border text-fg">
             <CalendarRange className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-xl sm:text-2xl font-medium text-slate-900 dark:text-white tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-semibold text-fg tracking-tight">
               {__t("Monthly Financial Statements & Profit Allocation")}</h1>
-            <p className="text-xs font-normal text-slate-500 dark:text-slate-400">
+            <p className="text-xs font-normal text-fg-muted">
               {__t("Track monthly sales, salaries, custom expenses, investments, and shareholder profit sharing.")}</p>
           </div>
         </div>
@@ -263,7 +263,7 @@ export default function MonthlyAccountingPage() {
           <div className="flex items-center gap-2">
             <label
               htmlFor="accountingMonthPicker"
-              className="text-[11px] font-medium text-slate-500 uppercase tracking-wider"
+              className="text-[11px] font-medium text-fg-muted uppercase tracking-wider"
             >
               {__t("Month")}</label>
             <input
@@ -271,31 +271,31 @@ export default function MonthlyAccountingPage() {
               type="month"
               value={selectedMonth}
               onChange={(e) => setSelectedMonth(e.target.value)}
-              className="px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-400"
+              className="input-style w-auto py-1.5 text-xs tabular-nums"
             />
           </div>
           <button
             type="button"
             onClick={fetchAccounting}
             disabled={loading}
-            className="px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-normal cursor-pointer flex items-center gap-1.5"
+            className="magic-btn-secondary px-3 py-1.5 text-xs cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             {__t("Refresh")}</button>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5 border-b border-slate-200 dark:border-slate-800 pb-2">
+      <div className="flex flex-wrap items-center gap-1.5 border-b border-border pb-2">
         {FINANCE_TABS.map((tab) => {
           const isActive = tab.href === '/developer/monthly-accounting';
           return (
             <Link
               key={tab.href}
               href={tab.href}
-              className={`px-3 py-1.5 rounded text-xs font-medium transition-colors ${
+              className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
                 isActive
-                  ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                  : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  ? 'bg-primary text-light'
+                  : 'text-fg-muted hover:text-fg hover:bg-surface-hover'
               }`}
             >
               {tab.label}
@@ -306,10 +306,10 @@ export default function MonthlyAccountingPage() {
 
       {message && (
         <div
-          className={`flex items-center justify-between gap-2 px-4 py-2.5 rounded border text-xs font-normal ${
+          className={`flex items-center justify-between gap-2 px-4 py-2.5 rounded-lg border text-xs font-normal ${
             message.type === 'success'
-              ? 'bg-primary/10 border-primary/25 text-primary dark:bg-primary/90 dark:border-primary dark:text-primary/80'
-              : 'bg-secondary/10 border-secondary/25 text-secondary dark:bg-secondary/90 dark:border-secondary dark:text-secondary/80'
+              ? 'bg-secondary-soft border-secondary-border text-secondary'
+              : 'bg-primary-soft border-primary-border text-primary'
           }`}
         >
           <div className="flex items-center gap-2">
@@ -323,7 +323,7 @@ export default function MonthlyAccountingPage() {
           <button
             type="button"
             onClick={() => setMessage(null)}
-            className="text-slate-500 hover:text-slate-700 dark:text-slate-400 cursor-pointer"
+            className="text-fg-muted hover:text-fg cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -331,72 +331,72 @@ export default function MonthlyAccountingPage() {
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+        <div className="magic-card p-4 space-y-1">
+          <div className="flex items-center justify-between text-fg-muted">
             <span className="text-xs font-normal">{__t("Package Sales")}</span>
-            <TrendingUp className="w-3.5 h-3.5 text-primary" />
+            <TrendingUp className="w-3.5 h-3.5 text-secondary" />
           </div>
-          <div className="text-lg font-medium text-primary dark:text-primary">
+          <div className="text-lg font-semibold text-secondary tabular-nums">
             {__t("BDT")}{' '}{Number(summary?.total_sales || 0).toLocaleString()}
           </div>
-          <p className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
+          <p className="text-[11px] font-normal text-fg-subtle tabular-nums">
             {summary?.sales_count || 0} {__t("completed orders")}</p>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+        <div className="magic-card p-4 space-y-1">
+          <div className="flex items-center justify-between text-fg-muted">
             <span className="text-xs font-normal">{__t("Total Expenses")}</span>
-            <TrendingDown className="w-3.5 h-3.5 text-secondary" />
+            <TrendingDown className="w-3.5 h-3.5 text-primary" />
           </div>
-          <div className="text-lg font-medium text-secondary dark:text-secondary">
+          <div className="text-lg font-semibold text-primary tabular-nums">
             {__t("BDT")}{' '}{Number(summary?.total_expenses || 0).toLocaleString()}
           </div>
-          <p className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
+          <p className="text-[11px] font-normal text-fg-subtle tabular-nums">
             {__t("Salary")}{":"}{' '}{Number(summary?.salary_expenses || 0).toLocaleString()} {"| "}{__t("Custom")}{":"}{' '}
             {Number(summary?.custom_expenses || 0).toLocaleString()}
           </p>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+        <div className="magic-card p-4 space-y-1">
+          <div className="flex items-center justify-between text-fg-muted">
             <span className="text-xs font-normal">{__t("External Investments")}</span>
             <Coins className="w-3.5 h-3.5" />
           </div>
-          <div className="text-lg font-medium text-slate-900 dark:text-white">
+          <div className="text-lg font-semibold text-fg tabular-nums">
             {__t("BDT")}{' '}{Number(summary?.external_investments || 0).toLocaleString()}
           </div>
-          <p className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
+          <p className="text-[11px] font-normal text-fg-subtle tabular-nums">
             {__t("Reinvested: BDT")}{' '}{Number(summary?.reinvested_dividends || 0).toLocaleString()}
           </p>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+        <div className="magic-card p-4 space-y-1">
+          <div className="flex items-center justify-between text-fg-muted">
             <span className="text-xs font-normal">{__t("Net Operating Profit")}</span>
             <PieChart className="w-3.5 h-3.5" />
           </div>
           <div
-            className={`text-lg font-medium ${
+            className={`text-lg font-semibold tabular-nums ${
               Number(summary?.net_operating_profit || 0) >= 0
-                ? 'text-primary dark:text-primary'
-                : 'text-secondary dark:text-secondary'
+                ? 'text-secondary'
+                : 'text-primary'
             }`}
           >
             {__t("BDT")}{' '}{Number(summary?.net_operating_profit || 0).toLocaleString()}
           </div>
-          <p className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
+          <p className="text-[11px] font-normal text-fg-subtle">
             {__t("Sales minus operating expenses")}</p>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+        <div className="magic-card p-4 space-y-1">
+          <div className="flex items-center justify-between text-fg-muted">
             <span className="text-xs font-normal">{__t("Distributable Remaining")}</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </div>
-          <div className="text-lg font-medium text-slate-900 dark:text-white">
+          <div className="text-lg font-semibold text-fg tabular-nums">
             {__t("BDT")}{' '}{Number(summary?.distributable_remaining || 0).toLocaleString()}
           </div>
-          <p className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
+          <p className="text-[11px] font-normal text-fg-subtle tabular-nums">
             {__t("Distributed: BDT")}{' '}{Number(summary?.dividends_paid || 0).toLocaleString()}
           </p>
         </div>
@@ -405,14 +405,14 @@ export default function MonthlyAccountingPage() {
       {distributingShareholder && (
         <form
           onSubmit={handleDistributeProfit}
-          className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 shadow-xs space-y-4"
+          className="magic-card p-5 space-y-4"
         >
-          <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+          <div className="flex items-center justify-between border-b border-border pb-3">
             <div>
-              <h2 className="text-sm font-medium text-slate-900 dark:text-white">
+              <h2 className="text-sm font-semibold text-fg tracking-tight">
                 {__t("Distribute Profit for")}{' '}{distributingShareholder.name} ({selectedMonth})
               </h2>
-              <p className="text-xs font-normal text-slate-500 dark:text-slate-400">
+              <p className="text-xs font-normal text-fg-muted tabular-nums">
                 {__t("Equity Share")}{":"}{' '}{Number(distributingShareholder.share_percentage).toFixed(2)}{"% | "}{__t("Remaining Pool: BDT")}{' '}
                 {Number(distributingShareholder.remaining_allocation ?? distributingShareholder.remaining_entitlement ?? 0).toLocaleString()}
               </p>
@@ -420,7 +420,7 @@ export default function MonthlyAccountingPage() {
             <button
               type="button"
               onClick={() => setDistributingShareholder(null)}
-              className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 cursor-pointer"
+              className="text-fg-subtle hover:text-fg cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -428,12 +428,12 @@ export default function MonthlyAccountingPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
-              <label className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-medium text-fg-muted uppercase tracking-wider mb-1">
                 {__t("Distribution Mode")}</label>
               <select
                 value={distributeAction}
                 onChange={(e) => setDistributeAction(e.target.value as 'payout' | 'reinvest')}
-                className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-400"
+                className="input-style text-xs"
               >
                 <option value="payout">Cash Payout (Outflow)</option>
                 <option value="reinvest">Reinvest into Equity (Adjust Shares)</option>
@@ -441,7 +441,7 @@ export default function MonthlyAccountingPage() {
             </div>
 
             <div>
-              <label className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-medium text-fg-muted uppercase tracking-wider mb-1">
                 Amount (BDT)
               </label>
               <input
@@ -451,18 +451,18 @@ export default function MonthlyAccountingPage() {
                 required
                 value={distributeAmount}
                 onChange={(e) => setDistributeAmount(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-400"
+                className="input-style text-xs font-mono tabular-nums"
               />
             </div>
 
             {distributeAction === 'payout' && (
               <div>
-                <label className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-medium text-fg-muted uppercase tracking-wider mb-1">
                   {__t("Payout Method")}</label>
                 <select
                   value={distributeMethod}
                   onChange={(e) => setDistributeMethod(e.target.value)}
-                  className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-400"
+                  className="input-style text-xs"
                 >
                   <option value="bank_transfer">{__t("Bank Transfer")}</option>
                   <option value="bkash">{__t("bKash")}</option>
@@ -473,28 +473,28 @@ export default function MonthlyAccountingPage() {
             )}
 
             <div className={distributeAction === 'reinvest' ? 'sm:col-span-2' : ''}>
-              <label className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-medium text-fg-muted uppercase tracking-wider mb-1">
                 {__t("Notes")}</label>
               <input
                 type="text"
                 value={distributeNotes}
                 onChange={(e) => setDistributeNotes(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-400"
+                className="input-style text-xs"
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
             <button
               type="button"
               onClick={() => setDistributingShareholder(null)}
-              className="px-3.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-normal hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+              className="magic-btn-secondary px-3.5 py-1.5 text-xs cursor-pointer"
             >
               {__t("Cancel")}</button>
             <button
               type="submit"
               disabled={submittingDistribute}
-              className="px-4 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 text-xs font-medium cursor-pointer disabled:opacity-50"
+              className="magic-btn-primary px-4 py-1.5 text-xs cursor-pointer disabled:opacity-50"
             >
               {submittingDistribute
                 ? 'Processing...'
@@ -506,22 +506,22 @@ export default function MonthlyAccountingPage() {
         </form>
       )}
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-4">
+      <div className="magic-card p-4 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
           <div className="w-full lg:max-w-md">
             <label
               htmlFor="accountingSearch"
-              className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1"
+              className="block text-[11px] font-medium text-fg-muted uppercase tracking-wider mb-1"
             >
               {__t("Search Financial Records")}</label>
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-fg-subtle absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 id="accountingSearch"
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-8 pr-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-normal text-slate-900 dark:text-white focus:outline-none focus:border-slate-400"
+                className="input-style pl-8 pr-3 py-1.5 text-xs"
               />
             </div>
           </div>
@@ -541,10 +541,10 @@ export default function MonthlyAccountingPage() {
                 key={t.id}
                 type="button"
                 onClick={() => setActiveTab(t.id)}
-                className={`px-3 py-1.5 rounded text-xs font-medium cursor-pointer ${
+                className={`px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer tabular-nums ${
                   activeTab === t.id
-                    ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                    : 'border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                    ? 'bg-primary text-light'
+                    : 'border border-border text-fg-muted hover:text-fg hover:bg-surface-hover'
                 }`}
               >
                 {t.label}
@@ -553,11 +553,11 @@ export default function MonthlyAccountingPage() {
           </div>
         </div>
 
-        <div className="overflow-x-auto border-t border-slate-100 dark:border-slate-800 pt-2">
+        <div className="overflow-x-auto border-t border-border pt-2">
           {activeTab === 'allocations' && (
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] font-medium text-slate-500 uppercase tracking-wider">
+                <tr className="border-b border-border bg-bg-subtle text-[11px] font-medium text-fg-muted uppercase tracking-wider">
                   <th className="py-2.5 px-3">{__t("Shareholder")}</th>
                   <th className="py-2.5 px-3 text-right">{__t("Share")}{" %"}</th>
                   <th className="py-2.5 px-3 text-right">{__t("Capital Invested")}</th>
@@ -567,51 +567,51 @@ export default function MonthlyAccountingPage() {
                   <th className="py-2.5 px-3 text-right">{__t("Action")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+              <tbody className="divide-y divide-border">
                 {loading ? (
                   <tr>
-                    <td colSpan={7} className="py-8 text-center text-slate-500 font-normal">
+                    <td colSpan={7} className="py-8 text-center text-fg-muted font-normal">
                       {__t("Calculating profit allocations...")}</td>
                   </tr>
                 ) : filteredAllocations.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="py-8 text-center text-slate-500 font-normal">
+                    <td colSpan={7} className="py-8 text-center text-fg-muted font-normal">
                       {__t("No shareholder allocations found.")}</td>
                   </tr>
                 ) : (
                   filteredAllocations.map((alloc, idx) => (
                     <tr
                       key={`alloc-${alloc.shareholder_id ?? alloc.id ?? idx}`}
-                      className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors"
+                      className="hover:bg-surface-hover transition-colors"
                     >
                       <td className="py-2.5 px-3">
-                        <div className="font-medium text-slate-900 dark:text-white">
+                        <div className="font-medium text-fg">
                           {alloc.name}
                         </div>
-                        <div className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
+                        <div className="text-[11px] font-normal text-fg-muted">
                           {alloc.email || '-'}
                         </div>
                       </td>
-                      <td className="py-2.5 px-3 text-right font-medium text-slate-900 dark:text-white">
+                      <td className="py-2.5 px-3 text-right font-mono font-medium text-fg tabular-nums">
                         {Number(alloc.share_percentage || 0).toFixed(2)}%
                       </td>
-                      <td className="py-2.5 px-3 text-right font-normal text-slate-600 dark:text-slate-300">
+                      <td className="py-2.5 px-3 text-right font-mono font-normal text-fg-muted tabular-nums">
                         {__t("BDT")}{' '}{Number(alloc.invested_amount ?? alloc.total_invested ?? 0).toLocaleString()}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-medium text-primary dark:text-primary">
+                      <td className="py-2.5 px-3 text-right font-mono font-semibold text-secondary tabular-nums">
                         {__t("BDT")}{' '}{Number(alloc.allocated_profit ?? alloc.share_of_month_profit ?? 0).toLocaleString()}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-normal text-slate-600 dark:text-slate-300">
+                      <td className="py-2.5 px-3 text-right font-mono font-normal text-fg-muted tabular-nums">
                         {__t("BDT")}{' '}{Number(alloc.paid_or_reinvested ?? alloc.settled_this_month ?? 0).toLocaleString()}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-medium text-slate-900 dark:text-white">
+                      <td className="py-2.5 px-3 text-right font-mono font-semibold text-fg tabular-nums">
                         {__t("BDT")}{' '}{Number(alloc.remaining_allocation ?? alloc.remaining_entitlement ?? 0).toLocaleString()}
                       </td>
                       <td className="py-2.5 px-3 text-right">
                         <button
                           type="button"
                           onClick={() => openDistributePanel(alloc)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-[11px] font-medium cursor-pointer"
+                          className="magic-btn-secondary inline-flex items-center gap-1 px-2.5 py-1 text-[11px] cursor-pointer"
                         >
                           <Send className="w-3 h-3" />
                           {__t("Distribute")}</button>
@@ -626,7 +626,7 @@ export default function MonthlyAccountingPage() {
           {activeTab === 'history' && (
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] font-medium text-slate-500 uppercase tracking-wider">
+                <tr className="border-b border-border bg-bg-subtle text-[11px] font-medium text-fg-muted uppercase tracking-wider">
                   <th className="py-2.5 px-3">{__t("Month")}</th>
                   <th className="py-2.5 px-3 text-right">{__t("Sales")}</th>
                   <th className="py-2.5 px-3 text-right">{__t("Expenses")}</th>
@@ -636,41 +636,41 @@ export default function MonthlyAccountingPage() {
                   <th className="py-2.5 px-3 text-right">{__t("Open")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+              <tbody className="divide-y divide-border">
                 {filteredHistory.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="py-8 text-center text-slate-500 font-normal">
+                    <td colSpan={7} className="py-8 text-center text-fg-muted font-normal">
                       {__t("No monthly summaries available.")}</td>
                   </tr>
                 ) : (
                   filteredHistory.map((m, idx) => (
                     <tr
                       key={`hist-${m.month ?? idx}`}
-                      className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors"
+                      className="hover:bg-surface-hover transition-colors"
                     >
-                      <td className="py-2.5 px-3 font-medium text-slate-900 dark:text-white">
+                      <td className="py-2.5 px-3 font-medium text-fg tabular-nums">
                         {m.month}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-normal text-primary dark:text-primary">
+                      <td className="py-2.5 px-3 text-right font-mono font-normal text-secondary tabular-nums">
                         {__t("BDT")}{' '}{Number(m.total_sales || 0).toLocaleString()}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-normal text-secondary dark:text-secondary">
+                      <td className="py-2.5 px-3 text-right font-mono font-normal text-primary tabular-nums">
                         {__t("BDT")}{' '}{Number(m.total_expenses || 0).toLocaleString()}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-normal text-slate-600 dark:text-slate-300">
+                      <td className="py-2.5 px-3 text-right font-mono font-normal text-fg-muted tabular-nums">
                         {__t("BDT")}{' '}{Number(m.external_investments || 0).toLocaleString()}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-medium text-slate-900 dark:text-white">
+                      <td className="py-2.5 px-3 text-right font-mono font-semibold text-fg tabular-nums">
                         {__t("BDT")}{' '}{Number(m.net_operating_profit || 0).toLocaleString()}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-normal text-slate-600 dark:text-slate-300">
+                      <td className="py-2.5 px-3 text-right font-mono font-normal text-fg-muted tabular-nums">
                         {__t("BDT")}{' '}{Number(m.dividends_paid || 0).toLocaleString()}
                       </td>
                       <td className="py-2.5 px-3 text-right">
                         <button
                           type="button"
                           onClick={() => setSelectedMonth(m.month)}
-                          className="px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-[11px] font-medium cursor-pointer"
+                          className="magic-btn-secondary px-2.5 py-1 text-[11px] cursor-pointer"
                         >
                           {__t("Select")}</button>
                       </td>
@@ -684,7 +684,7 @@ export default function MonthlyAccountingPage() {
           {activeTab === 'sales' && (
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] font-medium text-slate-500 uppercase tracking-wider">
+                <tr className="border-b border-border bg-bg-subtle text-[11px] font-medium text-fg-muted uppercase tracking-wider">
                   <th className="py-2.5 px-3">{__t("Date")}</th>
                   <th className="py-2.5 px-3">{__t("Package")}</th>
                   <th className="py-2.5 px-3">{__t("Creator")}</th>
@@ -693,10 +693,10 @@ export default function MonthlyAccountingPage() {
                   <th className="py-2.5 px-3">{__t("Status")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+              <tbody className="divide-y divide-border">
                 {filteredSales.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-8 text-center text-slate-500 font-normal">
+                    <td colSpan={6} className="py-8 text-center text-fg-muted font-normal">
                       {__t("No package sales recorded for")}{' '}{selectedMonth}.
                     </td>
                   </tr>
@@ -704,25 +704,25 @@ export default function MonthlyAccountingPage() {
                   filteredSales.map((s: any, idx) => (
                     <tr
                       key={`sale-${s.id ?? idx}`}
-                      className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors"
+                      className="hover:bg-surface-hover transition-colors"
                     >
-                      <td className="py-2.5 px-3 font-normal text-slate-600 dark:text-slate-400">
+                      <td className="py-2.5 px-3 font-normal text-fg-muted tabular-nums">
                         {new Date(s.created_at || s.settled_at || Date.now()).toLocaleDateString()}
                       </td>
-                      <td className="py-2.5 px-3 font-medium text-slate-900 dark:text-white">
+                      <td className="py-2.5 px-3 font-medium text-fg">
                         {s.package_name || '-'}
                       </td>
-                      <td className="py-2.5 px-3 font-normal text-slate-600 dark:text-slate-300">
+                      <td className="py-2.5 px-3 font-normal text-fg-muted">
                         {s.creator_email || '-'}
                       </td>
-                      <td className="py-2.5 px-3 font-normal text-slate-600 dark:text-slate-300 uppercase">
+                      <td className="py-2.5 px-3 font-normal text-fg-muted uppercase">
                         {s.payment_method || '-'}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-medium text-primary dark:text-primary">
+                      <td className="py-2.5 px-3 text-right font-mono font-semibold text-secondary tabular-nums">
                         {s.currency || 'BDT'} {Number(s.amount || 0).toLocaleString()}
                       </td>
                       <td className="py-2.5 px-3">
-                        <span className="px-2 py-0.5 rounded border border-primary/25 dark:border-primary bg-primary/10 dark:bg-primary/90 text-primary dark:text-primary/80 text-[11px] font-medium capitalize">
+                        <span className="magic-pill-secondary text-[11px] capitalize">
                           {s.status || 'completed'}
                         </span>
                       </td>
@@ -736,7 +736,7 @@ export default function MonthlyAccountingPage() {
           {activeTab === 'expenses' && (
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] font-medium text-slate-500 uppercase tracking-wider">
+                <tr className="border-b border-border bg-bg-subtle text-[11px] font-medium text-fg-muted uppercase tracking-wider">
                   <th className="py-2.5 px-3">{__t("Date")}</th>
                   <th className="py-2.5 px-3">{__t("Title")}</th>
                   <th className="py-2.5 px-3">{__t("Category")}</th>
@@ -744,10 +744,10 @@ export default function MonthlyAccountingPage() {
                   <th className="py-2.5 px-3">{__t("Status")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+              <tbody className="divide-y divide-border">
                 {filteredExpenses.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-8 text-center text-slate-500 font-normal">
+                    <td colSpan={5} className="py-8 text-center text-fg-muted font-normal">
                       {__t("No expenses recorded for")}{' '}{selectedMonth}.
                     </td>
                   </tr>
@@ -755,24 +755,24 @@ export default function MonthlyAccountingPage() {
                   filteredExpenses.map((ex: any, idx) => (
                     <tr
                       key={`exp-${ex.id ?? idx}`}
-                      className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors"
+                      className="hover:bg-surface-hover transition-colors"
                     >
-                      <td className="py-2.5 px-3 font-normal text-slate-600 dark:text-slate-400">
+                      <td className="py-2.5 px-3 font-normal text-fg-muted tabular-nums">
                         {ex.expense_date || ex.transaction_date || ex.created_at
                           ? new Date(ex.expense_date || ex.transaction_date || ex.created_at || '').toLocaleDateString()
                           : '-'}
                       </td>
-                      <td className="py-2.5 px-3 font-medium text-slate-900 dark:text-white">
+                      <td className="py-2.5 px-3 font-medium text-fg">
                         {ex.title || ex.expense_title || '-'}
                       </td>
-                      <td className="py-2.5 px-3 font-normal text-slate-600 dark:text-slate-300 capitalize">
+                      <td className="py-2.5 px-3 font-normal text-fg-muted capitalize">
                         {ex.category || ex.expense_category || '-'}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-medium text-secondary dark:text-secondary">
+                      <td className="py-2.5 px-3 text-right font-mono font-semibold text-primary tabular-nums">
                         {ex.currency || 'BDT'} {Number(ex.amount || 0).toLocaleString()}
                       </td>
                       <td className="py-2.5 px-3">
-                        <span className="px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[11px] font-normal capitalize">
+                        <span className="magic-pill text-[11px] capitalize">
                           {ex.status || 'recorded'}
                         </span>
                       </td>
@@ -786,17 +786,17 @@ export default function MonthlyAccountingPage() {
           {activeTab === 'investments' && (
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] font-medium text-slate-500 uppercase tracking-wider">
+                <tr className="border-b border-border bg-bg-subtle text-[11px] font-medium text-fg-muted uppercase tracking-wider">
                   <th className="py-2.5 px-3">{__t("Date")}</th>
                   <th className="py-2.5 px-3">{__t("Shareholder")}</th>
                   <th className="py-2.5 px-3">{__t("Type")}</th>
                   <th className="py-2.5 px-3 text-right">{__t("Amount")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+              <tbody className="divide-y divide-border">
                 {filteredInvestments.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="py-8 text-center text-slate-500 font-normal">
+                    <td colSpan={4} className="py-8 text-center text-fg-muted font-normal">
                       {__t("No capital investments recorded for")}{' '}{selectedMonth}.
                     </td>
                   </tr>
@@ -804,18 +804,18 @@ export default function MonthlyAccountingPage() {
                   filteredInvestments.map((inv: any, idx) => (
                     <tr
                       key={`inv-${inv.id ?? idx}`}
-                      className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors"
+                      className="hover:bg-surface-hover transition-colors"
                     >
-                      <td className="py-2.5 px-3 font-normal text-slate-600 dark:text-slate-400">
+                      <td className="py-2.5 px-3 font-normal text-fg-muted tabular-nums">
                         {new Date(inv.investment_date || inv.created_at || Date.now()).toLocaleDateString()}
                       </td>
-                      <td className="py-2.5 px-3 font-medium text-slate-900 dark:text-white">
+                      <td className="py-2.5 px-3 font-medium text-fg">
                         {inv.shareholder_name || '-'}
                       </td>
-                      <td className="py-2.5 px-3 font-normal text-slate-600 dark:text-slate-300 capitalize">
+                      <td className="py-2.5 px-3 font-normal text-fg-muted capitalize">
                         {(inv.investment_type || 'capital_injection').replace('_', ' ')}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-medium text-primary dark:text-primary">
+                      <td className="py-2.5 px-3 text-right font-mono font-semibold text-secondary tabular-nums">
                         {inv.currency || 'BDT'} {Number(inv.amount ?? inv.investment_amount ?? 0).toLocaleString()}
                       </td>
                     </tr>
@@ -828,7 +828,7 @@ export default function MonthlyAccountingPage() {
           {activeTab === 'dividends' && (
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] font-medium text-slate-500 uppercase tracking-wider">
+                <tr className="border-b border-border bg-bg-subtle text-[11px] font-medium text-fg-muted uppercase tracking-wider">
                   <th className="py-2.5 px-3">{__t("Date")}</th>
                   <th className="py-2.5 px-3">{__t("Shareholder")}</th>
                   <th className="py-2.5 px-3">{__t("Action")}</th>
@@ -836,10 +836,10 @@ export default function MonthlyAccountingPage() {
                   <th className="py-2.5 px-3 text-right">{__t("Amount")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+              <tbody className="divide-y divide-border">
                 {filteredDividends.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-8 text-center text-slate-500 font-normal">
+                    <td colSpan={5} className="py-8 text-center text-fg-muted font-normal">
                       {__t("No profit distributions recorded for")}{' '}{selectedMonth}.
                     </td>
                   </tr>
@@ -847,23 +847,23 @@ export default function MonthlyAccountingPage() {
                   filteredDividends.map((div: any, idx) => (
                     <tr
                       key={`div-${div.id ?? idx}`}
-                      className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors"
+                      className="hover:bg-surface-hover transition-colors"
                     >
-                      <td className="py-2.5 px-3 font-normal text-slate-600 dark:text-slate-400">
+                      <td className="py-2.5 px-3 font-normal text-fg-muted tabular-nums">
                         {new Date(div.created_at || Date.now()).toLocaleDateString()}
                       </td>
-                      <td className="py-2.5 px-3 font-medium text-slate-900 dark:text-white">
+                      <td className="py-2.5 px-3 font-medium text-fg">
                         {div.shareholder_name || '-'}
                       </td>
                       <td className="py-2.5 px-3">
-                        <span className="px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[11px] font-medium capitalize">
+                        <span className="magic-pill text-[11px] capitalize">
                           {div.action || div.withdraw_type || 'dividend'}
                         </span>
                       </td>
-                      <td className="py-2.5 px-3 font-normal text-slate-600 dark:text-slate-300 capitalize">
+                      <td className="py-2.5 px-3 font-normal text-fg-muted capitalize">
                         {(div.method || '-').replace('_', ' ')}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-medium text-slate-900 dark:text-white">
+                      <td className="py-2.5 px-3 text-right font-mono font-semibold text-fg tabular-nums">
                         {div.currency || 'BDT'} {Number(div.amount || 0).toLocaleString()}
                       </td>
                     </tr>

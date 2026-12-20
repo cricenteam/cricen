@@ -26,7 +26,7 @@ export default function AdminPaymentsPage() {
     const fetchPayments = async () => {
         try {
             setLoading(true);
-            const res = await fetch('/api/marketing/developer/payments');
+            const res = await fetch('/api/developer/payments');
             const data = await res.json();
             if (data.success) {
                 setPayments(data.records || []);
@@ -41,7 +41,7 @@ export default function AdminPaymentsPage() {
     };
     useEffect(() => {
         let ignore = false;
-        fetch('/api/marketing/developer/payments')
+        fetch('/api/developer/payments')
             .then((res: any) => res.json())
             .then((data: any) => {
             if (!ignore && data.success) {
@@ -68,7 +68,7 @@ export default function AdminPaymentsPage() {
         setUpdatingId(confirmPaidTarget.id);
         setErrorMessage('');
         try {
-            const res = await fetch('/api/marketing/developer/payments/manual-approve', {
+            const res = await fetch('/api/developer/payments/manual-approve', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -104,7 +104,7 @@ export default function AdminPaymentsPage() {
         setUpdatingId(editingPayment.id);
         setErrorMessage('');
         try {
-            const res = await fetch('/api/marketing/developer/payments', {
+            const res = await fetch('/api/developer/payments', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -138,7 +138,7 @@ export default function AdminPaymentsPage() {
         setDeletingId(id);
         setErrorMessage('');
         try {
-            const res = await fetch(`/api/marketing/developer/payments?id=${id}`, {
+            const res = await fetch(`/api/developer/payments?id=${id}`, {
                 method: 'DELETE',
             });
             const data = await res.json();
@@ -216,7 +216,7 @@ export default function AdminPaymentsPage() {
         </div>
       </div>
 
-      {showForm && (<PaymentForm apiEndpoint="/api/marketing/developer/payments" onSuccess={() => {
+      {showForm && (<PaymentForm apiEndpoint="/api/developer/payments" onSuccess={() => {
                 setShowForm(false);
                 fetchPayments();
             }} onCancel={() => setShowForm(false)}/>)}

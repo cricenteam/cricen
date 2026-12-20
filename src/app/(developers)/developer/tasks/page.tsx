@@ -45,7 +45,7 @@ export default function DeveloperTasksPage() {
                 params.append('priority', priorityFilter as any);
             if (assigneeFilter !== 'ALL')
                 params.append('assigned_to', assigneeFilter as any);
-            const res = await fetch(`/api/marketing/developer/tasks?${params.toString()}`);
+            const res = await fetch(`/api/developer/tasks?${params.toString()}`);
             const data = await res.json();
             if (data.success) {
                 setTasks(data.tasks || []);
@@ -63,7 +63,7 @@ export default function DeveloperTasksPage() {
     const openTaskDetail = async (task: any) => {
         setSelectedTask(task);
         try {
-            const res = await fetch(`/api/marketing/developer/tasks/${task.id}/comments`);
+            const res = await fetch(`/api/developer/tasks/${task.id}/comments`);
             const data = await res.json();
             if (data.success) {
                 setTaskComments(data.comments || []);
@@ -82,7 +82,7 @@ export default function DeveloperTasksPage() {
         e.preventDefault();
         try {
             setSavingTask(true);
-            const res = await fetch('/api/marketing/developer/tasks', {
+            const res = await fetch('/api/developer/tasks', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(createForm),
@@ -113,7 +113,7 @@ export default function DeveloperTasksPage() {
     };
     const handleUpdateStatus = async (taskId: any, newStatus: any) => {
         try {
-            const res = await fetch(`/api/marketing/developer/tasks/${taskId}`, {
+            const res = await fetch(`/api/developer/tasks/${taskId}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ status: newStatus }),
@@ -133,7 +133,7 @@ export default function DeveloperTasksPage() {
     const handleDeleteTask = async (taskId: any) => {
         
         try {
-            const res = await fetch(`/api/marketing/developer/tasks/${taskId}`, { method: 'DELETE' });
+            const res = await fetch(`/api/developer/tasks/${taskId}`, { method: 'DELETE' });
             const data = await res.json();
             if (data.success) {
                 if (selectedTask?.id === taskId)
@@ -154,7 +154,7 @@ export default function DeveloperTasksPage() {
             return;
         try {
             setPostingComment(true);
-            const res = await fetch(`/api/marketing/developer/tasks/${selectedTask.id}/comments`, {
+            const res = await fetch(`/api/developer/tasks/${selectedTask.id}/comments`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ comment: commentInput.trim() }),
@@ -175,7 +175,7 @@ export default function DeveloperTasksPage() {
     const handleDeleteComment = async (commentId: any) => {
         
         try {
-            const res = await fetch(`/api/marketing/developer/tasks/${selectedTask.id}/comments?comment_id=${commentId}`, {
+            const res = await fetch(`/api/developer/tasks/${selectedTask.id}/comments?comment_id=${commentId}`, {
                 method: 'DELETE',
             });
             const data = await res.json();
@@ -190,26 +190,26 @@ export default function DeveloperTasksPage() {
     const getPriorityStyle = (priority: any) => {
         switch (String(priority || '').toUpperCase()) {
             case 'URGENT':
-                return 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary dark:border-secondary';
+                return 'bg-primary-soft text-primary border-primary-border';
             case 'HIGH':
-                return 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary dark:border-secondary';
+                return 'bg-primary-soft text-primary border-primary-border';
             case 'MEDIUM':
-                return 'bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700';
+                return 'bg-secondary-soft text-secondary border-secondary-border';
             case 'LOW':
-                return 'bg-slate-50 text-slate-600 border-slate-200 dark:bg-slate-800/60 dark:text-slate-400 dark:border-slate-700';
+                return 'bg-surface-muted text-fg-muted border-border';
             default:
-                return 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700';
+                return 'bg-surface-muted text-fg-muted border-border';
         }
     };
     if (!isAuthorized && user) {
         return (<div className="min-h-[60vh] flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white dark:bg-slate-900 border border-secondary/25 dark:border-secondary rounded p-6 text-center">
-          <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-secondary/10 dark:bg-secondary/90 text-secondary flex items-center justify-center text-xl">
+        <div className="max-w-md w-full magic-card border-primary-border p-6 text-center">
+          <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-primary-soft text-primary border border-primary-border flex items-center justify-center text-xl">
             <FiShield />
           </div>
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white mb-1">{__t("Access Restricted")}</h2>
-          <p className="text-xs text-slate-500 mb-4">{__t("You require task management permissions to access this board.")}</p>
-          <Link href="/developer/overview" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-medium">
+          <h2 className="text-base font-semibold tracking-tight text-fg mb-1">{__t("Access Restricted")}</h2>
+          <p className="text-xs text-fg-muted mb-4">{__t("You require task management permissions to access this board.")}</p>
+          <Link href="/developer/overview" className="magic-btn-primary py-1.5 px-3 text-xs">
             <FiArrowLeft /> {__t("Return to Overview")}</Link>
         </div>
       </div>);
@@ -221,67 +221,67 @@ export default function DeveloperTasksPage() {
         { key: 'COMPLETED', label: 'Completed' },
     ];
     return (<div className="w-full space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 magic-card p-5">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <h1 className="text-base font-semibold text-slate-900 dark:text-white">
+            <h1 className="text-base font-semibold tracking-tight text-fg">
               {__t("Team Sprints & Task Board")}</h1>
 
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-fg-muted">
             {__t("Sprint tracking, task delegation, and cross-team comments for all platform developers.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="flex bg-slate-100 dark:bg-slate-800 p-0.5 rounded text-xs font-medium">
+          <div className="flex bg-surface-muted border border-border p-0.5 rounded-md text-xs font-medium">
             <button type="button" onClick={() => setViewMode('board')} className={`px-2.5 py-1 rounded transition-colors cursor-pointer ${viewMode === 'board'
-            ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs font-semibold'
-            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`}>
+            ? 'bg-surface text-fg shadow-xs font-semibold'
+            : 'text-fg-muted hover:text-fg'}`}>
               {__t("Kanban")}</button>
             <button type="button" onClick={() => setViewMode('list')} className={`px-2.5 py-1 rounded transition-colors cursor-pointer ${viewMode === 'list'
-            ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs font-semibold'
-            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`}>
+            ? 'bg-surface text-fg shadow-xs font-semibold'
+            : 'text-fg-muted hover:text-fg'}`}>
               {__t("List")}</button>
           </div>
 
-          <button type="button" onClick={() => fetchTasks(true)} className="p-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs cursor-pointer" title={__t("Refresh Tasks")}>
+          <button type="button" onClick={() => fetchTasks(true)} className="magic-btn-secondary p-1.5 text-xs cursor-pointer" title={__t("Refresh Tasks")}>
             <FiRefreshCw />
           </button>
 
-          {canManage && (<button type="button" onClick={() => setShowCreatePanel(!showCreatePanel)} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 text-xs font-medium transition-colors cursor-pointer inline-flex items-center gap-1.5">
+          {canManage && (<button type="button" onClick={() => setShowCreatePanel(!showCreatePanel)} className="magic-btn-primary py-1.5 px-3 text-xs cursor-pointer">
               <FiPlus />
               <span>{showCreatePanel ? 'Close Form' : 'New Task'}</span>
             </button>)}
         </div>
       </div>
 
-      {showCreatePanel && (<div className="bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
-          <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+      {showCreatePanel && (<div className="magic-card p-5 space-y-4">
+          <div className="flex items-center justify-between pb-2 border-b border-border">
             <div>
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{__t("Create New Team Task")}</h3>
-              <p className="text-[11px] text-slate-500">{__t("Add a ticket to the sprint board and assign to a developer")}</p>
+              <h3 className="text-sm font-semibold tracking-tight text-fg">{__t("Create New Team Task")}</h3>
+              <p className="text-[11px] text-fg-muted">{__t("Add a ticket to the sprint board and assign to a developer")}</p>
             </div>
-            <button type="button" onClick={() => setShowCreatePanel(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs cursor-pointer">
+            <button type="button" onClick={() => setShowCreatePanel(false)} className="text-fg-muted hover:text-fg text-xs cursor-pointer">
               {__t("Close")}</button>
           </div>
 
           <form onSubmit={handleCreateTask} className="space-y-3 text-xs">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-fg mb-1">
                 {__t("Task Title")}{" *"}</label>
-              <input type="text" required value={createForm.title} onChange={(e: any) => setCreateForm({ ...createForm, title: e.target.value })} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
+              <input type="text" required value={createForm.title} onChange={(e: any) => setCreateForm({ ...createForm, title: e.target.value })} className="input-style py-1.5 text-xs"/>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-fg mb-1">
                 {__t("Description & Acceptance Criteria")}</label>
-              <textarea rows={3} value={createForm.description} onChange={(e: any) => setCreateForm({ ...createForm, description: e.target.value })} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded p-3 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
+              <textarea rows={3} value={createForm.description} onChange={(e: any) => setCreateForm({ ...createForm, description: e.target.value })} className="input-style p-3 text-xs"/>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{__t("Priority")}</label>
-                <select value={createForm.priority} onChange={(e: any) => setCreateForm({ ...createForm, priority: e.target.value })} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none">
+                <label className="block text-xs font-medium text-fg mb-1">{__t("Priority")}</label>
+                <select value={createForm.priority} onChange={(e: any) => setCreateForm({ ...createForm, priority: e.target.value })} className="input-style py-1.5 text-xs">
                   <option value="LOW">{__t("Low")}</option>
                   <option value="MEDIUM">{__t("Medium")}</option>
                   <option value="HIGH">{__t("High")}</option>
@@ -290,13 +290,13 @@ export default function DeveloperTasksPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{__t("Due Date")}</label>
-                <input type="date" value={createForm.due_date} onChange={(e: any) => setCreateForm({ ...createForm, due_date: e.target.value })} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none font-mono"/>
+                <label className="block text-xs font-medium text-fg mb-1">{__t("Due Date")}</label>
+                <input type="date" value={createForm.due_date} onChange={(e: any) => setCreateForm({ ...createForm, due_date: e.target.value })} className="input-style py-1.5 text-xs font-mono"/>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{__t("Assign Developer")}</label>
-                <select value={createForm.assigned_to_developer_id} onChange={(e: any) => setCreateForm({ ...createForm, assigned_to_developer_id: e.target.value })} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none">
+                <label className="block text-xs font-medium text-fg mb-1">{__t("Assign Developer")}</label>
+                <select value={createForm.assigned_to_developer_id} onChange={(e: any) => setCreateForm({ ...createForm, assigned_to_developer_id: e.target.value })} className="input-style py-1.5 text-xs">
                   <option value="">{__t("Unassigned")}</option>
                   {developers.map((dev: any) => (<option key={dev.id} value={dev.id}>
                       {dev.name} ({dev.role || 'Developer'})
@@ -305,25 +305,25 @@ export default function DeveloperTasksPage() {
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-              <button type="button" onClick={() => setShowCreatePanel(false)} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium cursor-pointer">
+            <div className="flex justify-end gap-2 pt-3 border-t border-border">
+              <button type="button" onClick={() => setShowCreatePanel(false)} className="magic-btn-secondary py-1.5 px-3 text-xs cursor-pointer">
                 {__t("Cancel")}</button>
-              <button type="submit" disabled={savingTask} className="px-4 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 text-xs font-semibold disabled:opacity-50 cursor-pointer">
+              <button type="submit" disabled={savingTask} className="magic-btn-primary py-1.5 px-4 text-xs disabled:opacity-50 cursor-pointer">
                 {savingTask ? 'Creating...' : 'Create Task'}
               </button>
             </div>
           </form>
         </div>)}
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div className="magic-card p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-semibold text-slate-600 dark:text-slate-400">{__t("Filter")}{":"}</span>
-          <button type="button" onClick={() => setAssigneeFilter(assigneeFilter === 'me' ? 'ALL' : 'me')} className={`px-2.5 py-1 rounded font-medium transition-colors cursor-pointer ${assigneeFilter === 'me'
-            ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-            : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'}`}>
+          <span className="font-semibold text-fg-muted">{__t("Filter")}{":"}</span>
+          <button type="button" onClick={() => setAssigneeFilter(assigneeFilter === 'me' ? 'ALL' : 'me')} className={`px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer ${assigneeFilter === 'me'
+            ? 'bg-primary text-light'
+            : 'bg-surface-muted text-fg hover:bg-surface-hover border border-border'}`}>
             {__t("My Assigned Tasks")}</button>
 
-          <select aria-label={__t("Filter by Priority")} value={priorityFilter} onChange={(e: any) => setPriorityFilter(e.target.value)} className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1 text-xs text-slate-900 dark:text-white focus:outline-none">
+          <select aria-label={__t("Filter by Priority")} value={priorityFilter} onChange={(e: any) => setPriorityFilter(e.target.value)} className="input-style w-auto py-1 px-2.5 text-xs">
             <option value="ALL">{__t("All Priorities")}</option>
             <option value="URGENT">{__t("Urgent")}</option>
             <option value="HIGH">{__t("High")}</option>
@@ -331,7 +331,7 @@ export default function DeveloperTasksPage() {
             <option value="LOW">{__t("Low")}</option>
           </select>
 
-          <select aria-label={__t("Filter by Status")} value={statusFilter} onChange={(e: any) => setStatusFilter(e.target.value)} className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1 text-xs text-slate-900 dark:text-white focus:outline-none">
+          <select aria-label={__t("Filter by Status")} value={statusFilter} onChange={(e: any) => setStatusFilter(e.target.value)} className="input-style w-auto py-1 px-2.5 text-xs">
             <option value="ALL">{__t("All Statuses")}</option>
             <option value="TODO">{__t("To Do")}</option>
             <option value="IN_PROGRESS">{__t("In Progress")}</option>
@@ -340,7 +340,7 @@ export default function DeveloperTasksPage() {
           </select>
         </div>
 
-        <div className="text-xs text-slate-500 font-medium font-mono">
+        <div className="text-xs text-fg-muted font-medium font-mono tabular-nums">
           {tasks.length} {__t("total tasks")}</div>
       </div>
 
@@ -349,34 +349,34 @@ export default function DeveloperTasksPage() {
         </div>) : viewMode === 'board' ? (<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {COLUMNS.map((col: any) => {
                 const colTasks = tasks.filter((t: any) => String(t.status || '').toUpperCase() === col.key);
-                return (<div key={col.key} className="bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 rounded p-3 flex flex-col min-h-[420px]">
-                <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-200 dark:border-slate-700">
-                  <span className="font-semibold text-xs text-slate-900 dark:text-white">
+                return (<div key={col.key} className="bg-bg-subtle border border-border rounded-xl p-3 flex flex-col min-h-[420px]">
+                <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-border">
+                  <span className="font-semibold text-xs text-fg">
                     {col.label}
                   </span>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-bold">
+                  <span className="magic-pill text-[10px] font-mono font-bold tabular-nums">
                     {colTasks.length}
                   </span>
                 </div>
 
                 <div className="space-y-2.5 flex-1 overflow-y-auto">
-                  {colTasks.length === 0 ? (<div className="py-8 text-center text-slate-400 text-xs">
+                  {colTasks.length === 0 ? (<div className="py-8 text-center text-fg-subtle text-xs">
                       {__t("No tasks in")}{' '}{col.label.toLowerCase()}
-                    </div>) : (colTasks.map((task: any) => (<div key={task.id} onClick={() => openTaskDetail(task)} className="p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 rounded shadow-xs cursor-pointer space-y-2 transition-all">
+                    </div>) : (colTasks.map((task: any) => (<div key={task.id} onClick={() => openTaskDetail(task)} className="p-3 magic-card cursor-pointer space-y-2">
                         <div className="flex items-start justify-between gap-2">
-                          <span className="font-semibold text-xs text-slate-900 dark:text-white line-clamp-2">
+                          <span className="font-semibold text-xs text-fg line-clamp-2">
                             {task.title}
                           </span>
-                          <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase border shrink-0 ${getPriorityStyle(task.priority)}`}>
+                          <span className={`magic-pill text-[9px] font-bold uppercase shrink-0 ${getPriorityStyle(task.priority)}`}>
                             {task.priority || 'MED'}
                           </span>
                         </div>
 
-                        {task.description && (<p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2">
+                        {task.description && (<p className="text-[11px] text-fg-muted line-clamp-2">
                             {task.description}
                           </p>)}
 
-                        <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800 text-[10px] text-slate-500">
+                        <div className="flex items-center justify-between pt-2 border-t border-border text-[10px] text-fg-muted">
                           <div className="flex items-center gap-1">
                             <FiUser className="text-[11px]"/>
                             <span className="truncate max-w-[90px]">
@@ -384,12 +384,12 @@ export default function DeveloperTasksPage() {
                             </span>
                           </div>
 
-                          <div className="flex items-center gap-2 font-mono">
+                          <div className="flex items-center gap-2 font-mono tabular-nums">
                             {task.due_date && (<span className="flex items-center gap-0.5">
                                 <FiCalendar className="text-[10px]"/>
                                 {new Date(task.due_date).toLocaleDateString()}
                               </span>)}
-                            <span className="flex items-center gap-0.5 text-slate-400">
+                            <span className="flex items-center gap-0.5 text-fg-subtle">
                               <FiMessageSquare className="text-[10px]"/>
                               {task.comments_count || 0}
                             </span>
@@ -399,10 +399,10 @@ export default function DeveloperTasksPage() {
                 </div>
               </div>);
             })}
-        </div>) : (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded overflow-x-auto">
+        </div>) : (<div className="magic-card overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-400 text-[10px] uppercase font-semibold">
+              <tr className="border-b border-border text-fg-muted text-[10px] uppercase font-semibold">
                 <th className="p-3">{__t("Task Title")}</th>
                 <th className="p-3">{__t("Status")}</th>
                 <th className="p-3">{__t("Priority")}</th>
@@ -411,35 +411,35 @@ export default function DeveloperTasksPage() {
                 <th className="p-3 text-right">{__t("Actions")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            <tbody className="divide-y divide-border">
               {tasks.length === 0 ? (<tr>
-                  <td colSpan={6} className="py-12 text-center text-slate-400">
+                  <td colSpan={6} className="py-12 text-center text-fg-subtle">
                     {__t("No tasks match the filter criteria.")}</td>
-                </tr>) : (tasks.map((task: any) => (<tr key={task.id} onClick={() => openTaskDetail(task)} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer">
-                    <td className="p-3 font-semibold text-slate-900 dark:text-white">
+                </tr>) : (tasks.map((task: any) => (<tr key={task.id} onClick={() => openTaskDetail(task)} className="hover:bg-surface-hover cursor-pointer transition-colors">
+                    <td className="p-3 font-semibold text-fg">
                       {task.title}
                     </td>
                     <td className="p-3">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-semibold uppercase bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                      <span className="magic-pill text-[10px] uppercase">
                         {task.status}
                       </span>
                     </td>
                     <td className="p-3">
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase border ${getPriorityStyle(task.priority)}`}>
+                      <span className={`magic-pill text-[10px] font-bold uppercase ${getPriorityStyle(task.priority)}`}>
                         {task.priority || 'MEDIUM'}
                       </span>
                     </td>
-                    <td className="p-3 text-slate-700 dark:text-slate-300">
+                    <td className="p-3 text-fg-muted">
                       {task.assignee_name || 'Unassigned'}
                     </td>
-                    <td className="p-3 font-mono text-slate-500">
+                    <td className="p-3 font-mono text-fg-muted tabular-nums">
                       {task.due_date ? new Date(task.due_date).toLocaleDateString() : '—'}
                     </td>
                     <td className="p-3 text-right">
                       <button type="button" onClick={(e: any) => {
                     e.stopPropagation();
                     handleDeleteTask(task.id);
-                }} className="text-secondary hover:text-secondary p-1 cursor-pointer" title={__t("Delete task")}>
+                }} className="text-primary hover:opacity-80 p-1 cursor-pointer" title={__t("Delete task")}>
                         <FiTrash2 />
                       </button>
                     </td>
@@ -448,25 +448,25 @@ export default function DeveloperTasksPage() {
           </table>
         </div>)}
 
-      {selectedTask && (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 shadow-xs space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+      {selectedTask && (<div className="magic-card p-5 space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-border">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <span className="font-mono text-xs px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold">
+                <span className="magic-pill font-mono text-xs font-semibold tabular-nums">
                   {__t("Task #")}{selectedTask.id}
                 </span>
-                <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase border ${getPriorityStyle(selectedTask.priority)}`}>
+                <span className={`magic-pill text-[10px] font-bold uppercase ${getPriorityStyle(selectedTask.priority)}`}>
                   {selectedTask.priority || 'MEDIUM'}
                 </span>
               </div>
-              <h2 className="text-base font-bold text-slate-900 dark:text-white">{selectedTask.title}</h2>
+              <h2 className="text-base font-semibold tracking-tight text-fg">{selectedTask.title}</h2>
             </div>
 
             <div className="flex items-center gap-2">
-              {confirmInlineDeleteKey === ("handleDeleteTask:" + String(selectedTask.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDeleteTask(selectedTask.id); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">{__t("Confirm")}</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">{__t("Cancel")}</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDeleteTask:" + String(selectedTask.id))} className="p-1.5 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 dark:border-secondary dark:hover:bg-secondary/90 text-xs cursor-pointer" title={__t("Delete task")}>
+              {confirmInlineDeleteKey === ("handleDeleteTask:" + String(selectedTask.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDeleteTask(selectedTask.id); setConfirmInlineDeleteKey(null); }} className="magic-btn-primary py-0.5 px-2 text-[11px] cursor-pointer">{__t("Confirm")}</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="magic-btn-secondary py-0.5 px-2 text-[11px] cursor-pointer">{__t("Cancel")}</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDeleteTask:" + String(selectedTask.id))} className="p-1.5 rounded-md border border-primary-border text-primary hover:bg-primary-soft text-xs cursor-pointer transition-colors" title={__t("Delete task")}>
                 <FiTrash2 />
               </button>)}
-              <button type="button" onClick={() => setSelectedTask(null)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs cursor-pointer px-2 py-1">
+              <button type="button" onClick={() => setSelectedTask(null)} className="text-fg-muted hover:text-fg text-xs cursor-pointer px-2 py-1">
                 {__t("Close Panel")}</button>
             </div>
           </div>
@@ -474,52 +474,52 @@ export default function DeveloperTasksPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="md:col-span-2 space-y-4 text-xs">
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-fg-muted mb-1">
                   {__t("Description")}</label>
-                <div className="p-3 rounded bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 whitespace-pre-wrap leading-relaxed">
+                <div className="p-3 rounded-lg bg-bg-subtle border border-border text-fg whitespace-pre-wrap leading-relaxed">
                   {selectedTask.description || 'No detailed description provided.'}
                 </div>
               </div>
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-fg-muted">
                     Discussion &amp; Comments ({taskComments.length})
                   </label>
                 </div>
 
                 <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
-                  {taskComments.length === 0 ? (<div className="py-4 text-center text-slate-400 text-xs">
-                      {__t("No comments posted on this task yet.")}</div>) : (taskComments.map((c: any) => (<div key={c.id} className="p-2.5 rounded bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 space-y-1">
-                        <div className="flex items-center justify-between text-[10px] text-slate-400 font-mono">
-                          <span className="font-semibold text-slate-700 dark:text-slate-300">
+                  {taskComments.length === 0 ? (<div className="py-4 text-center text-fg-subtle text-xs">
+                      {__t("No comments posted on this task yet.")}</div>) : (taskComments.map((c: any) => (<div key={c.id} className="p-2.5 rounded-lg bg-bg-subtle border border-border space-y-1">
+                        <div className="flex items-center justify-between text-[10px] text-fg-muted font-mono tabular-nums">
+                          <span className="font-semibold text-fg">
                             {c.author_name || 'Developer'}
                           </span>
                           <div className="flex items-center gap-2">
                             <span>{new Date(c.created_at).toLocaleDateString()}</span>
-                            {confirmInlineDeleteKey === ("handleDeleteComment:" + String(c.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDeleteComment(c.id); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">{__t("Confirm")}</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">{__t("Cancel")}</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDeleteComment:" + String(c.id))} className="text-secondary hover:text-secondary cursor-pointer" title={__t("Delete comment")}>
+                            {confirmInlineDeleteKey === ("handleDeleteComment:" + String(c.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDeleteComment(c.id); setConfirmInlineDeleteKey(null); }} className="magic-btn-primary py-0.5 px-2 text-[11px] cursor-pointer">{__t("Confirm")}</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="magic-btn-secondary py-0.5 px-2 text-[11px] cursor-pointer">{__t("Cancel")}</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDeleteComment:" + String(c.id))} className="text-primary hover:opacity-80 cursor-pointer" title={__t("Delete comment")}>
                               ✕
                             </button>)}
                           </div>
                         </div>
-                        <p className="text-xs text-slate-800 dark:text-slate-200">{c.comment}</p>
+                        <p className="text-xs text-fg">{c.comment}</p>
                       </div>)))}
                 </div>
 
                 <form onSubmit={handlePostComment} className="flex gap-2 pt-2">
-                  <input type="text" aria-label={__t("Add a task comment")} value={commentInput} onChange={(e: any) => setCommentInput(e.target.value)} className="flex-1 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
-                  <button type="submit" disabled={postingComment || !commentInput.trim()} className="px-4 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 text-xs font-semibold disabled:opacity-50 cursor-pointer">
+                  <input type="text" aria-label={__t("Add a task comment")} value={commentInput} onChange={(e: any) => setCommentInput(e.target.value)} className="input-style flex-1 py-1.5 text-xs"/>
+                  <button type="submit" disabled={postingComment || !commentInput.trim()} className="magic-btn-primary py-1.5 px-4 text-xs disabled:opacity-50 cursor-pointer">
                     {postingComment ? 'Posting...' : 'Comment'}
                   </button>
                 </form>
               </div>
             </div>
 
-            <div className="space-y-3 p-4 rounded bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 text-xs">
+            <div className="space-y-3 p-4 rounded-lg bg-bg-subtle border border-border text-xs">
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-fg-muted mb-1">
                   {__t("Change Status")}</label>
-                <select aria-label={__t("Change Task Status")} value={String(selectedTask.status).toUpperCase()} onChange={(e: any) => handleUpdateStatus(selectedTask.id, e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-900 dark:text-white font-semibold focus:outline-none">
+                <select aria-label={__t("Change Task Status")} value={String(selectedTask.status).toUpperCase()} onChange={(e: any) => handleUpdateStatus(selectedTask.id, e.target.value)} className="input-style py-1.5 text-xs font-semibold">
                   <option value="TODO">{__t("To Do")}</option>
                   <option value="IN_PROGRESS">{__t("In Progress")}</option>
                   <option value="IN_REVIEW">{__t("In Review")}</option>
@@ -528,26 +528,26 @@ export default function DeveloperTasksPage() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-fg-muted mb-0.5">
                   {__t("Assigned Developer")}</label>
-                <div className="font-semibold text-slate-900 dark:text-white">
+                <div className="font-semibold text-fg">
                   {selectedTask.assignee_name || 'Unassigned'}
                 </div>
-                <div className="text-[11px] text-slate-400 font-mono">{selectedTask.assignee_email || ''}</div>
+                <div className="text-[11px] text-fg-muted font-mono">{selectedTask.assignee_email || ''}</div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-fg-muted mb-0.5">
                   {__t("Due Date")}</label>
-                <div className="font-mono text-slate-700 dark:text-slate-300">
+                <div className="font-mono text-fg tabular-nums">
                   {selectedTask.due_date ? new Date(selectedTask.due_date).toLocaleDateString() : 'None set'}
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-fg-muted mb-0.5">
                   {__t("Created Date")}</label>
-                <div className="font-mono text-slate-500">
+                <div className="font-mono text-fg-muted tabular-nums">
                   {selectedTask.created_at ? new Date(selectedTask.created_at).toLocaleDateString() : '—'}
                 </div>
               </div>

@@ -181,7 +181,7 @@ function ThemeImagePickerFieldInput({
             const fd = new FormData();
             fd.append('file', file);
             fd.append('title', uploadTitle.trim() || file.name.replace(/\.[^.]+$/, ''));
-            const res = await fetch(`/api/marketing/developer/themes/${activeTheme.id}/images`, {
+            const res = await fetch(`/api/developer/themes/${activeTheme.id}/images`, {
                 method: 'POST',
                 body: fd,
             });

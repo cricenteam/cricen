@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import useTranslation from 'next-translate/useTranslation';
-export default function AdminForm({ onSuccess, onCancel, apiEndpoint = '/api/marketing/developer/devs', roles = [] }: any) {
+export default function AdminForm({ onSuccess, onCancel, apiEndpoint = '/api/developer/devs', roles = [] }: any) {
   const { t } = useTranslation('common');
     const [availableRoles, setAvailableRoles] = useState<any>(roles);
     const [formData, setFormData] = useState<any>({
@@ -22,7 +22,7 @@ export default function AdminForm({ onSuccess, onCancel, apiEndpoint = '/api/mar
             setFormData((prev: any) => ({ ...prev, role_id: prev.role_id || roles[0]?.id || '' }));
         }
         else {
-            fetch('/api/marketing/developer/roles')
+            fetch('/api/developer/roles')
                 .then((r: any) => r.json())
                 .then((d: any) => {
                 if (d.success && Array.isArray(d.roles)) {
@@ -88,22 +88,22 @@ export default function AdminForm({ onSuccess, onCancel, apiEndpoint = '/api/mar
             setLoading(false);
         }
     };
-    return (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-3 mb-4 shadow-xs">
-      <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+    return (<div className="magic-card p-5 space-y-4 mb-4">
+      <div className="flex items-center justify-between pb-3 border-b border-border">
         <div>
-          <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{t("Add Developer Account")}</h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <h3 className="text-sm font-semibold tracking-tight text-fg">{t("Add Developer Account")}</h3>
+          <p className="text-xs text-fg-muted mt-0.5">
             {t("Create a developer account with required unique phone number, assigned role, and credentials.")}</p>
         </div>
-        {onCancel && (<button type="button" onClick={onCancel} className="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer">
+        {onCancel && (<button type="button" onClick={onCancel} className="text-xs text-fg-muted hover:text-fg cursor-pointer transition-colors">
             {t("✕ Close")}</button>)}
       </div>
 
-      {error && (<div className="p-3 rounded border border-secondary/25 bg-secondary/10 text-secondary text-xs font-normal">
+      {error && (<div className="p-3 rounded-lg border border-primary-border bg-primary-soft text-primary text-xs font-normal">
           {error}
         </div>)}
 
-      {successMsg && (<div className="p-3 rounded border border-primary/25 bg-primary/10 text-primary text-xs font-normal">
+      {successMsg && (<div className="p-3 rounded-lg border border-secondary-border bg-secondary-soft text-secondary text-xs font-normal">
           {successMsg}
         </div>)}
 
@@ -112,33 +112,33 @@ export default function AdminForm({ onSuccess, onCancel, apiEndpoint = '/api/mar
         <input type="password" name="decoy_password_prevent_autofill" tabIndex={-1} aria-hidden="true" autoComplete="new-password" className="sr-only opacity-0 absolute -z-50 pointer-events-none h-0 w-0"/>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              {t("Full Name")}{' '}<span className="text-secondary">*</span>
+            <label className="block text-xs font-medium text-fg mb-1">
+              {t("Full Name")}{' '}<span className="text-primary">*</span>
             </label>
-            <input type="text" name="developer_name" autoComplete="off" required readOnly={readOnly} onFocus={() => setReadOnly(false)} onPointerDown={() => setReadOnly(false)} value={formData.name} onChange={(e: any) => setFormData({ ...formData, name: e.target.value })} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
+            <input type="text" name="developer_name" autoComplete="off" required readOnly={readOnly} onFocus={() => setReadOnly(false)} onPointerDown={() => setReadOnly(false)} value={formData.name} onChange={(e: any) => setFormData({ ...formData, name: e.target.value })} className="input-style py-1.5 text-xs"/>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              {t("Email Address")}{' '}<span className="text-secondary">*</span>
+            <label className="block text-xs font-medium text-fg mb-1">
+              {t("Email Address")}{' '}<span className="text-primary">*</span>
             </label>
-            <input type="email" name="developer_email" autoComplete="off" required readOnly={readOnly} onFocus={() => setReadOnly(false)} onPointerDown={() => setReadOnly(false)} value={formData.email} onChange={(e: any) => setFormData({ ...formData, email: e.target.value })} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
+            <input type="email" name="developer_email" autoComplete="off" required readOnly={readOnly} onFocus={() => setReadOnly(false)} onPointerDown={() => setReadOnly(false)} value={formData.email} onChange={(e: any) => setFormData({ ...formData, email: e.target.value })} className="input-style py-1.5 text-xs"/>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              {t("Phone Number")}{' '}<span className="text-secondary">*</span>
+            <label className="block text-xs font-medium text-fg mb-1">
+              {t("Phone Number")}{' '}<span className="text-primary">*</span>
             </label>
-            <input type="tel" name="developer_phone" autoComplete="off" required readOnly={readOnly} onFocus={() => setReadOnly(false)} onPointerDown={() => setReadOnly(false)} value={formData.phone} onChange={(e: any) => setFormData({ ...formData, phone: e.target.value })} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
+            <input type="tel" name="developer_phone" autoComplete="off" required readOnly={readOnly} onFocus={() => setReadOnly(false)} onPointerDown={() => setReadOnly(false)} value={formData.phone} onChange={(e: any) => setFormData({ ...formData, phone: e.target.value })} className="input-style py-1.5 text-xs"/>
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              {t("Developer Role")}{' '}<span className="text-secondary">*</span>
+            <label className="block text-xs font-medium text-fg mb-1">
+              {t("Developer Role")}{' '}<span className="text-primary">*</span>
             </label>
-            <select name="developer_role_id" value={formData.role_id} onChange={(e: any) => setFormData({ ...formData, role_id: e.target.value })} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800">
+            <select name="developer_role_id" value={formData.role_id} onChange={(e: any) => setFormData({ ...formData, role_id: e.target.value })} className="input-style py-1.5 text-xs">
               {availableRoles.map((r: any) => (<option key={r.id} value={r.id}>
                   {r.name} {r.is_system ? '(System)' : '(Custom)'}
                 </option>))}
@@ -146,28 +146,26 @@ export default function AdminForm({ onSuccess, onCancel, apiEndpoint = '/api/mar
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              {t("Password")}{' '}<span className="text-secondary">*</span>
+            <label className="block text-xs font-medium text-fg mb-1">
+              {t("Password")}{' '}<span className="text-primary">*</span>
             </label>
-            <input type="password" name="developer_password" autoComplete="new-password" required minLength={6} readOnly={readOnly} onFocus={() => setReadOnly(false)} onPointerDown={() => setReadOnly(false)} value={formData.password} onChange={(e: any) => setFormData({ ...formData, password: e.target.value })} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"/>
+            <input type="password" name="developer_password" autoComplete="new-password" required minLength={6} readOnly={readOnly} onFocus={() => setReadOnly(false)} onPointerDown={() => setReadOnly(false)} value={formData.password} onChange={(e: any) => setFormData({ ...formData, password: e.target.value })} className="input-style py-1.5 text-xs"/>
           </div>
-        </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-xs font-medium text-fg mb-1">
               {t("Account Status")}</label>
-            <select value={formData.isActive ? 'active' : 'inactive'} onChange={(e: any) => setFormData({ ...formData, isActive: e.target.value === 'active' })} className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800">
+            <select value={formData.isActive ? 'active' : 'inactive'} onChange={(e: any) => setFormData({ ...formData, isActive: e.target.value === 'active' })} className="input-style py-1.5 text-xs">
               <option value="active">{t("Active")}</option>
               <option value="inactive">{t("Inactive")}</option>
             </select>
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-          {onCancel && (<button type="button" onClick={onCancel} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium cursor-pointer">
+        <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
+          {onCancel && (<button type="button" onClick={onCancel} className="magic-btn-secondary py-1.5 px-3 text-xs cursor-pointer">
               {t("Cancel")}</button>)}
-          <button type="submit" disabled={loading} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-white text-xs font-medium disabled:opacity-50 cursor-pointer">
+          <button type="submit" disabled={loading} className="magic-btn-primary py-1.5 px-3.5 text-xs disabled:opacity-50 cursor-pointer">
             {loading ? 'Creating...' : 'Create Developer'}
           </button>
         </div>

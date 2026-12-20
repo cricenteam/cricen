@@ -184,18 +184,28 @@ export function proxy(request: any) {
     }
 
     const KNOWN_TENANT_API_SEGMENTS = new Set([
-      'abouts', 'admissions', 'applicant', 'authorities', 'awards', 'board-members',
+      'abouts', 'admissions', 'applicant', 'auth', 'authorities', 'awards', 'board-members',
       'academic-config', 'academic-subject', 'academic-subject-teachers',
       'campus-data', 'classes', 'club-news',
       'clubs', 'collaborations', 'contact', 'courses', 'departments', 'designations', 'educational-expenses', 'events',
       'exams', 'facilities', 'faqs', 'fees', 'finance', 'gallery', 'histories', 'home', 'hostels',
       'infrastructure', 'institutional', 'learner', 'library', 'milestones', 'missions', 'modules',
-      'news', 'notices', 'officer', 'pay', 'policies', 'public', 'semesters', 'staff', 'stats',
+      'news', 'notices', 'officer', 'pay', 'policies', 'public', 'semesters', 'staff', 'staff-panel', 'stats',
       'student', 'teacher', 'teachers', 'visions', 'website-settings', 'zoom'
     ]);
 
     if (pathname.startsWith('/api')) {
-      if (!pathname.startsWith('/api/marketing') && !pathname.startsWith('/api/auth') && !pathname.startsWith('/api/payment') && !pathname.startsWith('/api/seed')) {
+      if (
+        !pathname.startsWith('/api/marketing') &&
+        !pathname.startsWith('/api/home') &&
+        !pathname.startsWith('/api/developer') &&
+        !pathname.startsWith('/api/creator') &&
+        !pathname.startsWith('/api/auth') &&
+        !pathname.startsWith('/api/payment') &&
+        !pathname.startsWith('/api/seed') &&
+        !pathname.startsWith('/api/translate') &&
+        !pathname.startsWith('/api/webhooks')
+      ) {
         const apiParts = pathname.split('/').filter(Boolean);
         if (
           apiParts.length >= 3 &&

@@ -43,13 +43,13 @@ export default function DeveloperThemeBuilderPage() {
     }
 
     return (
-        <div className="flex flex-col min-h-screen">
-            <div className="px-4 py-1.5 bg-slate-900 text-slate-200 border-b border-slate-800 flex items-center justify-between text-xs">
-                <span>Visual Theme Studio (Legacy Puck Blocks)</span>
+        <div className="flex flex-col min-h-screen bg-bg text-fg">
+            <div className="px-4 py-1.5 bg-surface text-fg border-b border-border flex items-center justify-between text-xs">
+                <span className="font-medium">Visual Theme Studio (Legacy Puck Blocks)</span>
                 <button
                     type="button"
                     onClick={() => setStudioMode('modular')}
-                    className="px-2.5 py-1 rounded bg-sky-600 hover:bg-sky-500 text-white font-semibold"
+                    className="magic-btn-primary px-2.5 py-1 text-xs font-semibold cursor-pointer"
                 >
                     Switch to Modular Code IDE
                 </button>

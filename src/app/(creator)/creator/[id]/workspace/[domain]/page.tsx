@@ -248,7 +248,7 @@ export default function WebsiteManagePage() {
             return;
         try {
             setLoadingStaffs(true);
-            const res = await fetch(`/api/marketing/creator/websites/staffs?websiteId=${siteId}&creatorId=${creatorId}`);
+            const res = await fetch(`/api/creator/websites/staffs?websiteId=${siteId}&creatorId=${creatorId}`);
             const data = await res.json();
             if (data.success) {
                 setStaffsList(data.staffs || []);
@@ -265,7 +265,7 @@ export default function WebsiteManagePage() {
     const fetchWorkspaceThemes = useCallback(async () => {
         try {
             setLoadingThemes(true);
-            const res = await fetch('/api/marketing/creator/themes', { cache: 'no-store' });
+            const res = await fetch('/api/creator/themes', { cache: 'no-store' });
             const json = await res.json();
             if (json.success) {
                 setWorkspaceMyThemes(json.myThemes || []);
@@ -282,7 +282,7 @@ export default function WebsiteManagePage() {
         try {
             setLoading(true);
             setLoadError('');
-            const res = await fetch(`/api/marketing/creator/websites?creatorId=${creatorId}&domain=${encodeURIComponent(domainParam)}`);
+            const res = await fetch(`/api/creator/websites?creatorId=${creatorId}&domain=${encodeURIComponent(domainParam)}`);
             const data = await res.json();
             if (data.success && data.website) {
                 const w = data.website;
@@ -401,7 +401,7 @@ export default function WebsiteManagePage() {
             }
             setSubdomainStatus({ state: 'checking', message: 'Checking availability...' });
             try {
-                const res = await fetch(`/api/marketing/creator/websites/check-domain?domain=${encodeURIComponent(clean)}&websiteId=${website.id}`);
+                const res = await fetch(`/api/creator/websites/check-domain?domain=${encodeURIComponent(clean)}&websiteId=${website.id}`);
                 const json = await res.json();
                 if (json.available) {
                     setSubdomainStatus({
@@ -438,7 +438,7 @@ export default function WebsiteManagePage() {
             }
             setCustomDomainStatus({ state: 'checking', message: 'Checking availability...' });
             try {
-                const res = await fetch(`/api/marketing/creator/websites/check-domain?type=custom&domain=${encodeURIComponent(clean)}&websiteId=${website.id}`);
+                const res = await fetch(`/api/creator/websites/check-domain?type=custom&domain=${encodeURIComponent(clean)}&websiteId=${website.id}`);
                 const json = await res.json();
                 if (json.available) {
                     setCustomDomainStatus({
@@ -476,7 +476,7 @@ export default function WebsiteManagePage() {
         try {
             setUploadingLogo(true);
             setBrandingMsg({ type: '', text: '' });
-            const res = await fetch('/api/marketing/creator/websites', {
+            const res = await fetch('/api/creator/websites', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -516,7 +516,7 @@ export default function WebsiteManagePage() {
         try {
             setUploadingLogo(true);
             setBrandingMsg({ type: '', text: '' });
-            const res = await fetch('/api/marketing/creator/websites', {
+            const res = await fetch('/api/creator/websites', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -564,7 +564,7 @@ export default function WebsiteManagePage() {
         try {
             setUploadingFavicon(true);
             setBrandingMsg({ type: '', text: '' });
-            const res = await fetch('/api/marketing/creator/websites', {
+            const res = await fetch('/api/creator/websites', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -604,7 +604,7 @@ export default function WebsiteManagePage() {
         try {
             setUploadingFavicon(true);
             setBrandingMsg({ type: '', text: '' });
-            const res = await fetch('/api/marketing/creator/websites', {
+            const res = await fetch('/api/creator/websites', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -683,7 +683,7 @@ export default function WebsiteManagePage() {
             };
             if (cleanSub)
                 payload.subdomain = cleanSub;
-            const res = await fetch('/api/marketing/creator/websites', {
+            const res = await fetch('/api/creator/websites', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload),
@@ -737,7 +737,7 @@ export default function WebsiteManagePage() {
             setSaving(true);
             setSaveError('');
             setSaveSuccess('');
-            const res = await fetch('/api/marketing/creator/websites', {
+            const res = await fetch('/api/creator/websites', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -803,7 +803,7 @@ export default function WebsiteManagePage() {
             if (ugcCertFile) formData.append('ugc_certificate_file', ugcCertFile);
             if (additionalCertFile) formData.append('additional_certificate_file', additionalCertFile);
 
-            const res = await fetch('/api/marketing/creator/websites', {
+            const res = await fetch('/api/creator/websites', {
                 method: 'POST',
                 body: formData,
             });
@@ -856,7 +856,7 @@ export default function WebsiteManagePage() {
         setDomainFeedback({ type: '', text: '' });
         setDnsVerificationResult(null);
         try {
-            const res = await fetch('/api/marketing/creator/websites', {
+            const res = await fetch('/api/creator/websites', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -895,7 +895,7 @@ export default function WebsiteManagePage() {
         setVerifyingDns(true);
         setDomainFeedback({ type: '', text: '' });
         try {
-            const res = await fetch('/api/marketing/creator/websites', {
+            const res = await fetch('/api/creator/websites', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -939,7 +939,7 @@ export default function WebsiteManagePage() {
         setConfirmingDomain(true);
         setDomainFeedback({ type: '', text: '' });
         try {
-            const res = await fetch('/api/marketing/creator/websites', {
+            const res = await fetch('/api/creator/websites', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -983,7 +983,7 @@ export default function WebsiteManagePage() {
         setDomainFeedback({ type: '', text: '' });
         setShowDisconnectConfirm(false);
         try {
-            const res = await fetch('/api/marketing/creator/websites', {
+            const res = await fetch('/api/creator/websites', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -1047,7 +1047,7 @@ export default function WebsiteManagePage() {
                 password: staffForm.passwordMode === 'manual' ? staffForm.password : undefined,
                 markAsRegistered: staffForm.passwordMode === 'manual' && staffForm.password?.length >= 6,
             };
-            const res = await fetch('/api/marketing/creator/websites/staffs', {
+            const res = await fetch('/api/creator/websites/staffs', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload),
@@ -1088,7 +1088,7 @@ export default function WebsiteManagePage() {
         try {
             setResendingStaffId(staffId);
             setStaffActionMsg({ type: '', text: '' });
-            const res = await fetch('/api/marketing/creator/websites/staffs', {
+            const res = await fetch('/api/creator/websites/staffs', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -1120,7 +1120,7 @@ export default function WebsiteManagePage() {
             return;
         try {
             setStaffActionMsg({ type: '', text: '' });
-            const res = await fetch('/api/marketing/creator/websites/staffs', {
+            const res = await fetch('/api/creator/websites/staffs', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -1145,7 +1145,7 @@ export default function WebsiteManagePage() {
             return;
         try {
             setStaffActionMsg({ type: '', text: '' });
-            const res = await fetch('/api/marketing/creator/websites/staffs', {
+            const res = await fetch('/api/creator/websites/staffs', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -1168,7 +1168,7 @@ export default function WebsiteManagePage() {
     const handleDeleteStaff = async (staffId: any, staffName: any) => {
         try {
             setStaffActionMsg({ type: '', text: '' });
-            const res = await fetch(`/api/marketing/creator/websites/staffs?staffId=${staffId}&websiteId=${website.id}&creatorId=${creatorId}`, { method: 'DELETE' });
+            const res = await fetch(`/api/creator/websites/staffs?staffId=${staffId}&websiteId=${website.id}&creatorId=${creatorId}`, { method: 'DELETE' });
             const data = await res.json();
             if (!res.ok || !data.success)
                 throw new Error(data.error || 'Failed to remove staff member.');
@@ -1190,7 +1190,7 @@ export default function WebsiteManagePage() {
             return;
         try {
             setSavingPerms(true);
-            const res = await fetch('/api/marketing/creator/websites/staffs', {
+            const res = await fetch('/api/creator/websites/staffs', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -1233,7 +1233,7 @@ export default function WebsiteManagePage() {
             return;
         try {
             setSavingProfile(true);
-            const res = await fetch('/api/marketing/creator/websites/staffs', {
+            const res = await fetch('/api/creator/websites/staffs', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -1269,18 +1269,18 @@ export default function WebsiteManagePage() {
         try {
             setLoadingAcademics(true);
             const [cfgRes, sessRes, deptRes, deptInfoRes, deptHeadRes, classRes, secRes, subRes, csRes, dayRes, perRes, pcsRes] = await Promise.all([
-                fetch(`/api/${domainParam}/staff/panel/academic-config`),
-                fetch(`/api/${domainParam}/staff/panel/sessions`),
-                fetch(`/api/${domainParam}/staff/panel/departments`),
-                fetch(`/api/${domainParam}/staff/panel/department-information`),
-                fetch(`/api/${domainParam}/staff/panel/dept-heads`),
-                fetch(`/api/${domainParam}/staff/panel/classes`),
-                fetch(`/api/${domainParam}/staff/panel/sections`),
-                fetch(`/api/${domainParam}/staff/panel/subjects`),
-                fetch(`/api/${domainParam}/staff/panel/academic-subjects`),
-                fetch(`/api/${domainParam}/staff/panel/days`),
-                fetch(`/api/${domainParam}/staff/panel/periods`),
-                fetch(`/api/${domainParam}/staff/panel/routines`),
+                fetch(`/api/creator/websites/${domainParam}/academic-config`),
+                fetch(`/api/creator/websites/${domainParam}/sessions`),
+                fetch(`/api/creator/websites/${domainParam}/departments`),
+                fetch(`/api/creator/websites/${domainParam}/department-information`),
+                fetch(`/api/creator/websites/${domainParam}/dept-heads`),
+                fetch(`/api/creator/websites/${domainParam}/classes`),
+                fetch(`/api/creator/websites/${domainParam}/sections`),
+                fetch(`/api/creator/websites/${domainParam}/subjects`),
+                fetch(`/api/creator/websites/${domainParam}/academic-subjects`),
+                fetch(`/api/creator/websites/${domainParam}/days`),
+                fetch(`/api/creator/websites/${domainParam}/periods`),
+                fetch(`/api/creator/websites/${domainParam}/routines`),
             ]);
             const [cfgData, sessData, deptData, deptInfoData, deptHeadData, classData, secData, subData, csData, dayData, perData, pcsData] = await Promise.all([
                 cfgRes.json().catch(() => null),
@@ -1361,7 +1361,7 @@ export default function WebsiteManagePage() {
         try {
             setSavingAcademicConfig(true);
             setAcademicActionMsg({ type: '', text: '' });
-            const res = await fetch(`/api/${domainParam}/staff/panel/academic-config`, {
+            const res = await fetch(`/api/creator/websites/${domainParam}/academic-config`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(academicConfig),
@@ -1385,7 +1385,7 @@ export default function WebsiteManagePage() {
             return;
         try {
             setSubmittingAcademic(true);
-            const res = await fetch(`/api/${domainParam}/staff/panel/sessions`, {
+            const res = await fetch(`/api/creator/websites/${domainParam}/sessions`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ name: sessionForm.name.trim(), status: sessionForm.status || 'active' }),
@@ -1408,7 +1408,7 @@ export default function WebsiteManagePage() {
         if (!editingSessionForm.name.trim()) return;
         try {
             setSubmittingAcademic(true);
-            const res = await fetch(`/api/${domainParam}/staff/panel/sessions`, {
+            const res = await fetch(`/api/creator/websites/${domainParam}/sessions`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ id, name: editingSessionForm.name.trim(), status: editingSessionForm.status }),
@@ -1445,7 +1445,7 @@ export default function WebsiteManagePage() {
         try {
             setSubmittingAcademic(true);
             setAcademicActionMsg({ type: '', text: '' });
-            const infoRes = await fetch(`/api/${domainParam}/staff/panel/department-information`, {
+            const infoRes = await fetch(`/api/creator/websites/${domainParam}/department-information`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -1461,7 +1461,7 @@ export default function WebsiteManagePage() {
                 throw new Error(infoData.error || 'Failed to save department information.');
 
             if (deptProfileForm.teacher_id) {
-                const headRes = await fetch(`/api/${domainParam}/staff/panel/dept-heads`, {
+                const headRes = await fetch(`/api/creator/websites/${domainParam}/dept-heads`, {
                     method: deptProfileForm.head_id ? 'PUT' : 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -1487,7 +1487,7 @@ export default function WebsiteManagePage() {
         try {
             setSubmittingAcademic(true);
             const nextStatus = day.status === 'off' ? 'on' : 'off';
-            const res = await fetch(`/api/${domainParam}/staff/panel/days`, {
+            const res = await fetch(`/api/creator/websites/${domainParam}/days`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ id: day.id, status: nextStatus }),
@@ -1505,7 +1505,7 @@ export default function WebsiteManagePage() {
     const handleResetStandardDays = async () => {
         try {
             setSubmittingAcademic(true);
-            const res = await fetch(`/api/${domainParam}/staff/panel/days`, {
+            const res = await fetch(`/api/creator/websites/${domainParam}/days`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ action: 'reset_standard' }),
@@ -1527,7 +1527,7 @@ export default function WebsiteManagePage() {
             return;
         try {
             setSubmittingAcademic(true);
-            const res = await fetch(`/api/${domainParam}/staff/panel/days`, {
+            const res = await fetch(`/api/creator/websites/${domainParam}/days`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -1557,7 +1557,7 @@ export default function WebsiteManagePage() {
             return;
         try {
             setSubmittingAcademic(true);
-            const res = await fetch(`/api/${domainParam}/staff/panel/periods`, {
+            const res = await fetch(`/api/creator/websites/${domainParam}/periods`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -1586,7 +1586,7 @@ export default function WebsiteManagePage() {
     const handleSyncPeriodsToActiveDays = async () => {
         try {
             setSubmittingAcademic(true);
-            const res = await fetch(`/api/${domainParam}/staff/panel/periods`, {
+            const res = await fetch(`/api/creator/websites/${domainParam}/periods`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ action: 'sync_to_active_days' }),
@@ -1606,7 +1606,7 @@ export default function WebsiteManagePage() {
         if (!editingPeriodForm.name.trim()) return;
         try {
             setSubmittingAcademic(true);
-            const res = await fetch(`/api/${domainParam}/staff/panel/periods`, {
+            const res = await fetch(`/api/creator/websites/${domainParam}/periods`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -1637,7 +1637,7 @@ export default function WebsiteManagePage() {
         }
         try {
             setSubmittingAcademic(true);
-            const res = await fetch(`/api/${domainParam}/staff/panel/academic-subjects`, {
+            const res = await fetch(`/api/creator/websites/${domainParam}/academic-subjects`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -1665,7 +1665,7 @@ export default function WebsiteManagePage() {
     const handleUpdateClassSubject = async (id: any) => {
         try {
             setSubmittingAcademic(true);
-            const res = await fetch(`/api/${domainParam}/staff/panel/academic-subjects`, {
+            const res = await fetch(`/api/creator/websites/${domainParam}/academic-subjects`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -1697,7 +1697,7 @@ export default function WebsiteManagePage() {
         }
         try {
             setSubmittingAcademic(true);
-            const res = await fetch(`/api/${domainParam}/staff/panel/routines`, {
+            const res = await fetch(`/api/creator/websites/${domainParam}/routines`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -1730,7 +1730,7 @@ export default function WebsiteManagePage() {
             setAcademicActionMsg({ type: '', text: '' });
             const method = deptModal.editing ? 'PUT' : 'POST';
             const body = deptModal.editing ? { ...deptForm, id: deptModal.editing.id } : deptForm;
-            const res = await fetch(`/api/${domainParam}/staff/panel/departments`, {
+            const res = await fetch(`/api/creator/websites/${domainParam}/departments`, {
                 method,
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(body),
@@ -1768,7 +1768,7 @@ export default function WebsiteManagePage() {
             };
             if (classModal.editing)
                 body.id = classModal.editing.id;
-            const res = await fetch(`/api/${domainParam}/staff/panel/classes`, {
+            const res = await fetch(`/api/creator/websites/${domainParam}/classes`, {
                 method,
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(body),
@@ -1811,7 +1811,7 @@ export default function WebsiteManagePage() {
             };
             if (sectionModal.editing)
                 body.id = sectionModal.editing.id;
-            const res = await fetch(`/api/${domainParam}/staff/panel/sections`, {
+            const res = await fetch(`/api/creator/websites/${domainParam}/sections`, {
                 method,
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(body),
@@ -1848,7 +1848,7 @@ export default function WebsiteManagePage() {
             };
             if (subjectModal.editing)
                 body.id = subjectModal.editing.id;
-            const res = await fetch(`/api/${domainParam}/staff/panel/subjects`, {
+            const res = await fetch(`/api/creator/websites/${domainParam}/subjects`, {
                 method,
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(body),
@@ -1874,25 +1874,25 @@ export default function WebsiteManagePage() {
             setDeletingAcademic(true);
             let endpoint = '';
             if (academicDeleteTarget.type === 'department')
-                endpoint = `/api/${domainParam}/staff/panel/departments?id=${academicDeleteTarget.id}`;
+                endpoint = `/api/creator/websites/${domainParam}/departments?id=${academicDeleteTarget.id}`;
             if (academicDeleteTarget.type === 'class')
-                endpoint = `/api/${domainParam}/staff/panel/classes?id=${academicDeleteTarget.id}`;
+                endpoint = `/api/creator/websites/${domainParam}/classes?id=${academicDeleteTarget.id}`;
             if (academicDeleteTarget.type === 'section')
-                endpoint = `/api/${domainParam}/staff/panel/sections?id=${academicDeleteTarget.id}`;
+                endpoint = `/api/creator/websites/${domainParam}/sections?id=${academicDeleteTarget.id}`;
             if (academicDeleteTarget.type === 'subject')
-                endpoint = `/api/${domainParam}/staff/panel/subjects?id=${academicDeleteTarget.id}`;
+                endpoint = `/api/creator/websites/${domainParam}/subjects?id=${academicDeleteTarget.id}`;
             if (academicDeleteTarget.type === 'session')
-                endpoint = `/api/${domainParam}/staff/panel/sessions?id=${academicDeleteTarget.id}`;
+                endpoint = `/api/creator/websites/${domainParam}/sessions?id=${academicDeleteTarget.id}`;
             if (academicDeleteTarget.type === 'day')
-                endpoint = `/api/${domainParam}/staff/panel/days?id=${academicDeleteTarget.id}`;
+                endpoint = `/api/creator/websites/${domainParam}/days?id=${academicDeleteTarget.id}`;
             if (academicDeleteTarget.type === 'period')
-                endpoint = `/api/${domainParam}/staff/panel/periods?id=${academicDeleteTarget.id}`;
+                endpoint = `/api/creator/websites/${domainParam}/periods?id=${academicDeleteTarget.id}`;
             if (academicDeleteTarget.type === 'class_subject')
-                endpoint = `/api/${domainParam}/staff/panel/academic-subjects?id=${academicDeleteTarget.id}`;
+                endpoint = `/api/creator/websites/${domainParam}/academic-subjects?id=${academicDeleteTarget.id}`;
             if (academicDeleteTarget.type === 'routine')
-                endpoint = `/api/${domainParam}/staff/panel/routines?id=${academicDeleteTarget.id}`;
+                endpoint = `/api/creator/websites/${domainParam}/routines?id=${academicDeleteTarget.id}`;
             if (academicDeleteTarget.type === 'dept_head')
-                endpoint = `/api/${domainParam}/staff/panel/dept-heads?id=${academicDeleteTarget.id}`;
+                endpoint = `/api/creator/websites/${domainParam}/dept-heads?id=${academicDeleteTarget.id}`;
             const res = await fetch(endpoint, { method: 'DELETE' });
             const data = await res.json();
             if (!res.ok || !data.success)
@@ -1912,7 +1912,7 @@ export default function WebsiteManagePage() {
         setDeleting(true);
         setDeleteWebsiteError('');
         try {
-            const res = await fetch('/api/marketing/creator/websites', {
+            const res = await fetch('/api/creator/websites', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -1947,7 +1947,7 @@ export default function WebsiteManagePage() {
         setSaveError('');
         setSaveSuccess('');
         try {
-            const res = await fetch('/api/marketing/creator/websites', {
+            const res = await fetch('/api/creator/websites', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -1981,9 +1981,9 @@ export default function WebsiteManagePage() {
     }
     if (loadError || !website) {
         return (<div className="w-full py-12 text-center space-y-3">
-        <h2 className="text-sm font-semibold text-slate-900">{__t("Website Not Found")}</h2>
-        <p className="text-xs text-slate-500">{loadError || 'The requested website could not be found.'}</p>
-        <Link href={`/creator/${creatorId}/workspace`} className="inline-block px-3 py-1.5 rounded bg-slate-900 text-white font-medium text-xs hover:bg-slate-800">
+        <h2 className="text-sm font-semibold text-fg">{__t("Website Not Found")}</h2>
+        <p className="text-xs text-fg-muted">{loadError || 'The requested website could not be found.'}</p>
+        <Link href={`/creator/${creatorId}/workspace`} className="inline-block px-3 py-1.5 rounded bg-primary text-light font-medium text-xs hover:bg-primary-dark">
           {__t("Return to Workspace")}</Link>
       </div>);
     }
@@ -1994,34 +1994,34 @@ export default function WebsiteManagePage() {
         ? `https://${website.custom_domain}`
         : `${tenantProto}://${cleanSub}.${baseDomain}`;
     const localPreviewPath = `/${cleanSub}`;
-    return (<div className="w-full space-y-4 text-slate-800 text-xs pb-16">
-      <div className="bg-white border border-slate-200 rounded p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+    return (<div className="w-full space-y-5 text-fg text-xs pb-16">
+      <div className="magic-card p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 magic-grid-bg">
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-xs">
-            <Link href={`/creator/${creatorId}/workspace`} className="text-slate-500 hover:text-slate-800 font-medium">
+            <Link href={`/creator/${creatorId}/workspace`} className="text-fg-muted hover:text-fg font-medium">
               {__t("Websites")}</Link>
-            <span className="text-slate-300">/</span>
-            <span className="font-semibold text-slate-900">{website.name}</span>
-            <span className={`text-[9px] font-medium px-1.5 py-0.5 rounded border ${!isMaintenanceMode
-            ? 'bg-primary/10 text-primary border-primary/25'
-            : 'bg-secondary/10 text-secondary border-secondary/25'}`}>
+            <span className="text-fg-subtle">/</span>
+            <span className="font-semibold text-fg">{website.name}</span>
+            <span className={`magic-pill !text-[10px] !py-0.5 ${!isMaintenanceMode
+            ? 'magic-pill-secondary'
+            : 'magic-pill-primary'}`}>
               {!isMaintenanceMode ? 'Live' : 'Maintenance Mode'}
             </span>
           </div>
 
-          <h1 className="text-base font-semibold text-slate-900 flex items-center gap-2">
+          <h1 className="text-lg font-bold tracking-tight text-fg flex items-center gap-2 flex-wrap">
             <span>{website.name}</span>
-            <span className="text-xs font-mono text-slate-500 font-normal">
+            <span className="text-xs font-mono text-fg-muted font-normal">
               ({cleanSub}.{baseDomain})
             </span>
           </h1>
         </div>
 
-        <div className="flex items-center gap-2">
-          <a href={liveUrl} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-medium text-xs transition-colors">
+        <div className="flex items-center gap-2 shrink-0">
+          <a href={liveUrl} target="_blank" rel="noopener noreferrer" className="magic-btn-secondary !py-1.5 text-xs">
             {__t("Visit Live Site")}</a>
 
-          <button type="button" onClick={handleSave} disabled={saving} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs transition-colors cursor-pointer disabled:opacity-50">
+          <button type="button" onClick={handleSave} disabled={saving} className="magic-btn-primary !py-1.5 text-xs cursor-pointer disabled:opacity-50">
             {saving ? 'Saving...' : 'Save Changes'}
           </button>
         </div>
@@ -2039,7 +2039,7 @@ export default function WebsiteManagePage() {
             {__t("Dismiss")}</button>
         </div>)}
 
-      <div className="flex items-center gap-1 border-b border-slate-200 overflow-x-auto pb-px">
+      <div className="flex items-center gap-1 border-b border-border overflow-x-auto pb-px">
         {[
             { id: 'domains', label: 'Domains & DNS' },
             { id: 'modules', label: 'Package & Modules' },
@@ -2057,8 +2057,8 @@ export default function WebsiteManagePage() {
                 if (tab.id === 'academics')
                     fetchAcademics();
             }} className={`px-3.5 py-2 font-medium text-xs border-b-2 whitespace-nowrap transition-colors cursor-pointer ${activeTab === tab.id
-                ? 'border-slate-900 text-slate-900 bg-white font-semibold'
-                : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300'}`}>
+                ? 'border-primary text-fg bg-surface font-semibold'
+                : 'border-transparent text-fg-muted hover:text-fg hover:border-border-hover'}`}>
             {tab.label}
           </button>))}
       </div>
@@ -2068,26 +2068,26 @@ export default function WebsiteManagePage() {
             {__t("This website is scheduled for automatic permanent deletion on")}{' '}
             <span className="font-semibold">{new Date(website.deletion_scheduled_at).toLocaleDateString()}</span>.
           </span>
-          <button type="button" onClick={() => setActiveTab('danger')} className="px-2.5 py-1 rounded bg-slate-900 text-white text-[11px] font-medium cursor-pointer">
+          <button type="button" onClick={() => setActiveTab('danger')} className="px-2.5 py-1 rounded bg-primary text-light text-[11px] font-medium cursor-pointer">
             {__t("Manage Schedule")}</button>
         </div>)}
 
       {activeTab === 'domains' && (<div className="space-y-4">
-          <div className="bg-white border border-slate-200 rounded p-4 space-y-3">
-            <div className="border-b border-slate-100 pb-2 flex items-center justify-between">
+          <div className="magic-card p-4 space-y-3">
+            <div className="border-b border-border pb-2 flex items-center justify-between">
               <div>
-                <h2 className="text-sm font-semibold text-slate-900">{__t("Institutional Subdomain")}</h2>
-                <p className="text-xs text-slate-500">{__t("Shared multi-tenant subdomain route on the SaaS host.")}</p>
+                <h2 className="text-sm font-semibold text-fg">{__t("Institutional Subdomain")}</h2>
+                <p className="text-xs text-fg-muted">{__t("Shared multi-tenant subdomain route on the SaaS host.")}</p>
               </div>
               <span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-primary/10 text-primary border-primary/25">
                 {__t("Active & Routing")}</span>
             </div>
 
             <div className="space-y-2 max-w-lg">
-              <label className="block text-xs font-medium text-slate-700">{__t("Subdomain Prefix")}</label>
+              <label className="block text-xs font-medium text-fg-muted">{__t("Subdomain Prefix")}</label>
               <div className="flex items-center">
-                <input type="text" value={subdomain} onChange={(e: any) => setSubdomain(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '').replace(/-+/g, '-'))} className="flex-1 bg-white border border-slate-300 rounded-l px-3 py-1.5 text-xs text-slate-900 font-mono focus:outline-none focus:border-slate-800"/>
-                <span className="px-3 py-1.5 rounded-r bg-slate-100 border border-l-0 border-slate-300 text-slate-600 font-mono text-xs select-none">
+                <input type="text" value={subdomain} onChange={(e: any) => setSubdomain(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '').replace(/-+/g, '-'))} className="flex-1 bg-surface border border-border rounded-l px-3 py-1.5 text-xs text-fg font-mono focus:outline-none focus:border-primary"/>
+                <span className="px-3 py-1.5 rounded-r bg-surface-muted border border-l-0 border-border text-fg-muted font-mono text-xs select-none">
                   .{baseDomain}
                 </span>
               </div>
@@ -2095,24 +2095,24 @@ export default function WebsiteManagePage() {
               {subdomainStatus.message && (<div className="text-[11px] font-medium">
                   {subdomainStatus.state === 'available' && (<span className="text-primary">{subdomainStatus.message}</span>)}
                   {subdomainStatus.state === 'taken' && (<span className="text-secondary">{subdomainStatus.message}</span>)}
-                  {subdomainStatus.state === 'checking' && (<span className="text-slate-500">{__t("Checking availability...")}</span>)}
-                  {subdomainStatus.state === 'idle' && (<span className="text-slate-400">{subdomainStatus.message}</span>)}
+                  {subdomainStatus.state === 'checking' && (<span className="text-fg-muted">{__t("Checking availability...")}</span>)}
+                  {subdomainStatus.state === 'idle' && (<span className="text-fg-subtle">{subdomainStatus.message}</span>)}
                 </div>)}
 
-              <div className="p-2.5 bg-slate-50 border border-slate-200 rounded text-slate-600 flex items-center justify-between">
+              <div className="p-2.5 bg-surface-muted border border-border rounded text-fg-muted flex items-center justify-between">
                 <span className="text-[11px]">{__t("Direct Address")}{":"}</span>
-                <a href={`${tenantProto}://${cleanSub}.${baseDomain}`} target="_blank" rel="noopener noreferrer" className="font-mono text-xs text-slate-900 hover:underline font-medium">
+                <a href={`${tenantProto}://${cleanSub}.${baseDomain}`} target="_blank" rel="noopener noreferrer" className="font-mono text-xs text-fg hover:underline font-medium">
                   {tenantProto}://{cleanSub}.{baseDomain}
                 </a>
               </div>
             </div>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded p-4 space-y-4">
-            <div className="border-b border-slate-100 pb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="magic-card p-4 space-y-4">
+            <div className="border-b border-border pb-3 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-sm font-semibold text-slate-900">{__t("Custom Domain Configuration")}</h2>
-                <p className="text-xs text-slate-500">
+                <h2 className="text-sm font-semibold text-fg">{__t("Custom Domain Configuration")}</h2>
+                <p className="text-xs text-fg-muted">
                   Connect your institution&apos;s custom domain (e.g. <code>yourschool.edu</code> {__t("or")}{' '}<code>portal.campus.org</code>).
                 </p>
               </div>
@@ -2125,31 +2125,31 @@ export default function WebsiteManagePage() {
                 </span>)}
             </div>
 
-            <div className="grid grid-cols-4 gap-2 border border-slate-100 bg-slate-50/70 p-2.5 rounded text-[11px]">
-              <div className={`flex items-center gap-2 p-1.5 rounded ${!website.custom_domain ? 'bg-white font-semibold text-slate-900 shadow-xs' : 'text-slate-600'}`}>
-                <span className="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-[10px] font-bold">
+            <div className="grid grid-cols-4 gap-2 border border-border bg-surface-muted p-2.5 rounded text-[11px]">
+              <div className={`flex items-center gap-2 p-1.5 rounded ${!website.custom_domain ? 'bg-surface font-semibold text-fg shadow-xs' : 'text-fg-muted'}`}>
+                <span className="w-5 h-5 rounded-full bg-border text-fg-muted flex items-center justify-center text-[10px] font-bold">
                   1
                 </span>
                 <span>{__t("Enter Domain")}</span>
               </div>
               <div className={`flex items-center gap-2 p-1.5 rounded ${website.custom_domain && !website.custom_domain_verified
-                ? 'bg-white font-semibold text-slate-900 shadow-xs'
-                : 'text-slate-600'}`}>
-                <span className="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-[10px] font-bold">
+                ? 'bg-surface font-semibold text-fg shadow-xs'
+                : 'text-fg-muted'}`}>
+                <span className="w-5 h-5 rounded-full bg-border text-fg-muted flex items-center justify-center text-[10px] font-bold">
                   2
                 </span>
                 <span>{__t("DNS Records")}</span>
               </div>
               <div className={`flex items-center gap-2 p-1.5 rounded ${website.custom_domain && verifyingDns
-                ? 'bg-white font-semibold text-slate-900 shadow-xs'
-                : 'text-slate-600'}`}>
-                <span className="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-[10px] font-bold">
+                ? 'bg-surface font-semibold text-fg shadow-xs'
+                : 'text-fg-muted'}`}>
+                <span className="w-5 h-5 rounded-full bg-border text-fg-muted flex items-center justify-center text-[10px] font-bold">
                   3
                 </span>
                 <span>{__t("Verify DNS")}</span>
               </div>
-              <div className={`flex items-center gap-2 p-1.5 rounded ${website.custom_domain_verified ? 'bg-white font-semibold text-primary shadow-xs' : 'text-slate-600'}`}>
-                <span className="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-[10px] font-bold">
+              <div className={`flex items-center gap-2 p-1.5 rounded ${website.custom_domain_verified ? 'bg-surface font-semibold text-primary shadow-xs' : 'text-fg-muted'}`}>
+                <span className="w-5 h-5 rounded-full bg-border text-fg-muted flex items-center justify-center text-[10px] font-bold">
                   4
                 </span>
                 <span>{__t("Confirm Live")}</span>
@@ -2179,7 +2179,7 @@ export default function WebsiteManagePage() {
                     <p className="text-xs text-primary mt-0.5">
                       {__t("SSL/TLS security certificate is active. All institutional traffic is served directly through this domain.")}</p>
                   </div>
-                  <a href={`https://${website.custom_domain}`} target="_blank" rel="noopener noreferrer" className="px-3.5 py-1.5 rounded bg-primary hover:bg-primary/90 text-white font-medium text-xs cursor-pointer inline-flex items-center gap-1.5">
+                  <a href={`https://${website.custom_domain}`} target="_blank" rel="noopener noreferrer" className="px-3.5 py-1.5 rounded bg-primary hover:bg-primary/90 text-light font-medium text-xs cursor-pointer inline-flex items-center gap-1.5">
                     <span>{__t("Visit Live Site")}</span>
                     <span>↗</span>
                   </a>
@@ -2193,13 +2193,13 @@ export default function WebsiteManagePage() {
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <button type="button" onClick={() => setShowDnsDetails((prev: any) => !prev)} className="px-2.5 py-1 rounded border border-primary/40 text-primary bg-white hover:bg-primary/10 font-medium text-xs cursor-pointer">
+                    <button type="button" onClick={() => setShowDnsDetails((prev: any) => !prev)} className="px-2.5 py-1 rounded border border-primary/40 text-primary bg-surface hover:bg-primary/10 font-medium text-xs cursor-pointer">
                       {showDnsDetails ? 'Hide DNS Setup' : 'View DNS Records'}
                     </button>
-                    <button type="button" onClick={() => handleVerifyDns(false)} disabled={verifyingDns} className="px-2.5 py-1 rounded border border-primary/40 text-primary bg-white hover:bg-primary/10 font-medium text-xs cursor-pointer disabled:opacity-50">
+                    <button type="button" onClick={() => handleVerifyDns(false)} disabled={verifyingDns} className="px-2.5 py-1 rounded border border-primary/40 text-primary bg-surface hover:bg-primary/10 font-medium text-xs cursor-pointer disabled:opacity-50">
                       {verifyingDns ? 'Checking...' : 'Re-check DNS Health'}
                     </button>
-                    <button type="button" onClick={() => setShowDisconnectConfirm(true)} className="px-2.5 py-1 rounded border border-secondary/25 text-secondary bg-white hover:bg-secondary/10 font-medium text-xs cursor-pointer">
+                    <button type="button" onClick={() => setShowDisconnectConfirm(true)} className="px-2.5 py-1 rounded border border-secondary/25 text-secondary bg-surface hover:bg-secondary/10 font-medium text-xs cursor-pointer">
                       {__t("Disconnect Domain")}</button>
                   </div>
                 </div>
@@ -2222,21 +2222,21 @@ export default function WebsiteManagePage() {
                   <span className="text-[11px] text-secondary">
                     {__t("Active Plan")}{":"}{' '}{website.package?.name}
                   </span>
-                  <Link href={`/creator/${creatorId}/workspace/new`} className="px-3 py-1.5 rounded bg-secondary hover:bg-secondary/90 text-white font-medium text-xs cursor-pointer inline-flex items-center gap-1.5">
+                  <Link href={`/creator/${creatorId}/workspace/new`} className="px-3 py-1.5 rounded bg-secondary hover:bg-secondary/90 text-light font-medium text-xs cursor-pointer inline-flex items-center gap-1.5">
                     <span>{__t("Upgrade Package")}</span>
                     <span>→</span>
                   </Link>
                 </div>
               </div>) : ((!website.custom_domain || !website.custom_domain_verified) && (<form onSubmit={handleConnectCustomDomain} className="space-y-3 max-w-lg">
                   <div className="space-y-1">
-                    <label className="block text-xs font-medium text-slate-700">Custom Domain Host (Must Verify DNS Before Adding)</label>
-                    <p className="text-[11px] text-slate-500">
+                    <label className="block text-xs font-medium text-fg-muted">Custom Domain Host (Must Verify DNS Before Adding)</label>
+                    <p className="text-[11px] text-fg-muted">
                       {__t("Enter your domain without http:// or https:// (for example, school.edu or portal.campus.org), generate DNS records, verify DNS propagation, and then activate.")}</p>
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <input type="text" aria-label={__t("Custom Domain Host")} value={customDomainInput} onChange={(e: any) => setCustomDomainInput(e.target.value)} className="flex-1 bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 font-mono focus:outline-none focus:border-slate-800"/>
-                    <button type="submit" disabled={saving} className="px-3.5 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs cursor-pointer disabled:opacity-50 whitespace-nowrap">
+                    <input type="text" aria-label={__t("Custom Domain Host")} value={customDomainInput} onChange={(e: any) => setCustomDomainInput(e.target.value)} className="flex-1 bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg font-mono focus:outline-none focus:border-primary"/>
+                    <button type="submit" disabled={saving} className="px-3.5 py-1.5 rounded bg-primary hover:bg-primary-dark text-light font-medium text-xs cursor-pointer disabled:opacity-50 whitespace-nowrap">
                       {saving ? 'Generating...' : 'Generate & Check DNS'}
                     </button>
                   </div>
@@ -2244,8 +2244,8 @@ export default function WebsiteManagePage() {
                   {customDomainStatus.message && (<div className="text-[11px] font-medium">
                       {customDomainStatus.state === 'available' && (<span className="text-primary">{customDomainStatus.message}</span>)}
                       {customDomainStatus.state === 'taken' && (<span className="text-secondary">{customDomainStatus.message}</span>)}
-                      {customDomainStatus.state === 'invalid' && (<span className="text-slate-500">{customDomainStatus.message}</span>)}
-                      {customDomainStatus.state === 'checking' && (<span className="text-slate-500">{__t("Checking availability...")}</span>)}
+                      {customDomainStatus.state === 'invalid' && (<span className="text-fg-muted">{customDomainStatus.message}</span>)}
+                      {customDomainStatus.state === 'checking' && (<span className="text-fg-muted">{__t("Checking availability...")}</span>)}
                     </div>)}
                 </form>))}
 
@@ -2271,14 +2271,14 @@ export default function WebsiteManagePage() {
                 ];
                 const resolvedRecords = domainDnsRecords.length > 0 ? domainDnsRecords : fallbackDnsRecords;
                 const isTargetAlreadyVerifiedOnServer = Boolean(!pendingCustomDomain && website.custom_domain_verified);
-                return (<div className="space-y-4 pt-3 border-t border-slate-100">
-                <div className="bg-slate-50 border border-slate-200 rounded p-3.5 space-y-3">
+                return (<div className="space-y-4 pt-3 border-t border-border">
+                <div className="bg-surface-muted border border-border rounded p-3.5 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <div className="text-xs font-semibold text-slate-900">
-                        {__t("Required DNS Records for")}{":"}{' '}<span className="font-mono text-slate-800">{targetDomain}</span>
+                      <div className="text-xs font-semibold text-fg">
+                        {__t("Required DNS Records for")}{":"}{' '}<span className="font-mono text-fg">{targetDomain}</span>
                       </div>
-                      <p className="text-[11px] text-slate-500">
+                      <p className="text-[11px] text-fg-muted">
                         Add the following DNS records in your domain registrar or DNS management console (Cloudflare, Namecheap, GoDaddy, etc.):
                       </p>
                     </div>
@@ -2288,15 +2288,15 @@ export default function WebsiteManagePage() {
                         .map((r: any) => `${r.type}\t${r.name}\t${r.value}\t${r.ttl}`)
                         .join('\n');
                     handleCopyText(allTxt, 'all');
-                }} className="px-2.5 py-1 rounded border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-medium cursor-pointer">
+                }} className="px-2.5 py-1 rounded border border-border bg-surface hover:bg-surface-hover text-fg-muted text-xs font-medium cursor-pointer">
                       {copiedRecordKey === 'all' ? 'Copied All Records!' : 'Copy All Records'}
                     </button>
                   </div>
 
-                  <div className="overflow-x-auto border border-slate-200 rounded bg-white">
+                  <div className="overflow-x-auto border border-border rounded bg-surface">
                     <table className="w-full text-left text-xs font-mono">
                       <thead>
-                        <tr className="bg-slate-50 text-slate-500 border-b border-slate-200 text-[10px] uppercase font-semibold">
+                        <tr className="bg-surface-muted text-fg-muted border-b border-border text-[10px] uppercase font-semibold">
                           <th className="py-2 px-3">{__t("Type")}</th>
                           <th className="py-2 px-3">{__t("Name / Host")}</th>
                           <th className="py-2 px-3">{__t("Target / Address / Value")}</th>
@@ -2305,8 +2305,8 @@ export default function WebsiteManagePage() {
                           <th className="py-2 px-3 text-right">{__t("Actions")}</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 text-slate-800">
-                        {resolvedRecords.map((record: any, idx: any) => (<tr key={idx} className="hover:bg-slate-50/60">
+                      <tbody className="divide-y divide-border text-fg">
+                        {resolvedRecords.map((record: any, idx: any) => (<tr key={idx} className="hover:bg-surface-hover">
                             <td className="py-2 px-3">
                               <span className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${record.type === 'CNAME'
                         ? 'bg-secondary/10 text-secondary'
@@ -2316,20 +2316,20 @@ export default function WebsiteManagePage() {
                                 {record.type}
                               </span>
                             </td>
-                            <td className="py-2 px-3 font-semibold text-slate-900 select-all">
+                            <td className="py-2 px-3 font-semibold text-fg select-all">
                               {record.name}
                             </td>
-                            <td className="py-2 px-3 text-slate-900 break-all select-all font-mono">
+                            <td className="py-2 px-3 text-fg break-all select-all font-mono">
                               {record.value}
                             </td>
-                            <td className="py-2 px-3 text-slate-500 font-sans text-[11px]">
+                            <td className="py-2 px-3 text-fg-muted font-sans text-[11px]">
                               {record.ttl || '3600'}
                             </td>
-                            <td className="py-2 px-3 text-slate-600 font-sans text-[11px]">
+                            <td className="py-2 px-3 text-fg-muted font-sans text-[11px]">
                               {record.description || 'DNS record'}
                             </td>
                             <td className="py-2 px-3 text-right">
-                              <button type="button" onClick={() => handleCopyText(record.value, `val-${idx}`)} className="px-2 py-0.5 rounded border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 text-[10px] font-sans font-medium cursor-pointer">
+                              <button type="button" onClick={() => handleCopyText(record.value, `val-${idx}`)} className="px-2 py-0.5 rounded border border-border text-fg-muted bg-surface hover:bg-surface-hover text-[10px] font-sans font-medium cursor-pointer">
                                 {copiedRecordKey === `val-${idx}` ? 'Copied!' : 'Copy Value'}
                               </button>
                             </td>
@@ -2338,21 +2338,21 @@ export default function WebsiteManagePage() {
                     </table>
                   </div>
 
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-fg-muted">
                     {__t("Note: After adding the records in your DNS console, propagation typically takes 2 to 15 minutes, but may take up to 24 hours depending on your registrar.")}</p>
                 </div>
 
-                {!isTargetAlreadyVerifiedOnServer && (<div className="p-3.5 bg-slate-50 border border-slate-200 rounded space-y-3">
+                {!isTargetAlreadyVerifiedOnServer && (<div className="p-3.5 bg-surface-muted border border-border rounded space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <div className="text-xs font-semibold text-slate-900">
+                        <div className="text-xs font-semibold text-fg">
                           {__t("Step 3 & 4: Verify DNS & Add Custom Domain")}</div>
-                        <p className="text-[11px] text-slate-600">
+                        <p className="text-[11px] text-fg-muted">
                           {__t("Verify live DNS propagation first. Custom domains can only be saved and activated after DNS verification passes.")}</p>
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <button type="button" onClick={() => handleVerifyDns(false)} disabled={verifyingDns} className="px-3.5 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs cursor-pointer disabled:opacity-50">
+                        <button type="button" onClick={() => handleVerifyDns(false)} disabled={verifyingDns} className="px-3.5 py-1.5 rounded bg-primary hover:bg-primary-dark text-light font-medium text-xs cursor-pointer disabled:opacity-50">
                           {verifyingDns ? 'Checking DNS Records...' : 'Verify DNS Records'}
                         </button>
 
@@ -2374,7 +2374,7 @@ export default function WebsiteManagePage() {
                           <p className="text-[11px] text-primary">
                             {__t("Your domain ownership and DNS routing passed verification. Click below to add and activate this custom domain.")}</p>
                         </div>
-                        <button type="button" onClick={handleConfirmCustomDomain} disabled={confirmingDomain} className="px-4 py-2 rounded bg-primary hover:bg-primary/90 text-white font-semibold text-xs cursor-pointer disabled:opacity-50 shadow-xs">
+                        <button type="button" onClick={handleConfirmCustomDomain} disabled={confirmingDomain} className="px-4 py-2 rounded bg-primary hover:bg-primary/90 text-light font-semibold text-xs cursor-pointer disabled:opacity-50 shadow-xs">
                           {confirmingDomain ? 'Activating...' : 'Add & Activate Custom Domain'}
                         </button>
                       </div>)}
@@ -2388,10 +2388,10 @@ export default function WebsiteManagePage() {
                   {__t("Are you sure you want to disconnect")}{' '}<code>{website.custom_domain}</code>? Incoming visitor traffic will automatically revert to your platform subdomain (<code>{subdomain}.{baseDomain}</code>).
                 </p>
                 <div className="flex items-center gap-2 pt-1">
-                  <button type="button" onClick={handleDisconnectCustomDomain} disabled={saving} className="px-3 py-1.5 rounded bg-secondary hover:bg-secondary text-white font-medium text-xs cursor-pointer disabled:opacity-50">
+                  <button type="button" onClick={handleDisconnectCustomDomain} disabled={saving} className="px-3 py-1.5 rounded bg-secondary hover:bg-secondary text-light font-medium text-xs cursor-pointer disabled:opacity-50">
                     {saving ? 'Disconnecting...' : 'Yes, Disconnect Domain'}
                   </button>
-                  <button type="button" onClick={() => setShowDisconnectConfirm(false)} className="px-3 py-1.5 rounded border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-medium text-xs cursor-pointer">
+                  <button type="button" onClick={() => setShowDisconnectConfirm(false)} className="px-3 py-1.5 rounded border border-border bg-surface hover:bg-surface-hover text-fg-muted font-medium text-xs cursor-pointer">
                     {__t("Cancel")}</button>
                 </div>
               </div>)}
@@ -2399,30 +2399,30 @@ export default function WebsiteManagePage() {
         </div>)}
 
       {activeTab === 'modules' && (<div className="space-y-6">
-          <div className="bg-white border border-slate-200 rounded p-5 space-y-5">
-            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-4">
+          <div className="magic-card p-5 space-y-5">
+            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-4">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-fg-muted">
                     {__t("Current Package Plan")}</span>
                   <span className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider ${website?.subscription_is_active ? 'bg-primary/10 text-primary' : 'bg-secondary/10 text-secondary'}`}>
                     {website?.subscription_status || website?.package?.subscription_status || 'Inactive'}
                   </span>
                 </div>
-                <h2 className="text-xl font-semibold text-slate-900">
+                <h2 className="text-xl font-semibold text-fg">
                   {website?.package?.name || 'No Package Linked'}
                 </h2>
-                {website?.package?.subscription_period_end && (<div className="text-[11px] text-slate-500 font-mono">
+                {website?.package?.subscription_period_end && (<div className="text-[11px] text-fg-muted font-mono">
                     {__t("Billing Cycle")}{":"}{' '}{website.package.subscription_billing_cycle || 'Monthly'} {"• "}{__t("Valid Until")}{":"}{' '}
                     {new Date(website.package.subscription_period_end).toLocaleDateString()}
                   </div>)}
-                <p className="text-xs text-slate-600 max-w-2xl leading-relaxed">
+                <p className="text-xs text-fg-muted max-w-2xl leading-relaxed">
                   {website?.package?.short_description || website?.package?.description || 'Comprehensive institutional management and campus portal automation suite.'}
                 </p>
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
-                <Link href={`/creator/${creatorId}/workspace/new`} className="px-3.5 py-2 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs cursor-pointer inline-flex items-center gap-1.5">
+                <Link href={`/creator/${creatorId}/workspace/new`} className="px-3.5 py-2 rounded bg-primary hover:bg-primary-dark text-light font-medium text-xs cursor-pointer inline-flex items-center gap-1.5">
                   <span>{__t("Upgrade Plan")}</span>
                   <span>↗</span>
                 </Link>
@@ -2430,73 +2430,73 @@ export default function WebsiteManagePage() {
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="bg-slate-50 border border-slate-200 rounded p-3 space-y-1">
-                <div className="text-[11px] font-medium text-slate-500 uppercase tracking-wider">
+              <div className="bg-surface-muted border border-border rounded p-3 space-y-1">
+                <div className="text-[11px] font-medium text-fg-muted uppercase tracking-wider">
                   {__t("Students")}</div>
-                <div className="text-base font-bold text-slate-900">
+                <div className="text-base font-bold text-fg">
                   {website?.package?.max_students ? Number(website.package.max_students).toLocaleString() : 'Unlimited'}
                 </div>
-                <div className="text-[10px] text-slate-500">{__t("Maximum capacity")}</div>
+                <div className="text-[10px] text-fg-muted">{__t("Maximum capacity")}</div>
               </div>
 
-              <div className="bg-slate-50 border border-slate-200 rounded p-3 space-y-1">
-                <div className="text-[11px] font-medium text-slate-500 uppercase tracking-wider">
+              <div className="bg-surface-muted border border-border rounded p-3 space-y-1">
+                <div className="text-[11px] font-medium text-fg-muted uppercase tracking-wider">
                   {__t("Teachers")}</div>
-                <div className="text-base font-bold text-slate-900">
+                <div className="text-base font-bold text-fg">
                   {website?.package?.max_teachers ? Number(website.package.max_teachers).toLocaleString() : 'Unlimited'}
                 </div>
-                <div className="text-[10px] text-slate-500">{__t("Faculty seats")}</div>
+                <div className="text-[10px] text-fg-muted">{__t("Faculty seats")}</div>
               </div>
 
-              <div className="bg-slate-50 border border-slate-200 rounded p-3 space-y-1">
-                <div className="text-[11px] font-medium text-slate-500 uppercase tracking-wider">
+              <div className="bg-surface-muted border border-border rounded p-3 space-y-1">
+                <div className="text-[11px] font-medium text-fg-muted uppercase tracking-wider">
                   {__t("Staff Members")}</div>
-                <div className="text-base font-bold text-slate-900">
+                <div className="text-base font-bold text-fg">
                   {website?.package?.max_staff ? Number(website.package.max_staff).toLocaleString() : 'Unlimited'}
                 </div>
-                <div className="text-[10px] text-slate-500">{__t("Workstation seats")}</div>
+                <div className="text-[10px] text-fg-muted">{__t("Workstation seats")}</div>
               </div>
 
-              <div className="bg-slate-50 border border-slate-200 rounded p-3 space-y-1">
-                <div className="text-[11px] font-medium text-slate-500 uppercase tracking-wider">
+              <div className="bg-surface-muted border border-border rounded p-3 space-y-1">
+                <div className="text-[11px] font-medium text-fg-muted uppercase tracking-wider">
                   {__t("Storage Quota")}</div>
-                <div className="text-base font-bold text-slate-900">
+                <div className="text-base font-bold text-fg">
                   {website?.package?.max_storage_mb ? `${(website.package.max_storage_mb / 1024).toFixed(0)} GB` : '5 GB'}
                 </div>
-                <div className="text-[10px] text-slate-500">
+                <div className="text-[10px] text-fg-muted">
                   {website?.package?.max_storage_mb ? `${Number(website.package.max_storage_mb).toLocaleString()} MB cloud` : '5,120 MB cloud'}
                 </div>
               </div>
             </div>
 
-            <div className="pt-2 border-t border-slate-100 space-y-2">
-              <div className="text-xs font-semibold text-slate-900">
+            <div className="pt-2 border-t border-border space-y-2">
+              <div className="text-xs font-semibold text-fg">
                 {__t("Core Feature & Portal Entitlements")}</div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <div className={`p-3 rounded border flex items-center justify-between gap-2 ${website?.package?.is_available_student_panel
                 ? 'bg-primary/10 border-primary/25 text-primary'
-                : 'bg-slate-50 border-slate-200 text-slate-500'}`}>
+                : 'bg-surface-muted border-border text-fg-muted'}`}>
                   <div className="space-y-0.5">
                     <div className="text-xs font-semibold">{__t("Student Portal")}</div>
                     <div className="text-[11px] opacity-80">{__t("Online student dashboard & grades")}</div>
                   </div>
                   <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${website?.package?.is_available_student_panel
                 ? 'bg-primary/10 text-primary'
-                : 'bg-slate-200 text-slate-600'}`}>
+                : 'bg-border text-fg-muted'}`}>
                     {website?.package?.is_available_student_panel ? 'Included' : 'Locked'}
                   </span>
                 </div>
 
                 <div className={`p-3 rounded border flex items-center justify-between gap-2 ${website?.package?.is_available_teacher_panel
                 ? 'bg-primary/10 border-primary/25 text-primary'
-                : 'bg-slate-50 border-slate-200 text-slate-500'}`}>
+                : 'bg-surface-muted border-border text-fg-muted'}`}>
                   <div className="space-y-0.5">
                     <div className="text-xs font-semibold">{__t("Teacher Portal")}</div>
                     <div className="text-[11px] opacity-80">{__t("Faculty marks, routine & assignments")}</div>
                   </div>
                   <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${website?.package?.is_available_teacher_panel
                 ? 'bg-primary/10 text-primary'
-                : 'bg-slate-200 text-slate-600'}`}>
+                : 'bg-border text-fg-muted'}`}>
                     {website?.package?.is_available_teacher_panel ? 'Included' : 'Locked'}
                   </span>
                 </div>
@@ -2517,11 +2517,11 @@ export default function WebsiteManagePage() {
               </div>
             </div>
 
-            {Array.isArray(website?.package?.features) && website.package.features.length > 0 && (<div className="pt-2 border-t border-slate-100 space-y-2">
-                <div className="text-xs font-semibold text-slate-900">
+            {Array.isArray(website?.package?.features) && website.package.features.length > 0 && (<div className="pt-2 border-t border-border space-y-2">
+                <div className="text-xs font-semibold text-fg">
                   {__t("Additional Included Features")}</div>
                 <div className="flex flex-wrap gap-1.5">
-                  {website.package.features.map((feat: any, idx: any) => (<span key={idx} className="px-2.5 py-1 rounded bg-slate-100 border border-slate-200 text-slate-700 text-xs inline-flex items-center gap-1.5">
+                  {website.package.features.map((feat: any, idx: any) => (<span key={idx} className="px-2.5 py-1 rounded bg-surface-muted border border-border text-fg-muted text-xs inline-flex items-center gap-1.5">
                       <span className="text-primary font-bold">✓</span>
                       <span>{typeof feat === 'string' ? feat : feat?.name || JSON.stringify(feat)}</span>
                     </span>))}
@@ -2530,15 +2530,15 @@ export default function WebsiteManagePage() {
           </div>
 
           <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
               <div>
-                <h3 className="text-base font-bold text-slate-900">{__t("Included Control Modules & Workstations")}</h3>
-                <p className="text-xs text-slate-500">
+                <h3 className="text-base font-bold text-fg">{__t("Included Control Modules & Workstations")}</h3>
+                <p className="text-xs text-fg-muted">
                   {__t("Administrative staff, faculty, student, and officer workstations enabled under your subscription.")}</p>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <div className="px-3 py-1.5 rounded border border-slate-300 bg-slate-900 text-white text-xs font-medium">
+                <div className="px-3 py-1.5 rounded border border-border bg-primary text-light text-xs font-medium">
                   Staff Control Modules ({website?.allowed_control_modules?.length || 0})
                 </div>
               </div>
@@ -2546,13 +2546,13 @@ export default function WebsiteManagePage() {
 
             <div className="flex flex-wrap items-center gap-3">
               <div className="flex-1 min-w-[220px]">
-                <label className="block text-[11px] font-medium text-slate-600 mb-1">{__t("Search Modules by Name or Path")}</label>
-                <input type="text" aria-label={__t("Search Modules by Name or Path")} value={moduleSearch} onChange={(e: any) => setModuleSearch(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+                <label className="block text-[11px] font-medium text-fg-muted mb-1">{__t("Search Modules by Name or Path")}</label>
+                <input type="text" aria-label={__t("Search Modules by Name or Path")} value={moduleSearch} onChange={(e: any) => setModuleSearch(e.target.value)} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary"/>
               </div>
 
               <div className="w-48 shrink-0">
-                <label className="block text-[11px] font-medium text-slate-600 mb-1">{__t("Filter by Category")}</label>
-                <select aria-label={__t("Filter by Category")} value={moduleCategoryFilter} onChange={(e: any) => setModuleCategoryFilter(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800">
+                <label className="block text-[11px] font-medium text-fg-muted mb-1">{__t("Filter by Category")}</label>
+                <select aria-label={__t("Filter by Category")} value={moduleCategoryFilter} onChange={(e: any) => setModuleCategoryFilter(e.target.value)} className="w-full bg-surface border border-border rounded px-2.5 py-1.5 text-xs text-fg focus:outline-none focus:border-primary">
                   <option value="all">{__t("All Categories")}</option>
                   {Array.from(new Set(
                 (website?.allowed_control_modules || []).map((m: any) => m.category).filter(Boolean)
@@ -2566,19 +2566,19 @@ export default function WebsiteManagePage() {
                   <button type="button" onClick={() => {
                     setModuleSearch('');
                     setModuleCategoryFilter('all');
-                }} className="px-3 py-1.5 rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">
+                }} className="px-3 py-1.5 rounded border border-border bg-surface hover:bg-surface-hover text-fg-muted text-xs font-medium cursor-pointer">
                     {__t("Reset Filters")}</button>
                 </div>)}
             </div>
 
             <div className="space-y-3 pt-4">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                <div className="flex items-center justify-between border-b border-border pb-2">
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-primary"></span>
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-fg">
                       {__t("Administrative Staff Control Modules")}</h4>
                   </div>
-                  <span className="text-xs text-slate-500 font-medium">
+                  <span className="text-xs text-fg-muted font-medium">
                     {__t("Showing")}{' '}{(website?.allowed_control_modules || []).filter((m: any) => {
                     if (moduleCategoryFilter !== 'all' && m.category?.toLowerCase() !== moduleCategoryFilter.toLowerCase())
                         return false;
@@ -2608,7 +2608,7 @@ export default function WebsiteManagePage() {
                     }
                     return true;
                 })
-                    .map((mod: any) => (<div key={mod.id || mod.path} className="bg-white border border-slate-200 rounded p-4 flex flex-col justify-between gap-3 hover:border-slate-300 transition-colors">
+                    .map((mod: any) => (<div key={mod.id || mod.path} className="magic-card p-4 flex flex-col justify-between gap-3 hover:border-border-hover transition-colors">
                         <div className="space-y-1.5">
                           <div className="flex items-center justify-between gap-2">
                             <span className="px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-primary/10 text-primary">
@@ -2618,24 +2618,24 @@ export default function WebsiteManagePage() {
                               {__t("Active in Plan")}</span>
                           </div>
 
-                          <h5 className="text-sm font-bold text-slate-900">{mod.name}</h5>
+                          <h5 className="text-sm font-bold text-fg">{mod.name}</h5>
 
-                          <div className="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-[11px]">
+                          <div className="inline-block px-2 py-0.5 rounded bg-surface-muted text-fg-muted font-mono text-[11px]">
                             {mod.path || '/staff-panel'}
                           </div>
 
-                          <p className="text-xs text-slate-600 leading-relaxed line-clamp-3">
+                          <p className="text-xs text-fg-muted leading-relaxed line-clamp-3">
                             {mod.description || 'Administrative workstation module enabled for institutional staff.'}
                           </p>
                         </div>
 
-                        <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
-                          <span className="text-[11px] text-slate-500">{__t("Workstation Panel")}</span>
+                        <div className="pt-2 border-t border-border flex items-center justify-between text-xs">
+                          <span className="text-[11px] text-fg-muted">{__t("Workstation Panel")}</span>
                           <a href={website?.custom_domain && website.custom_domain_verified
                         ? `https://${website.custom_domain}${mod.path || '/staff-panel'}`
                         : (baseDomain.includes('localhost') || baseDomain.includes('127.0.0.1')
                             ? `/${cleanSub}${mod.path || '/staff-panel'}`
-                            : `http://${cleanSub}.${baseDomain}${mod.path || '/staff-panel'}`)} target="_blank" rel="noopener noreferrer" className="text-xs font-medium text-slate-800 hover:text-slate-950 inline-flex items-center gap-1 hover:underline cursor-pointer">
+                            : `http://${cleanSub}.${baseDomain}${mod.path || '/staff-panel'}`)} target="_blank" rel="noopener noreferrer" className="text-xs font-medium text-fg hover:text-fg inline-flex items-center gap-1 hover:underline cursor-pointer">
                             <span>{__t("Open Workstation")}</span>
                             <span>↗</span>
                           </a>
@@ -2655,62 +2655,62 @@ export default function WebsiteManagePage() {
                 {__t("Dismiss")}</button>
             </div>)}
 
-          <div className="bg-white border border-slate-200 rounded p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="magic-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">
+              <h2 className="text-sm font-semibold text-fg">
                 {__t("Staff Members & Module Access")}</h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-fg-muted mt-0.5">
                 {__t("Onboard institutional administrators, assign module permissions (SIS, Attendance, Fees, Exams), and dispatch verification invitations.")}</p>
             </div>
 
             <div className="flex items-center gap-2">
-              <button type="button" onClick={() => fetchStaffs(website?.id)} disabled={loadingStaffs} className="px-3 py-1.5 rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-medium text-xs cursor-pointer disabled:opacity-50">
+              <button type="button" onClick={() => fetchStaffs(website?.id)} disabled={loadingStaffs} className="px-3 py-1.5 rounded border border-border bg-surface hover:bg-surface-hover text-fg-muted font-medium text-xs cursor-pointer disabled:opacity-50">
                 {loadingStaffs ? 'Refreshing...' : 'Refresh'}
               </button>
-              <button type="button" onClick={() => setShowAddStaffModal(true)} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs cursor-pointer">
+              <button type="button" onClick={() => setShowAddStaffModal(true)} className="px-3 py-1.5 rounded bg-primary hover:bg-primary-dark text-light font-medium text-xs cursor-pointer">
                 {"+ "}{__t("Add Staff Member")}</button>
             </div>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="bg-white border border-slate-200 rounded p-3">
-              <span className="text-[10px] uppercase font-semibold text-slate-400 block">{__t("Total Staff")}</span>
-              <span className="text-base font-semibold text-slate-900 block mt-0.5">{staffsList.length}</span>
-              <span className="text-[10px] text-slate-500">{__t("Registered members")}</span>
+            <div className="magic-card p-3">
+              <span className="text-[10px] uppercase font-semibold text-fg-subtle block">{__t("Total Staff")}</span>
+              <span className="text-base font-semibold text-fg block mt-0.5">{staffsList.length}</span>
+              <span className="text-[10px] text-fg-muted">{__t("Registered members")}</span>
             </div>
-            <div className="bg-white border border-slate-200 rounded p-3">
-              <span className="text-[10px] uppercase font-semibold text-slate-400 block">{__t("Active Status")}</span>
+            <div className="magic-card p-3">
+              <span className="text-[10px] uppercase font-semibold text-fg-subtle block">{__t("Active Status")}</span>
               <span className="text-base font-semibold text-primary block mt-0.5">
                 {staffsList.filter((s: any) => s.is_active).length}
               </span>
-              <span className="text-[10px] text-slate-500">{__t("Allowed system login")}</span>
+              <span className="text-[10px] text-fg-muted">{__t("Allowed system login")}</span>
             </div>
-            <div className="bg-white border border-slate-200 rounded p-3">
-              <span className="text-[10px] uppercase font-semibold text-slate-400 block">{__t("Setup Complete")}</span>
-              <span className="text-base font-semibold text-slate-900 block mt-0.5">
+            <div className="magic-card p-3">
+              <span className="text-[10px] uppercase font-semibold text-fg-subtle block">{__t("Setup Complete")}</span>
+              <span className="text-base font-semibold text-fg block mt-0.5">
                 {staffsList.filter((s: any) => s.is_registered).length} {__t("of")}{' '}{staffsList.length}
               </span>
-              <span className="text-[10px] text-slate-500">{__t("Verified credentials")}</span>
+              <span className="text-[10px] text-fg-muted">{__t("Verified credentials")}</span>
             </div>
-            <div className="bg-white border border-slate-200 rounded p-3">
-              <span className="text-[10px] uppercase font-semibold text-slate-400 block">{__t("Active Sessions")}</span>
-              <span className="text-base font-semibold text-slate-900 block mt-0.5">
+            <div className="magic-card p-3">
+              <span className="text-[10px] uppercase font-semibold text-fg-subtle block">{__t("Active Sessions")}</span>
+              <span className="text-base font-semibold text-fg block mt-0.5">
                 {staffsList.reduce((acc: any, s: any) => acc + (s.activeSessions || 0), 0)}
               </span>
-              <span className="text-[10px] text-slate-500">{__t("Concurrent logged-in devices")}</span>
+              <span className="text-[10px] text-fg-muted">{__t("Concurrent logged-in devices")}</span>
             </div>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded p-4 space-y-3">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-              <h3 className="text-sm font-semibold text-slate-900">{__t("Institutional Staff Roster")}</h3>
-              <span className="text-xs text-slate-500">{staffsList.length} {__t("total staff")}</span>
+          <div className="magic-card p-4 space-y-3">
+            <div className="flex items-center justify-between border-b border-border pb-2">
+              <h3 className="text-sm font-semibold text-fg">{__t("Institutional Staff Roster")}</h3>
+              <span className="text-xs text-fg-muted">{staffsList.length} {__t("total staff")}</span>
             </div>
 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 text-slate-500 text-[10px] uppercase font-semibold">
+                  <tr className="border-b border-border text-fg-muted text-[10px] uppercase font-semibold">
                     <th className="pb-2">{__t("Staff Member")}</th>
                     <th className="pb-2">{__t("Pay Grade")}</th>
                     <th className="pb-2">{__t("Account Status")}</th>
@@ -2719,24 +2719,24 @@ export default function WebsiteManagePage() {
                     <th className="pb-2 text-right">{__t("Actions")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 font-normal text-slate-700">
+                <tbody className="divide-y divide-border font-normal text-fg-muted">
                   {staffsList.length === 0 ? (<tr>
-                      <td colSpan={6} className="py-6 text-center text-slate-500">
+                      <td colSpan={6} className="py-6 text-center text-fg-muted">
                         {loadingStaffs
                     ? 'Loading staff members...'
                     : 'No staff members onboarded yet. Click "+ Add Staff Member" to add one and send a verification email.'}
                       </td>
                     </tr>) : (staffsList.map((s: any) => {
                 const allowedPerms = Object.entries(s.permissions || {}).filter(([_, p]: any) => p.can_view);
-                return (<tr key={s.id} className="hover:bg-slate-50">
+                return (<tr key={s.id} className="hover:bg-surface-hover">
                           <td className="py-2.5">
-                            <div className="font-medium text-slate-900">{s.name}</div>
-                            <div className="text-[11px] text-slate-500">{s.email}</div>
-                            <div className="text-[11px] text-slate-400 font-mono">{s.phone || s.number}</div>
+                            <div className="font-medium text-fg">{s.name}</div>
+                            <div className="text-[11px] text-fg-muted">{s.email}</div>
+                            <div className="text-[11px] text-fg-subtle font-mono">{s.phone || s.number}</div>
                           </td>
 
                           <td className="py-2.5">
-                            {s.grade_name ? (<span className="text-xs font-medium text-slate-800">{s.grade_name}</span>) : (<span className="text-xs text-slate-400">{__t("Standard / Unassigned")}</span>)}
+                            {s.grade_name ? (<span className="text-xs font-medium text-fg">{s.grade_name}</span>) : (<span className="text-xs text-fg-subtle">{__t("Standard / Unassigned")}</span>)}
                           </td>
 
                           <td className="py-2.5">
@@ -2751,7 +2751,7 @@ export default function WebsiteManagePage() {
                                   {__t("Account Locked")}</span>)}
 
                               <span className={`text-[9px] font-medium px-1.5 py-0.5 rounded border ${s.is_registered
-                        ? 'bg-slate-100 text-slate-700 border-slate-200'
+                        ? 'bg-surface-muted text-fg-muted border-border'
                         : 'bg-secondary/10 text-secondary border-secondary/25'}`}>
                                 {s.is_registered ? 'Setup Complete' : 'Pending Verification'}
                               </span>
@@ -2760,7 +2760,7 @@ export default function WebsiteManagePage() {
 
                           <td className="py-2.5">
                             <div className="flex items-center gap-2">
-                              <span className="text-xs font-medium text-slate-700">
+                              <span className="text-xs font-medium text-fg-muted">
                                 {s.activeSessions || 0} device(s)
                               </span>
                               {s.activeSessions > 0 && (<button type="button" onClick={() => handleRevokeStaffSessions(s.id)} className="text-[10px] text-secondary hover:text-secondary font-medium underline cursor-pointer">
@@ -2769,25 +2769,25 @@ export default function WebsiteManagePage() {
                           </td>
 
                           <td className="py-2.5">
-                            {allowedPerms.length === 0 ? (<span className="text-xs text-slate-400 italic">{__t("No modules assigned")}</span>) : (<div className="flex flex-wrap gap-1 max-w-xs">
-                                {allowedPerms.slice(0, 4).map(([slug]: any) => (<span key={slug} className="bg-slate-100 text-slate-700 border border-slate-200 px-1.5 py-0.5 rounded text-[9px] font-mono">
+                            {allowedPerms.length === 0 ? (<span className="text-xs text-fg-subtle italic">{__t("No modules assigned")}</span>) : (<div className="flex flex-wrap gap-1 max-w-xs">
+                                {allowedPerms.slice(0, 4).map(([slug]: any) => (<span key={slug} className="bg-surface-muted text-fg-muted border border-border px-1.5 py-0.5 rounded text-[9px] font-mono">
                                     {slug}
                                   </span>))}
-                                {allowedPerms.length > 4 && (<span className="text-[9px] text-slate-500 font-medium self-center">
+                                {allowedPerms.length > 4 && (<span className="text-[9px] text-fg-muted font-medium self-center">
                                     +{allowedPerms.length - 4} {__t("more")}</span>)}
                               </div>)}
                           </td>
 
                           <td className="py-2.5 text-right">
                             <div className="inline-flex items-center gap-1.5">
-                              {!s.is_registered && (<button type="button" disabled={resendingStaffId === s.id} onClick={() => handleResendVerification(s.id, s.name, s.email)} className="px-2 py-1 rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-medium text-[11px] cursor-pointer disabled:opacity-50">
+                              {!s.is_registered && (<button type="button" disabled={resendingStaffId === s.id} onClick={() => handleResendVerification(s.id, s.name, s.email)} className="px-2 py-1 rounded border border-border bg-surface hover:bg-surface-hover text-fg-muted font-medium text-[11px] cursor-pointer disabled:opacity-50">
                                   {resendingStaffId === s.id ? 'Sending...' : 'Resend Email'}
                                 </button>)}
 
-                              <button type="button" onClick={() => handleOpenEditPerms(s)} className="px-2 py-1 rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-medium text-[11px] cursor-pointer">
+                              <button type="button" onClick={() => handleOpenEditPerms(s)} className="px-2 py-1 rounded border border-border bg-surface hover:bg-surface-hover text-fg-muted font-medium text-[11px] cursor-pointer">
                                 {__t("Permissions")}</button>
 
-                              <button type="button" onClick={() => handleOpenEditProfile(s)} className="px-2 py-1 rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-medium text-[11px] cursor-pointer">
+                              <button type="button" onClick={() => handleOpenEditProfile(s)} className="px-2 py-1 rounded border border-border bg-surface hover:bg-surface-hover text-fg-muted font-medium text-[11px] cursor-pointer">
                                 {__t("Edit")}</button>
 
                               <button type="button" onClick={() => handleToggleStaffActive(s.id)} className={`px-2 py-1 rounded font-medium text-[11px] cursor-pointer border ${s.is_active
@@ -2807,36 +2807,36 @@ export default function WebsiteManagePage() {
             </div>
           </div>
 
-          {showAddStaffModal && (<div className="bg-white rounded border border-slate-200 p-4 space-y-3 shadow-sm mb-4">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+          {showAddStaffModal && (<div className="magic-card p-4 space-y-3 shadow-sm mb-4">
+              <div className="flex items-center justify-between border-b border-border pb-2">
                 <div>
-                  <h3 className="text-sm font-semibold text-slate-900">{__t("Add Staff Member")}</h3>
-                  <p className="text-xs text-slate-500">{__t("Provide staff credentials and send verification setup email.")}</p>
+                  <h3 className="text-sm font-semibold text-fg">{__t("Add Staff Member")}</h3>
+                  <p className="text-xs text-fg-muted">{__t("Provide staff credentials and send verification setup email.")}</p>
                 </div>
-                <button type="button" onClick={() => setShowAddStaffModal(false)} className="text-slate-400 hover:text-slate-600 text-sm font-medium cursor-pointer">
+                <button type="button" onClick={() => setShowAddStaffModal(false)} className="text-fg-subtle hover:text-fg-muted text-sm font-medium cursor-pointer">
                   {__t("Close")}</button>
               </div>
 
               <form onSubmit={handleAddStaff} className="space-y-3">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">{__t("Full Name")}{" *"}</label>
-                    <input type="text" required value={staffForm.name} onChange={(e: any) => setStaffForm({ ...staffForm, name: e.target.value })} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+                    <label className="block text-xs font-medium text-fg-muted mb-1">{__t("Full Name")}{" *"}</label>
+                    <input type="text" required value={staffForm.name} onChange={(e: any) => setStaffForm({ ...staffForm, name: e.target.value })} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary"/>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">{__t("Email Address")}{" *"}</label>
-                    <input type="email" required value={staffForm.email} onChange={(e: any) => setStaffForm({ ...staffForm, email: e.target.value })} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+                    <label className="block text-xs font-medium text-fg-muted mb-1">{__t("Email Address")}{" *"}</label>
+                    <input type="email" required value={staffForm.email} onChange={(e: any) => setStaffForm({ ...staffForm, email: e.target.value })} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary"/>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">{__t("Contact Phone")}{" *"}</label>
-                    <input type="tel" required value={staffForm.number} onChange={(e: any) => setStaffForm({ ...staffForm, number: e.target.value })} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+                    <label className="block text-xs font-medium text-fg-muted mb-1">{__t("Contact Phone")}{" *"}</label>
+                    <input type="tel" required value={staffForm.number} onChange={(e: any) => setStaffForm({ ...staffForm, number: e.target.value })} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary"/>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">{__t("Pay Grade Scale")}</label>
-                    <select value={staffForm.gradeId} onChange={(e: any) => setStaffForm({ ...staffForm, gradeId: e.target.value })} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800">
+                    <label className="block text-xs font-medium text-fg-muted mb-1">{__t("Pay Grade Scale")}</label>
+                    <select value={staffForm.gradeId} onChange={(e: any) => setStaffForm({ ...staffForm, gradeId: e.target.value })} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary">
                       <option value="">{__t("Unassigned / Default")}</option>
                       {payScalesList.map((g: any) => (<option key={g.id} value={g.id}>
                           {g.name} {"("}{__t("Basic: ৳")}{g.basic_salary})
@@ -2845,12 +2845,12 @@ export default function WebsiteManagePage() {
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-medium text-slate-700 mb-1">{__t("Residential Address")}</label>
-                    <input type="text" value={staffForm.address} onChange={(e: any) => setStaffForm({ ...staffForm, address: e.target.value })} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+                    <label className="block text-xs font-medium text-fg-muted mb-1">{__t("Residential Address")}</label>
+                    <input type="text" value={staffForm.address} onChange={(e: any) => setStaffForm({ ...staffForm, address: e.target.value })} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary"/>
                   </div>
 
-                  <div className="sm:col-span-2 space-y-2 border-t border-slate-100 pt-2">
-                    <label className="block text-xs font-medium text-slate-700">{__t("Password & Invitation Mode")}</label>
+                  <div className="sm:col-span-2 space-y-2 border-t border-border pt-2">
+                    <label className="block text-xs font-medium text-fg-muted">{__t("Password & Invitation Mode")}</label>
                     <div className="flex flex-col sm:flex-row gap-3">
                       <label className="inline-flex items-center gap-2 cursor-pointer text-xs">
                         <input type="radio" name="passwordMode" value="invite" checked={staffForm.passwordMode === 'invite'} onChange={() => setStaffForm({ ...staffForm, passwordMode: 'invite' })}/>
@@ -2863,15 +2863,15 @@ export default function WebsiteManagePage() {
                     </div>
 
                     {staffForm.passwordMode === 'manual' && (<div className="mt-2">
-                        <label className="block text-xs font-medium text-slate-700 mb-1">{__t("Initial Password")}{" *"}</label>
-                        <input type="password" required={staffForm.passwordMode === 'manual'} minLength={6} value={staffForm.password} onChange={(e: any) => setStaffForm({ ...staffForm, password: e.target.value })} className="w-full max-w-sm bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+                        <label className="block text-xs font-medium text-fg-muted mb-1">{__t("Initial Password")}{" *"}</label>
+                        <input type="password" required={staffForm.passwordMode === 'manual'} minLength={6} value={staffForm.password} onChange={(e: any) => setStaffForm({ ...staffForm, password: e.target.value })} className="w-full max-w-sm bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary"/>
                       </div>)}
                   </div>
                 </div>
 
-                <div className="space-y-2 border-t border-slate-100 pt-2">
+                <div className="space-y-2 border-t border-border pt-2">
                   <div className="flex items-center justify-between">
-                    <label className="block text-xs font-semibold text-slate-900">
+                    <label className="block text-xs font-semibold text-fg">
                       {__t("Initial Module Access Permissions")}</label>
                     <div className="flex items-center gap-2 text-[11px]">
                       <button type="button" onClick={() => {
@@ -2880,7 +2880,7 @@ export default function WebsiteManagePage() {
                         full[m.slug] = { can_view: true, can_create: true, can_edit: true, can_delete: true };
                     });
                     setStaffForm({ ...staffForm, permissions: full });
-                }} className="text-slate-600 hover:text-slate-900 underline cursor-pointer">
+                }} className="text-fg-muted hover:text-fg underline cursor-pointer">
                         {__t("All Access")}</button>
                       <span>|</span>
                       <button type="button" onClick={() => {
@@ -2889,25 +2889,25 @@ export default function WebsiteManagePage() {
                         viewOnly[m.slug] = { can_view: true, can_create: false, can_edit: false, can_delete: false };
                     });
                     setStaffForm({ ...staffForm, permissions: viewOnly });
-                }} className="text-slate-600 hover:text-slate-900 underline cursor-pointer">
+                }} className="text-fg-muted hover:text-fg underline cursor-pointer">
                         {__t("View Only")}</button>
                       <span>|</span>
-                      <button type="button" onClick={() => setStaffForm({ ...staffForm, permissions: {} })} className="text-slate-400 hover:text-slate-600 underline cursor-pointer">
+                      <button type="button" onClick={() => setStaffForm({ ...staffForm, permissions: {} })} className="text-fg-subtle hover:text-fg-muted underline cursor-pointer">
                         {__t("Clear")}</button>
                     </div>
                   </div>
 
-                  <div className="border border-slate-200 rounded divide-y divide-slate-100 max-h-48 overflow-y-auto">
+                  <div className="border border-border rounded divide-y divide-border max-h-48 overflow-y-auto">
                     {modulesList.map((m: any) => {
                     const perm = staffForm.permissions[m.slug] || {};
-                    return (<div key={m.slug} className="p-2 flex items-center justify-between gap-2 text-xs hover:bg-slate-50">
+                    return (<div key={m.slug} className="p-2 flex items-center justify-between gap-2 text-xs hover:bg-surface-hover">
                           <div>
-                            <span className="font-medium text-slate-800">{m.name}</span>
-                            <span className="text-[10px] text-slate-400 block">{m.category || m.path || 'Workstation'}</span>
+                            <span className="font-medium text-fg">{m.name}</span>
+                            <span className="text-[10px] text-fg-subtle block">{m.category || m.path || 'Workstation'}</span>
                           </div>
 
                           <div className="flex items-center gap-3">
-                            <label className="inline-flex items-center gap-1 text-[11px] text-slate-700 cursor-pointer">
+                            <label className="inline-flex items-center gap-1 text-[11px] text-fg-muted cursor-pointer">
                               <input type="checkbox" checked={Boolean(perm.can_view)} onChange={(e: any) => {
                             const next: any = { ...perm, can_view: e.target.checked };
                             setStaffForm({
@@ -2916,7 +2916,7 @@ export default function WebsiteManagePage() {
                             });
                         }}/>
                               {__t("View")}</label>
-                            <label className="inline-flex items-center gap-1 text-[11px] text-slate-700 cursor-pointer">
+                            <label className="inline-flex items-center gap-1 text-[11px] text-fg-muted cursor-pointer">
                               <input type="checkbox" checked={Boolean(perm.can_create)} onChange={(e: any) => {
                             const next: any = { ...perm, can_create: e.target.checked };
                             if (e.target.checked)
@@ -2927,7 +2927,7 @@ export default function WebsiteManagePage() {
                             });
                         }}/>
                               {__t("Create")}</label>
-                            <label className="inline-flex items-center gap-1 text-[11px] text-slate-700 cursor-pointer">
+                            <label className="inline-flex items-center gap-1 text-[11px] text-fg-muted cursor-pointer">
                               <input type="checkbox" checked={Boolean(perm.can_edit)} onChange={(e: any) => {
                             const next: any = { ...perm, can_edit: e.target.checked };
                             if (e.target.checked)
@@ -2938,7 +2938,7 @@ export default function WebsiteManagePage() {
                             });
                         }}/>
                               {__t("Edit")}</label>
-                            <label className="inline-flex items-center gap-1 text-[11px] text-slate-700 cursor-pointer">
+                            <label className="inline-flex items-center gap-1 text-[11px] text-fg-muted cursor-pointer">
                               <input type="checkbox" checked={Boolean(perm.can_delete)} onChange={(e: any) => {
                             const next: any = { ...perm, can_delete: e.target.checked };
                             if (e.target.checked)
@@ -2955,25 +2955,25 @@ export default function WebsiteManagePage() {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                  <button type="button" onClick={() => setShowAddStaffModal(false)} className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 font-medium text-xs hover:bg-slate-50 cursor-pointer">
+                <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
+                  <button type="button" onClick={() => setShowAddStaffModal(false)} className="px-3 py-1.5 rounded border border-border text-fg-muted font-medium text-xs hover:bg-surface-hover cursor-pointer">
                     {__t("Cancel")}</button>
-                  <button type="submit" disabled={submittingStaff} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs cursor-pointer disabled:opacity-50">
+                  <button type="submit" disabled={submittingStaff} className="px-3 py-1.5 rounded bg-primary hover:bg-primary-dark text-light font-medium text-xs cursor-pointer disabled:opacity-50">
                     {submittingStaff ? 'Creating & Sending Verification...' : 'Create Staff & Send Verification Email'}
                   </button>
                 </div>
               </form>
             </div>)}
 
-          {showEditPermsModal && targetStaff && (<div className="bg-white rounded border border-slate-200 p-4 space-y-3 shadow-sm mb-4">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+          {showEditPermsModal && targetStaff && (<div className="magic-card p-4 space-y-3 shadow-sm mb-4">
+              <div className="flex items-center justify-between border-b border-border pb-2">
                 <div>
-                  <h3 className="text-sm font-semibold text-slate-900">
+                  <h3 className="text-sm font-semibold text-fg">
                     {__t("Module Permissions")}{":"}{' '}{targetStaff.name}
                   </h3>
-                  <p className="text-xs text-slate-500">{__t("Configure access rights for institutional modules.")}</p>
+                  <p className="text-xs text-fg-muted">{__t("Configure access rights for institutional modules.")}</p>
                 </div>
-                <button type="button" onClick={() => setShowEditPermsModal(false)} className="text-slate-400 hover:text-slate-600 text-sm font-medium cursor-pointer">
+                <button type="button" onClick={() => setShowEditPermsModal(false)} className="text-fg-subtle hover:text-fg-muted text-sm font-medium cursor-pointer">
                   {__t("Close")}</button>
               </div>
 
@@ -2985,7 +2985,7 @@ export default function WebsiteManagePage() {
                         all[m.slug] = { can_view: true, can_create: false, can_edit: false, can_delete: false };
                     });
                     setEditPermsMap(all);
-                }} className="text-slate-600 hover:text-slate-900 underline cursor-pointer">
+                }} className="text-fg-muted hover:text-fg underline cursor-pointer">
                     {__t("View Only All")}</button>
                   <span>|</span>
                   <button type="button" onClick={() => {
@@ -2994,30 +2994,30 @@ export default function WebsiteManagePage() {
                         all[m.slug] = { can_view: true, can_create: true, can_edit: true, can_delete: true };
                     });
                     setEditPermsMap(all);
-                }} className="text-slate-600 hover:text-slate-900 underline cursor-pointer">
+                }} className="text-fg-muted hover:text-fg underline cursor-pointer">
                     {__t("Full Access All")}</button>
                   <span>|</span>
-                  <button type="button" onClick={() => setEditPermsMap({})} className="text-slate-400 hover:text-slate-600 underline cursor-pointer">
+                  <button type="button" onClick={() => setEditPermsMap({})} className="text-fg-subtle hover:text-fg-muted underline cursor-pointer">
                     {__t("Clear")}</button>
                 </div>
 
-                <div className="border border-slate-200 rounded divide-y divide-slate-100 max-h-64 overflow-y-auto">
+                <div className="border border-border rounded divide-y divide-border max-h-64 overflow-y-auto">
                   {modulesList.map((m: any) => {
                     const perm = editPermsMap[m.slug] || {};
-                    return (<div key={m.slug} className="p-2 flex items-center justify-between gap-2 text-xs hover:bg-slate-50">
+                    return (<div key={m.slug} className="p-2 flex items-center justify-between gap-2 text-xs hover:bg-surface-hover">
                         <div>
-                          <span className="font-medium text-slate-800">{m.name}</span>
-                          <span className="text-[10px] text-slate-400 block">{m.category || m.path || 'Workstation'}</span>
+                          <span className="font-medium text-fg">{m.name}</span>
+                          <span className="text-[10px] text-fg-subtle block">{m.category || m.path || 'Workstation'}</span>
                         </div>
 
                         <div className="flex items-center gap-3">
-                          <label className="inline-flex items-center gap-1 text-[11px] text-slate-700 cursor-pointer">
+                          <label className="inline-flex items-center gap-1 text-[11px] text-fg-muted cursor-pointer">
                             <input type="checkbox" checked={Boolean(perm.can_view)} onChange={(e: any) => {
                             const next: any = { ...perm, can_view: e.target.checked };
                             setEditPermsMap({ ...editPermsMap, [m.slug]: next });
                         }}/>
                             {__t("View")}</label>
-                          <label className="inline-flex items-center gap-1 text-[11px] text-slate-700 cursor-pointer">
+                          <label className="inline-flex items-center gap-1 text-[11px] text-fg-muted cursor-pointer">
                             <input type="checkbox" checked={Boolean(perm.can_create)} onChange={(e: any) => {
                             const next: any = { ...perm, can_create: e.target.checked };
                             if (e.target.checked)
@@ -3025,7 +3025,7 @@ export default function WebsiteManagePage() {
                             setEditPermsMap({ ...editPermsMap, [m.slug]: next });
                         }}/>
                             {__t("Create")}</label>
-                          <label className="inline-flex items-center gap-1 text-[11px] text-slate-700 cursor-pointer">
+                          <label className="inline-flex items-center gap-1 text-[11px] text-fg-muted cursor-pointer">
                             <input type="checkbox" checked={Boolean(perm.can_edit)} onChange={(e: any) => {
                             const next: any = { ...perm, can_edit: e.target.checked };
                             if (e.target.checked)
@@ -3033,7 +3033,7 @@ export default function WebsiteManagePage() {
                             setEditPermsMap({ ...editPermsMap, [m.slug]: next });
                         }}/>
                             {__t("Edit")}</label>
-                          <label className="inline-flex items-center gap-1 text-[11px] text-slate-700 cursor-pointer">
+                          <label className="inline-flex items-center gap-1 text-[11px] text-fg-muted cursor-pointer">
                             <input type="checkbox" checked={Boolean(perm.can_delete)} onChange={(e: any) => {
                             const next: any = { ...perm, can_delete: e.target.checked };
                             if (e.target.checked)
@@ -3046,47 +3046,47 @@ export default function WebsiteManagePage() {
                 })}
                 </div>
 
-                <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                  <button type="button" onClick={() => setShowEditPermsModal(false)} className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 font-medium text-xs hover:bg-slate-50 cursor-pointer">
+                <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
+                  <button type="button" onClick={() => setShowEditPermsModal(false)} className="px-3 py-1.5 rounded border border-border text-fg-muted font-medium text-xs hover:bg-surface-hover cursor-pointer">
                     {__t("Cancel")}</button>
-                  <button type="submit" disabled={savingPerms} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs cursor-pointer disabled:opacity-50">
+                  <button type="submit" disabled={savingPerms} className="px-3 py-1.5 rounded bg-primary hover:bg-primary-dark text-light font-medium text-xs cursor-pointer disabled:opacity-50">
                     {savingPerms ? 'Saving...' : 'Save Permissions'}
                   </button>
                 </div>
               </form>
             </div>)}
 
-          {showEditProfileModal && targetStaff && (<div className="bg-white rounded border border-slate-200 p-4 space-y-3 shadow-sm mb-4">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+          {showEditProfileModal && targetStaff && (<div className="magic-card p-4 space-y-3 shadow-sm mb-4">
+              <div className="flex items-center justify-between border-b border-border pb-2">
                 <div>
-                  <h3 className="text-sm font-semibold text-slate-900">
+                  <h3 className="text-sm font-semibold text-fg">
                     {__t("Edit Profile")}{":"}{' '}{targetStaff.name}
                   </h3>
-                  <p className="text-xs text-slate-500">{__t("Update staff contact and employment details.")}</p>
+                  <p className="text-xs text-fg-muted">{__t("Update staff contact and employment details.")}</p>
                 </div>
-                <button type="button" onClick={() => setShowEditProfileModal(false)} className="text-slate-400 hover:text-slate-600 text-sm font-medium cursor-pointer">
+                <button type="button" onClick={() => setShowEditProfileModal(false)} className="text-fg-subtle hover:text-fg-muted text-sm font-medium cursor-pointer">
                   {__t("Close")}</button>
               </div>
 
               <form onSubmit={handleSaveProfile} className="space-y-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">{__t("Full Name")}</label>
-                  <input type="text" required value={editProfileForm.name} onChange={(e: any) => setEditProfileForm({ ...editProfileForm, name: e.target.value })} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+                  <label className="block text-xs font-medium text-fg-muted mb-1">{__t("Full Name")}</label>
+                  <input type="text" required value={editProfileForm.name} onChange={(e: any) => setEditProfileForm({ ...editProfileForm, name: e.target.value })} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary"/>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">{__t("Email Address")}</label>
-                  <input type="email" required value={editProfileForm.email} onChange={(e: any) => setEditProfileForm({ ...editProfileForm, email: e.target.value })} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+                  <label className="block text-xs font-medium text-fg-muted mb-1">{__t("Email Address")}</label>
+                  <input type="email" required value={editProfileForm.email} onChange={(e: any) => setEditProfileForm({ ...editProfileForm, email: e.target.value })} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary"/>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">{__t("Phone Number")}</label>
-                  <input type="tel" required value={editProfileForm.number} onChange={(e: any) => setEditProfileForm({ ...editProfileForm, number: e.target.value })} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+                  <label className="block text-xs font-medium text-fg-muted mb-1">{__t("Phone Number")}</label>
+                  <input type="tel" required value={editProfileForm.number} onChange={(e: any) => setEditProfileForm({ ...editProfileForm, number: e.target.value })} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary"/>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">{__t("Pay Grade Scale")}</label>
-                  <select value={editProfileForm.gradeId} onChange={(e: any) => setEditProfileForm({ ...editProfileForm, gradeId: e.target.value })} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800">
+                  <label className="block text-xs font-medium text-fg-muted mb-1">{__t("Pay Grade Scale")}</label>
+                  <select value={editProfileForm.gradeId} onChange={(e: any) => setEditProfileForm({ ...editProfileForm, gradeId: e.target.value })} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary">
                     <option value="">{__t("Unassigned")}</option>
                     {payScalesList.map((g: any) => (<option key={g.id} value={g.id}>
                         {g.name}
@@ -3095,14 +3095,14 @@ export default function WebsiteManagePage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">{__t("Residential Address")}</label>
-                  <input type="text" value={editProfileForm.address} onChange={(e: any) => setEditProfileForm({ ...editProfileForm, address: e.target.value })} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+                  <label className="block text-xs font-medium text-fg-muted mb-1">{__t("Residential Address")}</label>
+                  <input type="text" value={editProfileForm.address} onChange={(e: any) => setEditProfileForm({ ...editProfileForm, address: e.target.value })} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary"/>
                 </div>
 
-                <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                  <button type="button" onClick={() => setShowEditProfileModal(false)} className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 font-medium text-xs hover:bg-slate-50 cursor-pointer">
+                <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
+                  <button type="button" onClick={() => setShowEditProfileModal(false)} className="px-3 py-1.5 rounded border border-border text-fg-muted font-medium text-xs hover:bg-surface-hover cursor-pointer">
                     {__t("Cancel")}</button>
-                  <button type="submit" disabled={savingProfile} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs cursor-pointer disabled:opacity-50">
+                  <button type="submit" disabled={savingProfile} className="px-3 py-1.5 rounded bg-primary hover:bg-primary-dark text-light font-medium text-xs cursor-pointer disabled:opacity-50">
                     {savingProfile ? 'Saving...' : 'Save Profile'}
                   </button>
                 </div>
@@ -3119,16 +3119,16 @@ export default function WebsiteManagePage() {
                 {__t("Dismiss")}</button>
             </div>)}
 
-          <div className="bg-white border border-slate-200 rounded p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="magic-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">
+              <h2 className="text-sm font-semibold text-fg">
                 {__t("Academic Architecture & Curriculum Setup")}</h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-fg-muted mt-0.5">
                 {__t("Structured hierarchy: Department (optional) → Class → Section, and Class → Subject.")}</p>
             </div>
 
             <div className="flex items-center gap-2 flex-wrap">
-              <button type="button" onClick={() => fetchAcademics()} disabled={loadingAcademics} className="px-3 py-1.5 rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-medium text-xs cursor-pointer disabled:opacity-50">
+              <button type="button" onClick={() => fetchAcademics()} disabled={loadingAcademics} className="px-3 py-1.5 rounded border border-border bg-surface hover:bg-surface-hover text-fg-muted font-medium text-xs cursor-pointer disabled:opacity-50">
                 {loadingAcademics ? 'Refreshing...' : 'Refresh'}
               </button>
 
@@ -3141,7 +3141,7 @@ export default function WebsiteManagePage() {
                         description: '',
                         is_active: true,
                     });
-                }} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs cursor-pointer">
+                }} className="px-3 py-1.5 rounded bg-primary hover:bg-primary-dark text-light font-medium text-xs cursor-pointer">
                   {"+ "}{__t("Add Department")}</button>)}
 
               {academicsSubTab === 'classes' && (<button type="button" onClick={() => {
@@ -3153,7 +3153,7 @@ export default function WebsiteManagePage() {
                         max_seats: 40,
                         description: '',
                     });
-                }} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs cursor-pointer">
+                }} className="px-3 py-1.5 rounded bg-primary hover:bg-primary-dark text-light font-medium text-xs cursor-pointer">
                   {"+ "}{__t("Add")}{' '}{academicConfig.labels.class}
                 </button>)}
 
@@ -3167,7 +3167,7 @@ export default function WebsiteManagePage() {
                         capacity: 40,
                         room_number: '',
                     });
-                }} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs cursor-pointer">
+                }} className="px-3 py-1.5 rounded bg-primary hover:bg-primary-dark text-light font-medium text-xs cursor-pointer">
                   {"+ "}{__t("Add")}{' '}{academicConfig.labels.section}
                 </button>)}
 
@@ -3179,45 +3179,45 @@ export default function WebsiteManagePage() {
                         type: 'Theory',
                         description: '',
                     });
-                }} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs cursor-pointer">
+                }} className="px-3 py-1.5 rounded bg-primary hover:bg-primary-dark text-light font-medium text-xs cursor-pointer">
                   {"+ "}{__t("Add Subject")}</button>)}
             </div>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-6 gap-3">
-            <div className="bg-white border border-slate-200 rounded p-3">
-              <span className="text-[10px] uppercase font-semibold text-slate-400 block">{__t("Sessions")}</span>
-              <span className="text-base font-semibold text-slate-900 block mt-0.5">{academicSessions.length}</span>
-              <span className="text-[10px] text-slate-500">{__t("Academic years")}</span>
+            <div className="magic-card p-3">
+              <span className="text-[10px] uppercase font-semibold text-fg-subtle block">{__t("Sessions")}</span>
+              <span className="text-base font-semibold text-fg block mt-0.5">{academicSessions.length}</span>
+              <span className="text-[10px] text-fg-muted">{__t("Academic years")}</span>
             </div>
-            <div className="bg-white border border-slate-200 rounded p-3">
-              <span className="text-[10px] uppercase font-semibold text-slate-400 block">{__t("Departments")}</span>
-              <span className="text-base font-semibold text-slate-900 block mt-0.5">{academicDepts.length}</span>
-              <span className="text-[10px] text-slate-500">{__t("Foundational tracks")}</span>
+            <div className="magic-card p-3">
+              <span className="text-[10px] uppercase font-semibold text-fg-subtle block">{__t("Departments")}</span>
+              <span className="text-base font-semibold text-fg block mt-0.5">{academicDepts.length}</span>
+              <span className="text-[10px] text-fg-muted">{__t("Foundational tracks")}</span>
             </div>
-            <div className="bg-white border border-slate-200 rounded p-3">
-              <span className="text-[10px] uppercase font-semibold text-slate-400 block">{__t("Classes")}</span>
-              <span className="text-base font-semibold text-slate-900 block mt-0.5">{academicClasses.length}</span>
-              <span className="text-[10px] text-slate-500">{__t("Enrolled levels")}</span>
+            <div className="magic-card p-3">
+              <span className="text-[10px] uppercase font-semibold text-fg-subtle block">{__t("Classes")}</span>
+              <span className="text-base font-semibold text-fg block mt-0.5">{academicClasses.length}</span>
+              <span className="text-[10px] text-fg-muted">{__t("Enrolled levels")}</span>
             </div>
-            <div className="bg-white border border-slate-200 rounded p-3">
-              <span className="text-[10px] uppercase font-semibold text-slate-400 block">{__t("Sections")}</span>
-              <span className="text-base font-semibold text-slate-900 block mt-0.5">{academicSections.length}</span>
-              <span className="text-[10px] text-slate-500">{__t("Under classes")}</span>
+            <div className="magic-card p-3">
+              <span className="text-[10px] uppercase font-semibold text-fg-subtle block">{__t("Sections")}</span>
+              <span className="text-base font-semibold text-fg block mt-0.5">{academicSections.length}</span>
+              <span className="text-[10px] text-fg-muted">{__t("Under classes")}</span>
             </div>
-            <div className="bg-white border border-slate-200 rounded p-3">
-              <span className="text-[10px] uppercase font-semibold text-slate-400 block">{__t("Subjects")}</span>
-              <span className="text-base font-semibold text-slate-900 block mt-0.5">{academicSubjects.length}</span>
-              <span className="text-[10px] text-slate-500">{__t("Under classes")}</span>
+            <div className="magic-card p-3">
+              <span className="text-[10px] uppercase font-semibold text-fg-subtle block">{__t("Subjects")}</span>
+              <span className="text-base font-semibold text-fg block mt-0.5">{academicSubjects.length}</span>
+              <span className="text-[10px] text-fg-muted">{__t("Under classes")}</span>
             </div>
-            <div className="bg-white border border-slate-200 rounded p-3">
-              <span className="text-[10px] uppercase font-semibold text-slate-400 block">{__t("Schedule")}</span>
-              <span className="text-base font-semibold text-slate-900 block mt-0.5">{academicDays.length}d / {academicPeriods.length}p</span>
-              <span className="text-[10px] text-slate-500">{__t("Days & Periods")}</span>
+            <div className="magic-card p-3">
+              <span className="text-[10px] uppercase font-semibold text-fg-subtle block">{__t("Schedule")}</span>
+              <span className="text-base font-semibold text-fg block mt-0.5">{academicDays.length}d / {academicPeriods.length}p</span>
+              <span className="text-[10px] text-fg-muted">{__t("Days & Periods")}</span>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1 border-b border-slate-200 bg-white px-2 pt-2 rounded-t">
+          <div className="flex flex-wrap items-center gap-1 border-b border-border bg-surface px-2 pt-2 rounded-t">
             {[
                 { id: 'hierarchy', label: 'Primary Hierarchy Config' },
                 { id: 'sessions', label: `${academicConfig.labels.session}s (${academicSessions.length})` },
@@ -3228,14 +3228,14 @@ export default function WebsiteManagePage() {
                 { id: 'schedule', label: `Days & Periods (${academicDays.length}/${academicPeriods.length})` },
                 { id: 'routine', label: `Routine (${academicRoutines.length})` },
             ].map((sub: any) => (<button key={sub.id} type="button" onClick={() => setAcademicsSubTab(sub.id)} className={`px-3 py-1.5 font-medium text-xs border-b-2 transition-colors cursor-pointer ${academicsSubTab === sub.id
-                    ? 'border-slate-900 text-slate-900 font-semibold'
-                    : 'border-transparent text-slate-500 hover:text-slate-800'}`}>
+                    ? 'border-primary text-fg font-semibold'
+                    : 'border-transparent text-fg-muted hover:text-fg'}`}>
                 {sub.label}
               </button>))}
           </div>
 
-          <div className="bg-white border border-slate-200 rounded-b p-4 shadow-2xs">
-            {loadingAcademics ? (<div className="py-12 flex justify-center items-center text-xs text-slate-500">
+          <div className="magic-card rounded-t-none p-4 shadow-2xs">
+            {loadingAcademics ? (<div className="py-12 flex justify-center items-center text-xs text-fg-muted">
                 {__t("Loading academic structure...")}</div>) : academicsSubTab === 'hierarchy' ? (<form onSubmit={handleSaveAcademicConfig} className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
                   {[
@@ -3255,9 +3255,9 @@ export default function WebsiteManagePage() {
                         require_session: preset.reqSess,
                         require_class: preset.reqCls,
                         require_section: preset.reqSec,
-                    }))} className={`p-3 rounded border text-left cursor-pointer ${academicConfig.hierarchy_type === preset.id ? 'border-slate-900 bg-slate-50' : 'border-slate-200 hover:bg-slate-50'}`}>
-                        <div className="text-xs font-semibold text-slate-900">{preset.title}</div>
-                        <div className="text-[10px] text-slate-500 font-mono mt-0.5">{preset.id}</div>
+                    }))} className={`p-3 rounded border text-left cursor-pointer ${academicConfig.hierarchy_type === preset.id ? 'border-primary bg-surface-muted' : 'border-border hover:bg-surface-hover'}`}>
+                        <div className="text-xs font-semibold text-fg">{preset.title}</div>
+                        <div className="text-[10px] text-fg-muted font-mono mt-0.5">{preset.id}</div>
                       </button>))}
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
@@ -3269,8 +3269,8 @@ export default function WebsiteManagePage() {
                     ].map((dim: any) => {
                       const isPrimary = academicConfig.primary_col === dim.key;
                       const isUsed = Boolean(academicConfig[dim.useKey]);
-                      return (<div key={dim.useKey} className={`border rounded p-2.5 space-y-1.5 ${isPrimary ? 'border-slate-900 bg-slate-50' : 'border-slate-200'}`}>
-                        <label className="flex items-center justify-between gap-2 cursor-pointer font-medium text-slate-800">
+                      return (<div key={dim.useKey} className={`border rounded p-2.5 space-y-1.5 ${isPrimary ? 'border-primary bg-surface-muted' : 'border-border'}`}>
+                        <label className="flex items-center justify-between gap-2 cursor-pointer font-medium text-fg">
                           <span className="flex items-center gap-2">
                             <input type="checkbox" checked={isUsed} onChange={(e: any) => {
                                 const checked = e.target.checked;
@@ -3289,9 +3289,9 @@ export default function WebsiteManagePage() {
                             }}/>
                             <span>{__t("Use")}{' '}{dim.title}</span>
                           </span>
-                          {isPrimary && <span className="px-1.5 py-0.5 rounded bg-slate-900 text-white text-[9px] uppercase">{__t("Primary")}</span>}
+                          {isPrimary && <span className="px-1.5 py-0.5 rounded bg-primary text-light text-[9px] uppercase">{__t("Primary")}</span>}
                         </label>
-                        <label className="flex items-center gap-2 cursor-pointer text-[11px] text-slate-700 pl-4">
+                        <label className="flex items-center gap-2 cursor-pointer text-[11px] text-fg-muted pl-4">
                           <input type="radio" name="creator_primary_col" checked={isPrimary} onChange={() => setAcademicConfig({
                             ...academicConfig,
                             hierarchy_type: 'CUSTOM',
@@ -3301,7 +3301,7 @@ export default function WebsiteManagePage() {
                         })}/>
                           <span>{__t("Primary Point")}</span>
                         </label>
-                        <label className="flex items-center gap-2 cursor-pointer text-[11px] text-slate-600 pl-4">
+                        <label className="flex items-center gap-2 cursor-pointer text-[11px] text-fg-muted pl-4">
                           <input type="checkbox" disabled={!isUsed || isPrimary} checked={Boolean(academicConfig[dim.reqKey]) || isPrimary} onChange={(e: any) => setAcademicConfig({
                             ...academicConfig,
                             hierarchy_type: 'CUSTOM',
@@ -3314,58 +3314,58 @@ export default function WebsiteManagePage() {
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                   <div>
-                    <label className="block text-[11px] font-medium text-slate-600 mb-1">{__t("Department Label")}</label>
-                    <input type="text" value={academicConfig.labels.department} onChange={(e: any) => setAcademicConfig({ ...academicConfig, labels: { ...academicConfig.labels, department: e.target.value } })} className="w-full px-2.5 py-1.5 border border-slate-300 rounded text-xs"/>
+                    <label className="block text-[11px] font-medium text-fg-muted mb-1">{__t("Department Label")}</label>
+                    <input type="text" value={academicConfig.labels.department} onChange={(e: any) => setAcademicConfig({ ...academicConfig, labels: { ...academicConfig.labels, department: e.target.value } })} className="w-full px-2.5 py-1.5 border border-border rounded text-xs"/>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-medium text-slate-600 mb-1">{__t("Session Label")}</label>
-                    <input type="text" value={academicConfig.labels.session} onChange={(e: any) => setAcademicConfig({ ...academicConfig, labels: { ...academicConfig.labels, session: e.target.value } })} className="w-full px-2.5 py-1.5 border border-slate-300 rounded text-xs"/>
+                    <label className="block text-[11px] font-medium text-fg-muted mb-1">{__t("Session Label")}</label>
+                    <input type="text" value={academicConfig.labels.session} onChange={(e: any) => setAcademicConfig({ ...academicConfig, labels: { ...academicConfig.labels, session: e.target.value } })} className="w-full px-2.5 py-1.5 border border-border rounded text-xs"/>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-medium text-slate-600 mb-1">{__t("Class Label")}</label>
-                    <input type="text" value={academicConfig.labels.class} onChange={(e: any) => setAcademicConfig({ ...academicConfig, labels: { ...academicConfig.labels, class: e.target.value } })} className="w-full px-2.5 py-1.5 border border-slate-300 rounded text-xs"/>
+                    <label className="block text-[11px] font-medium text-fg-muted mb-1">{__t("Class Label")}</label>
+                    <input type="text" value={academicConfig.labels.class} onChange={(e: any) => setAcademicConfig({ ...academicConfig, labels: { ...academicConfig.labels, class: e.target.value } })} className="w-full px-2.5 py-1.5 border border-border rounded text-xs"/>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-medium text-slate-600 mb-1">{__t("Section Label")}</label>
-                    <input type="text" value={academicConfig.labels.section} onChange={(e: any) => setAcademicConfig({ ...academicConfig, labels: { ...academicConfig.labels, section: e.target.value } })} className="w-full px-2.5 py-1.5 border border-slate-300 rounded text-xs"/>
+                    <label className="block text-[11px] font-medium text-fg-muted mb-1">{__t("Section Label")}</label>
+                    <input type="text" value={academicConfig.labels.section} onChange={(e: any) => setAcademicConfig({ ...academicConfig, labels: { ...academicConfig.labels, section: e.target.value } })} className="w-full px-2.5 py-1.5 border border-border rounded text-xs"/>
                   </div>
                 </div>
                 <div className="flex justify-end">
-                  <button type="submit" disabled={savingAcademicConfig} className="px-4 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer disabled:opacity-50">
+                  <button type="submit" disabled={savingAcademicConfig} className="px-4 py-1.5 rounded bg-primary hover:bg-primary-dark text-light text-xs font-semibold cursor-pointer disabled:opacity-50">
                     {savingAcademicConfig ? 'Saving...' : 'Save Primary Hierarchy'}
                   </button>
                 </div>
               </form>) : academicsSubTab === 'sessions' ? (<div className="space-y-4">
-                <form onSubmit={handleCreateSession} className="flex flex-wrap items-end gap-2 bg-slate-50 border border-slate-200 rounded p-3">
+                <form onSubmit={handleCreateSession} className="flex flex-wrap items-end gap-2 bg-surface-muted border border-border rounded p-3">
                   <div className="flex-1 min-w-44">
-                    <label className="block text-[11px] font-medium text-slate-700 mb-1">{academicConfig.labels.session} {__t("Name")}</label>
-                    <input type="text" value={sessionForm.name} onChange={(e: any) => setSessionForm({ ...sessionForm, name: e.target.value })} className="w-full px-2.5 py-1.5 border border-slate-300 rounded text-xs bg-white"/>
+                    <label className="block text-[11px] font-medium text-fg-muted mb-1">{academicConfig.labels.session} {__t("Name")}</label>
+                    <input type="text" value={sessionForm.name} onChange={(e: any) => setSessionForm({ ...sessionForm, name: e.target.value })} className="w-full px-2.5 py-1.5 border border-border rounded text-xs bg-surface"/>
                   </div>
-                  <select aria-label={__t("Session Status")} value={sessionForm.status} onChange={(e: any) => setSessionForm({ ...sessionForm, status: e.target.value })} className="px-2.5 py-1.5 border border-slate-300 rounded text-xs bg-white cursor-pointer">
+                  <select aria-label={__t("Session Status")} value={sessionForm.status} onChange={(e: any) => setSessionForm({ ...sessionForm, status: e.target.value })} className="px-2.5 py-1.5 border border-border rounded text-xs bg-surface cursor-pointer">
                     <option value="active">{__t("Active")}</option>
                     <option value="upcoming">{__t("Upcoming")}</option>
                     <option value="inactive">{__t("Inactive")}</option>
                     <option value="archived">{__t("Archived")}</option>
                   </select>
-                  <button type="submit" disabled={submittingAcademic} className="px-3.5 py-1.5 rounded bg-slate-900 text-white text-xs font-semibold cursor-pointer disabled:opacity-50">
+                  <button type="submit" disabled={submittingAcademic} className="px-3.5 py-1.5 rounded bg-primary text-light text-xs font-semibold cursor-pointer disabled:opacity-50">
                     {__t("Add Session")}</button>
                 </form>
-                <div className="divide-y divide-slate-100 border border-slate-200 rounded">
-                  {academicSessions.length === 0 ? (<p className="p-4 text-xs text-slate-500 text-center">{__t("No sessions configured yet.")}</p>) : academicSessions.map((s: any) => (<div key={s.id} className="p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="divide-y divide-border border border-border rounded">
+                  {academicSessions.length === 0 ? (<p className="p-4 text-xs text-fg-muted text-center">{__t("No sessions configured yet.")}</p>) : academicSessions.map((s: any) => (<div key={s.id} className="p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
                       {editingSessionId === s.id ? (<div className="flex flex-wrap items-center gap-2 flex-1">
-                          <input type="text" value={editingSessionForm.name} onChange={(e: any) => setEditingSessionForm({ ...editingSessionForm, name: e.target.value })} className="px-2 py-1 border border-slate-300 rounded text-xs"/>
-                          <select value={editingSessionForm.status} onChange={(e: any) => setEditingSessionForm({ ...editingSessionForm, status: e.target.value })} className="px-2 py-1 border border-slate-300 rounded text-xs">
+                          <input type="text" value={editingSessionForm.name} onChange={(e: any) => setEditingSessionForm({ ...editingSessionForm, name: e.target.value })} className="px-2 py-1 border border-border rounded text-xs"/>
+                          <select value={editingSessionForm.status} onChange={(e: any) => setEditingSessionForm({ ...editingSessionForm, status: e.target.value })} className="px-2 py-1 border border-border rounded text-xs">
                             <option value="active">{__t("Active")}</option>
                             <option value="upcoming">{__t("Upcoming")}</option>
                             <option value="inactive">{__t("Inactive")}</option>
                             <option value="archived">{__t("Archived")}</option>
                           </select>
-                          <button type="button" onClick={() => handleUpdateSession(s.id)} className="px-2.5 py-1 rounded bg-slate-900 text-white text-[11px] cursor-pointer">{__t("Save")}</button>
-                          <button type="button" onClick={() => setEditingSessionId(null)} className="px-2 py-1 rounded border border-slate-300 text-[11px] cursor-pointer">{__t("Cancel")}</button>
+                          <button type="button" onClick={() => handleUpdateSession(s.id)} className="px-2.5 py-1 rounded bg-primary text-light text-[11px] cursor-pointer">{__t("Save")}</button>
+                          <button type="button" onClick={() => setEditingSessionId(null)} className="px-2 py-1 rounded border border-border text-[11px] cursor-pointer">{__t("Cancel")}</button>
                         </div>) : (<>
                           <div className="flex items-center gap-2">
-                            <span className="font-semibold text-slate-900">{s.name}</span>
-                            <span className={`px-1.5 py-0.5 rounded text-[10px] capitalize ${(s.status || 'active') === 'active' ? 'bg-primary/10 text-primary border border-primary/25' : s.status === 'upcoming' ? 'bg-primary/10 text-primary border border-primary/25' : 'bg-slate-100 text-slate-500'}`}>
+                            <span className="font-semibold text-fg">{s.name}</span>
+                            <span className={`px-1.5 py-0.5 rounded text-[10px] capitalize ${(s.status || 'active') === 'active' ? 'bg-primary/10 text-primary border border-primary/25' : s.status === 'upcoming' ? 'bg-primary/10 text-primary border border-primary/25' : 'bg-surface-muted text-fg-muted'}`}>
                               {s.status || 'active'}
                             </span>
                           </div>
@@ -3373,29 +3373,29 @@ export default function WebsiteManagePage() {
                             <button type="button" onClick={() => {
                                 setEditingSessionId(s.id);
                                 setEditingSessionForm({ name: s.name, status: s.status || 'active' });
-                            }} className="text-slate-600 hover:underline cursor-pointer">{__t("Edit")}</button>
+                            }} className="text-fg-muted hover:underline cursor-pointer">{__t("Edit")}</button>
                             <button type="button" onClick={() => setAcademicDeleteTarget({ type: 'session', id: s.id, name: s.name })} className="text-secondary hover:underline cursor-pointer">{__t("Delete")}</button>
                           </div>
                         </>)}
                     </div>))}
                 </div>
               </div>) : academicsSubTab === 'schedule' ? (<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-3 border border-slate-200 rounded p-3">
+                <div className="space-y-3 border border-border rounded p-3">
                   <div className="flex items-center justify-between">
-                    <div className="text-xs font-semibold text-slate-900">Working Days (website_days)</div>
-                    <button type="button" onClick={handleResetStandardDays} disabled={submittingAcademic} className="text-[11px] text-slate-600 hover:underline cursor-pointer">
+                    <div className="text-xs font-semibold text-fg">Working Days (website_days)</div>
+                    <button type="button" onClick={handleResetStandardDays} disabled={submittingAcademic} className="text-[11px] text-fg-muted hover:underline cursor-pointer">
                       {__t("Reset Standard 7 Days")}</button>
                   </div>
                   <form onSubmit={handleCreateDay} className="grid grid-cols-4 gap-2">
-                    <input type="text" aria-label={__t("Day Name")} value={dayForm.name} onChange={(e: any) => setDayForm({ ...dayForm, name: e.target.value })} className="col-span-2 px-2 py-1 border border-slate-300 rounded text-xs"/>
-                    <input type="number" aria-label={__t("Day Order")} value={dayForm.day_order} onChange={(e: any) => setDayForm({ ...dayForm, day_order: e.target.value })} className="px-2 py-1 border border-slate-300 rounded text-xs"/>
-                    <button type="submit" disabled={submittingAcademic} className="px-2 py-1 rounded bg-slate-900 text-white text-xs cursor-pointer">{__t("Add Day")}</button>
+                    <input type="text" aria-label={__t("Day Name")} value={dayForm.name} onChange={(e: any) => setDayForm({ ...dayForm, name: e.target.value })} className="col-span-2 px-2 py-1 border border-border rounded text-xs"/>
+                    <input type="number" aria-label={__t("Day Order")} value={dayForm.day_order} onChange={(e: any) => setDayForm({ ...dayForm, day_order: e.target.value })} className="px-2 py-1 border border-border rounded text-xs"/>
+                    <button type="submit" disabled={submittingAcademic} className="px-2 py-1 rounded bg-primary text-light text-xs cursor-pointer">{__t("Add Day")}</button>
                   </form>
-                  <div className="divide-y divide-slate-100">
+                  <div className="divide-y divide-border">
                     {academicDays.map((d: any) => (<div key={d.id} className="py-1.5 flex items-center justify-between text-xs">
                         <span>{d.name} (#{d.day_order})</span>
                         <div className="flex items-center gap-2">
-                          <button type="button" onClick={() => handleToggleDayStatus(d)} className={`px-2 py-0.5 rounded text-[10px] font-medium cursor-pointer border ${d.status === 'off' ? 'bg-slate-100 text-slate-600 border-slate-200' : 'bg-primary/10 text-primary border-primary/25'}`}>
+                          <button type="button" onClick={() => handleToggleDayStatus(d)} className={`px-2 py-0.5 rounded text-[10px] font-medium cursor-pointer border ${d.status === 'off' ? 'bg-surface-muted text-fg-muted border-border' : 'bg-primary/10 text-primary border-primary/25'}`}>
                             {d.status === 'off' ? 'Off Day' : 'Working'}
                           </button>
                           <button type="button" onClick={() => setAcademicDeleteTarget({ type: 'day', id: d.id, name: d.name })} className="text-secondary hover:underline cursor-pointer">{__t("Delete")}</button>
@@ -3403,20 +3403,20 @@ export default function WebsiteManagePage() {
                       </div>))}
                   </div>
                 </div>
-                <div className="space-y-3 border border-slate-200 rounded p-3">
+                <div className="space-y-3 border border-border rounded p-3">
                   <div className="flex items-center justify-between">
-                    <div className="text-xs font-semibold text-slate-900">Daily Periods &amp; Breaks (website_periods)</div>
-                    <button type="button" onClick={handleSyncPeriodsToActiveDays} disabled={submittingAcademic} className="text-[11px] text-slate-600 hover:underline cursor-pointer">
+                    <div className="text-xs font-semibold text-fg">Daily Periods &amp; Breaks (website_periods)</div>
+                    <button type="button" onClick={handleSyncPeriodsToActiveDays} disabled={submittingAcademic} className="text-[11px] text-fg-muted hover:underline cursor-pointer">
                       {__t("Sync to Active Days")}</button>
                   </div>
                   <form onSubmit={handleCreatePeriod} className="grid grid-cols-4 gap-2">
-                    <select aria-label={__t("Period Day")} value={periodForm.day_id} onChange={(e: any) => setPeriodForm({ ...periodForm, day_id: e.target.value })} className="col-span-2 px-2 py-1 border border-slate-300 rounded text-xs cursor-pointer">
+                    <select aria-label={__t("Period Day")} value={periodForm.day_id} onChange={(e: any) => setPeriodForm({ ...periodForm, day_id: e.target.value })} className="col-span-2 px-2 py-1 border border-border rounded text-xs cursor-pointer">
                       <option value="">{__t("Select Day")}</option>
                       {academicDays.map((d: any) => (<option key={d.id} value={d.id}>{d.name}</option>))}
                     </select>
-                    <input type="text" aria-label={__t("Period Name")} value={periodForm.name} onChange={(e: any) => setPeriodForm({ ...periodForm, name: e.target.value })} className="col-span-2 px-2 py-1 border border-slate-300 rounded text-xs"/>
-                    <input type="time" aria-label={__t("Start Time")} value={periodForm.start_time} onChange={(e: any) => setPeriodForm({ ...periodForm, start_time: e.target.value })} className="col-span-2 px-2 py-1 border border-slate-300 rounded text-xs"/>
-                    <input type="time" aria-label={__t("End Time")} value={periodForm.end_time} onChange={(e: any) => setPeriodForm({ ...periodForm, end_time: e.target.value })} className="col-span-2 px-2 py-1 border border-slate-300 rounded text-xs"/>
+                    <input type="text" aria-label={__t("Period Name")} value={periodForm.name} onChange={(e: any) => setPeriodForm({ ...periodForm, name: e.target.value })} className="col-span-2 px-2 py-1 border border-border rounded text-xs"/>
+                    <input type="time" aria-label={__t("Start Time")} value={periodForm.start_time} onChange={(e: any) => setPeriodForm({ ...periodForm, start_time: e.target.value })} className="col-span-2 px-2 py-1 border border-border rounded text-xs"/>
+                    <input type="time" aria-label={__t("End Time")} value={periodForm.end_time} onChange={(e: any) => setPeriodForm({ ...periodForm, end_time: e.target.value })} className="col-span-2 px-2 py-1 border border-border rounded text-xs"/>
                     <label className="col-span-2 flex items-center gap-1.5 text-xs cursor-pointer">
                       <input type="checkbox" checked={periodForm.is_break} onChange={(e: any) => setPeriodForm({ ...periodForm, is_break: e.target.checked })}/>
                       <span>{__t("Break / Recess")}</span>
@@ -3425,26 +3425,26 @@ export default function WebsiteManagePage() {
                       <input type="checkbox" checked={periodForm.apply_to_all_active_days} onChange={(e: any) => setPeriodForm({ ...periodForm, apply_to_all_active_days: e.target.checked })}/>
                       <span>{__t("All Active Days")}</span>
                     </label>
-                    <button type="submit" disabled={submittingAcademic} className="col-span-4 px-2 py-1 rounded bg-slate-900 text-white text-xs cursor-pointer">{__t("Add Period")}</button>
+                    <button type="submit" disabled={submittingAcademic} className="col-span-4 px-2 py-1 rounded bg-primary text-light text-xs cursor-pointer">{__t("Add Period")}</button>
                   </form>
-                  <div className="divide-y divide-slate-100 max-h-72 overflow-y-auto">
+                  <div className="divide-y divide-border max-h-72 overflow-y-auto">
                     {academicPeriods.map((p: any) => (<div key={p.id} className="py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
                         {editingPeriodId === p.id ? (<div className="flex flex-wrap items-center gap-1.5 flex-1">
-                            <input type="text" value={editingPeriodForm.name} onChange={(e: any) => setEditingPeriodForm({ ...editingPeriodForm, name: e.target.value })} className="px-2 py-0.5 border border-slate-300 rounded text-xs w-28"/>
-                            <input type="time" value={editingPeriodForm.start_time} onChange={(e: any) => setEditingPeriodForm({ ...editingPeriodForm, start_time: e.target.value })} className="px-1.5 py-0.5 border border-slate-300 rounded text-xs"/>
-                            <input type="time" value={editingPeriodForm.end_time} onChange={(e: any) => setEditingPeriodForm({ ...editingPeriodForm, end_time: e.target.value })} className="px-1.5 py-0.5 border border-slate-300 rounded text-xs"/>
+                            <input type="text" value={editingPeriodForm.name} onChange={(e: any) => setEditingPeriodForm({ ...editingPeriodForm, name: e.target.value })} className="px-2 py-0.5 border border-border rounded text-xs w-28"/>
+                            <input type="time" value={editingPeriodForm.start_time} onChange={(e: any) => setEditingPeriodForm({ ...editingPeriodForm, start_time: e.target.value })} className="px-1.5 py-0.5 border border-border rounded text-xs"/>
+                            <input type="time" value={editingPeriodForm.end_time} onChange={(e: any) => setEditingPeriodForm({ ...editingPeriodForm, end_time: e.target.value })} className="px-1.5 py-0.5 border border-border rounded text-xs"/>
                             <label className="inline-flex items-center gap-1 text-[11px] cursor-pointer">
                               <input type="checkbox" checked={Boolean(editingPeriodForm.is_break)} onChange={(e: any) => setEditingPeriodForm({ ...editingPeriodForm, is_break: e.target.checked })}/>
                               {__t("Break")}</label>
-                            <button type="button" onClick={() => handleUpdatePeriod(p.id)} className="px-2 py-0.5 rounded bg-slate-900 text-white text-[10px] cursor-pointer">{__t("Save")}</button>
-                            <button type="button" onClick={() => setEditingPeriodId(null)} className="px-2 py-0.5 rounded border border-slate-300 text-[10px] cursor-pointer">{__t("Cancel")}</button>
+                            <button type="button" onClick={() => handleUpdatePeriod(p.id)} className="px-2 py-0.5 rounded bg-primary text-light text-[10px] cursor-pointer">{__t("Save")}</button>
+                            <button type="button" onClick={() => setEditingPeriodId(null)} className="px-2 py-0.5 rounded border border-border text-[10px] cursor-pointer">{__t("Cancel")}</button>
                           </div>) : (<>
                             <span>{p.day_name ? `${p.day_name}: ` : ''}{p.name} ({p.start_time} - {p.end_time}){p.is_break ? ' [Break]' : ''}</span>
                             <div className="flex items-center gap-2">
                               <button type="button" onClick={() => {
                                   setEditingPeriodId(p.id);
                                   setEditingPeriodForm({ name: p.name, start_time: p.start_time, end_time: p.end_time, is_break: Boolean(p.is_break) });
-                              }} className="text-slate-600 hover:underline cursor-pointer">{__t("Edit")}</button>
+                              }} className="text-fg-muted hover:underline cursor-pointer">{__t("Edit")}</button>
                               <button type="button" onClick={() => setAcademicDeleteTarget({ type: 'period', id: p.id, name: p.name })} className="text-secondary hover:underline cursor-pointer">{__t("Delete")}</button>
                             </div>
                           </>)}
@@ -3452,17 +3452,17 @@ export default function WebsiteManagePage() {
                   </div>
                 </div>
               </div>) : academicsSubTab === 'routine' ? (<div className="space-y-4">
-                <form onSubmit={handleCreateRoutineSlot} className="grid grid-cols-1 sm:grid-cols-6 gap-2 bg-slate-50 border border-slate-200 rounded p-3 items-end">
+                <form onSubmit={handleCreateRoutineSlot} className="grid grid-cols-1 sm:grid-cols-6 gap-2 bg-surface-muted border border-border rounded p-3 items-end">
                   <div>
-                    <label className="block text-[10px] text-slate-600 mb-1">{__t("Day")}</label>
-                    <select aria-label={__t("Routine Day")} value={routineForm.day_id} onChange={(e: any) => setRoutineForm({ ...routineForm, day_id: e.target.value, period_id: '' })} className="w-full px-2 py-1.5 border border-slate-300 rounded text-xs bg-white">
+                    <label className="block text-[10px] text-fg-muted mb-1">{__t("Day")}</label>
+                    <select aria-label={__t("Routine Day")} value={routineForm.day_id} onChange={(e: any) => setRoutineForm({ ...routineForm, day_id: e.target.value, period_id: '' })} className="w-full px-2 py-1.5 border border-border rounded text-xs bg-surface">
                       <option value="">{__t("All Working Days")}</option>
                       {academicDays.map((d: any) => (<option key={d.id} value={d.id}>{d.name}</option>))}
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-600 mb-1">{__t("Period")}{" *"}</label>
-                    <select aria-label={__t("Routine Period")} value={routineForm.period_id} onChange={(e: any) => setRoutineForm({ ...routineForm, period_id: e.target.value })} className="w-full px-2 py-1.5 border border-slate-300 rounded text-xs bg-white">
+                    <label className="block text-[10px] text-fg-muted mb-1">{__t("Period")}{" *"}</label>
+                    <select aria-label={__t("Routine Period")} value={routineForm.period_id} onChange={(e: any) => setRoutineForm({ ...routineForm, period_id: e.target.value })} className="w-full px-2 py-1.5 border border-border rounded text-xs bg-surface">
                       <option value="">{__t("Select Period")}</option>
                       {academicPeriods
                         .filter((p: any) => !routineForm.day_id || String(p.day_id) === String(routineForm.day_id))
@@ -3470,25 +3470,25 @@ export default function WebsiteManagePage() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-600 mb-1">{__t("Academic Subject")}{" *"}</label>
-                    <select aria-label={__t("Routine Academic Subject")} value={routineForm.class_subject_id} onChange={(e: any) => setRoutineForm({ ...routineForm, class_subject_id: e.target.value })} className="w-full px-2 py-1.5 border border-slate-300 rounded text-xs bg-white">
+                    <label className="block text-[10px] text-fg-muted mb-1">{__t("Academic Subject")}{" *"}</label>
+                    <select aria-label={__t("Routine Academic Subject")} value={routineForm.class_subject_id} onChange={(e: any) => setRoutineForm({ ...routineForm, class_subject_id: e.target.value })} className="w-full px-2 py-1.5 border border-border rounded text-xs bg-surface">
                       <option value="">{__t("Select Subject")}</option>
                       {academicClassSubjects.map((cs: any) => (<option key={cs.id} value={cs.id}>{cs.subject_name} ({[cs.department_name, cs.session_name, cs.class_name, cs.section_name].filter(Boolean).join(' • ')})</option>))}
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-600 mb-1">{__t("Room")}</label>
-                    <input type="text" aria-label={__t("Routine Room")} value={routineForm.room_number} onChange={(e: any) => setRoutineForm({ ...routineForm, room_number: e.target.value })} className="w-full px-2 py-1.5 border border-slate-300 rounded text-xs bg-white"/>
+                    <label className="block text-[10px] text-fg-muted mb-1">{__t("Room")}</label>
+                    <input type="text" aria-label={__t("Routine Room")} value={routineForm.room_number} onChange={(e: any) => setRoutineForm({ ...routineForm, room_number: e.target.value })} className="w-full px-2 py-1.5 border border-border rounded text-xs bg-surface"/>
                   </div>
-                  <button type="submit" disabled={submittingAcademic} className="px-3 py-1.5 rounded bg-slate-900 text-white text-xs font-medium cursor-pointer disabled:opacity-50">
+                  <button type="submit" disabled={submittingAcademic} className="px-3 py-1.5 rounded bg-primary text-light text-xs font-medium cursor-pointer disabled:opacity-50">
                     {__t("Assign Slot")}</button>
                 </form>
 
-                {academicRoutines.length === 0 ? (<p className="py-6 text-center text-xs text-slate-500">
+                {academicRoutines.length === 0 ? (<p className="py-6 text-center text-xs text-fg-muted">
                     {__t("No routine timetable slots configured yet. Ensure Academic Subjects and Periods exist first.")}</p>) : (<div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
                       <thead>
-                        <tr className="border-b border-slate-200 text-slate-500 uppercase text-[10px] tracking-wider">
+                        <tr className="border-b border-border text-fg-muted uppercase text-[10px] tracking-wider">
                           <th className="py-2 px-3">{__t("Day & Period")}</th>
                           <th className="py-2 px-3">{__t("Academic Scope & Subject")}</th>
                           <th className="py-2 px-3">{__t("Teacher")}</th>
@@ -3496,10 +3496,10 @@ export default function WebsiteManagePage() {
                           <th className="py-2 px-3 text-right">{__t("Actions")}</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100">
-                        {academicRoutines.map((r: any) => (<tr key={r.id} className="hover:bg-slate-50">
+                      <tbody className="divide-y divide-border">
+                        {academicRoutines.map((r: any) => (<tr key={r.id} className="hover:bg-surface-hover">
                             <td className="py-2 px-3">
-                              <span className="font-semibold text-slate-900">{r.day_name}</span> • {r.period_name} ({r.start_time}-{r.end_time})
+                              <span className="font-semibold text-fg">{r.day_name}</span> • {r.period_name} ({r.start_time}-{r.end_time})
                             </td>
                             <td className="py-2 px-3">{r.subject_name} ({[r.department_name, r.session_name, r.class_name, r.section_name].filter(Boolean).join(' • ')})</td>
                             <td className="py-2 px-3">{r.teacher_name || 'Unassigned'}</td>
@@ -3513,7 +3513,7 @@ export default function WebsiteManagePage() {
                     </table>
                   </div>)}
               </div>) : academicsSubTab === 'departments' ? (academicDepts.length === 0 ? (<div className="py-8 text-center space-y-2">
-                  <p className="text-xs text-slate-500">{__t("No departments configured yet.")}</p>
+                  <p className="text-xs text-fg-muted">{__t("No departments configured yet.")}</p>
                   <button type="button" onClick={() => {
                     setDeptModal({ open: true, editing: null });
                     setDeptForm({
@@ -3528,7 +3528,7 @@ export default function WebsiteManagePage() {
                 </div>) : (<div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-slate-200 text-slate-500 uppercase text-[10px] tracking-wider">
+                      <tr className="border-b border-border text-fg-muted uppercase text-[10px] tracking-wider">
                         <th className="py-2.5 px-3">{__t("Department Name")}</th>
                         <th className="py-2.5 px-3">{__t("Code")}</th>
                         <th className="py-2.5 px-3">{__t("Head & Info")}</th>
@@ -3537,29 +3537,29 @@ export default function WebsiteManagePage() {
                         <th className="py-2.5 px-3 text-right">{__t("Actions")}</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-border">
                       {academicDepts.map((d: any) => {
                         const dInfo = academicDeptInfos.find((i: any) => String(i.department_id) === String(d.id));
                         const dHead = academicDeptHeads.find((h: any) => String(h.department_id) === String(d.id)) || d.dept_head;
-                        return (<tr key={d.id} className="hover:bg-slate-50">
-                          <td className="py-2.5 px-3 font-semibold text-slate-900">
+                        return (<tr key={d.id} className="hover:bg-surface-hover">
+                          <td className="py-2.5 px-3 font-semibold text-fg">
                             <div>{d.name}</div>
-                            {d.description && <div className="text-[10px] font-normal text-slate-500 truncate max-w-xs">{d.description}</div>}
+                            {d.description && <div className="text-[10px] font-normal text-fg-muted truncate max-w-xs">{d.description}</div>}
                           </td>
                           <td className="py-2.5 px-3 font-mono text-[10px]">{d.code || '—'}</td>
                           <td className="py-2.5 px-3">
-                            {dHead?.name ? (<div className="text-[11px] font-medium text-slate-800">{dHead.name} ({dHead.designation || 'Head'})</div>) : (<span className="text-[10px] text-slate-400">{__t("No head assigned")}</span>)}
-                            {dInfo?.motto && <div className="text-[10px] text-slate-500 truncate max-w-xs">{__t("Motto")}{":"}{' '}{dInfo.motto}</div>}
+                            {dHead?.name ? (<div className="text-[11px] font-medium text-fg">{dHead.name} ({dHead.designation || 'Head'})</div>) : (<span className="text-[10px] text-fg-subtle">{__t("No head assigned")}</span>)}
+                            {dInfo?.motto && <div className="text-[10px] text-fg-muted truncate max-w-xs">{__t("Motto")}{":"}{' '}{dInfo.motto}</div>}
                           </td>
                           <td className="py-2.5 px-3">
-                            <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-semibold ${d.is_active ? 'bg-primary/10 text-primary border border-primary/25' : 'bg-slate-100 text-slate-600'}`}>
+                            <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-semibold ${d.is_active ? 'bg-primary/10 text-primary border border-primary/25' : 'bg-surface-muted text-fg-muted'}`}>
                               {d.is_active ? 'Active' : 'Inactive'}
                             </span>
                           </td>
-                          <td className="py-2.5 px-3 font-medium text-slate-700">{d.class_count || 0}</td>
+                          <td className="py-2.5 px-3 font-medium text-fg-muted">{d.class_count || 0}</td>
                           <td className="py-2.5 px-3 text-right">
                             <div className="flex items-center justify-end gap-1.5">
-                              <button type="button" onClick={() => handleOpenDeptProfile(d)} className="px-2 py-0.5 rounded border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">
+                              <button type="button" onClick={() => handleOpenDeptProfile(d)} className="px-2 py-0.5 rounded border border-border text-fg-muted hover:bg-surface-hover cursor-pointer">
                                 {__t("Info & Head")}</button>
                               <button type="button" onClick={() => {
                         setDeptModal({ open: true, editing: d });
@@ -3570,7 +3570,7 @@ export default function WebsiteManagePage() {
                             description: d.description || '',
                             is_active: Boolean(d.is_active),
                         });
-                    }} className="px-2 py-0.5 rounded text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer">
+                    }} className="px-2 py-0.5 rounded text-fg-muted hover:text-fg hover:bg-surface-hover cursor-pointer">
                                 {__t("Edit")}</button>
                               <button type="button" onClick={() => setAcademicDeleteTarget({ type: 'department', id: d.id, name: d.name })} className="px-2 py-0.5 rounded text-secondary hover:text-secondary hover:bg-secondary/10 cursor-pointer">
                                 {__t("Delete")}</button>
@@ -3581,7 +3581,7 @@ export default function WebsiteManagePage() {
                     </tbody>
                   </table>
                 </div>)) : academicsSubTab === 'classes' ? (academicClasses.length === 0 ? (<div className="py-8 text-center space-y-2">
-                  <p className="text-xs text-slate-500">{__t("No classes configured yet.")}</p>
+                  <p className="text-xs text-fg-muted">{__t("No classes configured yet.")}</p>
                   <button type="button" onClick={() => {
                     setClassModal({ open: true, editing: null });
                     setClassForm({
@@ -3597,7 +3597,7 @@ export default function WebsiteManagePage() {
                 </div>) : (<div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-slate-200 text-slate-500 uppercase text-[10px] tracking-wider">
+                      <tr className="border-b border-border text-fg-muted uppercase text-[10px] tracking-wider">
                         <th className="py-2.5 px-3">{academicConfig.labels.class} {__t("Name")}</th>
                         <th className="py-2.5 px-3">{__t("Code")}</th>
                         <th className="py-2.5 px-3">{__t("Max Seats")}</th>
@@ -3605,12 +3605,12 @@ export default function WebsiteManagePage() {
                         <th className="py-2.5 px-3 text-right">{__t("Actions")}</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {academicClasses.map((c: any) => (<tr key={c.id} className="hover:bg-slate-50">
-                          <td className="py-2.5 px-3 font-semibold text-slate-900">{c.name}</td>
+                    <tbody className="divide-y divide-border">
+                      {academicClasses.map((c: any) => (<tr key={c.id} className="hover:bg-surface-hover">
+                          <td className="py-2.5 px-3 font-semibold text-fg">{c.name}</td>
                           <td className="py-2.5 px-3 font-mono text-[10px]">{c.code || '—'}</td>
-                          <td className="py-2.5 px-3 font-mono text-slate-700">{c.max_seats ?? 40} {__t("seats")}</td>
-                          <td className="py-2.5 px-3 text-slate-500 truncate max-w-xs">{c.description || '—'}</td>
+                          <td className="py-2.5 px-3 font-mono text-fg-muted">{c.max_seats ?? 40} {__t("seats")}</td>
+                          <td className="py-2.5 px-3 text-fg-muted truncate max-w-xs">{c.description || '—'}</td>
                           <td className="py-2.5 px-3 text-right">
                             <div className="flex items-center justify-end gap-1.5">
                               <button type="button" onClick={() => {
@@ -3621,7 +3621,7 @@ export default function WebsiteManagePage() {
                             max_seats: c.max_seats ?? 40,
                             description: c.description || '',
                         });
-                    }} className="px-2 py-0.5 rounded text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer">
+                    }} className="px-2 py-0.5 rounded text-fg-muted hover:text-fg hover:bg-surface-hover cursor-pointer">
                                 {__t("Edit")}</button>
                               <button type="button" onClick={() => setAcademicDeleteTarget({ type: 'class', id: c.id, name: c.name })} className="px-2 py-0.5 rounded text-secondary hover:text-secondary hover:bg-secondary/10 cursor-pointer">
                                 {__t("Delete")}</button>
@@ -3631,7 +3631,7 @@ export default function WebsiteManagePage() {
                     </tbody>
                   </table>
                 </div>)) : academicsSubTab === 'sections' ? (academicSections.length === 0 ? (<div className="py-8 text-center space-y-2">
-                  <p className="text-xs text-slate-500">{__t("No sections configured yet.")}</p>
+                  <p className="text-xs text-fg-muted">{__t("No sections configured yet.")}</p>
                   <button type="button" onClick={() => {
                     setSectionModal({ open: true, editing: null });
                     setSectionForm({
@@ -3645,18 +3645,18 @@ export default function WebsiteManagePage() {
                 </div>) : (<div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-slate-200 text-slate-500 uppercase text-[10px] tracking-wider">
+                      <tr className="border-b border-border text-fg-muted uppercase text-[10px] tracking-wider">
                         <th className="py-2.5 px-3">{academicConfig.labels.section} {__t("Name")}</th>
                         <th className="py-2.5 px-3">{__t("Capacity")}</th>
                         <th className="py-2.5 px-3">{__t("Room / Venue")}</th>
                         <th className="py-2.5 px-3 text-right">{__t("Actions")}</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {academicSections.map((s: any) => (<tr key={s.id} className="hover:bg-slate-50">
-                          <td className="py-2.5 px-3 font-semibold text-slate-900">{s.name}</td>
-                          <td className="py-2.5 px-3 font-mono text-slate-700">{s.capacity} {__t("seats")}</td>
-                          <td className="py-2.5 px-3 text-slate-600">{s.room_number || '—'}</td>
+                    <tbody className="divide-y divide-border">
+                      {academicSections.map((s: any) => (<tr key={s.id} className="hover:bg-surface-hover">
+                          <td className="py-2.5 px-3 font-semibold text-fg">{s.name}</td>
+                          <td className="py-2.5 px-3 font-mono text-fg-muted">{s.capacity} {__t("seats")}</td>
+                          <td className="py-2.5 px-3 text-fg-muted">{s.room_number || '—'}</td>
                           <td className="py-2.5 px-3 text-right">
                             <div className="flex items-center justify-end gap-1.5">
                               <button type="button" onClick={() => {
@@ -3666,7 +3666,7 @@ export default function WebsiteManagePage() {
                             capacity: s.capacity ?? 40,
                             room_number: s.room_number || '',
                         });
-                    }} className="px-2 py-0.5 rounded text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer">
+                    }} className="px-2 py-0.5 rounded text-fg-muted hover:text-fg hover:bg-surface-hover cursor-pointer">
                                 {__t("Edit")}</button>
                               <button type="button" onClick={() => setAcademicDeleteTarget({ type: 'section', id: s.id, name: s.name })} className="px-2 py-0.5 rounded text-secondary hover:text-secondary hover:bg-secondary/10 cursor-pointer">
                                 {__t("Delete")}</button>
@@ -3677,7 +3677,7 @@ export default function WebsiteManagePage() {
                   </table>
                 </div>)) : (<div className="space-y-6">
                   {academicSubjects.length === 0 ? (<div className="py-8 text-center space-y-2">
-                      <p className="text-xs text-slate-500">{__t("No subjects configured yet.")}</p>
+                      <p className="text-xs text-fg-muted">{__t("No subjects configured yet.")}</p>
                       <button type="button" onClick={() => {
                         setSubjectModal({ open: true, editing: null });
                         setSubjectForm({
@@ -3691,7 +3691,7 @@ export default function WebsiteManagePage() {
                     </div>) : (<div className="overflow-x-auto">
                       <table className="w-full text-left text-xs">
                         <thead>
-                          <tr className="border-b border-slate-200 text-slate-500 uppercase text-[10px] tracking-wider">
+                          <tr className="border-b border-border text-fg-muted uppercase text-[10px] tracking-wider">
                             <th className="py-2.5 px-3">{__t("Subject Name")}</th>
                             <th className="py-2.5 px-3">{__t("Code")}</th>
                             <th className="py-2.5 px-3">{__t("Type")}</th>
@@ -3699,16 +3699,16 @@ export default function WebsiteManagePage() {
                             <th className="py-2.5 px-3 text-right">{__t("Actions")}</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100">
-                          {academicSubjects.map((sub: any) => (<tr key={sub.id} className="hover:bg-slate-50">
-                              <td className="py-2.5 px-3 font-semibold text-slate-900">{sub.name}</td>
+                        <tbody className="divide-y divide-border">
+                          {academicSubjects.map((sub: any) => (<tr key={sub.id} className="hover:bg-surface-hover">
+                              <td className="py-2.5 px-3 font-semibold text-fg">{sub.name}</td>
                               <td className="py-2.5 px-3 font-mono text-[10px]">{sub.code || '—'}</td>
                               <td className="py-2.5 px-3">
                                 <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-medium ${sub.type === 'Practical' ? 'bg-primary/10 text-primary' : sub.type === 'Both' ? 'bg-secondary/10 text-secondary' : sub.type === 'Optional' ? 'bg-secondary/10 text-secondary' : 'bg-primary/10 text-primary'}`}>
                                   {sub.type}
                                 </span>
                               </td>
-                              <td className="py-2.5 px-3 text-slate-500 truncate max-w-xs">{sub.description || '—'}</td>
+                              <td className="py-2.5 px-3 text-fg-muted truncate max-w-xs">{sub.description || '—'}</td>
                               <td className="py-2.5 px-3 text-right">
                                 <div className="flex items-center justify-end gap-1.5">
                                   <button type="button" onClick={() => {
@@ -3719,7 +3719,7 @@ export default function WebsiteManagePage() {
                                 type: sub.type || 'Theory',
                                 description: sub.description || '',
                             });
-                        }} className="px-2 py-0.5 rounded text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer">
+                        }} className="px-2 py-0.5 rounded text-fg-muted hover:text-fg hover:bg-surface-hover cursor-pointer">
                                     {__t("Edit")}</button>
                                   <button type="button" onClick={() => setAcademicDeleteTarget({ type: 'subject', id: sub.id, name: sub.name })} className="px-2 py-0.5 rounded text-secondary hover:text-secondary hover:bg-secondary/10 cursor-pointer">
                                     {__t("Delete")}</button>
@@ -3730,64 +3730,64 @@ export default function WebsiteManagePage() {
                       </table>
                     </div>)}
 
-                  {academicSubjects.length > 0 && (<div className="border-t border-slate-200 pt-4 space-y-3">
-                      <div className="text-xs font-semibold text-slate-900">Academic Subject Scope Mapping (website_academic_subject)</div>
-                      <form onSubmit={handleSaveClassSubject} className="grid grid-cols-1 sm:grid-cols-6 gap-2 bg-slate-50 border border-slate-200 rounded p-3 items-end">
+                  {academicSubjects.length > 0 && (<div className="border-t border-border pt-4 space-y-3">
+                      <div className="text-xs font-semibold text-fg">Academic Subject Scope Mapping (website_academic_subject)</div>
+                      <form onSubmit={handleSaveClassSubject} className="grid grid-cols-1 sm:grid-cols-6 gap-2 bg-surface-muted border border-border rounded p-3 items-end">
                         <div>
-                          <label className="block text-[10px] text-slate-600 mb-1">{__t("Subject")}{" *"}</label>
-                          <select aria-label={__t("Map Subject")} value={classSubjectForm.subject_id} onChange={(e: any) => setClassSubjectForm({ ...classSubjectForm, subject_id: e.target.value })} className="w-full px-2 py-1.5 border border-slate-300 rounded text-xs bg-white">
+                          <label className="block text-[10px] text-fg-muted mb-1">{__t("Subject")}{" *"}</label>
+                          <select aria-label={__t("Map Subject")} value={classSubjectForm.subject_id} onChange={(e: any) => setClassSubjectForm({ ...classSubjectForm, subject_id: e.target.value })} className="w-full px-2 py-1.5 border border-border rounded text-xs bg-surface">
                             <option value="">{__t("Select Subject")}</option>
                             {academicSubjects.map((s: any) => (<option key={s.id} value={s.id}>{s.name} ({s.code})</option>))}
                           </select>
                         </div>
                         {academicConfig.use_department && (<div>
-                          <label className="block text-[10px] text-slate-600 mb-1">{academicConfig.labels.department}</label>
-                          <select aria-label={__t("Map Department")} value={classSubjectForm.department_id} onChange={(e: any) => setClassSubjectForm({ ...classSubjectForm, department_id: e.target.value })} className="w-full px-2 py-1.5 border border-slate-300 rounded text-xs bg-white">
+                          <label className="block text-[10px] text-fg-muted mb-1">{academicConfig.labels.department}</label>
+                          <select aria-label={__t("Map Department")} value={classSubjectForm.department_id} onChange={(e: any) => setClassSubjectForm({ ...classSubjectForm, department_id: e.target.value })} className="w-full px-2 py-1.5 border border-border rounded text-xs bg-surface">
                             <option value="">{__t("Any / None")}</option>
                             {academicDepts.map((d: any) => (<option key={d.id} value={d.id}>{d.name}</option>))}
                           </select>
                         </div>)}
                         {academicConfig.use_session && (<div>
-                          <label className="block text-[10px] text-slate-600 mb-1">{academicConfig.labels.session}</label>
-                          <select aria-label={__t("Map Session")} value={classSubjectForm.session_id} onChange={(e: any) => setClassSubjectForm({ ...classSubjectForm, session_id: e.target.value })} className="w-full px-2 py-1.5 border border-slate-300 rounded text-xs bg-white">
+                          <label className="block text-[10px] text-fg-muted mb-1">{academicConfig.labels.session}</label>
+                          <select aria-label={__t("Map Session")} value={classSubjectForm.session_id} onChange={(e: any) => setClassSubjectForm({ ...classSubjectForm, session_id: e.target.value })} className="w-full px-2 py-1.5 border border-border rounded text-xs bg-surface">
                             <option value="">{__t("Any / None")}</option>
                             {academicSessions.map((ses: any) => (<option key={ses.id} value={ses.id}>{ses.name}</option>))}
                           </select>
                         </div>)}
                         {academicConfig.use_class && (<div>
-                          <label className="block text-[10px] text-slate-600 mb-1">{academicConfig.labels.class}</label>
-                          <select aria-label={__t("Map Class")} value={classSubjectForm.class_id} onChange={(e: any) => setClassSubjectForm({ ...classSubjectForm, class_id: e.target.value })} className="w-full px-2 py-1.5 border border-slate-300 rounded text-xs bg-white">
+                          <label className="block text-[10px] text-fg-muted mb-1">{academicConfig.labels.class}</label>
+                          <select aria-label={__t("Map Class")} value={classSubjectForm.class_id} onChange={(e: any) => setClassSubjectForm({ ...classSubjectForm, class_id: e.target.value })} className="w-full px-2 py-1.5 border border-border rounded text-xs bg-surface">
                             <option value="">{__t("Any / None")}</option>
                             {academicClasses.map((c: any) => (<option key={c.id} value={c.id}>{c.name}</option>))}
                           </select>
                         </div>)}
                         {academicConfig.use_section && (<div>
-                          <label className="block text-[10px] text-slate-600 mb-1">{academicConfig.labels.section}</label>
-                          <select aria-label={__t("Map Section")} value={classSubjectForm.section_id} onChange={(e: any) => setClassSubjectForm({ ...classSubjectForm, section_id: e.target.value })} className="w-full px-2 py-1.5 border border-slate-300 rounded text-xs bg-white">
+                          <label className="block text-[10px] text-fg-muted mb-1">{academicConfig.labels.section}</label>
+                          <select aria-label={__t("Map Section")} value={classSubjectForm.section_id} onChange={(e: any) => setClassSubjectForm({ ...classSubjectForm, section_id: e.target.value })} className="w-full px-2 py-1.5 border border-border rounded text-xs bg-surface">
                             <option value="">{__t("Any / None")}</option>
                             {academicSections.map((sec: any) => (<option key={sec.id} value={sec.id}>{sec.name}</option>))}
                           </select>
                         </div>)}
                         <div>
-                          <label className="block text-[10px] text-slate-600 mb-1">{__t("Full Marks")}</label>
-                          <input type="number" aria-label={__t("Full Marks")} value={classSubjectForm.full_marks} onChange={(e: any) => setClassSubjectForm({ ...classSubjectForm, full_marks: e.target.value })} className="w-full px-2 py-1.5 border border-slate-300 rounded text-xs font-mono bg-white"/>
+                          <label className="block text-[10px] text-fg-muted mb-1">{__t("Full Marks")}</label>
+                          <input type="number" aria-label={__t("Full Marks")} value={classSubjectForm.full_marks} onChange={(e: any) => setClassSubjectForm({ ...classSubjectForm, full_marks: e.target.value })} className="w-full px-2 py-1.5 border border-border rounded text-xs font-mono bg-surface"/>
                         </div>
                         <div>
-                          <label className="block text-[10px] text-slate-600 mb-1">{__t("Pass Marks")}</label>
-                          <input type="number" aria-label={__t("Pass Marks")} value={classSubjectForm.pass_marks} onChange={(e: any) => setClassSubjectForm({ ...classSubjectForm, pass_marks: e.target.value })} className="w-full px-2 py-1.5 border border-slate-300 rounded text-xs font-mono bg-white"/>
+                          <label className="block text-[10px] text-fg-muted mb-1">{__t("Pass Marks")}</label>
+                          <input type="number" aria-label={__t("Pass Marks")} value={classSubjectForm.pass_marks} onChange={(e: any) => setClassSubjectForm({ ...classSubjectForm, pass_marks: e.target.value })} className="w-full px-2 py-1.5 border border-border rounded text-xs font-mono bg-surface"/>
                         </div>
                         <label className="flex items-center gap-1.5 text-xs pb-1.5 cursor-pointer">
                           <input type="checkbox" checked={Boolean(classSubjectForm.is_optional)} onChange={(e: any) => setClassSubjectForm({ ...classSubjectForm, is_optional: e.target.checked })}/>
                           <span>{__t("Optional")}</span>
                         </label>
-                        <button type="submit" disabled={submittingAcademic} className="px-3 py-1.5 rounded bg-slate-900 text-white text-xs font-medium cursor-pointer disabled:opacity-50">
+                        <button type="submit" disabled={submittingAcademic} className="px-3 py-1.5 rounded bg-primary text-light text-xs font-medium cursor-pointer disabled:opacity-50">
                           {__t("Map Subject")}</button>
                       </form>
 
                       {academicClassSubjects.length > 0 && (<div className="overflow-x-auto">
                           <table className="w-full text-left text-xs">
                             <thead>
-                              <tr className="border-b border-slate-200 text-slate-500 uppercase text-[10px]">
+                              <tr className="border-b border-border text-fg-muted uppercase text-[10px]">
                                 <th className="py-2 px-3">{__t("Academic Scope")}</th>
                                 <th className="py-2 px-3">{__t("Subject")}</th>
                                 <th className="py-2 px-3">{__t("Full / Pass")}</th>
@@ -3795,15 +3795,15 @@ export default function WebsiteManagePage() {
                                 <th className="py-2 px-3 text-right">{__t("Actions")}</th>
                               </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-100">
+                            <tbody className="divide-y divide-border">
                               {academicClassSubjects.map((cs: any) => (<tr key={cs.id}>
                                   <td className="py-2 px-3 font-medium">{[cs.department_name, cs.session_name, cs.class_name, cs.section_name].filter(Boolean).join(' • ') || '—'}</td>
                                   <td className="py-2 px-3">{cs.subject_name} ({cs.subject_code})</td>
                                   <td className="py-2 px-3 font-mono">
                                     {editingClassSubjectId === cs.id ? (<div className="flex items-center gap-1">
-                                        <input type="number" value={editingClassSubjectMarks.full_marks} onChange={(e: any) => setEditingClassSubjectMarks({ ...editingClassSubjectMarks, full_marks: e.target.value })} className="w-16 px-1.5 py-0.5 border border-slate-300 rounded text-xs"/>
+                                        <input type="number" value={editingClassSubjectMarks.full_marks} onChange={(e: any) => setEditingClassSubjectMarks({ ...editingClassSubjectMarks, full_marks: e.target.value })} className="w-16 px-1.5 py-0.5 border border-border rounded text-xs"/>
                                         <span>/</span>
-                                        <input type="number" value={editingClassSubjectMarks.pass_marks} onChange={(e: any) => setEditingClassSubjectMarks({ ...editingClassSubjectMarks, pass_marks: e.target.value })} className="w-16 px-1.5 py-0.5 border border-slate-300 rounded text-xs"/>
+                                        <input type="number" value={editingClassSubjectMarks.pass_marks} onChange={(e: any) => setEditingClassSubjectMarks({ ...editingClassSubjectMarks, pass_marks: e.target.value })} className="w-16 px-1.5 py-0.5 border border-border rounded text-xs"/>
                                       </div>) : `${cs.full_marks} / ${cs.pass_marks}`}
                                   </td>
                                   <td className="py-2 px-3">
@@ -3811,13 +3811,13 @@ export default function WebsiteManagePage() {
                                   </td>
                                   <td className="py-2 px-3 text-right">
                                     {editingClassSubjectId === cs.id ? (<div className="inline-flex gap-1.5">
-                                        <button type="button" onClick={() => handleUpdateClassSubject(cs.id)} className="px-2 py-0.5 rounded bg-slate-900 text-white text-[10px] cursor-pointer">{__t("Save")}</button>
-                                        <button type="button" onClick={() => setEditingClassSubjectId(null)} className="px-2 py-0.5 rounded border border-slate-300 text-[10px] cursor-pointer">{__t("Cancel")}</button>
+                                        <button type="button" onClick={() => handleUpdateClassSubject(cs.id)} className="px-2 py-0.5 rounded bg-primary text-light text-[10px] cursor-pointer">{__t("Save")}</button>
+                                        <button type="button" onClick={() => setEditingClassSubjectId(null)} className="px-2 py-0.5 rounded border border-border text-[10px] cursor-pointer">{__t("Cancel")}</button>
                                       </div>) : (<div className="inline-flex gap-2">
                                         <button type="button" onClick={() => {
                                 setEditingClassSubjectId(cs.id);
                                 setEditingClassSubjectMarks({ full_marks: cs.full_marks, pass_marks: cs.pass_marks, is_optional: Boolean(cs.is_optional) });
-                            }} className="text-slate-600 hover:underline cursor-pointer">{__t("Edit")}</button>
+                            }} className="text-fg-muted hover:underline cursor-pointer">{__t("Edit")}</button>
                                         <button type="button" onClick={() => setAcademicDeleteTarget({ type: 'class_subject', id: cs.id, name: `${cs.subject_name}` })} className="text-secondary hover:underline cursor-pointer">{__t("Remove")}</button>
                                       </div>)}
                                   </td>
@@ -3829,215 +3829,215 @@ export default function WebsiteManagePage() {
                 </div>)}
           </div>
 
-          {deptModal.open && (<div className="bg-white border border-slate-200 rounded p-4 shadow-xs space-y-4">
-                <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                  <h3 className="text-sm font-bold text-slate-900">
+          {deptModal.open && (<div className="magic-card p-4 shadow-xs space-y-4">
+                <div className="flex items-center justify-between pb-2 border-b border-border">
+                  <h3 className="text-sm font-bold text-fg">
                     {deptModal.editing ? 'Edit Department' : 'Create Department'}
                   </h3>
-                  <button type="button" onClick={() => setDeptModal({ open: false, editing: null })} className="text-slate-400 hover:text-slate-700 text-sm cursor-pointer">
+                  <button type="button" onClick={() => setDeptModal({ open: false, editing: null })} className="text-fg-subtle hover:text-fg text-sm cursor-pointer">
                     ✕
                   </button>
                 </div>
                 <form onSubmit={handleSaveDept} className="space-y-3">
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                    <label className="block text-[11px] font-semibold text-fg-muted mb-1">
                       {__t("Department Name")}{" *"}</label>
-                    <input type="text" aria-label={__t("Department Name")} value={deptForm.name} onChange={(e: any) => setDeptForm({ ...deptForm, name: e.target.value })} required className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 text-slate-900 focus:outline-hidden"/>
+                    <input type="text" aria-label={__t("Department Name")} value={deptForm.name} onChange={(e: any) => setDeptForm({ ...deptForm, name: e.target.value })} required className="w-full text-xs px-3 py-1.5 rounded border border-border text-fg focus:outline-hidden"/>
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-medium text-slate-700 mb-1">
+                      <label className="block text-[11px] font-medium text-fg-muted mb-1">
                         {__t("Department Code")}</label>
-                      <input type="text" aria-label={__t("Department Code")} value={deptForm.code} onChange={(e: any) => setDeptForm({ ...deptForm, code: e.target.value.toUpperCase() })} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 text-slate-900 focus:outline-hidden font-mono uppercase"/>
+                      <input type="text" aria-label={__t("Department Code")} value={deptForm.code} onChange={(e: any) => setDeptForm({ ...deptForm, code: e.target.value.toUpperCase() })} className="w-full text-xs px-3 py-1.5 rounded border border-border text-fg focus:outline-hidden font-mono uppercase"/>
                     </div>
                     <div>
-                      <label className="block text-[11px] font-medium text-slate-700 mb-1">
+                      <label className="block text-[11px] font-medium text-fg-muted mb-1">
                         {__t("Order Sequence")}</label>
-                      <input type="number" aria-label={__t("Order Sequence")} value={deptForm.order_no} onChange={(e: any) => setDeptForm({ ...deptForm, order_no: e.target.value })} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 text-slate-900 focus:outline-hidden font-mono"/>
+                      <input type="number" aria-label={__t("Order Sequence")} value={deptForm.order_no} onChange={(e: any) => setDeptForm({ ...deptForm, order_no: e.target.value })} className="w-full text-xs px-3 py-1.5 rounded border border-border text-fg focus:outline-hidden font-mono"/>
                     </div>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-medium text-slate-700 mb-1">
+                    <label className="block text-[11px] font-medium text-fg-muted mb-1">
                       {__t("Description")}</label>
-                    <textarea rows={2} aria-label={__t("Department Description")} value={deptForm.description} onChange={(e: any) => setDeptForm({ ...deptForm, description: e.target.value })} className="w-full text-xs p-2 rounded border border-slate-300 text-slate-900 focus:outline-hidden"/>
+                    <textarea rows={2} aria-label={__t("Department Description")} value={deptForm.description} onChange={(e: any) => setDeptForm({ ...deptForm, description: e.target.value })} className="w-full text-xs p-2 rounded border border-border text-fg focus:outline-hidden"/>
                   </div>
                   <div className="flex items-center gap-2">
-                    <input type="checkbox" id="deptIsActive" checked={deptForm.is_active} onChange={(e: any) => setDeptForm({ ...deptForm, is_active: e.target.checked })} className="rounded border-slate-300 cursor-pointer"/>
-                    <label htmlFor="deptIsActive" className="text-xs text-slate-700 cursor-pointer">
+                    <input type="checkbox" id="deptIsActive" checked={deptForm.is_active} onChange={(e: any) => setDeptForm({ ...deptForm, is_active: e.target.checked })} className="rounded border-border cursor-pointer"/>
+                    <label htmlFor="deptIsActive" className="text-xs text-fg-muted cursor-pointer">
                       {__t("Operational / Active Department")}</label>
                   </div>
-                  <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
-                    <button type="button" onClick={() => setDeptModal({ open: false, editing: null })} className="px-3 py-1.5 rounded text-xs border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer">
+                  <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
+                    <button type="button" onClick={() => setDeptModal({ open: false, editing: null })} className="px-3 py-1.5 rounded text-xs border border-border text-fg-muted hover:bg-surface-hover cursor-pointer">
                       {__t("Cancel")}</button>
-                    <button type="submit" disabled={submittingAcademic} className="px-3.5 py-1.5 rounded text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white cursor-pointer disabled:opacity-50">
+                    <button type="submit" disabled={submittingAcademic} className="px-3.5 py-1.5 rounded text-xs font-semibold bg-primary hover:bg-primary-dark text-light cursor-pointer disabled:opacity-50">
                       {submittingAcademic ? 'Saving...' : deptModal.editing ? 'Update Department' : 'Create Department'}
                     </button>
                   </div>
                 </form>
             </div>)}
 
-          {classModal.open && (<div className="bg-white border border-slate-200 rounded p-4 shadow-xs space-y-4">
-                <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                  <h3 className="text-sm font-semibold text-slate-900">
+          {classModal.open && (<div className="magic-card p-4 shadow-xs space-y-4">
+                <div className="flex items-center justify-between pb-2 border-b border-border">
+                  <h3 className="text-sm font-semibold text-fg">
                     {classModal.editing ? 'Edit Class' : 'Create Class'}
                   </h3>
-                  <button type="button" onClick={() => setClassModal({ open: false, editing: null })} className="text-slate-400 hover:text-slate-700 text-sm cursor-pointer">
+                  <button type="button" onClick={() => setClassModal({ open: false, editing: null })} className="text-fg-subtle hover:text-fg text-sm cursor-pointer">
                     ✕
                   </button>
                 </div>
                 <form onSubmit={handleSaveClass} className="space-y-3">
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                    <label className="block text-[11px] font-semibold text-fg-muted mb-1">
                       {__t("Class / Grade Title")}{" *"}</label>
-                    <input type="text" aria-label={__t("Class Name")} value={classForm.name} onChange={(e: any) => setClassForm({ ...classForm, name: e.target.value })} required className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 text-slate-900 focus:outline-hidden"/>
+                    <input type="text" aria-label={__t("Class Name")} value={classForm.name} onChange={(e: any) => setClassForm({ ...classForm, name: e.target.value })} required className="w-full text-xs px-3 py-1.5 rounded border border-border text-fg focus:outline-hidden"/>
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-medium text-slate-700 mb-1">
+                      <label className="block text-[11px] font-medium text-fg-muted mb-1">
                         {__t("Class Code")}</label>
-                      <input type="text" aria-label={__t("Class Code")} value={classForm.code} onChange={(e: any) => setClassForm({ ...classForm, code: e.target.value.toUpperCase() })} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 text-slate-900 focus:outline-hidden font-mono uppercase"/>
+                      <input type="text" aria-label={__t("Class Code")} value={classForm.code} onChange={(e: any) => setClassForm({ ...classForm, code: e.target.value.toUpperCase() })} className="w-full text-xs px-3 py-1.5 rounded border border-border text-fg focus:outline-hidden font-mono uppercase"/>
                     </div>
                     <div>
-                      <label className="block text-[11px] font-medium text-slate-700 mb-1">
+                      <label className="block text-[11px] font-medium text-fg-muted mb-1">
                         {__t("Max Seats")}</label>
-                      <input type="number" aria-label={__t("Max Seats")} value={classForm.max_seats} onChange={(e: any) => setClassForm({ ...classForm, max_seats: e.target.value })} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 text-slate-900 focus:outline-hidden font-mono"/>
+                      <input type="number" aria-label={__t("Max Seats")} value={classForm.max_seats} onChange={(e: any) => setClassForm({ ...classForm, max_seats: e.target.value })} className="w-full text-xs px-3 py-1.5 rounded border border-border text-fg focus:outline-hidden font-mono"/>
                     </div>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-medium text-slate-700 mb-1">
+                    <label className="block text-[11px] font-medium text-fg-muted mb-1">
                       Description (Optional)
                     </label>
-                    <textarea rows={2} aria-label={__t("Class Description")} value={classForm.description} onChange={(e: any) => setClassForm({ ...classForm, description: e.target.value })} className="w-full text-xs p-2 rounded border border-slate-300 text-slate-900 focus:outline-hidden"/>
+                    <textarea rows={2} aria-label={__t("Class Description")} value={classForm.description} onChange={(e: any) => setClassForm({ ...classForm, description: e.target.value })} className="w-full text-xs p-2 rounded border border-border text-fg focus:outline-hidden"/>
                   </div>
-                  <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
-                    <button type="button" onClick={() => setClassModal({ open: false, editing: null })} className="px-3 py-1.5 rounded text-xs border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer">
+                  <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
+                    <button type="button" onClick={() => setClassModal({ open: false, editing: null })} className="px-3 py-1.5 rounded text-xs border border-border text-fg-muted hover:bg-surface-hover cursor-pointer">
                       {__t("Cancel")}</button>
-                    <button type="submit" disabled={submittingAcademic} className="px-3.5 py-1.5 rounded text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white cursor-pointer disabled:opacity-50">
+                    <button type="submit" disabled={submittingAcademic} className="px-3.5 py-1.5 rounded text-xs font-semibold bg-primary hover:bg-primary-dark text-light cursor-pointer disabled:opacity-50">
                       {submittingAcademic ? 'Saving...' : classModal.editing ? 'Update Class' : 'Create Class'}
                     </button>
                   </div>
                 </form>
             </div>)}
 
-          {deptProfileModal.open && deptProfileModal.department && (<div className="bg-white border border-slate-200 rounded p-4 shadow-xs space-y-4">
-                <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                  <h3 className="text-sm font-semibold text-slate-900">
+          {deptProfileModal.open && deptProfileModal.department && (<div className="magic-card p-4 shadow-xs space-y-4">
+                <div className="flex items-center justify-between pb-2 border-b border-border">
+                  <h3 className="text-sm font-semibold text-fg">
                     {__t("Department Info & Head")}{":"}{' '}{deptProfileModal.department.name}
                   </h3>
-                  <button type="button" onClick={() => setDeptProfileModal({ open: false, department: null })} className="text-slate-400 hover:text-slate-700 text-sm cursor-pointer">
+                  <button type="button" onClick={() => setDeptProfileModal({ open: false, department: null })} className="text-fg-subtle hover:text-fg text-sm cursor-pointer">
                     ✕
                   </button>
                 </div>
                 <form onSubmit={handleSaveDeptProfileAndHead} className="space-y-4">
-                  <div className="space-y-2 border border-slate-200 rounded p-3 bg-slate-50/50">
-                    <div className="text-xs font-semibold text-slate-800">Department Information (website_department_information)</div>
+                  <div className="space-y-2 border border-border rounded p-3 bg-surface-muted">
+                    <div className="text-xs font-semibold text-fg">Department Information (website_department_information)</div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <div>
-                        <label className="block text-[10px] text-slate-600 mb-1">{__t("Motto")}</label>
-                        <input type="text" value={deptProfileForm.motto} onChange={(e: any) => setDeptProfileForm({ ...deptProfileForm, motto: e.target.value })} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 bg-white"/>
+                        <label className="block text-[10px] text-fg-muted mb-1">{__t("Motto")}</label>
+                        <input type="text" value={deptProfileForm.motto} onChange={(e: any) => setDeptProfileForm({ ...deptProfileForm, motto: e.target.value })} className="w-full text-xs px-2.5 py-1.5 rounded border border-border bg-surface"/>
                       </div>
                       <div>
-                        <label className="block text-[10px] text-slate-600 mb-1">{__t("Expected Cost")}</label>
-                        <input type="number" step="0.01" value={deptProfileForm.expected_cost} onChange={(e: any) => setDeptProfileForm({ ...deptProfileForm, expected_cost: e.target.value })} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 bg-white font-mono"/>
+                        <label className="block text-[10px] text-fg-muted mb-1">{__t("Expected Cost")}</label>
+                        <input type="number" step="0.01" value={deptProfileForm.expected_cost} onChange={(e: any) => setDeptProfileForm({ ...deptProfileForm, expected_cost: e.target.value })} className="w-full text-xs px-2.5 py-1.5 rounded border border-border bg-surface font-mono"/>
                       </div>
                     </div>
                     <div>
-                      <label className="block text-[10px] text-slate-600 mb-1">{__t("Summary")}</label>
-                      <input type="text" value={deptProfileForm.summary} onChange={(e: any) => setDeptProfileForm({ ...deptProfileForm, summary: e.target.value })} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 bg-white"/>
+                      <label className="block text-[10px] text-fg-muted mb-1">{__t("Summary")}</label>
+                      <input type="text" value={deptProfileForm.summary} onChange={(e: any) => setDeptProfileForm({ ...deptProfileForm, summary: e.target.value })} className="w-full text-xs px-2.5 py-1.5 rounded border border-border bg-surface"/>
                     </div>
                     <div>
-                      <label className="block text-[10px] text-slate-600 mb-1">{__t("Full Description")}</label>
-                      <textarea rows={2} value={deptProfileForm.description} onChange={(e: any) => setDeptProfileForm({ ...deptProfileForm, description: e.target.value })} className="w-full text-xs p-2 rounded border border-slate-300 bg-white"/>
+                      <label className="block text-[10px] text-fg-muted mb-1">{__t("Full Description")}</label>
+                      <textarea rows={2} value={deptProfileForm.description} onChange={(e: any) => setDeptProfileForm({ ...deptProfileForm, description: e.target.value })} className="w-full text-xs p-2 rounded border border-border bg-surface"/>
                     </div>
                   </div>
 
-                  <div className="space-y-2 border border-slate-200 rounded p-3 bg-slate-50/50">
+                  <div className="space-y-2 border border-border rounded p-3 bg-surface-muted">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-slate-800">Academic Head (website_academic_head)</span>
+                      <span className="text-xs font-semibold text-fg">Academic Head (website_academic_head)</span>
                       {deptProfileForm.head_id && (<button type="button" onClick={() => setAcademicDeleteTarget({ type: 'dept_head', id: deptProfileForm.head_id, name: deptProfileModal.department?.name || 'Department Head' })} className="text-[11px] text-secondary hover:underline cursor-pointer">
                           {__t("Remove Head")}</button>)}
                     </div>
                     <div>
-                      <label className="block text-[10px] text-slate-600 mb-1">{__t("Assign Faculty / Teacher")}</label>
-                      <select value={deptProfileForm.teacher_id} onChange={(e: any) => setDeptProfileForm({ ...deptProfileForm, teacher_id: e.target.value })} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 bg-white">
+                      <label className="block text-[10px] text-fg-muted mb-1">{__t("Assign Faculty / Teacher")}</label>
+                      <select value={deptProfileForm.teacher_id} onChange={(e: any) => setDeptProfileForm({ ...deptProfileForm, teacher_id: e.target.value })} className="w-full text-xs px-2.5 py-1.5 rounded border border-border bg-surface">
                         <option value="">{__t("No head assigned")}</option>
                         {academicTeachers.map((t: any) => (<option key={t.id} value={String(t.id)}>{t.name}{t.designation ? ` (${t.designation})` : ''}</option>))}
                       </select>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                    <button type="button" onClick={() => setDeptProfileModal({ open: false, department: null })} className="px-3 py-1.5 rounded text-xs border border-slate-300 text-slate-700 cursor-pointer">
+                  <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
+                    <button type="button" onClick={() => setDeptProfileModal({ open: false, department: null })} className="px-3 py-1.5 rounded text-xs border border-border text-fg-muted cursor-pointer">
                       {__t("Cancel")}</button>
-                    <button type="submit" disabled={submittingAcademic} className="px-3.5 py-1.5 rounded text-xs font-semibold bg-slate-900 text-white cursor-pointer disabled:opacity-50">
+                    <button type="submit" disabled={submittingAcademic} className="px-3.5 py-1.5 rounded text-xs font-semibold bg-primary text-light cursor-pointer disabled:opacity-50">
                       {submittingAcademic ? 'Saving...' : 'Save Info & Head'}
                     </button>
                   </div>
                 </form>
             </div>)}
 
-          {sectionModal.open && (<div className="bg-white border border-slate-200 rounded p-4 shadow-xs space-y-4">
-                <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                  <h3 className="text-sm font-semibold text-slate-900">
+          {sectionModal.open && (<div className="magic-card p-4 shadow-xs space-y-4">
+                <div className="flex items-center justify-between pb-2 border-b border-border">
+                  <h3 className="text-sm font-semibold text-fg">
                     {sectionModal.editing ? `Edit ${academicConfig.labels.section}` : `Create ${academicConfig.labels.section}`}
                   </h3>
-                  <button type="button" onClick={() => setSectionModal({ open: false, editing: null })} className="text-slate-400 hover:text-slate-700 text-sm cursor-pointer">
+                  <button type="button" onClick={() => setSectionModal({ open: false, editing: null })} className="text-fg-subtle hover:text-fg text-sm cursor-pointer">
                     ✕
                   </button>
                 </div>
                 <form onSubmit={handleSaveSection} className="space-y-3">
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                    <label className="block text-[11px] font-semibold text-fg-muted mb-1">
                       {academicConfig.labels.section} {__t("Name")}{" *"}</label>
-                    <input type="text" aria-label={__t("Section Name")} value={sectionForm.name} onChange={(e: any) => setSectionForm({ ...sectionForm, name: e.target.value })} required className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 text-slate-900 focus:outline-hidden"/>
+                    <input type="text" aria-label={__t("Section Name")} value={sectionForm.name} onChange={(e: any) => setSectionForm({ ...sectionForm, name: e.target.value })} required className="w-full text-xs px-3 py-1.5 rounded border border-border text-fg focus:outline-hidden"/>
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-medium text-slate-700 mb-1">
+                      <label className="block text-[11px] font-medium text-fg-muted mb-1">
                         {__t("Max Capacity")}</label>
-                      <input type="number" aria-label={__t("Max Capacity")} value={sectionForm.capacity} onChange={(e: any) => setSectionForm({ ...sectionForm, capacity: e.target.value })} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 text-slate-900 focus:outline-hidden font-mono"/>
+                      <input type="number" aria-label={__t("Max Capacity")} value={sectionForm.capacity} onChange={(e: any) => setSectionForm({ ...sectionForm, capacity: e.target.value })} className="w-full text-xs px-3 py-1.5 rounded border border-border text-fg focus:outline-hidden font-mono"/>
                     </div>
                     <div>
-                      <label className="block text-[11px] font-medium text-slate-700 mb-1">
+                      <label className="block text-[11px] font-medium text-fg-muted mb-1">
                         {__t("Room / Venue")}</label>
-                      <input type="text" aria-label={__t("Room Number")} value={sectionForm.room_number} onChange={(e: any) => setSectionForm({ ...sectionForm, room_number: e.target.value })} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 text-slate-900 focus:outline-hidden"/>
+                      <input type="text" aria-label={__t("Room Number")} value={sectionForm.room_number} onChange={(e: any) => setSectionForm({ ...sectionForm, room_number: e.target.value })} className="w-full text-xs px-3 py-1.5 rounded border border-border text-fg focus:outline-hidden"/>
                     </div>
                   </div>
-                  <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
-                    <button type="button" onClick={() => setSectionModal({ open: false, editing: null })} className="px-3 py-1.5 rounded text-xs border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer">
+                  <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
+                    <button type="button" onClick={() => setSectionModal({ open: false, editing: null })} className="px-3 py-1.5 rounded text-xs border border-border text-fg-muted hover:bg-surface-hover cursor-pointer">
                       {__t("Cancel")}</button>
-                    <button type="submit" disabled={submittingAcademic} className="px-3.5 py-1.5 rounded text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white cursor-pointer disabled:opacity-50">
+                    <button type="submit" disabled={submittingAcademic} className="px-3.5 py-1.5 rounded text-xs font-semibold bg-primary hover:bg-primary-dark text-light cursor-pointer disabled:opacity-50">
                       {submittingAcademic ? 'Saving...' : sectionModal.editing ? 'Update Section' : 'Create Section'}
                     </button>
                   </div>
                 </form>
             </div>)}
 
-          {subjectModal.open && (<div className="bg-white border border-slate-200 rounded p-4 shadow-xs space-y-4">
-                <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                  <h3 className="text-sm font-semibold text-slate-900">
+          {subjectModal.open && (<div className="magic-card p-4 shadow-xs space-y-4">
+                <div className="flex items-center justify-between pb-2 border-b border-border">
+                  <h3 className="text-sm font-semibold text-fg">
                     {subjectModal.editing ? 'Edit Subject' : 'Create Subject'}
                   </h3>
-                  <button type="button" onClick={() => setSubjectModal({ open: false, editing: null })} className="text-slate-400 hover:text-slate-700 text-sm cursor-pointer">
+                  <button type="button" onClick={() => setSubjectModal({ open: false, editing: null })} className="text-fg-subtle hover:text-fg text-sm cursor-pointer">
                     ✕
                   </button>
                 </div>
                 <form onSubmit={handleSaveSubject} className="space-y-3">
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                    <label className="block text-[11px] font-semibold text-fg-muted mb-1">
                       {__t("Subject Name")}{" *"}</label>
-                    <input type="text" aria-label={__t("Subject Name")} value={subjectForm.name} onChange={(e: any) => setSubjectForm({ ...subjectForm, name: e.target.value })} required className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 text-slate-900 focus:outline-hidden"/>
+                    <input type="text" aria-label={__t("Subject Name")} value={subjectForm.name} onChange={(e: any) => setSubjectForm({ ...subjectForm, name: e.target.value })} required className="w-full text-xs px-3 py-1.5 rounded border border-border text-fg focus:outline-hidden"/>
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-medium text-slate-700 mb-1">
+                      <label className="block text-[11px] font-medium text-fg-muted mb-1">
                         {__t("Subject Code")}</label>
-                      <input type="text" aria-label={__t("Subject Code")} value={subjectForm.code} onChange={(e: any) => setSubjectForm({ ...subjectForm, code: e.target.value.toUpperCase() })} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 text-slate-900 focus:outline-hidden font-mono uppercase"/>
+                      <input type="text" aria-label={__t("Subject Code")} value={subjectForm.code} onChange={(e: any) => setSubjectForm({ ...subjectForm, code: e.target.value.toUpperCase() })} className="w-full text-xs px-3 py-1.5 rounded border border-border text-fg focus:outline-hidden font-mono uppercase"/>
                     </div>
                     <div>
-                      <label className="block text-[11px] font-medium text-slate-700 mb-1">
+                      <label className="block text-[11px] font-medium text-fg-muted mb-1">
                         {__t("Course Type")}</label>
-                      <select aria-label={__t("Course Type")} value={subjectForm.type} onChange={(e: any) => setSubjectForm({ ...subjectForm, type: e.target.value })} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 text-slate-900 focus:outline-hidden cursor-pointer">
+                      <select aria-label={__t("Course Type")} value={subjectForm.type} onChange={(e: any) => setSubjectForm({ ...subjectForm, type: e.target.value })} className="w-full text-xs px-3 py-1.5 rounded border border-border text-fg focus:outline-hidden cursor-pointer">
                         <option value="Theory">{__t("Theory")}</option>
                         <option value="Practical">{__t("Practical")}</option>
                         <option value="Both">Both (Theory &amp; Lab)</option>
@@ -4046,30 +4046,30 @@ export default function WebsiteManagePage() {
                     </div>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-medium text-slate-700 mb-1">
+                    <label className="block text-[11px] font-medium text-fg-muted mb-1">
                       {__t("Description / Overview")}</label>
-                    <textarea rows={2} aria-label={__t("Subject Description")} value={subjectForm.description} onChange={(e: any) => setSubjectForm({ ...subjectForm, description: e.target.value })} className="w-full text-xs p-2 rounded border border-slate-300 text-slate-900 focus:outline-hidden"/>
+                    <textarea rows={2} aria-label={__t("Subject Description")} value={subjectForm.description} onChange={(e: any) => setSubjectForm({ ...subjectForm, description: e.target.value })} className="w-full text-xs p-2 rounded border border-border text-fg focus:outline-hidden"/>
                   </div>
-                  <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
-                    <button type="button" onClick={() => setSubjectModal({ open: false, editing: null })} className="px-3 py-1.5 rounded text-xs border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer">
+                  <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
+                    <button type="button" onClick={() => setSubjectModal({ open: false, editing: null })} className="px-3 py-1.5 rounded text-xs border border-border text-fg-muted hover:bg-surface-hover cursor-pointer">
                       {__t("Cancel")}</button>
-                    <button type="submit" disabled={submittingAcademic} className="px-3.5 py-1.5 rounded text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white cursor-pointer disabled:opacity-50">
+                    <button type="submit" disabled={submittingAcademic} className="px-3.5 py-1.5 rounded text-xs font-semibold bg-primary hover:bg-primary-dark text-light cursor-pointer disabled:opacity-50">
                       {submittingAcademic ? 'Saving...' : subjectModal.editing ? 'Update Subject' : 'Create Subject'}
                     </button>
                   </div>
                 </form>
             </div>)}
 
-          {academicDeleteTarget && (<div className="bg-white border border-secondary/30 rounded p-4 shadow-xs space-y-3">
-                <h4 className="text-xs font-bold text-slate-900">
+          {academicDeleteTarget && (<div className="bg-surface border border-secondary/30 rounded p-4 shadow-xs space-y-3">
+                <h4 className="text-xs font-bold text-fg">
                   {__t("Delete")}{' '}{academicDeleteTarget.type.toUpperCase()}?
                 </h4>
-                <p className="text-xs text-slate-600">
+                <p className="text-xs text-fg-muted">
                   {__t("Are you sure you want to remove")}{" \""}{academicDeleteTarget.name}{"\""}{__t("? Dependent records will be unassigned")}{"."}</p>
                 <div className="flex items-center justify-end gap-2 pt-2">
-                  <button type="button" onClick={() => setAcademicDeleteTarget(null)} className="px-3 py-1.5 rounded text-xs border border-slate-300 text-slate-700 cursor-pointer">
+                  <button type="button" onClick={() => setAcademicDeleteTarget(null)} className="px-3 py-1.5 rounded text-xs border border-border text-fg-muted cursor-pointer">
                     {__t("Cancel")}</button>
-                  <button type="button" onClick={handleConfirmDeleteAcademic} disabled={deletingAcademic} className="px-3.5 py-1.5 rounded text-xs font-semibold bg-secondary hover:bg-secondary/90 text-white cursor-pointer disabled:opacity-50">
+                  <button type="button" onClick={handleConfirmDeleteAcademic} disabled={deletingAcademic} className="px-3.5 py-1.5 rounded text-xs font-semibold bg-secondary hover:bg-secondary/90 text-light cursor-pointer disabled:opacity-50">
                     {deletingAcademic ? 'Deleting...' : 'Confirm Delete'}
                   </button>
                 </div>
@@ -4085,11 +4085,11 @@ export default function WebsiteManagePage() {
                 {__t("Dismiss")}</button>
             </div>)}
 
-          <div className="bg-white border border-slate-200 rounded p-4 space-y-4">
-            <div className="border-b border-slate-100 pb-2 flex flex-wrap items-center justify-between gap-2">
+          <div className="magic-card p-4 space-y-4">
+            <div className="border-b border-border pb-2 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-sm font-semibold text-slate-900">Institutional Verification &amp; KYC (website_information)</h2>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <h2 className="text-sm font-semibold text-fg">Institutional Verification &amp; KYC (website_information)</h2>
+                <p className="text-xs text-fg-muted mt-0.5">
                   {__t("Creator NID documents, EIIN certificate, UGC accreditation, and official registration metadata stored in website_information.")}</p>
               </div>
               <span className={`px-2 py-0.5 rounded border text-[10px] font-semibold uppercase ${
@@ -4097,7 +4097,7 @@ export default function WebsiteManagePage() {
                   ? 'bg-primary/10 text-primary border-primary/20'
                   : verificationStatus === 'rejected'
                   ? 'bg-secondary/10 text-secondary border-secondary/30'
-                  : 'bg-slate-100 text-slate-700 border-slate-200'
+                  : 'bg-surface-muted text-fg-muted border-border'
               }`}>
                 {__t("Status")}{":"}{' '}{verificationStatus || 'pending'}{isVerificationLocked ? ' (Locked)' : ''}
               </span>
@@ -4108,67 +4108,67 @@ export default function WebsiteManagePage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">{__t("Creator NID Number")}</label>
-                <input type="text" disabled={isVerificationLocked} value={creatorNid} onChange={(e: any) => setCreatorNid(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs font-mono text-slate-900 disabled:bg-slate-50 disabled:text-slate-600 disabled:cursor-not-allowed"/>
+                <label className="block text-xs font-medium text-fg-muted mb-1">{__t("Creator NID Number")}</label>
+                <input type="text" disabled={isVerificationLocked} value={creatorNid} onChange={(e: any) => setCreatorNid(e.target.value)} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs font-mono text-fg disabled:bg-surface-muted disabled:text-fg-muted disabled:cursor-not-allowed"/>
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">{__t("EIIN Certificate Number")}</label>
-                <input type="text" disabled={isVerificationLocked} value={eiinCertificate} onChange={(e: any) => setEiinCertificate(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs font-mono text-slate-900 disabled:bg-slate-50 disabled:text-slate-600 disabled:cursor-not-allowed"/>
+                <label className="block text-xs font-medium text-fg-muted mb-1">{__t("EIIN Certificate Number")}</label>
+                <input type="text" disabled={isVerificationLocked} value={eiinCertificate} onChange={(e: any) => setEiinCertificate(e.target.value)} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs font-mono text-fg disabled:bg-surface-muted disabled:text-fg-muted disabled:cursor-not-allowed"/>
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">{__t("Principal / Authorized Head")}</label>
-                <input type="text" disabled={isVerificationLocked} value={principalName} onChange={(e: any) => setPrincipalName(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 disabled:bg-slate-50 disabled:text-slate-600 disabled:cursor-not-allowed"/>
+                <label className="block text-xs font-medium text-fg-muted mb-1">{__t("Principal / Authorized Head")}</label>
+                <input type="text" disabled={isVerificationLocked} value={principalName} onChange={(e: any) => setPrincipalName(e.target.value)} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg disabled:bg-surface-muted disabled:text-fg-muted disabled:cursor-not-allowed"/>
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">{__t("Board / UGC / Ministry Affiliation")}</label>
-                <input type="text" disabled={isVerificationLocked} value={boardAffiliation} onChange={(e: any) => setBoardAffiliation(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 disabled:bg-slate-50 disabled:text-slate-600 disabled:cursor-not-allowed"/>
+                <label className="block text-xs font-medium text-fg-muted mb-1">{__t("Board / UGC / Ministry Affiliation")}</label>
+                <input type="text" disabled={isVerificationLocked} value={boardAffiliation} onChange={(e: any) => setBoardAffiliation(e.target.value)} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg disabled:bg-surface-muted disabled:text-fg-muted disabled:cursor-not-allowed"/>
               </div>
               <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-slate-700 mb-1">{__t("Registered Verification Address")}</label>
-                <textarea rows={2} disabled={isVerificationLocked} value={verificationAddress} onChange={(e: any) => setVerificationAddress(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 disabled:bg-slate-50 disabled:text-slate-600 disabled:cursor-not-allowed"/>
+                <label className="block text-xs font-medium text-fg-muted mb-1">{__t("Registered Verification Address")}</label>
+                <textarea rows={2} disabled={isVerificationLocked} value={verificationAddress} onChange={(e: any) => setVerificationAddress(e.target.value)} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg disabled:bg-surface-muted disabled:text-fg-muted disabled:cursor-not-allowed"/>
               </div>
               <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-slate-700 mb-1">{__t("Verification Notes")}</label>
-                <textarea rows={2} disabled={isVerificationLocked} value={verificationNotes} onChange={(e: any) => setVerificationNotes(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 disabled:bg-slate-50 disabled:text-slate-600 disabled:cursor-not-allowed"/>
+                <label className="block text-xs font-medium text-fg-muted mb-1">{__t("Verification Notes")}</label>
+                <textarea rows={2} disabled={isVerificationLocked} value={verificationNotes} onChange={(e: any) => setVerificationNotes(e.target.value)} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg disabled:bg-surface-muted disabled:text-fg-muted disabled:cursor-not-allowed"/>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-border">
               {[
                 { label: 'Creator NID Front Image', url: nidFrontUrl, pubId: nidFrontId, file: nidFrontFile, setFile: setNidFrontFile, accept: 'image/*' },
                 { label: 'Creator NID Back Image', url: nidBackUrl, pubId: nidBackId, file: nidBackFile, setFile: setNidBackFile, accept: 'image/*' },
                 { label: 'EIIN Certificate', url: eiinCertUrl, pubId: eiinCertId, file: eiinCertFile, setFile: setEiinCertFile, accept: 'image/*,application/pdf,.pdf' },
                 { label: 'UGC / Accreditation Certificate', url: ugcCertUrl, pubId: ugcCertId, file: ugcCertFile, setFile: setUgcCertFile, accept: 'image/*,application/pdf,.pdf' },
                 { label: 'Additional Certificate', url: additionalCertUrl, pubId: additionalCertId, file: additionalCertFile, setFile: setAdditionalCertFile, accept: 'image/*,application/pdf,.pdf' },
-              ].map((docItem: any) => (<div key={docItem.label} className="border border-slate-200 rounded p-3 space-y-2 bg-slate-50/40">
+              ].map((docItem: any) => (<div key={docItem.label} className="border border-border rounded p-3 space-y-2 bg-surface-muted">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-slate-900">{docItem.label}</span>
-                    {docItem.pubId && <span className="text-[10px] text-slate-400 font-mono truncate max-w-[180px]">{__t("ID")}{":"}{' '}{docItem.pubId}</span>}
+                    <span className="text-xs font-semibold text-fg">{docItem.label}</span>
+                    {docItem.pubId && <span className="text-[10px] text-fg-subtle font-mono truncate max-w-[180px]">{__t("ID")}{":"}{' '}{docItem.pubId}</span>}
                   </div>
                   <div className="flex items-center gap-3">
                     {docItem.url ? (
                       docItem.url.toLowerCase().includes('.pdf') || docItem.url.includes('/raw/') ? (
-                        <a href={docItem.url} target="_blank" rel="noopener noreferrer" className="px-2.5 py-1.5 rounded bg-slate-900 text-white text-[11px] font-medium">
+                        <a href={docItem.url} target="_blank" rel="noopener noreferrer" className="px-2.5 py-1.5 rounded bg-primary text-light text-[11px] font-medium">
                           {__t("View Uploaded PDF")}</a>
                       ) : (
                         <a href={docItem.url} target="_blank" rel="noopener noreferrer" className="shrink-0">
-                          <img src={docItem.url} alt={docItem.label} className="w-16 h-12 object-cover rounded border border-slate-200 bg-white"/>
+                          <img src={docItem.url} alt={docItem.label} className="w-16 h-12 object-cover rounded border border-border bg-surface"/>
                         </a>
                       )
                     ) : (
-                      <span className="text-[11px] text-slate-400 italic">{__t("Not uploaded")}</span>
+                      <span className="text-[11px] text-fg-subtle italic">{__t("Not uploaded")}</span>
                     )}
                     {!isVerificationLocked ? (<div className="flex-1 space-y-1">
-                        <input type="file" accept={docItem.accept} onChange={(e: any) => docItem.setFile(e.target.files?.[0] || null)} className="w-full text-[11px] text-slate-600"/>
+                        <input type="file" accept={docItem.accept} onChange={(e: any) => docItem.setFile(e.target.files?.[0] || null)} className="w-full text-[11px] text-fg-muted"/>
                         {docItem.file && <div className="text-[10px] text-primary font-mono truncate">{__t("Selected")}{":"}{' '}{docItem.file.name}</div>}
                       </div>) : (<span className="text-[11px] text-primary font-medium">{__t("Locked")}</span>)}
                   </div>
                 </div>))}
             </div>
 
-            <div className="pt-2 border-t border-slate-100 flex justify-end">
+            <div className="pt-2 border-t border-border flex justify-end">
               {isVerificationLocked ? (<span className="px-3 py-1.5 rounded bg-primary/10 border border-primary/25 text-primary text-xs font-medium">
-                  {__t("Verified & Read-Only")}</span>) : (<button type="submit" disabled={savingVerification} className="px-4 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs cursor-pointer disabled:opacity-50">
+                  {__t("Verified & Read-Only")}</span>) : (<button type="submit" disabled={savingVerification} className="px-4 py-1.5 rounded bg-primary hover:bg-primary-dark text-light font-medium text-xs cursor-pointer disabled:opacity-50">
                   {savingVerification ? 'Saving...' : 'Save Verification Documents'}
                 </button>)}
             </div>
@@ -4184,36 +4184,36 @@ export default function WebsiteManagePage() {
                 {__t("Dismiss")}</button>
             </div>)}
 
-          <div className="bg-white border border-slate-200 rounded p-4 space-y-4">
-            <div className="border-b border-slate-100 pb-2">
-              <h2 className="text-sm font-semibold text-slate-900">Brand Identity Assets (Logo & Favicon)</h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+          <div className="magic-card p-4 space-y-4">
+            <div className="border-b border-border pb-2">
+              <h2 className="text-sm font-semibold text-fg">Brand Identity Assets (Logo & Favicon)</h2>
+              <p className="text-xs text-fg-muted mt-0.5">
                 {__t("Upload and manage your institution's official logo and favicon using Cloudinary. When replacing or updating an asset, the previous version is deleted automatically from Cloudinary storage.")}</p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="border border-slate-200 rounded p-3 space-y-3 bg-white">
+              <div className="border border-border rounded p-3 space-y-3 bg-surface">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-900">{__t("Official Institution Logo")}</span>
-                  {logoId && (<span className="text-[10px] text-slate-400 font-mono">
+                  <span className="text-xs font-semibold text-fg">{__t("Official Institution Logo")}</span>
+                  {logoId && (<span className="text-[10px] text-fg-subtle font-mono">
                       {__t("Cloudinary ID")}{":"}{' '}{logoId}
                     </span>)}
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <div className="w-20 h-20 bg-slate-50 border border-slate-200 rounded flex items-center justify-center p-1.5 shrink-0 overflow-hidden">
-                    {logoPreview || logo ? (<img src={logoPreview || logo} alt="Institution Logo" className="max-w-full max-h-full object-contain"/>) : (<span className="text-[10px] text-slate-400 text-center">{__t("No Logo Set")}</span>)}
+                  <div className="w-20 h-20 bg-surface-muted border border-border rounded flex items-center justify-center p-1.5 shrink-0 overflow-hidden">
+                    {logoPreview || logo ? (<img src={logoPreview || logo} alt="Institution Logo" className="max-w-full max-h-full object-contain"/>) : (<span className="text-[10px] text-fg-subtle text-center">{__t("No Logo Set")}</span>)}
                   </div>
 
                   <div className="flex-1 space-y-2">
                     <input ref={logoInputRef} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={handleLogoFileChange} className="hidden" id="logo-file-input"/>
 
                     <div className="flex flex-wrap items-center gap-2">
-                      <button type="button" onClick={() => logoInputRef.current?.click()} className="px-2.5 py-1.5 rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-medium text-xs cursor-pointer">
+                      <button type="button" onClick={() => logoInputRef.current?.click()} className="px-2.5 py-1.5 rounded border border-border bg-surface hover:bg-surface-hover text-fg-muted font-medium text-xs cursor-pointer">
                         {logo ? 'Change Logo Image' : 'Select Logo Image'}
                       </button>
 
-                      {logoPreview && (<button type="button" onClick={handleUploadLogoToCloudinary} disabled={uploadingLogo} className="px-2.5 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs cursor-pointer disabled:opacity-50">
+                      {logoPreview && (<button type="button" onClick={handleUploadLogoToCloudinary} disabled={uploadingLogo} className="px-2.5 py-1.5 rounded bg-primary hover:bg-primary-dark text-light font-medium text-xs cursor-pointer disabled:opacity-50">
                           {uploadingLogo ? 'Uploading to Cloudinary...' : 'Upload Now'}
                         </button>)}
 
@@ -4221,37 +4221,37 @@ export default function WebsiteManagePage() {
                           {__t("Remove Logo")}</button>)}
                     </div>
 
-                    {logoFile && (<div className="text-[11px] text-slate-500 font-mono">
+                    {logoFile && (<div className="text-[11px] text-fg-muted font-mono">
                         {__t("Selected")}{":"}{' '}{logoFile.name} ({(logoFile.size / 1024).toFixed(1)} {__t("KB")}{")"}</div>)}
 
-                    <div className="text-[10px] text-slate-400">
+                    <div className="text-[10px] text-fg-subtle">
                       {__t("Recommended: Transparent PNG, WEBP, or SVG. Minimum 200x200 px. Files upload directly to Cloudinary.")}</div>
                   </div>
                 </div>
               </div>
 
-              <div className="border border-slate-200 rounded p-3 space-y-3 bg-white">
+              <div className="border border-border rounded p-3 space-y-3 bg-surface">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-900">{__t("Website Favicon")}</span>
-                  {faviconId && (<span className="text-[10px] text-slate-400 font-mono">
+                  <span className="text-xs font-semibold text-fg">{__t("Website Favicon")}</span>
+                  {faviconId && (<span className="text-[10px] text-fg-subtle font-mono">
                       {__t("Cloudinary ID")}{":"}{' '}{faviconId}
                     </span>)}
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <div className="w-14 h-14 bg-slate-50 border border-slate-200 rounded flex items-center justify-center p-1 shrink-0 overflow-hidden">
-                    {faviconPreview || favicon ? (<img src={faviconPreview || favicon} alt="Favicon" className="w-8 h-8 object-contain"/>) : (<span className="text-[10px] text-slate-400 text-center">{__t("No Favicon")}</span>)}
+                  <div className="w-14 h-14 bg-surface-muted border border-border rounded flex items-center justify-center p-1 shrink-0 overflow-hidden">
+                    {faviconPreview || favicon ? (<img src={faviconPreview || favicon} alt="Favicon" className="w-8 h-8 object-contain"/>) : (<span className="text-[10px] text-fg-subtle text-center">{__t("No Favicon")}</span>)}
                   </div>
 
                   <div className="flex-1 space-y-2">
                     <input ref={faviconInputRef} type="file" accept="image/x-icon,image/png,image/svg+xml,image/jpeg" onChange={handleFaviconFileChange} className="hidden" id="favicon-file-input"/>
 
                     <div className="flex flex-wrap items-center gap-2">
-                      <button type="button" onClick={() => faviconInputRef.current?.click()} className="px-2.5 py-1.5 rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-medium text-xs cursor-pointer">
+                      <button type="button" onClick={() => faviconInputRef.current?.click()} className="px-2.5 py-1.5 rounded border border-border bg-surface hover:bg-surface-hover text-fg-muted font-medium text-xs cursor-pointer">
                         {favicon ? 'Change Favicon' : 'Select Favicon'}
                       </button>
 
-                      {faviconPreview && (<button type="button" onClick={handleUploadFaviconToCloudinary} disabled={uploadingFavicon} className="px-2.5 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs cursor-pointer disabled:opacity-50">
+                      {faviconPreview && (<button type="button" onClick={handleUploadFaviconToCloudinary} disabled={uploadingFavicon} className="px-2.5 py-1.5 rounded bg-primary hover:bg-primary-dark text-light font-medium text-xs cursor-pointer disabled:opacity-50">
                           {uploadingFavicon ? 'Uploading to Cloudinary...' : 'Upload Now'}
                         </button>)}
 
@@ -4259,10 +4259,10 @@ export default function WebsiteManagePage() {
                           {__t("Remove Favicon")}</button>)}
                     </div>
 
-                    {faviconFile && (<div className="text-[11px] text-slate-500 font-mono">
+                    {faviconFile && (<div className="text-[11px] text-fg-muted font-mono">
                         {__t("Selected")}{":"}{' '}{faviconFile.name} ({(faviconFile.size / 1024).toFixed(1)} {__t("KB")}{")"}</div>)}
 
-                    <div className="text-[10px] text-slate-400">
+                    <div className="text-[10px] text-fg-subtle">
                       {__t("Standard square icon: .ico, .png, or .svg (32x32 px). Files upload directly to Cloudinary.")}</div>
                   </div>
                 </div>
@@ -4270,192 +4270,192 @@ export default function WebsiteManagePage() {
             </div>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded p-4 space-y-4">
-            <div className="border-b border-slate-100 pb-2">
-              <h2 className="text-sm font-semibold text-slate-900">{__t("Institutional Identity & Contact Information")}</h2>
-              <p className="text-xs text-slate-500 mt-0.5">{__t("Core registry details presented on public directories, transcripts, and invoices.")}</p>
+          <div className="magic-card p-4 space-y-4">
+            <div className="border-b border-border pb-2">
+              <h2 className="text-sm font-semibold text-fg">{__t("Institutional Identity & Contact Information")}</h2>
+              <p className="text-xs text-fg-muted mt-0.5">{__t("Core registry details presented on public directories, transcripts, and invoices.")}</p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-slate-700 mb-1">{__t("Institution Legal Name")}{" *"}</label>
-                <input type="text" required value={name} onChange={(e: any) => setName(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+                <label className="block text-xs font-medium text-fg-muted mb-1">{__t("Institution Legal Name")}{" *"}</label>
+                <input type="text" required value={name} onChange={(e: any) => setName(e.target.value)} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary"/>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">{__t("Institution Category Type")}</label>
-                <select value={institutionType} onChange={(e: any) => setInstitutionType(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800">
+                <label className="block text-xs font-medium text-fg-muted mb-1">{__t("Institution Category Type")}</label>
+                <select value={institutionType} onChange={(e: any) => setInstitutionType(e.target.value)} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary">
                   {INSTITUTION_TYPES.map((t: any) => (<option key={t.value} value={t.value}>{t.label}</option>))}
                 </select>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">{__t("EIIN / Government Registration Number")}</label>
-                <input type="text" value={eeinNumber} onChange={(e: any) => setEeinNumber(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 font-mono focus:outline-none focus:border-slate-800"/>
+                <label className="block text-xs font-medium text-fg-muted mb-1">{__t("EIIN / Government Registration Number")}</label>
+                <input type="text" value={eeinNumber} onChange={(e: any) => setEeinNumber(e.target.value)} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg font-mono focus:outline-none focus:border-primary"/>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">{__t("Campus Operating Currency")}{" *"}</label>
-                <select value={currency} onChange={(e: any) => setCurrency(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800">
+                <label className="block text-xs font-medium text-fg-muted mb-1">{__t("Campus Operating Currency")}{" *"}</label>
+                <select value={currency} onChange={(e: any) => setCurrency(e.target.value)} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary">
                   {CURRENCIES.map((c: any) => (<option key={c.code} value={c.code}>{c.label}</option>))}
                 </select>
-                <p className="text-[10px] text-slate-400 mt-0.5">{__t("Applied to student fees, invoices, salary scales, and payments.")}</p>
+                <p className="text-[10px] text-fg-subtle mt-0.5">{__t("Applied to student fees, invoices, salary scales, and payments.")}</p>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">{__t("Default Website Language")}{" *"}</label>
-                <select value={defaultLanguage} onChange={(e: any) => setDefaultLanguage(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800">
+                <label className="block text-xs font-medium text-fg-muted mb-1">{__t("Default Website Language")}{" *"}</label>
+                <select value={defaultLanguage} onChange={(e: any) => setDefaultLanguage(e.target.value)} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary">
                   {SUPPORTED_LANGUAGES.map((langOpt) => (
                     <option key={langOpt.code} value={langOpt.code}>
                       {langOpt.name} · {langOpt.nativeLabel} ({langOpt.shortLabel}{langOpt.dir === 'rtl' ? ' · RTL' : ''})
                     </option>
                   ))}
                 </select>
-                <p className="text-[10px] text-slate-400 mt-0.5">{__t("Initial language loaded for visitors before they switch locally.")}</p>
+                <p className="text-[10px] text-fg-subtle mt-0.5">{__t("Initial language loaded for visitors before they switch locally.")}</p>
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-slate-700 mb-1">{__t("Motto / Tagline Statement")}</label>
-                <input type="text" value={tagline} onChange={(e: any) => setTagline(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+                <label className="block text-xs font-medium text-fg-muted mb-1">{__t("Motto / Tagline Statement")}</label>
+                <input type="text" value={tagline} onChange={(e: any) => setTagline(e.target.value)} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary"/>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">{__t("Official Contact Email")}</label>
-                <input type="email" value={contactEmail} onChange={(e: any) => setContactEmail(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+                <label className="block text-xs font-medium text-fg-muted mb-1">{__t("Official Contact Email")}</label>
+                <input type="email" value={contactEmail} onChange={(e: any) => setContactEmail(e.target.value)} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary"/>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">{__t("Official Contact Phone")}</label>
-                <input type="tel" value={contactPhone} onChange={(e: any) => setContactPhone(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 font-mono focus:outline-none focus:border-slate-800"/>
+                <label className="block text-xs font-medium text-fg-muted mb-1">{__t("Official Contact Phone")}</label>
+                <input type="tel" value={contactPhone} onChange={(e: any) => setContactPhone(e.target.value)} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg font-mono focus:outline-none focus:border-primary"/>
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-slate-700 mb-1">{__t("Physical Campus Address")}</label>
-                <input type="text" value={address} onChange={(e: any) => setAddress(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+                <label className="block text-xs font-medium text-fg-muted mb-1">{__t("Physical Campus Address")}</label>
+                <input type="text" value={address} onChange={(e: any) => setAddress(e.target.value)} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary"/>
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-slate-700 mb-1">{__t("Google Maps Embed URL")}</label>
-                <input type="url" value={mapUrl} onChange={(e: any) => setMapUrl(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+                <label className="block text-xs font-medium text-fg-muted mb-1">{__t("Google Maps Embed URL")}</label>
+                <input type="url" value={mapUrl} onChange={(e: any) => setMapUrl(e.target.value)} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary"/>
               </div>
             </div>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded p-4 space-y-3">
-            <div className="border-b border-slate-100 pb-2">
-              <h2 className="text-sm font-semibold text-slate-900">{__t("Statements & Institutional Narrative")}</h2>
-              <p className="text-xs text-slate-500 mt-0.5">{__t("Foundational statements rendered on the public About page.")}</p>
+          <div className="magic-card p-4 space-y-3">
+            <div className="border-b border-border pb-2">
+              <h2 className="text-sm font-semibold text-fg">{__t("Statements & Institutional Narrative")}</h2>
+              <p className="text-xs text-fg-muted mt-0.5">{__t("Foundational statements rendered on the public About page.")}</p>
             </div>
 
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">{__t("Mission Statement")}</label>
-                <textarea rows={2} value={mission} onChange={(e: any) => setMission(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+                <label className="block text-xs font-medium text-fg-muted mb-1">{__t("Mission Statement")}</label>
+                <textarea rows={2} value={mission} onChange={(e: any) => setMission(e.target.value)} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary"/>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">{__t("Vision Statement")}</label>
-                <textarea rows={2} value={vision} onChange={(e: any) => setVision(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+                <label className="block text-xs font-medium text-fg-muted mb-1">{__t("Vision Statement")}</label>
+                <textarea rows={2} value={vision} onChange={(e: any) => setVision(e.target.value)} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary"/>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">{__t("Institutional History")}</label>
-                <textarea rows={3} value={history} onChange={(e: any) => setHistory(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+                <label className="block text-xs font-medium text-fg-muted mb-1">{__t("Institutional History")}</label>
+                <textarea rows={3} value={history} onChange={(e: any) => setHistory(e.target.value)} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary"/>
               </div>
             </div>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded p-4 space-y-3">
-            <div className="border-b border-slate-100 pb-2">
-              <h2 className="text-sm font-semibold text-slate-900">{__t("Official Social Media Links")}</h2>
-              <p className="text-xs text-slate-500 mt-0.5">{__t("External social media channel links displayed in tenant header & footer.")}</p>
+          <div className="magic-card p-4 space-y-3">
+            <div className="border-b border-border pb-2">
+              <h2 className="text-sm font-semibold text-fg">{__t("Official Social Media Links")}</h2>
+              <p className="text-xs text-fg-muted mt-0.5">{__t("External social media channel links displayed in tenant header & footer.")}</p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">{__t("Facebook URL")}</label>
-                <input type="url" value={facebookUrl} onChange={(e: any) => setFacebookUrl(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+                <label className="block text-xs font-medium text-fg-muted mb-1">{__t("Facebook URL")}</label>
+                <input type="url" value={facebookUrl} onChange={(e: any) => setFacebookUrl(e.target.value)} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary"/>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">{__t("Twitter / X URL")}</label>
-                <input type="url" value={twitterUrl} onChange={(e: any) => setTwitterUrl(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+                <label className="block text-xs font-medium text-fg-muted mb-1">{__t("Twitter / X URL")}</label>
+                <input type="url" value={twitterUrl} onChange={(e: any) => setTwitterUrl(e.target.value)} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary"/>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">{__t("Instagram URL")}</label>
-                <input type="url" value={instagramUrl} onChange={(e: any) => setInstagramUrl(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+                <label className="block text-xs font-medium text-fg-muted mb-1">{__t("Instagram URL")}</label>
+                <input type="url" value={instagramUrl} onChange={(e: any) => setInstagramUrl(e.target.value)} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary"/>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">{__t("YouTube URL")}</label>
-                <input type="url" value={youtubeUrl} onChange={(e: any) => setYoutubeUrl(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+                <label className="block text-xs font-medium text-fg-muted mb-1">{__t("YouTube URL")}</label>
+                <input type="url" value={youtubeUrl} onChange={(e: any) => setYoutubeUrl(e.target.value)} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary"/>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">{__t("LinkedIn URL")}</label>
-                <input type="url" value={linkedinUrl} onChange={(e: any) => setLinkedinUrl(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+                <label className="block text-xs font-medium text-fg-muted mb-1">{__t("LinkedIn URL")}</label>
+                <input type="url" value={linkedinUrl} onChange={(e: any) => setLinkedinUrl(e.target.value)} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary"/>
               </div>
             </div>
 
-            <div className="pt-2 border-t border-slate-100 flex justify-end">
-              <button type="button" onClick={handleSave} disabled={saving} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs cursor-pointer disabled:opacity-50">
+            <div className="pt-2 border-t border-border flex justify-end">
+              <button type="button" onClick={handleSave} disabled={saving} className="px-3 py-1.5 rounded bg-primary hover:bg-primary-dark text-light font-medium text-xs cursor-pointer disabled:opacity-50">
                 {saving ? 'Saving...' : 'Save Institutional Profile'}
               </button>
             </div>
           </div>
         </div>)}
 
-      {activeTab === 'branding' && (<div className="bg-white border border-slate-200 rounded p-4 space-y-4">
-          <div className="border-b border-slate-100 pb-2">
-            <h2 className="text-sm font-semibold text-slate-900">{__t("Visual Styling & Accent Colors")}</h2>
-            <p className="text-xs text-slate-500 mt-0.5">{__t("Configure institutional primary and secondary palette tokens.")}</p>
+      {activeTab === 'branding' && (<div className="magic-card p-4 space-y-4">
+          <div className="border-b border-border pb-2">
+            <h2 className="text-sm font-semibold text-fg">{__t("Visual Styling & Accent Colors")}</h2>
+            <p className="text-xs text-fg-muted mt-0.5">{__t("Configure institutional primary and secondary palette tokens.")}</p>
           </div>
 
           <div className="space-y-4 max-w-xl">
             <div className="space-y-2">
-              <label className="block text-xs font-medium text-slate-700">{__t("Primary Brand Accent")}</label>
+              <label className="block text-xs font-medium text-fg-muted">{__t("Primary Brand Accent")}</label>
               <div className="flex flex-wrap items-center gap-2">
                 {PRESET_COLORS.map((c: any) => (<button key={c.hex} type="button" onClick={() => setPrimaryColor(c.hex)} className={`flex items-center gap-2 px-2.5 py-1 rounded border text-xs font-medium cursor-pointer ${primaryColor.toLowerCase() === c.hex.toLowerCase()
-                    ? 'border-slate-900 bg-slate-100 text-slate-900 font-semibold'
-                    : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'}`}>
-                    <span className="w-3 h-3 rounded-xs border border-black/10 inline-block" style={{ backgroundColor: c.hex }}/>
+                    ? 'border-primary bg-surface-muted text-fg font-semibold'
+                    : 'border-border hover:border-border-hover bg-surface text-fg-muted'}`}>
+                    <span className="w-3 h-3 rounded-xs border border-border inline-block" style={{ backgroundColor: c.hex }}/>
                     <span>{c.name}</span>
                   </button>))}
 
                 <div className="flex items-center gap-2 pl-2">
-                  <input type="color" value={primaryColor} onChange={(e: any) => setPrimaryColor(e.target.value)} className="w-7 h-7 rounded border border-slate-200 cursor-pointer p-0.5"/>
-                  <span className="font-mono text-xs text-slate-600">{primaryColor}</span>
+                  <input type="color" value={primaryColor} onChange={(e: any) => setPrimaryColor(e.target.value)} className="w-7 h-7 rounded border border-border cursor-pointer p-0.5"/>
+                  <span className="font-mono text-xs text-fg-muted">{primaryColor}</span>
                 </div>
               </div>
             </div>
 
             <div className="space-y-2">
-              <label className="block text-xs font-medium text-slate-700">{__t("Secondary Brand Accent")}</label>
+              <label className="block text-xs font-medium text-fg-muted">{__t("Secondary Brand Accent")}</label>
               <div className="flex flex-wrap items-center gap-2">
                 {PRESET_COLORS.map((c: any) => (<button key={`sec-${c.hex}`} type="button" onClick={() => setSecondaryColor(c.hex)} className={`flex items-center gap-2 px-2.5 py-1 rounded border text-xs font-medium cursor-pointer ${secondaryColor.toLowerCase() === c.hex.toLowerCase()
-                    ? 'border-slate-900 bg-slate-100 text-slate-900 font-semibold'
-                    : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'}`}>
-                    <span className="w-3 h-3 rounded-xs border border-black/10 inline-block" style={{ backgroundColor: c.hex }}/>
+                    ? 'border-primary bg-surface-muted text-fg font-semibold'
+                    : 'border-border hover:border-border-hover bg-surface text-fg-muted'}`}>
+                    <span className="w-3 h-3 rounded-xs border border-border inline-block" style={{ backgroundColor: c.hex }}/>
                     <span>{c.name}</span>
                   </button>))}
 
                 <div className="flex items-center gap-2 pl-2">
-                  <input type="color" value={secondaryColor} onChange={(e: any) => setSecondaryColor(e.target.value)} className="w-7 h-7 rounded border border-slate-200 cursor-pointer p-0.5"/>
-                  <span className="font-mono text-xs text-slate-600">{secondaryColor}</span>
+                  <input type="color" value={secondaryColor} onChange={(e: any) => setSecondaryColor(e.target.value)} className="w-7 h-7 rounded border border-border cursor-pointer p-0.5"/>
+                  <span className="font-mono text-xs text-fg-muted">{secondaryColor}</span>
                 </div>
               </div>
             </div>
 
             <div className="space-y-1">
-              <label className="block text-xs font-medium text-slate-700 mb-1">{__t("Master Website Theme (website_themes)")}</label>
-              <select value={themeId} onChange={(e: any) => setThemeId(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800">
+              <label className="block text-xs font-medium text-fg-muted mb-1">{__t("Master Website Theme (website_themes)")}</label>
+              <select value={themeId} onChange={(e: any) => setThemeId(e.target.value)} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary">
                 <option value="">{__t("Platform Default Theme")}</option>
                 {workspacePublishedThemes.map((th: any) => (
                   <option key={th.id} value={th.id}>{th.name} (#{th.id})</option>
                 ))}
               </select>
-              <span className="block text-[10px] text-slate-500">
+              <span className="block text-[10px] text-fg-muted">
                 {__t("Saving or applying a theme automatically extracts its layout and pages into custom_themes & custom_pages.")}
               </span>
             </div>
@@ -4465,17 +4465,17 @@ export default function WebsiteManagePage() {
               const activeBodyOpt = WEBSITE_FONT_OPTIONS.find((f) => f.value === fontFamily);
               const activeHeadingOpt = WEBSITE_FONT_OPTIONS.find((f) => f.value === headingFont);
               return (
-                <div className="space-y-3 pt-2 border-t border-slate-100">
+                <div className="space-y-3 pt-2 border-t border-border">
                   {previewFontsUrl && <link rel="stylesheet" href={previewFontsUrl} />}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-1">
-                      <label className="block text-xs font-medium text-slate-700">
+                      <label className="block text-xs font-medium text-fg-muted">
                         {__t("Website Body Font")}
                       </label>
                       <select
                         value={fontFamily}
                         onChange={(e: any) => setFontFamily(e.target.value)}
-                        className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"
+                        className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary"
                       >
                         {WEBSITE_FONT_OPTIONS.map((f) => (
                           <option key={`body-${f.value}`} value={f.value}>
@@ -4485,13 +4485,13 @@ export default function WebsiteManagePage() {
                       </select>
                     </div>
                     <div className="space-y-1">
-                      <label className="block text-xs font-medium text-slate-700">
+                      <label className="block text-xs font-medium text-fg-muted">
                         {__t("Heading Display Font")}
                       </label>
                       <select
                         value={headingFont}
                         onChange={(e: any) => setHeadingFont(e.target.value)}
-                        className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"
+                        className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary"
                       >
                         {WEBSITE_FONT_OPTIONS.map((f) => (
                           <option key={`heading-${f.value}`} value={f.value}>
@@ -4501,19 +4501,19 @@ export default function WebsiteManagePage() {
                       </select>
                     </div>
                   </div>
-                  <div className="p-3 rounded border border-slate-200 bg-slate-50 space-y-1">
-                    <div className="flex items-center justify-between text-[10px] uppercase font-semibold text-slate-400">
+                  <div className="p-3 rounded border border-border bg-surface-muted space-y-1">
+                    <div className="flex items-center justify-between text-[10px] uppercase font-semibold text-fg-subtle">
                       <span>{__t("Live Typography Preview")}</span>
                       <span className="font-mono">{headingFont} / {fontFamily}</span>
                     </div>
                     <p
-                      className="text-sm font-bold text-slate-900"
+                      className="text-sm font-bold text-fg"
                       style={{ fontFamily: getWebsiteFontStack(headingFont) }}
                     >
                       {activeHeadingOpt?.sampleText || `${website?.name || 'Campus Portal'} — Shaping Future Leaders`}
                     </p>
                     <p
-                      className="text-xs text-slate-600 leading-relaxed"
+                      className="text-xs text-fg-muted leading-relaxed"
                       style={{ fontFamily: getWebsiteFontStack(fontFamily) }}
                     >
                       {activeBodyOpt?.sampleText || 'Admissions, academic routines, examination results, and student portal experiences rendered seamlessly in your selected typeface.'}
@@ -4523,8 +4523,8 @@ export default function WebsiteManagePage() {
               );
             })()}
 
-            <div className="pt-2 border-t border-slate-100 flex justify-end">
-              <button type="button" onClick={handleSave} disabled={saving} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs cursor-pointer disabled:opacity-50">
+            <div className="pt-2 border-t border-border flex justify-end">
+              <button type="button" onClick={handleSave} disabled={saving} className="px-3 py-1.5 rounded bg-primary hover:bg-primary-dark text-light font-medium text-xs cursor-pointer disabled:opacity-50">
                 {saving ? 'Saving...' : 'Save Appearance'}
               </button>
             </div>
@@ -4547,10 +4547,10 @@ export default function WebsiteManagePage() {
           )}
         </div>)}
 
-      {activeTab === 'portals' && (<div className="bg-white border border-slate-200 rounded p-4 space-y-3">
-          <div className="border-b border-slate-100 pb-2">
-            <h2 className="text-sm font-semibold text-slate-900">{__t("Direct Tenant Portal Endpoints")}</h2>
-            <p className="text-xs text-slate-500 mt-0.5">{__t("Quick access links to all student, faculty, and administrative portals.")}</p>
+      {activeTab === 'portals' && (<div className="magic-card p-4 space-y-3">
+          <div className="border-b border-border pb-2">
+            <h2 className="text-sm font-semibold text-fg">{__t("Direct Tenant Portal Endpoints")}</h2>
+            <p className="text-xs text-fg-muted mt-0.5">{__t("Quick access links to all student, faculty, and administrative portals.")}</p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -4587,14 +4587,14 @@ export default function WebsiteManagePage() {
                 },
             ].map((p: any) => {
                 const fullPortUrl = `${localPreviewPath}${p.subPath === '/' ? '' : p.subPath}`;
-                return (<div key={p.title} className="p-3 border border-slate-200 rounded hover:border-slate-300 flex flex-col justify-between space-y-2">
+                return (<div key={p.title} className="p-3 border border-border rounded hover:border-border-hover flex flex-col justify-between space-y-2">
                   <div className="space-y-1">
-                    <div className="font-semibold text-slate-900 text-xs">{p.title}</div>
-                    <p className="text-[11px] text-slate-500">{p.desc}</p>
+                    <div className="font-semibold text-fg text-xs">{p.title}</div>
+                    <p className="text-[11px] text-fg-muted">{p.desc}</p>
                   </div>
-                  <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
-                    <span className="font-mono text-[10px] text-slate-400">{p.subPath}</span>
-                    <a href={fullPortUrl} target="_blank" rel="noopener noreferrer" className="text-slate-900 hover:underline font-medium text-xs">
+                  <div className="pt-2 border-t border-border flex items-center justify-between">
+                    <span className="font-mono text-[10px] text-fg-subtle">{p.subPath}</span>
+                    <a href={fullPortUrl} target="_blank" rel="noopener noreferrer" className="text-fg hover:underline font-medium text-xs">
                       {__t("Open Portal")}{" →"}</a>
                   </div>
                 </div>);
@@ -4611,11 +4611,11 @@ export default function WebsiteManagePage() {
                 String(website?.status || '').toLowerCase() === 'active';
             const scheduledDelDate = website?.deletion_scheduled_at ? new Date(website.deletion_scheduled_at) : null;
             return (<div className="space-y-4">
-          <div className="bg-white border border-slate-200 rounded p-4 space-y-4">
-            <div className="border-b border-slate-100 pb-2 flex flex-wrap items-center justify-between gap-2">
+          <div className="magic-card p-4 space-y-4">
+            <div className="border-b border-border pb-2 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-sm font-semibold text-slate-900">{__t("Maintenance Mode & Public Notice")}</h2>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <h2 className="text-sm font-semibold text-fg">{__t("Maintenance Mode & Public Notice")}</h2>
+                <p className="text-xs text-fg-muted mt-0.5">
                   {__t("Toggle between Normal (Live) and Maintenance mode. If your subscription is not active, maintenance mode is automatically enforced and cannot be turned off.")}</p>
               </div>
               <span className={`px-2 py-0.5 rounded border text-[10px] font-semibold uppercase ${isSubActive ? 'bg-primary/10 text-primary border-primary/25' : 'bg-secondary/10 text-secondary border-secondary/25'}`}>
@@ -4626,40 +4626,40 @@ export default function WebsiteManagePage() {
             {!isSubActive && (<div className="p-3 rounded border border-secondary/25 bg-secondary/10 text-secondary text-xs">
                 {__t("Your subscription is currently")}{' '}<span className="font-semibold uppercase">{website.subscription_status || 'inactive'}</span>{". "}{__t("The website is locked in Maintenance Mode until an active subscription is restored")}{"."}</div>)}
 
-            <div className="flex items-center justify-between p-3 rounded border bg-slate-50 border-slate-200">
+            <div className="flex items-center justify-between p-3 rounded border bg-surface-muted border-border">
               <div>
-                <span className="font-semibold text-slate-800 block text-xs">
+                <span className="font-semibold text-fg block text-xs">
                   {isMaintenanceMode ? 'Campus Website Under Maintenance' : 'Campus Website is Live & Operational'}
                 </span>
-                <span className="text-[11px] text-slate-500">
+                <span className="text-[11px] text-fg-muted">
                   {isMaintenanceMode
                 ? 'Public routes show the maintenance notice.'
                 : 'All public circulars, admissions, and portals are live.'}
                 </span>
               </div>
               <button type="button" onClick={() => handleToggleMaintenanceMode(!isMaintenanceMode)} disabled={saving || (isMaintenanceMode && !isSubActive)} className={`px-3 py-1.5 rounded font-medium text-xs cursor-pointer border transition-colors disabled:opacity-50 ${isMaintenanceMode
-                ? 'bg-primary text-white border-primary hover:bg-primary'
-                : 'bg-secondary text-white border-secondary hover:bg-secondary'}`}>
+                ? 'bg-primary text-light border-primary hover:bg-primary'
+                : 'bg-secondary text-light border-secondary hover:bg-secondary'}`}>
                 {isMaintenanceMode ? 'Switch to Live Mode' : 'Enable Maintenance Mode'}
               </button>
             </div>
 
             <div className="space-y-2">
-              <label className="block text-xs font-medium text-slate-700">
+              <label className="block text-xs font-medium text-fg-muted">
                 {__t("Public Maintenance Notice Message")}</label>
-              <textarea rows={3} value={maintenanceMessage} onChange={(e: any) => setMaintenanceMessage(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800"/>
+              <textarea rows={3} value={maintenanceMessage} onChange={(e: any) => setMaintenanceMessage(e.target.value)} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary"/>
               <div className="flex justify-end">
-                <button type="button" onClick={handleSave} disabled={saving} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs cursor-pointer disabled:opacity-50">
+                <button type="button" onClick={handleSave} disabled={saving} className="px-3 py-1.5 rounded bg-primary hover:bg-primary-dark text-light font-medium text-xs cursor-pointer disabled:opacity-50">
                   {saving ? 'Saving...' : 'Save Maintenance Notice'}
                 </button>
               </div>
             </div>
           </div>
 
-          <div className="bg-white border border-secondary/25 rounded p-4 space-y-3">
+          <div className="bg-surface border border-secondary/25 rounded p-4 space-y-3">
             <div className="border-b border-secondary/25 pb-2">
               <h2 className="text-sm font-semibold text-secondary">Schedule Website Deletion (30-Day Grace Period)</h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-fg-muted mt-0.5">
                 {__t("Websites are never deleted instantly. Scheduling deletion sets a 30-day countdown before permanent removal of all student records, notices, modules, and domains.")}</p>
             </div>
 
@@ -4671,21 +4671,21 @@ export default function WebsiteManagePage() {
                   <span className="text-[11px] text-secondary">
                     {__t("All records will be permanently purged after the 30-day schedule unless cancelled before then.")}</span>
                 </div>
-                <button type="button" onClick={handleCancelScheduledDeletion} disabled={deleting} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs cursor-pointer disabled:opacity-50">
+                <button type="button" onClick={handleCancelScheduledDeletion} disabled={deleting} className="px-3 py-1.5 rounded bg-primary hover:bg-primary-dark text-light font-medium text-xs cursor-pointer disabled:opacity-50">
                   {deleting ? 'Cancelling...' : 'Cancel Scheduled Deletion'}
                 </button>
               </div>) : (<div className="flex items-center justify-between">
-                <span className="text-xs text-slate-600">{__t("Schedule deletion for")}{' '}{website.name} ({cleanSub})</span>
+                <span className="text-xs text-fg-muted">{__t("Schedule deletion for")}{' '}{website.name} ({cleanSub})</span>
                 <button type="button" onClick={() => {
                 setDeleteWebsiteError('');
                 setShowDeleteWebsiteModal(true);
-            }} disabled={deleting} className="px-3 py-1.5 rounded bg-secondary hover:bg-secondary/90 text-white font-medium text-xs cursor-pointer disabled:opacity-50">
+            }} disabled={deleting} className="px-3 py-1.5 rounded bg-secondary hover:bg-secondary/90 text-light font-medium text-xs cursor-pointer disabled:opacity-50">
                   Schedule Deletion (30 Days)
                 </button>
               </div>)}
           </div>
 
-          {showDeleteWebsiteModal && (<div className="bg-white rounded border border-secondary/30 p-5 space-y-4 shadow-xs">
+          {showDeleteWebsiteModal && (<div className="bg-surface rounded border border-secondary/30 p-5 space-y-4 shadow-xs">
                 <div className="flex items-start gap-3">
                   <div className="w-10 h-10 rounded-full bg-secondary/10 text-secondary flex items-center justify-center shrink-0 border border-secondary/30">
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -4693,10 +4693,10 @@ export default function WebsiteManagePage() {
                     </svg>
                   </div>
                   <div className="space-y-1">
-                    <h3 className="text-sm font-semibold text-slate-900">
+                    <h3 className="text-sm font-semibold text-fg">
                       {__t("Schedule 30-Day Website Deletion")}</h3>
-                    <p className="text-xs text-slate-600 leading-relaxed">
-                      <span className="font-semibold text-slate-900">{website.name}</span> will be scheduled for automatic permanent deletion after 30 days. You can cancel the scheduled deletion at any time within those 30 days.
+                    <p className="text-xs text-fg-muted leading-relaxed">
+                      <span className="font-semibold text-fg">{website.name}</span> will be scheduled for automatic permanent deletion after 30 days. You can cancel the scheduled deletion at any time within those 30 days.
                     </p>
                   </div>
                 </div>
@@ -4705,13 +4705,13 @@ export default function WebsiteManagePage() {
                     {deleteWebsiteError}
                   </div>)}
 
-                <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
                   <button type="button" disabled={deleting} onClick={() => {
                     setShowDeleteWebsiteModal(false);
                     setDeleteWebsiteError('');
-                }} className="px-3.5 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 font-medium transition-colors cursor-pointer disabled:opacity-50">
+                }} className="px-3.5 py-1.5 rounded-lg border border-border text-fg-muted hover:bg-surface-hover font-medium transition-colors cursor-pointer disabled:opacity-50">
                     {__t("Cancel")}</button>
-                  <button type="button" disabled={deleting} onClick={handleConfirmDeleteWebsite} className="px-3.5 py-1.5 rounded-lg bg-secondary hover:bg-secondary/90 text-white font-medium shadow-sm transition-all cursor-pointer disabled:opacity-50 flex items-center gap-1.5">
+                  <button type="button" disabled={deleting} onClick={handleConfirmDeleteWebsite} className="px-3.5 py-1.5 rounded-lg bg-secondary hover:bg-secondary/90 text-light font-medium shadow-sm transition-all cursor-pointer disabled:opacity-50 flex items-center gap-1.5">
                     <span>{deleting ? 'Scheduling...' : 'Confirm 30-Day Schedule'}</span>
                   </button>
                 </div>

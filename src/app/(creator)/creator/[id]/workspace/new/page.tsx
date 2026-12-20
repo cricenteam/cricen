@@ -140,17 +140,17 @@ function VerificationUploadCard({
   const { t: __t } = useTranslation('common');
   return (
     <div className="space-y-1.5">
-      <label className="block text-xs font-medium text-slate-700">
-        {label} {required && <span className="text-secondary">*</span>}
+      <label className="block text-xs font-medium text-fg">
+        {label} {required && <span className="text-primary">*</span>}
       </label>
-      {helperText && <span className="block text-[10px] text-slate-500">{helperText}</span>}
+      {helperText && <span className="block text-[10px] text-fg-muted">{helperText}</span>}
 
       {!asset.file ? (
-        <label className="flex flex-col items-center justify-center p-3 border-2 border-dashed border-slate-300 rounded bg-slate-50 hover:bg-slate-100 cursor-pointer transition min-h-[96px]">
-          <span className="text-xs font-medium text-slate-700">
+        <label className="flex flex-col items-center justify-center p-3 border-2 border-dashed border-border rounded-lg bg-surface-muted hover:bg-surface-hover cursor-pointer transition min-h-[96px]">
+          <span className="text-xs font-medium text-fg">
             {__t("Select")}{' '}{label}
           </span>
-          <span className="text-[10px] text-slate-500 mt-0.5">JPG, PNG, WEBP or PDF up to 10MB (uploaded on create)</span>
+          <span className="text-[10px] text-fg-muted mt-0.5">JPG, PNG, WEBP or PDF up to 10MB (uploaded on create)</span>
           <input
             type="file"
             accept={accept}
@@ -163,22 +163,22 @@ function VerificationUploadCard({
           />
         </label>
       ) : (
-        <div className="p-2.5 border border-primary/25 bg-primary/10 rounded space-y-2">
+        <div className="p-2.5 border border-secondary-border bg-secondary-soft rounded-lg space-y-2">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
               {!asset.isPdf && asset.previewUrl ? (
                 <img
                   src={asset.previewUrl}
                   alt={label}
-                  className="w-10 h-10 rounded object-cover border border-slate-200 bg-white shrink-0"
+                  className="w-10 h-10 rounded object-cover border border-border bg-surface shrink-0"
                 />
               ) : (
-                <div className="w-10 h-10 rounded bg-secondary/10 text-secondary flex items-center justify-center text-[10px] font-medium font-mono shrink-0">
+                <div className="w-10 h-10 rounded bg-primary-soft text-primary border border-primary-border flex items-center justify-center text-[10px] font-medium font-mono shrink-0">
                   {__t("PDF")}</div>
               )}
               <div className="min-w-0">
-                <div className="text-xs font-medium text-slate-900 truncate">{asset.name || 'Selected File'}</div>
-                <div className="text-[10px] text-primary font-mono truncate">
+                <div className="text-xs font-medium text-fg truncate">{asset.name || 'Selected File'}</div>
+                <div className="text-[10px] text-secondary font-mono tabular-nums truncate">
                   {__t("Ready to upload")}{' '}{asset.size ? `• ${asset.size}` : ''}
                 </div>
               </div>
@@ -186,18 +186,18 @@ function VerificationUploadCard({
             <button
               type="button"
               onClick={onRemove}
-              className="px-2 py-1 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-[11px] font-medium cursor-pointer shrink-0"
+              className="px-2 py-1 rounded border border-primary-border text-primary hover:bg-primary-soft text-[11px] font-medium cursor-pointer shrink-0"
             >
               {__t("Remove")}</button>
           </div>
-          <div className="flex items-center justify-between border-t border-primary/25 pt-1.5 text-[11px]">
+          <div className="flex items-center justify-between border-t border-secondary-border pt-1.5 text-[11px]">
             {asset.previewUrl ? (
-              <a href={asset.previewUrl} target="_blank" rel="noreferrer" className="text-primary hover:underline font-medium">
+              <a href={asset.previewUrl} target="_blank" rel="noreferrer" className="text-secondary hover:underline font-medium">
                 {__t("Preview File")}</a>
             ) : (
-              <span className="text-slate-500">{__t("Selected")}</span>
+              <span className="text-fg-muted">{__t("Selected")}</span>
             )}
-            <label className="text-slate-600 hover:text-slate-900 font-medium cursor-pointer">
+            <label className="text-fg-muted hover:text-fg font-medium cursor-pointer">
               <span>{__t("Replace")}</span>
               <input
                 type="file"
@@ -213,7 +213,7 @@ function VerificationUploadCard({
           </div>
         </div>
       )}
-      {asset.error && <div className="text-[11px] text-secondary font-medium">{asset.error}</div>}
+      {asset.error && <div className="text-[11px] text-primary font-medium">{asset.error}</div>}
     </div>
   );
 }
@@ -258,12 +258,17 @@ export default function CreateWebsitePage() {
   const [defaultLanguage, setDefaultLanguage] = useState<string>('en');
   const [currency, setCurrency] = useState<string>('BDT');
   useEffect(() => {
-    fetch('/api/marketing/themes')
+    fetch('/api/creator/themes')
       .then((res) => res.json())
       .then((data) => {
-        if (data?.success && Array.isArray(data.themes)) {
-          setAvailableThemes(data.themes);
-          const defTheme = data.themes.find((t: any) => t.is_default) || data.themes[0];
+        if (data?.success) {
+          const list = Array.isArray(data.themes)
+            ? data.themes
+            : Array.isArray(data.publishedThemes)
+            ? data.publishedThemes
+            : [];
+          setAvailableThemes(list);
+          const defTheme = list.find((t: any) => t.is_default) || list[0];
           if (defTheme?.id) setThemeId(String(defTheme.id));
         }
       })
@@ -372,7 +377,7 @@ export default function CreateWebsitePage() {
 
   useEffect(() => {
     if (!creatorId) return;
-    fetch(`/api/marketing/creator/websites?creatorId=${creatorId}`)
+    fetch(`/api/creator/websites?creatorId=${creatorId}`)
       .then((res) => res.json())
       .then((data) => {
         if (data.baseDomain) setBaseDomain(data.baseDomain);
@@ -419,7 +424,7 @@ export default function CreateWebsitePage() {
       }
       setDomainStatus({ state: 'checking', message: 'Checking availability...', fullDomain: `${clean}.${baseDomain}` });
       try {
-        const res = await fetch(`/api/marketing/creator/websites/check-domain?domain=${encodeURIComponent(clean)}`);
+        const res = await fetch(`/api/creator/websites/check-domain?domain=${encodeURIComponent(clean)}`);
         const json = await res.json();
         if (!isMounted) return;
         if (json.available) {
@@ -715,7 +720,7 @@ export default function CreateWebsitePage() {
       if (ugcCertAsset.file) formData.append('ugc_certificate_file', ugcCertAsset.file);
       if (additionalCertAsset.file) formData.append('additional_certificate_file', additionalCertAsset.file);
 
-      const res = await fetch('/api/marketing/creator/websites', {
+      const res = await fetch('/api/creator/websites', {
         method: 'POST',
         body: formData,
       });
@@ -738,46 +743,46 @@ export default function CreateWebsitePage() {
   };
 
   return (
-    <div className="w-full space-y-4 text-xs text-slate-800">
-      <div className="bg-white border border-slate-200 rounded p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="w-full space-y-5 text-xs text-fg">
+      <div className="magic-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 magic-grid-bg">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <Link href={`/creator/${creatorId}/workspace`} className="text-xs text-slate-500 hover:text-slate-900 font-medium underline">
+          <div className="flex items-center gap-2 mb-1.5">
+            <Link href={`/creator/${creatorId}/workspace`} className="text-xs text-fg-muted hover:text-fg font-medium underline">
               {__t("Websites")}</Link>
-            <span className="text-slate-300">/</span>
-            <span className="text-xs font-semibold text-slate-900">{__t("Create Website")}</span>
-            <span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-slate-100 text-slate-600 border-slate-200">
+            <span className="text-fg-subtle">/</span>
+            <span className="text-xs font-semibold text-fg">{__t("Create Website")}</span>
+            <span className="magic-pill !text-[10px] !py-0.5 tabular-nums">
               {__t("Step")}{' '}{currentStep} {__t("of 4")}</span>
           </div>
-          <h1 className="text-base font-semibold text-slate-900">{__t("Create Educational Website")}</h1>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <h1 className="text-base font-bold tracking-tight text-fg">{__t("Create Educational Website")}</h1>
+          <p className="text-xs text-fg-muted mt-0.5">
             {__t("Complete website details, verification documents, primary academic hierarchy, and claim your subdomain.")}</p>
         </div>
 
-        <Link href={`/creator/${creatorId}/workspace`} className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium text-xs transition-colors cursor-pointer self-start sm:self-auto">
+        <Link href={`/creator/${creatorId}/workspace`} className="magic-btn-secondary !py-1.5 text-xs cursor-pointer self-start sm:self-auto">
           {__t("Cancel & Return")}</Link>
       </div>
 
       {!hasAvailableSlot ? (
-        <div className="bg-secondary/10 border border-secondary/25 rounded p-6 text-center space-y-3">
-          <h2 className="text-sm font-semibold text-secondary">
+        <div className="bg-primary-soft border border-primary-border rounded-xl p-6 text-center space-y-3">
+          <h2 className="text-sm font-semibold text-primary">
             {activeSubs.length === 0 ? 'Active Subscription Package Required' : 'Website Quota Reached'}
           </h2>
-          <p className="text-xs text-secondary max-w-md mx-auto">
+          <p className="text-xs text-fg-muted max-w-md mx-auto">
             {activeSubs.length === 0
               ? 'You currently have no active paid subscription. Purchase a package before creating a website.'
               : 'All active subscription packages in your account have reached their website limits.'}
           </p>
           <div className="flex items-center justify-center gap-2 pt-1">
-            <Link href="/packages" className="px-4 py-2 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs">
+            <Link href="/packages" className="magic-btn-primary text-xs">
               {__t("Browse Packages")}</Link>
-            <Link href={`/creator/${creatorId}/purchases`} className="px-4 py-2 rounded border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 font-medium text-xs">
+            <Link href={`/creator/${creatorId}/purchases`} className="magic-btn-secondary text-xs">
               {__t("View Purchases")}</Link>
           </div>
         </div>
       ) : (
         <>
-          <div className="bg-white border border-slate-200 rounded p-3">
+          <div className="magic-card p-3">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {[
                 { num: 1, title: '1. Website Info', enabled: true },
@@ -791,17 +796,17 @@ export default function CreateWebsitePage() {
                   onClick={() => {
                     if (st.enabled || st.num < currentStep) setCurrentStep(st.num);
                   }}
-                  className={`p-2.5 rounded border text-center transition-all ${
+                  className={`p-2.5 rounded-lg border text-center transition-all ${
                     currentStep === st.num
-                      ? 'border-slate-900 bg-slate-900 text-white font-semibold cursor-pointer'
+                      ? 'border-primary bg-primary text-light font-semibold cursor-pointer'
                       : currentStep > st.num
-                      ? 'border-primary/40 bg-primary/10 text-primary cursor-pointer'
+                      ? 'border-secondary-border bg-secondary-soft text-secondary cursor-pointer'
                       : st.enabled
-                      ? 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 cursor-pointer'
-                      : 'border-slate-200 bg-slate-50 text-slate-400 cursor-not-allowed'
+                      ? 'border-border bg-surface-muted text-fg hover:bg-surface-hover cursor-pointer'
+                      : 'border-border bg-surface-muted text-fg-subtle opacity-60 cursor-not-allowed'
                   }`}
                 >
-                  <div className="text-[10px] uppercase tracking-wider">{__t("Step")}{' '}{st.num}</div>
+                  <div className="text-[10px] uppercase tracking-wider tabular-nums">{__t("Step")}{' '}{st.num}</div>
                   <div className="text-xs font-medium mt-0.5">{st.title}</div>
                 </button>
               ))}
@@ -809,32 +814,32 @@ export default function CreateWebsitePage() {
           </div>
 
           {createError && (
-            <div className="p-3 rounded border bg-secondary/10 border-secondary/25 text-secondary text-xs font-medium">
+            <div className="p-3.5 rounded-xl border bg-primary-soft border-primary-border text-primary text-xs font-medium">
               {createError}
             </div>
           )}
 
           {createSuccess && (
-            <div className="p-3 rounded border bg-primary/10 border-primary/25 text-primary text-xs font-medium">
+            <div className="p-3.5 rounded-xl border bg-secondary-soft border-secondary-border text-secondary text-xs font-medium">
               {createSuccess}
             </div>
           )}
 
           {currentStep === 1 && (
-            <div className="bg-white border border-slate-200 rounded p-5 space-y-6">
-              <div className="border-b border-slate-100 pb-3 flex items-center justify-between">
+            <div className="magic-card p-5 space-y-6">
+              <div className="border-b border-border pb-3 flex items-center justify-between">
                 <div>
-                  <h2 className="text-sm font-semibold text-slate-900">{__t("Step 1: Complete Website Information")}</h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <h2 className="text-sm font-semibold tracking-tight text-fg">{__t("Step 1: Complete Website Information")}</h2>
+                  <p className="text-xs text-fg-muted mt-0.5">
                     {__t("Select your subscription slot and configure identity, contacts, branding, and social links.")}</p>
                 </div>
-                <span className="text-[10px] text-slate-500 font-mono">{__t("1 of 4")}</span>
+                <span className="text-[10px] text-fg-subtle font-mono tabular-nums">{__t("1 of 4")}</span>
               </div>
 
               <form onSubmit={handleStep1Next} className="space-y-6">
                 <div className="space-y-3">
-                  <label className="block text-xs font-semibold text-slate-900">
-                    {__t("A. Subscription Package")}{' '}<span className="text-secondary">*</span>
+                  <label className="block text-xs font-semibold text-fg">
+                    {__t("A. Subscription Package")}{' '}<span className="text-primary">*</span>
                   </label>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {activeSubs.map((sub: any) => {
@@ -846,12 +851,12 @@ export default function CreateWebsitePage() {
                         <div
                           key={sub.id}
                           onClick={() => !isFull && setSelectedSubscriptionId(String(sub.id))}
-                          className={`p-3 rounded border text-left transition-colors ${
+                          className={`p-3.5 rounded-xl border text-left transition-colors ${
                             isFull
-                              ? 'border-slate-200 bg-slate-50/70 opacity-60 cursor-not-allowed'
+                              ? 'border-border bg-surface-muted opacity-60 cursor-not-allowed'
                               : isSelected
-                              ? 'border-slate-900 bg-slate-50/60 cursor-pointer'
-                              : 'border-slate-200 hover:border-slate-300 bg-white cursor-pointer'
+                              ? 'border-primary bg-primary-soft cursor-pointer'
+                              : 'border-border hover:border-border-hover bg-surface cursor-pointer'
                           }`}
                         >
                           <div className="flex items-start justify-between gap-2">
@@ -866,19 +871,19 @@ export default function CreateWebsitePage() {
                                 className="cursor-pointer"
                               />
                               <div>
-                                <div className="font-semibold text-slate-900 text-xs">
+                                <div className="font-semibold text-fg text-xs">
                                   {sub.package_name || sub.name || `Package #${sub.package_id}`}
                                 </div>
-                                <span className="text-[10px] text-slate-500 font-mono">
+                                <span className="text-[10px] text-fg-muted font-mono tabular-nums">
                                   {__t("Sub #")}{sub.id} • {sub.billing_interval || sub.billing_cycle || 'Monthly'}
                                 </span>
                               </div>
                             </div>
                             {isFull ? (
-                              <span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-secondary/10 text-secondary border-secondary/25">
+                              <span className="magic-pill magic-pill-primary !text-[9px] !py-0.5">
                                 {__t("Limit Full")}</span>
                             ) : (
-                              <span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-primary/10 text-primary border-primary/25">
+                              <span className="magic-pill magic-pill-secondary !text-[9px] !py-0.5 tabular-nums">
                                 Available ({allowed - used})
                               </span>
                             )}
@@ -890,63 +895,63 @@ export default function CreateWebsitePage() {
                 </div>
 
                 <div className="space-y-3">
-                  <div className="text-xs font-semibold text-slate-900 border-b border-slate-100 pb-1">
+                  <div className="text-xs font-semibold text-fg border-b border-border pb-1.5">
                     {__t("B. Institutional Identity & Location")}</div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="sm:col-span-2 space-y-1">
-                      <label className="block text-xs font-medium text-slate-700">
-                        {__t("Institution / Website Name")}{' '}<span className="text-secondary">*</span>
+                      <label className="block text-xs font-medium text-fg-muted">
+                        {__t("Institution / Website Name")}{' '}<span className="text-primary">*</span>
                       </label>
-                      <input type="text" required value={name} onChange={(e: any) => setName(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800" />
+                      <input type="text" required value={name} onChange={(e: any) => setName(e.target.value)} className="input-style !py-1.5 !text-xs" />
                     </div>
                     <div className="space-y-1">
-                      <label className="block text-xs font-medium text-slate-700">{__t("Institution Type")}</label>
-                      <select value={institutionType} onChange={(e: any) => setInstitutionType(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800">
+                      <label className="block text-xs font-medium text-fg-muted">{__t("Institution Type")}</label>
+                      <select value={institutionType} onChange={(e: any) => setInstitutionType(e.target.value)} className="input-style !py-1.5 !text-xs">
                         {INSTITUTION_TYPES.map((t) => (
                           <option key={t.value} value={t.value}>{t.label}</option>
                         ))}
                       </select>
                     </div>
                     <div className="space-y-1">
-                      <label className="block text-xs font-medium text-slate-700">{__t("EIIN / Government Registration No.")}</label>
-                      <input type="text" value={eeinNumber} onChange={(e: any) => setEeinNumber(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs font-mono text-slate-900 focus:outline-none focus:border-slate-800" />
+                      <label className="block text-xs font-medium text-fg-muted">{__t("EIIN / Government Registration No.")}</label>
+                      <input type="text" value={eeinNumber} onChange={(e: any) => setEeinNumber(e.target.value)} className="input-style !py-1.5 !text-xs font-mono tabular-nums" />
                     </div>
                     <div className="sm:col-span-2 space-y-1">
-                      <label className="block text-xs font-medium text-slate-700">{__t("Tagline / Motto")}</label>
-                      <input type="text" value={tagline} onChange={(e: any) => setTagline(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800" />
+                      <label className="block text-xs font-medium text-fg-muted">{__t("Tagline / Motto")}</label>
+                      <input type="text" value={tagline} onChange={(e: any) => setTagline(e.target.value)} className="input-style !py-1.5 !text-xs" />
                     </div>
                     <div className="space-y-1">
-                      <label className="block text-xs font-medium text-slate-700">
-                        {__t("Official Contact Email")}{' '}<span className="text-secondary">*</span>
+                      <label className="block text-xs font-medium text-fg-muted">
+                        {__t("Official Contact Email")}{' '}<span className="text-primary">*</span>
                       </label>
-                      <input type="email" required value={contactEmail} onChange={(e: any) => setContactEmail(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800" />
+                      <input type="email" required value={contactEmail} onChange={(e: any) => setContactEmail(e.target.value)} className="input-style !py-1.5 !text-xs" />
                     </div>
                     <div className="space-y-1">
-                      <label className="block text-xs font-medium text-slate-700">
-                        {__t("Official Contact Phone")}{' '}<span className="text-secondary">*</span>
+                      <label className="block text-xs font-medium text-fg-muted">
+                        {__t("Official Contact Phone")}{' '}<span className="text-primary">*</span>
                       </label>
-                      <input type="text" required value={contactPhone} onChange={(e: any) => setContactPhone(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs font-mono text-slate-900 focus:outline-none focus:border-slate-800" />
+                      <input type="text" required value={contactPhone} onChange={(e: any) => setContactPhone(e.target.value)} className="input-style !py-1.5 !text-xs font-mono tabular-nums" />
                     </div>
                     <div className="sm:col-span-2 space-y-1">
-                      <label className="block text-xs font-medium text-slate-700">
-                        {__t("Campus Physical Address")}{' '}<span className="text-secondary">*</span>
+                      <label className="block text-xs font-medium text-fg-muted">
+                        {__t("Campus Physical Address")}{' '}<span className="text-primary">*</span>
                       </label>
-                      <textarea rows={2} required value={address} onChange={(e: any) => setAddress(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800 resize-none" />
+                      <textarea rows={2} required value={address} onChange={(e: any) => setAddress(e.target.value)} className="input-style !py-1.5 !text-xs resize-none" />
                     </div>
                   </div>
                 </div>
 
                 <div className="space-y-3">
-                  <div className="text-xs font-semibold text-slate-900 border-b border-slate-100 pb-1">
+                  <div className="text-xs font-semibold text-fg border-b border-border pb-1.5">
                     {__t("C. Branding, Logo, Favicon & Theme")}</div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                      <label className="block text-xs font-medium text-slate-700">Institution Logo (Optional)</label>
+                      <label className="block text-xs font-medium text-fg-muted">Institution Logo (Optional)</label>
                       <div className="flex items-center gap-3">
                         {logoData && (
-                          <img src={logoData} alt="Logo Preview" className="w-10 h-10 rounded object-contain border border-slate-200 bg-white" />
+                          <img src={logoData} alt="Logo Preview" className="w-10 h-10 rounded object-contain border border-border bg-surface" />
                         )}
-                        <label className="px-3 py-1.5 rounded border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-medium cursor-pointer">
+                        <label className="magic-btn-secondary !py-1.5 !px-3 !text-xs cursor-pointer">
                           <span>{logoData ? 'Change Logo' : 'Select Logo Image'}</span>
                           <input type="file" accept="image/*" onChange={(e: any) => e.target.files?.[0] && handleImageSelect(e.target.files[0], logoData, setLogoFile, setLogoData)} className="hidden" />
                         </label>
@@ -955,19 +960,19 @@ export default function CreateWebsitePage() {
                             if (logoData.startsWith('blob:')) URL.revokeObjectURL(logoData);
                             setLogoFile(null);
                             setLogoData('');
-                          }} className="text-[11px] text-secondary cursor-pointer">
+                          }} className="text-[11px] text-primary hover:underline cursor-pointer">
                             {__t("Clear")}</button>
                         )}
                       </div>
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="block text-xs font-medium text-slate-700">Website Favicon (Optional)</label>
+                      <label className="block text-xs font-medium text-fg-muted">Website Favicon (Optional)</label>
                       <div className="flex items-center gap-3">
                         {faviconData && (
-                          <img src={faviconData} alt="Favicon Preview" className="w-8 h-8 rounded object-contain border border-slate-200 bg-white" />
+                          <img src={faviconData} alt="Favicon Preview" className="w-8 h-8 rounded object-contain border border-border bg-surface" />
                         )}
-                        <label className="px-3 py-1.5 rounded border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-medium cursor-pointer">
+                        <label className="magic-btn-secondary !py-1.5 !px-3 !text-xs cursor-pointer">
                           <span>{faviconData ? 'Change Favicon' : 'Select Favicon Image'}</span>
                           <input type="file" accept="image/*" onChange={(e: any) => e.target.files?.[0] && handleImageSelect(e.target.files[0], faviconData, setFaviconFile, setFaviconData)} className="hidden" />
                         </label>
@@ -976,24 +981,24 @@ export default function CreateWebsitePage() {
                             if (faviconData.startsWith('blob:')) URL.revokeObjectURL(faviconData);
                             setFaviconFile(null);
                             setFaviconData('');
-                          }} className="text-[11px] text-secondary cursor-pointer">
+                          }} className="text-[11px] text-primary hover:underline cursor-pointer">
                             {__t("Clear")}</button>
                         )}
                       </div>
                     </div>
 
                     <div className="space-y-2">
-                      <label className="block text-xs font-medium text-slate-700">{__t("Primary Color")}</label>
+                      <label className="block text-xs font-medium text-fg-muted">{__t("Primary Color")}</label>
                       <div className="flex flex-wrap gap-1.5">
                         {PRESET_COLORS.map((c) => (
                           <button
                             key={`pri-${c.hex}`}
                             type="button"
                             onClick={() => setPrimaryColor(c.hex)}
-                            className={`px-2 py-1 rounded border text-[11px] cursor-pointer ${
+                            className={`px-2 py-1 rounded-md border text-[11px] cursor-pointer transition-colors ${
                               primaryColor.toLowerCase() === c.hex.toLowerCase()
-                                ? 'border-slate-900 bg-slate-900 text-white'
-                                : 'border-slate-200 bg-white text-slate-700'
+                                ? 'border-primary bg-primary text-light'
+                                : 'border-border bg-surface text-fg-muted hover:bg-surface-hover'
                             }`}
                           >
                             {c.name}
@@ -1001,23 +1006,23 @@ export default function CreateWebsitePage() {
                         ))}
                       </div>
                       <div className="flex items-center gap-2">
-                        <input type="color" value={primaryColor} onChange={(e: any) => setPrimaryColor(e.target.value)} className="w-7 h-7 rounded border border-slate-300 cursor-pointer" />
-                        <input type="text" value={primaryColor} onChange={(e: any) => setPrimaryColor(e.target.value)} className="w-28 bg-white border border-slate-300 rounded px-2.5 py-1 text-xs font-mono" />
+                        <input type="color" value={primaryColor} onChange={(e: any) => setPrimaryColor(e.target.value)} className="w-7 h-7 rounded border border-border cursor-pointer bg-surface" />
+                        <input type="text" value={primaryColor} onChange={(e: any) => setPrimaryColor(e.target.value)} className="input-style !w-28 !py-1 !text-xs font-mono" />
                       </div>
                     </div>
 
                     <div className="space-y-2">
-                      <label className="block text-xs font-medium text-slate-700">{__t("Secondary Color")}</label>
+                      <label className="block text-xs font-medium text-fg-muted">{__t("Secondary Color")}</label>
                       <div className="flex flex-wrap gap-1.5">
                         {PRESET_COLORS.map((c) => (
                           <button
                             key={`sec-${c.hex}`}
                             type="button"
                             onClick={() => setSecondaryColor(c.hex)}
-                            className={`px-2 py-1 rounded border text-[11px] cursor-pointer ${
+                            className={`px-2 py-1 rounded-md border text-[11px] cursor-pointer transition-colors ${
                               secondaryColor.toLowerCase() === c.hex.toLowerCase()
-                                ? 'border-slate-900 bg-slate-900 text-white'
-                                : 'border-slate-200 bg-white text-slate-700'
+                                ? 'border-primary bg-primary text-light'
+                                : 'border-border bg-surface text-fg-muted hover:bg-surface-hover'
                             }`}
                           >
                             {c.name}
@@ -1025,14 +1030,14 @@ export default function CreateWebsitePage() {
                         ))}
                       </div>
                       <div className="flex items-center gap-2">
-                        <input type="color" value={secondaryColor} onChange={(e: any) => setSecondaryColor(e.target.value)} className="w-7 h-7 rounded border border-slate-300 cursor-pointer" />
-                        <input type="text" value={secondaryColor} onChange={(e: any) => setSecondaryColor(e.target.value)} className="w-28 bg-white border border-slate-300 rounded px-2.5 py-1 text-xs font-mono" />
+                        <input type="color" value={secondaryColor} onChange={(e: any) => setSecondaryColor(e.target.value)} className="w-7 h-7 rounded border border-border cursor-pointer bg-surface" />
+                        <input type="text" value={secondaryColor} onChange={(e: any) => setSecondaryColor(e.target.value)} className="input-style !w-28 !py-1 !text-xs font-mono" />
                       </div>
                     </div>
 
                     <div className="space-y-1">
-                      <label className="block text-xs font-medium text-slate-700">{__t("Website Theme")}</label>
-                      <select value={themeId} onChange={(e: any) => setThemeId(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900">
+                      <label className="block text-xs font-medium text-fg-muted">{__t("Website Theme")}</label>
+                      <select value={themeId} onChange={(e: any) => setThemeId(e.target.value)} className="input-style !py-1.5 !text-xs">
                         <option value="">{__t("Platform Default Theme")}</option>
                         {availableThemes.map((th: any) => (
                           <option key={th.id} value={th.id}>{th.name}</option>
@@ -1041,8 +1046,8 @@ export default function CreateWebsitePage() {
                     </div>
 
                     <div className="space-y-1">
-                      <label className="block text-xs font-medium text-slate-700">{__t("Default Language")}</label>
-                      <select value={defaultLanguage} onChange={(e: any) => setDefaultLanguage(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900">
+                      <label className="block text-xs font-medium text-fg-muted">{__t("Default Language")}</label>
+                      <select value={defaultLanguage} onChange={(e: any) => setDefaultLanguage(e.target.value)} className="input-style !py-1.5 !text-xs">
                         {SUPPORTED_LANGUAGES.map((l) => (
                           <option key={l.code} value={l.code}>{l.nativeLabel} ({l.name})</option>
                         ))}
@@ -1050,8 +1055,8 @@ export default function CreateWebsitePage() {
                     </div>
 
                     <div className="space-y-1">
-                      <label className="block text-xs font-medium text-slate-700">{__t("Operating Currency")}</label>
-                      <select value={currency} onChange={(e: any) => setCurrency(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900">
+                      <label className="block text-xs font-medium text-fg-muted">{__t("Operating Currency")}</label>
+                      <select value={currency} onChange={(e: any) => setCurrency(e.target.value)} className="input-style !py-1.5 !text-xs">
                         <option value="BDT">{__t("BDT (৳) - Bangladeshi Taka")}</option>
                         <option value="USD">{__t("USD ($) - US Dollar")}</option>
                         <option value="EUR">{__t("EUR (€) - Euro")}</option>
@@ -1062,32 +1067,32 @@ export default function CreateWebsitePage() {
                 </div>
 
                 <div className="space-y-3">
-                  <div className="text-xs font-semibold text-slate-900 border-b border-slate-100 pb-1">
+                  <div className="text-xs font-semibold text-fg border-b border-border pb-1.5">
                     D. Social Media &amp; Portal Status (Optional)
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     <div className="space-y-1">
-                      <label className="block text-xs font-medium text-slate-700">{__t("Facebook URL")}</label>
-                      <input type="url" value={facebookUrl} onChange={(e: any) => setFacebookUrl(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs" />
+                      <label className="block text-xs font-medium text-fg-muted">{__t("Facebook URL")}</label>
+                      <input type="url" value={facebookUrl} onChange={(e: any) => setFacebookUrl(e.target.value)} className="input-style !py-1.5 !text-xs" />
                     </div>
                     <div className="space-y-1">
-                      <label className="block text-xs font-medium text-slate-700">{__t("YouTube URL")}</label>
-                      <input type="url" value={youtubeUrl} onChange={(e: any) => setYoutubeUrl(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs" />
+                      <label className="block text-xs font-medium text-fg-muted">{__t("YouTube URL")}</label>
+                      <input type="url" value={youtubeUrl} onChange={(e: any) => setYoutubeUrl(e.target.value)} className="input-style !py-1.5 !text-xs" />
                     </div>
                     <div className="space-y-1">
-                      <label className="block text-xs font-medium text-slate-700">{__t("LinkedIn URL")}</label>
-                      <input type="url" value={linkedinUrl} onChange={(e: any) => setLinkedinUrl(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs" />
+                      <label className="block text-xs font-medium text-fg-muted">{__t("LinkedIn URL")}</label>
+                      <input type="url" value={linkedinUrl} onChange={(e: any) => setLinkedinUrl(e.target.value)} className="input-style !py-1.5 !text-xs" />
                     </div>
                     <div className="space-y-1">
-                      <label className="block text-xs font-medium text-slate-700">{__t("Instagram URL")}</label>
-                      <input type="url" value={instagramUrl} onChange={(e: any) => setInstagramUrl(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs" />
+                      <label className="block text-xs font-medium text-fg-muted">{__t("Instagram URL")}</label>
+                      <input type="url" value={instagramUrl} onChange={(e: any) => setInstagramUrl(e.target.value)} className="input-style !py-1.5 !text-xs" />
                     </div>
                     <div className="space-y-1">
-                      <label className="block text-xs font-medium text-slate-700">{__t("Twitter / X URL")}</label>
-                      <input type="url" value={twitterUrl} onChange={(e: any) => setTwitterUrl(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs" />
+                      <label className="block text-xs font-medium text-fg-muted">{__t("Twitter / X URL")}</label>
+                      <input type="url" value={twitterUrl} onChange={(e: any) => setTwitterUrl(e.target.value)} className="input-style !py-1.5 !text-xs" />
                     </div>
                     <div className="space-y-1 flex flex-col justify-end">
-                      <label className="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer pb-1.5">
+                      <label className="inline-flex items-center gap-2 text-xs text-fg-muted cursor-pointer pb-1.5">
                         <input type="checkbox" checked={isMaintenanceMode} onChange={(e: any) => setIsMaintenanceMode(e.target.checked)} className="cursor-pointer" />
                         <span>{__t("Launch initially in Maintenance Mode")}</span>
                       </label>
@@ -1095,16 +1100,16 @@ export default function CreateWebsitePage() {
                   </div>
                   {isMaintenanceMode && (
                     <div className="space-y-1">
-                      <label className="block text-xs font-medium text-slate-700">{__t("Maintenance Message")}</label>
-                      <input type="text" value={maintenanceMessage} onChange={(e: any) => setMaintenanceMessage(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs" />
+                      <label className="block text-xs font-medium text-fg-muted">{__t("Maintenance Message")}</label>
+                      <input type="text" value={maintenanceMessage} onChange={(e: any) => setMaintenanceMessage(e.target.value)} className="input-style !py-1.5 !text-xs" />
                     </div>
                   )}
                 </div>
 
-                <div className="pt-4 border-t border-slate-200 flex items-center justify-between">
-                  <Link href={`/creator/${creatorId}/workspace`} className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium text-xs">
+                <div className="pt-4 border-t border-border flex items-center justify-between">
+                  <Link href={`/creator/${creatorId}/workspace`} className="magic-btn-secondary !py-1.5 text-xs">
                     {__t("Cancel")}</Link>
-                  <button type="submit" className="px-4 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs cursor-pointer">
+                  <button type="submit" className="magic-btn-primary !py-1.5 text-xs cursor-pointer">
                     {__t("Next: Verification Documents")}{" →"}</button>
                 </div>
               </form>
@@ -1112,28 +1117,28 @@ export default function CreateWebsitePage() {
           )}
 
           {currentStep === 2 && (
-            <div className="bg-white border border-slate-200 rounded p-5 space-y-6">
-              <div className="border-b border-slate-100 pb-3 flex items-center justify-between">
+            <div className="magic-card p-5 space-y-6">
+              <div className="border-b border-border pb-3 flex items-center justify-between">
                 <div>
-                  <h2 className="text-sm font-semibold text-slate-900">{__t("Step 2: Verification Information")}</h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <h2 className="text-sm font-semibold tracking-tight text-fg">{__t("Step 2: Verification Information")}</h2>
+                  <p className="text-xs text-fg-muted mt-0.5">
                     {__t("Upload Creator NID front/back images and institutional verification certificates.")}</p>
                 </div>
-                <span className="text-[10px] text-slate-500 font-mono">{__t("2 of 4")}</span>
+                <span className="text-[10px] text-fg-subtle font-mono tabular-nums">{__t("2 of 4")}</span>
               </div>
 
               <form onSubmit={handleStep2Next} className="space-y-6">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <label className="block text-xs font-medium text-slate-700">
-                      {__t("Creator National ID (NID) Number")}{' '}<span className="text-secondary">*</span>
+                    <label className="block text-xs font-medium text-fg-muted">
+                      {__t("Creator National ID (NID) Number")}{' '}<span className="text-primary">*</span>
                     </label>
-                    <input type="text" required value={creatorNid} onChange={(e: any) => setCreatorNid(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs font-mono text-slate-900 focus:outline-none focus:border-slate-800" />
+                    <input type="text" required value={creatorNid} onChange={(e: any) => setCreatorNid(e.target.value)} className="input-style !py-1.5 !text-xs font-mono tabular-nums" />
                   </div>
 
                   <div className="space-y-1">
-                    <label className="block text-xs font-medium text-slate-700">{__t("EIIN Certificate Registration No.")}</label>
-                    <input type="text" value={eiinCertificate} onChange={(e: any) => setEiinCertificate(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs font-mono text-slate-900 focus:outline-none focus:border-slate-800" />
+                    <label className="block text-xs font-medium text-fg-muted">{__t("EIIN Certificate Registration No.")}</label>
+                    <input type="text" value={eiinCertificate} onChange={(e: any) => setEiinCertificate(e.target.value)} className="input-style !py-1.5 !text-xs font-mono tabular-nums" />
                   </div>
 
                   <VerificationUploadCard
@@ -1176,30 +1181,30 @@ export default function CreateWebsitePage() {
                   </div>
 
                   <div className="space-y-1">
-                    <label className="block text-xs font-medium text-slate-700">{__t("Principal / Authorized Head Name")}</label>
-                    <input type="text" value={principalName} onChange={(e: any) => setPrincipalName(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800" />
+                    <label className="block text-xs font-medium text-fg-muted">{__t("Principal / Authorized Head Name")}</label>
+                    <input type="text" value={principalName} onChange={(e: any) => setPrincipalName(e.target.value)} className="input-style !py-1.5 !text-xs" />
                   </div>
 
                   <div className="space-y-1">
-                    <label className="block text-xs font-medium text-slate-700">{__t("Education Board / Ministry / UGC Affiliation")}</label>
-                    <input type="text" value={boardAffiliation} onChange={(e: any) => setBoardAffiliation(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800" />
+                    <label className="block text-xs font-medium text-fg-muted">{__t("Education Board / Ministry / UGC Affiliation")}</label>
+                    <input type="text" value={boardAffiliation} onChange={(e: any) => setBoardAffiliation(e.target.value)} className="input-style !py-1.5 !text-xs" />
                   </div>
 
                   <div className="sm:col-span-2 space-y-1">
-                    <label className="block text-xs font-medium text-slate-700">{__t("Registered Official Verification Address")}</label>
-                    <textarea rows={2} value={verificationAddress} onChange={(e: any) => setVerificationAddress(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800 resize-none" />
+                    <label className="block text-xs font-medium text-fg-muted">{__t("Registered Official Verification Address")}</label>
+                    <textarea rows={2} value={verificationAddress} onChange={(e: any) => setVerificationAddress(e.target.value)} className="input-style !py-1.5 !text-xs resize-none" />
                   </div>
 
                   <div className="sm:col-span-2 space-y-1">
-                    <label className="block text-xs font-medium text-slate-700">{__t("Additional Verification Notes")}</label>
-                    <textarea rows={2} value={additionalNotes} onChange={(e: any) => setAdditionalNotes(e.target.value)} className="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-800 resize-none" />
+                    <label className="block text-xs font-medium text-fg-muted">{__t("Additional Verification Notes")}</label>
+                    <textarea rows={2} value={additionalNotes} onChange={(e: any) => setAdditionalNotes(e.target.value)} className="input-style !py-1.5 !text-xs resize-none" />
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-slate-200 flex items-center justify-between">
-                  <button type="button" onClick={() => setCurrentStep(1)} className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium text-xs cursor-pointer">
+                <div className="pt-4 border-t border-border flex items-center justify-between">
+                  <button type="button" onClick={() => setCurrentStep(1)} className="magic-btn-secondary !py-1.5 text-xs cursor-pointer">
                     {"← "}{__t("Back to Website Info")}</button>
-                  <button type="submit" className="px-4 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs cursor-pointer">
+                  <button type="submit" className="magic-btn-primary !py-1.5 text-xs cursor-pointer">
                     {__t("Next: Academic Hierarchy")}{" →"}</button>
                 </div>
               </form>
@@ -1207,19 +1212,19 @@ export default function CreateWebsitePage() {
           )}
 
           {currentStep === 3 && (
-            <div className="bg-white border border-slate-200 rounded p-5 space-y-6">
-              <div className="border-b border-slate-100 pb-3 flex items-center justify-between">
+            <div className="magic-card p-5 space-y-6">
+              <div className="border-b border-border pb-3 flex items-center justify-between">
                 <div>
-                  <h2 className="text-sm font-semibold text-slate-900">{__t("Step 3: Academic Hierarchy & Routine Structure")}</h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <h2 className="text-sm font-semibold tracking-tight text-fg">{__t("Step 3: Academic Hierarchy & Routine Structure")}</h2>
+                  <p className="text-xs text-fg-muted mt-0.5">
                     {__t("Configure your primary academic hierarchy model first, then set up sessions, departments, classes, sections, subjects, and schedule periods.")}</p>
                 </div>
-                <span className="text-[10px] text-slate-500 font-mono">{__t("3 of 4")}</span>
+                <span className="text-[10px] text-fg-subtle font-mono tabular-nums">{__t("3 of 4")}</span>
               </div>
 
               <form onSubmit={handleStep3Next} className="space-y-6">
                 <div className="space-y-3">
-                  <div className="text-xs font-semibold text-slate-900 border-b border-slate-100 pb-1">
+                  <div className="text-xs font-semibold text-fg border-b border-border pb-1.5">
                     {__t("A. Primary Hierarchy Preset")}</div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -1229,18 +1234,18 @@ export default function CreateWebsitePage() {
                         <div
                           key={preset.type}
                           onClick={() => handleSelectPreset(preset)}
-                          className={`p-3 rounded border-2 cursor-pointer transition-all space-y-1.5 ${
-                            isSelected ? 'border-slate-900 bg-slate-50' : 'border-slate-200 hover:border-slate-300 bg-white'
+                          className={`p-3.5 rounded-xl border-2 cursor-pointer transition-all space-y-1.5 ${
+                            isSelected ? 'border-primary bg-primary-soft' : 'border-border hover:border-border-hover bg-surface'
                           }`}
                         >
                           <div className="flex items-center justify-between">
-                            <span className="text-[10px] uppercase tracking-wider text-slate-500">{preset.subtitle}</span>
+                            <span className="text-[10px] uppercase tracking-wider text-fg-muted">{preset.subtitle}</span>
                             {isSelected && (
-                              <span className="px-1.5 py-0.5 rounded bg-slate-900 text-white text-[9px] font-medium">{__t("ACTIVE")}</span>
+                              <span className="magic-pill magic-pill-primary !text-[9px] !py-0.5">{__t("ACTIVE")}</span>
                             )}
                           </div>
-                          <div className="text-xs font-semibold text-slate-900">{preset.title}</div>
-                          <p className="text-[11px] text-slate-600">{preset.description}</p>
+                          <div className="text-xs font-semibold text-fg">{preset.title}</div>
+                          <p className="text-[11px] text-fg-muted">{preset.description}</p>
                         </div>
                       );
                     })}
@@ -1256,12 +1261,12 @@ export default function CreateWebsitePage() {
                       const isPrimary = hierarchyConfig.primary_col === dim.key;
                       const isUsed = Boolean(hierarchyConfig[dim.useKey]);
                       return (
-                      <div key={dim.useKey} className={`p-3 rounded border space-y-2 ${isPrimary ? 'border-slate-900 bg-slate-50' : 'border-slate-200 bg-slate-50/50'}`}>
+                      <div key={dim.useKey} className={`p-3 rounded-xl border space-y-2 ${isPrimary ? 'border-primary-border bg-primary-soft' : 'border-border bg-surface-muted'}`}>
                         <div className="flex items-center justify-between gap-1.5">
-                          <span className="text-xs font-medium text-slate-800 flex items-center gap-1.5">
+                          <span className="text-xs font-medium text-fg flex items-center gap-1.5">
                             <span>{dim.title}</span>
                             {isPrimary && (
-                              <span className="px-1 py-0.2 rounded bg-slate-900 text-white text-[9px] uppercase">{__t("Primary")}</span>
+                              <span className="magic-pill magic-pill-primary !text-[9px] !py-0.5 uppercase">{__t("Primary")}</span>
                             )}
                           </span>
                           <input
@@ -1271,7 +1276,7 @@ export default function CreateWebsitePage() {
                             className="cursor-pointer"
                           />
                         </div>
-                        <label className="flex items-center gap-1.5 text-[11px] text-slate-700 cursor-pointer">
+                        <label className="flex items-center gap-1.5 text-[11px] text-fg cursor-pointer">
                           <input
                             type="radio"
                             name="new_site_primary_col"
@@ -1281,7 +1286,7 @@ export default function CreateWebsitePage() {
                           />
                           <span>{__t("Primary Point")}</span>
                         </label>
-                        <label className="flex items-center gap-1.5 text-[11px] text-slate-600 cursor-pointer">
+                        <label className="flex items-center gap-1.5 text-[11px] text-fg-muted cursor-pointer">
                           <input
                             type="checkbox"
                             disabled={!isUsed || isPrimary}
@@ -1301,7 +1306,7 @@ export default function CreateWebsitePage() {
                             }))
                           }
                           aria-label={`${dim.title} label`}
-                          className="w-full bg-white border border-slate-200 rounded px-2 py-1 text-[11px] text-slate-800"
+                          className="input-style !py-1 !px-2 !text-[11px]"
                         />
                       </div>
                       );
@@ -1310,15 +1315,15 @@ export default function CreateWebsitePage() {
                 </div>
 
                 {hierarchyConfig.use_session && (
-                  <div className="space-y-2 border border-slate-200 rounded p-3.5 bg-slate-50/40">
+                  <div className="space-y-2 border border-border rounded-xl p-4 bg-surface-muted">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-slate-900">
+                      <span className="text-xs font-semibold text-fg">
                         B. {hierarchyConfig.labels.session}s (website_sessions)
                       </span>
                       <button
                         type="button"
                         onClick={() => setSessions((prev) => [...prev, { name: '', status: 'active' }])}
-                        className="px-2.5 py-1 rounded bg-slate-800 text-white text-[11px] font-medium cursor-pointer"
+                        className="magic-btn-primary !py-1 !px-2.5 !text-[11px] cursor-pointer"
                       >
                         {"+ "}{__t("Add")}{' '}{hierarchyConfig.labels.session}
                       </button>
@@ -1334,7 +1339,7 @@ export default function CreateWebsitePage() {
                                 setSessions((prev) => prev.map((r, i) => (i === idx ? { ...r, name: e.target.value } : r)))
                               }
                               aria-label={__t("Session name")}
-                              className="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5 text-xs"
+                              className="input-style !py-1.5 !text-xs"
                             />
                           </div>
                           <div className="sm:col-span-3">
@@ -1343,7 +1348,7 @@ export default function CreateWebsitePage() {
                               onChange={(e: any) =>
                                 setSessions((prev) => prev.map((r, i) => (i === idx ? { ...r, status: e.target.value } : r)))
                               }
-                              className="w-full bg-white border border-slate-300 rounded px-2 py-1.5 text-xs"
+                              className="input-style !py-1.5 !text-xs"
                             >
                               <option value="active">{__t("Active")}</option>
                               <option value="upcoming">{__t("Upcoming")}</option>
@@ -1354,7 +1359,7 @@ export default function CreateWebsitePage() {
                             <button
                               type="button"
                               onClick={() => setSessions((prev) => prev.filter((_, i) => i !== idx))}
-                              className="px-2 py-1 rounded border border-secondary/25 text-secondary text-[11px] cursor-pointer"
+                              className="px-2 py-1 rounded-md border border-primary-border text-primary hover:bg-primary-soft text-[11px] cursor-pointer"
                             >
                               {__t("Remove")}</button>
                           </div>
@@ -1365,9 +1370,9 @@ export default function CreateWebsitePage() {
                 )}
 
                 {hierarchyConfig.use_department && (
-                  <div className="space-y-3 border border-slate-200 rounded p-3.5 bg-slate-50/40">
+                  <div className="space-y-3 border border-border rounded-xl p-4 bg-surface-muted">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-slate-900">
+                      <span className="text-xs font-semibold text-fg">
                         C. {hierarchyConfig.labels.department}s, Info &amp; Heads (website_departments / info / heads)
                       </span>
                       <button
@@ -1389,17 +1394,17 @@ export default function CreateWebsitePage() {
                             },
                           ])
                         }
-                        className="px-2.5 py-1 rounded bg-slate-800 text-white text-[11px] font-medium cursor-pointer"
+                        className="magic-btn-primary !py-1 !px-2.5 !text-[11px] cursor-pointer"
                       >
                         {"+ "}{__t("Add")}{' '}{hierarchyConfig.labels.department}
                       </button>
                     </div>
                     <div className="space-y-3">
                       {departments.map((dept, idx) => (
-                        <div key={idx} className="p-3 rounded bg-white border border-slate-200 space-y-2">
+                        <div key={idx} className="p-3 rounded-lg bg-surface border border-border space-y-2">
                           <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
                             <div className="sm:col-span-5 space-y-1">
-                              <label className="block text-[10px] text-slate-600">{__t("Name")}{" *"}</label>
+                              <label className="block text-[10px] text-fg-muted">{__t("Name")}{" *"}</label>
                               <input
                                 type="text"
                                 value={dept.name}
@@ -1408,11 +1413,11 @@ export default function CreateWebsitePage() {
                                     prev.map((d, i) => (i === idx ? { ...d, name: e.target.value, key: e.target.value || d.key } : d))
                                   )
                                 }
-                                className="w-full border border-slate-300 rounded px-2.5 py-1 text-xs"
+                                className="input-style !py-1 !text-xs"
                               />
                             </div>
                             <div className="sm:col-span-3 space-y-1">
-                              <label className="block text-[10px] text-slate-600">{__t("Code")}</label>
+                              <label className="block text-[10px] text-fg-muted">{__t("Code")}</label>
                               <input
                                 type="text"
                                 value={dept.code}
@@ -1421,11 +1426,11 @@ export default function CreateWebsitePage() {
                                     prev.map((d, i) => (i === idx ? { ...d, code: e.target.value.toUpperCase() } : d))
                                   )
                                 }
-                                className="w-full border border-slate-300 rounded px-2.5 py-1 text-xs font-mono"
+                                className="input-style !py-1 !text-xs font-mono"
                               />
                             </div>
                             <div className="sm:col-span-3 space-y-1">
-                              <label className="block text-[10px] text-slate-600">{__t("Expected Cost")}</label>
+                              <label className="block text-[10px] text-fg-muted">{__t("Expected Cost")}</label>
                               <input
                                 type="number"
                                 value={dept.expected_cost}
@@ -1434,32 +1439,32 @@ export default function CreateWebsitePage() {
                                     prev.map((d, i) => (i === idx ? { ...d, expected_cost: e.target.value } : d))
                                   )
                                 }
-                                className="w-full border border-slate-300 rounded px-2.5 py-1 text-xs font-mono"
+                                className="input-style !py-1 !text-xs font-mono tabular-nums"
                               />
                             </div>
                             <div className="sm:col-span-1 text-right">
                               <button
                                 type="button"
                                 onClick={() => setDepartments((prev) => prev.filter((_, i) => i !== idx))}
-                                className="px-2 py-1 rounded border border-secondary/25 text-secondary text-[11px] cursor-pointer"
+                                className="px-2 py-1 rounded-md border border-primary-border text-primary hover:bg-primary-soft text-[11px] cursor-pointer"
                               >
                                 {__t("Remove")}</button>
                             </div>
                           </div>
                           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                             <div className="space-y-1">
-                              <label className="block text-[10px] text-slate-600">Motto (Optional)</label>
+                              <label className="block text-[10px] text-fg-muted">Motto (Optional)</label>
                               <input
                                 type="text"
                                 value={dept.motto}
                                 onChange={(e: any) =>
                                   setDepartments((prev) => prev.map((d, i) => (i === idx ? { ...d, motto: e.target.value } : d)))
                                 }
-                                className="w-full border border-slate-200 rounded px-2 py-1 text-xs"
+                                className="input-style !py-1 !text-xs"
                               />
                             </div>
                             <div className="space-y-1">
-                              <label className="block text-[10px] text-slate-600">Department Head Name (Optional)</label>
+                              <label className="block text-[10px] text-fg-muted">Department Head Name (Optional)</label>
                               <input
                                 type="text"
                                 value={dept.head_name}
@@ -1468,11 +1473,11 @@ export default function CreateWebsitePage() {
                                     prev.map((d, i) => (i === idx ? { ...d, head_name: e.target.value } : d))
                                   )
                                 }
-                                className="w-full border border-slate-200 rounded px-2 py-1 text-xs"
+                                className="input-style !py-1 !text-xs"
                               />
                             </div>
                             <div className="space-y-1">
-                              <label className="block text-[10px] text-slate-600">Head Email / Phone (Optional)</label>
+                              <label className="block text-[10px] text-fg-muted">Head Email / Phone (Optional)</label>
                               <input
                                 type="text"
                                 value={dept.head_email}
@@ -1481,7 +1486,7 @@ export default function CreateWebsitePage() {
                                     prev.map((d, i) => (i === idx ? { ...d, head_email: e.target.value } : d))
                                   )
                                 }
-                                className="w-full border border-slate-200 rounded px-2 py-1 text-xs"
+                                className="input-style !py-1 !text-xs"
                               />
                             </div>
                           </div>
@@ -1492,9 +1497,9 @@ export default function CreateWebsitePage() {
                 )}
 
                 {hierarchyConfig.use_class && (
-                  <div className="space-y-2 border border-slate-200 rounded p-3.5 bg-slate-50/40">
+                  <div className="space-y-2 border border-border rounded-xl p-4 bg-surface-muted">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-slate-900">
+                      <span className="text-xs font-semibold text-fg">
                         D. {hierarchyConfig.labels.class}es (website_classes)
                       </span>
                       <button
@@ -1505,16 +1510,16 @@ export default function CreateWebsitePage() {
                             { key: `cls-${prev.length + 1}`, name: '', code: '', department_key: '', max_seats: 40, description: '' },
                           ])
                         }
-                        className="px-2.5 py-1 rounded bg-slate-800 text-white text-[11px] font-medium cursor-pointer"
+                        className="magic-btn-primary !py-1 !px-2.5 !text-[11px] cursor-pointer"
                       >
                         {"+ "}{__t("Add")}{' '}{hierarchyConfig.labels.class}
                       </button>
                     </div>
                     <div className="space-y-2">
                       {classesList.map((cls, idx) => (
-                        <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end p-2 bg-white rounded border border-slate-200">
+                        <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end p-2.5 bg-surface rounded-lg border border-border">
                           <div className="sm:col-span-4 space-y-1">
-                            <label className="block text-[10px] text-slate-600">{__t("Name")}{" *"}</label>
+                            <label className="block text-[10px] text-fg-muted">{__t("Name")}{" *"}</label>
                             <input
                               type="text"
                               value={cls.name}
@@ -1523,11 +1528,11 @@ export default function CreateWebsitePage() {
                                   prev.map((c, i) => (i === idx ? { ...c, name: e.target.value, key: e.target.value || c.key } : c))
                                 )
                               }
-                              className="w-full border border-slate-300 rounded px-2.5 py-1 text-xs"
+                              className="input-style !py-1 !text-xs"
                             />
                           </div>
                           <div className="sm:col-span-2 space-y-1">
-                            <label className="block text-[10px] text-slate-600">{__t("Code")}</label>
+                            <label className="block text-[10px] text-fg-muted">{__t("Code")}</label>
                             <input
                               type="text"
                               value={cls.code}
@@ -1536,12 +1541,12 @@ export default function CreateWebsitePage() {
                                   prev.map((c, i) => (i === idx ? { ...c, code: e.target.value.toUpperCase() } : c))
                                 )
                               }
-                              className="w-full border border-slate-300 rounded px-2 py-1 text-xs font-mono"
+                              className="input-style !py-1 !text-xs font-mono"
                             />
                           </div>
                           {hierarchyConfig.use_department && (
                             <div className="sm:col-span-3 space-y-1">
-                              <label className="block text-[10px] text-slate-600">{hierarchyConfig.labels.department}</label>
+                              <label className="block text-[10px] text-fg-muted">{hierarchyConfig.labels.department}</label>
                               <select
                                 value={cls.department_key}
                                 onChange={(e: any) =>
@@ -1549,7 +1554,7 @@ export default function CreateWebsitePage() {
                                     prev.map((c, i) => (i === idx ? { ...c, department_key: e.target.value } : c))
                                   )
                                 }
-                                className="w-full border border-slate-300 rounded px-2 py-1 text-xs"
+                                className="input-style !py-1 !text-xs"
                               >
                                 <option value="">{__t("General")}</option>
                                 {departments.filter((d) => d.name.trim()).map((d, di) => (
@@ -1559,21 +1564,21 @@ export default function CreateWebsitePage() {
                             </div>
                           )}
                           <div className="sm:col-span-2 space-y-1">
-                            <label className="block text-[10px] text-slate-600">{__t("Max Seats")}</label>
+                            <label className="block text-[10px] text-fg-muted">{__t("Max Seats")}</label>
                             <input
                               type="number"
                               value={cls.max_seats}
                               onChange={(e: any) =>
                                 setClassesList((prev) => prev.map((c, i) => (i === idx ? { ...c, max_seats: e.target.value } : c)))
                               }
-                              className="w-full border border-slate-300 rounded px-2 py-1 text-xs font-mono"
+                              className="input-style !py-1 !text-xs font-mono tabular-nums"
                             />
                           </div>
                           <div className="sm:col-span-1 text-right">
                             <button
                               type="button"
                               onClick={() => setClassesList((prev) => prev.filter((_, i) => i !== idx))}
-                              className="px-2 py-1 rounded border border-secondary/25 text-secondary text-[11px] cursor-pointer"
+                              className="px-2 py-1 rounded-md border border-primary-border text-primary hover:bg-primary-soft text-[11px] cursor-pointer"
                             >
                               {__t("Remove")}</button>
                           </div>
@@ -1584,9 +1589,9 @@ export default function CreateWebsitePage() {
                 )}
 
                 {hierarchyConfig.use_section && (
-                  <div className="space-y-2 border border-slate-200 rounded p-3.5 bg-slate-50/40">
+                  <div className="space-y-2 border border-border rounded-xl p-4 bg-surface-muted">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-slate-900">
+                      <span className="text-xs font-semibold text-fg">
                         E. {hierarchyConfig.labels.section}s (website_sections)
                       </span>
                       <button
@@ -1604,34 +1609,34 @@ export default function CreateWebsitePage() {
                             },
                           ])
                         }
-                        className="px-2.5 py-1 rounded bg-slate-800 text-white text-[11px] font-medium cursor-pointer"
+                        className="magic-btn-primary !py-1 !px-2.5 !text-[11px] cursor-pointer"
                       >
                         {"+ "}{__t("Add")}{' '}{hierarchyConfig.labels.section}
                       </button>
                     </div>
                     <div className="space-y-2">
                       {sectionsList.map((sec, idx) => (
-                        <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end p-2 bg-white rounded border border-slate-200">
+                        <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end p-2.5 bg-surface rounded-lg border border-border">
                           <div className="sm:col-span-3 space-y-1">
-                            <label className="block text-[10px] text-slate-600">{__t("Name")}{" *"}</label>
+                            <label className="block text-[10px] text-fg-muted">{__t("Name")}{" *"}</label>
                             <input
                               type="text"
                               value={sec.name}
                               onChange={(e: any) =>
                                 setSectionsList((prev) => prev.map((s, i) => (i === idx ? { ...s, name: e.target.value } : s)))
                               }
-                              className="w-full border border-slate-300 rounded px-2 py-1 text-xs"
+                              className="input-style !py-1 !text-xs"
                             />
                           </div>
                           {hierarchyConfig.use_class && (
                             <div className="sm:col-span-3 space-y-1">
-                              <label className="block text-[10px] text-slate-600">{hierarchyConfig.labels.class}</label>
+                              <label className="block text-[10px] text-fg-muted">{hierarchyConfig.labels.class}</label>
                               <select
                                 value={sec.class_key}
                                 onChange={(e: any) =>
                                   setSectionsList((prev) => prev.map((s, i) => (i === idx ? { ...s, class_key: e.target.value } : s)))
                                 }
-                                className="w-full border border-slate-300 rounded px-2 py-1 text-xs"
+                                className="input-style !py-1 !text-xs"
                               >
                                 <option value="">{__t("None")}</option>
                                 {classesList.filter((c) => c.name.trim()).map((c, ci) => (
@@ -1641,32 +1646,32 @@ export default function CreateWebsitePage() {
                             </div>
                           )}
                           <div className="sm:col-span-2 space-y-1">
-                            <label className="block text-[10px] text-slate-600">{__t("Capacity")}</label>
+                            <label className="block text-[10px] text-fg-muted">{__t("Capacity")}</label>
                             <input
                               type="number"
                               value={sec.capacity}
                               onChange={(e: any) =>
                                 setSectionsList((prev) => prev.map((s, i) => (i === idx ? { ...s, capacity: e.target.value } : s)))
                               }
-                              className="w-full border border-slate-300 rounded px-2 py-1 text-xs font-mono"
+                              className="input-style !py-1 !text-xs font-mono tabular-nums"
                             />
                           </div>
                           <div className="sm:col-span-3 space-y-1">
-                            <label className="block text-[10px] text-slate-600">{__t("Room Number")}</label>
+                            <label className="block text-[10px] text-fg-muted">{__t("Room Number")}</label>
                             <input
                               type="text"
                               value={sec.room_number}
                               onChange={(e: any) =>
                                 setSectionsList((prev) => prev.map((s, i) => (i === idx ? { ...s, room_number: e.target.value } : s)))
                               }
-                              className="w-full border border-slate-300 rounded px-2 py-1 text-xs"
+                              className="input-style !py-1 !text-xs"
                             />
                           </div>
                           <div className="sm:col-span-1 text-right">
                             <button
                               type="button"
                               onClick={() => setSectionsList((prev) => prev.filter((_, i) => i !== idx))}
-                              className="px-2 py-1 rounded border border-secondary/25 text-secondary text-[11px] cursor-pointer"
+                              className="px-2 py-1 rounded-md border border-primary-border text-primary hover:bg-primary-soft text-[11px] cursor-pointer"
                             >
                               {__t("Remove")}</button>
                           </div>
@@ -1676,9 +1681,9 @@ export default function CreateWebsitePage() {
                   </div>
                 )}
 
-                <div className="space-y-2 border border-slate-200 rounded p-3.5 bg-slate-50/40">
+                <div className="space-y-2 border border-border rounded-xl p-4 bg-surface-muted">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-900">
+                    <span className="text-xs font-semibold text-fg">
                       F. Subjects &amp; Academic Mapping (website_subjects &amp; website_academic_subject)
                     </span>
                     <button
@@ -1698,26 +1703,26 @@ export default function CreateWebsitePage() {
                           },
                         ])
                       }
-                      className="px-2.5 py-1 rounded bg-slate-800 text-white text-[11px] font-medium cursor-pointer"
+                      className="magic-btn-primary !py-1 !px-2.5 !text-[11px] cursor-pointer"
                     >
                       {"+ "}{__t("Add Subject")}</button>
                   </div>
                   <div className="space-y-2">
                     {subjectsList.map((sub, idx) => (
-                      <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end p-2 bg-white rounded border border-slate-200">
+                      <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end p-2.5 bg-surface rounded-lg border border-border">
                         <div className="sm:col-span-3 space-y-1">
-                          <label className="block text-[10px] text-slate-600">{__t("Subject Name")}</label>
+                          <label className="block text-[10px] text-fg-muted">{__t("Subject Name")}</label>
                           <input
                             type="text"
                             value={sub.name}
                             onChange={(e: any) =>
                               setSubjectsList((prev) => prev.map((s, i) => (i === idx ? { ...s, name: e.target.value } : s)))
                             }
-                            className="w-full border border-slate-300 rounded px-2 py-1 text-xs"
+                            className="input-style !py-1 !text-xs"
                           />
                         </div>
                         <div className="sm:col-span-2 space-y-1">
-                          <label className="block text-[10px] text-slate-600">{__t("Code")}</label>
+                          <label className="block text-[10px] text-fg-muted">{__t("Code")}</label>
                           <input
                             type="text"
                             value={sub.code}
@@ -1726,17 +1731,17 @@ export default function CreateWebsitePage() {
                                 prev.map((s, i) => (i === idx ? { ...s, code: e.target.value.toUpperCase() } : s))
                               )
                             }
-                            className="w-full border border-slate-300 rounded px-2 py-1 text-xs font-mono"
+                            className="input-style !py-1 !text-xs font-mono"
                           />
                         </div>
                         <div className="sm:col-span-2 space-y-1">
-                          <label className="block text-[10px] text-slate-600">{hierarchyConfig.labels.class}</label>
+                          <label className="block text-[10px] text-fg-muted">{hierarchyConfig.labels.class}</label>
                           <select
                             value={sub.class_key}
                             onChange={(e: any) =>
                               setSubjectsList((prev) => prev.map((s, i) => (i === idx ? { ...s, class_key: e.target.value } : s)))
                             }
-                            className="w-full border border-slate-300 rounded px-2 py-1 text-xs"
+                            className="input-style !py-1 !text-xs"
                           >
                             <option value="">{__t("General")}</option>
                             {classesList.filter((c) => c.name.trim()).map((c, ci) => (
@@ -1745,13 +1750,13 @@ export default function CreateWebsitePage() {
                           </select>
                         </div>
                         <div className="sm:col-span-2 space-y-1">
-                          <label className="block text-[10px] text-slate-600">{__t("Type")}</label>
+                          <label className="block text-[10px] text-fg-muted">{__t("Type")}</label>
                           <select
                             value={sub.type}
                             onChange={(e: any) =>
                               setSubjectsList((prev) => prev.map((s, i) => (i === idx ? { ...s, type: e.target.value } : s)))
                             }
-                            className="w-full border border-slate-300 rounded px-2 py-1 text-xs"
+                            className="input-style !py-1 !text-xs"
                           >
                             <option value="Theory">{__t("Theory")}</option>
                             <option value="Practical">{__t("Practical")}</option>
@@ -1760,32 +1765,32 @@ export default function CreateWebsitePage() {
                           </select>
                         </div>
                         <div className="sm:col-span-1 space-y-1">
-                          <label className="block text-[10px] text-slate-600">{__t("Full")}</label>
+                          <label className="block text-[10px] text-fg-muted">{__t("Full")}</label>
                           <input
                             type="number"
                             value={sub.full_marks}
                             onChange={(e: any) =>
                               setSubjectsList((prev) => prev.map((s, i) => (i === idx ? { ...s, full_marks: e.target.value } : s)))
                             }
-                            className="w-full border border-slate-300 rounded px-2 py-1 text-xs font-mono"
+                            className="input-style !py-1 !text-xs font-mono tabular-nums"
                           />
                         </div>
                         <div className="sm:col-span-1 space-y-1">
-                          <label className="block text-[10px] text-slate-600">{__t("Pass")}</label>
+                          <label className="block text-[10px] text-fg-muted">{__t("Pass")}</label>
                           <input
                             type="number"
                             value={sub.pass_marks}
                             onChange={(e: any) =>
                               setSubjectsList((prev) => prev.map((s, i) => (i === idx ? { ...s, pass_marks: e.target.value } : s)))
                             }
-                            className="w-full border border-slate-300 rounded px-2 py-1 text-xs font-mono"
+                            className="input-style !py-1 !text-xs font-mono tabular-nums"
                           />
                         </div>
                         <div className="sm:col-span-1 text-right">
                           <button
                             type="button"
                             onClick={() => setSubjectsList((prev) => prev.filter((_, i) => i !== idx))}
-                            className="px-2 py-1 rounded border border-secondary/25 text-secondary text-[11px] cursor-pointer"
+                            className="px-2 py-1 rounded-md border border-primary-border text-primary hover:bg-primary-soft text-[11px] cursor-pointer"
                           >
                             {__t("Remove")}</button>
                         </div>
@@ -1794,8 +1799,8 @@ export default function CreateWebsitePage() {
                   </div>
                 </div>
 
-                <div className="space-y-3 border border-slate-200 rounded p-3.5 bg-slate-50/40">
-                  <div className="text-xs font-semibold text-slate-900">
+                <div className="space-y-3 border border-border rounded-xl p-4 bg-surface-muted">
+                  <div className="text-xs font-semibold text-fg">
                     G. Weekly Working Days &amp; Periods (website_days &amp; website_periods)
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -1808,10 +1813,10 @@ export default function CreateWebsitePage() {
                             prev.map((d, i) => (i === idx ? { ...d, status: d.status === 'on' ? 'off' : 'on' } : d))
                           )
                         }
-                        className={`px-3 py-1.5 rounded border text-xs font-medium cursor-pointer ${
+                        className={`px-3 py-1.5 rounded-md border text-xs font-medium cursor-pointer transition-colors ${
                           day.status === 'on'
-                            ? 'border-primary/40 bg-primary/10 text-primary'
-                            : 'border-slate-200 bg-white text-slate-400'
+                            ? 'border-secondary-border bg-secondary-soft text-secondary'
+                            : 'border-border bg-surface text-fg-subtle'
                         }`}
                       >
                         {day.name} ({day.status === 'on' ? 'Working' : 'Off'})
@@ -1820,7 +1825,7 @@ export default function CreateWebsitePage() {
                   </div>
 
                   <div className="flex items-center justify-between pt-2">
-                    <span className="text-[11px] font-medium text-slate-700">Initial Daily Period Slots (applied to working days)</span>
+                    <span className="text-[11px] font-medium text-fg-muted">Initial Daily Period Slots (applied to working days)</span>
                     <button
                       type="button"
                       onClick={() =>
@@ -1829,48 +1834,48 @@ export default function CreateWebsitePage() {
                           { name: `Period ${prev.length + 1}`, start_time: '10:00', end_time: '10:45', is_break: false },
                         ])
                       }
-                      className="px-2.5 py-1 rounded bg-slate-800 text-white text-[11px] font-medium cursor-pointer"
+                      className="magic-btn-primary !py-1 !px-2.5 !text-[11px] cursor-pointer"
                     >
                       {"+ "}{__t("Add Period")}</button>
                   </div>
                   <div className="space-y-2">
                     {periodsList.map((per, idx) => (
-                      <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end p-2 bg-white rounded border border-slate-200">
+                      <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end p-2.5 bg-surface rounded-lg border border-border">
                         <div className="sm:col-span-4 space-y-1">
-                          <label className="block text-[10px] text-slate-600">{__t("Period Name")}</label>
+                          <label className="block text-[10px] text-fg-muted">{__t("Period Name")}</label>
                           <input
                             type="text"
                             value={per.name}
                             onChange={(e: any) =>
                               setPeriodsList((prev) => prev.map((p, i) => (i === idx ? { ...p, name: e.target.value } : p)))
                             }
-                            className="w-full border border-slate-300 rounded px-2 py-1 text-xs"
+                            className="input-style !py-1 !text-xs"
                           />
                         </div>
                         <div className="sm:col-span-3 space-y-1">
-                          <label className="block text-[10px] text-slate-600">{__t("Start Time")}</label>
+                          <label className="block text-[10px] text-fg-muted">{__t("Start Time")}</label>
                           <input
                             type="time"
                             value={per.start_time}
                             onChange={(e: any) =>
                               setPeriodsList((prev) => prev.map((p, i) => (i === idx ? { ...p, start_time: e.target.value } : p)))
                             }
-                            className="w-full border border-slate-300 rounded px-2 py-1 text-xs font-mono"
+                            className="input-style !py-1 !text-xs font-mono tabular-nums"
                           />
                         </div>
                         <div className="sm:col-span-3 space-y-1">
-                          <label className="block text-[10px] text-slate-600">{__t("End Time")}</label>
+                          <label className="block text-[10px] text-fg-muted">{__t("End Time")}</label>
                           <input
                             type="time"
                             value={per.end_time}
                             onChange={(e: any) =>
                               setPeriodsList((prev) => prev.map((p, i) => (i === idx ? { ...p, end_time: e.target.value } : p)))
                             }
-                            className="w-full border border-slate-300 rounded px-2 py-1 text-xs font-mono"
+                            className="input-style !py-1 !text-xs font-mono tabular-nums"
                           />
                         </div>
                         <div className="sm:col-span-2 flex items-center justify-end gap-2">
-                          <label className="inline-flex items-center gap-1 text-[11px] text-slate-600 cursor-pointer">
+                          <label className="inline-flex items-center gap-1 text-[11px] text-fg-muted cursor-pointer">
                             <input
                               type="checkbox"
                               checked={Boolean(per.is_break)}
@@ -1884,7 +1889,7 @@ export default function CreateWebsitePage() {
                           <button
                             type="button"
                             onClick={() => setPeriodsList((prev) => prev.filter((_, i) => i !== idx))}
-                            className="px-2 py-1 rounded border border-secondary/25 text-secondary text-[11px] cursor-pointer"
+                            className="px-2 py-1 rounded-md border border-primary-border text-primary hover:bg-primary-soft text-[11px] cursor-pointer"
                           >
                             {__t("Remove")}</button>
                         </div>
@@ -1893,10 +1898,10 @@ export default function CreateWebsitePage() {
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-slate-200 flex items-center justify-between">
-                  <button type="button" onClick={() => setCurrentStep(2)} className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium text-xs cursor-pointer">
+                <div className="pt-4 border-t border-border flex items-center justify-between">
+                  <button type="button" onClick={() => setCurrentStep(2)} className="magic-btn-secondary !py-1.5 text-xs cursor-pointer">
                     {"← "}{__t("Back to Verification Docs")}</button>
-                  <button type="submit" className="px-4 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs cursor-pointer">
+                  <button type="submit" className="magic-btn-primary !py-1.5 text-xs cursor-pointer">
                     {__t("Next: Claim Subdomain")}{" →"}</button>
                 </div>
               </form>
@@ -1904,20 +1909,20 @@ export default function CreateWebsitePage() {
           )}
 
           {currentStep === 4 && (
-            <div className="bg-white border border-slate-200 rounded p-5 space-y-6">
-              <div className="border-b border-slate-100 pb-3 flex items-center justify-between">
+            <div className="magic-card p-5 space-y-6">
+              <div className="border-b border-border pb-3 flex items-center justify-between">
                 <div>
-                  <h2 className="text-sm font-semibold text-slate-900">{__t("Step 4: Claim Subdomain & Create Website")}</h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <h2 className="text-sm font-semibold tracking-tight text-fg">{__t("Step 4: Claim Subdomain & Create Website")}</h2>
+                  <p className="text-xs text-fg-muted mt-0.5">
                     {__t("Select and claim an available platform subdomain. Custom domains can be attached later in Edit Website once DNS verification passes.")}</p>
                 </div>
-                <span className="text-[10px] text-slate-500 font-mono">{__t("4 of 4")}</span>
+                <span className="text-[10px] text-fg-subtle font-mono tabular-nums">{__t("4 of 4")}</span>
               </div>
 
               <form onSubmit={handleFinalSubmit} className="space-y-6">
                 <div className="space-y-3">
-                  <label className="block text-xs font-semibold text-slate-900 border-b border-slate-100 pb-1">
-                    {__t("Available Platform Subdomain")}{' '}<span className="text-secondary">*</span>
+                  <label className="block text-xs font-semibold text-fg border-b border-border pb-1.5">
+                    {__t("Available Platform Subdomain")}{' '}<span className="text-primary">*</span>
                   </label>
 
                   <div className="space-y-2">
@@ -1930,35 +1935,35 @@ export default function CreateWebsitePage() {
                           setSubdomain(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '').replace(/-+/g, '-'));
                           setIsSubdomainClaimed(false);
                         }}
-                        className={`flex-1 bg-white border rounded-l px-3 py-1.5 text-xs font-mono text-slate-900 focus:outline-none ${
+                        className={`flex-1 border rounded-l-md px-3 py-1.5 text-xs font-mono text-fg focus:outline-none ${
                           isSubdomainClaimed
-                            ? 'border-primary bg-primary/10'
+                            ? 'border-secondary-border bg-secondary-soft'
                             : domainStatus.state === 'available'
-                            ? 'border-primary/40 bg-primary/10'
+                            ? 'border-secondary-border bg-secondary-soft/50'
                             : domainStatus.state === 'taken' || domainStatus.state === 'invalid'
-                            ? 'border-secondary/40 bg-secondary/10'
-                            : 'border-slate-300'
+                            ? 'border-primary-border bg-primary-soft'
+                            : 'border-border bg-surface'
                         }`}
                       />
-                      <span className="px-3 py-1.5 bg-slate-100 border border-l-0 border-slate-300 text-slate-600 font-mono text-xs rounded-r select-none">
+                      <span className="px-3 py-1.5 bg-surface-muted border border-l-0 border-border text-fg-muted font-mono text-xs rounded-r-md select-none">
                         .{baseDomain}
                       </span>
                     </div>
 
                     <div className="flex items-center justify-between flex-wrap gap-2 pt-1">
                       <div>
-                        {domainStatus.state === 'checking' && <span className="text-[11px] text-slate-500 font-mono">{__t("Checking availability...")}</span>}
+                        {domainStatus.state === 'checking' && <span className="text-[11px] text-fg-muted font-mono">{__t("Checking availability...")}</span>}
                         {!isSubdomainClaimed && domainStatus.state === 'available' && (
-                          <span className="text-[11px] text-primary font-medium">{domainStatus.message}</span>
+                          <span className="text-[11px] text-secondary font-medium">{domainStatus.message}</span>
                         )}
                         {domainStatus.state === 'taken' && (
-                          <span className="text-[11px] text-secondary font-medium">{domainStatus.message}</span>
+                          <span className="text-[11px] text-primary font-medium">{domainStatus.message}</span>
                         )}
                         {domainStatus.state === 'invalid' && (
-                          <span className="text-[11px] text-secondary font-medium">{domainStatus.message}</span>
+                          <span className="text-[11px] text-primary font-medium">{domainStatus.message}</span>
                         )}
                         {isSubdomainClaimed && (
-                          <span className="text-[11px] font-semibold text-primary">
+                          <span className="text-[11px] font-semibold text-secondary">
                             {__t("Subdomain Claimed")}{":"}{' '}{subdomain}.{baseDomain}
                           </span>
                         )}
@@ -1971,7 +1976,7 @@ export default function CreateWebsitePage() {
                             setIsSubdomainClaimed(true);
                             setCreateError('');
                           }}
-                          className="px-3 py-1 rounded bg-primary hover:bg-primary text-white font-semibold text-xs cursor-pointer"
+                          className="magic-btn-primary !py-1 !px-3 text-xs cursor-pointer"
                         >
                           {__t("Claim This Subdomain")}</button>
                       )}
@@ -1980,7 +1985,7 @@ export default function CreateWebsitePage() {
                         <button
                           type="button"
                           onClick={() => setIsSubdomainClaimed(false)}
-                          className="text-[11px] text-slate-500 hover:text-slate-800 underline cursor-pointer"
+                          className="text-[11px] text-fg-muted hover:text-fg underline cursor-pointer"
                         >
                           {__t("Change Subdomain")}</button>
                       )}
@@ -1988,39 +1993,39 @@ export default function CreateWebsitePage() {
                   </div>
                 </div>
 
-                <div className="p-3 rounded border border-slate-200 bg-slate-50 text-[11px] text-slate-600">
+                <div className="p-3.5 rounded-xl border border-border bg-surface-muted text-[11px] text-fg-muted">
                   {__t("Need your own domain (e.g., school.edu.bd)? After provisioning this website with a subdomain, open Edit Website → Domains & DNS to add and verify DNS records for your custom domain.")}</div>
 
-                <div className="p-3.5 rounded border border-slate-200 bg-slate-50/70 space-y-2">
-                  <div className="font-semibold text-xs text-slate-900 border-b border-slate-200 pb-1">
+                <div className="p-4 rounded-xl border border-border bg-surface-muted space-y-2">
+                  <div className="font-semibold text-xs text-fg border-b border-border pb-1.5">
                     {__t("Provisioning Summary")}</div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
                     <div>
-                      <span className="text-slate-500 block">{__t("Institution")}</span>
-                      <span className="text-slate-900 font-medium">{name}</span>
+                      <span className="text-fg-subtle block">{__t("Institution")}</span>
+                      <span className="text-fg font-medium">{name}</span>
                     </div>
                     <div>
-                      <span className="text-slate-500 block">{__t("Subdomain")}</span>
+                      <span className="text-fg-subtle block">{__t("Subdomain")}</span>
                       <span className="text-primary font-mono font-medium">{subdomain}.{baseDomain}</span>
                     </div>
                     <div>
-                      <span className="text-slate-500 block">{__t("Primary Hierarchy")}</span>
-                      <span className="text-slate-900 font-mono font-medium">{hierarchyConfig.hierarchy_type}</span>
+                      <span className="text-fg-subtle block">{__t("Primary Hierarchy")}</span>
+                      <span className="text-fg font-mono font-medium">{hierarchyConfig.hierarchy_type}</span>
                     </div>
                     <div>
-                      <span className="text-slate-500 block">{__t("Linked Plan")}</span>
-                      <span className="text-slate-900 font-medium">{selectedSub?.package_name || 'Active Plan'}</span>
+                      <span className="text-fg-subtle block">{__t("Linked Plan")}</span>
+                      <span className="text-fg font-medium">{selectedSub?.package_name || 'Active Plan'}</span>
                     </div>
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-slate-200 flex items-center justify-between">
-                  <button type="button" onClick={() => setCurrentStep(3)} className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium text-xs cursor-pointer">
+                <div className="pt-4 border-t border-border flex items-center justify-between">
+                  <button type="button" onClick={() => setCurrentStep(3)} className="magic-btn-secondary !py-1.5 text-xs cursor-pointer">
                     {"← "}{__t("Back to Academic Hierarchy")}</button>
                   <button
                     type="submit"
                     disabled={creating || !isSubdomainClaimed}
-                    className="px-5 py-2 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs cursor-pointer disabled:opacity-50"
+                    className="magic-btn-primary !py-2 !px-5 text-xs cursor-pointer disabled:opacity-50"
                   >
                     {creating ? 'Creating Website...' : 'Create Website'}
                   </button>

@@ -43,7 +43,7 @@ export default function DeveloperNotificationsPage() {
     <NotificationsPageView
       title={t("Developer Notifications")}
       subtitle="Real-time alerts for allowed modules: support messages, live chats, sprint tasks, payments, subscriptions, and internal team chats."
-      apiUrl={devId ? '/api/marketing/developer/notifications' : null}
+      apiUrl={devId ? '/api/developer/notifications' : null}
       room={devId ? `developer:${devId}` : null}
       socketEvent="developer:notification"
       storageKey={`dev_${devId || 'guest'}`}

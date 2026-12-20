@@ -44,7 +44,7 @@ export default function SingleLiveChatPage() {
             if (showLoading)
                 setLoading(true);
             setError('');
-            const res = await fetch(`/api/marketing/developer/live_chats?chatId=${chatId}`);
+            const res = await fetch(`/api/developer/live_chats?chatId=${chatId}`);
             const data = await res.json();
             if (data.success && data.chat) {
                 setChat(data.chat);
@@ -69,7 +69,7 @@ export default function SingleLiveChatPage() {
     }, [chatId]);
     const fetchAllChats = useCallback(async () => {
         try {
-            const res = await fetch('/api/marketing/developer/live_chats');
+            const res = await fetch('/api/developer/live_chats');
             const data = await res.json();
             if (data.success && Array.isArray(data.records)) {
                 setAllChats(data.records);
@@ -135,7 +135,7 @@ export default function SingleLiveChatPage() {
         setReplyMessage('');
         setSendingReply(true);
         try {
-            const res = await fetch('/api/marketing/developer/live_chats', {
+            const res = await fetch('/api/developer/live_chats', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -178,7 +178,7 @@ export default function SingleLiveChatPage() {
             return;
         setStatusLoading(true);
         try {
-            const res = await fetch('/api/marketing/developer/live_chats', {
+            const res = await fetch('/api/developer/live_chats', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -209,7 +209,7 @@ export default function SingleLiveChatPage() {
         setAssignLoading(true);
         try {
             const devId = developerId ? Number(developerId) : null;
-            const res = await fetch('/api/marketing/developer/live_chats', {
+            const res = await fetch('/api/developer/live_chats', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -245,7 +245,7 @@ export default function SingleLiveChatPage() {
         
         setDeleting(true);
         try {
-            const res = await fetch(`/api/marketing/developer/live_chats?id=${chatId}`, {
+            const res = await fetch(`/api/developer/live_chats?id=${chatId}`, {
                 method: 'DELETE',
             });
             const data = await res.json();

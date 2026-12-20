@@ -70,7 +70,7 @@ export default function SubscriptionDetailsPage({ params }: any) {
         try {
             setLoading(true);
             setError(null);
-            const res = await fetch(`/api/marketing/developer/subscriptions/${subId}`);
+            const res = await fetch(`/api/developer/subscriptions/${subId}`);
             const json = await res.json();
             if (json.success) {
                 setData(json);
@@ -116,7 +116,7 @@ export default function SubscriptionDetailsPage({ params }: any) {
         let ignore = false;
         if (!isAuthorized || !subId)
             return;
-        fetch(`/api/marketing/developer/subscriptions/${subId}`)
+        fetch(`/api/developer/subscriptions/${subId}`)
             .then((res: any) => res.json())
             .then((json: any) => {
             if (!ignore) {
@@ -167,7 +167,7 @@ export default function SubscriptionDetailsPage({ params }: any) {
         e.preventDefault();
         setRenewalSubmitting(true);
         try {
-            const res = await fetch(`/api/marketing/developer/subscriptions/${subId}`, {
+            const res = await fetch(`/api/developer/subscriptions/${subId}`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -210,7 +210,7 @@ export default function SubscriptionDetailsPage({ params }: any) {
             return;
         setWebsiteUpdating(true);
         try {
-            const res = await fetch(`/api/marketing/developer/websites/${targetWebsiteId}`, {
+            const res = await fetch(`/api/developer/websites/${targetWebsiteId}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -237,7 +237,7 @@ export default function SubscriptionDetailsPage({ params }: any) {
     const handleLinkWebsite = async (selectedWebId: any) => {
         setLinkingWebsite(true);
         try {
-            const res = await fetch(`/api/marketing/developer/subscriptions/${subId}`, {
+            const res = await fetch(`/api/developer/subscriptions/${subId}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -264,7 +264,7 @@ export default function SubscriptionDetailsPage({ params }: any) {
     };
     const handleUpdateStatus = async (newStatus: any) => {
         try {
-            const res = await fetch(`/api/marketing/developer/subscriptions/${subId}`, {
+            const res = await fetch(`/api/developer/subscriptions/${subId}`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -287,7 +287,7 @@ export default function SubscriptionDetailsPage({ params }: any) {
     };
     const handleSettlePayment = async (paymentId: any) => {
         try {
-            const res = await fetch(`/api/marketing/developer/subscriptions/${subId}`, {
+            const res = await fetch(`/api/developer/subscriptions/${subId}`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -310,7 +310,7 @@ export default function SubscriptionDetailsPage({ params }: any) {
     };
     const handleToggleAutoRenew = async () => {
         try {
-            const res = await fetch(`/api/marketing/developer/subscriptions/${subId}`, {
+            const res = await fetch(`/api/developer/subscriptions/${subId}`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ action: 'toggle_cancel' }),
