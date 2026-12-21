@@ -2942,6 +2942,31 @@ CREATE OR REPLACE TRIGGER update_website_inventory_items_updated_at
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ----------------------------------------------------------------------------
+-- 42B. WEBSITE INVENTORY SUPPLIERS TABLE
+-- Vendor & supplier registry for purchases and institutional procurement
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_inventory_suppliers (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    name VARCHAR(255) NOT NULL,
+    company_name VARCHAR(255),
+    phone VARCHAR(60),
+    email VARCHAR(255),
+    address TEXT,
+    category VARCHAR(100) DEFAULT 'general',
+    tax_id VARCHAR(100),
+    notes TEXT,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_website_inv_suppliers_web ON website_inventory_suppliers(website_id, is_active);
+CREATE OR REPLACE TRIGGER update_website_inventory_suppliers_updated_at
+    BEFORE UPDATE ON website_inventory_suppliers
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- ----------------------------------------------------------------------------
 -- 43. WEBSITE INVENTORY STOCKS TABLE
 -- Stock in/out transactions, departmental distribution & inventory audits
 -- ----------------------------------------------------------------------------
@@ -2949,17 +2974,58 @@ CREATE TABLE IF NOT EXISTS website_inventory_stocks (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     item_id BIGINT NOT NULL REFERENCES website_inventory_items(id) ON DELETE CASCADE,
+    supplier_id BIGINT REFERENCES website_inventory_suppliers(id) ON DELETE SET NULL,
+    expense_id BIGINT,
     transaction_type VARCHAR(50) NOT NULL CHECK (transaction_type IN ('purchase_in', 'issue_out', 'damage_loss', 'adjustment_return')),
     quantity INT NOT NULL,
     unit_cost NUMERIC(12,2) DEFAULT 0.00,
     total_cost NUMERIC(12,2) DEFAULT 0.00,
     issued_to_type VARCHAR(50),
     issued_to_id BIGINT,
+    recorded_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     notes TEXT,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS idx_website_inventory_stocks_item_id ON website_inventory_stocks(item_id);
 CREATE INDEX IF NOT EXISTS idx_website_inventory_stocks_website_id ON website_inventory_stocks(website_id);
+
+-- ----------------------------------------------------------------------------
+-- 43B. WEBSITE PURCHASE EXPENSES TABLE
+-- Institutional purchases & operational expenses paid strictly from a selected fund (gateway/cash counter)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_purchase_expenses (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    expense_no VARCHAR(80) NOT NULL,
+    title VARCHAR(255) NOT NULL,
+    category VARCHAR(80) NOT NULL DEFAULT 'inventory_purchase',
+    supplier_id BIGINT REFERENCES website_inventory_suppliers(id) ON DELETE SET NULL,
+    item_id BIGINT REFERENCES website_inventory_items(id) ON DELETE SET NULL,
+    quantity INT DEFAULT 0,
+    unit_cost NUMERIC(12, 2) DEFAULT 0.00,
+    total_amount NUMERIC(14, 2) NOT NULL DEFAULT 0.00 CHECK (total_amount >= 0),
+    paid_amount NUMERIC(14, 2) NOT NULL DEFAULT 0.00 CHECK (paid_amount >= 0),
+    currency VARCHAR(10) NOT NULL DEFAULT 'BDT',
+    payment_status VARCHAR(30) NOT NULL DEFAULT 'unpaid' CHECK (payment_status IN ('unpaid', 'partially_paid', 'paid')),
+    gateway_account_id BIGINT REFERENCES website_payment_gateway_accounts(id) ON DELETE SET NULL,
+    fund_name VARCHAR(150),
+    reference_no VARCHAR(150),
+    expense_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    due_date DATE,
+    paid_at TIMESTAMPTZ,
+    notes TEXT,
+    created_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
+    paid_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_website_purchase_expenses_no UNIQUE (website_id, expense_no)
+);
+CREATE INDEX IF NOT EXISTS idx_ws_purch_exp_web_status ON website_purchase_expenses(website_id, payment_status, expense_date DESC);
+CREATE INDEX IF NOT EXISTS idx_ws_purch_exp_fund ON website_purchase_expenses(website_id, gateway_account_id);
+CREATE INDEX IF NOT EXISTS idx_ws_purch_exp_sup ON website_purchase_expenses(website_id, supplier_id);
+CREATE OR REPLACE TRIGGER update_website_purchase_expenses_updated_at
+    BEFORE UPDATE ON website_purchase_expenses
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ============================================================================
 -- SUBSECTION 13.8: SECURITY, WEBHOOKS & AUDIT

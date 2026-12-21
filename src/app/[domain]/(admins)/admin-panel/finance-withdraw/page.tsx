@@ -107,28 +107,79 @@ export default function AdminFinanceWithdrawPage() {
           {t("Withdraw Transactions")}{" →"}</Link>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         {Object.entries(balancesByCurrency).map(([curr, bal]: [string, any]) => (
           <React.Fragment key={curr}>
-            <div className="bg-surface border border-border rounded-xl p-4">
-              <p className="text-[11px] uppercase font-semibold text-fg-subtle">Available ({curr})</p>
-              <p className="text-xl font-bold text-primary mt-1 font-mono">{curr} {Number(bal.available || 0).toFixed(2)}</p>
+            <div className="bg-surface border border-primary/30 rounded-xl p-4">
+              <p className="text-[11px] uppercase font-semibold text-fg-subtle">{t("Total Balance")} ({curr})</p>
+              <p className="text-lg font-bold text-primary mt-1 font-mono tabular-nums">{curr} {Number(bal.available || 0).toFixed(2)}</p>
             </div>
             <div className="bg-surface border border-border rounded-xl p-4">
-              <p className="text-[11px] uppercase font-semibold text-fg-subtle">Pending Withdraws ({curr})</p>
-              <p className="text-xl font-bold text-secondary mt-1 font-mono">{curr} {Number(bal.pending || 0).toFixed(2)}</p>
+              <p className="text-[11px] uppercase font-semibold text-fg-subtle">{t("Online Withdrawable")} ({curr})</p>
+              <p className="text-lg font-bold text-fg mt-1 font-mono tabular-nums">{curr} {Number(bal.online_available ?? bal.available ?? 0).toFixed(2)}</p>
             </div>
             <div className="bg-surface border border-border rounded-xl p-4">
-              <p className="text-[11px] uppercase font-semibold text-fg-subtle">Total Withdrawn ({curr})</p>
-              <p className="text-xl font-bold text-fg mt-1 font-mono">{curr} {Number(bal.withdrawn || 0).toFixed(2)}</p>
+              <p className="text-[11px] uppercase font-semibold text-fg-subtle">{t("Cash Counter")} ({curr})</p>
+              <p className="text-lg font-bold text-fg mt-1 font-mono tabular-nums">{curr} {Number(bal.cash_counter_balance || 0).toFixed(2)}</p>
+            </div>
+            <div className="bg-surface border border-border rounded-xl p-4">
+              <p className="text-[11px] uppercase font-semibold text-fg-subtle">{t("Purchase Expenses")} ({curr})</p>
+              <p className="text-lg font-bold text-secondary mt-1 font-mono tabular-nums">{curr} {Number(bal.purchase_expenses || 0).toFixed(2)}</p>
+            </div>
+            <div className="bg-surface border border-border rounded-xl p-4">
+              <p className="text-[11px] uppercase font-semibold text-fg-subtle">{t("Pending Withdraws")} ({curr})</p>
+              <p className="text-lg font-bold text-secondary mt-1 font-mono tabular-nums">{curr} {Number(bal.pending || 0).toFixed(2)}</p>
+            </div>
+            <div className="bg-surface border border-border rounded-xl p-4">
+              <p className="text-[11px] uppercase font-semibold text-fg-subtle">{t("Total Withdrawn")} ({curr})</p>
+              <p className="text-lg font-bold text-fg mt-1 font-mono tabular-nums">{curr} {Number(bal.withdrawn || 0).toFixed(2)}</p>
             </div>
           </React.Fragment>
         ))}
         {Object.keys(balancesByCurrency).length === 0 && !loading && (
-          <div className="sm:col-span-3 bg-surface border border-border rounded-xl p-5 text-xs text-fg-subtle text-center">
+          <div className="col-span-full bg-surface border border-border rounded-xl p-5 text-xs text-fg-subtle text-center">
             {t("No payment gateway accounts configured yet. Add a gateway under View Payments → Payment Gateways.")}</div>
         )}
       </div>
+
+      {accounts.length > 0 && (
+        <div className="bg-surface border border-border rounded-xl overflow-hidden">
+          <div className="px-4 py-3 border-b border-border flex items-center justify-between">
+            <h2 className="text-sm font-bold text-fg">{t("Account Balances Available for Withdraw")}</h2>
+            <span className="text-xs text-fg-subtle">{accounts.length} {t("accounts")}</span>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-border bg-surface-muted text-[11px] uppercase text-fg-subtle">
+                <tr>
+                  <th className="px-4 py-2.5">{t("Account")}</th>
+                  <th className="px-4 py-2.5">{t("Gateway")}</th>
+                  <th className="px-4 py-2.5 text-right">{t("Available Balance")}</th>
+                  <th className="px-4 py-2.5 text-right">{t("Pending Withdraw")}</th>
+                  <th className="px-4 py-2.5 text-right">{t("Total Withdrawn")}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {accounts.map((acc: any) => (
+                  <tr key={acc.id} className="hover:bg-surface-hover">
+                    <td className="px-4 py-2.5 font-semibold text-fg">{acc.account_name}</td>
+                    <td className="px-4 py-2.5 uppercase font-mono text-[11px] text-fg-muted">{acc.gateway_code}</td>
+                    <td className="px-4 py-2.5 text-right font-mono font-bold text-primary tabular-nums">
+                      {acc.currency} {Number(acc.available_balance || 0).toFixed(2)}
+                    </td>
+                    <td className="px-4 py-2.5 text-right font-mono text-secondary tabular-nums">
+                      {acc.currency} {Number(acc.pending_withdrawal || 0).toFixed(2)}
+                    </td>
+                    <td className="px-4 py-2.5 text-right font-mono text-fg tabular-nums">
+                      {acc.currency} {Number(acc.total_withdrawn || 0).toFixed(2)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       <form onSubmit={handleSubmit} className="bg-surface border border-border rounded-xl p-5 space-y-4">
         <h2 className="text-sm font-bold text-fg">{t("Submit Withdrawal Request")}</h2>

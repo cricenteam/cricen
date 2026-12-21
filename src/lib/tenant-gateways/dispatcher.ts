@@ -205,6 +205,13 @@ export async function resolveTenantGatewayForTask(
 }
 
 export async function testGatewayAccount(gatewayCode: string, credentials: any, environment = 'sandbox'): Promise<any> {
+  if (gatewayCode === 'cash_counter') {
+    return {
+      success: true,
+      gateway: 'cash_counter',
+      message: 'Cash Counter Fund is active and ready for counter collections, purpose routing, and purchase expenses.',
+    };
+  }
   const driver = GATEWAY_DRIVERS[gatewayCode];
   if (!driver || typeof driver.testConnection !== 'function') {
     return { success: false, message: `No driver available for gateway code: ${gatewayCode}` };
@@ -259,6 +266,10 @@ export async function initiatePayment({
     isPublicCheckout,
     allowUnassignedDefault,
   });
+
+  if (account.gateway_code === 'cash_counter') {
+    throw new Error('This fee is currently routed to Campus Cash Counter. Please settle your payment directly at the campus Cash Counter Desk.');
+  }
 
   const driver = GATEWAY_DRIVERS[account.gateway_code];
   if (!driver || typeof driver.createPayment !== 'function') {

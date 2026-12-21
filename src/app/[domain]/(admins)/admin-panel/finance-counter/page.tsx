@@ -13,11 +13,15 @@ export default function AdminFinanceCounterPage() {
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [paymentMethod, setPaymentMethod] = useState('cash');
+  const [gatewayAccountId, setGatewayAccountId] = useState('');
   const [referenceNo, setReferenceNo] = useState('');
   const [notes, setNotes] = useState('');
   const [actor, setActor] = useState<any>(null);
   const [dues, setDues] = useState<any[]>([]);
   const [recentCollections, setRecentCollections] = useState<any[]>([]);
+  const [accounts, setAccounts] = useState<any[]>([]);
+  const [balancesByCurrency, setBalancesByCurrency] = useState<Record<string, any>>({});
+  const [websiteCurrency, setWebsiteCurrency] = useState('BDT');
   const [lastReceipt, setLastReceipt] = useState<any>(null);
 
   const loadCounter = useCallback(async (qParam = search, catParam = categoryFilter) => {
@@ -32,6 +36,14 @@ export default function AdminFinanceCounterPage() {
       setActor(data.actor || null);
       setDues(data.dues || []);
       setRecentCollections(data.recentCollections || []);
+      const accs = data.accounts || [];
+      setAccounts(accs);
+      setBalancesByCurrency(data.balancesByCurrency || {});
+      setWebsiteCurrency(data.websiteCurrency || 'BDT');
+      const defCounter = accs.find((a: any) => a.gateway_code === 'cash_counter') || accs[0];
+      if (defCounter) {
+        setGatewayAccountId((prev) => prev || String(defCounter.id));
+      }
     } catch (err: any) {
       toast.error(err.message);
     } finally {
@@ -59,6 +71,7 @@ export default function AdminFinanceCounterPage() {
           category: due.category,
           invoice_id: due.payment_id || due.id,
           applicant_id: due.applicant_id || undefined,
+          gateway_account_id: gatewayAccountId ? Number(gatewayAccountId) : undefined,
           payment_method: paymentMethod,
           reference_no: referenceNo.trim() || undefined,
           notes: notes.trim() || undefined,
@@ -94,6 +107,27 @@ export default function AdminFinanceCounterPage() {
         )}
       </div>
 
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="bg-surface border border-primary/30 rounded-xl p-4">
+          <p className="text-[11px] uppercase font-semibold text-fg-subtle">{__t("Total Balance")} ({websiteCurrency})</p>
+          <p className="text-lg font-bold text-primary mt-1 font-mono tabular-nums">
+            {websiteCurrency} {Number(balancesByCurrency[websiteCurrency]?.available || 0).toFixed(2)}
+          </p>
+        </div>
+        <div className="bg-surface border border-border rounded-xl p-4">
+          <p className="text-[11px] uppercase font-semibold text-fg-subtle">{__t("Cash Counter Balance")}</p>
+          <p className="text-lg font-bold text-fg mt-1 font-mono tabular-nums">
+            {websiteCurrency} {Number(balancesByCurrency[websiteCurrency]?.cash_counter_balance || 0).toFixed(2)}
+          </p>
+        </div>
+        <div className="bg-surface border border-border rounded-xl p-4">
+          <p className="text-[11px] uppercase font-semibold text-fg-subtle">{__t("Online Withdrawable Balance")}</p>
+          <p className="text-lg font-bold text-fg mt-1 font-mono tabular-nums">
+            {websiteCurrency} {Number(balancesByCurrency[websiteCurrency]?.online_available || 0).toFixed(2)}
+          </p>
+        </div>
+      </div>
+
       <form onSubmit={handleSearch} className="bg-surface border border-border rounded-xl p-4 space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
           <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={__t("Search Student ID, Roll, Applicant No, Learner Email, Invoice No...")} className="sm:col-span-2 px-3.5 py-2 rounded-lg border border-border bg-surface text-xs text-fg" />
@@ -110,7 +144,15 @@ export default function AdminFinanceCounterPage() {
             {__t("Search Pending Dues")}</button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-border">
+        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2 border-t border-border">
+          <select value={gatewayAccountId} onChange={(e) => setGatewayAccountId(e.target.value)} className="px-3 py-2 rounded-lg border border-border bg-surface text-xs text-fg">
+            <option value="">{__t("Auto Cash Counter Fund")}</option>
+            {accounts.map((acc: any) => (
+              <option key={acc.id} value={acc.id}>
+                {acc.account_name} ({acc.gateway_code} • {acc.currency} {Number(acc.available_balance || 0).toFixed(2)})
+              </option>
+            ))}
+          </select>
           <select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)} className="px-3 py-2 rounded-lg border border-border bg-surface text-xs text-fg">
             <option value="cash">{__t("Counter Cash")}</option>
             <option value="bank_deposit">{__t("Bank Deposit Slip")}</option>

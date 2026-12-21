@@ -4,6 +4,7 @@ import { decryptCredentials } from '../tenant-gateways/crypto';
 import { initiatePayment as dispatchRealGatewayPayment } from '../tenant-gateways/dispatcher';
 
 export const SUPPORTED_GATEWAYS = [
+  'cash_counter',
   'paystation',
   'sslcommerz',
   'bkash',
@@ -112,6 +113,7 @@ export const DEFAULT_CURRENCY_LIST = [
 ];
 
 export const GATEWAY_CURRENCY_SUPPORT: Record<string, string[]> = {
+  cash_counter: ['BDT', 'USD', 'EUR', 'GBP', 'AUD', 'CAD', 'INR', 'SAR', 'AED', 'MYR', 'SGD'],
   paystation: ['BDT', 'USD', 'EUR', 'GBP', 'AUD', 'CAD'],
   bkash: ['BDT'],
   nagad: ['BDT'],
@@ -260,7 +262,9 @@ export async function verifyAdminPaymentAccess(
     const hasAllowance =
       (await hasTenantModuleAllowance(website, targetModule)) ||
       (targetModule === 'fees' ? await hasTenantModuleAllowance(website, 'accounting') : false) ||
-      (targetModule.startsWith('finance-') ? await hasTenantModuleAllowance(website, 'fees') : false);
+      (targetModule === 'accounting' ? await hasTenantModuleAllowance(website, 'fees') : false) ||
+      (targetModule.startsWith('finance-') ? (await hasTenantModuleAllowance(website, 'fees')) || (await hasTenantModuleAllowance(website, 'accounting')) : false) ||
+      (targetModule.startsWith('inventory-') ? (await hasTenantModuleAllowance(website, 'accounting')) || (await hasTenantModuleAllowance(website, 'fees')) : false);
 
     if (!hasAllowance) {
       return {
@@ -283,7 +287,9 @@ export async function verifyAdminPaymentAccess(
       const hasPerm =
         hasAdminModulePermission(adminSession, targetModule, action) ||
         (targetModule === 'fees' && hasAdminModulePermission(adminSession, 'accounting', action)) ||
-        (targetModule.startsWith('finance-') && hasAdminModulePermission(adminSession, 'fees', action)) ||
+        (targetModule === 'accounting' && hasAdminModulePermission(adminSession, 'fees', action)) ||
+        (targetModule.startsWith('finance-') && (hasAdminModulePermission(adminSession, 'fees', action) || hasAdminModulePermission(adminSession, 'accounting', action))) ||
+        (targetModule.startsWith('inventory-') && (hasAdminModulePermission(adminSession, 'accounting', action) || hasAdminModulePermission(adminSession, 'fees', action))) ||
         (targetModule.startsWith('payment-') && hasAdminModulePermission(adminSession, 'fees', action)) ||
         ((targetModule === 'configure-payments' || targetModule === 'settings') &&
           (hasAdminModulePermission(adminSession, 'configure-payments', action) ||
@@ -1218,5 +1224,276 @@ export async function processSecureAdmissionFeePayment({
       redirect_url: `/admission/upload/${applicant.id}`,
       payment_date: new Date().toISOString()
     }
+  };
+}
+
+/**
+ * Ensures the Cash Counter gateway exists in `website_payment_gateways` and that the
+ * website has at least one active Cash Counter fund account (marked default if no other
+ * default account exists, and assigned as default `all_fees` route if unassigned).
+ */
+export async function ensureDefaultCashCounterAccount(
+  websiteId: number | string,
+  clientOrDb: any = null,
+  websiteCurrency: string = 'BDT'
+): Promise<any> {
+  const exec = (text: string, params?: any[]) =>
+    clientOrDb ? clientOrDb.query(text, params) : queryDb(text, params);
+
+  await exec(
+    `INSERT INTO website_payment_gateways (
+       code, name, category, description, logo_icon, website_url,
+       supported_currencies, credential_schema, is_active
+     ) VALUES (
+       'cash_counter',
+       'Cash Counter (Default Fund)',
+       'cash_counter',
+       'Physical campus cash counter desk and default internal fund. Can be assigned for any fee purpose, receives counter collections, funds purchase expenses, and tracks balances.',
+       '/icons/gateways/cash-counter.svg',
+       '',
+       ARRAY['BDT', 'USD', 'EUR', 'GBP', 'AUD', 'CAD', 'INR', 'SAR', 'AED', 'MYR', 'SGD']::varchar[],
+       '[]'::jsonb,
+       TRUE
+     )
+     ON CONFLICT (code) DO UPDATE SET
+       is_active = TRUE,
+       supported_currencies = EXCLUDED.supported_currencies`
+  ).catch(() => {});
+
+  const existing = await exec(
+    `SELECT * FROM website_payment_gateway_accounts
+     WHERE website_id = $1 AND gateway_code = 'cash_counter'
+     ORDER BY is_default DESC, is_active DESC, id ASC
+     LIMIT 1`,
+    [websiteId]
+  );
+  if (existing.rows.length > 0) {
+    return existing.rows[0];
+  }
+
+  const defCheck = await exec(
+    `SELECT id FROM website_payment_gateway_accounts WHERE website_id = $1 AND is_default = TRUE LIMIT 1`,
+    [websiteId]
+  );
+  const makeDefault = defCheck.rows.length === 0;
+  const cleanCurrency = String(websiteCurrency || 'BDT').toUpperCase().trim() || 'BDT';
+
+  const ins = await exec(
+    `INSERT INTO website_payment_gateway_accounts (
+       website_id, gateway_code, account_name, account_number, account_type,
+       environment, currency, payout_details, credentials,
+       available_balance, pending_escrow_balance, total_platform_fees_paid,
+       is_active, is_default, is_verified, notes
+     ) VALUES (
+       $1, 'cash_counter', 'Main Cash Counter', 'COUNTER-01', 'cash_counter',
+       'live', $2, '{}'::jsonb, '{}'::jsonb,
+       0.00, 0.00, 0.00,
+       TRUE, $3, TRUE, 'Default campus cash counter fund'
+     )
+     RETURNING *`,
+    [websiteId, cleanCurrency, makeDefault]
+  );
+  const created = ins.rows[0];
+
+  const routeCheck = await exec(
+    `SELECT id FROM website_payment_purpose_assignments WHERE website_id = $1 AND purpose = 'all_fees' AND is_active = TRUE LIMIT 1`,
+    [websiteId]
+  );
+  if (routeCheck.rows.length === 0) {
+    await exec(
+      `INSERT INTO website_payment_purpose_assignments (
+         website_id, purpose, hostel_id, title, description,
+         gateway_account_id, is_primary, priority, is_active,
+         allow_student_portal, allow_public_checkout
+       ) VALUES (
+         $1, 'all_fees', NULL, 'Cash Counter (Default)', 'Default counter settlement route',
+         $2, TRUE, 0, TRUE, FALSE, FALSE
+       )
+       ON CONFLICT (website_id, purpose, COALESCE(hostel_id, 0), gateway_account_id) DO NOTHING`,
+      [websiteId, created.id]
+    ).catch(() => {});
+  }
+
+  return created;
+}
+
+/**
+ * Resolves the target Cash Counter / Fund account for counter fee collections.
+ */
+export async function resolveCashCounterAccount(
+  clientOrDb: any,
+  websiteId: number | string,
+  purpose: string = 'all_fees',
+  preferredAccountId: number | string | null = null,
+  websiteCurrency: string = 'BDT'
+): Promise<any> {
+  const exec = (text: string, params?: any[]) =>
+    clientOrDb ? clientOrDb.query(text, params) : queryDb(text, params);
+
+  await ensureDefaultCashCounterAccount(websiteId, clientOrDb, websiteCurrency);
+
+  if (preferredAccountId) {
+    const picked = await exec(
+      `SELECT * FROM website_payment_gateway_accounts
+       WHERE id = $1 AND website_id = $2 AND is_active = TRUE
+       LIMIT 1`,
+      [Number(preferredAccountId), websiteId]
+    );
+    if (picked.rows.length > 0) return picked.rows[0];
+  }
+
+  const assigned = await exec(
+    `SELECT ga.*
+     FROM website_payment_purpose_assignments pa
+     JOIN website_payment_gateway_accounts ga ON ga.id = pa.gateway_account_id
+     WHERE pa.website_id = $1
+       AND pa.is_active = TRUE
+       AND ga.is_active = TRUE
+       AND ga.gateway_code = 'cash_counter'
+       AND pa.purpose IN ($2, 'all_fees')
+     ORDER BY
+       CASE WHEN pa.purpose = $2 THEN 1 ELSE 2 END,
+       COALESCE(pa.is_primary, FALSE) DESC,
+       COALESCE(pa.priority, 0) ASC,
+       ga.is_default DESC,
+       ga.id ASC
+     LIMIT 1`,
+    [websiteId, purpose]
+  );
+  if (assigned.rows.length > 0) return assigned.rows[0];
+
+  const fallback = await exec(
+    `SELECT * FROM website_payment_gateway_accounts
+     WHERE website_id = $1 AND is_active = TRUE
+     ORDER BY
+       CASE WHEN gateway_code = 'cash_counter' THEN 0 ELSE 1 END,
+       is_default DESC,
+       id ASC
+     LIMIT 1`,
+    [websiteId]
+  );
+  return fallback.rows[0] || null;
+}
+
+/**
+ * Returns unified total, cash counter, online withdrawable, escrow, and purchase expense
+ * balances grouped by currency along with all fund accounts.
+ */
+export async function getWebsiteFinanceBalances(
+  websiteId: number | string,
+  clientOrDb: any = null,
+  websiteCurrency: string = 'BDT'
+): Promise<{
+  accounts: any[];
+  balancesByCurrency: Record<string, {
+    available: number;
+    online_available: number;
+    cash_counter_balance: number;
+    escrow: number;
+    withdrawn: number;
+    pending: number;
+    purchase_expenses: number;
+    unpaid_expenses: number;
+    gross_collected: number;
+  }>;
+  websiteCurrency: string;
+}> {
+  const exec = (text: string, params?: any[]) =>
+    clientOrDb ? clientOrDb.query(text, params) : queryDb(text, params);
+
+  await ensureDefaultCashCounterAccount(websiteId, clientOrDb, websiteCurrency);
+
+  const [accountsRes, withdrawsRes, expensesRes, txRes] = await Promise.all([
+    exec(
+      `SELECT id, gateway_code, account_name, account_number, account_type,
+              environment, currency, payout_details,
+              available_balance, pending_escrow_balance, total_platform_fees_paid,
+              is_active, is_default, is_verified
+       FROM website_payment_gateway_accounts
+       WHERE website_id = $1
+       ORDER BY is_default DESC, CASE WHEN gateway_code = 'cash_counter' THEN 0 ELSE 1 END, id ASC`,
+      [websiteId]
+    ),
+    exec(
+      `SELECT currency, status, COALESCE(SUM(amount), 0)::numeric(14,2) AS total
+       FROM website_balance_withdraws
+       WHERE website_id = $1
+       GROUP BY currency, status`,
+      [websiteId]
+    ).catch(() => ({ rows: [] })),
+    exec(
+      `SELECT currency,
+              COALESCE(SUM(paid_amount), 0)::numeric(14,2) AS total_paid,
+              COALESCE(SUM(GREATEST(0, total_amount - paid_amount)), 0)::numeric(14,2) AS total_unpaid
+       FROM website_purchase_expenses
+       WHERE website_id = $1
+       GROUP BY currency`,
+      [websiteId]
+    ).catch(() => ({ rows: [] })),
+    exec(
+      `SELECT currency,
+              COALESCE(SUM(gross_amount) FILTER (WHERE status IN ('completed', 'successful')), 0)::numeric(14,2) AS gross_collected
+       FROM website_payment_transactions
+       WHERE website_id = $1
+       GROUP BY currency`,
+      [websiteId]
+    ).catch(() => ({ rows: [] })),
+  ]);
+
+  const balancesByCurrency: Record<string, any> = {};
+  const ensureCurr = (c: any) => {
+    const code = String(c || websiteCurrency || 'BDT').toUpperCase();
+    if (!balancesByCurrency[code]) {
+      balancesByCurrency[code] = {
+        available: 0,
+        online_available: 0,
+        cash_counter_balance: 0,
+        escrow: 0,
+        withdrawn: 0,
+        pending: 0,
+        purchase_expenses: 0,
+        unpaid_expenses: 0,
+        gross_collected: 0,
+      };
+    }
+    return balancesByCurrency[code];
+  };
+
+  for (const acc of accountsRes.rows) {
+    const b = ensureCurr(acc.currency);
+    const avail = Number(acc.available_balance || 0);
+    b.available = Number((b.available + avail).toFixed(2));
+    if (acc.gateway_code === 'cash_counter') {
+      b.cash_counter_balance = Number((b.cash_counter_balance + avail).toFixed(2));
+    } else {
+      b.online_available = Number((b.online_available + avail).toFixed(2));
+    }
+    b.escrow = Number((b.escrow + Number(acc.pending_escrow_balance || 0)).toFixed(2));
+  }
+
+  for (const w of withdrawsRes.rows) {
+    const b = ensureCurr(w.currency);
+    if (w.status === 'processed') {
+      b.withdrawn = Number((b.withdrawn + Number(w.total || 0)).toFixed(2));
+    } else if (w.status === 'pending' || w.status === 'approved') {
+      b.pending = Number((b.pending + Number(w.total || 0)).toFixed(2));
+    }
+  }
+
+  for (const ex of expensesRes.rows) {
+    const b = ensureCurr(ex.currency);
+    b.purchase_expenses = Number((b.purchase_expenses + Number(ex.total_paid || 0)).toFixed(2));
+    b.unpaid_expenses = Number((b.unpaid_expenses + Number(ex.total_unpaid || 0)).toFixed(2));
+  }
+
+  for (const tx of txRes.rows) {
+    const b = ensureCurr(tx.currency);
+    b.gross_collected = Number((b.gross_collected + Number(tx.gross_collected || 0)).toFixed(2));
+  }
+
+  return {
+    accounts: accountsRes.rows,
+    balancesByCurrency,
+    websiteCurrency: websiteCurrency || 'BDT',
   };
 }

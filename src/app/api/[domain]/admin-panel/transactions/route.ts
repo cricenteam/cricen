@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import pool from "@/lib/database/db";
-import { verifyAdminPaymentAccess } from "@/lib/database/paymentGateways";
+import { verifyAdminPaymentAccess, getWebsiteFinanceBalances } from "@/lib/database/paymentGateways";
 import {
   checkGatewayTransactionStatus,
   verifyAndSettleTransaction,
@@ -118,6 +118,8 @@ export async function GET(request: any, context: any) {
       [website.id]
     );
 
+    const balanceOverview = await getWebsiteFinanceBalances(website.id, client, website.currency || "BDT");
+
     const ledgerRes = await client.query(
       `SELECT
          l.id, l.entry_type, l.category, l.amount, l.balance_after,
@@ -141,7 +143,8 @@ export async function GET(request: any, context: any) {
         ...summaryRes.rows[0],
         total_student_headcount_deductions: studentDedSum.rows[0].total_student_headcount_deductions,
       },
-      merchantAccounts: accountsBal.rows,
+      merchantAccounts: balanceOverview.accounts,
+      balancesByCurrency: balanceOverview.balancesByCurrency,
       transactions: txRes.rows,
       platformFeeDeductions: deductionsRes.rows,
       merchantLedger: ledgerRes.rows,

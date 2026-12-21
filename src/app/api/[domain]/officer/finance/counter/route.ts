@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import pool, { queryDb } from 'src/lib/database/db';
-import { verifyAdminPaymentAccess } from 'src/lib/database/paymentGateways';
+import { verifyAdminPaymentAccess, resolveCashCounterAccount, getWebsiteFinanceBalances } from 'src/lib/database/paymentGateways';
 import { finalizeCourseEnrollmentSettlement, dispatchCourseSettlementNotifications } from 'src/lib/courses/settlement';
 import { invalidateAdmissionsCache, invalidateResidenceCache, invalidateExamsCache } from 'src/lib/redis/redisClient';
 
@@ -143,24 +143,29 @@ export async function GET(request: any, context: any) {
       ];
     }
 
-    const recentCounterRes = await queryDb(
-      `SELECT id, purpose, invoice_ref, payer_name, payer_email, payer_phone,
-              gross_amount, amount, currency, gateway_code, transaction_id,
-              collected_by_type, collected_by_id, collected_by_name,
-              collection_channel, counter_receipt_no, paid_at, created_at, notes
-       FROM website_payment_transactions
-       WHERE website_id = $1
-         AND (collection_channel LIKE 'counter_%' OR collected_by_type IS NOT NULL)
-       ORDER BY COALESCE(paid_at, created_at) DESC
-       LIMIT 60`,
-      [websiteId]
-    );
+    const [recentCounterRes, balanceOverview] = await Promise.all([
+      queryDb(
+        `SELECT id, purpose, invoice_ref, payer_name, payer_email, payer_phone,
+                gross_amount, amount, currency, gateway_code, gateway_account_id, transaction_id,
+                collected_by_type, collected_by_id, collected_by_name,
+                collection_channel, counter_receipt_no, paid_at, created_at, notes
+         FROM website_payment_transactions
+         WHERE website_id = $1
+           AND (collection_channel LIKE 'counter_%' OR collected_by_type IS NOT NULL)
+         ORDER BY COALESCE(paid_at, created_at) DESC
+         LIMIT 60`,
+        [websiteId]
+      ),
+      getWebsiteFinanceBalances(websiteId, null, auth.website.currency || 'BDT'),
+    ]);
 
     return NextResponse.json({
       success: true,
       actor: auth.actor,
       dues,
       recentCollections: recentCounterRes.rows,
+      accounts: balanceOverview.accounts,
+      balancesByCurrency: balanceOverview.balancesByCurrency,
       websiteCurrency: auth.website.currency || 'BDT',
     });
   } catch (error: any) {
@@ -187,6 +192,7 @@ export async function POST(request: any, context: any) {
       category,
       invoice_id,
       applicant_id,
+      gateway_account_id = null,
       payment_method = 'cash',
       reference_no = '',
       notes = '',
@@ -440,17 +446,40 @@ export async function POST(request: any, context: any) {
       throw new Error(`Unsupported category: ${category}`);
     }
 
-    await client.query(
+    const targetFund = await resolveCashCounterAccount(
+      client,
+      websiteId,
+      category,
+      gateway_account_id,
+      currency
+    );
+
+    let creditedBalanceAfter: number | null = null;
+    if (targetFund && settledAmount > 0) {
+      const balUpd = await client.query(
+        `UPDATE website_payment_gateway_accounts
+         SET available_balance = COALESCE(available_balance, 0) + $1,
+             updated_at = NOW()
+         WHERE id = $2 AND website_id = $3
+         RETURNING available_balance`,
+        [settledAmount, targetFund.id, websiteId]
+      );
+      creditedBalanceAfter = Number(balUpd.rows[0]?.available_balance || 0);
+    }
+
+    const txIns = await client.query(
       `INSERT INTO website_payment_transactions (
-         website_id, gateway_code, purpose, invoice_ref, student_id,
+         website_id, gateway_account_id, gateway_code, purpose, invoice_ref, student_id,
          payer_name, payer_email, payer_phone, gross_amount, amount, merchant_net_amount,
          currency, environment, transaction_id, gateway_reference, status, validation_status,
          collected_by_type, collected_by_id, collected_by_name, collection_channel, counter_receipt_no,
          paid_at, verified_at, validated_at, notes
-       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$9,$9,$10,'live',$11,'COUNTER-DESK','completed','valid',$12,$13,$14,$15,$16,NOW(),NOW(),NOW(),$17)`,
+       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$10,$10,$11,'live',$12,'COUNTER-DESK','completed','valid',$13,$14,$15,$16,$17,NOW(),NOW(),NOW(),$18)
+       RETURNING id`,
       [
         websiteId,
-        method,
+        targetFund ? targetFund.id : null,
+        targetFund?.gateway_code === 'cash_counter' && method === 'cash' ? 'cash_counter' : method,
         category,
         invoiceRef,
         studentId,
@@ -465,9 +494,29 @@ export async function POST(request: any, context: any) {
         actor.name,
         channel,
         receiptNo,
-        notes || `Manual counter settlement by ${actor.name} (${actor.type})`,
+        notes || `Manual counter settlement into ${targetFund?.account_name || 'Cash Counter'} by ${actor.name} (${actor.type})`,
       ]
     );
+
+    if (targetFund && settledAmount > 0 && creditedBalanceAfter !== null) {
+      await client.query(
+        `INSERT INTO website_merchant_payout_ledger (
+           website_id, gateway_account_id, entry_type, category, amount, balance_after,
+           currency, reference_type, reference_id, description, created_by_type, created_by_id
+         ) VALUES ($1,$2,'credit','counter_collection',$3,$4,$5,'website_payment_transaction',$6,$7,$8,$9)`,
+        [
+          websiteId,
+          targetFund.id,
+          settledAmount,
+          creditedBalanceAfter,
+          currency,
+          txIns.rows[0]?.id || null,
+          `Counter collection (${category}) ${invoiceRef} [${receiptNo}] by ${actor.name}`,
+          actor.type,
+          actor.id,
+        ]
+      );
+    }
 
     await client.query('COMMIT');
 
@@ -483,6 +532,9 @@ export async function POST(request: any, context: any) {
       invoice_ref: invoiceRef,
       amount: settledAmount,
       currency,
+      fund_name: targetFund?.account_name || 'Main Cash Counter',
+      gateway_account_id: targetFund?.id || null,
+      fund_balance_after: creditedBalanceAfter,
       collected_by: actor,
     });
   } catch (error: any) {

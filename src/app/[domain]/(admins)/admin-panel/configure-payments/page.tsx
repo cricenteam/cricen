@@ -18,6 +18,7 @@ import {
 import useTranslation from 'next-translate/useTranslation';
 
 const GATEWAY_NAMES: Record<string, string> = {
+  cash_counter: 'Institutional Cash Counter / Fund',
   paystation: 'PayStation Merchant Gateway',
   sslcommerz: 'SSLCommerz Payment Gateway',
   bkash: 'bKash Tokenized Checkout',
@@ -32,6 +33,7 @@ const GATEWAY_NAMES: Record<string, string> = {
 };
 
 const GATEWAY_BADGES: Record<string, string> = {
+  cash_counter: 'bg-primary/10 text-primary border-primary/20',
   paystation: 'bg-primary/10 text-primary border-primary/20',
   sslcommerz: 'bg-secondary/10 text-secondary-dark border-secondary/20',
   bkash: 'bg-primary/10 text-primary border-primary/20',
@@ -872,46 +874,54 @@ export default function ConfigurePaymentsPage() {
                 </div>
 
                 <div className="pt-3 border-t border-border space-y-3">
-                  <div className="flex items-center justify-between">
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-fg-muted text-fg">{__t("Merchant API Credentials")}</h4>
-                    <span className="text-[11px] font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded-full">
-                      {__t("AES-256-GCM")}</span>
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    {Array.isArray(activeGatewayObj?.credential_schema) &&
-                      activeGatewayObj.credential_schema.map((field: any) => {
-                        const isSecret = Boolean(field.secret);
-                        const isVisible = showSecrets[field.key];
-                        const currentVal = formData.credentials[field.key] || '';
-                        return (
-                          <div key={field.key}>
-                            <div className="flex justify-between items-center mb-1">
-                              <label className="block text-xs font-semibold text-fg-muted" htmlFor={`field_${field.key}`}>
-                                {field.label} {field.required && <span className="text-secondary">*</span>}
-                              </label>
-                              {isSecret && (
-                                <button
-                                  type="button"
-                                  onClick={() => toggleSecretVisibility(field.key)}
-                                  className="text-xs text-fg-subtle hover:text-fg flex items-center gap-1 cursor-pointer"
-                                >
-                                  {isVisible ? <FiEyeOff /> : <FiEye />}
-                                  <span>{isVisible ? 'Mask' : 'Reveal'}</span>
-                                </button>
-                              )}
-                            </div>
-                            <input
-                              id={`field_${field.key}`}
-                              type={isSecret && !isVisible ? 'password' : 'text'}
-                              required={field.required && formMode === 'create'}
-                              value={currentVal}
-                              onChange={(e) => handleCredentialChange(field.key, e.target.value)}
-                              className="w-full px-3 py-2 text-sm border border-border rounded-lg bg-surface text-fg font-mono"
-                            />
-                          </div>
-                        );
-                      })}
-                  </div>
+                  {formData.gateway_code === 'cash_counter' ? (
+                    <div className="p-3 rounded-lg bg-primary/5 border border-primary/20 text-xs text-fg-muted">
+                      {__t("Internal Cash Counter Fund — no external merchant API credentials are required. You can assign this counter to any fee purpose, make it the default fallback, receive manual counter collections, and fund purchase expenses.")}
+                    </div>
+                  ) : (
+                    <>
+                      <div className="flex items-center justify-between">
+                        <h4 className="text-xs font-bold uppercase tracking-wider text-fg-muted text-fg">{__t("Merchant API Credentials")}</h4>
+                        <span className="text-[11px] font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded-full">
+                          {__t("AES-256-GCM")}</span>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        {Array.isArray(activeGatewayObj?.credential_schema) &&
+                          activeGatewayObj.credential_schema.map((field: any) => {
+                            const isSecret = Boolean(field.secret);
+                            const isVisible = showSecrets[field.key];
+                            const currentVal = formData.credentials[field.key] || '';
+                            return (
+                              <div key={field.key}>
+                                <div className="flex justify-between items-center mb-1">
+                                  <label className="block text-xs font-semibold text-fg-muted" htmlFor={`field_${field.key}`}>
+                                    {field.label} {field.required && <span className="text-secondary">*</span>}
+                                  </label>
+                                  {isSecret && (
+                                    <button
+                                      type="button"
+                                      onClick={() => toggleSecretVisibility(field.key)}
+                                      className="text-xs text-fg-subtle hover:text-fg flex items-center gap-1 cursor-pointer"
+                                    >
+                                      {isVisible ? <FiEyeOff /> : <FiEye />}
+                                      <span>{isVisible ? 'Mask' : 'Reveal'}</span>
+                                    </button>
+                                  )}
+                                </div>
+                                <input
+                                  id={`field_${field.key}`}
+                                  type={isSecret && !isVisible ? 'password' : 'text'}
+                                  required={field.required && formMode === 'create'}
+                                  value={currentVal}
+                                  onChange={(e) => handleCredentialChange(field.key, e.target.value)}
+                                  className="w-full px-3 py-2 text-sm border border-border rounded-lg bg-surface text-fg font-mono"
+                                />
+                              </div>
+                            );
+                          })}
+                      </div>
+                    </>
+                  )}
                 </div>
 
                 <label className="inline-flex items-center gap-2 text-xs font-semibold text-fg-muted cursor-pointer">

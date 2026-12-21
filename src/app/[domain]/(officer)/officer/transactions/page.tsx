@@ -255,13 +255,44 @@ export default function TenantTransactionsAndAccountsPage() {
           </p>
         </div>
         <div className="rounded-xl bg-surface p-4 border border-primary/30">
-          <p className="text-[11px] font-medium text-primary">{t("Net Credited")}</p>
+          <p className="text-[11px] font-medium text-primary">{t("Total Available Balance")}</p>
           <p className="mt-1 text-lg font-bold text-primary font-mono">
-            {cur} {Number(data.summary?.total_merchant_net || 0).toLocaleString()}
+            {cur} {Number(data.balancesByCurrency?.[cur]?.available ?? data.summary?.total_merchant_net ?? 0).toLocaleString()}
           </p>
-          <p className="mt-0.5 text-[11px] text-fg-subtle">{data.merchantAccounts.length} active account(s)</p>
+          <p className="mt-0.5 text-[11px] text-fg-subtle">
+            {t("Counter")}: {cur} {Number(data.balancesByCurrency?.[cur]?.cash_counter_balance || 0).toLocaleString()} {'•'} {data.merchantAccounts.length} {t("accounts")}
+          </p>
         </div>
       </div>
+
+      {data.balancesByCurrency?.[cur] && (
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="rounded-xl bg-surface p-3.5 border border-border">
+            <p className="text-[11px] font-medium text-fg-subtle">{t("Cash Counter Fund")}</p>
+            <p className="mt-1 text-sm font-bold text-fg font-mono">
+              {cur} {Number(data.balancesByCurrency[cur].cash_counter_balance || 0).toFixed(2)}
+            </p>
+          </div>
+          <div className="rounded-xl bg-surface p-3.5 border border-border">
+            <p className="text-[11px] font-medium text-fg-subtle">{t("Online Withdrawable")}</p>
+            <p className="mt-1 text-sm font-bold text-primary font-mono">
+              {cur} {Number(data.balancesByCurrency[cur].online_available || 0).toFixed(2)}
+            </p>
+          </div>
+          <div className="rounded-xl bg-surface p-3.5 border border-border">
+            <p className="text-[11px] font-medium text-fg-subtle">{t("Paid Purchase Expenses")}</p>
+            <p className="mt-1 text-sm font-bold text-secondary font-mono">
+              {cur} {Number(data.balancesByCurrency[cur].purchase_expenses || 0).toFixed(2)}
+            </p>
+          </div>
+          <div className="rounded-xl bg-surface p-3.5 border border-border">
+            <p className="text-[11px] font-medium text-fg-subtle">{t("Unpaid Purchase Dues")}</p>
+            <p className="mt-1 text-sm font-bold text-fg font-mono">
+              {cur} {Number(data.balancesByCurrency[cur].unpaid_expenses || 0).toFixed(2)}
+            </p>
+          </div>
+        </div>
+      )}
 
       <div className="flex flex-wrap gap-2">
         {[
@@ -313,6 +344,7 @@ export default function TenantTransactionsAndAccountsPage() {
               className="rounded-lg border border-border bg-surface px-3 py-2 text-xs text-fg"
             >
               <option value="all">{t("All Gateways")}</option>
+              <option value="cash_counter">{t("Cash Counter Fund")}</option>
               <option value="paystation">{t("PayStation")}</option>
               <option value="bkash">{t("bKash")}</option>
               <option value="nagad">{t("Nagad")}</option>

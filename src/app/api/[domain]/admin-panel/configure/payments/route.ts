@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import pool from "@/lib/database/db";
-import { verifyAdminPaymentAccess } from "@/lib/database/paymentGateways";
+import { verifyAdminPaymentAccess, ensureDefaultCashCounterAccount } from "@/lib/database/paymentGateways";
 import { encryptCredentials, decryptCredentials, maskCredentials, mergeCredentials } from "@/lib/tenant-gateways/crypto";
 import { testGatewayAccount } from "@/lib/tenant-gateways/dispatcher";
 import { invalidateWebsiteCache } from "@/lib/middleware/creator";
@@ -8,6 +8,7 @@ import { invalidateWebsiteCache } from "@/lib/middleware/creator";
 export const dynamic = "force-dynamic";
 
 const VALID_GATEWAYS = [
+  "cash_counter",
   "paystation",
   "sslcommerz",
   "bkash",
@@ -151,6 +152,8 @@ export async function GET(request: any, context: any) {
        )
        ON CONFLICT (code) DO NOTHING`
     ).catch(() => {});
+
+    await ensureDefaultCashCounterAccount(website.id, client, website.currency || "BDT");
 
     const [gatewaysRes, accountsRes, purposesRes, currenciesRes, hostelsRes] = await Promise.all([
       client.query(
@@ -361,8 +364,8 @@ export async function POST(request: any, context: any) {
           normalizedCode,
           accountName.trim(),
           accountNumber ? accountNumber.trim() : null,
-          accountType,
-          environment === "live" ? "live" : "sandbox",
+          normalizedCode === "cash_counter" ? "cash_counter" : accountType,
+          normalizedCode === "cash_counter" ? "live" : (environment === "live" ? "live" : "sandbox"),
           cleanAccountCurrency,
           JSON.stringify(payoutDetails),
           JSON.stringify(encryptedCreds),

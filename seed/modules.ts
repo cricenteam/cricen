@@ -270,7 +270,7 @@ export function resolveControlMetadata(slug: string, panelType = 'admin'): Contr
   } else if (s.includes('exam') || s.includes('grade') || s.includes('mark') || s.includes('result') || s.includes('question') || s.includes('cbt')) {
     category = 'Examinations & Grading';
     icon = 'BiAward';
-  } else if (s.includes('fee') || s.includes('payment') || s.includes('finance') || s.includes('transaction') || s.includes('educational-expenses')) {
+  } else if (s.includes('fee') || s.includes('payment') || s.includes('finance') || s.includes('transaction') || s.includes('educational-expenses') || s.includes('inventory')) {
     category = 'Finance';
     icon = 'BiCreditCard';
   } else if (s.includes('salary') || s.includes('payroll') || s.includes('payscale') || s.includes('pay-scale')) {
@@ -305,9 +305,6 @@ export function resolveControlMetadata(slug: string, panelType = 'admin'): Contr
   } else if (s.includes('template') || s.includes('document')) {
     category = 'Documents & Templates';
     icon = 'BiFile';
-  } else if (s.includes('inventory')) {
-    category = 'Inventory & Assets';
-    icon = 'BiPackage';
   } else if (s.includes('sms') || s.includes('mail') || s.includes('message-') || s.includes('meta') || s.includes('zoom')) {
     category = 'Communications & Gateways';
     icon = 'BiMessageRoundedDots';

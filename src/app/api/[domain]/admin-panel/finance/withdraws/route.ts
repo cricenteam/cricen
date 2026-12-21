@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import pool, { queryDb } from 'src/lib/database/db';
-import { verifyAdminPaymentAccess } from 'src/lib/database/paymentGateways';
+import { verifyAdminPaymentAccess, getWebsiteFinanceBalances } from 'src/lib/database/paymentGateways';
 import { notifyAdminAllowed } from 'src/lib/notifications/service';
 
 export const dynamic = 'force-dynamic';
@@ -17,16 +17,7 @@ export async function GET(request: any, context: any) {
     const gatewayAccountId = searchParams.get('gateway_account_id') || '';
     const search = (searchParams.get('search') || '').trim();
 
-    const accountsRes = await queryDb(
-      `SELECT id, gateway_code, account_name, account_number, account_type,
-              environment, currency, payout_details,
-              available_balance, pending_escrow_balance, total_platform_fees_paid,
-              is_active, is_default
-       FROM website_payment_gateway_accounts
-       WHERE website_id = $1
-       ORDER BY is_default DESC, id ASC`,
-      [websiteId]
-    );
+    const balanceOverview = await getWebsiteFinanceBalances(websiteId, null, auth.website.currency || 'BDT');
 
     const conds: string[] = ['w.website_id = $1'];
     const params: any[] = [websiteId];
@@ -72,34 +63,13 @@ export async function GET(request: any, context: any) {
       ),
     ]);
 
-    const balancesByCurrency: Record<string, { available: number; escrow: number; withdrawn: number; pending: number }> = {};
-    for (const acc of accountsRes.rows) {
-      const curr = String(acc.currency || 'BDT').toUpperCase();
-      if (!balancesByCurrency[curr]) {
-        balancesByCurrency[curr] = { available: 0, escrow: 0, withdrawn: 0, pending: 0 };
-      }
-      balancesByCurrency[curr].available += Number(acc.available_balance || 0);
-      balancesByCurrency[curr].escrow += Number(acc.pending_escrow_balance || 0);
-    }
-    for (const w of withdrawsRes.rows) {
-      const curr = String(w.currency || 'BDT').toUpperCase();
-      if (!balancesByCurrency[curr]) {
-        balancesByCurrency[curr] = { available: 0, escrow: 0, withdrawn: 0, pending: 0 };
-      }
-      if (w.status === 'processed') {
-        balancesByCurrency[curr].withdrawn += Number(w.amount || 0);
-      } else if (w.status === 'pending' || w.status === 'approved') {
-        balancesByCurrency[curr].pending += Number(w.amount || 0);
-      }
-    }
-
     return NextResponse.json({
       success: true,
       actor: auth.actor,
-      accounts: accountsRes.rows,
+      accounts: balanceOverview.accounts,
       withdraws: withdrawsRes.rows,
       ledger: ledgerRes.rows,
-      balancesByCurrency,
+      balancesByCurrency: balanceOverview.balancesByCurrency,
       websiteCurrency: auth.website.currency || 'BDT',
     });
   } catch (error: any) {

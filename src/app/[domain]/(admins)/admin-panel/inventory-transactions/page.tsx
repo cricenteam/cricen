@@ -1,135 +1,209 @@
 'use client';
-import React, { useState } from 'react';
+
+import React, { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
+import { toast } from 'react-hot-toast';
 import useTranslation from 'next-translate/useTranslation';
-export default function Page() {
+import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+
+export default function InventoryTransactionsPage() {
   const { t } = useTranslation('common');
-    const [searchTerm, setSearchTerm] = useState<any>('');
-    const [selectedStatus, setSelectedStatus] = useState<any>('all');
-    const [activeTab, setActiveTab] = useState<any>('overview');
-    const [isSubmitting, setIsSubmitting] = useState<any>(false);
-    const [submitted, setSubmitted] = useState<any>(false);
-    const handleAction = (e: any) => {
-        e.preventDefault();
-        setIsSubmitting(true);
-        setTimeout(() => {
-            setIsSubmitting(false);
-            setSubmitted(true);
-            setTimeout(() => setSubmitted(false), 3000);
-        }, 600);
-    };
-    return (<div className="w-full space-y-4">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-surface border border-border rounded p-3.5">
-          <p className="text-[10px] uppercase font-semibold text-fg-subtle tracking-wider">{t("Total Records")}</p>
-          <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-fg font-mono">1,248</span>
-            <span className="text-[10px] font-medium text-secondary">{"+"}{t("12% vs last term")}</span>
-          </div>
-        </div>
+  const { getApiEndpoint, tenantUrl } = useTenantWebsite();
 
-        <div className="bg-surface border border-border rounded p-3.5">
-          <p className="text-[10px] uppercase font-semibold text-fg-subtle tracking-wider">{t("Active Status")}</p>
-          <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-fg font-mono">98.4%</span>
-            <span className="text-[10px] font-medium text-primary">{t("Synchronized")}</span>
-          </div>
-        </div>
+  const [loading, setLoading] = useState(true);
+  const [transactions, setTransactions] = useState<any[]>([]);
+  const [funds, setFunds] = useState<any[]>([]);
+  const [balancesByCurrency, setBalancesByCurrency] = useState<Record<string, any>>({});
+  const [currency, setCurrency] = useState('BDT');
+  const [summary, setSummary] = useState<any>({ totalPaid: 0, totalUnpaid: 0 });
 
-        <div className="bg-surface border border-border rounded p-3.5">
-          <p className="text-[10px] uppercase font-semibold text-fg-subtle tracking-wider">{t("Pending Action")}</p>
-          <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-fg font-mono">14</span>
-            <span className="text-[10px] font-medium text-secondary">{t("Needs review")}</span>
-          </div>
-        </div>
+  const [fundFilter, setFundFilter] = useState('');
+  const [search, setSearch] = useState('');
 
-        <div className="bg-surface border border-border rounded p-3.5">
-          <p className="text-[10px] uppercase font-semibold text-fg-subtle tracking-wider">{t("System Cycle")}</p>
-          <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-fg font-mono">2026-T1</span>
-            <span className="text-[10px] font-medium text-fg-subtle">{t("Current Session")}</span>
-          </div>
+  const loadLedger = useCallback(async () => {
+    setLoading(true);
+    try {
+      const qs = new URLSearchParams();
+      if (fundFilter) qs.set('fund_id', fundFilter);
+      if (search.trim()) qs.set('search', search.trim());
+
+      const res = await fetch(
+        `${getApiEndpoint('admin-panel/inventory/expenses')}?${qs.toString()}`
+      );
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setTransactions(data.transactions || []);
+        setFunds(data.funds || []);
+        setBalancesByCurrency(data.balancesByCurrency || {});
+        setCurrency(data.websiteCurrency || 'BDT');
+        setSummary(data.summary || { totalPaid: 0, totalUnpaid: 0 });
+      } else {
+        toast.error(data.error || t('Failed to load expense transactions'));
+      }
+    } catch {
+      toast.error(t('Network error'));
+    } finally {
+      setLoading(false);
+    }
+  }, [getApiEndpoint, fundFilter, search, t]);
+
+  useEffect(() => {
+    loadLedger();
+  }, [loadLedger]);
+
+  const activeBalance = balancesByCurrency[currency] || {
+    available: 0,
+    cash_counter_balance: 0,
+    online_available: 0,
+    purchase_expenses: 0,
+  };
+
+  return (
+    <div className="p-4 sm:p-6 space-y-6">
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-border pb-4">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-fg">
+            {t('Purchase Expense Fund Transactions')}
+          </h1>
+          <p className="text-sm text-fg-muted mt-0.5">
+            {t('Audit every fund deduction made for purchases, stock arrivals, and vendor bill settlements.')}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href={tenantUrl('/admin-panel/inventory-expenses')}
+            className="px-3.5 py-2 rounded-md text-xs font-semibold bg-primary text-light"
+          >
+            {t('Manage Purchase Expenses')}
+          </Link>
+          <Link
+            href={tenantUrl('/admin-panel/finance-withdraw')}
+            className="px-3.5 py-2 rounded-md text-xs font-semibold border border-border bg-surface text-fg hover:bg-surface-hover"
+          >
+            {t('Finance Withdraws')}
+          </Link>
         </div>
       </div>
 
-      <div className="bg-surface border border-border rounded p-4 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
-          <div className="flex items-center gap-2 flex-1 max-w-md">
-            <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg placeholder:text-fg-subtle focus:outline-hidden focus:ring-1 focus:ring-border transition"/>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <select value={selectedStatus} onChange={(e: any) => setSelectedStatus(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg-muted text-fg focus:outline-hidden cursor-pointer">
-              <option value="all">{t("All Status")}</option>
-              <option value="active">{t("Active")}</option>
-              <option value="pending">{t("Pending")}</option>
-              <option value="completed">{t("Completed")}</option>
-            </select>
-
-            <button onClick={handleAction} disabled={isSubmitting} className="px-3 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-light text-fg hover:bg-surface transition-colors cursor-pointer disabled:opacity-50">
-              {isSubmitting ? 'Processing...' : 'Apply Filters'}
-            </button>
-          </div>
+      {/* Balance & Expenditure Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="bg-surface border border-border rounded-xl p-4">
+          <p className="text-[11px] uppercase font-semibold text-fg-subtle">
+            {t('Total Available Balance')}
+          </p>
+          <p className="mt-1 text-lg font-bold text-primary font-mono tabular-nums">
+            {currency} {Number(activeBalance.available || 0).toFixed(2)}
+          </p>
         </div>
+        <div className="bg-surface border border-border rounded-xl p-4">
+          <p className="text-[11px] uppercase font-semibold text-fg-subtle">
+            {t('Cash Counter Balance')}
+          </p>
+          <p className="mt-1 text-lg font-bold text-fg font-mono tabular-nums">
+            {currency} {Number(activeBalance.cash_counter_balance || 0).toFixed(2)}
+          </p>
+        </div>
+        <div className="bg-surface border border-border rounded-xl p-4">
+          <p className="text-[11px] uppercase font-semibold text-fg-subtle">
+            {t('Online Withdrawable Balance')}
+          </p>
+          <p className="mt-1 text-lg font-bold text-fg font-mono tabular-nums">
+            {currency} {Number(activeBalance.online_available || 0).toFixed(2)}
+          </p>
+        </div>
+        <div className="bg-surface border border-border rounded-xl p-4">
+          <p className="text-[11px] uppercase font-semibold text-fg-subtle">
+            {t('Total Expense Payouts')}
+          </p>
+          <p className="mt-1 text-lg font-bold text-secondary font-mono tabular-nums">
+            {currency} {Number(summary.totalPaid || activeBalance.purchase_expenses || 0).toFixed(2)}
+          </p>
+        </div>
+      </div>
 
-        {submitted && (<div className="p-2.5 rounded text-xs bg-secondary-soft border border-secondary-border text-secondary flex items-center justify-between">
-            <span>{t("Action processed successfully for Transactions.")}</span>
-            <span className="text-[10px] font-mono">{t("OK")}</span>
-          </div>)}
+      {/* Filters */}
+      <div className="bg-surface border border-border rounded-xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder={t('Search expense title, supplier, or voucher reference...')}
+          className="sm:col-span-2 px-3 py-2 text-sm border border-border rounded-md bg-surface text-fg"
+        />
+        <select
+          value={fundFilter}
+          onChange={(e) => setFundFilter(e.target.value)}
+          className="px-3 py-2 text-sm border border-border rounded-md bg-surface text-fg"
+        >
+          <option value="">{t('All Fund Accounts')}</option>
+          {funds.map((f: any) => (
+            <option key={f.id} value={f.id}>
+              {f.account_label} ({f.currency} {Number(f.available_balance || 0).toFixed(2)})
+            </option>
+          ))}
+        </select>
+      </div>
 
-        
-        <div className="overflow-x-auto border border-border rounded">
-          <table className="w-full text-left text-xs text-fg-muted divide-y divide-border">
-            <thead className="bg-bg-subtle bg-surface-hover text-[10px] uppercase font-semibold text-fg-subtle">
-              <tr>
-                <th className="px-3 py-2">{t("ID / Code")}</th>
-                <th className="px-3 py-2">{t("Entity Name")}</th>
-                <th className="px-3 py-2">{t("Category")}</th>
-                <th className="px-3 py-2">{t("Last Updated")}</th>
-                <th className="px-3 py-2">{t("Status")}</th>
-                <th className="px-3 py-2 text-right">{t("Actions")}</th>
+      {/* Transactions Ledger Table */}
+      <div className="bg-surface border border-border rounded-xl overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-border bg-surface-muted text-[11px] uppercase font-semibold text-fg-subtle">
+                <th className="px-4 py-3">{t('Date')}</th>
+                <th className="px-4 py-3">{t('Purchase Expense & Vendor')}</th>
+                <th className="px-4 py-3">{t('Fund Account')}</th>
+                <th className="px-4 py-3">{t('Reference')}</th>
+                <th className="px-4 py-3 text-right">{t('Amount Deducted')}</th>
+                <th className="px-4 py-3 text-right">{t('Fund Balance After')}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border font-normal">
-              {[
-            { id: 'REC-101', name: 'Transactions Primary Entry', category: 'Purchase', date: '2026-10-08', status: 'Active' },
-            { id: 'REC-102', name: 'Transactions Secondary Batch', category: 'Purchase', date: '2026-10-07', status: 'Pending' },
-            { id: 'REC-103', name: 'Transactions Fallback Registry', category: 'Purchase', date: '2026-10-05', status: 'Active' },
-            { id: 'REC-104', name: 'Transactions Archive Log', category: 'Purchase', date: '2026-09-28', status: 'Completed' },
-        ].map((row: any, idx: any) => (<tr key={idx} className="hover:bg-bg-subtle hover:bg-surface-hover transition-colors">
-                  <td className="px-3 py-2 font-mono text-fg">{row.id}</td>
-                  <td className="px-3 py-2 font-medium text-fg">{row.name}</td>
-                  <td className="px-3 py-2 text-fg-subtle">{row.category}</td>
-                  <td className="px-3 py-2 font-mono text-[11px] text-fg-subtle">{row.date}</td>
-                  <td className="px-3 py-2">
-                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium border ${row.status === 'Active'
-                ? 'bg-secondary-soft text-secondary border-secondary-border'
-                : row.status === 'Pending'
-                    ? 'bg-secondary-soft text-secondary border-secondary-border'
-                    : 'bg-surface-muted text-fg-muted border-border bg-surface-hover text-fg-subtle'}`}>
-                      {row.status}
-                    </span>
+            <tbody className="divide-y divide-border text-sm">
+              {loading ? (
+                <tr>
+                  <td colSpan={6} className="px-4 py-10 text-center text-fg-subtle">
+                    {t('Loading ledger transactions...')}
                   </td>
-                  <td className="px-3 py-2 text-right space-x-1">
-                    <button className="px-2 py-0.5 rounded text-[10px] font-medium border border-border text-fg-muted hover:bg-surface-muted hover:bg-surface-hover cursor-pointer">
-                      {t("Edit")}</button>
-                    <button className="px-2 py-0.5 rounded text-[10px] font-medium bg-primary text-light text-fg hover:opacity-90 cursor-pointer">
-                      {t("View")}</button>
+                </tr>
+              ) : transactions.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-4 py-10 text-center text-fg-subtle">
+                    {t('No fund payout transactions recorded yet.')}
                   </td>
-                </tr>))}
+                </tr>
+              ) : (
+                transactions.map((tx: any) => (
+                  <tr key={tx.id} className="hover:bg-surface-hover">
+                    <td className="px-4 py-3 text-xs text-fg-muted font-mono">
+                      {tx.created_at ? new Date(tx.created_at).toLocaleString() : '-'}
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="font-semibold text-fg">{tx.expense_title || tx.notes || '-'}</div>
+                      <div className="text-xs text-fg-subtle">
+                        {tx.supplier_name ? `${t('Vendor')}: ${tx.supplier_name}` : t('Direct Purchase')}
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 text-xs text-fg-muted">
+                      <div className="font-medium text-fg">{tx.fund_label || '-'}</div>
+                      <span className="font-mono text-[10px] uppercase text-fg-subtle">
+                        {tx.gateway_code}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-xs font-mono text-fg-muted">
+                      {tx.reference_no || '-'}
+                    </td>
+                    <td className="px-4 py-3 text-right font-mono tabular-nums font-bold text-secondary">
+                      - {tx.currency || currency} {Math.abs(Number(tx.amount || 0)).toFixed(2)}
+                    </td>
+                    <td className="px-4 py-3 text-right font-mono tabular-nums text-fg">
+                      {tx.currency || currency} {Number(tx.balance_after || 0).toFixed(2)}
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
-        
-
-        <div className="flex items-center justify-between text-[11px] text-fg-subtle pt-2 border-t border-border">
-          <span>{t("Showing 1 to 4 of 1,248 entries")}</span>
-          <div className="flex items-center gap-1 font-mono">
-            <button className="px-2 py-0.5 rounded border border-border text-fg-muted text-fg-subtle hover:bg-bg-subtle hover:bg-surface-hover disabled:opacity-40">{t("Previous")}</button>
-            <span className="px-2 py-0.5 bg-surface-muted bg-surface-hover rounded font-semibold text-fg">1</span>
-            <button className="px-2 py-0.5 rounded border border-border text-fg-muted text-fg-subtle hover:bg-bg-subtle hover:bg-surface-hover">{t("Next")}</button>
-          </div>
-        </div>
       </div>
-    </div>);
+    </div>
+  );
 }

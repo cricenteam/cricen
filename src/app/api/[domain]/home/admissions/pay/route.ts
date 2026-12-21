@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
-import { verifyAdminPaymentAccess } from 'src/lib/database/paymentGateways';
+import { verifyAdminPaymentAccess, resolveCashCounterAccount } from 'src/lib/database/paymentGateways';
 import { initiatePayment } from 'src/lib/tenant-gateways/dispatcher';
 import { notifyAdminAllowed } from 'src/lib/notifications/service';
 import { invalidateAdmissionsCache } from 'src/lib/redis/redisClient';
@@ -103,26 +103,62 @@ export async function POST(request: any, context: any) {
               WHERE id = $1 AND website_id = $2
             `, [appId, website.id]);
 
-            await queryDb(`
+            const cashAcc = await resolveCashCounterAccount(null, website.id, 'admission_fees', gateway_account_id || null, feeCurrency);
+            let cashBalAfter: number | null = null;
+            if (cashAcc && dueAmount > 0) {
+                const updBal = await queryDb(
+                    `UPDATE website_payment_gateway_accounts
+                     SET available_balance = COALESCE(available_balance, 0) + $1, updated_at = NOW()
+                     WHERE id = $2 AND website_id = $3
+                     RETURNING available_balance`,
+                    [dueAmount, cashAcc.id, website.id]
+                );
+                cashBalAfter = Number(updBal.rows[0]?.available_balance || 0);
+            }
+
+            const txRow = await queryDb(`
               INSERT INTO website_payment_transactions (
-                website_id, gateway_code, purpose, invoice_ref,
+                website_id, gateway_account_id, gateway_code, purpose, invoice_ref,
                 payer_name, payer_email, payer_phone, gross_amount, amount, merchant_net_amount, currency,
                 environment, transaction_id, gateway_reference, status, validation_status,
                 collected_by_type, collected_by_id, collected_by_name, collection_channel, counter_receipt_no,
                 paid_at, verified_at, validated_at, notes
               ) VALUES (
-                $1, $2, 'admission_fees', $3,
-                $4, $5, $6, $7, $7, $7, $8,
-                'live', $9, $10, 'completed', 'valid',
-                $11, $12, $13, $14, $15,
-                NOW(), NOW(), NOW(), $16
+                $1, $2, $3, 'admission_fees', $4,
+                $5, $6, $7, $8, $8, $8, $9,
+                'live', $10, $11, 'completed', 'valid',
+                $12, $13, $14, $15, $16,
+                NOW(), NOW(), NOW(), $17
               )
+              RETURNING id
             `, [
-                website.id, gw, invNo, applicant.applicant_name, applicant.email, applicant.phone,
+                website.id, cashAcc?.id || null,
+                cashAcc?.gateway_code === 'cash_counter' && gw === 'cash' ? 'cash_counter' : gw,
+                invNo, applicant.applicant_name, applicant.email, applicant.phone,
                 dueAmount, feeCurrency, txnId, 'COUNTER-DESK',
                 collector.type, collector.id, collector.name, channel, receiptNo,
                 `Counter settlement by ${collector.name} (${collector.type}) for ${applicant.application_no}`
             ]);
+
+            if (cashAcc && dueAmount > 0 && cashBalAfter !== null) {
+                await queryDb(
+                    `INSERT INTO website_merchant_payout_ledger (
+                        website_id, gateway_account_id, entry_type, category, amount, balance_after,
+                        currency, reference_type, reference_id, description, created_by_type, created_by_id
+                     ) VALUES ($1,$2,'credit','counter_collection',$3,$4,$5,'website_payment_transaction',$6,$7,$8,$9)`,
+                    [
+                        website.id,
+                        cashAcc.id,
+                        dueAmount,
+                        cashBalAfter,
+                        feeCurrency,
+                        txRow.rows[0]?.id || null,
+                        `Admission counter payment ${applicant.application_no} [${receiptNo}] by ${collector.name}`,
+                        collector.type,
+                        collector.id,
+                    ]
+                );
+            }
 
             await notifyAdminAllowed({
                 websiteId: website.id,

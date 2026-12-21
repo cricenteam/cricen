@@ -1237,50 +1237,38 @@ export const adminNavData = [
                         "path": "/finance-withdraw-transactions"
                     }
                 ]
-            }
-        ]
-    },
-    {
-        "title": "Purchase",
-        "module": "accounting",
-        "children": [
+            },
             {
-                "title": "Inventory",
+                "title": "Purchases & Inventory",
                 "module": "accounting",
                 "children": [
                     {
-                        "title": "List",
+                        "title": "Inventory List",
                         "module": "accounting",
                         "path": "/inventory-list"
                     },
                     {
-                        "title": "New",
+                        "title": "Stock Purchase & New",
                         "module": "accounting",
                         "path": "/inventory-new"
                     },
                     {
-                        "title": "Supplier",
+                        "title": "Suppliers & Vendors",
                         "module": "accounting",
                         "path": "/inventory-supplier"
-                    }
-                ]
-            },
-            {
-                "title": "Expenses",
-                "module": "accounting",
-                "children": [
+                    },
                     {
-                        "title": "List",
+                        "title": "Purchase Expenses",
                         "module": "accounting",
                         "path": "/inventory-expenses"
                     },
                     {
-                        "title": "Transactions",
+                        "title": "Expense Transactions",
                         "module": "accounting",
                         "path": "/inventory-transactions"
                     },
                     {
-                        "title": "Unpaid",
+                        "title": "Unpaid Purchase Bills",
                         "module": "accounting",
                         "path": "/inventory-unpaid"
                     }
