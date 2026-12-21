@@ -70,7 +70,7 @@ function ColorPickerFieldInput({
 
     return (
         <div className="space-y-1.5">
-            <span className="block text-[12px] font-medium text-slate-700">{label}</span>
+            <span className="block text-[12px] font-medium text-fg-muted">{label}</span>
             <div className="flex flex-wrap gap-1.5">
                 {swatches.map((item) => {
                     const active = safeVal.trim() === item.token;
@@ -83,12 +83,12 @@ function ColorPickerFieldInput({
                             title={`${item.label} (${item.token || 'Inherit'})`}
                             className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-medium cursor-pointer transition-colors ${
                                 active
-                                    ? 'border-slate-900 bg-slate-900 text-white'
-                                    : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                                    ? 'border-border bg-primary text-light'
+                                    : 'border-border bg-surface text-fg-muted hover:bg-bg-subtle'
                             }`}
                         >
                             <span
-                                className="w-3 h-3 rounded-full border border-slate-300 shrink-0"
+                                className="w-3 h-3 rounded-full border border-border shrink-0"
                                 style={{ background: item.preview }}
                             />
                             <span>{item.label}</span>
@@ -103,7 +103,7 @@ function ColorPickerFieldInput({
                     disabled={readOnly}
                     value={pickerHex}
                     onChange={(e) => onChange(e.target.value)}
-                    className="w-7 h-7 rounded border border-slate-300 cursor-pointer bg-white p-0.5 shrink-0"
+                    className="w-7 h-7 rounded border border-border cursor-pointer bg-surface p-0.5 shrink-0"
                     title="Custom color picker"
                 />
                 <input
@@ -112,7 +112,7 @@ function ColorPickerFieldInput({
                     value={safeVal}
                     onChange={(e) => onChange(e.target.value)}
                     placeholder={placeholder}
-                    className="flex-1 min-w-0 border border-slate-300 rounded px-2 py-1 text-[11px] font-mono bg-white text-slate-900"
+                    className="flex-1 min-w-0 border border-border rounded px-2 py-1 text-[11px] font-mono bg-surface text-fg"
                 />
             </div>
         </div>
@@ -205,12 +205,12 @@ function ThemeImagePickerFieldInput({
     return (
         <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-                <span className="text-[12px] font-medium text-slate-700">{label}</span>
+                <span className="text-[12px] font-medium text-fg-muted">{label}</span>
                 {safeVal && !readOnly && (
                     <button
                         type="button"
                         onClick={() => onChange('')}
-                        className="text-[10px] text-rose-600 hover:underline cursor-pointer"
+                        className="text-[10px] text-primary hover:underline cursor-pointer"
                     >
                         Clear
                     </button>
@@ -218,7 +218,7 @@ function ThemeImagePickerFieldInput({
             </div>
 
             {safeVal && (
-                <div className="relative h-20 w-full rounded border border-slate-200 overflow-hidden bg-slate-100">
+                <div className="relative h-20 w-full rounded border border-border overflow-hidden bg-surface-muted">
                     <img src={safeVal} alt={label} className="w-full h-full object-cover" />
                 </div>
             )}
@@ -229,15 +229,15 @@ function ThemeImagePickerFieldInput({
                 value={safeVal}
                 onChange={(e) => onChange(e.target.value)}
                 placeholder={placeholder}
-                className="w-full border border-slate-300 rounded px-2 py-1 text-[11px] font-mono bg-white text-slate-900"
+                className="w-full border border-border rounded px-2 py-1 text-[11px] font-mono bg-surface text-fg"
             />
 
             {combinedImages.length > 0 && (
                 <div className="space-y-1">
-                    <span className="block text-[10px] uppercase tracking-wider font-semibold text-slate-500">
+                    <span className="block text-[10px] uppercase tracking-wider font-semibold text-fg-subtle">
                         Theme Image Library ({combinedImages.length})
                     </span>
-                    <div className="grid grid-cols-4 gap-1.5 max-h-28 overflow-y-auto p-1 rounded border border-slate-200 bg-slate-50">
+                    <div className="grid grid-cols-4 gap-1.5 max-h-28 overflow-y-auto p-1 rounded border border-border bg-bg-subtle">
                         {combinedImages.map((img: any) => {
                             const selected = safeVal.trim() === String(img.image || '').trim();
                             return (
@@ -248,7 +248,7 @@ function ThemeImagePickerFieldInput({
                                     onClick={() => onChange(img.image)}
                                     title={img.title || 'Select theme image'}
                                     className={`relative aspect-square rounded overflow-hidden border cursor-pointer ${
-                                        selected ? 'border-slate-900 ring-2 ring-slate-900' : 'border-slate-300 hover:border-slate-500'
+                                        selected ? 'border-border ring-2 ring-border' : 'border-border hover:border-border-hover'
                                     }`}
                                 >
                                     <img src={img.image} alt={img.title || ''} className="w-full h-full object-cover" />
@@ -260,15 +260,15 @@ function ThemeImagePickerFieldInput({
             )}
 
             {canUploadDeveloperAsset && !readOnly && (
-                <div className="p-2 rounded border border-dashed border-slate-300 bg-slate-50 space-y-1.5">
+                <div className="p-2 rounded border border-dashed border-border bg-bg-subtle space-y-1.5">
                     <input
                         type="text"
                         value={uploadTitle}
                         onChange={(e) => setUploadTitle(e.target.value)}
                         placeholder="Optional image title..."
-                        className="w-full border border-slate-300 rounded px-2 py-1 text-[11px] bg-white text-slate-900"
+                        className="w-full border border-border rounded px-2 py-1 text-[11px] bg-surface text-fg"
                     />
-                    <label className="block w-full text-center py-1 px-2 rounded bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-medium cursor-pointer">
+                    <label className="block w-full text-center py-1 px-2 rounded bg-primary hover:bg-primary-dark text-light text-[11px] font-medium cursor-pointer">
                         {uploading ? 'Uploading to Cloudinary...' : '+ Upload Theme Image'}
                         <input
                             type="file"
@@ -282,7 +282,7 @@ function ThemeImagePickerFieldInput({
                             }}
                         />
                     </label>
-                    {uploadErr && <p className="text-[10px] text-rose-600">{uploadErr}</p>}
+                    {uploadErr && <p className="text-[10px] text-primary">{uploadErr}</p>}
                 </div>
             )}
         </div>
@@ -333,7 +333,7 @@ function ApiFieldPickerInput({
 
     return (
         <div className="space-y-1.5">
-            <span className="block text-[12px] font-medium text-slate-700">{label}</span>
+            <span className="block text-[12px] font-medium text-fg-muted">{label}</span>
             {availableFields.length > 0 && (
                 <div className="space-y-1">
                     <select
@@ -344,7 +344,7 @@ function ApiFieldPickerInput({
                                 onChange(wrapAsToken ? `{{${e.target.value}}}` : e.target.value);
                             }
                         }}
-                        className="w-full border border-slate-300 rounded px-2 py-1 text-[11px] bg-white text-slate-900 font-mono"
+                        className="w-full border border-border rounded px-2 py-1 text-[11px] bg-surface text-fg font-mono"
                     >
                         <option value="">-- Pick field from {spec?.key} --</option>
                         {availableFields.map((f) => (
@@ -359,10 +359,7 @@ function ApiFieldPickerInput({
                                 disabled={readOnly}
                                 onClick={() => onChange(wrapAsToken ? `{{${f}}}` : f)}
                                 className={`px-1.5 py-0.5 rounded border text-[10px] font-mono cursor-pointer ${
-                                    safeVal === f || safeVal === `{{${f}}}`
-                                        ? 'bg-slate-900 text-white border-slate-900'
-                                        : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'
-                                }`}
+                                    safeVal === f || safeVal === `{{${f}}}` ? 'bg-primary text-light border-border' : 'bg-surface-muted text-fg-muted border-border hover:bg-surface-muted' }`}
                             >
                                 {f}
                             </button>
@@ -376,7 +373,7 @@ function ApiFieldPickerInput({
                 value={safeVal}
                 onChange={(e) => onChange(e.target.value)}
                 placeholder={placeholder}
-                className="w-full border border-slate-300 rounded px-2 py-1 text-[11px] font-mono bg-white text-slate-900"
+                className="w-full border border-border rounded px-2 py-1 text-[11px] font-mono bg-surface text-fg"
             />
         </div>
     );
@@ -423,14 +420,14 @@ function WebsitePathFieldInput({
 
     return (
         <div className="space-y-1.5">
-            <span className="block text-[12px] font-medium text-slate-700">{label}</span>
+            <span className="block text-[12px] font-medium text-fg-muted">{label}</span>
             <select
                 disabled={readOnly}
                 value={matched ? matched.path : ''}
                 onChange={(e) => {
                     if (e.target.value) onChange(e.target.value);
                 }}
-                className="w-full border border-slate-300 rounded px-2 py-1 text-[11px] bg-white text-slate-900"
+                className="w-full border border-border rounded px-2 py-1 text-[11px] bg-surface text-fg"
             >
                 <option value="">-- Select Website Page / Portal Path --</option>
                 {WEBSITE_PATH_GROUPS.map((grp) => (
@@ -449,7 +446,7 @@ function WebsitePathFieldInput({
                 value={safeVal}
                 onChange={(e) => onChange(e.target.value)}
                 placeholder={placeholder}
-                className="w-full border border-slate-300 rounded px-2 py-1 text-[11px] font-mono bg-white text-slate-900"
+                className="w-full border border-border rounded px-2 py-1 text-[11px] font-mono bg-surface text-fg"
             />
         </div>
     );
@@ -506,21 +503,21 @@ function WebsiteMultiLinksFieldInput({
 
     return (
         <div className="space-y-1.5">
-            <span className="block text-[12px] font-medium text-slate-700">{label}</span>
+            <span className="block text-[12px] font-medium text-fg-muted">{label}</span>
             <textarea
                 rows={5}
                 disabled={readOnly}
                 value={safeVal}
                 onChange={(e) => onChange(e.target.value)}
                 placeholder={'Label|/path\nNotices|/notices\nAdmission|/admission'}
-                className="w-full border border-slate-300 rounded px-2 py-1.5 text-[11px] font-mono bg-white text-slate-900"
+                className="w-full border border-border rounded px-2 py-1.5 text-[11px] font-mono bg-surface text-fg"
             />
             {!readOnly && (
                 <div className="flex items-center gap-1">
                     <select
                         value={selectedPath}
                         onChange={(e) => setSelectedPath(e.target.value)}
-                        className="flex-1 min-w-0 border border-slate-300 rounded px-2 py-1 text-[11px] bg-white text-slate-900"
+                        className="flex-1 min-w-0 border border-border rounded px-2 py-1 text-[11px] bg-surface text-fg"
                     >
                         <option value="">+ Add Website Page Link...</option>
                         {WEBSITE_PATH_GROUPS.map((grp) => (
@@ -537,7 +534,7 @@ function WebsiteMultiLinksFieldInput({
                         type="button"
                         disabled={!selectedPath}
                         onClick={() => appendPathLink(selectedPath)}
-                        className="px-2 py-1 rounded bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white text-[10px] font-semibold cursor-pointer shrink-0"
+                        className="px-2 py-1 rounded bg-primary hover:bg-primary-dark disabled:opacity-40 text-light text-[10px] font-semibold cursor-pointer shrink-0"
                     >
                         Add
                     </button>

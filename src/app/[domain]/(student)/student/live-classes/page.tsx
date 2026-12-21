@@ -42,23 +42,23 @@ export default function StudentLiveClassesPage() {
 
   return (
     <div className="w-full space-y-5 pb-10">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-border">
         <div>
-          <h1 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <h1 className="text-lg font-bold text-fg tracking-tight flex items-center gap-2">
             <FiVideo className="text-primary" /> {t("Live Zoom Classes")}</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-fg-muted mt-0.5">
             {t("Join scheduled and active Zoom sessions from your subject classrooms and enrolled courses.")}</p>
         </div>
         <div className="flex gap-2">
-          <Link href={tenantUrl('/student/classrooms')} className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold">
+          <Link href={tenantUrl('/student/classrooms')} className="magic-btn-secondary py-1.5 px-3 text-xs font-semibold">
             {t("My Classrooms")}</Link>
-          <Link href={tenantUrl('/student/courses')} className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold">
+          <Link href={tenantUrl('/student/courses')} className="magic-btn-secondary py-1.5 px-3 text-xs font-semibold">
             {t("My Courses")}</Link>
         </div>
       </div>
 
       {errorMsg && (
-        <div className="p-3 rounded-xl border border-primary/25 bg-primary/10 text-xs text-primary-dark dark:text-primary-light">
+        <div className="p-3 rounded-xl border border-primary-border bg-primary-soft text-xs text-primary">
           {errorMsg}
         </div>
       )}
@@ -68,7 +68,7 @@ export default function StudentLiveClassesPage() {
           <div className="loader loader-md" />
         </div>
       ) : liveClasses.length === 0 ? (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-10 text-center text-xs text-slate-400">
+        <div className="magic-card p-10 text-center text-xs text-fg-subtle">
           {t("No upcoming or active Zoom live classes right now. Check your classroom or course pages later.")}</div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -76,51 +76,51 @@ export default function StudentLiveClassesPage() {
             const joinHref = safeExternalUrl(lc.join_url);
             const canJoin = lc.status !== 'ended' && lc.status !== 'cancelled' && joinHref !== '#';
             return (
-              <div key={lc.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
+              <div key={lc.id} className="magic-card p-4 space-y-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                        className={
                           lc.status === 'live'
-                            ? 'bg-secondary text-white'
+                            ? 'magic-pill-secondary text-[10px] font-bold uppercase'
                             : lc.status === 'scheduled'
-                            ? 'bg-primary/10 text-primary'
-                            : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
-                        }`}
+                            ? 'magic-pill-primary text-[10px] font-bold uppercase'
+                            : 'magic-pill text-[10px] font-bold uppercase'
+                        }
                       >
                         {lc.status || 'scheduled'}
                       </span>
-                      <span className="text-[10px] font-semibold uppercase text-slate-400">
+                      <span className="text-[10px] font-semibold uppercase text-fg-subtle">
                         {lc.course_id ? 'Course Session' : 'Classroom Session'}
                       </span>
                     </div>
-                    <h2 className="text-sm font-bold text-slate-900 dark:text-white">{lc.title}</h2>
+                    <h2 className="text-sm font-bold text-fg">{lc.title}</h2>
                   </div>
                 </div>
 
-                <div className="text-xs text-slate-600 dark:text-slate-300 space-y-1">
-                  <p>
+                <div className="text-xs text-fg-muted space-y-1">
+                  <p className="text-fg">
                     {lc.course_title
                       ? `Course: ${lc.course_title}`
                       : `Classroom: ${lc.classroom_name || ''}${lc.subject_name ? ` (${lc.subject_name})` : ''}`}
                   </p>
                   {lc.teacher_name && (
-                    <p className="flex items-center gap-1.5 text-slate-500">
+                    <p className="flex items-center gap-1.5 text-fg-muted">
                       <FiUser className="text-[11px]" /> {lc.teacher_name}
                     </p>
                   )}
-                  <p className="flex items-center gap-1.5 font-mono text-[11px] text-slate-500">
+                  <p className="flex items-center gap-1.5 font-mono tabular-nums text-[11px] text-fg-muted">
                     <FiClock className="text-[11px]" /> {lc.start_time ? new Date(lc.start_time).toLocaleString() : 'TBA'} ({lc.duration_minutes || 45} {t("mins")}{")"}</p>
                   {(lc.meeting_id || lc.meeting_password) && (
-                    <p className="font-mono text-[11px] text-slate-500">
+                    <p className="font-mono tabular-nums text-[11px] text-fg-muted">
                       {lc.meeting_id ? `Meeting ID: ${lc.meeting_id}` : ''}{' '}
                       {lc.meeting_password ? `• Passcode: ${lc.meeting_password}` : ''}
                     </p>
                   )}
                 </div>
 
-                <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <div className="pt-2 border-t border-border flex items-center justify-between">
                   {lc.course_id ? (
                     <Link href={tenantUrl(`/student/courses/${lc.course_id}`)} className="text-xs font-semibold text-primary hover:underline">
                       {t("Open Course Room")}</Link>
@@ -134,12 +134,12 @@ export default function StudentLiveClassesPage() {
                       href={joinHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-secondary hover:bg-secondary-dark text-white text-xs font-semibold"
+                      className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-secondary hover:bg-secondary-dark text-light text-xs font-semibold transition-colors"
                     >
                       {t("Join Zoom Class")}{' '}<FiExternalLink />
                     </a>
                   ) : (
-                    <span className="text-xs text-slate-400">{t("Session Ended")}</span>
+                    <span className="text-xs text-fg-subtle">{t("Session Ended")}</span>
                   )}
                 </div>
               </div>

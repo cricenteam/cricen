@@ -27,7 +27,7 @@ export default function StaffFeesCoursesPage() {
   const loadData = useCallback(async () => {
     try {
       setLoading(true);
-      const res = await fetch(getApiEndpoint('staff/panel/courses'));
+      const res = await fetch(getApiEndpoint('staff-panel/courses'));
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to load course pricing');
       const list = data.courses || [];
@@ -63,7 +63,7 @@ export default function StaffFeesCoursesPage() {
     setSavingId(course.id);
     try {
       const selectedCurrency = currencies.find((cu) => String(cu.id) === String(draft.currency_id));
-      const res = await fetch(getApiEndpoint('staff/panel/courses'), {
+      const res = await fetch(getApiEndpoint('staff-panel/courses'), {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -95,7 +95,7 @@ export default function StaffFeesCoursesPage() {
       return;
     }
     try {
-      const res = await fetch(getApiEndpoint('staff/panel/courses'), {
+      const res = await fetch(getApiEndpoint('staff-panel/courses'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -120,22 +120,22 @@ export default function StaffFeesCoursesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-slate-200 dark:border-slate-800 pb-4">
+      <div className="border-b border-border pb-4">
         <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">{t("Finance &bull; Fee Adjustments")}</span>
-        <h1 className="text-xl font-bold text-slate-900 dark:text-white mt-0.5">{t("Course Fees & Promo Adjustments")}</h1>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
+        <h1 className="text-xl font-bold text-fg mt-0.5">{t("Course Fees & Promo Adjustments")}</h1>
+        <p className="text-xs text-fg-subtle">
           {t("Adjust course enrollment prices, currencies, seat caps, allocated payment gateways, and promo discount codes.")}</p>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 overflow-x-auto">
+      <div className="bg-surface border border-border rounded-xl p-4 overflow-x-auto">
         {loading ? (
           <div className="py-10 flex justify-center"><div className="loader loader-md" /></div>
         ) : courses.length === 0 ? (
-          <p className="py-8 text-center text-xs text-slate-500">{t("No courses created yet.")}</p>
+          <p className="py-8 text-center text-xs text-fg-subtle">{t("No courses created yet.")}</p>
         ) : (
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
+              <tr className="border-b border-border text-fg-subtle">
                 <th className="py-2 pr-3">{t("Course")}</th>
                 <th className="py-2 pr-3">{t("Currency")}</th>
                 <th className="py-2 pr-3">{t("Price")}</th>
@@ -145,35 +145,35 @@ export default function StaffFeesCoursesPage() {
                 <th className="py-2">{t("Save")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            <tbody className="divide-y divide-border">
               {courses.map((c) => {
                 const draft = editing[c.id] || { price: '0', is_free: false, seat_limit: '', payment_gateway_account_id: '', currency_id: '' };
                 return (
                   <tr key={c.id}>
-                    <td className="py-2.5 pr-3 font-semibold text-slate-900 dark:text-white">{c.title}</td>
+                    <td className="py-2.5 pr-3 font-semibold text-fg">{c.title}</td>
                     <td className="py-2.5 pr-3">
-                      <select value={draft.currency_id} onChange={(e) => setEditing((prev) => ({ ...prev, [c.id]: { ...draft, currency_id: e.target.value } }))} className="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white">
+                      <select value={draft.currency_id} onChange={(e) => setEditing((prev) => ({ ...prev, [c.id]: { ...draft, currency_id: e.target.value } }))} className="px-2 py-1 rounded border border-border bg-surface text-xs text-fg">
                         <option value="">{c.currency_code || 'BDT'}</option>
                         {currencies.map((cu) => (<option key={cu.id} value={cu.id}>{cu.code}</option>))}
                       </select>
                     </td>
                     <td className="py-2.5 pr-3">
-                      <input type="number" min="0" step="0.01" disabled={draft.is_free} value={draft.is_free ? '0' : draft.price} onChange={(e) => setEditing((prev) => ({ ...prev, [c.id]: { ...draft, price: e.target.value } }))} className="w-24 px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white disabled:opacity-50" />
+                      <input type="number" min="0" step="0.01" disabled={draft.is_free} value={draft.is_free ? '0' : draft.price} onChange={(e) => setEditing((prev) => ({ ...prev, [c.id]: { ...draft, price: e.target.value } }))} className="w-24 px-2 py-1 rounded border border-border bg-surface text-xs text-fg disabled:opacity-50" />
                     </td>
                     <td className="py-2.5 pr-3">
                       <input type="checkbox" checked={draft.is_free} onChange={(e) => setEditing((prev) => ({ ...prev, [c.id]: { ...draft, is_free: e.target.checked } }))} />
                     </td>
                     <td className="py-2.5 pr-3">
-                      <input type="number" min="1" placeholder={t("Unlimited")} value={draft.seat_limit} onChange={(e) => setEditing((prev) => ({ ...prev, [c.id]: { ...draft, seat_limit: e.target.value } }))} className="w-24 px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white" />
+                      <input type="number" min="1" placeholder={t("Unlimited")} value={draft.seat_limit} onChange={(e) => setEditing((prev) => ({ ...prev, [c.id]: { ...draft, seat_limit: e.target.value } }))} className="w-24 px-2 py-1 rounded border border-border bg-surface text-xs text-fg" />
                     </td>
                     <td className="py-2.5 pr-3">
-                      <select value={draft.payment_gateway_account_id} onChange={(e) => setEditing((prev) => ({ ...prev, [c.id]: { ...draft, payment_gateway_account_id: e.target.value } }))} className="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white">
+                      <select value={draft.payment_gateway_account_id} onChange={(e) => setEditing((prev) => ({ ...prev, [c.id]: { ...draft, payment_gateway_account_id: e.target.value } }))} className="px-2 py-1 rounded border border-border bg-surface text-xs text-fg">
                         <option value="">{t("Default Purpose Routing")}</option>
                         {gateways.map((g) => (<option key={g.id} value={g.id}>{g.account_name} ({g.gateway_code} {t("&bull")}{";"}{' '}{g.currency})</option>))}
                       </select>
                     </td>
                     <td className="py-2.5">
-                      <button type="button" disabled={savingId === c.id} onClick={() => handleSaveCoursePrice(c)} className="px-3 py-1.5 min-w-[64px] flex items-center justify-center rounded bg-primary hover:bg-primary-dark disabled:opacity-50 text-white text-xs font-semibold cursor-pointer">
+                      <button type="button" disabled={savingId === c.id} onClick={() => handleSaveCoursePrice(c)} className="px-3 py-1.5 min-w-[64px] flex items-center justify-center rounded bg-primary hover:bg-primary-dark disabled:opacity-50 text-light text-xs font-semibold cursor-pointer">
                         {savingId === c.id ? <div className="loader loader-sm loader-white" /> : 'Save'}
                       </button>
                     </td>
@@ -185,20 +185,20 @@ export default function StaffFeesCoursesPage() {
         )}
       </div>
 
-      <form onSubmit={handleCreateDiscount} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3">
-        <h2 className="text-sm font-bold text-slate-900 dark:text-white">Create Course Promo Discount ({discounts.length} {t("active")}{")"}</h2>
+      <form onSubmit={handleCreateDiscount} className="bg-surface border border-border rounded-xl p-5 space-y-3">
+        <h2 className="text-sm font-bold text-fg">Create Course Promo Discount ({discounts.length} {t("active")}{")"}</h2>
         <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
-          <select value={discountForm.course_id} onChange={(e) => setDiscountForm({ ...discountForm, course_id: e.target.value })} className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white" required>
+          <select value={discountForm.course_id} onChange={(e) => setDiscountForm({ ...discountForm, course_id: e.target.value })} className="px-3 py-2 rounded-lg border border-border bg-surface text-xs text-fg" required>
             <option value="">{t("Select Course")}</option>
             {courses.map((c) => (<option key={c.id} value={c.id}>{c.title}</option>))}
           </select>
-          <input type="text" placeholder={t("PROMO CODE")} value={discountForm.code} onChange={(e) => setDiscountForm({ ...discountForm, code: e.target.value.toUpperCase() })} className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white font-mono" required />
-          <select value={discountForm.discount_type} onChange={(e) => setDiscountForm({ ...discountForm, discount_type: e.target.value })} className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white">
+          <input type="text" placeholder={t("PROMO CODE")} value={discountForm.code} onChange={(e) => setDiscountForm({ ...discountForm, code: e.target.value.toUpperCase() })} className="px-3 py-2 rounded-lg border border-border bg-surface text-xs text-fg font-mono" required />
+          <select value={discountForm.discount_type} onChange={(e) => setDiscountForm({ ...discountForm, discount_type: e.target.value })} className="px-3 py-2 rounded-lg border border-border bg-surface text-xs text-fg">
             <option value="percentage">Percentage (%)</option>
             <option value="fixed">{t("Fixed Amount")}</option>
           </select>
-          <input type="number" min="0" step="0.01" placeholder={t("Value")} value={discountForm.discount_value} onChange={(e) => setDiscountForm({ ...discountForm, discount_value: e.target.value })} className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white" required />
-          <button type="submit" className="px-4 py-2 rounded-lg bg-secondary hover:bg-secondary-dark text-white text-xs font-semibold cursor-pointer">
+          <input type="number" min="0" step="0.01" placeholder={t("Value")} value={discountForm.discount_value} onChange={(e) => setDiscountForm({ ...discountForm, discount_value: e.target.value })} className="px-3 py-2 rounded-lg border border-border bg-surface text-xs text-fg" required />
+          <button type="submit" className="px-4 py-2 rounded-lg bg-secondary hover:bg-secondary-dark text-light text-xs font-semibold cursor-pointer">
             {t("Add Discount")}</button>
         </div>
       </form>

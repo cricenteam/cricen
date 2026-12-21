@@ -30,36 +30,36 @@ const ExperienceForm = ({ initial = {}, onSave, onCancel, loading }: any) => {
         }
         onSave({ ...initial, ...form });
     };
-    return (<form onSubmit={handleSubmit} className="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+    return (<form onSubmit={handleSubmit} className="bg-surface-muted border border-border rounded-2xl p-4 space-y-3">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="flex flex-col gap-1">
-          <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">{t("Job Title")}{" *"}</label>
-          <input name="title" value={form.title} onChange={handleChange} required className="border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"/>
+          <label className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider">{t("Job Title")}{" *"}</label>
+          <input name="title" value={form.title} onChange={handleChange} required className="input-style text-xs"/>
         </div>
         <div className="flex flex-col gap-1">
-          <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">{t("Organization")}{" *"}</label>
-          <input name="organization" value={form.organization} onChange={handleChange} required className="border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"/>
+          <label className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider">{t("Organization")}{" *"}</label>
+          <input name="organization" value={form.organization} onChange={handleChange} required className="input-style text-xs"/>
         </div>
         <div className="flex flex-col gap-1">
-          <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">{t("Start Date")}</label>
-          <input type="date" name="start_date" value={form.start_date} onChange={handleChange} className="border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"/>
+          <label className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider">{t("Start Date")}</label>
+          <input type="date" name="start_date" value={form.start_date} onChange={handleChange} className="input-style text-xs"/>
         </div>
         <div className="flex flex-col gap-1">
-          <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">{t("End Date")}</label>
-          <input type="date" name="end_date" value={form.end_date} onChange={handleChange} disabled={form.is_current} className="border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-50"/>
+          <label className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider">{t("End Date")}</label>
+          <input type="date" name="end_date" value={form.end_date} onChange={handleChange} disabled={form.is_current} className="input-style text-xs disabled:opacity-50"/>
         </div>
       </div>
       <label className="flex items-center gap-2 cursor-pointer">
         <input type="checkbox" name="is_current" checked={form.is_current} onChange={handleChange} className="accent-primary"/>
-        <span className="text-xs text-slate-600 font-medium">{t("Currently working here")}</span>
+        <span className="text-xs text-fg-muted font-medium">{t("Currently working here")}</span>
       </label>
       <div className="flex flex-col gap-1">
-        <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Description (optional)</label>
-        <textarea name="description" value={form.description} onChange={handleChange} rows={2} className="border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none"/>
+        <label className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider">Description (optional)</label>
+        <textarea name="description" value={form.description} onChange={handleChange} rows={2} className="input-style text-xs resize-none"/>
       </div>
       <div className="flex gap-2 justify-end">
-        <button type="button" onClick={onCancel} className="px-3 py-1.5 text-xs font-semibold text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors">{t("Cancel")}</button>
-        <button type="submit" disabled={loading} className="px-3 py-1.5 text-xs font-semibold text-white bg-primary rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60">
+        <button type="button" onClick={onCancel} className="magic-btn-secondary py-1.5 px-3 text-xs">{t("Cancel")}</button>
+        <button type="submit" disabled={loading} className="magic-btn-primary py-1.5 px-3 text-xs disabled:opacity-60">
           {loading ? 'Saving...' : initial.id ? 'Update Experience' : 'Add Experience'}
         </button>
       </div>
@@ -121,7 +121,7 @@ const ProfilePage = () => {
     useEffect(() => { fetchProfile(); }, []);
     const fetchQualifications = async (teacherId: any) => {
         try {
-            const res = await fetch(`/api/teachers/qualifications?teacher_id=${teacherId}`);
+            const res = await fetch(`/api/teacher/qualifications?teacher_id=${teacherId}`);
             if (res.ok) {
                 const data = await res.json();
                 setQualifications(data.paylod.qualifications || []);
@@ -221,12 +221,12 @@ const ProfilePage = () => {
         setQualFormLoading(true);
         try {
             if (editQualId) {
-                await axios.put(`/api/teachers/qualifications/${editQualId}`, qualFormData);
+                await axios.put(`/api/teacher/qualifications/${editQualId}`, qualFormData);
                 toast.success('Qualification updated.');
                 setEditQualId(null);
             }
             else {
-                await axios.post('/api/teachers/qualifications', { teacher_id: profile.id, ...qualFormData });
+                await axios.post('/api/teacher/qualifications', { teacher_id: profile.id, ...qualFormData });
                 toast.success('Qualification added.');
             }
             setQualFormData({ degree: '', institution: '', passing_year: '', result: '' });
@@ -244,7 +244,7 @@ const ProfilePage = () => {
         if (!true)
             return;
         try {
-            await axios.delete(`/api/teachers/qualifications/${id}`);
+            await axios.delete(`/api/teacher/qualifications/${id}`);
             toast.success('Qualification removed.');
             fetchQualifications(profile.id);
         }
@@ -299,36 +299,36 @@ const ProfilePage = () => {
     }
     return (<div className="w-full space-y-5 pb-12">
 
-      <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col sm:flex-row items-center gap-5">
-        <div className="relative group w-20 h-20 rounded-full overflow-hidden shrink-0 border-2 border-slate-200 bg-slate-100">
-          {profile?.image ? (<img src={profile.image} alt={profile.name} className="w-full h-full object-cover"/>) : (<div className="w-full h-full bg-emerald-50 text-emerald-700 flex items-center justify-center text-2xl font-bold">
+      <div className="magic-card p-5 flex flex-col sm:flex-row items-center gap-5">
+        <div className="relative group w-20 h-20 rounded-full overflow-hidden shrink-0 border-2 border-border bg-surface-muted">
+          {profile?.image ? (<img src={profile.image} alt={profile.name} className="w-full h-full object-cover"/>) : (<div className="w-full h-full bg-secondary-soft text-secondary flex items-center justify-center text-2xl font-bold">
               {profile?.name ? profile.name.charAt(0).toUpperCase() : 'T'}
             </div>)}
-          <label className="absolute inset-0 bg-black/40 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
+          <label className="absolute inset-0 bg-dark/40 flex items-center justify-center text-light opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
             <FiCamera className="text-base"/>
             <input type="file" className="hidden" accept="image/*" onChange={handlePhotoUpload}/>
           </label>
         </div>
         <div className="flex-1 text-center sm:text-left">
-          <h2 className="text-base font-bold text-slate-800">{profile?.name}</h2>
-          {profile?.username && <p className="text-[11px] text-slate-400 font-mono">@{profile.username}</p>}
-          <p className="text-xs text-slate-500 mt-0.5">{profile?.designation || 'Teacher'}</p>
+          <h2 className="text-base font-semibold tracking-tight text-fg">{profile?.name}</h2>
+          {profile?.username && <p className="text-[11px] text-fg-subtle font-mono">@{profile.username}</p>}
+          <p className="text-xs text-fg-muted mt-0.5">{profile?.designation || 'Teacher'}</p>
           <div className="flex flex-wrap justify-center sm:justify-start gap-1.5 mt-2">
-            <span className="px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-100 rounded text-[10px] font-semibold">
+            <span className="magic-pill-secondary text-[10px]">
               {profile?.is_permanent ? 'Permanent' : 'Contract'}
             </span>
-            <span className={`px-2 py-0.5 rounded text-[10px] font-semibold ${isTwoFactorEnabled ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-500 border border-slate-200'}`}>
+            <span className={isTwoFactorEnabled ? 'magic-pill-secondary text-[10px]' : 'magic-pill text-[10px]'}>
               <FiShield className="inline text-[9px] mr-0.5"/> {isTwoFactorEnabled ? '2FA Active' : '2FA Off'}
             </span>
           </div>
         </div>
-        <button onClick={() => setIsEditing(!isEditing)} className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-primary rounded-lg hover:opacity-90 transition-opacity shrink-0">
+        <button onClick={() => setIsEditing(!isEditing)} className="magic-btn-primary py-1.5 px-3 text-xs shrink-0">
           {isEditing ? <><FiX /> Cancel</> : <><FiEdit2 /> Edit Profile</>}
         </button>
       </div>
 
-      {isEditing ? (<form onSubmit={handleSaveDetails} className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
-          <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider border-b border-slate-100 pb-2">{t("Edit Profile Details")}</h3>
+      {isEditing ? (<form onSubmit={handleSaveDetails} className="magic-card p-5 space-y-4">
+          <h3 className="text-xs font-semibold text-fg-subtle uppercase tracking-wider border-b border-border pb-2">{t("Edit Profile Details")}</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[
                 { label: 'Full Name', name: 'name', type: 'text' },
@@ -337,37 +337,37 @@ const ProfilePage = () => {
                 { label: 'NID Number', name: 'nid_number', type: 'text' },
                 { label: 'Nationality', name: 'nationality', type: 'text' },
             ].map(({ label, name, type }: any) => (<div key={name} className="flex flex-col gap-1">
-                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">{label}</label>
-                <input type={type} name={name} value={profileData[name]} onChange={(e: any) => setProfileData({ ...profileData, [name]: e.target.value })} className="border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/30"/>
+                <label className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider">{label}</label>
+                <input type={type} name={name} value={profileData[name]} onChange={(e: any) => setProfileData({ ...profileData, [name]: e.target.value })} className="input-style text-xs"/>
               </div>))}
             <div className="flex flex-col gap-1">
-              <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">{t("Gender")}</label>
-              <select name="gender" value={profileData.gender} onChange={(e: any) => setProfileData({ ...profileData, gender: e.target.value })} className="border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/30">
+              <label className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider">{t("Gender")}</label>
+              <select name="gender" value={profileData.gender} onChange={(e: any) => setProfileData({ ...profileData, gender: e.target.value })} className="input-style text-xs">
                 <option value="">{t("Select Gender")}</option>
                 {GENDERS.map((g: any) => <option key={g} value={g}>{g}</option>)}
               </select>
             </div>
             <div className="flex flex-col gap-1">
-              <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">{t("Blood Group")}</label>
-              <select name="blood_group" value={profileData.blood_group} onChange={(e: any) => setProfileData({ ...profileData, blood_group: e.target.value })} className="border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/30">
+              <label className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider">{t("Blood Group")}</label>
+              <select name="blood_group" value={profileData.blood_group} onChange={(e: any) => setProfileData({ ...profileData, blood_group: e.target.value })} className="input-style text-xs">
                 <option value="">{t("Select Blood Group")}</option>
                 {BLOOD_GROUPS.map((bg: any) => <option key={bg} value={bg}>{bg}</option>)}
               </select>
             </div>
             <div className="sm:col-span-2 flex flex-col gap-1">
-              <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">{t("Address")}</label>
-              <input type="text" name="address" value={profileData.address} onChange={(e: any) => setProfileData({ ...profileData, address: e.target.value })} className="border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/30"/>
+              <label className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider">{t("Address")}</label>
+              <input type="text" name="address" value={profileData.address} onChange={(e: any) => setProfileData({ ...profileData, address: e.target.value })} className="input-style text-xs"/>
             </div>
             <div className="sm:col-span-2 flex flex-col gap-1">
-              <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">{t("Bio")}</label>
-              <textarea name="bio" rows={3} value={profileData.bio} onChange={(e: any) => setProfileData({ ...profileData, bio: e.target.value })} className="border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none"/>
+              <label className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider">{t("Bio")}</label>
+              <textarea name="bio" rows={3} value={profileData.bio} onChange={(e: any) => setProfileData({ ...profileData, bio: e.target.value })} className="input-style text-xs resize-none"/>
             </div>
           </div>
-          <button type="submit" disabled={savingProfile} className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-primary rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60">
+          <button type="submit" disabled={savingProfile} className="magic-btn-primary text-xs disabled:opacity-60">
             <FiSave /> {savingProfile ? 'Saving...' : 'Save Profile Changes'}
           </button>
-        </form>) : (<div className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
-          <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider border-b border-slate-100 pb-2">{t("Profile Information")}</h3>
+        </form>) : (<div className="magic-card p-5 space-y-3">
+          <h3 className="text-xs font-semibold text-fg-subtle uppercase tracking-wider border-b border-border pb-2">{t("Profile Information")}</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {[
                 { icon: FiMail, label: 'Email', value: profile?.email },
@@ -378,58 +378,58 @@ const ProfilePage = () => {
                 { icon: FiGlobe, label: 'Nationality', value: profile?.nationality },
                 { icon: FiAtSign, label: 'NID Number', value: profile?.nid_number },
                 { icon: FiMapPin, label: 'Address', value: profile?.address },
-            ].filter((item: any) => item.value).map(({ icon: Icon, label, value }: any) => (<div key={label} className="flex items-start gap-2.5 p-3 bg-slate-50/70 rounded-lg">
+            ].filter((item: any) => item.value).map(({ icon: Icon, label, value }: any) => (<div key={label} className="flex items-start gap-2.5 p-3 bg-surface-muted rounded-lg">
                 <Icon className="text-primary text-xs mt-0.5 shrink-0"/>
                 <div>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{label}</p>
-                  <p className="text-xs font-semibold text-slate-700 mt-0.5">{value}</p>
+                  <p className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider">{label}</p>
+                  <p className="text-xs font-semibold text-fg mt-0.5 tabular-nums">{value}</p>
                 </div>
               </div>))}
-            {profile?.bio && (<div className="sm:col-span-2 flex items-start gap-2.5 p-3 bg-slate-50/70 rounded-lg">
+            {profile?.bio && (<div className="sm:col-span-2 flex items-start gap-2.5 p-3 bg-surface-muted rounded-lg">
                 <FiUser className="text-primary text-xs mt-0.5 shrink-0"/>
                 <div>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{t("Bio")}</p>
-                  <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">{profile.bio}</p>
+                  <p className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider">{t("Bio")}</p>
+                  <p className="text-xs text-fg-muted mt-0.5 leading-relaxed">{profile.bio}</p>
                 </div>
               </div>)}
           </div>
         </div>)}
 
-      <div className="bg-white border border-slate-200 rounded-xl p-5 flex items-center justify-between gap-4">
+      <div className="magic-card p-5 flex items-center justify-between gap-4">
         <div>
-          <h3 className="text-xs font-bold text-slate-700 flex items-center gap-1.5"><FiShield className="text-emerald-600"/> {t("Two-Factor Authentication")}</h3>
-          <p className="text-[11px] text-slate-400 mt-0.5">{isTwoFactorEnabled ? 'Enabled — Your account is protected with 2FA.' : 'Disabled — Enable for extra account security.'}</p>
+          <h3 className="text-xs font-semibold text-fg flex items-center gap-1.5"><FiShield className="text-secondary"/> {t("Two-Factor Authentication")}</h3>
+          <p className="text-[11px] text-fg-muted mt-0.5">{isTwoFactorEnabled ? 'Enabled — Your account is protected with 2FA.' : 'Disabled — Enable for extra account security.'}</p>
         </div>
-        <button onClick={() => handleToggle2FA(!isTwoFactorEnabled)} disabled={toggling2FA} className={`px-4 py-1.5 text-xs font-semibold rounded-lg transition-colors disabled:opacity-60 ${isTwoFactorEnabled ? 'bg-red-50 text-red-600 hover:bg-red-100' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'}`}>
+        <button onClick={() => handleToggle2FA(!isTwoFactorEnabled)} disabled={toggling2FA} className={`px-4 py-1.5 text-xs font-semibold rounded-lg border transition-colors disabled:opacity-60 ${isTwoFactorEnabled ? 'bg-primary-soft text-primary border-primary-border hover:bg-primary-soft/80' : 'bg-secondary-soft text-secondary border-secondary-border hover:bg-secondary-soft/80'}`}>
           {toggling2FA ? 'Updating...' : isTwoFactorEnabled ? 'Disable 2FA' : 'Enable 2FA'}
         </button>
       </div>
 
-      <form onSubmit={handlePasswordChange} className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
-        <h3 className="text-xs font-bold text-slate-700 flex items-center gap-1.5 uppercase tracking-wider border-b border-slate-100 pb-2"><FiLock className="text-primary"/> {t("Change Password")}</h3>
+      <form onSubmit={handlePasswordChange} className="magic-card p-5 space-y-4">
+        <h3 className="text-xs font-semibold text-fg-subtle flex items-center gap-1.5 uppercase tracking-wider border-b border-border pb-2"><FiLock className="text-primary"/> {t("Change Password")}</h3>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {[
             { label: 'Current Password', name: 'current_password' },
             { label: 'New Password', name: 'new_password' },
             { label: 'Confirm New Password', name: 'confirm_password' }
         ].map(({ label, name }: any) => (<div key={name} className="flex flex-col gap-1">
-              <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">{label}</label>
-              <input type="password" value={passwordForm[name]} onChange={(e: any) => setPasswordForm({ ...passwordForm, [name]: e.target.value })} className="border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/30"/>
+              <label className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider">{label}</label>
+              <input type="password" value={passwordForm[name]} onChange={(e: any) => setPasswordForm({ ...passwordForm, [name]: e.target.value })} className="input-style text-xs"/>
             </div>))}
         </div>
-        <button type="submit" disabled={savingPassword} className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-primary rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60">
+        <button type="submit" disabled={savingPassword} className="magic-btn-primary text-xs disabled:opacity-60">
           <FiLock /> {savingPassword ? 'Updating...' : 'Update Password'}
         </button>
       </form>
 
-      <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-          <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5"><FiAward className="text-primary"/> Qualifications ({qualifications.length})</h3>
-          <button onClick={() => { setShowQualForm(!showQualForm); setEditQualId(null); setQualFormData({ degree: '', institution: '', passing_year: '', result: '' }); }} className="flex items-center gap-1 px-2.5 py-1 bg-primary text-white text-[10px] font-semibold rounded-lg hover:opacity-90 transition-opacity">
+      <div className="magic-card p-5 space-y-4">
+        <div className="flex items-center justify-between border-b border-border pb-3">
+          <h3 className="text-xs font-semibold text-fg-subtle uppercase tracking-wider flex items-center gap-1.5 tabular-nums"><FiAward className="text-primary"/> Qualifications ({qualifications.length})</h3>
+          <button onClick={() => { setShowQualForm(!showQualForm); setEditQualId(null); setQualFormData({ degree: '', institution: '', passing_year: '', result: '' }); }} className="magic-btn-primary py-1 px-2.5 text-[10px]">
             <FiPlus /> {t("Add")}</button>
         </div>
 
-        {showQualForm && (<form onSubmit={handleQualSubmit} className="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+        {showQualForm && (<form onSubmit={handleQualSubmit} className="bg-surface-muted border border-border rounded-2xl p-4 space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {[
                 { label: 'Degree/Certificate *', name: 'degree' },
@@ -437,58 +437,58 @@ const ProfilePage = () => {
                 { label: 'Passing Year *', name: 'passing_year' },
                 { label: 'Result/GPA', name: 'result' }
             ].map(({ label, name }: any) => (<div key={name} className="flex flex-col gap-1">
-                  <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">{label}</label>
-                  <input value={qualFormData[name]} onChange={(e: any) => setQualFormData({ ...qualFormData, [name]: e.target.value })} className="border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"/>
+                  <label className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider">{label}</label>
+                  <input value={qualFormData[name]} onChange={(e: any) => setQualFormData({ ...qualFormData, [name]: e.target.value })} className="input-style text-xs"/>
                 </div>))}
             </div>
             <div className="flex gap-2 justify-end">
-              <button type="button" onClick={() => { setShowQualForm(false); setEditQualId(null); }} className="px-3 py-1.5 text-xs font-semibold text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50">{t("Cancel")}</button>
-              <button type="submit" disabled={qualFormLoading} className="px-3 py-1.5 text-xs font-semibold text-white bg-primary rounded-lg hover:opacity-90 disabled:opacity-60">
+              <button type="button" onClick={() => { setShowQualForm(false); setEditQualId(null); }} className="magic-btn-secondary py-1.5 px-3 text-xs">{t("Cancel")}</button>
+              <button type="submit" disabled={qualFormLoading} className="magic-btn-primary py-1.5 px-3 text-xs disabled:opacity-60">
                 {qualFormLoading ? 'Saving...' : editQualId ? 'Update' : 'Add Qualification'}
               </button>
             </div>
           </form>)}
 
-        {qualifications.length === 0 ? (<div className="py-8 text-center text-slate-400 text-xs italic">{t("No qualifications added yet.")}</div>) : (<div className="space-y-2">
-            {qualifications.map((q: any) => (<div key={q.id} className="flex items-center justify-between p-3 bg-slate-50/70 border border-slate-200/60 rounded-xl hover:bg-white transition-all">
+        {qualifications.length === 0 ? (<div className="py-8 text-center text-fg-subtle text-xs italic">{t("No qualifications added yet.")}</div>) : (<div className="space-y-2">
+            {qualifications.map((q: any) => (<div key={q.id} className="flex items-center justify-between p-3 bg-surface-muted border border-border rounded-xl hover:bg-surface-hover transition-all">
                 <div>
-                  <p className="text-xs font-bold text-slate-800">{q.degree}</p>
-                  <p className="text-[11px] text-slate-500">{q.institution} · {q.passing_year}{q.result ? ` · ${q.result}` : ''}</p>
+                  <p className="text-xs font-semibold text-fg">{q.degree}</p>
+                  <p className="text-[11px] text-fg-muted tabular-nums">{q.institution} · {q.passing_year}{q.result ? ` · ${q.result}` : ''}</p>
                 </div>
                 <div className="flex gap-1.5">
-                  <button onClick={() => { setEditQualId(q.id); setQualFormData({ degree: q.degree, institution: q.institution, passing_year: q.passing_year, result: q.result || '' }); setShowQualForm(true); }} className="p-1.5 text-slate-400 hover:text-primary hover:bg-primary/10 rounded-lg transition-colors"><FiEdit2 className="text-xs"/></button>
-                  <button onClick={() => handleQualDelete(q.id)} className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"><FiTrash2 className="text-xs"/></button>
+                  <button onClick={() => { setEditQualId(q.id); setQualFormData({ degree: q.degree, institution: q.institution, passing_year: q.passing_year, result: q.result || '' }); setShowQualForm(true); }} className="p-1.5 text-fg-subtle hover:text-primary hover:bg-primary-soft rounded-lg transition-colors"><FiEdit2 className="text-xs"/></button>
+                  <button onClick={() => handleQualDelete(q.id)} className="p-1.5 text-fg-subtle hover:text-primary hover:bg-primary-soft rounded-lg transition-colors"><FiTrash2 className="text-xs"/></button>
                 </div>
               </div>))}
           </div>)}
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-          <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5"><FiStar className="text-primary"/> Work Experience ({experiences.length})</h3>
-          <button onClick={() => { setShowExpForm(!showExpForm); setEditingExp(null); }} className="flex items-center gap-1 px-2.5 py-1 bg-primary text-white text-[10px] font-semibold rounded-lg hover:opacity-90 transition-opacity">
+      <div className="magic-card p-5 space-y-4">
+        <div className="flex items-center justify-between border-b border-border pb-3">
+          <h3 className="text-xs font-semibold text-fg-subtle uppercase tracking-wider flex items-center gap-1.5 tabular-nums"><FiStar className="text-primary"/> Work Experience ({experiences.length})</h3>
+          <button onClick={() => { setShowExpForm(!showExpForm); setEditingExp(null); }} className="magic-btn-primary py-1 px-2.5 text-[10px]">
             <FiPlus /> {t("Add")}</button>
         </div>
 
         {showExpForm && !editingExp && (<ExperienceForm onSave={handleExpSave} onCancel={() => setShowExpForm(false)} loading={expFormLoading}/>)}
 
-        {experiences.length === 0 ? (<div className="py-8 text-center text-slate-400 text-xs italic">{t("No experience entries added yet.")}</div>) : (<div className="space-y-2">
+        {experiences.length === 0 ? (<div className="py-8 text-center text-fg-subtle text-xs italic">{t("No experience entries added yet.")}</div>) : (<div className="space-y-2">
             {experiences.map((exp: any) => (<div key={exp.id}>
-                {editingExp?.id === exp.id ? (<ExperienceForm initial={exp} onSave={handleExpSave} onCancel={() => setEditingExp(null)} loading={expFormLoading}/>) : (<div className="flex items-start justify-between p-3 bg-slate-50/70 border border-slate-200/60 rounded-xl hover:bg-white transition-all gap-3">
+                {editingExp?.id === exp.id ? (<ExperienceForm initial={exp} onSave={handleExpSave} onCancel={() => setEditingExp(null)} loading={expFormLoading}/>) : (<div className="flex items-start justify-between p-3 bg-surface-muted border border-border rounded-xl hover:bg-surface-hover transition-all gap-3">
                     <div className="flex-1">
                       <div className="flex items-center gap-2">
-                        <p className="text-xs font-bold text-slate-800">{exp.title}</p>
-                        {exp.is_current && <span className="px-1.5 py-0.5 bg-emerald-50 text-emerald-600 border border-emerald-100 text-[9px] font-bold rounded-full">{t("Current")}</span>}
+                        <p className="text-xs font-semibold text-fg">{exp.title}</p>
+                        {exp.is_current && <span className="magic-pill-secondary text-[9px]">{t("Current")}</span>}
                       </div>
-                      <p className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5"><FiBriefcase className="text-[10px]"/> {exp.organization}</p>
-                      <p className="text-[10px] text-slate-400 flex items-center gap-1 mt-0.5">
+                      <p className="text-[11px] text-fg-muted flex items-center gap-1 mt-0.5"><FiBriefcase className="text-[10px]"/> {exp.organization}</p>
+                      <p className="text-[10px] text-fg-subtle flex items-center gap-1 mt-0.5 tabular-nums">
                         <FiClock className="text-[10px]"/> {formatDate(exp.start_date)} – {exp.is_current ? 'Present' : formatDate(exp.end_date)}
                       </p>
-                      {exp.description && <p className="text-[10px] text-slate-500 mt-1 leading-relaxed">{exp.description}</p>}
+                      {exp.description && <p className="text-[10px] text-fg-muted mt-1 leading-relaxed">{exp.description}</p>}
                     </div>
                     <div className="flex gap-1.5 shrink-0">
-                      <button onClick={() => { setEditingExp(exp); setShowExpForm(false); }} className="p-1.5 text-slate-400 hover:text-primary hover:bg-primary/10 rounded-lg transition-colors"><FiEdit2 className="text-xs"/></button>
-                      <button onClick={() => handleExpDelete(exp.id)} className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"><FiTrash2 className="text-xs"/></button>
+                      <button onClick={() => { setEditingExp(exp); setShowExpForm(false); }} className="p-1.5 text-fg-subtle hover:text-primary hover:bg-primary-soft rounded-lg transition-colors"><FiEdit2 className="text-xs"/></button>
+                      <button onClick={() => handleExpDelete(exp.id)} className="p-1.5 text-fg-subtle hover:text-primary hover:bg-primary-soft rounded-lg transition-colors"><FiTrash2 className="text-xs"/></button>
                     </div>
                   </div>)}
               </div>))}

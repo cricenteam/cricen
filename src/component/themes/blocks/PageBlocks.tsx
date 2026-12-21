@@ -161,23 +161,23 @@ export const ResponsiveSection: ComponentConfig<any> = {
         const gap = props.gapClass || 'gap-6';
         const bgClass =
             backgroundStyle === 'subtle'
-                ? 'bg-slate-50 dark:bg-slate-950 border-y border-slate-200 dark:border-slate-800'
+                ? 'bg-bg-subtle bg-surface border-y border-border'
                 : backgroundStyle === 'surface'
-                    ? 'bg-white dark:bg-slate-900 border-y border-slate-200 dark:border-slate-800'
+                    ? 'bg-surface border-y border-border'
                     : backgroundStyle === 'tinted'
                         ? 'bg-primary/5 border-y border-primary/15'
                         : backgroundStyle === 'dark'
-                            ? 'bg-slate-900 text-white'
+                            ? 'bg-primary text-light'
                             : '';
         const customBox = resolveTailwindBoxStyle(props);
         const collisionAxis = layout.includes('flex-row') ? 'dynamic' : 'y';
         return (
-            <section ref={props.puck?.dragRef} className={`w-full px-4 sm:px-6 lg:px-8 ${PAD_Y_MAP[paddingY] || 'py-12'} ${bgClass} ${customBox.className}`} style={customBox.style}>
+            <section ref={props.puck?.dragRef} className={`w-full px-4 sm:px-6 lg:px-8 ${PAD_Y_MAP[paddingY] || 'py-12'}${bgClass}${customBox.className}`} style={customBox.style}>
                 {typeof ContentSlot === 'function' ? (
                     <ContentSlot
                         minEmptyHeight={90}
                         collisionAxis={collisionAxis}
-                        className={`${maxWidth} mx-auto w-full ${layout} ${justify} ${align} ${gap}`}
+                        className={`${maxWidth}mx-auto w-full ${layout}${justify}${align}${gap}`}
                     />
                 ) : null}
             </section>
@@ -268,7 +268,7 @@ export const ResponsiveGrid: ComponentConfig<any> = {
         const colIndices = Array.from({ length: columnsDesktop }, (_, idx) => idx);
         const wrapCls = resolveItemWrapperClasses(props);
         return (
-            <div ref={props.puck?.dragRef} className={`w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 grid ${getResponsiveGridClass(columnsMobile, columnsTablet, columnsDesktop)} ${gap} ${props.gridAlignItems || 'items-stretch'} ${wrapCls}`}>
+            <div ref={props.puck?.dragRef} className={`w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 grid ${getResponsiveGridClass(columnsMobile, columnsTablet, columnsDesktop)}${gap}${props.gridAlignItems || 'items-stretch'}${wrapCls}`}>
                 {colIndices.map((idx) => {
                     const ColSlot = colSlots[idx];
                     return (
@@ -277,7 +277,7 @@ export const ResponsiveGrid: ComponentConfig<any> = {
                                 <ColSlot
                                     minEmptyHeight={84}
                                     collisionAxis="y"
-                                    className={`min-w-0 h-full flex flex-col gap-4 ${props.colJustifyContent || 'justify-start'} ${props.colAlignItems || 'items-stretch'}`}
+                                    className={`min-w-0 h-full flex flex-col gap-4 ${props.colJustifyContent || 'justify-start'}${props.colAlignItems || 'items-stretch'}`}
                                 />
                             ) : null}
                         </div>
@@ -362,7 +362,7 @@ export const HeroCampusBlock: ComponentConfig<any> = {
                     fontWeightClass: 'font-bold',
                     textAlignClass: 'text-center',
                     selfAlignClass: 'self-center mx-auto',
-                    tailwindClasses: 'tracking-tight max-w-4xl leading-[1.1] text-slate-900 dark:text-white',
+                    tailwindClasses: 'tracking-tight max-w-4xl leading-[1.1] text-fg',
                 },
             },
             {
@@ -372,7 +372,7 @@ export const HeroCampusBlock: ComponentConfig<any> = {
                     fontSizeClass: 'text-base',
                     textAlignClass: 'text-center',
                     selfAlignClass: 'self-center mx-auto',
-                    tailwindClasses: 'max-w-2xl text-slate-600 dark:text-slate-300 leading-relaxed',
+                    tailwindClasses: 'max-w-2xl text-fg-muted leading-relaxed',
                 },
             },
             {
@@ -487,10 +487,10 @@ function HeroCampusRenderer({
 
     const isDarkHero = bgStyle === 'dark';
     const bgClass = isDarkHero
-        ? 'bg-slate-900 text-white border-b border-slate-800'
+        ? 'bg-primary text-light border-b border-border'
         : bgStyle === 'gradient'
-            ? 'bg-gradient-to-br from-primary/10 via-white to-secondary/10 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 border-b border-slate-200 dark:border-slate-800'
-            : 'bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800';
+            ? 'bg-gradient-to-br from-primary via-secondary to-primary border-b border-border'
+            : 'bg-bg-subtle bg-surface border-b border-border';
 
     const alignClass = alignment === 'left' ? 'items-start text-left' : 'items-center text-center';
     const ctaJustify = alignment === 'left' ? 'justify-start' : 'justify-center';
@@ -503,8 +503,8 @@ function HeroCampusRenderer({
     });
 
     return (
-        <section ref={puck?.dragRef} className={`w-full transition-colors ${bgClass} ${customBox.className}`} style={customBox.style}>
-            <div className={`w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 ${paddingY === 'md' ? 'py-12 sm:py-16' : 'py-16 sm:py-24'} flex flex-col ${alignClass} space-y-5`}>
+        <section ref={puck?.dragRef} className={`w-full transition-colors ${bgClass}${customBox.className}`} style={customBox.style}>
+            <div className={`w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 ${paddingY === 'md' ? 'py-12 sm:py-16' : 'py-16 sm:py-24'}flex flex-col ${alignClass}space-y-5`}>
                 {hasLegacyContent && (
                     <>
                         {badgeText && (
@@ -514,21 +514,21 @@ function HeroCampusRenderer({
                         )}
 
                         {headline && (
-                            <h1 className={`text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tight max-w-4xl leading-[1.1] ${isDarkHero ? 'text-white' : 'text-slate-900 dark:text-white'}`} style={customTextColor ? { color: customTextColor } : undefined}>
+                            <h1 className={`text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tight max-w-4xl leading-[1.1] ${isDarkHero ? 'text-light' : 'text-fg'}`} style={customTextColor ? { color: customTextColor } : undefined}>
                                 {headline}
                             </h1>
                         )}
 
                         {subheadline && (
-                            <p className={`text-xs sm:text-sm max-w-2xl leading-relaxed ${isDarkHero ? 'text-slate-300' : 'text-slate-600 dark:text-slate-400'}`} style={customTextColor ? { color: customTextColor, opacity: 0.85 } : undefined}>
+                            <p className={`text-xs sm:text-sm max-w-2xl leading-relaxed ${isDarkHero ? 'text-fg-muted' : 'text-fg-muted text-fg-subtle'}`} style={customTextColor ? { color: customTextColor, opacity: 0.85 } : undefined}>
                                 {subheadline}
                             </p>
                         )}
 
                         {(primaryCtaLabel || secondaryCtaLabel || tertiaryCtaLabel) && (
-                            <div className={`flex flex-wrap items-center ${ctaJustify} gap-3 pt-2`}>
+                            <div className={`flex flex-wrap items-center ${ctaJustify}gap-3 pt-2`}>
                                 {primaryCtaLabel && (
-                                    <Link href={site.resolveHref(primaryCtaHref || '/admission/apply')} className="inline-flex items-center justify-center bg-primary hover:bg-primary-dark text-white font-semibold px-6 py-3 rounded-xl shadow-md transition-all text-xs sm:text-sm">
+                                    <Link href={site.resolveHref(primaryCtaHref || '/admission/apply')} className="inline-flex items-center justify-center bg-primary hover:bg-primary-dark text-light font-semibold px-6 py-3 rounded-xl transition-all text-xs sm:text-sm">
                                         {primaryCtaLabel}
                                     </Link>
                                 )}
@@ -537,8 +537,8 @@ function HeroCampusRenderer({
                                         href={site.resolveHref(secondaryCtaHref || '/auth/student')}
                                         className={`inline-flex items-center justify-center border font-semibold px-6 py-3 rounded-xl transition-all text-xs sm:text-sm ${
                                             isDarkHero
-                                                ? 'border-slate-600 text-white hover:border-white'
-                                                : 'border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-primary hover:text-primary'
+                                                ? 'border-border text-light hover:border-light'
+                                                : 'border-border text-fg hover:border-primary hover:text-primary'
                                         }`}
                                     >
                                         {secondaryCtaLabel}
@@ -549,8 +549,8 @@ function HeroCampusRenderer({
                                         href={site.resolveHref(tertiaryCtaHref || '/notices')}
                                         className={`inline-flex items-center justify-center border font-semibold px-6 py-3 rounded-xl transition-all text-xs sm:text-sm ${
                                             isDarkHero
-                                                ? 'border-slate-600 text-white hover:border-white'
-                                                : 'border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-primary hover:text-primary'
+                                                ? 'border-border text-light hover:border-light'
+                                                : 'border-border text-fg hover:border-primary hover:text-primary'
                                         }`}
                                     >
                                         {tertiaryCtaLabel}
@@ -560,7 +560,7 @@ function HeroCampusRenderer({
                         )}
 
                         {showLiveStats && (
-                            <div className="w-full max-w-4xl pt-10 border-t border-slate-200/70 dark:border-slate-800/80 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div className="w-full max-w-4xl pt-10 border-t border-border grid grid-cols-1 sm:grid-cols-3 gap-4">
                                 {[
                                     { label: 'Enrolled Students', value: stats.totalStudents, sub: 'Active Academic Cohort' },
                                     { label: 'Faculty Members', value: stats.totalTeachers, sub: 'Dedicated Instructors' },
@@ -569,11 +569,11 @@ function HeroCampusRenderer({
                                     <div
                                         key={s.label}
                                         style={cardStyleInfo.cardStyle}
-                                        className={`border rounded-2xl p-5 text-center space-y-1.5 shadow-xs ${
+                                        className={`border rounded-2xl p-5 text-center space-y-1.5 ${
                                             isDarkHero
-                                                ? 'bg-slate-800/80 border-slate-700 text-white'
-                                                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
-                                        } ${cardStyleInfo.cardClassName}`}
+                                                ? 'bg-primary border-border text-light'
+                                                : 'bg-surface border-border'
+                                        }${cardStyleInfo.cardClassName}`}
                                     >
                                         <span className={`text-xs uppercase tracking-[0.2em] font-semibold block ${isDarkHero ? 'text-primary-light' : 'text-primary dark:text-primary-light'}`}>
                                             {s.label}
@@ -581,7 +581,7 @@ function HeroCampusRenderer({
                                         <p className="font-mono text-2xl sm:text-3xl font-semibold">
                                             {Number(s.value || 0).toLocaleString()}
                                         </p>
-                                        <span className={`text-[11px] block ${isDarkHero ? 'text-slate-300' : 'text-slate-500 dark:text-slate-400'}`}>
+                                        <span className={`text-[11px] block ${isDarkHero ? 'text-fg-muted' : 'text-fg-subtle'}`}>
                                             {s.sub}
                                         </span>
                                     </div>
@@ -652,8 +652,8 @@ export const FeatureHighlightsBlock: ComponentConfig<any> = {
     defaultProps: {
         headerSlot: [
             { type: 'TailwindBadgePill', props: { text: 'Academic Pillars', variant: 'eyebrow', textAlignClass: 'text-center justify-center' } },
-            { type: 'TailwindHeadingText', props: { tag: 'h2', eyebrow: '', text: 'Character, Scholarship & Innovation', fontFamilyClass: 'font-sans', fontSizeClass: 'text-2xl sm:text-3xl', fontWeightClass: 'font-semibold', textAlignClass: 'text-center', selfAlignClass: 'self-center mx-auto', tailwindClasses: 'text-slate-900 dark:text-white tracking-tight' } },
-            { type: 'TailwindTextBlock', props: { text: 'Structured programs built for modern academic excellence and holistic student growth.', textAlignClass: 'text-center', selfAlignClass: 'self-center mx-auto', tailwindClasses: 'max-w-2xl text-slate-600 dark:text-slate-400 leading-relaxed' } },
+            { type: 'TailwindHeadingText', props: { tag: 'h2', eyebrow: '', text: 'Character, Scholarship & Innovation', fontFamilyClass: 'font-sans', fontSizeClass: 'text-2xl sm:text-3xl', fontWeightClass: 'font-semibold', textAlignClass: 'text-center', selfAlignClass: 'self-center mx-auto', tailwindClasses: 'text-fg tracking-tight' } },
+            { type: 'TailwindTextBlock', props: { text: 'Structured programs built for modern academic excellence and holistic student growth.', textAlignClass: 'text-center', selfAlignClass: 'self-center mx-auto', tailwindClasses: 'max-w-2xl text-fg-muted text-fg-subtle leading-relaxed' } },
         ],
         contentSlot: [
             {
@@ -671,11 +671,11 @@ export const FeatureHighlightsBlock: ComponentConfig<any> = {
                             props: {
                                 content: [
                                     { type: 'TailwindBadgePill', props: { text: '01 • Academics', variant: 'eyebrow' } },
-                                    { type: 'TailwindHeadingText', props: { tag: 'h3', eyebrow: '', text: 'Smart Classrooms & Labs', fontFamilyClass: 'font-sans', fontSizeClass: 'text-base', fontWeightClass: 'font-semibold', paddingClass: 'p-0', tailwindClasses: 'text-slate-900 dark:text-white' } },
+                                    { type: 'TailwindHeadingText', props: { tag: 'h3', eyebrow: '', text: 'Smart Classrooms & Labs', fontFamilyClass: 'font-sans', fontSizeClass: 'text-base', fontWeightClass: 'font-semibold', paddingClass: 'p-0', tailwindClasses: 'text-fg' } },
                                     { type: 'TailwindTextBlock', props: { text: 'Digital teaching aids, experimental labs, and structured assessments.', paddingClass: 'p-0' } },
                                 ],
                                 paddingClass: 'p-6',
-                                tailwindClasses: 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700/80',
+                                tailwindClasses: 'bg-bg-subtle bg-surface-hover border-border',
                             },
                         },
                     ],
@@ -685,11 +685,11 @@ export const FeatureHighlightsBlock: ComponentConfig<any> = {
                             props: {
                                 content: [
                                     { type: 'TailwindBadgePill', props: { text: '02 • Faculty', variant: 'eyebrow' } },
-                                    { type: 'TailwindHeadingText', props: { tag: 'h3', eyebrow: '', text: 'Dedicated Advisors', fontFamilyClass: 'font-sans', fontSizeClass: 'text-base', fontWeightClass: 'font-semibold', paddingClass: 'p-0', tailwindClasses: 'text-slate-900 dark:text-white' } },
+                                    { type: 'TailwindHeadingText', props: { tag: 'h3', eyebrow: '', text: 'Dedicated Advisors', fontFamilyClass: 'font-sans', fontSizeClass: 'text-base', fontWeightClass: 'font-semibold', paddingClass: 'p-0', tailwindClasses: 'text-fg' } },
                                     { type: 'TailwindTextBlock', props: { text: 'Mentors guiding every learner from enrollment through graduation.', paddingClass: 'p-0' } },
                                 ],
                                 paddingClass: 'p-6',
-                                tailwindClasses: 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700/80',
+                                tailwindClasses: 'bg-bg-subtle bg-surface-hover border-border',
                             },
                         },
                     ],
@@ -699,11 +699,11 @@ export const FeatureHighlightsBlock: ComponentConfig<any> = {
                             props: {
                                 content: [
                                     { type: 'TailwindBadgePill', props: { text: '03 • Campus Life', variant: 'eyebrow' } },
-                                    { type: 'TailwindHeadingText', props: { tag: 'h3', eyebrow: '', text: 'Clubs & Athletics', fontFamilyClass: 'font-sans', fontSizeClass: 'text-base', fontWeightClass: 'font-semibold', paddingClass: 'p-0', tailwindClasses: 'text-slate-900 dark:text-white' } },
+                                    { type: 'TailwindHeadingText', props: { tag: 'h3', eyebrow: '', text: 'Clubs & Athletics', fontFamilyClass: 'font-sans', fontSizeClass: 'text-base', fontWeightClass: 'font-semibold', paddingClass: 'p-0', tailwindClasses: 'text-fg' } },
                                     { type: 'TailwindTextBlock', props: { text: 'Debate, coding guilds, sports leagues, and campus residences.', paddingClass: 'p-0' } },
                                 ],
                                 paddingClass: 'p-6',
-                                tailwindClasses: 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700/80',
+                                tailwindClasses: 'bg-bg-subtle bg-surface-hover border-border',
                             },
                         },
                     ],
@@ -725,30 +725,30 @@ export const FeatureHighlightsBlock: ComponentConfig<any> = {
         const hasLegacyHeader = Boolean(eyebrow || heading || description);
         const hasLegacyCards = Array.isArray(cards) && cards.length > 0;
         return (
-            <section ref={puck?.dragRef} className={`w-full bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 py-14 sm:py-16 px-4 sm:px-6 lg:px-8 ${secStyle.className}`} style={secStyle.style}>
+            <section ref={puck?.dragRef} className={`w-full bg-surface border-b border-border py-14 sm:py-16 px-4 sm:px-6 lg:px-8 ${secStyle.className}`} style={secStyle.style}>
                 <div className="max-w-6xl mx-auto space-y-8">
                     {hasLegacyHeader && (
                         <div className="text-center max-w-2xl mx-auto space-y-2">
                             {eyebrow && <span className="text-xs uppercase tracking-[0.25em] font-semibold text-primary block">{eyebrow}</span>}
-                            {heading && <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white tracking-tight">{heading}</h2>}
-                            {description && <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{description}</p>}
+                            {heading && <h2 className="text-2xl sm:text-3xl font-semibold text-fg tracking-tight">{heading}</h2>}
+                            {description && <p className="text-xs sm:text-sm text-fg-muted text-fg-subtle leading-relaxed">{description}</p>}
                         </div>
                     )}
                     {(!hasLegacyHeader || puck?.isEditing) && typeof HeaderSlot === 'function' ? (
                         <HeaderSlot minEmptyHeight={puck?.isEditing ? 40 : 0} collisionAxis="y" className="flex flex-col gap-2 max-w-2xl mx-auto" />
                     ) : null}
                     {hasLegacyCards && (
-                        <div className={`grid ${getResponsiveGridClass(columnsMobile, columnsTablet, columnsDesktop)} gap-5`}>
+                        <div className={`grid ${getResponsiveGridClass(columnsMobile, columnsTablet, columnsDesktop)}gap-5`}>
                             {cards.map((c: any, idx: number) => (
                                 <div
                                     key={idx}
                                     style={cardStyleInfo.cardStyle}
-                                    className={`bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 rounded-2xl p-6 space-y-2.5 shadow-xs flex flex-col justify-between ${cardStyleInfo.cardClassName} ${cardStyleInfo.paddingClassName}`}
+                                    className={`bg-bg-subtle bg-surface-hover border border-border rounded-2xl p-6 space-y-2.5 flex flex-col justify-between ${cardStyleInfo.cardClassName}${cardStyleInfo.paddingClassName}`}
                                 >
                                     <div className="space-y-2">
                                         {c.tag && <span className="text-xs uppercase tracking-[0.2em] font-semibold text-primary block">{c.tag}</span>}
-                                        <h3 className="text-base font-semibold text-slate-900 dark:text-white">{c.title}</h3>
-                                        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{c.summary}</p>
+                                        <h3 className="text-base font-semibold text-fg">{c.title}</h3>
+                                        <p className="text-xs sm:text-sm text-fg-muted text-fg-subtle leading-relaxed">{c.summary}</p>
                                     </div>
                                     {c.href && (
                                         <Link href={site.resolveHref(c.href)} className="pt-3 text-xs font-semibold text-primary inline-flex items-center gap-1 hover:underline">
@@ -797,7 +797,7 @@ export const SplitShowcaseBlock: ComponentConfig<any> = {
     defaultProps: {
         leftSlot: [
             { type: 'TailwindBadgePill', props: { text: 'Campus Spotlight', variant: 'eyebrow' } },
-            { type: 'TailwindHeadingText', props: { tag: 'h2', eyebrow: '', text: 'Modern Learning Environments', fontFamilyClass: 'font-sans', fontSizeClass: 'text-2xl sm:text-3xl', fontWeightClass: 'font-semibold', paddingClass: 'p-0', tailwindClasses: 'text-slate-900 dark:text-white tracking-tight' } },
+            { type: 'TailwindHeadingText', props: { tag: 'h2', eyebrow: '', text: 'Modern Learning Environments', fontFamilyClass: 'font-sans', fontSizeClass: 'text-2xl sm:text-3xl', fontWeightClass: 'font-semibold', paddingClass: 'p-0', tailwindClasses: 'text-fg tracking-tight' } },
             { type: 'TailwindTextBlock', props: { text: 'Dedicated laboratories, digital libraries, and collaborative study commons engineered for deep academic engagement.', paddingClass: 'p-0' } },
             { type: 'TailwindChecklistItem', props: { text: 'Qualified subject specialist faculty' } },
             { type: 'TailwindChecklistItem', props: { text: 'Real-time guardian progress visibility' } },
@@ -824,18 +824,18 @@ export const SplitShowcaseBlock: ComponentConfig<any> = {
         const hasLegacyLeft = Boolean(eyebrow || title || body || bullets.length > 0 || ctaLabel);
         const hasLegacyRight = Boolean(imageUrl);
         return (
-            <section ref={puck?.dragRef} className={`w-full bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 py-14 sm:py-16 px-4 sm:px-6 lg:px-8 ${secStyle.className}`} style={secStyle.style}>
+            <section ref={puck?.dragRef} className={`w-full bg-bg-subtle bg-surface border-b border-border py-14 sm:py-16 px-4 sm:px-6 lg:px-8 ${secStyle.className}`} style={secStyle.style}>
                 <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
                     <div className={`space-y-4 ${imagePosition === 'left' ? 'lg:order-2' : ''}`}>
                         {hasLegacyLeft && (
                             <div className="space-y-4">
                                 {eyebrow && <span className="text-xs uppercase tracking-[0.2em] font-semibold text-primary block">{eyebrow}</span>}
-                                {title && <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white tracking-tight">{title}</h2>}
-                                {body && <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{body}</p>}
+                                {title && <h2 className="text-2xl sm:text-3xl font-semibold text-fg tracking-tight">{title}</h2>}
+                                {body && <p className="text-xs sm:text-sm text-fg-muted text-fg-subtle leading-relaxed">{body}</p>}
                                 {bullets.length > 0 && (
                                     <ul className="space-y-2 pt-1">
                                         {bullets.map((b: string, i: number) => (
-                                            <li key={i} className="flex items-start gap-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+                                            <li key={i} className="flex items-start gap-2 text-xs sm:text-sm text-fg-muted">
                                                 <span className="w-5 h-5 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 mt-0.5">
                                                     <FiCheck className="w-3 h-3" />
                                                 </span>
@@ -846,7 +846,7 @@ export const SplitShowcaseBlock: ComponentConfig<any> = {
                                 )}
                                 {ctaLabel && (
                                     <div className="pt-2">
-                                        <Link href={site.resolveHref(ctaHref || '/about')} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-primary-dark transition-colors">
+                                        <Link href={site.resolveHref(ctaHref || '/about')} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-light text-xs font-semibold hover:bg-primary-dark transition-colors">
                                             <span>{ctaLabel}</span>
                                             <FiArrowRight className="w-3.5 h-3.5" />
                                         </Link>
@@ -863,7 +863,7 @@ export const SplitShowcaseBlock: ComponentConfig<any> = {
                         {hasLegacyRight && (
                             <div
                                 style={cardStyleInfo.cardStyle}
-                                className={`rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 aspect-[16/10] flex items-center justify-center shadow-xs ${cardStyleInfo.cardClassName}`}
+                                className={`rounded-2xl overflow-hidden border border-border bg-surface aspect-[16/10] flex items-center justify-center ${cardStyleInfo.cardClassName}`}
                             >
                                 <img draggable={false} src={imageUrl} alt={title || 'Showcase'} className="w-full h-full object-cover" />
                             </div>
@@ -919,7 +919,7 @@ export const AdmissionCtaBlock: ComponentConfig<any> = {
     defaultProps: {
         leftSlot: [
             { type: 'TailwindBadgePill', props: { text: 'Admissions Enrollment', variant: 'eyebrow' } },
-            { type: 'TailwindHeadingText', props: { tag: 'h2', eyebrow: '', text: 'Begin Your Educational Journey With Us', fontFamilyClass: 'font-sans', fontSizeClass: 'text-2xl sm:text-3xl', fontWeightClass: 'font-semibold', paddingClass: 'p-0', tailwindClasses: 'text-slate-900 dark:text-white tracking-tight' } },
+            { type: 'TailwindHeadingText', props: { tag: 'h2', eyebrow: '', text: 'Begin Your Educational Journey With Us', fontFamilyClass: 'font-sans', fontSizeClass: 'text-2xl sm:text-3xl', fontWeightClass: 'font-semibold', paddingClass: 'p-0', tailwindClasses: 'text-fg tracking-tight' } },
             { type: 'TailwindTextBlock', props: { text: 'Submit admission applications online, upload documents, and track selection results seamlessly.', paddingClass: 'p-0' } },
         ],
         rightSlot: [
@@ -1009,10 +1009,10 @@ function AdmissionCtaRenderer({
         : null;
 
     return (
-        <section ref={puck?.dragRef} className="w-full bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 py-14 px-4 sm:px-6 lg:px-8">
+        <section ref={puck?.dragRef} className="w-full bg-bg-subtle bg-surface border-b border-border py-14 px-4 sm:px-6 lg:px-8">
             <div
                 style={{ ...cardStyleInfo.cardStyle, ...boxStyle.style }}
-                className={`${isCard ? 'max-w-3xl text-center flex-col items-center' : isSplit ? 'max-w-6xl grid grid-cols-1 lg:grid-cols-12 items-center' : 'max-w-6xl flex flex-col md:flex-row items-start md:items-center justify-between'} mx-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 sm:p-12 gap-8 shadow-xs ${cardStyleInfo.cardClassName} ${boxStyle.className}`}
+                className={`${isCard ? 'max-w-3xl text-center flex-col items-center' : isSplit ? 'max-w-6xl grid grid-cols-1 lg:grid-cols-12 items-center' : 'max-w-6xl flex flex-col md:flex-row items-start md:items-center justify-between'}mx-auto bg-surface border border-border rounded-3xl p-8 sm:p-12 gap-8 ${cardStyleInfo.cardClassName}${boxStyle.className}`}
             >
                 <div className={`space-y-3 w-full ${isCard ? 'max-w-xl mx-auto' : isSplit ? 'lg:col-span-7' : 'max-w-2xl'}`}>
                     {statusBadgeText && (
@@ -1023,24 +1023,24 @@ function AdmissionCtaRenderer({
                     {hasLegacyLeft && (
                         <>
                             {eyebrow && <span className="text-xs uppercase tracking-[0.25em] font-semibold text-primary block">{eyebrow}</span>}
-                            {resolvedHeadline && <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white tracking-tight">{resolvedHeadline}</h2>}
-                            {resolvedSubtext && <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{resolvedSubtext}</p>}
+                            {resolvedHeadline && <h2 className="text-2xl sm:text-3xl font-semibold text-fg tracking-tight">{resolvedHeadline}</h2>}
+                            {resolvedSubtext && <p className="text-xs sm:text-sm text-fg-muted text-fg-subtle leading-relaxed">{resolvedSubtext}</p>}
                         </>
                     )}
                     {(!hasLegacyLeft || puck?.isEditing) && typeof LeftSlot === 'function' ? (
                         <LeftSlot minEmptyHeight={puck?.isEditing ? 48 : 0} collisionAxis="y" className={`flex flex-col gap-2 ${isCard ? 'items-center' : ''}`} />
                     ) : null}
                 </div>
-                <div className={`${isSplit ? 'lg:col-span-5 lg:justify-end flex' : 'shrink-0'} w-full md:w-auto`}>
+                <div className={`${isSplit ? 'lg:col-span-5 lg:justify-end flex' : 'shrink-0'}w-full md:w-auto`}>
                     {hasLegacyRight && (
                         <div className={`flex flex-col sm:flex-row gap-3 mb-2 ${isCard ? 'justify-center' : ''}`}>
                             {resolvedPrimaryLabel && (
-                                <Link href={site.resolveHref(sanitizeSafeUrl(primaryHref || '/admission/apply', '/admission/apply'))} className="inline-flex items-center justify-center px-6 py-3 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs sm:text-sm font-semibold shadow-sm text-center">
+                                <Link href={site.resolveHref(sanitizeSafeUrl(primaryHref || '/admission/apply', '/admission/apply'))} className="inline-flex items-center justify-center px-6 py-3 bg-primary hover:bg-primary-dark text-light rounded-xl text-xs sm:text-sm font-semibold text-center">
                                     {resolvedPrimaryLabel} &rarr;
                                 </Link>
                             )}
                             {secondaryLabel && (
-                                <Link href={site.resolveHref(sanitizeSafeUrl(secondaryHref || '/admission', '/admission'))} className="inline-flex items-center justify-center px-6 py-3 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-primary hover:text-primary rounded-xl text-xs sm:text-sm font-semibold text-center">
+                                <Link href={site.resolveHref(sanitizeSafeUrl(secondaryHref || '/admission', '/admission'))} className="inline-flex items-center justify-center px-6 py-3 border border-border text-fg hover:border-primary hover:text-primary rounded-xl text-xs sm:text-sm font-semibold text-center">
                                     {secondaryLabel}
                                 </Link>
                             )}
@@ -1148,7 +1148,7 @@ function createDynamicFeedBlock(opts: {
                         fontSizeClass: 'text-2xl sm:text-3xl',
                         fontWeightClass: 'font-semibold',
                         paddingClass: 'p-0',
-                        tailwindClasses: 'tracking-tight text-slate-900 dark:text-white',
+                        tailwindClasses: 'tracking-tight text-fg',
                     },
                 },
                 {
@@ -1156,7 +1156,7 @@ function createDynamicFeedBlock(opts: {
                     props: {
                         text: opts.defaultSubheading,
                         paddingClass: 'p-0',
-                        tailwindClasses: 'text-slate-600 dark:text-slate-400 leading-relaxed',
+                        tailwindClasses: 'text-fg-muted text-fg-subtle leading-relaxed',
                     },
                 },
                 {
@@ -1265,14 +1265,14 @@ function createDynamicFeedBlock(opts: {
                     : 'grid';
 
             return (
-                <section ref={puck?.dragRef} className={`w-full bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 py-14 sm:py-16 px-4 sm:px-6 lg:px-8 ${secStyle.className}`} style={secStyle.style}>
+                <section ref={puck?.dragRef} className={`w-full bg-bg-subtle bg-surface border-b border-border py-14 sm:py-16 px-4 sm:px-6 lg:px-8 ${secStyle.className}`} style={secStyle.style}>
                     <div className="max-w-6xl mx-auto space-y-6">
                         {(eyebrow || heading || subheading || showViewAll) && (
-                            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
+                            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-border pb-5">
                                 <div>
                                     {eyebrow && <span className="text-xs uppercase tracking-[0.25em] font-semibold text-primary block">{eyebrow}</span>}
-                                    {heading && <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white tracking-tight mt-1">{heading}</h2>}
-                                    {subheading && <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">{subheading}</p>}
+                                    {heading && <h2 className="text-2xl sm:text-3xl font-semibold text-fg tracking-tight mt-1">{heading}</h2>}
+                                    {subheading && <p className="text-xs sm:text-sm text-fg-muted text-fg-subtle mt-1">{subheading}</p>}
                                 </div>
                                 {showViewAll && (
                                     <Link
@@ -1281,7 +1281,7 @@ function createDynamicFeedBlock(opts: {
                                             if (puck?.isEditing) e.preventDefault();
                                         }}
                                         href={site.resolveHref(opts.viewAllHref)}
-                                        className="inline-flex items-center justify-center border border-slate-300 dark:border-slate-700 hover:border-primary text-slate-800 dark:text-slate-200 hover:text-primary font-semibold px-4 py-2 rounded-xl text-xs shrink-0 self-start sm:self-auto"
+                                        className="inline-flex items-center justify-center border border-border hover:border-primary text-fg hover:text-primary font-semibold px-4 py-2 rounded-xl text-xs shrink-0 self-start sm:self-auto"
                                     >
                                         {opts.viewAllText} &rarr;
                                     </Link>
@@ -1296,7 +1296,7 @@ function createDynamicFeedBlock(opts: {
                         {loading ? (
                             <div className="py-10 flex justify-center"><div className="loader loader-sm" /></div>
                         ) : visible.length === 0 ? (
-                            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 text-center text-xs text-slate-500">
+                            <div className="bg-surface border border-border rounded-2xl p-8 text-center text-xs text-fg-subtle">
                                 No items published at the moment.
                             </div>
                         ) : useItemTemplate && typeof ItemTemplateSlot === 'function' ? (
@@ -1310,7 +1310,7 @@ function createDynamicFeedBlock(opts: {
                                     </CardRecordContext.Provider>
                                 </div>
                             ) : (
-                                <div className={`grid ${gridClass} gap-5`}>
+                                <div className={`grid ${gridClass}gap-5`}>
                                     {visible.map((item: any, idx: number) => (
                                         <CardRecordContext.Provider key={item.id || idx} value={{ cardKey: opts.listKey, record: item }}>
                                             <ItemTemplateSlot minEmptyHeight={0} collisionAxis="y" className="flex flex-col h-full" />
@@ -1319,7 +1319,7 @@ function createDynamicFeedBlock(opts: {
                                 </div>
                             )
                         ) : resolvedLayout === 'ticker' ? (
-                            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div className="bg-surface border border-border rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                 <div className="flex flex-wrap items-center gap-3 min-w-0">
                                     <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 shrink-0">
                                         {opts.defaultEyebrow}
@@ -1332,7 +1332,7 @@ function createDynamicFeedBlock(opts: {
                                             onClick={(e) => {
                                                 if (puck?.isEditing) e.preventDefault();
                                             }}
-                                            className="text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 hover:text-primary truncate transition-colors"
+                                            className="text-xs sm:text-sm font-medium text-fg hover:text-primary truncate transition-colors"
                                         >
                                             {idx > 0 ? ' • ' : ''}
                                             {item.title || item.name || 'Untitled'}
@@ -1359,9 +1359,9 @@ function createDynamicFeedBlock(opts: {
                                 ))}
                             </div>
                         ) : resolvedLayout === 'compact-list' ? (
-                            <div className="divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
+                            <div className="divide-y divide-border bg-surface border border-border rounded-2xl overflow-hidden">
                                 {visible.map((item: any, idx: number) => (
-                                    <div key={item.id || idx} className="p-4 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+                                    <div key={item.id || idx} className="p-4 hover:bg-bg-subtle hover:bg-surface-hover transition-colors">
                                         {opts.renderCard(item, idx, site, cardStyleInfo, { ...allBlockProps, compactRow: true })}
                                     </div>
                                 ))}
@@ -1371,7 +1371,7 @@ function createDynamicFeedBlock(opts: {
                                 {visible.map((item: any, idx: number) => opts.renderCard(item, idx, site, cardStyleInfo, allBlockProps))}
                             </div>
                         ) : (
-                            <div className={`grid ${gridClass} gap-5`}>
+                            <div className={`grid ${gridClass}gap-5`}>
                                 {visible.map((item: any, idx: number) => opts.renderCard(item, idx, site, cardStyleInfo, allBlockProps))}
                             </div>
                         )}
@@ -1513,23 +1513,23 @@ function DynamicCourseItemCard({ course, site, cardStyleInfo, showPrice = true, 
                         <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-primary/10 text-primary">
                             {course.level || course.category || 'Course'}
                         </span>
-                        {course.class_name && <span className="text-[11px] text-slate-500">{course.class_name}</span>}
+                        {course.class_name && <span className="text-[11px] text-fg-subtle">{course.class_name}</span>}
                     </div>
-                    <Link href={courseHref} className="text-sm font-semibold text-slate-900 dark:text-white hover:text-primary block truncate">
+                    <Link href={courseHref} className="text-sm font-semibold text-fg hover:text-primary block truncate">
                         {course.title}
                     </Link>
                     {(course.primary_teacher_name || course.instructor_name) && (
-                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                        <p className="text-xs text-fg-subtle">
                             {__t("Instructor")}{":"}{' '}{course.primary_teacher_name || course.instructor_name}
                         </p>
                     )}
                 </div>
                 <div className="flex items-center gap-3 shrink-0">
                     {showPrice !== false && (
-                        <span className="font-mono text-xs font-semibold text-slate-900 dark:text-white">{priceLabel}</span>
+                        <span className="font-mono text-xs font-semibold text-fg">{priceLabel}</span>
                     )}
                     {showEnrollButton !== false && (
-                        <Link href={courseHref} className="px-3.5 py-1.5 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold">
+                        <Link href={courseHref} className="px-3.5 py-1.5 rounded-lg bg-primary hover:bg-primary-dark text-light text-xs font-semibold">
                             {__t("Enroll")} &rarr;
                         </Link>
                     )}
@@ -1542,11 +1542,11 @@ function DynamicCourseItemCard({ course, site, cardStyleInfo, showPrice = true, 
         <Link
             href={courseHref}
             style={cardStyleInfo.cardStyle}
-            className={`group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden flex flex-col justify-between h-full ${cardStyleInfo.cardClassName}`}
+            className={`group bg-surface rounded-2xl border border-border overflow-hidden flex flex-col justify-between h-full ${cardStyleInfo.cardClassName}`}
         >
             <div>
                 {thumbSrc && cardStyleInfo.showImages && (
-                    <div className={`w-full ${cardStyleInfo.imageAspectClass} bg-slate-100 dark:bg-slate-800 overflow-hidden`}>
+                    <div className={`w-full ${cardStyleInfo.imageAspectClass}bg-surface-muted bg-surface-hover overflow-hidden`}>
                         <img draggable={false} src={thumbSrc} alt={course.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                     </div>
                 )}
@@ -1554,20 +1554,20 @@ function DynamicCourseItemCard({ course, site, cardStyleInfo, showPrice = true, 
                     <span className={`inline-block text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 border border-primary/20 bg-primary/10 text-primary ${cardStyleInfo.badgeClassName}`}>
                         {course.level || course.category || 'Course'}
                     </span>
-                    <h3 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white group-hover:text-primary transition-colors line-clamp-2">
+                    <h3 className="text-sm sm:text-base font-semibold text-fg group-hover:text-primary transition-colors line-clamp-2">
                         {course.title}
                     </h3>
                     {(course.primary_teacher_name || course.instructor_name) && (
-                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                        <p className="text-xs text-fg-subtle">
                             {__t("Instructor")}{":"}{' '}{course.primary_teacher_name || course.instructor_name}
                         </p>
                     )}
                 </div>
             </div>
             {(showPrice !== false || showEnrollButton !== false) && (
-                <div className="px-5 py-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-semibold">
+                <div className="px-5 py-3 border-t border-border flex items-center justify-between text-xs font-semibold">
                     {showPrice !== false ? (
-                        <span className="font-mono text-slate-900 dark:text-white">{priceLabel}</span>
+                        <span className="font-mono text-fg">{priceLabel}</span>
                     ) : <span />}
                     {showEnrollButton !== false && (
                         <span className="text-primary">{__t("View Course")}{" →"}</span>
@@ -1655,7 +1655,7 @@ export const RichTextSectionBlock: ComponentConfig<any> = {
     defaultProps: {
         itemsSlot: [
             { type: 'TailwindBadgePill', props: { text: 'Institutional Overview', variant: 'eyebrow' } },
-            { type: 'TailwindHeadingText', props: { tag: 'h2', eyebrow: '', text: 'Excellence Built on Discipline and Curiosity', fontFamilyClass: 'font-sans', fontSizeClass: 'text-2xl sm:text-3xl', fontWeightClass: 'font-semibold', paddingClass: 'p-0', tailwindClasses: 'text-slate-900 dark:text-white' } },
+            { type: 'TailwindHeadingText', props: { tag: 'h2', eyebrow: '', text: 'Excellence Built on Discipline and Curiosity', fontFamilyClass: 'font-sans', fontSizeClass: 'text-2xl sm:text-3xl', fontWeightClass: 'font-semibold', paddingClass: 'p-0', tailwindClasses: 'text-fg' } },
             { type: 'TailwindTextBlock', props: { text: 'Write institutional announcements, policies, academic guides, or custom welcome narratives here.', paddingClass: 'p-0' } },
         ],
         eyebrow: '',
@@ -1677,8 +1677,8 @@ export const RichTextSectionBlock: ComponentConfig<any> = {
                     {hasLegacy && (
                         <>
                             {eyebrow && <span className="text-xs uppercase tracking-[0.2em] font-semibold text-primary block">{eyebrow}</span>}
-                            {heading && <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white">{heading}</h2>}
-                            {content && <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line">{content}</p>}
+                            {heading && <h2 className="text-2xl sm:text-3xl font-semibold text-fg">{heading}</h2>}
+                            {content && <p className="text-sm text-fg-muted leading-relaxed whitespace-pre-line">{content}</p>}
                         </>
                     )}
                     {typeof ItemsSlot === 'function' ? (
@@ -1727,7 +1727,7 @@ function FaqSingleItemRenderer({ puck, question, answer, defaultOpen = false, bg
     const box = resolveTailwindBoxStyle({ bgColor, textColor, borderColor });
     const wrapCls = resolveItemWrapperClasses(
         layoutProps,
-        `bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden ${cardStyleInfo.cardClassName} ${box.className}`
+        `bg-surface dark:bg-surface-muted border border-border border-border rounded-2xl overflow-hidden ${cardStyleInfo.cardClassName} ${box.className}`
     );
     const isEditing = Boolean(puck?.isEditing);
     return (
@@ -1740,7 +1740,7 @@ function FaqSingleItemRenderer({ puck, question, answer, defaultOpen = false, bg
                 onClick={isEditing ? undefined : () => setOpen((v) => !v)}
                 className="w-full px-5 py-4 flex items-center justify-between text-left gap-4 cursor-pointer"
             >
-                <span className="text-sm font-semibold text-slate-900 dark:text-white flex-1">
+                <span className="text-sm font-semibold text-fg flex-1">
                     <InlinePuckText nodeId={puck?.id} propKey="question" rawValue={question || ''} isEditing={isEditing} placeholder={__t("FAQ Question")} />
                 </span>
                 <button
@@ -1749,14 +1749,14 @@ function FaqSingleItemRenderer({ puck, question, answer, defaultOpen = false, bg
                         e.stopPropagation();
                         setOpen((v) => !v);
                     }}
-                    className="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shrink-0"
+                    className="p-1 rounded hover:bg-surface-muted hover:bg-surface-hover cursor-pointer shrink-0"
                     aria-label={__t("Toggle Answer")}
                 >
-                    <FiChevronDown className={`w-4 h-4 text-slate-500 transition-transform ${open ? 'rotate-180' : ''}`} />
+                    <FiChevronDown className={`w-4 h-4 text-fg-subtle transition-transform ${open ? 'rotate-180' : ''}`} />
                 </button>
             </div>
             {(open || isEditing) && (
-                <div className="px-5 pb-4 text-xs sm:text-sm text-slate-600 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-3">
+                <div className="px-5 pb-4 text-xs sm:text-sm text-fg-muted text-fg-subtle border-t border-border pt-3">
                     <InlinePuckText nodeId={puck?.id} propKey="answer" rawValue={answer || ''} isEditing={isEditing} multiline placeholder={__t("Write FAQ answer...")} />
                 </div>
             )}
@@ -1787,7 +1787,7 @@ export const FaqAccordionBlock: ComponentConfig<any> = {
     },
     defaultProps: {
         headerSlot: [
-            { type: 'TailwindHeadingText', props: { tag: 'h2', eyebrow: '', text: 'Frequently Asked Questions', fontFamilyClass: 'font-sans', fontSizeClass: 'text-2xl sm:text-3xl', fontWeightClass: 'font-semibold', textAlignClass: 'text-center', selfAlignClass: 'self-center mx-auto', tailwindClasses: 'text-slate-900 dark:text-white' } },
+            { type: 'TailwindHeadingText', props: { tag: 'h2', eyebrow: '', text: 'Frequently Asked Questions', fontFamilyClass: 'font-sans', fontSizeClass: 'text-2xl sm:text-3xl', fontWeightClass: 'font-semibold', textAlignClass: 'text-center', selfAlignClass: 'self-center mx-auto', tailwindClasses: 'text-fg' } },
         ],
         itemsSlot: [
             { type: 'FaqItemBlock', props: { question: 'How do students apply for admission online?', answer: 'Visit the Apply Online portal, fill out the student intake form, and submit required certificates digitally.', defaultOpen: true } },
@@ -1812,7 +1812,7 @@ function FaqAccordionRenderer({ puck, HeaderSlot, ItemsSlot, heading, items = []
     return (
         <section ref={puck?.dragRef} style={box.style} className={`w-full py-14 px-4 sm:px-6 lg:px-8 ${box.className}`}>
             <div className="max-w-4xl mx-auto space-y-6">
-                {heading && <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white text-center">{heading}</h2>}
+                {heading && <h2 className="text-2xl sm:text-3xl font-semibold text-fg text-center">{heading}</h2>}
                 {(!heading || puck?.isEditing) && typeof HeaderSlot === 'function' ? (
                     <HeaderSlot minEmptyHeight={puck?.isEditing ? 32 : 0} collisionAxis="y" className="flex flex-col gap-2" />
                 ) : null}
@@ -1824,18 +1824,18 @@ function FaqAccordionRenderer({ puck, HeaderSlot, ItemsSlot, heading, items = []
                                 <div
                                     key={idx}
                                     style={cardStyleInfo.cardStyle}
-                                    className={`bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden ${cardStyleInfo.cardClassName}`}
+                                    className={`bg-surface border border-border rounded-2xl overflow-hidden ${cardStyleInfo.cardClassName}`}
                                 >
                                     <button
                                         type="button"
                                         onClick={() => setOpenIdx(open ? null : idx)}
                                         className="w-full px-5 py-4 flex items-center justify-between text-left gap-4 cursor-pointer"
                                     >
-                                        <span className="text-sm font-semibold text-slate-900 dark:text-white">{item.question}</span>
-                                        <FiChevronDown className={`w-4 h-4 text-slate-500 transition-transform ${open ? 'rotate-180' : ''}`} />
+                                        <span className="text-sm font-semibold text-fg">{item.question}</span>
+                                        <FiChevronDown className={`w-4 h-4 text-fg-subtle transition-transform ${open ? 'rotate-180' : ''}`} />
                                     </button>
                                     {open && (
-                                        <div className="px-5 pb-4 text-xs sm:text-sm text-slate-600 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-3">
+                                        <div className="px-5 pb-4 text-xs sm:text-sm text-fg-muted text-fg-subtle border-t border-border pt-3">
                                             {item.answer}
                                         </div>
                                     )}
@@ -1867,7 +1867,7 @@ export const ContactStripBlock: ComponentConfig<any> = {
     },
     defaultProps: {
         leftSlot: [
-            { type: 'TailwindHeadingText', props: { tag: 'h3', eyebrow: '', text: 'Need Assistance? Contact Our Campus Office', fontFamilyClass: 'font-sans', fontSizeClass: 'text-lg sm:text-xl', fontWeightClass: 'font-semibold', paddingClass: 'p-0', tailwindClasses: 'text-slate-900 dark:text-white' } },
+            { type: 'TailwindHeadingText', props: { tag: 'h3', eyebrow: '', text: 'Need Assistance? Contact Our Campus Office', fontFamilyClass: 'font-sans', fontSizeClass: 'text-lg sm:text-xl', fontWeightClass: 'font-semibold', paddingClass: 'p-0', tailwindClasses: 'text-fg' } },
             {
                 type: 'TailwindActionGroup',
                 props: {
@@ -1895,13 +1895,13 @@ export const ContactStripBlock: ComponentConfig<any> = {
             <section ref={puck?.dragRef} className="w-full py-12 px-4 sm:px-6 lg:px-8">
                 <div
                     style={{ ...cardStyleInfo.cardStyle, ...boxStyle.style }}
-                    className={`max-w-6xl mx-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 ${cardStyleInfo.cardClassName} ${boxStyle.className}`}
+                    className={`max-w-6xl mx-auto bg-surface border border-border rounded-2xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 ${cardStyleInfo.cardClassName}${boxStyle.className}`}
                 >
                     <div className="space-y-3 flex-1">
                         {heading && (
                             <>
-                                <h3 className="text-lg sm:text-xl font-semibold text-slate-900 dark:text-white">{heading}</h3>
-                                <div className="flex flex-wrap gap-4 text-xs text-slate-600 dark:text-slate-400">
+                                <h3 className="text-lg sm:text-xl font-semibold text-fg">{heading}</h3>
+                                <div className="flex flex-wrap gap-4 text-xs text-fg-muted text-fg-subtle">
                                     {site.phone && <span className="inline-flex items-center gap-1.5"><FiPhone className="text-primary" /> {site.phone}</span>}
                                     {site.email && <span className="inline-flex items-center gap-1.5"><FiMail className="text-primary" /> {site.email}</span>}
                                     {site.address && <span className="inline-flex items-center gap-1.5"><FiMapPin className="text-primary" /> {site.address}</span>}
@@ -1920,7 +1920,7 @@ export const ContactStripBlock: ComponentConfig<any> = {
                                     if (puck?.isEditing) e.preventDefault();
                                 }}
                                 href={site.resolveHref('/contact')}
-                                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-primary-dark shrink-0"
+                                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-light text-xs font-semibold hover:bg-primary-dark shrink-0"
                             >
                                 <span>{ctaLabel}</span>
                                 <FiArrowRight className="w-3.5 h-3.5" />
@@ -1969,7 +1969,7 @@ export const ImageBannerBlock: ComponentConfig<any> = {
                     fontWeightClass: 'font-semibold',
                     paddingClass: 'p-0',
                     textColor: '#ffffff',
-                    tailwindClasses: 'text-white',
+                    tailwindClasses: 'text-light',
                 },
             },
         ],
@@ -1984,13 +1984,13 @@ export const ImageBannerBlock: ComponentConfig<any> = {
         const frame = resolveTailwindBoxStyle({ bgColor, borderColor, tailwindClasses });
         return (
             <section ref={puck?.dragRef} className="w-full py-8 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
-                <div className={`w-full ${height} rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 relative flex items-center justify-center ${frame.className}`} style={frame.style}>
+                <div className={`w-full ${height}rounded-2xl overflow-hidden border border-border bg-surface-muted bg-surface-hover relative flex items-center justify-center ${frame.className}`} style={frame.style}>
                     {imageUrl ? (
                         <img draggable={false} src={imageUrl} alt={caption || 'Banner'} className="w-full h-full object-cover" />
                     ) : (
-                        <span className="text-xs font-medium text-slate-500">Add an Image URL in the right inspector</span>
+                        <span className="text-xs font-medium text-fg-subtle">Add an Image URL in the right inspector</span>
                     )}
-                    <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/70 to-transparent text-white space-y-2">
+                    <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-primary to-primary text-light space-y-2">
                         {caption && <div className="text-sm font-semibold">{caption}</div>}
                         {typeof OverlaySlot === 'function' ? (
                             <OverlaySlot minEmptyHeight={puck?.isEditing ? 24 : 0} collisionAxis="y" className="flex flex-col gap-2" />
@@ -2056,7 +2056,7 @@ export const DesktopAppDownloadBlock: ComponentConfig<any> = {
                     fontSizeClass: 'text-2xl sm:text-3xl',
                     fontWeightClass: 'font-semibold',
                     paddingClass: 'p-0',
-                    tailwindClasses: 'text-slate-900 dark:text-white tracking-tight',
+                    tailwindClasses: 'text-fg tracking-tight',
                 },
             },
             {
@@ -2158,9 +2158,9 @@ function DesktopAppDownloadRenderer({
         <section ref={puck?.dragRef} className={wrapCls}>
             <div
                 style={{ ...cardStyleInfo.cardStyle, ...box.style }}
-                className={`max-w-6xl mx-auto rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-10 shadow-sm ${
+                className={`max-w-6xl mx-auto rounded-3xl border border-border bg-surface p-6 sm:p-10 ${
                     isCentered ? 'flex flex-col items-center text-center gap-6' : 'grid grid-cols-1 lg:grid-cols-12 gap-8 items-center'
-                } ${cardStyleInfo.cardClassName} ${box.className}`}
+                }${cardStyleInfo.cardClassName}${box.className}`}
             >
                 <div className={isCentered ? 'max-w-2xl space-y-4 w-full' : 'lg:col-span-7 space-y-4'}>
                     {typeof HeaderSlot === 'function' ? (
@@ -2174,23 +2174,23 @@ function DesktopAppDownloadRenderer({
                 <div
                     className={
                         isCentered
-                            ? 'w-full max-w-lg rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 p-6 space-y-4'
-                            : 'lg:col-span-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 p-6 space-y-4'
+                            ? 'w-full max-w-lg rounded-2xl border border-border bg-bg-subtle bg-surface p-6 space-y-4'
+                            : 'lg:col-span-5 rounded-2xl border border-border bg-bg-subtle bg-surface p-6 space-y-4'
                     }
                 >
                     <div className="flex items-center gap-3">
                         <div
-                            className="w-11 h-11 rounded-2xl flex items-center justify-center text-white shadow-sm shrink-0"
+                            className="w-11 h-11 rounded-2xl flex items-center justify-center text-light shrink-0"
                             style={{ backgroundColor: accentColor || 'var(--primary)' }}
                         >
                             <FiMonitor className="w-5 h-5" />
                         </div>
                         <div className="min-w-0 text-left">
-                            <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                            <p className="text-sm font-bold text-fg truncate">
                                 {customAppName || site.schoolName}
                             </p>
                             {showDomainBadge && (
-                                <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 flex items-center gap-1 truncate">
+                                <p className="text-[11px] font-mono text-fg-subtle flex items-center gap-1 truncate">
                                     <FiGlobe className="w-3 h-3 shrink-0" />
                                     <span className="truncate">{displayDomain}</span>
                                 </p>
@@ -2208,7 +2208,7 @@ function DesktopAppDownloadRenderer({
                                 }
                             }}
                             style={{ backgroundColor: accentColor || 'var(--primary)' }}
-                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl text-white text-xs sm:text-sm font-semibold shadow-sm hover:opacity-95 transition-opacity cursor-pointer"
+                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl text-light text-xs sm:text-sm font-semibold hover:opacity-95 transition-opacity cursor-pointer"
                         >
                             <FiDownload className="w-4 h-4 shrink-0" />
                             <span>
@@ -2227,9 +2227,9 @@ function DesktopAppDownloadRenderer({
                     </div>
 
                     {showPlatformNote && (
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 text-left leading-relaxed">
+                        <p className="text-[11px] text-fg-subtle text-left leading-relaxed">
                             {__t("Runs on Windows 10 / 11 (x64 & x86) using built-in Microsoft Edge / Chromium WebView. Double-click the downloaded")}{' '}
-                            <code className="font-mono text-[10px] px-1 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800">.exe</code> {__t("to open directly.")}</p>
+                            <code className="font-mono text-[10px] px-1 py-0.5 rounded bg-surface-muted bg-surface-hover">.exe</code> {__t("to open directly.")}</p>
                     )}
                 </div>
             </div>
@@ -2266,7 +2266,7 @@ export const SpacerDivider: ComponentConfig<any> = {
         const wrapCls = resolveItemWrapperClasses(props, `max-w-6xl mx-auto px-4 ${size} min-h-[24px]`);
         return (
             <div ref={puck?.dragRef} className={wrapCls || `w-full max-w-6xl mx-auto px-4 ${size} min-h-[24px]`}>
-                {showLine && <hr className="border-slate-200 dark:border-slate-800" />}
+                {showLine && <hr className="border-border" />}
             </div>
         );
     },

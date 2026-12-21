@@ -22,21 +22,21 @@ export default async function OfficerLayout({ children, params }: any) {
 
     if (website && website.is_available_officer_panel === false) {
         return (
-            <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center p-6 text-center">
-                <div className="max-w-md w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8 shadow-xs space-y-4">
+            <div className="min-h-screen bg-bg-subtle bg-surface flex flex-col items-center justify-center p-6 text-center">
+                <div className="max-w-md w-full bg-surface border border-border rounded-xl p-8 space-y-4">
                     <div className="w-16 h-16 mx-auto rounded-full bg-secondary/10 border border-secondary/25 flex items-center justify-center text-secondary">
                         <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m0 0v.01M12 9v4m-7 8h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                         </svg>
                     </div>
-                    <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+                    <h2 className="text-xl font-bold text-fg">
                         Officer Portal Not Available
                     </h2>
-                    <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                    <p className="text-sm text-fg-muted text-fg-subtle leading-relaxed">
                         Access to the Officer Portal is not included in this institution&apos;s current subscription package ({website?.package?.name || 'Current Plan'}).
                     </p>
                     <div className="pt-2">
-                        <Link href={domain ? `/${domain}` : '/'} className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white font-medium text-xs transition-colors">
+                        <Link href={domain ? `/${domain}` : '/'} className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-light font-medium text-xs transition-colors">
                             Return to Campus Homepage
                         </Link>
                     </div>

@@ -105,14 +105,14 @@ export default function TeacherClubNoticePage() {
 
   return (
     <div className="space-y-6 pb-16">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
         <div>
           <Link
             href={tenantUrl ? tenantUrl('/teacher/clubs') : '/teacher/clubs'}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-primary mb-1"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-fg-muted hover:text-primary mb-1"
           >
             <FiArrowLeft /> {t("Back to Club Workspace")}</Link>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <h1 className="text-xl font-semibold tracking-tight text-fg flex items-center gap-2">
             <FiBell className="text-primary" /> {t("Club Notices & Meetings")}</h1>
         </div>
 
@@ -121,7 +121,7 @@ export default function TeacherClubNoticePage() {
             <select
               value={selectedClubId}
               onChange={(e) => loadNotices(e.target.value)}
-              className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold"
+              className="input-style w-auto py-1.5 px-3 text-xs font-semibold"
             >
               {clubs.map((c: any) => (
                 <option key={c.id} value={c.id}>
@@ -133,43 +133,43 @@ export default function TeacherClubNoticePage() {
           <button
             type="button"
             onClick={() => openModal()}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold cursor-pointer"
+            className="magic-btn-primary text-xs cursor-pointer"
           >
             <FiPlus /> {t("New Notice")}</button>
         </div>
       </div>
 
       {loading ? (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-12 flex items-center justify-center">
+        <div className="magic-card p-12 flex items-center justify-center">
           <div className="loader loader-md" />
         </div>
       ) : notices.length === 0 ? (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center text-xs text-slate-500">
+        <div className="magic-card p-10 text-center text-xs text-fg-muted">
           {t("No notices published for this club yet.")}</div>
       ) : (
         <div className="space-y-3">
           {notices.map((n: any) => (
             <div
               key={n.id}
-              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3"
+              className="magic-card p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3"
             >
               <div className="space-y-1">
-                <span className="text-[11px] text-slate-400">
+                <span className="text-[11px] text-fg-subtle tabular-nums">
                   {n.published_date ? new Date(n.published_date).toLocaleDateString() : ''}
                 </span>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">{n.title}</h3>
+                <h3 className="text-sm font-semibold tracking-tight text-fg">{n.title}</h3>
                 {n.description && (
                   <div
-                    className="text-xs text-slate-600 dark:text-slate-300 prose dark:prose-invert max-w-none"
+                    className="text-xs text-fg-muted prose dark:prose-invert max-w-none"
                     dangerouslySetInnerHTML={{ __html: n.description }}
                   />
                 )}
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
-                <button type="button" onClick={() => openModal(n)} className="p-1.5 text-slate-500 hover:text-primary cursor-pointer">
+                <button type="button" onClick={() => openModal(n)} className="p-1.5 text-fg-muted hover:text-primary cursor-pointer">
                   <FiEdit />
                 </button>
-                <button type="button" onClick={() => handleDelete(n.id)} className="p-1.5 text-slate-500 hover:text-primary-dark cursor-pointer">
+                <button type="button" onClick={() => handleDelete(n.id)} className="p-1.5 text-fg-muted hover:text-primary cursor-pointer">
                   <FiTrash2 />
                 </button>
               </div>
@@ -179,53 +179,53 @@ export default function TeacherClubNoticePage() {
       )}
 
       {modalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-lg shadow-xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+        <div className="fixed inset-0 z-50 bg-dark/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="magic-card w-full max-w-lg shadow-xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-border flex items-center justify-between">
+              <h3 className="text-sm font-semibold tracking-tight text-fg">
                 {editingNotice ? 'Edit Club Notice' : 'Publish Club Notice'}
               </h3>
-              <button type="button" onClick={() => setModalOpen(false)} className="text-slate-400 cursor-pointer">
+              <button type="button" onClick={() => setModalOpen(false)} className="text-fg-subtle hover:text-fg cursor-pointer">
                 <FiX />
               </button>
             </div>
             <form onSubmit={handleSave} className="p-5 space-y-3.5">
               <div>
-                <label className="block text-xs font-semibold mb-1">{t("Notice Title")}{" *"}</label>
+                <label className="block text-xs font-semibold text-fg-muted mb-1">{t("Notice Title")}{" *"}</label>
                 <input
                   type="text"
                   required
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs"
+                  className="input-style text-xs"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold mb-1">Attachment / Drive URL (Optional)</label>
+                <label className="block text-xs font-semibold text-fg-muted mb-1">Attachment / Drive URL (Optional)</label>
                 <input
                   type="url"
                   value={attachmentUrl}
                   onChange={(e) => setAttachmentUrl(e.target.value)}
                   placeholder={t("https://...")}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs"
+                  className="input-style text-xs"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold mb-1">{t("Description")}</label>
+                <label className="block text-xs font-semibold text-fg-muted mb-1">{t("Description")}</label>
                 <textarea
                   rows={4}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs"
+                  className="input-style text-xs"
                 />
               </div>
               <div className="flex justify-end gap-2 pt-2">
-                <button type="button" onClick={() => setModalOpen(false)} className="px-4 py-2 text-xs text-slate-500 cursor-pointer">
+                <button type="button" onClick={() => setModalOpen(false)} className="magic-btn-secondary text-xs cursor-pointer">
                   {t("Cancel")}</button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs font-semibold cursor-pointer"
+                  className="magic-btn-primary text-xs cursor-pointer"
                 >
                   {saving ? 'Saving...' : 'Save Notice'}
                 </button>

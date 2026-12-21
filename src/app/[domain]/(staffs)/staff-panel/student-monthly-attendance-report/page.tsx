@@ -19,8 +19,8 @@ export default function StudentMonthlyAttendanceReportPage() {
         setFilterInfo({ sessionId, classId, sectionId, sessionName, className, sectionName });
         try {
             const [sumRes, stuRes] = await Promise.all([
-                fetch(getApiEndpoint(`staff/panel/students/attendance?month=${targetMonth}&session_id=${sessionId}&class_id=${classId}${sectionId ? `&section_id=${sectionId}` : ''}`)).then((r: any) => r.json()).catch(() => ({})),
-                fetch(getApiEndpoint(`staff/panel/students?session_id=${sessionId}&class_id=${classId}${sectionId ? `&section_id=${sectionId}` : ''}`)).then((r: any) => r.json()).catch(() => ({})),
+                fetch(getApiEndpoint(`staff-panel/students/attendance?month=${targetMonth}&session_id=${sessionId}&class_id=${classId}${sectionId ? `&section_id=${sectionId}` : ''}`)).then((r: any) => r.json()).catch(() => ({})),
+                fetch(getApiEndpoint(`staff-panel/students?session_id=${sessionId}&class_id=${classId}${sectionId ? `&section_id=${sectionId}` : ''}`)).then((r: any) => r.json()).catch(() => ({})),
             ]);
             const sumList = sumRes?.payload?.summary || [];
             const stuList = stuRes?.payload?.students || [];
@@ -43,9 +43,9 @@ export default function StudentMonthlyAttendanceReportPage() {
         setStudents([]);
     };
     const extraMonthFilter = (<div>
-      <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
+      <label className="block text-[10px] font-semibold uppercase tracking-wider text-fg-muted text-fg-subtle mb-1">
         {t("Target Month")}{" *"}</label>
-      <input type="month" value={targetMonth} onChange={(e: any) => setTargetMonth(e.target.value)} className="w-full text-xs px-2.5 py-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-primary"/>
+      <input type="month" value={targetMonth} onChange={(e: any) => setTargetMonth(e.target.value)} className="w-full text-xs px-2.5 py-2 rounded border border-border bg-bg-subtle bg-surface text-fg outline-none focus:border-primary"/>
     </div>);
     const dateMap: any = {};
     summaryData.forEach((item: any) => {
@@ -70,10 +70,10 @@ export default function StudentMonthlyAttendanceReportPage() {
         .filter((s: any) => s.status === 'absent')
         .reduce((acc: any, curr: any) => acc + parseInt(curr.count, 10), 0);
     return (<div className="w-full space-y-4">
-      <div className="pb-3 border-b border-slate-200 dark:border-slate-800">
-        <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+      <div className="pb-3 border-b border-border">
+        <h1 className="text-xl font-bold text-fg tracking-tight">
           {t("Monthly Student Attendance Report")}</h1>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
+        <p className="text-xs text-fg-subtle">
           {t("Filter by session, class, section, and month to evaluate attendance consistency and monthly attendance rates.")}</p>
       </div>
 
@@ -81,33 +81,33 @@ export default function StudentMonthlyAttendanceReportPage() {
 
       {!hasFiltered ? (<StudentFilterEmptyState icon="🗓️" title={t("Filter by Session, Class & Section to View Monthly Report")} description="Please select Academic Session, Class, Section, and Month above, then click 'Generate Monthly Summary' to display attendance data."/>) : (<div className="space-y-4">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
-              <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">{t("Month Target")}</span>
-              <span className="text-lg font-bold font-mono text-slate-900 dark:text-white mt-1 block">{targetMonth}</span>
+            <div className="bg-surface border border-border rounded-lg p-3.5">
+              <span className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider block">{t("Month Target")}</span>
+              <span className="text-lg font-bold font-mono text-fg mt-1 block">{targetMonth}</span>
             </div>
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
-              <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">{t("Instructional Days")}</span>
-              <span className="text-lg font-bold font-mono text-slate-900 dark:text-white mt-1 block">{totalRecordedDays} {t("Days")}</span>
+            <div className="bg-surface border border-border rounded-lg p-3.5">
+              <span className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider block">{t("Instructional Days")}</span>
+              <span className="text-lg font-bold font-mono text-fg mt-1 block">{totalRecordedDays} {t("Days")}</span>
             </div>
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
-              <span className="text-[10px] font-semibold text-emerald-600 uppercase tracking-wider block">{t("Total Presents")}</span>
-              <span className="text-lg font-bold font-mono text-emerald-600 mt-1 block">{totalPresents}</span>
+            <div className="bg-surface border border-border rounded-lg p-3.5">
+              <span className="text-[10px] font-semibold text-secondary uppercase tracking-wider block">{t("Total Presents")}</span>
+              <span className="text-lg font-bold font-mono text-secondary mt-1 block">{totalPresents}</span>
             </div>
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
-              <span className="text-[10px] font-semibold text-rose-600 uppercase tracking-wider block">{t("Total Absences")}</span>
-              <span className="text-lg font-bold font-mono text-rose-600 mt-1 block">{totalAbsents}</span>
+            <div className="bg-surface border border-border rounded-lg p-3.5">
+              <span className="text-[10px] font-semibold text-primary uppercase tracking-wider block">{t("Total Absences")}</span>
+              <span className="text-lg font-bold font-mono text-primary mt-1 block">{totalAbsents}</span>
             </div>
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 shadow-2xs space-y-3">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-800 dark:text-slate-200">
+          <div className="bg-surface border border-border rounded-lg p-4 space-y-3">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-fg">
               {t("Daily Breakdown for")}{' '}{filterInfo?.className} ({filterInfo?.sectionName}) - {targetMonth}
             </h3>
 
-            {dateRows.length === 0 ? (<div className="p-8 text-center text-xs text-slate-400">
-                {t("No attendance records logged in this month for selected class.")}</div>) : (<div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
-                <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
-                  <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 tracking-wider">
+            {dateRows.length === 0 ? (<div className="p-8 text-center text-xs text-fg-subtle">
+                {t("No attendance records logged in this month for selected class.")}</div>) : (<div className="overflow-x-auto border border-border rounded-lg">
+                <table className="w-full text-left text-xs text-fg-muted">
+                  <thead className="bg-bg-subtle bg-surface-hover text-[10px] uppercase font-semibold text-fg-subtle tracking-wider">
                     <tr>
                       <th className="px-3 py-2.5">{t("Date")}</th>
                       <th className="px-3 py-2.5 text-center">{t("Present")}</th>
@@ -117,32 +117,32 @@ export default function StudentMonthlyAttendanceReportPage() {
                       <th className="px-3 py-2.5 text-right">{t("Attendance Ratio")}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <tbody className="divide-y divide-border">
                     {dateRows.map((row: any) => {
                     const dayTotal = row.present + row.absent + row.late + row.leave;
                     const dayPct = dayTotal > 0 ? Math.round(((row.present + row.late) / dayTotal) * 100) : 0;
-                    return (<tr key={row.date} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                          <td className="px-3 py-2 font-mono font-medium text-slate-900 dark:text-white">
+                    return (<tr key={row.date} className="hover:bg-bg-subtle hover:bg-surface-hover">
+                          <td className="px-3 py-2 font-mono font-medium text-fg">
                             {row.date}
                           </td>
-                          <td className="px-3 py-2 text-center font-mono text-emerald-600 font-semibold">
+                          <td className="px-3 py-2 text-center font-mono text-secondary font-semibold">
                             {row.present}
                           </td>
-                          <td className="px-3 py-2 text-center font-mono text-rose-600 font-semibold">
+                          <td className="px-3 py-2 text-center font-mono text-primary font-semibold">
                             {row.absent}
                           </td>
-                          <td className="px-3 py-2 text-center font-mono text-amber-600">
+                          <td className="px-3 py-2 text-center font-mono text-secondary">
                             {row.late}
                           </td>
-                          <td className="px-3 py-2 text-center font-mono text-blue-600">
+                          <td className="px-3 py-2 text-center font-mono text-primary">
                             {row.leave}
                           </td>
                           <td className="px-3 py-2 text-right">
                             <span className={`px-2 py-0.5 rounded text-[11px] font-bold font-mono ${dayPct >= 80
-                            ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400'
+                            ? 'bg-secondary-soft text-secondary'
                             : dayPct >= 60
-                                ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400'
-                                : 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400'}`}>
+                                ? 'bg-secondary-soft text-secondary'
+                                : 'bg-primary-soft text-primary'}`}>
                               {dayPct}%
                             </span>
                           </td>

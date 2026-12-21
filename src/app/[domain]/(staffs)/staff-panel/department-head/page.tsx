@@ -21,7 +21,7 @@ import useTranslation from 'next-translate/useTranslation';
 export default function AcademicHeadsPage() {
   const { t: __t } = useTranslation('common');
     const { getApiEndpoint, tenantUrl } = useContext<any>(TenantWebsiteContext);
-    const apiEndpoint = useMemo(() => getApiEndpoint('staff/panel/department-head'), [getApiEndpoint]);
+    const apiEndpoint = useMemo(() => getApiEndpoint('staff-panel/department-head'), [getApiEndpoint]);
 
     const [academicConfig, setAcademicConfig] = useState<any>(null);
     const [enabledDimensions, setEnabledDimensions] = useState<string[]>([]);
@@ -268,14 +268,14 @@ export default function AcademicHeadsPage() {
 
     if (locked || (academicConfig && allEnabledDimensions.length === 0)) {
         return (
-            <div className="w-full max-w-xl mx-auto my-8 p-6 bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 text-center space-y-3 shadow-2xs">
-                <h2 className="text-sm font-semibold text-slate-900 dark:text-white">{__t("Academic Heads Unavailable")}</h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+            <div className="w-full max-w-xl mx-auto my-8 p-6 bg-surface rounded border border-border text-center space-y-3">
+                <h2 className="text-sm font-semibold text-fg">{__t("Academic Heads Unavailable")}</h2>
+                <p className="text-xs text-fg-subtle">
                     At least one structural dimension ({deptLabel}, {labels.class || 'Class'}{", "}{__t("or")}{' '}{labels.section || 'Section'}) must be enabled in Education System settings.
                 </p>
                 <Link
                     href={tenantUrl('/staff-panel/system')}
-                    className="inline-flex items-center px-3.5 py-1.5 text-xs font-medium rounded bg-primary hover:bg-primary-dark text-white"
+                    className="inline-flex items-center px-3.5 py-1.5 text-xs font-medium rounded bg-primary hover:bg-primary-dark text-light"
                 >
                     {__t("Configure Education System")}</Link>
             </div>
@@ -285,13 +285,13 @@ export default function AcademicHeadsPage() {
     return (
         <div className="w-full space-y-4">
             {/* Header */}
-            <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+            <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
                 <div>
-                    <h1 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                    <h1 className="text-base font-semibold text-fg flex items-center gap-2">
                         <FiAward className="w-4 h-4 text-primary dark:text-primary-light" />
                         <span>{pageTitle}</span>
                     </h1>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    <p className="text-xs text-fg-subtle mt-0.5">
                         {__t("Assign teachers as head for")}{' '}{isDepartmentPrimary ? `each ${deptLabel.toLowerCase()}` : 'enabled academic scopes'}.
                     </p>
                 </div>
@@ -300,7 +300,7 @@ export default function AcademicHeadsPage() {
                         type="button"
                         onClick={() => fetchData(true)}
                         disabled={refreshing || loading}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-60"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded border border-border bg-surface text-fg-muted text-fg hover:bg-surface-muted hover:bg-surface-hover cursor-pointer disabled:opacity-60"
                         aria-label={__t("Refresh heads")}
                     >
                         <FiRefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
@@ -310,7 +310,7 @@ export default function AcademicHeadsPage() {
                     {academicConfig?.use_department && (
                         <Link
                             href={tenantUrl('/staff-panel/departments')}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded border border-border bg-surface text-fg-muted text-fg hover:bg-surface-muted hover:bg-surface-hover"
                         >
                             <FiLayers className="w-3.5 h-3.5 text-secondary dark:text-secondary-light" />
                             <span>{deptLabel}s</span>
@@ -319,7 +319,7 @@ export default function AcademicHeadsPage() {
 
                     <Link
                         href={tenantUrl('/staff-panel/teacher-list')}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded border border-border bg-surface text-fg-muted text-fg hover:bg-surface-muted hover:bg-surface-hover"
                     >
                         <FiUsers className="w-3.5 h-3.5 text-primary dark:text-primary-light" />
                         <span>{__t("Faculty Directory")}</span>
@@ -329,7 +329,7 @@ export default function AcademicHeadsPage() {
                         <button
                             type="button"
                             onClick={() => openCreateModal()}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded bg-primary hover:bg-primary-dark text-white cursor-pointer shadow-2xs transition-colors"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded bg-primary hover:bg-primary-dark text-light cursor-pointer transition-colors"
                         >
                             <FiPlus className="w-3.5 h-3.5" />
                             <span>{isDepartmentPrimary ? `Assign ${deptLabel} Head` : 'Assign Academic Head'}</span>
@@ -340,8 +340,8 @@ export default function AcademicHeadsPage() {
 
             {/* Stats */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-                    <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{__t("Assigned Heads")}</p>
+                <div className="bg-surface border border-border rounded p-3.5">
+                    <p className="text-[10px] uppercase font-semibold text-fg-subtle tracking-wider">{__t("Assigned Heads")}</p>
                     <div className="flex items-baseline justify-between mt-1">
                         <span className="text-xl font-semibold text-primary dark:text-primary-light font-mono">{heads.length}</span>
                         <span className="text-[10px] font-medium text-primary dark:text-primary-light">{__t("Configured")}</span>
@@ -349,18 +349,18 @@ export default function AcademicHeadsPage() {
                 </div>
 
                 {academicConfig?.use_department && (
-                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-                        <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{__t("Total")}{' '}{deptLabel}s</p>
+                    <div className="bg-surface border border-border rounded p-3.5">
+                        <p className="text-[10px] uppercase font-semibold text-fg-subtle tracking-wider">{__t("Total")}{' '}{deptLabel}s</p>
                         <div className="flex items-baseline justify-between mt-1">
-                            <span className="text-xl font-semibold text-slate-900 dark:text-white font-mono">{departments.length}</span>
+                            <span className="text-xl font-semibold text-fg font-mono">{departments.length}</span>
                             <span className="text-[10px] font-medium text-secondary dark:text-secondary-light">
                                 {Math.max(0, departments.length - unassignedDepartments.length)} {__t("Assigned")}</span>
                         </div>
                     </div>
                 )}
 
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-                    <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{__t("Available Faculty")}</p>
+                <div className="bg-surface border border-border rounded p-3.5">
+                    <p className="text-[10px] uppercase font-semibold text-fg-subtle tracking-wider">{__t("Available Faculty")}</p>
                     <div className="flex items-baseline justify-between mt-1">
                         <span className="text-xl font-semibold text-secondary dark:text-secondary-light font-mono">{teachers.length}</span>
                         <span className="text-[10px] font-medium text-secondary dark:text-secondary-light">
@@ -368,13 +368,13 @@ export default function AcademicHeadsPage() {
                     </div>
                 </div>
 
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-                    <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{__t("Primary Scope")}</p>
+                <div className="bg-surface border border-border rounded p-3.5">
+                    <p className="text-[10px] uppercase font-semibold text-fg-subtle tracking-wider">{__t("Primary Scope")}</p>
                     <div className="flex items-baseline justify-between mt-1">
-                        <span className="text-sm font-semibold text-slate-900 dark:text-white">
+                        <span className="text-sm font-semibold text-fg">
                             {labels[academicConfig?.primary_col || 'department'] || 'Department'}
                         </span>
-                        <span className="text-[10px] font-mono text-slate-500">
+                        <span className="text-[10px] font-mono text-fg-subtle">
                             {academicConfig?.hierarchy_type || 'CUSTOM'}
                         </span>
                     </div>
@@ -387,12 +387,12 @@ export default function AcademicHeadsPage() {
                     <div>
                         <p className="font-semibold text-primary-dark dark:text-primary-light">
                             {__t("No faculty / teachers registered yet")}</p>
-                        <p className="text-slate-600 dark:text-slate-300 text-[11px] mt-0.5">
+                        <p className="text-fg-muted text-[11px] mt-0.5">
                             {__t("Register at least one teacher before assigning them as")}{' '}{deptLabel.toLowerCase()} {__t("head.")}</p>
                     </div>
                     <Link
                         href={tenantUrl('/staff-panel/teacher-registration')}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-primary hover:bg-primary-dark text-white text-xs font-medium shrink-0 self-start sm:self-auto"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-primary hover:bg-primary-dark text-light text-xs font-medium shrink-0 self-start sm:self-auto"
                     >
                         <FiUserPlus className="w-3.5 h-3.5" />
                         <span>{__t("Register Teacher")}</span>
@@ -405,13 +405,13 @@ export default function AcademicHeadsPage() {
                     <div>
                         <p className="font-semibold text-secondary-dark dark:text-secondary-light">
                             {__t("No")}{' '}{deptLabel.toLowerCase()}{__t("s created yet")}</p>
-                        <p className="text-slate-600 dark:text-slate-300 text-[11px] mt-0.5">
+                        <p className="text-fg-muted text-[11px] mt-0.5">
                             {__t("Create a")}{' '}{deptLabel.toLowerCase()} first so a teacher can be assigned as its head.
                         </p>
                     </div>
                     <Link
                         href={tenantUrl('/staff-panel/departments')}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-secondary hover:bg-secondary-dark text-white text-xs font-medium shrink-0 self-start sm:self-auto"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-secondary hover:bg-secondary-dark text-light text-xs font-medium shrink-0 self-start sm:self-auto"
                     >
                         <FiPlus className="w-3.5 h-3.5" />
                         <span>{__t("Create")}{' '}{deptLabel}</span>
@@ -421,13 +421,13 @@ export default function AcademicHeadsPage() {
 
             {/* Department-wise Head Coverage Grid */}
             {academicConfig?.use_department && departmentCoverage.length > 0 && (
-                <div className="bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 p-3.5 space-y-2.5 shadow-2xs">
+                <div className="bg-surface rounded border border-border p-3.5 space-y-2.5">
                     <div className="flex items-center justify-between">
-                        <h2 className="text-xs font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
+                        <h2 className="text-xs font-semibold text-fg flex items-center gap-1.5">
                             <FiLayers className="w-3.5 h-3.5 text-primary dark:text-primary-light" />
                             <span>{deptLabel} {__t("Coverage")}</span>
                         </h2>
-                        <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                        <span className="text-[11px] text-fg-subtle">
                             {departments.length - unassignedDepartments.length} {__t("of")}{' '}{departments.length} {__t("covered")}</span>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
@@ -436,15 +436,15 @@ export default function AcademicHeadsPage() {
                             return (
                                 <div
                                     key={dept.id}
-                                    className="p-3 rounded border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 flex items-center justify-between gap-2.5"
+                                    className="p-3 rounded border border-border bg-bg-subtle bg-surface-hover flex items-center justify-between gap-2.5"
                                 >
                                     <div className="min-w-0">
                                         <div className="flex items-center gap-1.5">
-                                            <span className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                                            <span className="text-xs font-semibold text-fg truncate">
                                                 {dept.name}
                                             </span>
                                             {dept.code && (
-                                                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                                                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface text-fg-muted border border-border">
                                                     {dept.code}
                                                 </span>
                                             )}
@@ -453,11 +453,11 @@ export default function AcademicHeadsPage() {
                                             <div className="mt-1 flex items-center gap-1.5 text-[11px] text-secondary dark:text-secondary-light truncate">
                                                 <span className="w-1.5 h-1.5 rounded-full bg-secondary shrink-0" />
                                                 <span className="font-medium truncate">{head.teacher_name}</span>
-                                                <span className="text-slate-400">•</span>
-                                                <span className="text-slate-500 dark:text-slate-400 truncate">{head.role || head.designation}</span>
+                                                <span className="text-fg-subtle">•</span>
+                                                <span className="text-fg-subtle truncate">{head.role || head.designation}</span>
                                             </div>
                                         ) : (
-                                            <p className="mt-1 text-[11px] text-slate-400 italic">{__t("No head assigned")}</p>
+                                            <p className="mt-1 text-[11px] text-fg-subtle italic">{__t("No head assigned")}</p>
                                         )}
                                     </div>
 
@@ -466,7 +466,7 @@ export default function AcademicHeadsPage() {
                                             <button
                                                 type="button"
                                                 onClick={() => openEditModal(head)}
-                                                className="px-2.5 py-1 rounded text-[11px] font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-primary/40 hover:text-primary cursor-pointer shrink-0 transition-colors"
+                                                className="px-2.5 py-1 rounded text-[11px] font-medium border border-border bg-surface text-fg-muted text-fg hover:border-primary/40 hover:text-primary cursor-pointer shrink-0 transition-colors"
                                             >
                                                 {__t("Change")}</button>
                                         )
@@ -476,7 +476,7 @@ export default function AcademicHeadsPage() {
                                                 type="button"
                                                 disabled={teachers.length === 0}
                                                 onClick={() => openCreateModal(String(dept.id))}
-                                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-medium bg-secondary hover:bg-secondary-dark text-white cursor-pointer disabled:opacity-50 shrink-0 transition-colors"
+                                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-medium bg-secondary hover:bg-secondary-dark text-light cursor-pointer disabled:opacity-50 shrink-0 transition-colors"
                                             >
                                                 <FiPlus className="w-3 h-3" />
                                                 <span>{__t("Assign Head")}</span>
@@ -492,26 +492,26 @@ export default function AcademicHeadsPage() {
 
             {/* Delete Confirmation Banner (matches departments/page.tsx pattern) */}
             {deleteTarget && (
-                <div className="p-4 rounded bg-primary/10 border border-primary/30 text-slate-900 dark:text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="p-4 rounded bg-primary/10 border border-primary/30 text-fg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <p className="text-xs font-semibold text-primary-dark dark:text-primary-light">
                             {__t("Remove head assignment for")}{' '}{deleteTarget.teacher_name} ({deleteTarget.department_name || deleteTarget.class_name || deleteTarget.section_name || 'Scope'})?
                         </p>
-                        <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">
+                        <p className="text-[11px] text-fg-muted mt-0.5">
                             {__t("The teacher record remains active in Faculty Directory, only this head role will be unassigned.")}</p>
                     </div>
                     <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
                         <button
                             type="button"
                             onClick={() => setDeleteTarget(null)}
-                            className="px-3 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 cursor-pointer"
+                            className="px-3 py-1.5 rounded text-xs border border-border text-fg-muted hover:bg-surface hover:bg-surface-hover cursor-pointer"
                         >
                             {__t("Cancel")}</button>
                         <button
                             type="button"
                             onClick={handleDelete}
                             disabled={deleting}
-                            className="px-3.5 py-1.5 rounded text-xs font-semibold bg-primary hover:bg-primary-dark text-white cursor-pointer disabled:opacity-50"
+                            className="px-3.5 py-1.5 rounded text-xs font-semibold bg-primary hover:bg-primary-dark text-light cursor-pointer disabled:opacity-50"
                         >
                             {deleting ? 'Removing...' : 'Confirm Remove'}
                         </button>
@@ -520,16 +520,16 @@ export default function AcademicHeadsPage() {
             )}
 
             {/* Filters */}
-            <div className="bg-white dark:bg-slate-900 p-3.5 rounded border border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 shadow-2xs">
+            <div className="bg-surface p-3.5 rounded border border-border grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <div className="relative">
-                    <FiSearch className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <FiSearch className="w-3.5 h-3.5 text-fg-subtle absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                         type="text"
                         placeholder={`Search teacher, designation, or ${deptLabel.toLowerCase()}...`}
                         value={filters.search}
                         onChange={(e) => setFilters({ ...filters, search: e.target.value })}
                         aria-label={__t("Search academic heads")}
-                        className="w-full pl-8 pr-3 py-1.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                        className="w-full pl-8 pr-3 py-1.5 text-xs rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:border-primary"
                     />
                 </div>
                 {allEnabledDimensions.map((dim) => {
@@ -541,7 +541,7 @@ export default function AcademicHeadsPage() {
                             value={filters[key]}
                             onChange={(e) => setFilters({ ...filters, [key]: e.target.value })}
                             aria-label={`Filter by ${labels[dim] || dim}`}
-                            className="px-2.5 py-1.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer"
+                            className="px-2.5 py-1.5 text-xs rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:border-primary cursor-pointer"
                         >
                             <option value="">{__t("All")}{' '}{labels[dim] || dim}s</option>
                             {options.map((opt: any) => (
@@ -556,20 +556,20 @@ export default function AcademicHeadsPage() {
             </div>
 
             {/* Table */}
-            <div className="bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 overflow-hidden shadow-2xs">
+            <div className="bg-surface rounded border border-border overflow-hidden">
                 {loading ? (
                     <div className="p-10 flex justify-center">
                         <div className="loader loader-sm" />
                     </div>
                 ) : filteredHeads.length === 0 ? (
                     <div className="p-10 text-center space-y-3">
-                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                        <p className="text-xs text-fg-subtle">
                             {__t("No")}{' '}{isDepartmentPrimary ? `${deptLabel.toLowerCase()} heads` : 'academic heads'} {__t("assigned yet.")}</p>
                         {permissions.canCreate && teachers.length > 0 && (
                             <button
                                 type="button"
                                 onClick={() => openCreateModal()}
-                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded bg-primary text-white hover:bg-primary-dark cursor-pointer"
+                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded bg-primary text-light hover:bg-primary-dark cursor-pointer"
                             >
                                 <FiPlus className="w-3.5 h-3.5" />
                                 <span>{__t("Assign First")}{' '}{isDepartmentPrimary ? `${deptLabel} Head` : 'Head'}</span>
@@ -580,7 +580,7 @@ export default function AcademicHeadsPage() {
                     <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse text-xs">
                             <thead>
-                                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-800/60 text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                <tr className="border-b border-border bg-bg-subtle bg-surface-hover text-[10px] font-semibold text-fg-subtle uppercase tracking-wider">
                                     <th className="py-2.5 px-3">{__t("Teacher")}</th>
                                     <th className="py-2.5 px-3">{__t("Designation & Role")}</th>
                                     <th className="py-2.5 px-3">{__t("Head Scope")}</th>
@@ -589,16 +589,16 @@ export default function AcademicHeadsPage() {
                                     <th className="py-2.5 px-3 text-right">{__t("Actions")}</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                            <tbody className="divide-y divide-border">
                                 {filteredHeads.map((item: any) => (
-                                    <tr key={item.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                                    <tr key={item.id} className="hover:bg-bg-subtle hover:bg-surface-hover">
                                         <td className="py-3 px-3">
                                             <div className="flex items-center gap-2.5">
                                                 {item.image ? (
                                                     <img
                                                         src={item.image}
                                                         alt={item.teacher_name}
-                                                        className="w-8 h-8 rounded-full object-cover border border-slate-200 dark:border-slate-700"
+                                                        className="w-8 h-8 rounded-full object-cover border border-border"
                                                     />
                                                 ) : (
                                                     <div className="w-8 h-8 rounded-full bg-primary/10 text-primary dark:text-primary-light flex items-center justify-center text-xs font-medium border border-primary/20 shrink-0">
@@ -606,7 +606,7 @@ export default function AcademicHeadsPage() {
                                                     </div>
                                                 )}
                                                 <div>
-                                                    <div className="font-medium text-slate-900 dark:text-white">{item.teacher_name}</div>
+                                                    <div className="font-medium text-fg">{item.teacher_name}</div>
                                                     {item.teacher_is_active === false && (
                                                         <span className="text-[10px] text-primary dark:text-primary-light">{__t("Pending verification")}</span>
                                                     )}
@@ -615,7 +615,7 @@ export default function AcademicHeadsPage() {
                                         </td>
 
                                         <td className="py-3 px-3">
-                                            <div className="font-medium text-slate-800 dark:text-slate-200">{item.designation || 'Faculty Member'}</div>
+                                            <div className="font-medium text-fg">{item.designation || 'Faculty Member'}</div>
                                             {item.role && (
                                                 <div className="text-[11px] text-secondary dark:text-secondary-light">{item.role}</div>
                                             )}
@@ -629,7 +629,7 @@ export default function AcademicHeadsPage() {
                                                     </span>
                                                 )}
                                                 {allEnabledDimensions.includes('session') && item.session_name && (
-                                                    <span className="px-2 py-0.5 rounded text-[11px] bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                                                    <span className="px-2 py-0.5 rounded text-[11px] bg-surface-muted bg-surface-hover text-fg-muted border border-border">
                                                         {labels.session || 'Academic Year'}: {item.session_name}
                                                     </span>
                                                 )}
@@ -639,14 +639,14 @@ export default function AcademicHeadsPage() {
                                                     </span>
                                                 )}
                                                 {allEnabledDimensions.includes('section') && item.section_name && (
-                                                    <span className="px-2 py-0.5 rounded text-[11px] bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                                                    <span className="px-2 py-0.5 rounded text-[11px] bg-surface-muted bg-surface-hover text-fg-muted border border-border">
                                                         {labels.section || 'Section'}: {item.section_name}
                                                     </span>
                                                 )}
                                             </div>
                                         </td>
 
-                                        <td className="py-3 px-3 text-slate-500 dark:text-slate-400">
+                                        <td className="py-3 px-3 text-fg-subtle">
                                             <div>{item.email}</div>
                                             {item.phone && <div>{item.phone}</div>}
                                         </td>
@@ -656,7 +656,7 @@ export default function AcademicHeadsPage() {
                                                 className={`inline-flex px-2 py-0.5 rounded text-[10px] font-medium border ${
                                                     item.is_active !== false
                                                         ? 'bg-secondary/10 text-secondary-dark dark:text-secondary-light border-secondary/30'
-                                                        : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700'
+                                                        : 'bg-surface-muted bg-surface-hover text-fg-subtle border-border'
                                                 }`}
                                             >
                                                 {item.is_active !== false ? 'Active' : 'Inactive'}
@@ -669,7 +669,7 @@ export default function AcademicHeadsPage() {
                                                     <button
                                                         type="button"
                                                         onClick={() => openEditModal(item)}
-                                                        className="p-1.5 rounded text-slate-500 hover:text-primary hover:bg-primary/10 cursor-pointer"
+                                                        className="p-1.5 rounded text-fg-subtle hover:text-primary hover:bg-primary/10 cursor-pointer"
                                                         aria-label={__t("Edit head assignment")}
                                                     >
                                                         <FiEdit2 className="w-3.5 h-3.5" />
@@ -679,7 +679,7 @@ export default function AcademicHeadsPage() {
                                                     <button
                                                         type="button"
                                                         onClick={() => setDeleteTarget(item)}
-                                                        className="p-1.5 rounded text-slate-500 hover:text-primary-dark hover:bg-primary/10 cursor-pointer"
+                                                        className="p-1.5 rounded text-fg-subtle hover:text-primary-dark hover:bg-primary/10 cursor-pointer"
                                                         aria-label={__t("Remove head assignment")}
                                                     >
                                                         <FiTrash2 className="w-3.5 h-3.5" />
@@ -697,10 +697,10 @@ export default function AcademicHeadsPage() {
 
             {/* Assign / Edit Head Modal */}
             {isModalOpen && (
-                <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-                    <div className="bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 w-full max-w-md shadow-xl overflow-hidden">
-                        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800">
-                            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+                <div className="fixed inset-0 z-50 bg-dark/60 backdrop-blur-xs flex items-center justify-center p-4">
+                    <div className="bg-surface rounded border border-border w-full max-w-md overflow-hidden">
+                        <div className="flex items-center justify-between px-4 py-3 border-b border-border">
+                            <h2 className="text-sm font-semibold text-fg">
                                 {editingItem
                                     ? `Update ${isDepartmentPrimary ? `${deptLabel} Head` : 'Academic Head'}`
                                     : `Assign ${isDepartmentPrimary ? `${deptLabel} Head` : 'Academic Head'}`}
@@ -708,7 +708,7 @@ export default function AcademicHeadsPage() {
                             <button
                                 type="button"
                                 onClick={() => setIsModalOpen(false)}
-                                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                                className="text-fg-subtle hover:text-fg-muted hover:text-fg cursor-pointer"
                             >
                                 <FiX className="w-4 h-4" />
                             </button>
@@ -722,7 +722,7 @@ export default function AcademicHeadsPage() {
 
                             <div>
                                 <div className="flex items-center justify-between mb-1">
-                                    <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300">
+                                    <label className="block text-[11px] font-medium text-fg-muted">
                                         {__t("Teacher")}{' '}<span className="text-primary">*</span>
                                     </label>
                                     {teachers.length === 0 && (
@@ -734,7 +734,7 @@ export default function AcademicHeadsPage() {
                                     required
                                     value={formData.teacher_id}
                                     onChange={(e) => setFormData({ ...formData, teacher_id: e.target.value })}
-                                    className="w-full px-2.5 py-1.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                                    className="w-full px-2.5 py-1.5 text-xs rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:border-primary"
                                 >
                                     <option value="">{teachers.length === 0 ? 'No teachers registered yet' : 'Select Teacher'}</option>
                                     {teachers.map((t: any) => (
@@ -754,7 +754,7 @@ export default function AcademicHeadsPage() {
                                 const isSingleScopeRequired = enabledDimensions.length === 1 && dim === enabledDimensions[0];
                                 return (
                                     <div key={dim}>
-                                        <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
+                                        <label className="block text-[11px] font-medium text-fg-muted mb-1">
                                             {labels[dim] || dim}{' '}
                                             {isSingleScopeRequired ? <span className="text-primary">*</span> : '(Optional)'}
                                         </label>
@@ -762,7 +762,7 @@ export default function AcademicHeadsPage() {
                                             required={isSingleScopeRequired}
                                             value={String(formData[key] || '')}
                                             onChange={(e) => setFormData({ ...formData, [key]: e.target.value })}
-                                            className="w-full px-2.5 py-1.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                                            className="w-full px-2.5 py-1.5 text-xs rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:border-primary"
                                         >
                                             <option value="">
                                                 {isSingleScopeRequired ? `Select ${labels[dim] || dim}` : 'All / Not Scoped'}
@@ -780,30 +780,30 @@ export default function AcademicHeadsPage() {
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
-                                    <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
+                                    <label className="block text-[11px] font-medium text-fg-muted mb-1">
                                         {__t("Head Role Title")}</label>
                                     <input
                                         type="text"
                                         value={formData.role}
                                         onChange={(e) => setFormData({ ...formData, role: e.target.value })}
                                         placeholder={`Head of ${deptLabel}`}
-                                        className="w-full px-2.5 py-1.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                                        className="w-full px-2.5 py-1.5 text-xs rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:border-primary"
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
+                                    <label className="block text-[11px] font-medium text-fg-muted mb-1">
                                         Remarks (Optional)
                                     </label>
                                     <input
                                         type="text"
                                         value={formData.remarks}
                                         onChange={(e) => setFormData({ ...formData, remarks: e.target.value })}
-                                        className="w-full px-2.5 py-1.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                                        className="w-full px-2.5 py-1.5 text-xs rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:border-primary"
                                     />
                                 </div>
                             </div>
 
-                            <label className="inline-flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer pt-1">
+                            <label className="inline-flex items-center gap-2 text-xs text-fg-muted cursor-pointer pt-1">
                                 <input
                                     type="checkbox"
                                     checked={formData.is_active}
@@ -813,17 +813,17 @@ export default function AcademicHeadsPage() {
                                 <span>Active head assignment (visible publicly)</span>
                             </label>
 
-                            <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                            <div className="flex justify-end gap-2 pt-2 border-t border-border">
                                 <button
                                     type="button"
                                     onClick={() => setIsModalOpen(false)}
-                                    className="px-3.5 py-1.5 text-xs rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                                    className="px-3.5 py-1.5 text-xs rounded border border-border text-fg-muted hover:bg-surface-muted hover:bg-surface-hover cursor-pointer"
                                 >
                                     {__t("Cancel")}</button>
                                 <button
                                     type="submit"
                                     disabled={submitting || teachers.length === 0}
-                                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded bg-primary hover:bg-primary-dark text-white disabled:opacity-50 cursor-pointer"
+                                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded bg-primary hover:bg-primary-dark text-light disabled:opacity-50 cursor-pointer"
                                 >
                                     <FiCheck className="w-3.5 h-3.5" />
                                     <span>{submitting ? 'Saving...' : 'Save Assignment'}</span>

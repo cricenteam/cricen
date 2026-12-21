@@ -44,7 +44,7 @@ export default function ResidenceApplicantsPage() {
 
   const fetchHalls = useCallback(async () => {
     try {
-      const res = await fetch(getApiEndpoint('/staff/panel/residence/halls'));
+      const res = await fetch(getApiEndpoint('staff-panel/residence/halls'));
       const data = await res.json();
       if (res.ok && data.success) {
         setHalls(data.payload?.halls || []);
@@ -60,7 +60,7 @@ export default function ResidenceApplicantsPage() {
       if (hallFilter) params.set('hall_id', hallFilter);
       if (appliedSearch.trim()) params.set('search', appliedSearch.trim());
 
-      const res = await fetch(getApiEndpoint(`/staff/panel/residence/applications?${params.toString()}`));
+      const res = await fetch(getApiEndpoint(`staff-panel/residence/applications?${params.toString()}`));
       const data = await res.json();
       if (!res.ok || !data.success) throw new Error(data.error || 'Failed to fetch applications.');
       setApplications(data.payload?.applications || []);
@@ -85,7 +85,7 @@ export default function ResidenceApplicantsPage() {
       params.set('status', 'verified');
       if (appliedSearch.trim()) params.set('search', appliedSearch.trim());
       params.set('limit', '50');
-      const res = await fetch(getApiEndpoint(`/staff/panel/students?${params.toString()}`));
+      const res = await fetch(getApiEndpoint(`staff-panel/students?${params.toString()}`));
       const data = await res.json();
       if (!res.ok || !data.success) throw new Error(data.error || 'Failed to fetch students.');
       setEligibleStudents(data.students || data.payload?.students || data.payload?.roster || []);
@@ -113,7 +113,7 @@ export default function ResidenceApplicantsPage() {
     if (!reviewTarget) return;
     setSubmitting(true);
     try {
-      const res = await fetch(getApiEndpoint('/staff/panel/residence/applications'), {
+      const res = await fetch(getApiEndpoint('staff-panel/residence/applications'), {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -137,7 +137,7 @@ export default function ResidenceApplicantsPage() {
 
   const handleDeleteApp = async (app: any) => {
     try {
-      const res = await fetch(getApiEndpoint(`/staff/panel/residence/applications?id=${app.id}`), {
+      const res = await fetch(getApiEndpoint(`staff-panel/residence/applications?id=${app.id}`), {
         method: 'DELETE',
       });
       const json = await res.json();
@@ -160,11 +160,11 @@ export default function ResidenceApplicantsPage() {
 
   return (
     <div className="w-full space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+          <h1 className="text-xl font-bold text-fg tracking-tight">
             {t("Residence Seat Applications Desk")}</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-fg-subtle">
             {t("Review student accommodation requests, approve or reject applications, and route approved applicants to seat allocation.")}</p>
         </div>
 
@@ -172,45 +172,45 @@ export default function ResidenceApplicantsPage() {
           <button
             onClick={() => (activeView === 'applications' ? fetchApplications() : fetchEligible())}
             disabled={loading}
-            className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium cursor-pointer flex items-center gap-1.5"
+            className="px-3 py-1.5 rounded border border-border hover:bg-bg-subtle hover:bg-surface-hover text-fg-muted text-xs font-medium cursor-pointer flex items-center gap-1.5"
           >
             <FiRefreshCw className="w-3.5 h-3.5" />
             <span>{t("Refresh")}</span>
           </button>
           <Link
             href={tenantUrl('/staff-panel/residence-allocations')}
-            className="px-3.5 py-1.5 bg-primary hover:bg-primary-dark text-white rounded text-xs font-semibold cursor-pointer shadow-2xs"
+            className="px-3.5 py-1.5 bg-primary hover:bg-primary-dark text-light rounded text-xs font-semibold cursor-pointer"
           >
             {t("Allocation Desk")}{" →"}</Link>
         </div>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
+        <div className="bg-surface border border-border rounded-lg p-3.5">
           <p className="text-[10px] uppercase font-semibold text-secondary dark:text-secondary-light tracking-wider">{t("Pending Review")}</p>
           <div className="text-xl font-bold font-mono text-secondary dark:text-secondary-light mt-1">{stats.pending ?? 0}</div>
         </div>
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
+        <div className="bg-surface border border-border rounded-lg p-3.5">
           <p className="text-[10px] uppercase font-semibold text-primary dark:text-primary-light tracking-wider">{t("Approved")}</p>
           <div className="text-xl font-bold font-mono text-primary dark:text-primary-light mt-1">{stats.approved ?? 0}</div>
         </div>
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
+        <div className="bg-surface border border-border rounded-lg p-3.5">
           <p className="text-[10px] uppercase font-semibold text-primary dark:text-primary-light tracking-wider">{t("Allocated")}</p>
           <div className="text-xl font-bold font-mono text-primary dark:text-primary-light mt-1">{stats.allocated ?? 0}</div>
         </div>
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">{t("Total Requests")}</p>
-          <div className="text-xl font-bold font-mono text-slate-900 dark:text-white mt-1">{stats.total ?? 0}</div>
+        <div className="bg-surface border border-border rounded-lg p-3.5">
+          <p className="text-[10px] uppercase font-semibold text-fg-subtle tracking-wider">{t("Total Requests")}</p>
+          <div className="text-xl font-bold font-mono text-fg mt-1">{stats.total ?? 0}</div>
         </div>
       </div>
 
-      <div className="flex border-b border-slate-200 dark:border-slate-800 text-xs font-medium space-x-6">
+      <div className="flex border-b border-border text-xs font-medium space-x-6">
         <button
           onClick={() => setActiveView('applications')}
           className={`pb-2.5 border-b-2 cursor-pointer ${
             activeView === 'applications'
               ? 'border-primary text-primary dark:text-primary-light font-semibold'
-              : 'border-transparent text-slate-500'
+              : 'border-transparent text-fg-subtle'
           }`}
         >
           Submitted Applications ({stats.total ?? applications.length})
@@ -220,19 +220,19 @@ export default function ResidenceApplicantsPage() {
           className={`pb-2.5 border-b-2 cursor-pointer ${
             activeView === 'eligible'
               ? 'border-primary text-primary dark:text-primary-light font-semibold'
-              : 'border-transparent text-slate-500'
+              : 'border-transparent text-fg-subtle'
           }`}
         >
           {t("All Verified Students")}</button>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 shadow-2xs space-y-4">
+      <div className="bg-surface border border-border rounded-lg p-4 space-y-4">
         <form
           onSubmit={(e) => {
             e.preventDefault();
             setAppliedSearch(searchTerm.trim());
           }}
-          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800"
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border"
         >
           <div className="flex items-center gap-2 w-full sm:max-w-xs">
             <input
@@ -243,11 +243,11 @@ export default function ResidenceApplicantsPage() {
                 if (!e.target.value.trim() && appliedSearch) setAppliedSearch('');
               }}
               placeholder={t("Search student name, registration no...")}
-              className="flex-1 text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary"
+              className="flex-1 text-xs px-3 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg outline-none focus:border-primary"
             />
             <button
               type="submit"
-              className="px-3 py-1.5 bg-primary hover:bg-primary-dark text-white rounded text-xs font-medium cursor-pointer"
+              className="px-3 py-1.5 bg-primary hover:bg-primary-dark text-light rounded text-xs font-medium cursor-pointer"
             >
               {t("Search")}</button>
           </div>
@@ -257,7 +257,7 @@ export default function ResidenceApplicantsPage() {
               <select
                 value={hallFilter}
                 onChange={(e) => setHallFilter(e.target.value)}
-                className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer"
+                className="text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg-muted text-fg cursor-pointer"
               >
                 <option value="">{t("All Preferred Halls")}</option>
                 {halls.map((h: any) => (
@@ -267,7 +267,7 @@ export default function ResidenceApplicantsPage() {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer"
+                className="text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg-muted text-fg cursor-pointer"
               >
                 <option value="all">{t("All Status")}</option>
                 <option value="pending">{t("Pending")}</option>
@@ -283,12 +283,12 @@ export default function ResidenceApplicantsPage() {
           <TenantLoader fullScreen={false} size="sm" />
         ) : activeView === 'applications' ? (
           applications.length === 0 ? (
-            <div className="text-center py-12 text-xs text-slate-400">
+            <div className="text-center py-12 text-xs text-fg-subtle">
               {t("No student accommodation applications found matching filter.")}</div>
           ) : (
-            <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded">
-              <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">
-                <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500">
+            <div className="overflow-x-auto border border-border rounded">
+              <table className="w-full text-left text-xs text-fg-muted divide-y divide-border">
+                <thead className="bg-bg-subtle bg-surface-hover text-[10px] uppercase font-semibold text-fg-subtle">
                   <tr>
                     <th className="px-3 py-2.5">{t("Applicant Student")}</th>
                     <th className="px-3 py-2.5">{t("Preferred Hall & Gender")}</th>
@@ -298,34 +298,34 @@ export default function ResidenceApplicantsPage() {
                     <th className="px-3 py-2.5 text-right">{t("Actions")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody className="divide-y divide-border">
                   {applications.map((app: any) => (
-                    <tr key={app.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
+                    <tr key={app.id} className="hover:bg-bg-subtle hover:bg-surface-hover">
                       <td className="px-3 py-2.5">
-                        <div className="font-semibold text-slate-900 dark:text-white">{app.student_name}</div>
-                        <div className="text-[10px] font-mono text-slate-400">
+                        <div className="font-semibold text-fg">{app.student_name}</div>
+                        <div className="text-[10px] font-mono text-fg-subtle">
                           {t("Reg")}{":"}{' '}{app.registration_no}
                         </div>
-                        <div className="text-[10px] text-slate-500">{formatHierarchy(app)}</div>
+                        <div className="text-[10px] text-fg-subtle">{formatHierarchy(app)}</div>
                       </td>
                       <td className="px-3 py-2.5">
                         <div className="font-medium">{app.preferred_hall_name || 'Any Eligible Hall'}</div>
-                        <div className="text-[10px] capitalize text-slate-400">{t("Student Gender")}{":"}{' '}{app.student_gender || '—'}</div>
+                        <div className="text-[10px] capitalize text-fg-subtle">{t("Student Gender")}{":"}{' '}{app.student_gender || '—'}</div>
                       </td>
                       <td className="px-3 py-2.5 max-w-xs truncate">{app.reason || '—'}</td>
-                      <td className="px-3 py-2.5 font-mono text-[11px] text-slate-500">
+                      <td className="px-3 py-2.5 font-mono text-[11px] text-fg-subtle">
                         {app.applied_date ? new Date(app.applied_date).toLocaleDateString('en-GB') : '—'}
                       </td>
                       <td className="px-3 py-2.5">
                         <span
                           className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase border ${
                             app.status === 'allocated'
-                              ? 'bg-primary text-white border-primary'
+                              ? 'bg-primary text-light border-primary'
                               : app.status === 'approved'
                                 ? 'bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary-light border-primary/30'
                                 : app.status === 'rejected'
                                   ? 'bg-secondary/10 text-secondary-dark dark:bg-secondary/20 dark:text-secondary-light border-secondary/30'
-                                  : 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'
+                                  : 'bg-surface-muted text-fg-muted border-border bg-surface-hover'
                           }`}
                         >
                           {app.status}
@@ -340,7 +340,7 @@ export default function ResidenceApplicantsPage() {
                                 setReviewAction('approved');
                                 setAdminRemarks('');
                               }}
-                              className="px-2 py-1 rounded text-[10px] font-semibold bg-primary hover:bg-primary-dark text-white cursor-pointer"
+                              className="px-2 py-1 rounded text-[10px] font-semibold bg-primary hover:bg-primary-dark text-light cursor-pointer"
                             >
                               {t("Approve")}</button>
                             <button
@@ -357,14 +357,14 @@ export default function ResidenceApplicantsPage() {
                         {(app.status === 'pending' || app.status === 'approved') && !app.has_active_allocation && (
                           <Link
                             href={tenantUrl(`/staff-panel/residence-allocations?search=${encodeURIComponent(app.registration_no)}`)}
-                            className="inline-block px-2 py-1 rounded bg-primary hover:bg-primary-dark text-white text-[10px] font-semibold"
+                            className="inline-block px-2 py-1 rounded bg-primary hover:bg-primary-dark text-light text-[10px] font-semibold"
                           >
                             {t("Allocate Bed")}{" →"}</Link>
                         )}
                         {permissions.canDelete && app.status !== 'allocated' && (
                           <button
                             onClick={() => handleDeleteApp(app)}
-                            className="p-1 rounded text-slate-400 hover:text-secondary cursor-pointer align-middle"
+                            className="p-1 rounded text-fg-subtle hover:text-secondary cursor-pointer align-middle"
                             title={t("Delete application")}
                           >
                             <FiTrash2 className="w-3.5 h-3.5" />
@@ -378,11 +378,11 @@ export default function ResidenceApplicantsPage() {
             </div>
           )
         ) : eligibleStudents.length === 0 ? (
-          <div className="text-center py-12 text-xs text-slate-400">{t("No students found matching search.")}</div>
+          <div className="text-center py-12 text-xs text-fg-subtle">{t("No students found matching search.")}</div>
         ) : (
-          <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded">
-            <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">
-              <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500">
+          <div className="overflow-x-auto border border-border rounded">
+            <table className="w-full text-left text-xs text-fg-muted divide-y divide-border">
+              <thead className="bg-bg-subtle bg-surface-hover text-[10px] uppercase font-semibold text-fg-subtle">
                 <tr>
                   <th className="px-3 py-2.5">{t("Student Name")}</th>
                   <th className="px-3 py-2.5">{t("Registration No")}</th>
@@ -392,18 +392,18 @@ export default function ResidenceApplicantsPage() {
                   <th className="px-3 py-2.5 text-right">{t("Action")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-border">
                 {eligibleStudents.map((st: any) => (
-                  <tr key={st.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
-                    <td className="px-3 py-2.5 font-semibold text-slate-900 dark:text-white">{st.name || 'Student'}</td>
+                  <tr key={st.id} className="hover:bg-bg-subtle hover:bg-surface-hover">
+                    <td className="px-3 py-2.5 font-semibold text-fg">{st.name || 'Student'}</td>
                     <td className="px-3 py-2.5 font-mono text-[11px]">{st.registration_no}</td>
                     <td className="px-3 py-2.5">{formatHierarchy(st)}</td>
-                    <td className="px-3 py-2.5 font-mono text-slate-500">{st.number || st.phone || st.email || '—'}</td>
+                    <td className="px-3 py-2.5 font-mono text-fg-subtle">{st.number || st.phone || st.email || '—'}</td>
                     <td className="px-3 py-2.5 capitalize">{st.gender || '—'}</td>
                     <td className="px-3 py-2.5 text-right">
                       <Link
                         href={tenantUrl(`/staff-panel/residence-allocations?search=${encodeURIComponent(st.registration_no)}`)}
-                        className="px-2.5 py-1 rounded bg-primary hover:bg-primary-dark text-white text-[11px] font-semibold"
+                        className="px-2.5 py-1 rounded bg-primary hover:bg-primary-dark text-light text-[11px] font-semibold"
                       >
                         {t("Allocate Bed")}{" →"}</Link>
                     </td>
@@ -416,37 +416,37 @@ export default function ResidenceApplicantsPage() {
       </div>
 
       {reviewTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg max-w-md w-full p-4 shadow-xl space-y-3">
-            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-white capitalize">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-dark/60 backdrop-blur-xs p-4">
+          <div className="bg-surface border border-border rounded-lg max-w-md w-full p-4 space-y-3">
+            <div className="flex items-center justify-between border-b border-border pb-2">
+              <h3 className="text-sm font-semibold text-fg capitalize">
                 {reviewAction === 'approved' ? 'Approve Application' : 'Reject Application'}
               </h3>
-              <button onClick={() => setReviewTarget(null)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
+              <button onClick={() => setReviewTarget(null)} className="text-fg-subtle hover:text-fg-muted cursor-pointer">
                 <FiX className="w-4 h-4" />
               </button>
             </div>
-            <div className="text-xs text-slate-600 dark:text-slate-400">
-              {t("Applicant")}{":"}{' '}<strong className="text-slate-900 dark:text-white">{reviewTarget.student_name}</strong> ({reviewTarget.registration_no})
+            <div className="text-xs text-fg-muted text-fg-subtle">
+              {t("Applicant")}{":"}{' '}<strong className="text-fg">{reviewTarget.student_name}</strong> ({reviewTarget.registration_no})
             </div>
             <form onSubmit={handleReviewSubmit} className="space-y-3">
               <div>
-                <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">{t("Admin Remarks")}</label>
+                <label className="block text-[11px] font-medium text-fg-muted mb-1">{t("Admin Remarks")}</label>
                 <textarea
                   rows={3}
                   value={adminRemarks}
                   onChange={(e) => setAdminRemarks(e.target.value)}
                   placeholder={t("Optional remarks for the applicant...")}
-                  className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+                  className="w-full text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg"
                 />
               </div>
-              <div className="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
-                <button type="button" onClick={() => setReviewTarget(null)} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-xs cursor-pointer">
+              <div className="flex justify-end gap-2 pt-2 border-t border-border">
+                <button type="button" onClick={() => setReviewTarget(null)} className="px-3 py-1.5 rounded border border-border text-xs cursor-pointer">
                   {t("Cancel")}</button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className={`px-3.5 py-1.5 rounded text-white text-xs font-semibold cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded text-light text-xs font-semibold cursor-pointer ${
                     reviewAction === 'approved' ? 'bg-primary hover:bg-primary-dark' : 'bg-secondary hover:bg-secondary-dark'
                   }`}
                 >

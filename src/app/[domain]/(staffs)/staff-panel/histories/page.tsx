@@ -9,7 +9,7 @@ import Loader from 'src/component/common/Loader';
 import useTranslation from 'next-translate/useTranslation';
 const TiptapEditor = dynamic(() => import('src/component/website/ui/TiptapEditor'), {
     ssr: false,
-    loading: () => (<div className="h-32 border border-slate-200 dark:border-slate-800 rounded-md animate-pulse bg-slate-50 dark:bg-slate-800/50 flex items-center justify-center text-xs text-slate-400">
+    loading: () => (<div className="h-32 border border-border rounded-md animate-pulse bg-bg-subtle bg-surface-hover flex items-center justify-center text-xs text-fg-subtle">
       Loading Editor...
     </div>),
 });
@@ -38,7 +38,7 @@ export default function HistoriesStaffPage() {
     const [formImageId, setFormImageId] = useState<any>('');
     const [selectedImageFile, setSelectedImageFile] = useState<any>(null);
     const fileInputRef = useRef<any>(null);
-    const apiEndpoint = useMemo(() => getApiEndpoint('staff/panel/histories'), [getApiEndpoint]);
+    const apiEndpoint = useMemo(() => getApiEndpoint('staff-panel/histories'), [getApiEndpoint]);
     const fetchHistories = useCallback(async (showToast: any = false) => {
         if (!apiEndpoint)
             return;
@@ -261,31 +261,31 @@ export default function HistoriesStaffPage() {
         });
     }, [histories, statusFilter, searchTerm]);
     return (<div className="w-full space-y-4">
-      <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+      <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
         <div>
-          <h1 className="text-base font-semibold text-slate-900 dark:text-white">
+          <h1 className="text-base font-semibold text-fg">
             {t("Institutional History Records")}</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-fg-subtle mt-0.5">
             {t("Manage founding heritage, historical events, chronological milestones, and archival notes.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => fetchHistories(true)} disabled={refreshing || loading} className="px-3 py-1.5 text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-md transition cursor-pointer disabled:opacity-50">
+          <button type="button" onClick={() => fetchHistories(true)} disabled={refreshing || loading} className="px-3 py-1.5 text-xs font-medium border border-border hover:bg-surface-muted hover:bg-surface-hover text-fg-muted rounded-md transition cursor-pointer disabled:opacity-50">
             {refreshing ? 'Refreshing...' : 'Refresh'}
           </button>
 
-          <button type="button" onClick={openCreateModal} className="px-3.5 py-1.5 text-xs font-medium text-white bg-primary hover:bg-primary-dark rounded-md transition shadow-xs cursor-pointer">
+          <button type="button" onClick={openCreateModal} className="px-3.5 py-1.5 text-xs font-medium text-light bg-primary hover:bg-primary-dark rounded-md transition cursor-pointer">
             {"+ "}{t("New History Record")}</button>
         </div>
       </div>
 
-      <div className="w-full grid grid-cols-1 sm:grid-cols-12 gap-3 bg-white dark:bg-slate-900 p-3 sm:p-4 rounded-md border border-slate-200 dark:border-slate-800 shadow-xs">
+      <div className="w-full grid grid-cols-1 sm:grid-cols-12 gap-3 bg-surface p-3 sm:p-4 rounded-md border border-border">
         <div className="sm:col-span-8">
-          <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} placeholder={t("Search histories by title, year, or narrative...")} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
+          <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} placeholder={t("Search histories by title, year, or narrative...")} className="w-full px-3 py-1.5 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg placeholder:text-fg-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
         </div>
 
         <div className="sm:col-span-4">
-          <select value={statusFilter} onChange={(e: any) => setStatusFilter(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary">
+          <select value={statusFilter} onChange={(e: any) => setStatusFilter(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary">
             <option value="all">{t("Status: All Records")}</option>
             <option value="active">{t("Status: Active Only")}</option>
             <option value="inactive">{t("Status: Inactive Only")}</option>
@@ -293,22 +293,22 @@ export default function HistoriesStaffPage() {
         </div>
       </div>
 
-      {loading ? (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-12 flex items-center justify-center">
+      {loading ? (<div className="w-full bg-surface border border-border rounded-md p-12 flex items-center justify-center">
           <Loader size="md" />
-        </div>) : filteredHistories.length === 0 ? (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-10 text-center space-y-2">
-          <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+        </div>) : filteredHistories.length === 0 ? (<div className="w-full bg-surface border border-border rounded-md p-10 text-center space-y-2">
+          <h3 className="text-sm font-semibold text-fg">
             {t("No history records found")}</h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+          <p className="text-xs text-fg-subtle max-w-md mx-auto">
             {searchTerm || statusFilter !== 'all'
                 ? 'No items match your active search filters.'
                 : 'There are currently no archival history records published.'}
           </p>
-          <button type="button" onClick={openCreateModal} className="px-3 py-1.5 text-xs font-medium text-white bg-primary hover:bg-primary-dark rounded-md transition shadow-xs cursor-pointer mt-2">
+          <button type="button" onClick={openCreateModal} className="px-3 py-1.5 text-xs font-medium text-light bg-primary hover:bg-primary-dark rounded-md transition cursor-pointer mt-2">
             {"+ "}{t("Create First Record")}</button>
-        </div>) : (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md overflow-hidden shadow-xs">
+        </div>) : (<div className="w-full bg-surface border border-border rounded-md overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-slate-600 dark:text-slate-300">
-              <thead className="bg-slate-50 dark:bg-slate-800/60 uppercase text-[10px] text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 font-semibold tracking-wider">
+            <table className="w-full text-left text-xs text-fg-muted">
+              <thead className="bg-bg-subtle bg-surface-hover uppercase text-[10px] text-fg-subtle border-b border-border font-semibold tracking-wider">
                 <tr>
                   <th scope="col" className="px-3 py-2.5 w-12 text-center">
                     #
@@ -325,9 +325,9 @@ export default function HistoriesStaffPage() {
                     {t("Actions")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {filteredHistories.map((item: any, idx: any) => (<tr key={item.id || idx} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
-                    <td className="px-3 py-2.5 text-center font-mono text-[11px] text-slate-400">
+              <tbody className="divide-y divide-border">
+                {filteredHistories.map((item: any, idx: any) => (<tr key={item.id || idx} className="hover:bg-bg-subtle hover:bg-surface-hover transition-colors">
+                    <td className="px-3 py-2.5 text-center font-mono text-[11px] text-fg-subtle">
                       {item.order_no ?? idx + 1}
                     </td>
 
@@ -335,38 +335,38 @@ export default function HistoriesStaffPage() {
                       {item.year && (<span className="px-2 py-0.5 rounded text-[10px] font-medium bg-primary/10 text-primary border border-primary/20 block w-fit mb-0.5">
                           {item.year}
                         </span>)}
-                      {item.date && (<span className="text-[10px] text-slate-400 block">
+                      {item.date && (<span className="text-[10px] text-fg-subtle block">
                           {new Date(item.date).toLocaleDateString()}
                         </span>)}
                     </td>
 
                     <td className="px-3 py-2.5 space-y-0.5 max-w-lg">
-                      <div className="font-semibold text-slate-900 dark:text-white text-xs">
+                      <div className="font-semibold text-fg text-xs">
                         {item.title}
                       </div>
-                      {item.description && (<div className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed" dangerouslySetInnerHTML={{ __html: item.description }}/>)}
-                      {item.infor && (<div className="text-[10px] text-slate-400">
+                      {item.description && (<div className="text-[11px] text-fg-subtle line-clamp-2 leading-relaxed" dangerouslySetInnerHTML={{ __html: item.description }}/>)}
+                      {item.infor && (<div className="text-[10px] text-fg-subtle">
                           {t("Notes")}{":"}{' '}{item.infor}
                         </div>)}
                     </td>
 
                     <td className="px-3 py-2.5 text-center">
-                      {item.image ? (<a href={item.image} target="_blank" rel="noreferrer" className="inline-block w-8 h-8 rounded border border-slate-200 dark:border-slate-700 overflow-hidden">
+                      {item.image ? (<a href={item.image} target="_blank" rel="noreferrer" className="inline-block w-8 h-8 rounded border border-border overflow-hidden">
                           <img src={item.image} alt="" className="w-full h-full object-cover"/>
-                        </a>) : (<span className="text-[10px] text-slate-400">—</span>)}
+                        </a>) : (<span className="text-[10px] text-fg-subtle">—</span>)}
                     </td>
 
                     <td className="px-3 py-2.5 text-center">
                       <button type="button" onClick={() => handleToggleStatus(item)} className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium transition cursor-pointer ${item.is_active
                     ? 'bg-primary/10 text-primary border border-primary/20'
-                    : 'bg-slate-100 text-slate-600 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'}`} title={t("Click to toggle status")}>
+                    : 'bg-surface-muted text-fg-muted border border-border bg-surface-hover'}`} title={t("Click to toggle status")}>
                         {item.is_active ? 'Active' : 'Inactive'}
                       </button>
                     </td>
 
                     <td className="px-3 py-2.5 text-right">
                       <div className="flex items-center justify-end gap-1.5">
-                        <button type="button" onClick={() => openEditModal(item)} className="p-1.5 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition cursor-pointer" title={t("Edit")}>
+                        <button type="button" onClick={() => openEditModal(item)} className="p-1.5 rounded border border-border hover:bg-surface-muted hover:bg-surface-hover text-fg-muted transition cursor-pointer" title={t("Edit")}>
                           <FiEdit2 className="w-3.5 h-3.5"/>
                         </button>
                         <button type="button" onClick={() => handleDeleteClick(item)} className="p-1.5 rounded border border-secondary/30 text-secondary hover:bg-secondary/10 transition cursor-pointer" title={t("Delete")}>
@@ -380,96 +380,96 @@ export default function HistoriesStaffPage() {
           </div>
         </div>)}
 
-      {isModalOpen && (<div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
-          <div className="relative w-full max-w-2xl bg-white dark:bg-slate-900 rounded-md border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden my-8">
-            <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
-              <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+      {isModalOpen && (<div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-dark/60 backdrop-blur-xs overflow-y-auto">
+          <div className="relative w-full max-w-2xl bg-surface rounded-md border border-border overflow-hidden my-8">
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-border bg-bg-subtle bg-surface-hover">
+              <h2 className="text-sm font-semibold text-fg">
                 {modalMode === 'create' ? 'Create History Record' : 'Edit History Record'}
               </h2>
-              <button type="button" onClick={() => setIsModalOpen(false)} className="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">
+              <button type="button" onClick={() => setIsModalOpen(false)} className="text-xs text-fg-subtle hover:text-fg-muted hover:text-fg cursor-pointer">
                 {t("Close ✕")}</button>
             </div>
 
             <form onSubmit={handleFormSubmit} className="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
               <div className="space-y-1">
-                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="text-xs font-medium text-fg-muted">
                   {t("Event Title")}{" *"}</label>
-                <input type="text" value={formTitle} onChange={(e: any) => setFormTitle(e.target.value)} required placeholder="e.g. Foundation of Main Academic Block" className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
+                <input type="text" value={formTitle} onChange={(e: any) => setFormTitle(e.target.value)} required placeholder="e.g. Foundation of Main Academic Block" className="w-full px-3 py-1.5 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg placeholder:text-fg-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="text-xs font-medium text-fg-muted">
                     {t("Year Label")}</label>
-                  <input type="text" value={formYear} onChange={(e: any) => setFormYear(e.target.value)} placeholder="e.g. 1998" className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary font-mono"/>
+                  <input type="text" value={formYear} onChange={(e: any) => setFormYear(e.target.value)} placeholder="e.g. 1998" className="w-full px-3 py-1.5 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg placeholder:text-fg-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary font-mono"/>
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="text-xs font-medium text-fg-muted">
                     Exact Date (Optional)
                   </label>
-                  <input type="date" value={formDate} onChange={(e: any) => setFormDate(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary font-mono"/>
+                  <input type="date" value={formDate} onChange={(e: any) => setFormDate(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary font-mono"/>
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="text-xs font-medium text-fg-muted">
                     {t("Sort Order No")}</label>
-                  <input type="number" value={formOrderNo} onChange={(e: any) => setFormOrderNo(e.target.value)} min="0" className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary font-mono"/>
+                  <input type="number" value={formOrderNo} onChange={(e: any) => setFormOrderNo(e.target.value)} min="0" className="w-full px-3 py-1.5 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary font-mono"/>
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="text-xs font-medium text-fg-muted">
                   Historical Photo (Optional)
                 </label>
 
-                {formImageUrl ? (<div className="flex items-center gap-3 p-2.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-md">
-                    <div className="w-12 h-10 rounded overflow-hidden border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shrink-0">
+                {formImageUrl ? (<div className="flex items-center gap-3 p-2.5 bg-bg-subtle bg-surface-hover border border-border rounded-md">
+                    <div className="w-12 h-10 rounded overflow-hidden border border-border bg-surface shrink-0">
                       <img src={formImageUrl} alt="Preview" className="w-full h-full object-cover"/>
                     </div>
                     <div className="flex-1 min-w-0">
-                      <span className="text-xs text-slate-800 dark:text-slate-200 truncate block">
+                      <span className="text-xs text-fg truncate block">
                         {selectedImageFile ? selectedImageFile.name : 'Attached Image'}
                       </span>
                     </div>
                     <button type="button" onClick={handleRemoveImage} className="px-2 py-1 text-xs text-secondary hover:bg-secondary/10 rounded border border-secondary/30 cursor-pointer">
                       {t("Remove")}</button>
                   </div>) : (<div className="flex items-center gap-2">
-                    <button type="button" onClick={() => fileInputRef.current?.click()} className="px-3 py-1.5 text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-md cursor-pointer">
+                    <button type="button" onClick={() => fileInputRef.current?.click()} className="px-3 py-1.5 text-xs font-medium border border-border hover:bg-surface-muted hover:bg-surface-hover text-fg-muted rounded-md cursor-pointer">
                       {t("Choose Photo File...")}</button>
-                    <span className="text-[11px] text-slate-400">{t("JPG, PNG, WebP up to 5MB")}</span>
+                    <span className="text-[11px] text-fg-subtle">{t("JPG, PNG, WebP up to 5MB")}</span>
                   </div>)}
 
                 <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" className="hidden"/>
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="text-xs font-medium text-fg-muted">
                   Event Narrative (Rich Text Editor) *
                 </label>
-                <div className="border border-slate-200 dark:border-slate-700 rounded-md overflow-hidden bg-white dark:bg-slate-900">
+                <div className="border border-border rounded-md overflow-hidden bg-surface">
                   <TiptapEditor value={formDescription} onChange={(val: any) => setFormDescription(val)} minHeight="120px"/>
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="text-xs font-medium text-fg-muted">
                   Archival Reference Notes (Optional)
                 </label>
-                <textarea value={formInfor} onChange={(e: any) => setFormInfor(e.target.value)} rows={2} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
+                <textarea value={formInfor} onChange={(e: any) => setFormInfor(e.target.value)} rows={2} className="w-full px-3 py-1.5 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
               </div>
 
               <div className="flex items-center gap-2 pt-1">
-                <input type="checkbox" id="historyIsActive" checked={formIsActive} onChange={(e: any) => setFormIsActive(e.target.checked)} className="w-4 h-4 rounded border-slate-300 dark:border-slate-700 text-primary focus:ring-primary/20 cursor-pointer"/>
-                <label htmlFor="historyIsActive" className="text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer select-none">
+                <input type="checkbox" id="historyIsActive" checked={formIsActive} onChange={(e: any) => setFormIsActive(e.target.checked)} className="w-4 h-4 rounded border-border text-primary focus:ring-primary/20 cursor-pointer"/>
+                <label htmlFor="historyIsActive" className="text-xs font-medium text-fg-muted cursor-pointer select-none">
                   Publicly Active (Show on History page)
                 </label>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
-                <button type="button" onClick={() => setIsModalOpen(false)} disabled={submitting} className="px-3 py-1.5 text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-md transition cursor-pointer">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
+                <button type="button" onClick={() => setIsModalOpen(false)} disabled={submitting} className="px-3 py-1.5 text-xs font-medium border border-border hover:bg-surface-muted hover:bg-surface-hover text-fg-muted rounded-md transition cursor-pointer">
                   {t("Cancel")}</button>
-                <button type="submit" disabled={submitting} className="px-3.5 py-1.5 text-xs font-medium text-white bg-primary hover:bg-primary-dark rounded-md transition shadow-xs cursor-pointer disabled:opacity-50">
+                <button type="submit" disabled={submitting} className="px-3.5 py-1.5 text-xs font-medium text-light bg-primary hover:bg-primary-dark rounded-md transition cursor-pointer disabled:opacity-50">
                   {submitting
                 ? 'Saving...'
                 : modalMode === 'create'
@@ -481,19 +481,19 @@ export default function HistoriesStaffPage() {
           </div>
         </div>)}
 
-      {deleteConfirmOpen && (<div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-md border border-slate-200 dark:border-slate-800 p-5 shadow-xl space-y-3">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+      {deleteConfirmOpen && (<div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-dark/60 backdrop-blur-xs">
+          <div className="w-full max-w-md bg-surface rounded-md border border-border p-5 space-y-3">
+            <h3 className="text-sm font-semibold text-fg">
               {t("Delete History Record")}</h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400">
+            <p className="text-xs text-fg-muted text-fg-subtle">
               {t("Are you sure you want to permanently delete")}{' '}
-              <strong className="font-semibold text-slate-800 dark:text-slate-200">
+              <strong className="font-semibold text-fg">
                 {t("&ldquo")}{";"}{historyToDelete?.title}{t("&rdquo")}{";"}</strong>
               {t("? This action cannot be reversed.")}</p>
             <div className="flex items-center justify-end gap-2 pt-2">
-              <button type="button" onClick={() => setDeleteConfirmOpen(false)} disabled={submitting} className="px-3 py-1.5 text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-md transition cursor-pointer">
+              <button type="button" onClick={() => setDeleteConfirmOpen(false)} disabled={submitting} className="px-3 py-1.5 text-xs font-medium border border-border hover:bg-surface-muted hover:bg-surface-hover text-fg-muted rounded-md transition cursor-pointer">
                 {t("Cancel")}</button>
-              <button type="button" onClick={handleConfirmDelete} disabled={submitting} className="px-3.5 py-1.5 text-xs font-medium text-white bg-secondary hover:bg-secondary-dark rounded-md transition shadow-xs cursor-pointer disabled:opacity-50">
+              <button type="button" onClick={handleConfirmDelete} disabled={submitting} className="px-3.5 py-1.5 text-xs font-medium text-light bg-secondary hover:bg-secondary-dark rounded-md transition cursor-pointer disabled:opacity-50">
                 {submitting ? 'Deleting...' : 'Delete Permanently'}
               </button>
             </div>

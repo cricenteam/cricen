@@ -22,7 +22,7 @@ import useTranslation from 'next-translate/useTranslation';
 const TiptapEditor = dynamic(() => import('src/component/website/ui/TiptapEditor'), {
   ssr: false,
   loading: () => (
-    <div className="h-32 border border-slate-200 dark:border-slate-800 rounded-md flex items-center justify-center bg-slate-50 dark:bg-slate-800/50">
+    <div className="h-32 border border-border rounded-md flex items-center justify-center bg-bg-subtle bg-surface-hover">
       <div className="loader loader-sm" />
     </div>
   ),
@@ -74,7 +74,7 @@ export default function NoticesStaffPage() {
   const [existingFileSize, setExistingFileSize] = useState<number>(0);
   const [removeExistingPdf, setRemoveExistingPdf] = useState<boolean>(false);
 
-  const apiEndpoint = useMemo(() => getApiEndpoint('staff/panel/notices'), [getApiEndpoint]);
+  const apiEndpoint = useMemo(() => getApiEndpoint('staff-panel/notices'), [getApiEndpoint]);
 
   const formatBytes = (bytes: any) => {
     if (!bytes || bytes === 0) return '0 B';
@@ -315,12 +315,12 @@ export default function NoticesStaffPage() {
 
   return (
     <div className="w-full space-y-4">
-      <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800 gap-3">
+      <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-border gap-3">
         <div>
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+          <h2 className="text-base font-semibold text-fg flex items-center gap-2">
             <FiFileText className="text-primary w-4 h-4" />
             {t("Notices & Circulars")}</h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-fg-subtle mt-0.5">
             {t("Publish institutional notices, circulars, and audience-scoped bulletins.")}</p>
         </div>
 
@@ -329,7 +329,7 @@ export default function NoticesStaffPage() {
             <button
               type="button"
               onClick={handleOpenCreate}
-              className="px-3.5 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium cursor-pointer shadow-xs transition flex items-center gap-1.5"
+              className="px-3.5 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-light text-xs font-medium cursor-pointer transition flex items-center gap-1.5"
             >
               <FiPlus className="w-3.5 h-3.5" />
               <span>{t("New Notice")}</span>
@@ -339,7 +339,7 @@ export default function NoticesStaffPage() {
             type="button"
             onClick={() => fetchNotices(true)}
             disabled={refreshing}
-            className="px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium transition cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+            className="px-3 py-1.5 rounded-md border border-border hover:bg-surface-muted hover:bg-surface-hover text-fg-muted text-xs font-medium transition cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
           >
             <FiRefreshCw className={`w-3 h-3 ${refreshing ? 'animate-spin' : ''}`} />
             <span>{refreshing ? 'Refreshing...' : 'Refresh'}</span>
@@ -348,17 +348,17 @@ export default function NoticesStaffPage() {
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3.5">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+        <div className="bg-surface border border-border rounded-md p-3.5">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-fg-subtle">
             {t("Total Notices")}</span>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-xl font-semibold text-slate-900 dark:text-white font-mono">{totalCount}</span>
-            <span className="text-[10px] text-slate-400">{t("All Bulletins")}</span>
+            <span className="text-xl font-semibold text-fg font-mono">{totalCount}</span>
+            <span className="text-[10px] text-fg-subtle">{t("All Bulletins")}</span>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3.5">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+        <div className="bg-surface border border-border rounded-md p-3.5">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-fg-subtle">
             {t("Live / Published")}</span>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-semibold text-secondary dark:text-secondary-light font-mono">
@@ -368,8 +368,8 @@ export default function NoticesStaffPage() {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3.5">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+        <div className="bg-surface border border-border rounded-md p-3.5">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-fg-subtle">
             {t("Pinned Circulars")}</span>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-semibold text-primary dark:text-primary-light font-mono">
@@ -379,8 +379,8 @@ export default function NoticesStaffPage() {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3.5">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+        <div className="bg-surface border border-border rounded-md p-3.5">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-fg-subtle">
             {t("PDF Documents")}</span>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-semibold text-primary font-mono">{pdfCount}</span>
@@ -396,7 +396,7 @@ export default function NoticesStaffPage() {
               <p className="text-xs font-semibold text-primary-dark dark:text-primary-light">
                 {t("Confirm Deletion")}{": \""}{noticeToDelete.title}&quot;
               </p>
-              <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
+              <p className="text-[11px] text-fg-muted text-fg-subtle mt-0.5">
                 {t("Permanently delete this notice record and its uploaded PDF file?")}</p>
             </div>
             <div className="flex items-center gap-2 shrink-0">
@@ -404,14 +404,14 @@ export default function NoticesStaffPage() {
                 type="button"
                 onClick={() => setNoticeToDelete(null)}
                 disabled={deleting}
-                className="px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-xs font-medium hover:bg-slate-50 transition cursor-pointer"
+                className="px-3 py-1.5 rounded-md border border-border bg-surface text-fg-muted text-fg text-xs font-medium hover:bg-bg-subtle transition cursor-pointer"
               >
                 {t("Cancel")}</button>
               <button
                 type="button"
                 onClick={handleConfirmDelete}
                 disabled={deleting}
-                className="px-3.5 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium cursor-pointer shadow-xs transition disabled:opacity-50"
+                className="px-3.5 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-light text-xs font-medium cursor-pointer transition disabled:opacity-50"
               >
                 {deleting ? 'Deleting...' : 'Delete Permanently'}
               </button>
@@ -421,43 +421,43 @@ export default function NoticesStaffPage() {
       )}
 
       {isFormOpen && (
-        <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 sm:p-5 space-y-4 shadow-xs">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+        <div className="w-full bg-surface border border-border rounded-md p-4 sm:p-5 space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-border">
             <div>
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+              <h3 className="text-sm font-semibold text-fg">
                 {editingNotice ? `Edit Notice: ${editingNotice.title}` : 'Publish New Notice'}
               </h3>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="text-[11px] text-fg-subtle mt-0.5">
                 {t("Upload PDF documents to Cloudinary or attach a Google Drive URL.")}</p>
             </div>
             <button
               type="button"
               onClick={handleCloseForm}
-              className="text-xs text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+              className="text-xs text-fg-subtle hover:text-fg px-2.5 py-1 rounded-md border border-border hover:bg-surface-muted hover:bg-surface-hover transition cursor-pointer"
             >
               {t("Close")}</button>
           </div>
 
           <form onSubmit={handleSaveNotice} className="space-y-4">
             <div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("Notice Title")}{" *"}</label>
+              <label className="text-xs font-medium text-fg-muted">{t("Notice Title")}{" *"}</label>
               <input
                 type="text"
                 required
                 value={formTitle}
                 onChange={(e) => setFormTitle(e.target.value)}
                 placeholder={t("Enter notice title or subject...")}
-                className="w-full px-3 py-2 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
+                className="w-full px-3 py-2 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="space-y-1">
-                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("Target Audience")}</label>
+                <label className="text-xs font-medium text-fg-muted">{t("Target Audience")}</label>
                 <select
                   value={formAudience}
                   onChange={(e) => setFormAudience(e.target.value)}
-                  className="w-full px-2.5 py-2 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer"
+                  className="w-full px-2.5 py-2 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer"
                 >
                   {TARGET_AUDIENCES.map((aud) => (
                     <option key={aud} value={aud}>
@@ -468,24 +468,24 @@ export default function NoticesStaffPage() {
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("Publish Date")}</label>
+                <label className="text-xs font-medium text-fg-muted">{t("Publish Date")}</label>
                 <input
                   type="date"
                   value={formPublishedDate}
                   onChange={(e) => setFormPublishedDate(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer"
+                  className="w-full px-3 py-2 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="text-xs font-medium text-fg-muted">
                   Expiry Date (Optional)
                 </label>
                 <input
                   type="date"
                   value={formExpiryDate}
                   onChange={(e) => setFormExpiryDate(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer"
+                  className="w-full px-3 py-2 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer"
                 />
               </div>
             </div>
@@ -497,13 +497,13 @@ export default function NoticesStaffPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
                 {academicConfig?.use_department && (
                   <div className="space-y-1">
-                    <label className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                    <label className="text-[11px] font-medium text-fg-muted text-fg-subtle">
                       {deptLabel} Scope (Optional)
                     </label>
                     <select
                       value={formDepartmentId}
                       onChange={(e) => setFormDepartmentId(e.target.value)}
-                      className="w-full px-2.5 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white cursor-pointer"
+                      className="w-full px-2.5 py-1.5 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg cursor-pointer"
                     >
                       <option value="">{t("All")}{' '}{deptLabel}s</option>
                       {(meta.departments || []).map((d: any) => (
@@ -517,12 +517,12 @@ export default function NoticesStaffPage() {
 
                 {academicConfig?.use_session && (
                   <div className="space-y-1">
-                    <label className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                    <label className="text-[11px] font-medium text-fg-muted text-fg-subtle">
                       {sessionLabel} {"("}{t("Optional")}{")"}</label>
                     <select
                       value={formSessionId}
                       onChange={(e) => setFormSessionId(e.target.value)}
-                      className="w-full px-2.5 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white cursor-pointer"
+                      className="w-full px-2.5 py-1.5 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg cursor-pointer"
                     >
                       <option value="">{t("All")}{' '}{sessionLabel}s</option>
                       {(meta.sessions || []).map((s: any) => (
@@ -536,12 +536,12 @@ export default function NoticesStaffPage() {
 
                 {academicConfig?.use_class && (
                   <div className="space-y-1">
-                    <label className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                    <label className="text-[11px] font-medium text-fg-muted text-fg-subtle">
                       {classLabel} {"("}{t("Optional")}{")"}</label>
                     <select
                       value={formClassId}
                       onChange={(e) => setFormClassId(e.target.value)}
-                      className="w-full px-2.5 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white cursor-pointer"
+                      className="w-full px-2.5 py-1.5 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg cursor-pointer"
                     >
                       <option value="">{t("All")}{' '}{classLabel}{t("es")}</option>
                       {(meta.classes || []).map((c: any) => (
@@ -555,12 +555,12 @@ export default function NoticesStaffPage() {
 
                 {academicConfig?.use_section && (
                   <div className="space-y-1">
-                    <label className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                    <label className="text-[11px] font-medium text-fg-muted text-fg-subtle">
                       {sectionLabel} {"("}{t("Optional")}{")"}</label>
                     <select
                       value={formSectionId}
                       onChange={(e) => setFormSectionId(e.target.value)}
-                      className="w-full px-2.5 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white cursor-pointer"
+                      className="w-full px-2.5 py-1.5 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg cursor-pointer"
                     >
                       <option value="">{t("All")}{' '}{sectionLabel}s</option>
                       {(meta.sections || []).map((sec: any) => (
@@ -574,24 +574,24 @@ export default function NoticesStaffPage() {
               </div>
             )}
 
-            <div className="border border-slate-200 dark:border-slate-800 rounded-md p-3.5 bg-slate-50/50 dark:bg-slate-800/30 space-y-3">
+            <div className="border border-border rounded-md p-3.5 bg-bg-subtle bg-surface-hover space-y-3">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                <label className="text-xs font-semibold text-fg flex items-center gap-1.5">
                   <FiUploadCloud className="text-primary w-4 h-4" />
                   <span>Attach Official PDF Document (Uploaded to Cloudinary CDN)</span>
                 </label>
-                <span className="text-[10px] text-slate-400">{t("PDF up to 25MB")}</span>
+                <span className="text-[10px] text-fg-subtle">{t("PDF up to 25MB")}</span>
               </div>
 
               {existingPdfUrl && !removeExistingPdf && (
-                <div className="flex items-center justify-between p-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-md text-xs">
+                <div className="flex items-center justify-between p-2.5 bg-surface border border-border rounded-md text-xs">
                   <div className="flex items-center gap-2 overflow-hidden">
                     <FiPaperclip className="w-4 h-4 text-primary shrink-0" />
                     <div className="truncate">
-                      <span className="font-medium text-slate-800 dark:text-slate-200 truncate block">
+                      <span className="font-medium text-fg truncate block">
                         {existingFileName || 'Attached Notice Document.pdf'}
                       </span>
-                      <span className="text-[10px] text-slate-400">
+                      <span className="text-[10px] text-fg-subtle">
                         {existingFileSize > 0 ? formatBytes(existingFileSize) : 'Cloudinary Stored'}
                       </span>
                     </div>
@@ -629,7 +629,7 @@ export default function NoticesStaffPage() {
                   type="file"
                   accept="application/pdf"
                   onChange={handleFileChange}
-                  className="block w-full text-xs text-slate-500 dark:text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-medium file:bg-primary/10 file:text-primary hover:file:bg-primary/20 cursor-pointer"
+                  className="block w-full text-xs text-fg-subtle file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-medium file:bg-primary/10 file:text-primary hover:file:bg-primary/20 cursor-pointer"
                 />
                 {selectedPdfFile && (
                   <p className="text-[11px] text-secondary-dark dark:text-secondary-light flex items-center gap-1 mt-1">
@@ -641,60 +641,60 @@ export default function NoticesStaffPage() {
                 )}
               </div>
 
-              <div className="pt-2 border-t border-slate-200/60 dark:border-slate-800">
-                <label className="text-[11px] font-medium text-slate-600 dark:text-slate-400 block mb-1">
+              <div className="pt-2 border-t border-border">
+                <label className="text-[11px] font-medium text-fg-muted text-fg-subtle block mb-1">
                   {t("Optional External Document / Google Drive Link")}</label>
                 <input
                   type="url"
                   value={formDriveUrl}
                   onChange={(e) => setFormDriveUrl(e.target.value)}
                   placeholder={t("https://drive.google.com/file/...")}
-                  className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
+                  className="w-full px-3 py-1.5 text-xs rounded-md border border-border bg-surface text-fg focus:outline-hidden focus:ring-1 focus:ring-primary"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center justify-between">
+              <label className="text-xs font-medium text-fg-muted flex items-center justify-between">
                 <span>{t("Notice Briefing & Text Content")}</span>
-                <span className="text-[10px] text-slate-400">{t("Rich Text Formatted")}</span>
+                <span className="text-[10px] text-fg-subtle">{t("Rich Text Formatted")}</span>
               </label>
               <TiptapEditor value={formDescription} onChange={(html: string) => setFormDescription(html)} minHeight="160px" />
             </div>
 
             <div className="flex flex-wrap items-center gap-6 pt-1">
-              <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-slate-700 dark:text-slate-300">
+              <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-fg-muted">
                 <input
                   type="checkbox"
                   checked={formIsPinned}
                   onChange={(e) => setFormIsPinned(e.target.checked)}
-                  className="w-4 h-4 rounded-sm border-slate-300 text-primary focus:ring-primary cursor-pointer"
+                  className="w-4 h-4 rounded-sm border-border text-primary focus:ring-primary cursor-pointer"
                 />
                 <span>{t("Pin notice to top of bulletin")}</span>
               </label>
 
-              <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-slate-700 dark:text-slate-300">
+              <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-fg-muted">
                 <input
                   type="checkbox"
                   checked={formIsActive}
                   onChange={(e) => setFormIsActive(e.target.checked)}
-                  className="w-4 h-4 rounded-sm border-slate-300 text-primary focus:ring-primary cursor-pointer"
+                  className="w-4 h-4 rounded-sm border-border text-primary focus:ring-primary cursor-pointer"
                 />
                 <span>{t("Publish notice immediately as Active / Live")}</span>
               </label>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
               <button
                 type="button"
                 onClick={handleCloseForm}
-                className="px-3.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium transition cursor-pointer"
+                className="px-3.5 py-1.5 rounded-md border border-border hover:bg-surface-muted hover:bg-surface-hover text-fg-muted text-xs font-medium transition cursor-pointer"
               >
                 {t("Cancel")}</button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="px-4 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium cursor-pointer shadow-xs transition disabled:opacity-50"
+                className="px-4 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-light text-xs font-medium cursor-pointer transition disabled:opacity-50"
               >
                 {submitting ? 'Saving...' : editingNotice ? 'Update Notice' : 'Save Notice'}
               </button>
@@ -703,20 +703,20 @@ export default function NoticesStaffPage() {
         </div>
       )}
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3 flex flex-col md:flex-row items-center justify-between gap-3 shadow-2xs">
+      <div className="bg-surface border border-border rounded-md p-3 flex flex-col md:flex-row items-center justify-between gap-3">
         <div className="relative w-full md:w-72">
-          <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
+          <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-fg-subtle" />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder={t("Search notice title or content...")}
-            className="w-full pl-9 pr-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
+            className="w-full pl-9 pr-3 py-1.5 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary"
           />
         </div>
 
         <div className="flex items-center gap-2 w-full md:w-auto overflow-x-auto">
-          <div className="flex items-center rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-0.5 text-xs">
+          <div className="flex items-center rounded-md border border-border bg-bg-subtle bg-surface-hover p-0.5 text-xs">
             {['all', 'active', 'inactive'].map((st) => (
               <button
                 key={st}
@@ -724,8 +724,8 @@ export default function NoticesStaffPage() {
                 onClick={() => setSelectedStatus(st)}
                 className={`px-2.5 py-1 rounded text-[11px] font-medium capitalize transition cursor-pointer ${
                   selectedStatus === st
-                    ? 'bg-white dark:bg-slate-900 text-primary shadow-2xs font-semibold'
-                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white'
+                    ? 'bg-surface text-primary font-semibold'
+                    : 'text-fg-subtle hover:text-fg'
                 }`}
               >
                 {st}
@@ -736,7 +736,7 @@ export default function NoticesStaffPage() {
           <select
             value={selectedAudience}
             onChange={(e) => setSelectedAudience(e.target.value)}
-            className="px-2.5 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer"
+            className="px-2.5 py-1.5 text-xs rounded-md border border-border bg-surface text-fg-muted text-fg focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer"
           >
             <option value="all">{t("All Audiences")}</option>
             {TARGET_AUDIENCES.map((a) => (
@@ -748,21 +748,21 @@ export default function NoticesStaffPage() {
         </div>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md overflow-hidden shadow-2xs">
+      <div className="bg-surface border border-border rounded-md overflow-hidden">
         {loading ? (
           <div className="py-16 flex items-center justify-center">
             <Loader size="md" />
           </div>
         ) : notices.length === 0 ? (
           <div className="py-16 text-center space-y-2">
-            <FiFileText className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto" />
-            <p className="text-sm font-medium text-slate-700 dark:text-slate-300">{t("No notices found.")}</p>
+            <FiFileText className="w-8 h-8 text-fg-muted mx-auto" />
+            <p className="text-sm font-medium text-fg-muted">{t("No notices found.")}</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-800/50 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                <tr className="border-b border-border bg-bg-subtle bg-surface-hover text-[11px] font-semibold text-fg-subtle uppercase tracking-wider">
                   <th className="py-2.5 px-3">{t("Notice Title & Details")}</th>
                   <th className="py-2.5 px-3">{t("Audience / Scope")}</th>
                   <th className="py-2.5 px-3">{t("Attachment / Link")}</th>
@@ -772,13 +772,13 @@ export default function NoticesStaffPage() {
                   <th className="py-2.5 px-3 text-right">{t("Actions")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+              <tbody className="divide-y divide-border">
                 {notices.map((n: any) => {
                   const effectivePdf = n.pdf_url;
                   const effectiveDrive = n.drive_url;
                   const isPinned = Boolean(n.is_pinned);
                   return (
-                    <tr key={n.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+                    <tr key={n.id} className="hover:bg-bg-subtle hover:bg-surface-hover transition">
                       <td className="py-3 px-3 max-w-xs sm:max-w-sm">
                         <div className="space-y-1">
                           <div className="flex items-center gap-1.5 flex-wrap">
@@ -786,12 +786,12 @@ export default function NoticesStaffPage() {
                               <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-primary/10 text-primary-dark dark:text-primary-light border border-primary/25 uppercase tracking-wider">
                                 {t("Pinned")}</span>
                             )}
-                            <span className="font-medium text-slate-900 dark:text-white line-clamp-2">
+                            <span className="font-medium text-fg line-clamp-2">
                               {n.title}
                             </span>
                           </div>
                           {n.description && (
-                            <p className="text-[11px] text-slate-400 line-clamp-1">
+                            <p className="text-[11px] text-fg-subtle line-clamp-1">
                               {n.description.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()}
                             </p>
                           )}
@@ -800,11 +800,11 @@ export default function NoticesStaffPage() {
 
                       <td className="py-3 px-3 whitespace-nowrap">
                         <div className="flex flex-col gap-0.5">
-                          <span className="text-[11px] font-medium text-slate-700 dark:text-slate-300">
+                          <span className="text-[11px] font-medium text-fg-muted">
                             {n.target_audience || 'All'}
                           </span>
                           {(n.department_name || n.class_name || n.session_name) && (
-                            <span className="text-[10px] text-slate-400">
+                            <span className="text-[10px] text-fg-subtle">
                               {[n.department_name, n.class_name, n.session_name].filter(Boolean).join(' / ')}
                             </span>
                           )}
@@ -824,7 +824,7 @@ export default function NoticesStaffPage() {
                               <span className="max-w-[100px] truncate">{n.file_name || 'View PDF'}</span>
                             </a>
                             {n.file_size > 0 && (
-                              <span className="text-[10px] text-slate-400">{formatBytes(n.file_size)}</span>
+                              <span className="text-[10px] text-fg-subtle">{formatBytes(n.file_size)}</span>
                             )}
                           </div>
                         ) : effectiveDrive ? (
@@ -838,21 +838,21 @@ export default function NoticesStaffPage() {
                             <span>{t("External Drive")}</span>
                           </a>
                         ) : (
-                          <span className="text-[10px] text-slate-400">{t("Text Only")}</span>
+                          <span className="text-[10px] text-fg-subtle">{t("Text Only")}</span>
                         )}
                       </td>
 
-                      <td className="py-3 px-3 whitespace-nowrap text-slate-500 dark:text-slate-400">
+                      <td className="py-3 px-3 whitespace-nowrap text-fg-subtle">
                         <div>{n.published_date ? new Date(n.published_date).toLocaleDateString() : '—'}</div>
                         {n.expiry_date && (
-                          <div className="text-[10px] text-slate-400">
+                          <div className="text-[10px] text-fg-subtle">
                             {t("Exp")}{":"}{' '}{new Date(n.expiry_date).toLocaleDateString()}
                           </div>
                         )}
                       </td>
 
                       <td className="py-3 px-3 whitespace-nowrap">
-                        <span className="font-mono text-slate-600 dark:text-slate-400">{n.views_count || 0}</span>
+                        <span className="font-mono text-fg-muted text-fg-subtle">{n.views_count || 0}</span>
                       </td>
 
                       <td className="py-3 px-3 whitespace-nowrap">
@@ -862,10 +862,10 @@ export default function NoticesStaffPage() {
                           onClick={() => handleToggleStatus(n)}
                           className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium transition ${
                             permissions.canEdit ? 'cursor-pointer' : 'cursor-default opacity-75'
-                          } ${
+                          }${
                             n.is_active
                               ? 'bg-secondary/15 text-secondary-dark dark:text-secondary-light border border-secondary/25'
-                              : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 border border-slate-200 dark:border-slate-700'
+                              : 'bg-surface-muted text-fg-muted bg-surface-hover text-fg-subtle border border-border'
                           }`}
                         >
                           {n.is_active ? 'Live' : 'Hidden'}
@@ -878,7 +878,7 @@ export default function NoticesStaffPage() {
                             <button
                               type="button"
                               onClick={() => handleOpenEdit(n)}
-                              className="p-1.5 text-slate-500 hover:text-primary dark:text-slate-400 dark:hover:text-primary rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                              className="p-1.5 text-fg-subtle hover:text-primary dark:hover:text-primary rounded-md hover:bg-surface-muted hover:bg-surface-hover transition cursor-pointer"
                               title={t("Edit Notice")}
                             >
                               <FiEdit2 className="w-3.5 h-3.5" />
@@ -888,7 +888,7 @@ export default function NoticesStaffPage() {
                             <button
                               type="button"
                               onClick={() => setNoticeToDelete(n)}
-                              className="p-1.5 text-slate-500 hover:text-primary-dark dark:text-slate-400 rounded-md hover:bg-primary/10 transition cursor-pointer"
+                              className="p-1.5 text-fg-subtle hover:text-primary-dark rounded-md hover:bg-primary/10 transition cursor-pointer"
                               title={t("Delete Notice")}
                             >
                               <FiTrash2 className="w-3.5 h-3.5" />

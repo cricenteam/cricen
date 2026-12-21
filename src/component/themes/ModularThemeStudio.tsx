@@ -979,7 +979,7 @@ export default function ModularThemeStudio({
 
                     <div className="flex-1 p-3 overflow-auto flex justify-center bg-bg-subtle magic-dot-bg">
                         <div
-                            className={`${previewWidthClass} max-w-full h-full min-h-[440px] bg-surface rounded-xl overflow-hidden shadow-2xl border border-border transition-all duration-200`}
+                            className={`${previewWidthClass}max-w-full h-full min-h-[440px] bg-surface rounded-xl overflow-hidden shadow-2xl border border-border transition-all duration-200`}
                         >
                             <iframe
                                 title="Modular Theme Live Preview"

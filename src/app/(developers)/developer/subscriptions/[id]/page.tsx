@@ -370,13 +370,13 @@ export default function SubscriptionDetailsPage({ params }: any) {
     };
     if (!isAuthorized && user) {
         return (<div className="min-h-[60vh] flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white dark:bg-slate-900 border border-secondary/25 dark:border-secondary rounded p-6 text-center">
-          <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-secondary/10 dark:bg-secondary/90 text-secondary flex items-center justify-center text-xl">
+        <div className="magic-card max-w-md w-full border-primary-border p-6 text-center">
+          <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-primary-soft text-primary flex items-center justify-center text-xl">
             <FiShield />
           </div>
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white mb-1">{t("Access Restricted")}</h2>
-          <p className="text-xs text-slate-500 mb-4">{t("You require subscriptions management permissions to view this resource.")}</p>
-          <Link href="/developer/subscriptions" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-medium">
+          <h2 className="text-base font-semibold text-fg mb-1">{t("Access Restricted")}</h2>
+          <p className="text-xs text-fg-muted mb-4">{t("You require subscriptions management permissions to view this resource.")}</p>
+          <Link href="/developer/subscriptions" className="magic-btn-primary px-3 py-1.5 text-xs">
             <FiArrowLeft /> {t("Return to Subscriptions")}</Link>
         </div>
       </div>);
@@ -388,15 +388,15 @@ export default function SubscriptionDetailsPage({ params }: any) {
     }
     if (error || !data?.subscription) {
         return (<div className="w-full space-y-4 py-12">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-8 text-center space-y-4">
-          <div className="w-12 h-12 mx-auto rounded-full bg-secondary/10 dark:bg-secondary/90 text-secondary flex items-center justify-center text-xl">
+        <div className="magic-card p-8 text-center space-y-4">
+          <div className="w-12 h-12 mx-auto rounded-full bg-primary-soft text-primary flex items-center justify-center text-xl">
             <FiAlertCircle />
           </div>
           <div>
-            <h3 className="text-base font-semibold text-slate-900 dark:text-white">{t("Subscription Not Found")}</h3>
-            <p className="text-xs text-slate-500 mt-1">{error || `No record found matching identifier #${subId}`}</p>
+            <h3 className="text-base font-semibold text-fg">{t("Subscription Not Found")}</h3>
+            <p className="text-xs text-fg-muted mt-1">{error || `No record found matching identifier #${subId}`}</p>
           </div>
-          <Link href="/developer/subscriptions" className="inline-flex items-center gap-2 px-4 py-2 rounded bg-slate-900 text-white text-xs font-medium hover:bg-slate-800">
+          <Link href="/developer/subscriptions" className="magic-btn-primary px-4 py-2 text-xs">
             <FiArrowLeft /> {t("Back to Subscriptions Directory")}</Link>
         </div>
       </div>);
@@ -407,17 +407,17 @@ export default function SubscriptionDetailsPage({ params }: any) {
     const preview = calculateRenewalPreview();
     return (<div className="w-full space-y-5 pb-12">
       <div className="flex items-center justify-between">
-        <Link href="/developer/subscriptions" className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors">
+        <Link href="/developer/subscriptions" className="inline-flex items-center gap-1.5 text-xs font-medium text-fg-muted hover:text-fg transition-colors">
           <FiArrowLeft className="text-sm"/> {t("Back to Subscriptions Ledger")}</Link>
         <div className="flex items-center gap-2">
-          <button type="button" onClick={fetchSubscription} className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-800 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer transition-colors">
+          <button type="button" onClick={fetchSubscription} className="magic-btn-secondary px-2.5 py-1.5 text-xs cursor-pointer">
             <FiRefreshCw className="text-xs"/> {t("Refresh")}</button>
         </div>
       </div>
 
-      {feedback && (<div className={`p-3 rounded text-xs font-medium border flex items-center justify-between ${feedback.type === 'error'
-                ? 'bg-secondary/10 border-secondary/25 text-secondary dark:bg-secondary/90 dark:border-secondary dark:text-secondary/80'
-                : 'bg-primary/10 border-primary/25 text-primary dark:bg-primary/90 dark:border-primary dark:text-primary/80'}`}>
+      {feedback && (<div className={`p-3 rounded-lg text-xs font-medium border flex items-center justify-between ${feedback.type === 'error'
+                ? 'bg-primary-soft border-primary-border text-primary'
+                : 'bg-secondary-soft border-secondary-border text-secondary'}`}>
           <div className="flex items-center gap-2">
             {feedback.type === 'error' ? <FiAlertCircle /> : <FiCheckCircle />}
             <span>{feedback.msg}</span>
@@ -427,45 +427,45 @@ export default function SubscriptionDetailsPage({ params }: any) {
           </button>
         </div>)}
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 space-y-4">
+      <div className="magic-card p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-xs px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold border border-slate-200 dark:border-slate-700">
+              <span className="magic-pill font-mono text-xs font-semibold tabular-nums">
                 {t("Subscription #")}{subscription.id}
               </span>
-              {subscription.purchase_code && (<span className="font-mono text-[11px] text-slate-500">
+              {subscription.purchase_code && (<span className="font-mono text-[11px] text-fg-muted">
                   {t("Ref")}{":"}{' '}{subscription.purchase_code}
                 </span>)}
-              <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider border ${isActive
-            ? 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary dark:border-primary'
+              <span className={`magic-pill text-[10px] font-semibold uppercase tracking-wider ${isActive
+            ? 'magic-pill-secondary'
             : subscription.status === 'past_due'
-                ? 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary dark:border-secondary'
-                : 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary dark:border-secondary'}`}>
+                ? 'magic-pill-primary'
+                : ''}`}>
                 <span className="w-1.5 h-1.5 rounded-full bg-current"/>
                 {subscription.status || 'Active'}
               </span>
 
-              <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider border ${isPaid
-            ? 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary'
-            : 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary'}`}>
+              <span className={`magic-pill text-[10px] font-semibold uppercase tracking-wider ${isPaid
+            ? 'magic-pill-secondary'
+            : 'magic-pill-primary'}`}>
                 {isPaid ? `Paid • ${subscription.payment_method || 'Grant'}` : 'Unpaid Invoice'}
               </span>
             </div>
 
-            <h1 className="text-lg font-bold text-slate-900 dark:text-white">
+            <h1 className="text-lg font-bold tracking-tight text-fg">
               {pkg?.name || 'Educational Plan'} {t("&bull")}{";"}{' '}{creator?.name || 'Creator Account'}
             </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              {t("Client")}{":"}{' '}<span className="font-medium text-slate-700 dark:text-slate-300">{creator?.name}</span> {t("&bull")}{";"}{' '}{creator?.email}
+            <p className="text-xs text-fg-muted">
+              {t("Client")}{":"}{' '}<span className="font-medium text-fg">{creator?.name}</span> {t("&bull")}{";"}{' '}{creator?.email}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={() => setRenewalModalOpen(true)} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-primary hover:bg-primary text-white text-xs font-semibold shadow-xs cursor-pointer transition-colors">
+            <button type="button" onClick={() => setRenewalModalOpen(true)} className="magic-btn-primary px-3.5 py-2 text-xs cursor-pointer">
               <FiRepeat className="text-sm"/> {t("Renew Subscription")}</button>
 
-            <select aria-label={t("Change Subscription Status")} value={subscription.status || 'active'} onChange={(e: any) => handleUpdateStatus(e.target.value)} className="px-2.5 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium text-slate-800 dark:text-slate-200 cursor-pointer">
+            <select aria-label={t("Change Subscription Status")} value={subscription.status || 'active'} onChange={(e: any) => handleUpdateStatus(e.target.value)} className="input-style px-2.5 py-2 text-xs font-medium cursor-pointer w-auto">
               <option value="active">{t("Status: Active")}</option>
               <option value="inactive">{t("Status: Inactive")}</option>
               <option value="suspended">{t("Status: Suspended")}</option>
@@ -474,53 +474,51 @@ export default function SubscriptionDetailsPage({ params }: any) {
               <option value="cancelled">{t("Status: Cancelled")}</option>
             </select>
 
-            {isActive ? (<button type="button" onClick={() => handleUpdateStatus('suspended')} className="px-3 py-2 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs font-medium cursor-pointer transition-colors">
-                {t("Suspend")}</button>) : (<button type="button" onClick={() => handleUpdateStatus('active')} className="px-3 py-2 rounded border border-primary/25 text-primary hover:bg-primary/10 text-xs font-medium cursor-pointer transition-colors">
+            {isActive ? (<button type="button" onClick={() => handleUpdateStatus('suspended')} className="px-3 py-2 rounded-md border border-primary-border text-primary hover:bg-primary-soft text-xs font-medium cursor-pointer transition-colors">
+                {t("Suspend")}</button>) : (<button type="button" onClick={() => handleUpdateStatus('active')} className="px-3 py-2 rounded-md border border-secondary-border text-secondary hover:bg-secondary-soft text-xs font-medium cursor-pointer transition-colors">
                 {t("Activate")}</button>)}
 
-            <button type="button" onClick={handleToggleAutoRenew} className={`px-3 py-2 rounded border text-xs font-medium cursor-pointer transition-colors ${subscription.cancel_at_period_end
-            ? 'border-secondary/25 text-secondary hover:bg-secondary/10'
-            : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:text-slate-300'}`}>
+            <button type="button" onClick={handleToggleAutoRenew} className={`px-3 py-2 rounded-md border text-xs font-medium cursor-pointer transition-colors ${subscription.cancel_at_period_end
+            ? 'border-primary-border text-primary hover:bg-primary-soft'
+            : 'border-border text-fg-muted hover:bg-surface-hover'}`}>
               {subscription.cancel_at_period_end ? 'Enable Auto-Renew' : 'Disable Auto-Renew'}
             </button>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
-          <div className="p-3 rounded bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800/80">
-            <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-1">{t("Billing Interval")}</span>
-            <div className="text-xs font-semibold text-slate-900 dark:text-white capitalize flex items-center gap-1.5">
-              <FiRepeat className="text-slate-400"/>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-border">
+          <div className="p-3 rounded-lg bg-bg-subtle border border-border">
+            <span className="text-[10px] uppercase font-semibold text-fg-subtle block mb-1">{t("Billing Interval")}</span>
+            <div className="text-xs font-semibold text-fg capitalize flex items-center gap-1.5">
+              <FiRepeat className="text-fg-subtle"/>
               {subscription.billing_cycle || 'Monthly'}
             </div>
           </div>
 
-          <div className="p-3 rounded bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800/80">
-            <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-1">{t("Amount / Cost")}</span>
-            <div className="text-xs font-mono font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
-              <FiDollarSign className="text-slate-400"/>
+          <div className="p-3 rounded-lg bg-bg-subtle border border-border">
+            <span className="text-[10px] uppercase font-semibold text-fg-subtle block mb-1">{t("Amount / Cost")}</span>
+            <div className="text-xs font-mono font-semibold text-fg flex items-center gap-1.5 tabular-nums">
+              <FiDollarSign className="text-fg-subtle"/>
               {subscription.payment_currency === 'BDT' ? '৳' : '$'}
               {Number(subscription.total_amount || subscription.payment_amount || pkg?.monthly_price_usd || 0).toFixed(2)}
-              <span className="text-[10px] font-normal text-slate-400">({subscription.payment_currency || 'USD'})</span>
+              <span className="text-[10px] font-normal text-fg-subtle">({subscription.payment_currency || 'USD'})</span>
             </div>
           </div>
 
-          <div className="p-3 rounded bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800/80">
-            <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-1">{t("Validity Range")}</span>
-            <div className="text-[11px] font-mono text-slate-700 dark:text-slate-300">
+          <div className="p-3 rounded-lg bg-bg-subtle border border-border">
+            <span className="text-[10px] uppercase font-semibold text-fg-subtle block mb-1">{t("Validity Range")}</span>
+            <div className="text-[11px] font-mono text-fg-muted tabular-nums">
               {subscription.current_period_start ? new Date(subscription.current_period_start).toLocaleDateString() : '—'}
               {' → '}
               {subscription.current_period_end ? new Date(subscription.current_period_end).toLocaleDateString() : '—'}
             </div>
           </div>
 
-          <div className="p-3 rounded bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800/80">
-            <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-1">{t("Time Remaining")}</span>
-            <div className={`text-xs font-semibold ${subscription.days_remaining <= 0
-            ? 'text-secondary'
-            : subscription.days_remaining < 7
-                ? 'text-secondary'
-                : 'text-primary'}`}>
+          <div className="p-3 rounded-lg bg-bg-subtle border border-border">
+            <span className="text-[10px] uppercase font-semibold text-fg-subtle block mb-1">{t("Time Remaining")}</span>
+            <div className={`text-xs font-semibold tabular-nums ${subscription.days_remaining <= 0 || subscription.days_remaining < 7
+            ? 'text-primary'
+            : 'text-secondary'}`}>
               {subscription.days_remaining > 0
             ? `${subscription.days_remaining} Days Remaining`
             : subscription.days_remaining === 0
@@ -531,37 +529,37 @@ export default function SubscriptionDetailsPage({ params }: any) {
         </div>
       </div>
 
-      <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex items-center gap-2 border-b border-border">
         <button type="button" onClick={() => setActiveTab('overview')} className={`pb-2.5 px-3 text-xs font-semibold border-b-2 cursor-pointer transition-colors ${activeTab === 'overview'
-            ? 'border-slate-900 text-slate-900 dark:border-white dark:text-white'
-            : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}>
+            ? 'border-primary text-fg'
+            : 'border-transparent text-fg-subtle hover:text-fg'}`}>
           {t("Overview & Containers")}</button>
-        <button type="button" onClick={() => setActiveTab('payments')} className={`pb-2.5 px-3 text-xs font-semibold border-b-2 cursor-pointer transition-colors ${activeTab === 'payments'
-            ? 'border-slate-900 text-slate-900 dark:border-white dark:text-white'
-            : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}>
+        <button type="button" onClick={() => setActiveTab('payments')} className={`pb-2.5 px-3 text-xs font-semibold border-b-2 cursor-pointer transition-colors tabular-nums ${activeTab === 'payments'
+            ? 'border-primary text-fg'
+            : 'border-transparent text-fg-subtle hover:text-fg'}`}>
           Payment Ledger ({payments.length})
         </button>
-        <button type="button" onClick={() => setActiveTab('history')} className={`pb-2.5 px-3 text-xs font-semibold border-b-2 cursor-pointer transition-colors ${activeTab === 'history'
-            ? 'border-slate-900 text-slate-900 dark:border-white dark:text-white'
-            : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}>
+        <button type="button" onClick={() => setActiveTab('history')} className={`pb-2.5 px-3 text-xs font-semibold border-b-2 cursor-pointer transition-colors tabular-nums ${activeTab === 'history'
+            ? 'border-primary text-fg'
+            : 'border-transparent text-fg-subtle hover:text-fg'}`}>
           Purchases History ({purchases.length})
         </button>
       </div>
 
       {activeTab === 'overview' && (<div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
           <div className="lg:col-span-2 space-y-5">
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div className="magic-card p-5 space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-border">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center text-sm font-semibold">
+                  <div className="w-8 h-8 rounded-md bg-surface-muted border border-border text-fg flex items-center justify-center text-sm font-semibold">
                     <FiPackage />
                   </div>
                   <div>
-                    <h3 className="text-xs font-semibold text-slate-900 dark:text-white">{t("Package Plan Tier")}</h3>
-                    <p className="text-[11px] text-slate-400">{t("Configuration quotas and limits assigned by this tier")}</p>
+                    <h3 className="text-xs font-semibold text-fg">{t("Package Plan Tier")}</h3>
+                    <p className="text-[11px] text-fg-subtle">{t("Configuration quotas and limits assigned by this tier")}</p>
                   </div>
                 </div>
-                <Link href={`/developer/packages/${pkg?.slug || ''}`} className="text-xs text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white inline-flex items-center gap-1 font-medium">
+                <Link href={`/developer/packages/${pkg?.slug || ''}`} className="text-xs text-primary hover:underline inline-flex items-center gap-1 font-medium">
                   {t("Manage Package")}{' '}<FiExternalLink />
                 </Link>
               </div>
@@ -569,92 +567,92 @@ export default function SubscriptionDetailsPage({ params }: any) {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <div>
-                    <span className="text-[10px] uppercase font-semibold text-slate-400">{t("Plan Name")}</span>
-                    <div className="text-sm font-bold text-slate-900 dark:text-white">{pkg?.name || 'N/A'}</div>
-                    {pkg?.tagline && <p className="text-xs text-slate-500">{pkg.tagline}</p>}
+                    <span className="text-[10px] uppercase font-semibold text-fg-subtle">{t("Plan Name")}</span>
+                    <div className="text-sm font-bold text-fg">{pkg?.name || 'N/A'}</div>
+                    {pkg?.tagline && <p className="text-xs text-fg-muted">{pkg.tagline}</p>}
                   </div>
 
                   <div className="pt-2">
-                    <span className="text-[10px] uppercase font-semibold text-slate-400">{t("Standard Pricing Rates")}</span>
-                    <div className="text-xs text-slate-700 dark:text-slate-300 font-mono space-y-0.5 mt-0.5">
+                    <span className="text-[10px] uppercase font-semibold text-fg-subtle">{t("Standard Pricing Rates")}</span>
+                    <div className="text-xs text-fg font-mono space-y-0.5 mt-0.5 tabular-nums">
                       <div>{t("USD: $")}{Number(pkg?.usd_per_month || 0).toFixed(2)}{"/"}{t("mo &bull; $")}{(Number(pkg?.usd_per_month || 0) * 12).toFixed(2)}{"/"}{t("yr")}</div>
                       <div>{t("BDT: ৳")}{Number(pkg?.bdt_per_month || 0).toFixed(2)}{"/"}{t("mo &bull; ৳")}{(Number(pkg?.bdt_per_month || 0) * 12).toFixed(2)}{"/"}{t("yr")}</div>
                     </div>
                   </div>
                 </div>
 
-                <div className="space-y-2 bg-slate-50 dark:bg-slate-800/40 p-3.5 rounded border border-slate-100 dark:border-slate-800">
-                  <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-1">{t("Quotas & Allocation")}</span>
+                <div className="space-y-2 bg-bg-subtle p-3.5 rounded-lg border border-border">
+                  <span className="text-[10px] uppercase font-semibold text-fg-subtle block mb-1">{t("Quotas & Allocation")}</span>
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     <div>
-                      <span className="text-slate-400 text-[10px]">{t("Max Students")}{":"}</span>
-                      <div className="font-semibold text-slate-800 dark:text-slate-200">{pkg?.max_students ?? '500'}</div>
+                      <span className="text-fg-subtle text-[10px]">{t("Max Students")}{":"}</span>
+                      <div className="font-semibold text-fg tabular-nums">{pkg?.max_students ?? '500'}</div>
                     </div>
                     <div>
-                      <span className="text-slate-400 text-[10px]">{t("Max Teachers")}{":"}</span>
-                      <div className="font-semibold text-slate-800 dark:text-slate-200">{pkg?.max_teachers ?? '30'}</div>
+                      <span className="text-fg-subtle text-[10px]">{t("Max Teachers")}{":"}</span>
+                      <div className="font-semibold text-fg tabular-nums">{pkg?.max_teachers ?? '30'}</div>
                     </div>
                     <div>
-                      <span className="text-slate-400 text-[10px]">{t("Max Staff")}{":"}</span>
-                      <div className="font-semibold text-slate-800 dark:text-slate-200">{pkg?.max_staff ?? '20'}</div>
+                      <span className="text-fg-subtle text-[10px]">{t("Max Staff")}{":"}</span>
+                      <div className="font-semibold text-fg tabular-nums">{pkg?.max_staff ?? '20'}</div>
                     </div>
                     <div>
-                      <span className="text-slate-400 text-[10px]">{t("Storage MB")}{":"}</span>
-                      <div className="font-semibold text-slate-800 dark:text-slate-200 font-mono">{pkg?.max_storage_mb ?? '5120'} {t("MB")}</div>
+                      <span className="text-fg-subtle text-[10px]">{t("Storage MB")}{":"}</span>
+                      <div className="font-semibold text-fg font-mono tabular-nums">{pkg?.max_storage_mb ?? '5120'} {t("MB")}</div>
                     </div>
                   </div>
                 </div>
               </div>
 
-              {Array.isArray(pkg?.features) && pkg.features.length > 0 && (<div className="pt-3 border-t border-slate-100 dark:border-slate-800">
-                  <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-2">{t("Included Features")}</span>
+              {Array.isArray(pkg?.features) && pkg.features.length > 0 && (<div className="pt-3 border-t border-border">
+                  <span className="text-[10px] uppercase font-semibold text-fg-subtle block mb-2">{t("Included Features")}</span>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {pkg.features.map((feat: any, idx: any) => (<div key={idx} className="flex items-center gap-1.5 text-xs text-slate-700 dark:text-slate-300">
-                        <FiCheck className="text-primary text-xs shrink-0"/>
+                    {pkg.features.map((feat: any, idx: any) => (<div key={idx} className="flex items-center gap-1.5 text-xs text-fg">
+                        <FiCheck className="text-secondary text-xs shrink-0"/>
                         <span>{typeof feat === 'string' ? feat : feat?.name || JSON.stringify(feat)}</span>
                       </div>))}
                   </div>
                 </div>)}
 
-              <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+              <div className="pt-3 border-t border-border space-y-3">
                 <div>
-                  <span className="text-[10px] uppercase font-semibold text-slate-400 block mb-2">
+                  <span className="text-[10px] uppercase font-semibold text-fg-subtle block mb-2">
                     Connected Control Modules ({Array.isArray(pkg?.control_modules) ? pkg.control_modules.length : 0})
                   </span>
                   {Array.isArray(pkg?.control_modules) && pkg.control_modules.length > 0 ? (<div className="flex flex-wrap gap-1.5">
-                      {pkg.control_modules.map((cm: any) => (<span key={cm.id || cm.slug} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-[11px] font-medium">
+                      {pkg.control_modules.map((cm: any) => (<span key={cm.id || cm.slug} className="magic-pill text-[11px] font-medium text-fg">
                           <span>{cm.name}</span>
                         </span>))}
-                    </div>) : (<p className="text-[11px] text-slate-400 italic">{t("No control modules linked to this subscription package.")}</p>)}
+                    </div>) : (<p className="text-[11px] text-fg-subtle italic">{t("No control modules linked to this subscription package.")}</p>)}
                 </div>
               </div>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div className="magic-card p-5 space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-border flex-wrap gap-2">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center text-sm font-semibold">
+                  <div className="w-8 h-8 rounded-md bg-surface-muted border border-border text-fg flex items-center justify-center text-sm font-semibold">
                     <FiGlobe />
                   </div>
                   <div>
-                    <h3 className="text-xs font-semibold text-slate-900 dark:text-white">{t("Hosted Website Container")}</h3>
-                    <p className="text-[11px] text-slate-400">{t("View and update existing website configuration for this subscription")}</p>
+                    <h3 className="text-xs font-semibold text-fg">{t("Hosted Website Container")}</h3>
+                    <p className="text-[11px] text-fg-subtle">{t("View and update existing website configuration for this subscription")}</p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <select disabled={linkingWebsite} value={website?.id || ''} onChange={(e: any) => handleLinkWebsite(e.target.value)} className="text-xs bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-700 dark:text-slate-300 focus:outline-none">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <select disabled={linkingWebsite} value={website?.id || ''} onChange={(e: any) => handleLinkWebsite(e.target.value)} className="input-style text-xs px-2 py-1 w-auto">
                     <option value="">{website ? '-- Detach Container --' : '-- Attach an Existing Website --'}</option>
                     {data?.creator_websites?.map((w: any) => (<option key={w.id} value={w.id}>
                         {t("Site #")}{w.id}: {w.name} ({w.subdomain})
                       </option>))}
                   </select>
                   {website && (<div className="flex items-center gap-1.5">
-                      <button type="button" onClick={() => setEditingWebsite(!editingWebsite)} className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 inline-flex items-center gap-1 cursor-pointer transition-colors">
+                      <button type="button" onClick={() => setEditingWebsite(!editingWebsite)} className="magic-btn-secondary px-2.5 py-1 text-xs inline-flex items-center gap-1 cursor-pointer">
                         <FiEdit2 className="text-xs"/>
                         <span>{editingWebsite ? 'Cancel' : 'Edit Website Info'}</span>
                       </button>
-                      <Link href={`/developer/websites/${website.id}`} className="text-xs text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white inline-flex items-center gap-1 font-medium">
+                      <Link href={`/developer/websites/${website.id}`} className="text-xs text-primary hover:underline inline-flex items-center gap-1 font-medium">
                         {t("Inspect")}{' '}<FiExternalLink />
                       </Link>
                     </div>)}
@@ -664,17 +662,17 @@ export default function SubscriptionDetailsPage({ params }: any) {
               {website ? (editingWebsite ? (<form onSubmit={handleUpdateWebsite} className="space-y-3.5 pt-1">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div className="space-y-1">
-                        <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                        <label className="block text-[11px] font-semibold text-fg-muted">
                           {t("Website Name")}</label>
-                        <input type="text" required value={websiteForm.name} onChange={(e: any) => setWebsiteForm({ ...websiteForm, name: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none"/>
+                        <input type="text" required value={websiteForm.name} onChange={(e: any) => setWebsiteForm({ ...websiteForm, name: e.target.value })} className="input-style px-3 py-1.5 text-xs"/>
                       </div>
 
                       <div className="space-y-1">
-                        <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                        <label className="block text-[11px] font-semibold text-fg-muted">
                           {t("Subdomain")}</label>
                         <div className="flex items-center">
-                          <input type="text" required value={websiteForm.subdomain} onChange={(e: any) => setWebsiteForm({ ...websiteForm, subdomain: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') })} className="w-full bg-slate-50 dark:bg-slate-800 border border-r-0 border-slate-300 dark:border-slate-700 rounded-l px-3 py-1.5 text-xs font-mono text-slate-900 dark:text-white focus:outline-none"/>
-                          <span className="px-2.5 py-1.5 bg-slate-100 dark:bg-slate-700 border border-slate-300 dark:border-slate-700 rounded-r text-[11px] text-slate-500 font-mono">
+                          <input type="text" required value={websiteForm.subdomain} onChange={(e: any) => setWebsiteForm({ ...websiteForm, subdomain: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') })} className="input-style rounded-r-none px-3 py-1.5 text-xs font-mono"/>
+                          <span className="px-2.5 py-1.5 bg-surface-muted border border-l-0 border-border rounded-r-md text-[11px] text-fg-muted font-mono">
                             .{baseDomain}
                           </span>
                         </div>
@@ -683,15 +681,15 @@ export default function SubscriptionDetailsPage({ params }: any) {
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <div className="space-y-1">
-                        <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                        <label className="block text-[11px] font-semibold text-fg-muted">
                           {t("Custom Domain")}</label>
-                        <input type="text" value={websiteForm.custom_domain} onChange={(e: any) => setWebsiteForm({ ...websiteForm, custom_domain: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs font-mono text-slate-900 dark:text-white focus:outline-none"/>
+                        <input type="text" value={websiteForm.custom_domain} onChange={(e: any) => setWebsiteForm({ ...websiteForm, custom_domain: e.target.value })} className="input-style px-3 py-1.5 text-xs font-mono"/>
                       </div>
 
                       <div className="space-y-1">
-                        <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                        <label className="block text-[11px] font-semibold text-fg-muted">
                           {t("Institution Type")}</label>
-                        <select value={websiteForm.institution_type} onChange={(e: any) => setWebsiteForm({ ...websiteForm, institution_type: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none">
+                        <select value={websiteForm.institution_type} onChange={(e: any) => setWebsiteForm({ ...websiteForm, institution_type: e.target.value })} className="input-style px-3 py-1.5 text-xs">
                           <option value="School">{t("School")}</option>
                           <option value="College">{t("College")}</option>
                           <option value="University">{t("University")}</option>
@@ -702,9 +700,9 @@ export default function SubscriptionDetailsPage({ params }: any) {
                       </div>
 
                       <div className="space-y-1">
-                        <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                        <label className="block text-[11px] font-semibold text-fg-muted">
                           {t("Status")}</label>
-                        <select value={websiteForm.status} onChange={(e: any) => setWebsiteForm({ ...websiteForm, status: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none">
+                        <select value={websiteForm.status} onChange={(e: any) => setWebsiteForm({ ...websiteForm, status: e.target.value })} className="input-style px-3 py-1.5 text-xs">
                           <option value="published">Published (Live)</option>
                           <option value="draft">Draft (Private)</option>
                           <option value="maintenance">{t("Maintenance")}</option>
@@ -713,41 +711,41 @@ export default function SubscriptionDetailsPage({ params }: any) {
                       </div>
 
                       <div className="space-y-1">
-                        <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                        <label className="block text-[11px] font-semibold text-fg-muted">
                           {t("Primary Color")}</label>
                         <div className="flex items-center gap-1.5">
-                          <input type="color" value={websiteForm.primary_color || '#1e40af'} onChange={(e: any) => setWebsiteForm({ ...websiteForm, primary_color: e.target.value })} className="w-7 h-7 rounded border border-slate-300 cursor-pointer p-0.5"/>
-                          <input type="text" value={websiteForm.primary_color} onChange={(e: any) => setWebsiteForm({ ...websiteForm, primary_color: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1 text-xs font-mono text-slate-900 dark:text-white focus:outline-none"/>
+                          <input type="color" value={websiteForm.primary_color || '#1e40af'} onChange={(e: any) => setWebsiteForm({ ...websiteForm, primary_color: e.target.value })} className="w-7 h-7 rounded border border-border cursor-pointer p-0.5"/>
+                          <input type="text" value={websiteForm.primary_color} onChange={(e: any) => setWebsiteForm({ ...websiteForm, primary_color: e.target.value })} className="input-style px-2.5 py-1 text-xs font-mono"/>
                         </div>
                       </div>
 
                       <div className="space-y-1">
-                        <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                        <label className="block text-[11px] font-semibold text-fg-muted">
                           {t("Secondary Color")}</label>
                         <div className="flex items-center gap-1.5">
-                          <input type="color" value={websiteForm.secondary_color || '#0ea5e9'} onChange={(e: any) => setWebsiteForm({ ...websiteForm, secondary_color: e.target.value })} className="w-7 h-7 rounded border border-slate-300 cursor-pointer p-0.5"/>
-                          <input type="text" value={websiteForm.secondary_color} onChange={(e: any) => setWebsiteForm({ ...websiteForm, secondary_color: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1 text-xs font-mono text-slate-900 dark:text-white focus:outline-none"/>
+                          <input type="color" value={websiteForm.secondary_color || '#0ea5e9'} onChange={(e: any) => setWebsiteForm({ ...websiteForm, secondary_color: e.target.value })} className="w-7 h-7 rounded border border-border cursor-pointer p-0.5"/>
+                          <input type="text" value={websiteForm.secondary_color} onChange={(e: any) => setWebsiteForm({ ...websiteForm, secondary_color: e.target.value })} className="input-style px-2.5 py-1 text-xs font-mono"/>
                         </div>
                       </div>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
                       <div className="flex items-center gap-4 pt-1">
-                        <label className="inline-flex items-center gap-2 cursor-pointer text-xs text-slate-700 dark:text-slate-300">
-                          <input type="checkbox" checked={websiteForm.custom_domain_verified} onChange={(e: any) => setWebsiteForm({ ...websiteForm, custom_domain_verified: e.target.checked })} className="rounded border-slate-300 dark:border-slate-700 text-primary focus:ring-0"/>
+                        <label className="inline-flex items-center gap-2 cursor-pointer text-xs text-fg">
+                          <input type="checkbox" checked={websiteForm.custom_domain_verified} onChange={(e: any) => setWebsiteForm({ ...websiteForm, custom_domain_verified: e.target.checked })} className="rounded border-border text-primary focus:ring-0"/>
                           <span>{t("Domain Verified")}</span>
                         </label>
 
-                        <label className="inline-flex items-center gap-2 cursor-pointer text-xs text-slate-700 dark:text-slate-300">
-                          <input type="checkbox" checked={websiteForm.is_maintenance_mode} onChange={(e: any) => setWebsiteForm({ ...websiteForm, is_maintenance_mode: e.target.checked })} className="rounded border-slate-300 dark:border-slate-700 text-secondary focus:ring-0"/>
+                        <label className="inline-flex items-center gap-2 cursor-pointer text-xs text-fg">
+                          <input type="checkbox" checked={websiteForm.is_maintenance_mode} onChange={(e: any) => setWebsiteForm({ ...websiteForm, is_maintenance_mode: e.target.checked })} className="rounded border-border text-primary focus:ring-0"/>
                           <span>{t("Maintenance Mode")}</span>
                         </label>
                       </div>
 
                       <div className="flex items-center justify-end gap-2">
-                        <button type="button" onClick={() => setEditingWebsite(false)} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
+                        <button type="button" onClick={() => setEditingWebsite(false)} className="magic-btn-secondary px-3 py-1.5 text-xs cursor-pointer">
                           {t("Cancel")}</button>
-                        <button type="submit" disabled={websiteUpdating} className="px-4 py-1.5 rounded bg-primary hover:bg-primary text-white text-xs font-semibold shadow-xs disabled:opacity-50 cursor-pointer flex items-center gap-1.5 transition-colors">
+                        <button type="submit" disabled={websiteUpdating} className="magic-btn-primary px-4 py-1.5 text-xs disabled:opacity-50 cursor-pointer flex items-center gap-1.5">
                           {websiteUpdating ? (<div className="loader loader-sm loader-white"/>) : (<>
                               <FiCheckCircle className="text-xs"/> Save Changes
                             </>)}
@@ -756,126 +754,126 @@ export default function SubscriptionDetailsPage({ params }: any) {
                     </div>
                   </form>) : (<div className="space-y-4">
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <div className="p-3 rounded border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40">
-                        <span className="text-[10px] uppercase font-semibold text-slate-400 block">{t("Website Name")}</span>
-                        <div className="text-xs font-semibold text-slate-900 dark:text-white truncate">{website.name}</div>
-                        <div className="text-[10px] text-slate-400 capitalize">{website.institution_type || 'School'}</div>
+                      <div className="p-3 rounded-lg border border-border bg-bg-subtle">
+                        <span className="text-[10px] uppercase font-semibold text-fg-subtle block">{t("Website Name")}</span>
+                        <div className="text-xs font-semibold text-fg truncate">{website.name}</div>
+                        <div className="text-[10px] text-fg-subtle capitalize">{website.institution_type || 'School'}</div>
                       </div>
 
-                      <div className="p-3 rounded border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40">
-                        <span className="text-[10px] uppercase font-semibold text-slate-400 block">{t("Subdomain")}</span>
-                        <div className="text-xs font-mono font-medium text-slate-800 dark:text-slate-200 truncate">
+                      <div className="p-3 rounded-lg border border-border bg-bg-subtle">
+                        <span className="text-[10px] uppercase font-semibold text-fg-subtle block">{t("Subdomain")}</span>
+                        <div className="text-xs font-mono font-medium text-fg truncate">
                           {website.subdomain}.{baseDomain}
                         </div>
                       </div>
 
-                      <div className="p-3 rounded border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40">
-                        <span className="text-[10px] uppercase font-semibold text-slate-400 block">{t("Custom Domain")}</span>
-                        <div className="text-xs font-mono text-slate-800 dark:text-slate-200 truncate">
+                      <div className="p-3 rounded-lg border border-border bg-bg-subtle">
+                        <span className="text-[10px] uppercase font-semibold text-fg-subtle block">{t("Custom Domain")}</span>
+                        <div className="text-xs font-mono text-fg truncate">
                           {website.custom_domain || 'None configured'}
                         </div>
-                        {website.custom_domain_verified && (<span className="text-[9px] text-primary font-semibold">{t("&bull; Verified")}</span>)}
+                        {website.custom_domain_verified && (<span className="text-[9px] text-secondary font-semibold">{t("&bull; Verified")}</span>)}
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs text-slate-500">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs text-fg-muted">
                       <div className="flex flex-wrap items-center gap-3">
-                        <span>{t("Status")}{":"}{' '}<strong className="capitalize text-slate-700 dark:text-slate-300">{website.status || 'published'}</strong></span>
-                        <span>{t("Mode")}{":"}{' '}<strong className={website.is_maintenance_mode ? 'text-secondary' : 'text-primary'}>{website.is_maintenance_mode ? 'Maintenance' : 'Active'}</strong></span>
-                        <span>{t("Storage Consumed")}{":"}{' '}<span className="font-mono font-medium text-slate-700 dark:text-slate-300">{website.storage_used_mb ?? 0} {t("MB")}</span></span>
-                        <div className="flex items-center gap-1.5 pl-1 border-l border-slate-200 dark:border-slate-700">
-                          <span className="text-[11px] text-slate-400">{t("Brand")}{":"}</span>
-                          <span className="w-3.5 h-3.5 rounded-full border border-slate-200 shadow-xs inline-block" style={{ backgroundColor: website.primary_color || '#1e40af' }} title={`Primary: ${website.primary_color || '#1e40af'}`}/>
-                          <span className="w-3.5 h-3.5 rounded-full border border-slate-200 shadow-xs inline-block" style={{ backgroundColor: website.secondary_color || '#0ea5e9' }} title={`Secondary: ${website.secondary_color || '#0ea5e9'}`}/>
+                        <span>{t("Status")}{":"}{' '}<strong className="capitalize text-fg">{website.status || 'published'}</strong></span>
+                        <span>{t("Mode")}{":"}{' '}<strong className={website.is_maintenance_mode ? 'text-primary' : 'text-secondary'}>{website.is_maintenance_mode ? 'Maintenance' : 'Active'}</strong></span>
+                        <span className="tabular-nums">{t("Storage Consumed")}{":"}{' '}<span className="font-mono font-medium text-fg">{website.storage_used_mb ?? 0} {t("MB")}</span></span>
+                        <div className="flex items-center gap-1.5 pl-1 border-l border-border">
+                          <span className="text-[11px] text-fg-subtle">{t("Brand")}{":"}</span>
+                          <span className="w-3.5 h-3.5 rounded-full border border-border inline-block" style={{ backgroundColor: website.primary_color || '#1e40af' }} title={`Primary: ${website.primary_color || '#1e40af'}`}/>
+                          <span className="w-3.5 h-3.5 rounded-full border border-border inline-block" style={{ backgroundColor: website.secondary_color || '#0ea5e9' }} title={`Secondary: ${website.secondary_color || '#0ea5e9'}`}/>
                         </div>
                       </div>
-                      <div>
-                        {t("Website Expiration")}{":"}{' '}<span className="font-mono font-medium text-slate-700 dark:text-slate-300">{website.subscription_expires_at ? new Date(website.subscription_expires_at).toLocaleDateString() : '—'}</span>
+                      <div className="tabular-nums">
+                        {t("Website Expiration")}{":"}{' '}<span className="font-mono font-medium text-fg">{website.subscription_expires_at ? new Date(website.subscription_expires_at).toLocaleDateString() : '—'}</span>
                       </div>
                     </div>
-                  </div>)) : (<div className="py-6 text-center text-slate-400 text-xs space-y-3">
+                  </div>)) : (<div className="py-6 text-center text-fg-subtle text-xs space-y-3">
                   <p>{t("No specific website container is linked directly to this subscription record.")}</p>
                   {data?.creator_websites?.length > 0 ? (<div className="flex flex-col items-center gap-2">
-                      <p className="text-[11px] text-slate-500">{t("Attach one of this creator's existing websites")}{":"}</p>
+                      <p className="text-[11px] text-fg-muted">{t("Attach one of this creator's existing websites")}{":"}</p>
                       <div className="flex flex-wrap justify-center gap-2">
-                        {data.creator_websites.map((w: any) => (<button key={w.id} type="button" onClick={() => handleLinkWebsite(w.id)} disabled={linkingWebsite} className="px-2.5 py-1 rounded border border-primary/25 dark:border-primary bg-primary/10 dark:bg-primary/90 text-primary dark:text-primary/80 hover:bg-primary/10 text-xs font-mono cursor-pointer transition-colors">
+                        {data.creator_websites.map((w: any) => (<button key={w.id} type="button" onClick={() => handleLinkWebsite(w.id)} disabled={linkingWebsite} className="px-2.5 py-1 rounded-md border border-primary-border bg-primary-soft text-primary hover:opacity-90 text-xs font-mono cursor-pointer transition-colors">
                             {"+ "}{t("Attach Site #")}{w.id} ({w.name})
                           </button>))}
                       </div>
-                    </div>) : (<p className="text-[11px] text-slate-500">{t("This creator does not have any existing websites.")}</p>)}
+                    </div>) : (<p className="text-[11px] text-fg-subtle">{t("This creator does not have any existing websites.")}</p>)}
                 </div>)}
             </div>
           </div>
 
           <div className="space-y-5">
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 space-y-3">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div className="magic-card p-5 space-y-3">
+              <div className="flex items-center justify-between pb-3 border-b border-border">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center text-sm font-semibold">
+                  <div className="w-8 h-8 rounded-md bg-surface-muted border border-border text-fg flex items-center justify-center text-sm font-semibold">
                     <FiUser />
                   </div>
                   <div>
-                    <h3 className="text-xs font-semibold text-slate-900 dark:text-white">{t("Client / Creator")}</h3>
-                    <p className="text-[11px] text-slate-400">{t("Account billing holder")}</p>
+                    <h3 className="text-xs font-semibold text-fg">{t("Client / Creator")}</h3>
+                    <p className="text-[11px] text-fg-subtle">{t("Account billing holder")}</p>
                   </div>
                 </div>
-                <Link href={`/developer/creators/${creator?.id}`} className="text-xs text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white inline-flex items-center gap-1 font-medium">
+                <Link href={`/developer/creators/${creator?.id}`} className="text-xs text-primary hover:underline inline-flex items-center gap-1 font-medium">
                   {t("Profile")}{' '}<FiExternalLink />
                 </Link>
               </div>
 
               <div className="space-y-2 text-xs">
                 <div>
-                  <span className="text-[10px] uppercase font-semibold text-slate-400 block">{t("Name")}</span>
-                  <div className="font-semibold text-slate-900 dark:text-white">{creator?.name}</div>
+                  <span className="text-[10px] uppercase font-semibold text-fg-subtle block">{t("Name")}</span>
+                  <div className="font-semibold text-fg">{creator?.name}</div>
                 </div>
 
                 <div>
-                  <span className="text-[10px] uppercase font-semibold text-slate-400 block">{t("Email Address")}</span>
-                  <div className="font-mono text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                  <span className="text-[10px] uppercase font-semibold text-fg-subtle block">{t("Email Address")}</span>
+                  <div className="font-mono text-fg flex items-center gap-1.5">
                     <span>{creator?.email}</span>
                     <button type="button" onClick={() => handleCopy(creator?.email, 'creator_email')} className="cursor-pointer opacity-60 hover:opacity-100">
                       <FiCopy className="text-[10px]"/>
                     </button>
-                    {copiedKey === 'creator_email' && <span className="text-[9px] text-primary">{t("Copied")}</span>}
+                    {copiedKey === 'creator_email' && <span className="text-[9px] text-secondary">{t("Copied")}</span>}
                   </div>
                 </div>
 
                 <div>
-                  <span className="text-[10px] uppercase font-semibold text-slate-400 block">{t("Phone")}</span>
-                  <div className="font-mono text-slate-700 dark:text-slate-300">{creator?.phone || 'Not provided'}</div>
+                  <span className="text-[10px] uppercase font-semibold text-fg-subtle block">{t("Phone")}</span>
+                  <div className="font-mono text-fg tabular-nums">{creator?.phone || 'Not provided'}</div>
                 </div>
 
                 <div>
-                  <span className="text-[10px] uppercase font-semibold text-slate-400 block">{t("Location")}</span>
-                  <div className="text-slate-700 dark:text-slate-300">
+                  <span className="text-[10px] uppercase font-semibold text-fg-subtle block">{t("Location")}</span>
+                  <div className="text-fg-muted">
                     {[creator?.city, creator?.country].filter(Boolean).join(', ') || 'Global'}
                   </div>
                 </div>
 
-                <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px]">
-                  <span className="text-slate-400">{t("Account Status")}{":"}</span>
-                  <span className={`font-semibold ${creator?.is_active ? 'text-primary' : 'text-secondary'}`}>
+                <div className="pt-2 border-t border-border flex items-center justify-between text-[11px]">
+                  <span className="text-fg-subtle">{t("Account Status")}{":"}</span>
+                  <span className={`font-semibold ${creator?.is_active ? 'text-secondary' : 'text-primary'}`}>
                     {creator?.is_active ? 'Active' : 'Disabled'}
                   </span>
                 </div>
               </div>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 space-y-3">
-              <h3 className="text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider">{t("Developer Controls")}</h3>
+            <div className="magic-card p-5 space-y-3">
+              <h3 className="text-xs font-semibold text-fg uppercase tracking-wider">{t("Developer Controls")}</h3>
               <div className="space-y-2">
-                <button type="button" onClick={() => setRenewalModalOpen(true)} className="w-full text-left px-3 py-2 rounded border border-primary/25 bg-primary/10 text-primary hover:bg-primary/10 dark:bg-primary/90 dark:border-primary dark:text-primary/80 text-xs font-semibold cursor-pointer transition-colors flex items-center justify-between">
+                <button type="button" onClick={() => setRenewalModalOpen(true)} className="w-full text-left px-3 py-2 rounded-md border border-secondary-border bg-secondary-soft text-secondary hover:opacity-90 text-xs font-semibold cursor-pointer transition-colors flex items-center justify-between">
                   <span>{t("Renew Subscription")}</span>
                   <FiRepeat />
                 </button>
 
-                <button type="button" onClick={() => handleUpdateStatus('past_due')} className="w-full text-left px-3 py-2 rounded border border-secondary/25 bg-secondary/10 text-secondary hover:bg-secondary/10 dark:bg-secondary/90 dark:border-secondary dark:text-secondary/80 text-xs font-medium cursor-pointer transition-colors flex items-center justify-between">
+                <button type="button" onClick={() => handleUpdateStatus('past_due')} className="w-full text-left px-3 py-2 rounded-md border border-primary-border bg-primary-soft text-primary hover:opacity-90 text-xs font-medium cursor-pointer transition-colors flex items-center justify-between">
                   <span>{t("Mark as Past Due / Awaiting Payment")}</span>
                   <FiClock />
                 </button>
 
-                <button type="button" onClick={() => handleUpdateStatus('expired')} className="w-full text-left px-3 py-2 rounded border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium cursor-pointer transition-colors flex items-center justify-between">
+                <button type="button" onClick={() => handleUpdateStatus('expired')} className="w-full text-left px-3 py-2 rounded-md border border-border text-fg-muted hover:bg-surface-hover hover:text-fg text-xs font-medium cursor-pointer transition-colors flex items-center justify-between">
                   <span>{t("Force Mark Expired")}</span>
                   <FiAlertCircle />
                 </button>
@@ -884,18 +882,18 @@ export default function SubscriptionDetailsPage({ params }: any) {
           </div>
         </div>)}
 
-      {activeTab === 'payments' && (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+      {activeTab === 'payments' && (<div className="magic-card p-4 space-y-4">
+          <div className="flex items-center justify-between border-b border-border pb-3">
             <div>
-              <h3 className="text-xs font-semibold text-slate-900 dark:text-white">{t("Transaction & Payment Ledger")}</h3>
-              <p className="text-[11px] text-slate-400">{t("All recorded payments tied to this subscription or client")}</p>
+              <h3 className="text-xs font-semibold text-fg">{t("Transaction & Payment Ledger")}</h3>
+              <p className="text-[11px] text-fg-subtle">{t("All recorded payments tied to this subscription or client")}</p>
             </div>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-400 text-[10px] uppercase font-semibold">
+                <tr className="border-b border-border text-fg-subtle text-[10px] uppercase font-semibold">
                   <th className="pb-2">{t("Payment ID")}</th>
                   <th className="pb-2">{t("Txn Reference")}</th>
                   <th className="pb-2">{t("Method & Gateway")}</th>
@@ -905,34 +903,34 @@ export default function SubscriptionDetailsPage({ params }: any) {
                   <th className="pb-2 text-right">{t("Action")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+              <tbody className="divide-y divide-border text-fg-muted">
                 {payments.length === 0 ? (<tr>
-                    <td colSpan={7} className="py-8 text-center text-slate-400">
+                    <td colSpan={7} className="py-8 text-center text-fg-subtle">
                       {t("No payment transactions recorded for this subscription.")}</td>
-                  </tr>) : (payments.map((p: any) => (<tr key={p.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                      <td className="py-2.5 font-mono font-medium text-slate-400">#{p.id}</td>
-                      <td className="py-2.5 font-mono text-[11px] font-medium text-slate-900 dark:text-white">
+                  </tr>) : (payments.map((p: any) => (<tr key={p.id} className="hover:bg-surface-hover">
+                      <td className="py-2.5 font-mono font-medium text-fg-subtle tabular-nums">#{p.id}</td>
+                      <td className="py-2.5 font-mono text-[11px] font-medium text-fg">
                         {p.transaction_id || '—'}
                       </td>
                       <td className="py-2.5 capitalize">
                         {p.payment_method || 'Direct'}
-                        {p.payment_gateway && <span className="text-[10px] text-slate-400 ml-1">({p.payment_gateway})</span>}
+                        {p.payment_gateway && <span className="text-[10px] text-fg-subtle ml-1">({p.payment_gateway})</span>}
                       </td>
-                      <td className="py-2.5 font-mono font-semibold text-slate-900 dark:text-white">
+                      <td className="py-2.5 font-mono font-semibold text-fg tabular-nums">
                         {p.currency === 'BDT' ? '৳' : '$'}{Number(p.amount || 0).toFixed(2)} {p.currency}
                       </td>
                       <td className="py-2.5">
-                        <span className={`px-2 py-0.5 rounded text-[9px] font-semibold uppercase border ${p.status === 'successful' || p.status === 'completed'
-                    ? 'bg-primary/10 text-primary border-primary/25'
-                    : 'bg-secondary/10 text-secondary border-secondary/25'}`}>
+                        <span className={`magic-pill text-[9px] font-semibold uppercase ${p.status === 'successful' || p.status === 'completed'
+                    ? 'magic-pill-secondary'
+                    : 'magic-pill-primary'}`}>
                           {p.status || 'Pending'}
                         </span>
                       </td>
-                      <td className="py-2.5 text-slate-400 font-mono text-[11px]">
+                      <td className="py-2.5 text-fg-subtle font-mono text-[11px] tabular-nums">
                         {p.payment_date ? new Date(p.payment_date).toLocaleString() : '—'}
                       </td>
                       <td className="py-2.5 text-right">
-                        {(p.status === 'pending' || !p.status) && (<button type="button" onClick={() => handleSettlePayment(p.id)} className="px-2.5 py-1 rounded bg-primary/10 text-primary hover:bg-primary/10 dark:bg-primary/90 dark:text-primary/80 border border-primary/25 dark:border-primary text-[10px] font-semibold cursor-pointer transition-colors">
+                        {(p.status === 'pending' || !p.status) && (<button type="button" onClick={() => handleSettlePayment(p.id)} className="px-2.5 py-1 rounded-md bg-secondary-soft text-secondary hover:opacity-90 border border-secondary-border text-[10px] font-semibold cursor-pointer transition-colors">
                             {t("Mark Paid")}</button>)}
                       </td>
                     </tr>)))}
@@ -941,18 +939,18 @@ export default function SubscriptionDetailsPage({ params }: any) {
           </div>
         </div>)}
 
-      {activeTab === 'history' && (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+      {activeTab === 'history' && (<div className="magic-card p-4 space-y-4">
+          <div className="flex items-center justify-between border-b border-border pb-3">
             <div>
-              <h3 className="text-xs font-semibold text-slate-900 dark:text-white">{t("Purchase & Invoice History")}</h3>
-              <p className="text-[11px] text-slate-400">{t("Orders placed by this client account")}</p>
+              <h3 className="text-xs font-semibold text-fg">{t("Purchase & Invoice History")}</h3>
+              <p className="text-[11px] text-fg-subtle">{t("Orders placed by this client account")}</p>
             </div>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-400 text-[10px] uppercase font-semibold">
+                <tr className="border-b border-border text-fg-subtle text-[10px] uppercase font-semibold">
                   <th className="pb-2">{t("Order ID")}</th>
                   <th className="pb-2">{t("Purchase Code")}</th>
                   <th className="pb-2">{t("Package Plan")}</th>
@@ -962,28 +960,28 @@ export default function SubscriptionDetailsPage({ params }: any) {
                   <th className="pb-2">{t("Period Dates")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+              <tbody className="divide-y divide-border text-fg-muted">
                 {purchases.length === 0 ? (<tr>
-                    <td colSpan={7} className="py-8 text-center text-slate-400">
+                    <td colSpan={7} className="py-8 text-center text-fg-subtle">
                       {t("No prior purchase records found.")}</td>
-                  </tr>) : (purchases.map((pu: any) => (<tr key={pu.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                      <td className="py-2.5 font-mono font-medium text-slate-400">#{pu.id}</td>
-                      <td className="py-2.5 font-mono text-[11px] font-medium text-slate-900 dark:text-white">
+                  </tr>) : (purchases.map((pu: any) => (<tr key={pu.id} className="hover:bg-surface-hover">
+                      <td className="py-2.5 font-mono font-medium text-fg-subtle tabular-nums">#{pu.id}</td>
+                      <td className="py-2.5 font-mono text-[11px] font-medium text-fg">
                         {pu.purchase_code}
                       </td>
-                      <td className="py-2.5 font-medium">{pu.package_name || `Package #${pu.package_id}`}</td>
+                      <td className="py-2.5 font-medium text-fg">{pu.package_name || `Package #${pu.package_id}`}</td>
                       <td className="py-2.5 capitalize">{pu.billing_cycle || 'Monthly'}</td>
-                      <td className="py-2.5 font-mono font-semibold text-slate-900 dark:text-white">
+                      <td className="py-2.5 font-mono font-semibold text-fg tabular-nums">
                         ${Number(pu.total_amount || 0).toFixed(2)}
                       </td>
                       <td className="py-2.5">
-                        <span className={`px-2 py-0.5 rounded text-[9px] font-semibold uppercase border ${pu.status === 'completed'
-                    ? 'bg-primary/10 text-primary border-primary/25'
-                    : 'bg-secondary/10 text-secondary border-secondary/25'}`}>
+                        <span className={`magic-pill text-[9px] font-semibold uppercase ${pu.status === 'completed'
+                    ? 'magic-pill-secondary'
+                    : 'magic-pill-primary'}`}>
                           {pu.status}
                         </span>
                       </td>
-                      <td className="py-2.5 font-mono text-[11px] text-slate-400">
+                      <td className="py-2.5 font-mono text-[11px] text-fg-subtle tabular-nums">
                         {pu.period_start ? new Date(pu.period_start).toLocaleDateString() : '—'}
                         {' → '}
                         {pu.period_end ? new Date(pu.period_end).toLocaleDateString() : '—'}
@@ -994,22 +992,22 @@ export default function SubscriptionDetailsPage({ params }: any) {
           </div>
         </div>)}
 
-      {renewalModalOpen && (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded w-full p-5 shadow-xs space-y-5">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+      {renewalModalOpen && (<div className="magic-card w-full p-5 space-y-5">
+            <div className="flex items-center justify-between pb-3 border-b border-border">
               <div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <h3 className="text-base font-bold text-fg flex items-center gap-2">
                   <FiRepeat className="text-primary"/> {t("Renew Subscription Plan")}</h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-fg-muted">
                   {t("Process renewal order and handle payment transaction for client &ldquo")}{";"}{creator?.name}{t("&rdquo")}{";"}</p>
               </div>
-              <button type="button" onClick={() => setRenewalModalOpen(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer p-1">
+              <button type="button" onClick={() => setRenewalModalOpen(false)} className="text-fg-subtle hover:text-fg cursor-pointer p-1">
                 <FiX className="text-lg"/>
               </button>
             </div>
 
             <form onSubmit={handleRenewSubmit} className="space-y-4">
               <div className="space-y-1">
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                <label className="block text-xs font-semibold text-fg-muted">
                   {t("Select Package Plan")}</label>
                 <select value={renewForm.package_id} onChange={(e: any) => {
                 const nextPkgId = e.target.value;
@@ -1032,7 +1030,7 @@ export default function SubscriptionDetailsPage({ params }: any) {
                         notes: pkg ? `Subscription renewal for ${pkg.name}` : prev.notes,
                     };
                 });
-            }} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-500 font-medium">
+            }} className="input-style px-3 py-2 text-xs font-medium">
                   {data?.available_packages?.map((p: any) => (<option key={p.id} value={p.id}>
                       {p.name} — ৳{p.bdt_per_month}{"/"}{t("mo | $")}{p.usd_per_month}{"/"}{t("mo")}</option>))}
                 </select>
@@ -1040,7 +1038,7 @@ export default function SubscriptionDetailsPage({ params }: any) {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <label className="block text-xs font-semibold text-fg-muted">
                     {t("Duration Cycle")}</label>
                   <select value={renewForm.duration_type} onChange={(e: any) => {
                 const nextType = e.target.value;
@@ -1062,7 +1060,7 @@ export default function SubscriptionDetailsPage({ params }: any) {
                         amount: nextAmount ? String(nextAmount) : prev.amount,
                     };
                 });
-            }} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-500">
+            }} className="input-style px-3 py-2 text-xs">
                     <option value="monthly">Monthly (1 Month)</option>
                     <option value="yearly">Yearly (1 Year)</option>
                     <option value="multiple_months">{t("Multiple Months")}</option>
@@ -1072,7 +1070,7 @@ export default function SubscriptionDetailsPage({ params }: any) {
                 </div>
 
                 {renewForm.duration_type.startsWith('multiple') ? (<div className="space-y-1">
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    <label className="block text-xs font-semibold text-fg-muted">
                       Multiplier (Count)
                     </label>
                     <input type="number" min="1" max="120" value={renewForm.duration_multiplier} onChange={(e: any) => {
@@ -1092,37 +1090,37 @@ export default function SubscriptionDetailsPage({ params }: any) {
                             amount: nextAmount ? String(nextAmount) : prev.amount,
                         };
                     });
-                }} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-mono text-slate-900 dark:text-white focus:outline-none"/>
+                }} className="input-style px-3 py-2 text-xs font-mono"/>
                   </div>) : renewForm.duration_type === 'custom' ? (<div className="space-y-1">
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    <label className="block text-xs font-semibold text-fg-muted">
                       {t("Custom Expiration Date")}</label>
-                    <input type="date" required value={renewForm.custom_period_end} onChange={(e: any) => setRenewForm({ ...renewForm, custom_period_end: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-mono text-slate-900 dark:text-white focus:outline-none"/>
+                    <input type="date" required value={renewForm.custom_period_end} onChange={(e: any) => setRenewForm({ ...renewForm, custom_period_end: e.target.value })} className="input-style px-3 py-2 text-xs font-mono"/>
                   </div>) : (<div className="space-y-1">
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    <label className="block text-xs font-semibold text-fg-muted">
                       {t("Renewal Start Point")}</label>
-                    <select value={renewForm.extend_from} onChange={(e: any) => setRenewForm({ ...renewForm, extend_from: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none">
+                    <select value={renewForm.extend_from} onChange={(e: any) => setRenewForm({ ...renewForm, extend_from: e.target.value })} className="input-style px-3 py-2 text-xs">
                       <option value="period_end">{t("Extend after Current Period End")}</option>
                       <option value="now">{t("Start from Today Immediately")}</option>
                     </select>
                   </div>)}
               </div>
 
-              <div className="p-4 rounded border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 space-y-3">
-                <span className="text-xs font-bold text-slate-900 dark:text-white block uppercase tracking-wider">
+              <div className="p-4 rounded-lg border border-border bg-bg-subtle space-y-3">
+                <span className="text-xs font-bold text-fg block uppercase tracking-wider">
                   {t("Payment Processing & Settlement")}</span>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+                    <label className="block text-xs font-medium text-fg-muted">
                       {t("Payment Status")}</label>
-                    <select value={renewForm.payment_status} onChange={(e: any) => setRenewForm({ ...renewForm, payment_status: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white font-semibold focus:outline-none">
+                    <select value={renewForm.payment_status} onChange={(e: any) => setRenewForm({ ...renewForm, payment_status: e.target.value })} className="input-style px-3 py-2 text-xs font-semibold">
                       <option value="PAID">PAID (Record payment &amp; Activate immediately)</option>
                       <option value="UNPAID">UNPAID (Issue pending invoice to client)</option>
                     </select>
                   </div>
 
                   <div className="space-y-1">
-                    <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+                    <label className="block text-xs font-medium text-fg-muted">
                       {t("Payment Method")}</label>
                     <select value={renewForm.payment_method} onChange={(e: any) => {
                 const nextMethod = e.target.value;
@@ -1146,7 +1144,7 @@ export default function SubscriptionDetailsPage({ params }: any) {
                         amount: nextAmount ? String(nextAmount) : prev.amount,
                     };
                 });
-            }} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none">
+            }} className="input-style px-3 py-2 text-xs">
                       <option value="BKASH">bKash (BDT)</option>
                       <option value="MANUAL_USD">{t("Manual USD")}</option>
                     </select>
@@ -1155,7 +1153,7 @@ export default function SubscriptionDetailsPage({ params }: any) {
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="space-y-1">
-                    <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">{t("Currency")}</label>
+                    <label className="block text-xs font-medium text-fg-muted">{t("Currency")}</label>
                     <select value={renewForm.currency} onChange={(e: any) => {
                 const nextCurr = e.target.value;
                 const nextMethod = nextCurr === 'BDT' ? 'BKASH' : 'MANUAL_USD';
@@ -1178,51 +1176,51 @@ export default function SubscriptionDetailsPage({ params }: any) {
                         amount: nextAmount ? String(nextAmount) : prev.amount,
                     };
                 });
-            }} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white font-medium focus:outline-none">
+            }} className="input-style px-3 py-2 text-xs font-medium">
                       <option value="BDT">BDT (৳)</option>
                       <option value="USD">USD ($)</option>
                     </select>
                   </div>
 
                   <div className="space-y-1">
-                    <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+                    <label className="block text-xs font-medium text-fg-muted">
                       Amount (Override or auto)
                     </label>
-                    <input type="number" step="0.01" value={renewForm.amount} onChange={(e: any) => setRenewForm({ ...renewForm, amount: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-mono text-slate-900 dark:text-white focus:outline-none"/>
+                    <input type="number" step="0.01" value={renewForm.amount} onChange={(e: any) => setRenewForm({ ...renewForm, amount: e.target.value })} className="input-style px-3 py-2 text-xs font-mono"/>
                   </div>
 
                   <div className="space-y-1">
-                    <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+                    <label className="block text-xs font-medium text-fg-muted">
                       {t("Transaction / Ref ID")}</label>
-                    <input type="text" value={renewForm.transaction_id} onChange={(e: any) => setRenewForm({ ...renewForm, transaction_id: e.target.value })} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs font-mono text-slate-900 dark:text-white focus:outline-none"/>
+                    <input type="text" value={renewForm.transaction_id} onChange={(e: any) => setRenewForm({ ...renewForm, transaction_id: e.target.value })} className="input-style px-3 py-2 text-xs font-mono"/>
                   </div>
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                <label className="block text-xs font-semibold text-fg-muted">
                   {t("Renewal Order Notes")}</label>
-                <input type="text" value={renewForm.notes} onChange={(e: any) => setRenewForm({ ...renewForm, notes: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none"/>
+                <input type="text" value={renewForm.notes} onChange={(e: any) => setRenewForm({ ...renewForm, notes: e.target.value })} className="input-style px-3 py-2 text-xs"/>
               </div>
 
-              <div className="p-3.5 rounded bg-primary/10 border border-primary/25 text-xs text-slate-900 dark:text-white space-y-1">
+              <div className="p-3.5 rounded-lg bg-secondary-soft border border-secondary-border text-xs text-fg space-y-1">
                 <div className="font-semibold flex items-center justify-between">
                   <span>{t("Calculated Term Preview")}{":"}</span>
-                  <span className="font-mono">
+                  <span className="font-mono tabular-nums">
                     {renewForm.currency === 'BDT' ? '৳' : '$'}
                     {renewForm.amount ? Number(renewForm.amount).toFixed(2) : preview.estimatedCost}{' '}
                     {renewForm.currency}
                   </span>
                 </div>
-                <div className="text-[11px] text-primary font-mono">
+                <div className="text-[11px] text-secondary font-mono tabular-nums">
                   {t("New Active Period")}{":"}{' '}{preview.startDate} &rarr; {preview.endDate}
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-                <button type="button" onClick={() => setRenewalModalOpen(false)} className="px-4 py-2 rounded border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
+                <button type="button" onClick={() => setRenewalModalOpen(false)} className="magic-btn-secondary px-4 py-2 text-xs cursor-pointer">
                   {t("Cancel")}</button>
-                <button type="submit" disabled={renewalSubmitting} className="px-5 py-2 rounded bg-primary hover:bg-primary/90 text-white text-xs font-semibold shadow-xs disabled:opacity-50 cursor-pointer flex items-center gap-1.5 transition-colors">
+                <button type="submit" disabled={renewalSubmitting} className="magic-btn-primary px-5 py-2 text-xs disabled:opacity-50 cursor-pointer flex items-center gap-1.5">
                   {renewalSubmitting ? (<div className="loader loader-sm loader-white"/>) : (<>
                       <FiCheckCircle /> Confirm &amp; Apply Renewal
                     </>)}

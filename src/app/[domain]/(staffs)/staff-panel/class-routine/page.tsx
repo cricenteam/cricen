@@ -71,7 +71,7 @@ export default function ClassRoutinePage() {
     const fetchData = useCallback(async (silent = false) => {
         try {
             if (!silent) setLoading(true);
-            const res = await fetch(`/api/${domain}/staff/panel/routines`);
+            const res = await fetch(`/api/${domain}/staff-panel/routines`);
             const data = await res.json();
             if (data.success) {
                 setAcademicConfig(data.academicConfig || null);
@@ -210,7 +210,7 @@ export default function ClassRoutinePage() {
             if (editingRoutine) {
                 payload.id = editingRoutine.id;
             }
-            const res = await fetch(`/api/${domain}/staff/panel/routines`, {
+            const res = await fetch(`/api/${domain}/staff-panel/routines`, {
                 method: editingRoutine ? 'PUT' : 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload),
@@ -235,7 +235,7 @@ export default function ClassRoutinePage() {
         if (!deleteId) return;
         try {
             setDeleting(true);
-            const res = await fetch(`/api/${domain}/staff/panel/routines?id=${deleteId}`, { method: 'DELETE' });
+            const res = await fetch(`/api/${domain}/staff-panel/routines?id=${deleteId}`, { method: 'DELETE' });
             const data = await res.json();
             if (!data.success) {
                 setErrorMsg(data.error || 'Failed to delete routine slot.');
@@ -270,31 +270,31 @@ export default function ClassRoutinePage() {
 
     return (
         <div className="w-full space-y-4">
-            <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+            <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
                 <div>
-                    <h1 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                    <h1 className="text-base font-semibold text-fg flex items-center gap-2">
                         <FiCalendar className="w-4 h-4 text-primary dark:text-primary-light" />
                         <span>{__t("Academic Routine")}</span>
                     </h1>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                    <p className="text-xs text-fg-subtle">
                         {__t("Schedule classes across days and time periods for any active academic scope.")}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
                     <Link
                         href={`/${domain}/staff-panel/class-days`}
-                        className="px-2.5 py-1.5 text-xs font-medium rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
+                        className="px-2.5 py-1.5 text-xs font-medium rounded border border-border bg-surface text-fg-muted text-fg hover:bg-bg-subtle hover:bg-surface-hover transition"
                     >
                         {__t("Days")}</Link>
                     <Link
                         href={`/${domain}/staff-panel/class-periods`}
-                        className="px-2.5 py-1.5 text-xs font-medium rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
+                        className="px-2.5 py-1.5 text-xs font-medium rounded border border-border bg-surface text-fg-muted text-fg hover:bg-bg-subtle hover:bg-surface-hover transition"
                     >
                         {__t("Periods")}</Link>
-                    <div className="inline-flex rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-0.5">
+                    <div className="inline-flex rounded border border-border bg-surface p-0.5">
                         <button
                             type="button"
                             onClick={() => setViewMode('grid')}
-                            className={`p-1.5 rounded text-xs cursor-pointer transition ${viewMode === 'grid' ? 'bg-primary text-white' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-200'}`}
+                            className={`p-1.5 rounded text-xs cursor-pointer transition ${viewMode === 'grid' ? 'bg-primary text-light' : 'text-fg-subtle hover:text-fg-muted hover:text-fg'}`}
                             aria-label={__t("Grid view")}
                         >
                             <FiGrid className="w-3.5 h-3.5" />
@@ -302,7 +302,7 @@ export default function ClassRoutinePage() {
                         <button
                             type="button"
                             onClick={() => setViewMode('list')}
-                            className={`p-1.5 rounded text-xs cursor-pointer transition ${viewMode === 'list' ? 'bg-primary text-white' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-200'}`}
+                            className={`p-1.5 rounded text-xs cursor-pointer transition ${viewMode === 'list' ? 'bg-primary text-light' : 'text-fg-subtle hover:text-fg-muted hover:text-fg'}`}
                             aria-label={__t("List view")}
                         >
                             <FiList className="w-3.5 h-3.5" />
@@ -312,7 +312,7 @@ export default function ClassRoutinePage() {
                         <button
                             type="button"
                             onClick={() => openCreateModal()}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded bg-primary hover:bg-primary-dark text-white transition cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded bg-primary hover:bg-primary-dark text-light transition cursor-pointer"
                         >
                             <FiPlus className="w-3.5 h-3.5" />
                             <span>{__t("Add Routine Slot")}</span>
@@ -336,12 +336,12 @@ export default function ClassRoutinePage() {
             )}
 
             {isModalOpen && (
-                <div className="bg-white dark:bg-slate-900 rounded border border-primary/30 w-full shadow-xs overflow-hidden">
-                    <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
-                        <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+                <div className="bg-surface rounded border border-primary/30 w-full overflow-hidden">
+                    <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-bg-subtle bg-surface-hover">
+                        <h2 className="text-sm font-semibold text-fg">
                             {editingRoutine ? 'Edit Routine Slot' : 'Add Routine Slot'}
                         </h2>
-                        <button type="button" onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">
+                        <button type="button" onClick={() => setIsModalOpen(false)} className="text-fg-subtle hover:text-fg-muted hover:text-fg cursor-pointer">
                             <FiX className="w-4 h-4" />
                         </button>
                     </div>
@@ -353,12 +353,12 @@ export default function ClassRoutinePage() {
                         )}
 
                         <div>
-                            <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">{__t("Academic Subject")}</label>
+                            <label className="block text-[11px] font-medium text-fg-muted mb-1">{__t("Academic Subject")}</label>
                             <select
                                 required
                                 value={formData.academic_subject_id}
                                 onChange={(e) => setFormData({ ...formData, academic_subject_id: e.target.value })}
-                                className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                                className="w-full px-3 py-1.5 text-xs rounded border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:border-primary"
                             >
                                 <option value="">{__t("Select Academic Subject")}</option>
                                 {academicSubjects.map((a: any) => (
@@ -371,7 +371,7 @@ export default function ClassRoutinePage() {
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                             <div>
-                                <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">{__t("Day")}</label>
+                                <label className="block text-[11px] font-medium text-fg-muted mb-1">{__t("Day")}</label>
                                 <select
                                     required
                                     value={formData.day_id}
@@ -384,7 +384,7 @@ export default function ClassRoutinePage() {
                                             period_id: firstForDay ? String(firstForDay.id) : '',
                                         });
                                     }}
-                                    className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                                    className="w-full px-3 py-1.5 text-xs rounded border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:border-primary"
                                 >
                                     <option value="">{__t("Select Day")}</option>
                                     {days.map((d: any) => (
@@ -395,7 +395,7 @@ export default function ClassRoutinePage() {
 
                             <div>
                                 <div className="flex items-center justify-between mb-1">
-                                    <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300">{__t("Period")}</label>
+                                    <label className="block text-[11px] font-medium text-fg-muted">{__t("Period")}</label>
                                     <button
                                         type="button"
                                         onClick={() => setCreatePeriodInline(!createPeriodInline)}
@@ -409,7 +409,7 @@ export default function ClassRoutinePage() {
                                         required
                                         value={formData.period_id}
                                         onChange={(e) => setFormData({ ...formData, period_id: e.target.value })}
-                                        className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                                        className="w-full px-3 py-1.5 text-xs rounded border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:border-primary"
                                     >
                                         <option value="">{__t("Select Period")}</option>
                                         {dayPeriods.map((p: any) => (
@@ -425,18 +425,18 @@ export default function ClassRoutinePage() {
                                         value={formData.new_period_name}
                                         onChange={(e) => setFormData({ ...formData, new_period_name: e.target.value })}
                                         aria-label={__t("New period name")}
-                                        className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                                        className="w-full px-3 py-1.5 text-xs rounded border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:border-primary"
                                     />
                                 )}
                             </div>
 
                             <div>
-                                <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
+                                <label className="block text-[11px] font-medium text-fg-muted mb-1">
                                     {__t("Teacher Override")}</label>
                                 <select
                                     value={formData.teacher_id}
                                     onChange={(e) => setFormData({ ...formData, teacher_id: e.target.value })}
-                                    className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                                    className="w-full px-3 py-1.5 text-xs rounded border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:border-primary"
                                 >
                                     <option value="">
                                         {selectedAcademicSubject?.default_teacher_name
@@ -450,36 +450,36 @@ export default function ClassRoutinePage() {
                             </div>
 
                             <div>
-                                <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">{__t("Room Number")}</label>
+                                <label className="block text-[11px] font-medium text-fg-muted mb-1">{__t("Room Number")}</label>
                                 <input
                                     type="text"
                                     value={formData.room_number}
                                     onChange={(e) => setFormData({ ...formData, room_number: e.target.value })}
-                                    className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                                    className="w-full px-3 py-1.5 text-xs rounded border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:border-primary"
                                 />
                             </div>
                         </div>
 
                         {createPeriodInline && (
-                            <div className="grid grid-cols-2 gap-3 p-3 rounded bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
+                            <div className="grid grid-cols-2 gap-3 p-3 rounded bg-bg-subtle bg-surface-hover border border-border">
                                 <div>
-                                    <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">{__t("Start Time")}</label>
+                                    <label className="block text-[11px] font-medium text-fg-muted mb-1">{__t("Start Time")}</label>
                                     <input
                                         type="time"
                                         required
                                         value={formData.new_period_start}
                                         onChange={(e) => setFormData({ ...formData, new_period_start: e.target.value })}
-                                        className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                                        className="w-full px-3 py-1.5 text-xs rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:border-primary"
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">{__t("End Time")}</label>
+                                    <label className="block text-[11px] font-medium text-fg-muted mb-1">{__t("End Time")}</label>
                                     <input
                                         type="time"
                                         required
                                         value={formData.new_period_end}
                                         onChange={(e) => setFormData({ ...formData, new_period_end: e.target.value })}
-                                        className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                                        className="w-full px-3 py-1.5 text-xs rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:border-primary"
                                     />
                                 </div>
                             </div>
@@ -489,13 +489,13 @@ export default function ClassRoutinePage() {
                             <button
                                 type="button"
                                 onClick={() => setIsModalOpen(false)}
-                                className="px-3.5 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer"
+                                className="px-3.5 py-1.5 text-xs rounded border border-border text-fg-muted cursor-pointer"
                             >
                                 {__t("Cancel")}</button>
                             <button
                                 type="submit"
                                 disabled={submitting}
-                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded bg-primary hover:bg-primary-dark text-white disabled:opacity-50 cursor-pointer"
+                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded bg-primary hover:bg-primary-dark text-light disabled:opacity-50 cursor-pointer"
                             >
                                 <FiCheck className="w-3.5 h-3.5" />
                                 <span>{submitting ? 'Saving...' : 'Save Slot'}</span>
@@ -506,23 +506,23 @@ export default function ClassRoutinePage() {
             )}
 
             {deleteId && (
-                <div className="bg-white dark:bg-slate-900 rounded border border-primary/30 w-full p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+                <div className="bg-surface rounded border border-primary/30 w-full p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{__t("Delete Routine Slot")}</h3>
-                        <p className="text-xs text-slate-600 dark:text-slate-400">{__t("Are you sure you want to remove this class routine entry?")}</p>
+                        <h3 className="text-sm font-semibold text-fg">{__t("Delete Routine Slot")}</h3>
+                        <p className="text-xs text-fg-muted text-fg-subtle">{__t("Are you sure you want to remove this class routine entry?")}</p>
                     </div>
                     <div className="flex justify-end gap-2 shrink-0">
                         <button
                             type="button"
                             onClick={() => setDeleteId(null)}
-                            className="px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer"
+                            className="px-3 py-1.5 text-xs rounded border border-border text-fg-muted cursor-pointer"
                         >
                             {__t("Cancel")}</button>
                         <button
                             type="button"
                             onClick={handleDelete}
                             disabled={deleting}
-                            className="px-3 py-1.5 text-xs font-medium rounded bg-primary hover:bg-primary-dark text-white disabled:opacity-50 cursor-pointer"
+                            className="px-3 py-1.5 text-xs font-medium rounded bg-primary hover:bg-primary-dark text-light disabled:opacity-50 cursor-pointer"
                         >
                             {deleting ? 'Deleting...' : 'Confirm Delete'}
                         </button>
@@ -530,16 +530,16 @@ export default function ClassRoutinePage() {
                 </div>
             )}
 
-            <div className="bg-white dark:bg-slate-900 p-3.5 rounded border border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+            <div className="bg-surface p-3.5 rounded border border-border grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
                 <div className="relative lg:col-span-1">
-                    <FiSearch className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <FiSearch className="w-3.5 h-3.5 text-fg-subtle absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                         type="text"
                         placeholder={__t("Search routine...")}
                         value={filters.search}
                         onChange={(e) => setFilters({ ...filters, search: e.target.value })}
                         aria-label={__t("Search routine")}
-                        className="w-full pl-8 pr-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                        className="w-full pl-8 pr-3 py-1.5 text-xs rounded border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:border-primary"
                     />
                 </div>
                 {enabledDimensions.map((dim) => {
@@ -551,7 +551,7 @@ export default function ClassRoutinePage() {
                             value={filters[key]}
                             onChange={(e) => setFilters({ ...filters, [key]: e.target.value })}
                             aria-label={`Filter by ${labels[dim] || dim}`}
-                            className="px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                            className="px-3 py-1.5 text-xs rounded border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:border-primary"
                         >
                             <option value="">{__t("All")}{' '}{labels[dim] || dim}</option>
                             {options.map((opt: any) => (
@@ -564,7 +564,7 @@ export default function ClassRoutinePage() {
                     value={filters.teacher_id}
                     onChange={(e) => setFilters({ ...filters, teacher_id: e.target.value })}
                     aria-label={__t("Filter by teacher")}
-                    className="px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                    className="px-3 py-1.5 text-xs rounded border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:border-primary"
                 >
                     <option value="">{__t("All Teachers")}</option>
                     {teachers.map((t: any) => (
@@ -574,15 +574,15 @@ export default function ClassRoutinePage() {
             </div>
 
             {loading ? (
-                <div className="bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 p-12 flex justify-center items-center">
+                <div className="bg-surface rounded border border-border p-12 flex justify-center items-center">
                     <div className="loader loader-sm" />
                 </div>
             ) : days.length === 0 ? (
-                <div className="bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 p-10 text-center space-y-3">
-                    <p className="text-xs text-slate-500 dark:text-slate-400">{__t("Configure active academic days before scheduling routine slots.")}</p>
+                <div className="bg-surface rounded border border-border p-10 text-center space-y-3">
+                    <p className="text-xs text-fg-subtle">{__t("Configure active academic days before scheduling routine slots.")}</p>
                     <Link
                         href={`/${domain}/staff-panel/class-days`}
-                        className="inline-flex items-center px-3.5 py-1.5 text-xs font-medium rounded bg-primary text-white hover:bg-primary-dark transition"
+                        className="inline-flex items-center px-3.5 py-1.5 text-xs font-medium rounded bg-primary text-light hover:bg-primary-dark transition"
                     >
                         {__t("Configure Days")}</Link>
                 </div>
@@ -591,11 +591,11 @@ export default function ClassRoutinePage() {
                     {(activeDays.length > 0 ? activeDays : days).map((day: any) => {
                         const daySlots = filteredRoutines.filter((r: any) => String(r.day_id) === String(day.id));
                         return (
-                            <div key={day.id} className="bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 flex flex-col">
-                                <div className="px-3.5 py-2.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-800/40 rounded-t">
+                            <div key={day.id} className="bg-surface rounded border border-border flex flex-col">
+                                <div className="px-3.5 py-2.5 border-b border-border flex items-center justify-between bg-bg-subtle bg-surface-hover rounded-t">
                                     <div>
-                                        <h3 className="text-xs font-semibold text-slate-900 dark:text-white">{day.name}</h3>
-                                        <span className="text-[11px] text-slate-500">{daySlots.length} {__t("class")}{daySlots.length === 1 ? '' : 'es'}</span>
+                                        <h3 className="text-xs font-semibold text-fg">{day.name}</h3>
+                                        <span className="text-[11px] text-fg-subtle">{daySlots.length} {__t("class")}{daySlots.length === 1 ? '' : 'es'}</span>
                                     </div>
                                     {permissions.canCreate && (
                                         <button
@@ -610,13 +610,13 @@ export default function ClassRoutinePage() {
                                 </div>
                                 <div className="p-3 space-y-2 flex-1">
                                     {daySlots.length === 0 ? (
-                                        <p className="text-xs text-slate-400 text-center py-6">{__t("No slots scheduled")}</p>
+                                        <p className="text-xs text-fg-subtle text-center py-6">{__t("No slots scheduled")}</p>
                                     ) : (
                                         daySlots.map((slot: any) => (
-                                            <div key={slot.id} className="p-2.5 rounded border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 space-y-1.5">
+                                            <div key={slot.id} className="p-2.5 rounded border border-border bg-bg-subtle bg-surface-hover space-y-1.5">
                                                 <div className="flex items-start justify-between gap-2">
                                                     <div>
-                                                        <div className="text-xs font-semibold text-slate-900 dark:text-white">
+                                                        <div className="text-xs font-semibold text-fg">
                                                             {slot.subject_name} ({slot.subject_code})
                                                         </div>
                                                         <div className="text-[11px] text-primary dark:text-primary-light flex items-center gap-1 mt-0.5">
@@ -629,7 +629,7 @@ export default function ClassRoutinePage() {
                                                             <button
                                                                 type="button"
                                                                 onClick={() => openEditModal(slot)}
-                                                                className="p-1 rounded text-slate-400 hover:text-primary dark:hover:text-primary-light cursor-pointer"
+                                                                className="p-1 rounded text-fg-subtle hover:text-primary dark:hover:text-primary-light cursor-pointer"
                                                                 aria-label={__t("Edit routine slot")}
                                                             >
                                                                 <FiEdit2 className="w-3.5 h-3.5" />
@@ -639,7 +639,7 @@ export default function ClassRoutinePage() {
                                                             <button
                                                                 type="button"
                                                                 onClick={() => setDeleteId(slot.id)}
-                                                                className="p-1 rounded text-slate-400 hover:text-primary dark:hover:text-primary-light cursor-pointer"
+                                                                className="p-1 rounded text-fg-subtle hover:text-primary dark:hover:text-primary-light cursor-pointer"
                                                                 aria-label={__t("Delete routine slot")}
                                                             >
                                                                 <FiTrash2 className="w-3.5 h-3.5" />
@@ -649,12 +649,12 @@ export default function ClassRoutinePage() {
                                                 </div>
                                                 <div className="flex flex-wrap gap-1">
                                                     {formatScopeTags(slot, labels, enabledDimensions).map((tag) => (
-                                                        <span key={tag} className="px-1.5 py-0.5 rounded text-[10px] bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
+                                                        <span key={tag} className="px-1.5 py-0.5 rounded text-[10px] bg-surface bg-surface-hover border border-border text-fg-muted">
                                                             {tag}
                                                         </span>
                                                     ))}
                                                 </div>
-                                                <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pt-1">
+                                                <div className="flex items-center justify-between text-[11px] text-fg-subtle pt-1">
                                                     <span>{slot.teacher_name || 'No teacher assigned'}</span>
                                                     {slot.room_number && <span>{__t("Room")}{":"}{' '}{slot.room_number}</span>}
                                                 </div>
@@ -667,11 +667,11 @@ export default function ClassRoutinePage() {
                     })}
                 </div>
             ) : (
-                <div className="bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 overflow-hidden">
+                <div className="bg-surface rounded border border-border overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse text-xs">
                             <thead>
-                                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                <tr className="border-b border-border bg-bg-subtle bg-surface-hover text-[10px] font-semibold text-fg-subtle uppercase tracking-wider">
                                     <th className="py-2.5 px-3">{__t("Day")}</th>
                                     <th className="py-2.5 px-3">{__t("Period & Time")}</th>
                                     <th className="py-2.5 px-3">{__t("Subject")}</th>
@@ -681,38 +681,38 @@ export default function ClassRoutinePage() {
                                     <th className="py-2.5 px-3 text-right">{__t("Actions")}</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                            <tbody className="divide-y divide-border">
                                 {filteredRoutines.map((slot: any) => (
-                                    <tr key={slot.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-                                        <td className="py-2.5 px-3 font-medium text-slate-900 dark:text-white">{slot.day_name}</td>
-                                        <td className="py-2.5 px-3 text-xs text-slate-600 dark:text-slate-300">
-                                            <div className="font-medium text-slate-900 dark:text-white">{slot.period_name}</div>
+                                    <tr key={slot.id} className="hover:bg-bg-subtle hover:bg-surface-hover">
+                                        <td className="py-2.5 px-3 font-medium text-fg">{slot.day_name}</td>
+                                        <td className="py-2.5 px-3 text-xs text-fg-muted">
+                                            <div className="font-medium text-fg">{slot.period_name}</div>
                                             <div className="text-[11px] font-mono">{slot.start_time} - {slot.end_time}</div>
                                         </td>
                                         <td className="py-2.5 px-3">
-                                            <div className="font-medium text-slate-900 dark:text-white">{slot.subject_name}</div>
-                                            <div className="text-[11px] text-slate-500">{slot.subject_code}</div>
+                                            <div className="font-medium text-fg">{slot.subject_name}</div>
+                                            <div className="text-[11px] text-fg-subtle">{slot.subject_code}</div>
                                         </td>
                                         <td className="py-2.5 px-3">
                                             <div className="flex flex-wrap gap-1">
                                                 {formatScopeTags(slot, labels, enabledDimensions).map((tag) => (
-                                                    <span key={tag} className="px-1.5 py-0.5 rounded text-[11px] bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                                                    <span key={tag} className="px-1.5 py-0.5 rounded text-[11px] bg-surface-muted bg-surface-hover text-fg-muted">
                                                         {tag}
                                                     </span>
                                                 ))}
                                             </div>
                                         </td>
-                                        <td className="py-2.5 px-3 text-xs text-slate-700 dark:text-slate-300">{slot.teacher_name || 'Unassigned'}</td>
-                                        <td className="py-2.5 px-3 text-xs text-slate-600 dark:text-slate-400">{slot.room_number || '-'}</td>
+                                        <td className="py-2.5 px-3 text-xs text-fg-muted">{slot.teacher_name || 'Unassigned'}</td>
+                                        <td className="py-2.5 px-3 text-xs text-fg-muted text-fg-subtle">{slot.room_number || '-'}</td>
                                         <td className="py-2.5 px-3 text-right">
                                             <div className="inline-flex items-center gap-1.5">
                                                 {permissions.canEdit && (
-                                                    <button type="button" onClick={() => openEditModal(slot)} className="p-1.5 rounded text-slate-500 hover:text-primary dark:hover:text-primary-light cursor-pointer">
+                                                    <button type="button" onClick={() => openEditModal(slot)} className="p-1.5 rounded text-fg-subtle hover:text-primary dark:hover:text-primary-light cursor-pointer">
                                                         <FiEdit2 className="w-3.5 h-3.5" />
                                                     </button>
                                                 )}
                                                 {permissions.canDelete && (
-                                                    <button type="button" onClick={() => setDeleteId(slot.id)} className="p-1.5 rounded text-slate-500 hover:text-primary dark:hover:text-primary-light cursor-pointer">
+                                                    <button type="button" onClick={() => setDeleteId(slot.id)} className="p-1.5 rounded text-fg-subtle hover:text-primary dark:hover:text-primary-light cursor-pointer">
                                                         <FiTrash2 className="w-3.5 h-3.5" />
                                                     </button>
                                                 )}
@@ -722,7 +722,7 @@ export default function ClassRoutinePage() {
                                 ))}
                                 {filteredRoutines.length === 0 && (
                                     <tr>
-                                        <td colSpan={7} className="py-10 text-center text-xs text-slate-500">{__t("No routine slots match your filters.")}</td>
+                                        <td colSpan={7} className="py-10 text-center text-xs text-fg-subtle">{__t("No routine slots match your filters.")}</td>
                                     </tr>
                                 )}
                             </tbody>

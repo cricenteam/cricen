@@ -30,7 +30,7 @@ export default function StaffZoomSettingsPage() {
   const loadSettings = useCallback(async () => {
     try {
       setLoading(true);
-      const res = await fetch(getApiEndpoint('staff/panel/zoom'));
+      const res = await fetch(getApiEndpoint('staff-panel/zoom'));
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to load Zoom settings');
       setCanWrite(data.canWrite !== false);
@@ -64,7 +64,7 @@ export default function StaffZoomSettingsPage() {
     setSaving(true);
     setFeedback(null);
     try {
-      const res = await fetch(getApiEndpoint('staff/panel/zoom'), {
+      const res = await fetch(getApiEndpoint('staff-panel/zoom'), {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
@@ -89,7 +89,7 @@ export default function StaffZoomSettingsPage() {
     setVerifying(true);
     setFeedback(null);
     try {
-      const res = await fetch(getApiEndpoint('staff/panel/zoom'), {
+      const res = await fetch(getApiEndpoint('staff-panel/zoom'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'verify' }),
@@ -115,11 +115,11 @@ export default function StaffZoomSettingsPage() {
 
   return (
     <div className="w-full space-y-5 pb-10">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
         <div>
-          <h1 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <h1 className="text-lg font-bold text-fg flex items-center gap-2">
             <FiVideo className="text-primary" /> {t("Institutional Zoom Integration")}</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-fg-subtle mt-0.5">
             {t("Configure encrypted Zoom Server-to-Server OAuth credentials so teachers can create and launch live classes inside classrooms and courses.")}</p>
         </div>
         {settings && (
@@ -137,7 +137,7 @@ export default function StaffZoomSettingsPage() {
               type="button"
               onClick={handleVerify}
               disabled={verifying || !canWrite}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-secondary hover:bg-secondary-dark text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-secondary hover:bg-secondary-dark text-light text-xs font-semibold cursor-pointer disabled:opacity-50"
             >
               <FiRefreshCw className={verifying ? 'animate-spin' : ''} />
               {verifying ? 'Verifying...' : 'Verify Connection'}
@@ -159,12 +159,12 @@ export default function StaffZoomSettingsPage() {
         </div>
       )}
 
-      <div className="bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex items-start gap-3 text-xs">
+      <div className="bg-bg-subtle bg-surface border border-border rounded-xl p-4 flex items-start gap-3 text-xs">
         <FiShield className="text-primary text-base shrink-0 mt-0.5" />
-        <div className="space-y-1 text-slate-600 dark:text-slate-300">
-          <p className="font-semibold text-slate-900 dark:text-white">{t("Zoom Marketplace Server-to-Server OAuth App")}</p>
+        <div className="space-y-1 text-fg-muted">
+          <p className="font-semibold text-fg">{t("Zoom Marketplace Server-to-Server OAuth App")}</p>
           <p>
-            {t("Create a Server-to-Server OAuth app in the Zoom App Marketplace with scopes")}{' '}<code className="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono">meeting:write:admin</code> {t("and")}{' '}<code className="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono">user:read:admin</code>{". "}{t("Secrets are encrypted at rest and never returned in full")}{"."}</p>
+            {t("Create a Server-to-Server OAuth app in the Zoom App Marketplace with scopes")}{' '}<code className="px-1 py-0.5 rounded bg-surface-muted bg-surface-hover font-mono">meeting:write:admin</code> {t("and")}{' '}<code className="px-1 py-0.5 rounded bg-surface-muted bg-surface-hover font-mono">user:read:admin</code>{". "}{t("Secrets are encrypted at rest and never returned in full")}{"."}</p>
           {settings?.last_verified_at && (
             <p className="text-[11px] text-secondary-dark dark:text-secondary-light">
               {t("Last verified")}{":"}{' '}{new Date(settings.last_verified_at).toLocaleString()}
@@ -175,11 +175,11 @@ export default function StaffZoomSettingsPage() {
 
       <form
         onSubmit={handleSave}
-        className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6 space-y-4"
+        className="bg-surface border border-border rounded-xl p-5 sm:p-6 space-y-4"
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
           <div>
-            <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-[11px] font-semibold text-fg-muted mb-1">
               {t("Account Display Name")}{" *"}</label>
             <input
               type="text"
@@ -187,12 +187,12 @@ export default function StaffZoomSettingsPage() {
               disabled={!canWrite}
               value={formData.account_name}
               onChange={(e) => setFormData({ ...formData, account_name: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+              className="w-full px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover text-fg"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-[11px] font-semibold text-fg-muted mb-1">
               {t("Zoom Account Email")}</label>
             <input
               type="email"
@@ -200,12 +200,12 @@ export default function StaffZoomSettingsPage() {
               placeholder={t("zoom-admin@institution.edu")}
               value={formData.account_email}
               onChange={(e) => setFormData({ ...formData, account_email: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+              className="w-full px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover text-fg"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-[11px] font-semibold text-fg-muted mb-1">
               {t("Zoom Account ID")}{" *"}</label>
             <input
               type="text"
@@ -214,12 +214,12 @@ export default function StaffZoomSettingsPage() {
               placeholder={t("Account ID from Zoom Marketplace")}
               value={formData.zoom_account_id}
               onChange={(e) => setFormData({ ...formData, zoom_account_id: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"
+              className="w-full px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover text-fg font-mono"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-[11px] font-semibold text-fg-muted mb-1">
               Default Host Email (Licensed User)
             </label>
             <input
@@ -228,12 +228,12 @@ export default function StaffZoomSettingsPage() {
               placeholder="host@institution.edu (leave blank for me)"
               value={formData.default_host_email}
               onChange={(e) => setFormData({ ...formData, default_host_email: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+              className="w-full px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover text-fg"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-[11px] font-semibold text-fg-muted mb-1">
               {t("OAuth Client ID")}{" *"}</label>
             <input
               type="text"
@@ -242,12 +242,12 @@ export default function StaffZoomSettingsPage() {
               placeholder={t("Client ID")}
               value={formData.client_id}
               onChange={(e) => setFormData({ ...formData, client_id: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"
+              className="w-full px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover text-fg font-mono"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-[11px] font-semibold text-fg-muted mb-1">
               {t("OAuth Client Secret")}{" *"}{' '}{settings?.has_client_secret ? '(Leave masked to keep existing)' : ''}
             </label>
             <input
@@ -257,12 +257,12 @@ export default function StaffZoomSettingsPage() {
               placeholder={t("Enter Client Secret")}
               value={formData.client_secret}
               onChange={(e) => setFormData({ ...formData, client_secret: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"
+              className="w-full px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover text-fg font-mono"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-[11px] font-semibold text-fg-muted mb-1">
               Meeting SDK Key (Optional)
             </label>
             <input
@@ -271,12 +271,12 @@ export default function StaffZoomSettingsPage() {
               placeholder={t("Optional SDK Client Key")}
               value={formData.sdk_key}
               onChange={(e) => setFormData({ ...formData, sdk_key: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"
+              className="w-full px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover text-fg font-mono"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-[11px] font-semibold text-fg-muted mb-1">
               Meeting SDK Secret (Optional)
             </label>
             <input
@@ -285,13 +285,13 @@ export default function StaffZoomSettingsPage() {
               placeholder={t("Optional SDK Secret")}
               value={formData.sdk_secret}
               onChange={(e) => setFormData({ ...formData, sdk_secret: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"
+              className="w-full px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover text-fg font-mono"
             />
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
-          <label className="flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border">
+          <label className="flex items-center gap-2 text-xs font-medium text-fg-muted cursor-pointer">
             <input
               type="checkbox"
               disabled={!canWrite}
@@ -305,7 +305,7 @@ export default function StaffZoomSettingsPage() {
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+              className="px-5 py-2 rounded-lg bg-primary hover:bg-primary-dark text-light text-xs font-semibold cursor-pointer disabled:opacity-50"
             >
               {saving ? 'Saving Credentials...' : 'Save Zoom Credentials'}
             </button>

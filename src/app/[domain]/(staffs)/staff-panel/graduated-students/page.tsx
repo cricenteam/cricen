@@ -69,7 +69,7 @@ export default function GraduatedStudentsPage() {
       if (searchTerm.trim()) params.set('search', searchTerm.trim());
       if (loginFilter !== 'all') params.set('login_status', loginFilter);
       if (yearFilter !== 'all') params.set('graduation_year', yearFilter);
-      const res = await fetch(getApiEndpoint(`staff/panel/graduated-students?${params.toString()}`));
+      const res = await fetch(getApiEndpoint(`staff-panel/graduated-students?${params.toString()}`));
       const data = await res.json();
       if (res.ok && data.success) {
         setGraduates(data.payload?.graduates || []);
@@ -105,7 +105,7 @@ export default function GraduatedStudentsPage() {
       if (semesterId) params.set('semester_id', semesterId);
       if (classId) params.set('class_id', classId);
       if (sectionId) params.set('section_id', sectionId);
-      const res = await fetch(getApiEndpoint(`staff/panel/students?${params.toString()}`));
+      const res = await fetch(getApiEndpoint(`staff-panel/students?${params.toString()}`));
       const data = await res.json();
       if (res.ok && data.success) {
         setCandidates(data.payload?.students || []);
@@ -132,7 +132,7 @@ export default function GraduatedStudentsPage() {
     }
     setSubmittingMark(true);
     try {
-      const res = await fetch(getApiEndpoint('staff/panel/graduated-students'), {
+      const res = await fetch(getApiEndpoint('staff-panel/graduated-students'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -169,7 +169,7 @@ export default function GraduatedStudentsPage() {
     }
     setSavingEdit(true);
     try {
-      const res = await fetch(getApiEndpoint('staff/panel/graduated-students'), {
+      const res = await fetch(getApiEndpoint('staff-panel/graduated-students'), {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -198,7 +198,7 @@ export default function GraduatedStudentsPage() {
 
   const handleRemoveGraduation = async (id: number) => {
     try {
-      const res = await fetch(getApiEndpoint(`staff/panel/graduated-students?id=${id}`), {
+      const res = await fetch(getApiEndpoint(`staff-panel/graduated-students?id=${id}`), {
         method: 'DELETE',
       });
       const data = await res.json();
@@ -219,15 +219,15 @@ export default function GraduatedStudentsPage() {
 
   return (
     <div className="w-full space-y-4">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-surface border border-border rounded p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
             <FiAward className="w-4 h-4 text-primary" />
-            <h1 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+            <h1 className="text-sm font-bold text-fg uppercase tracking-wider">
               {t('Graduated Students & Portal Access Limits')}
             </h1>
           </div>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-[11px] text-fg-subtle mt-0.5">
             {t('Mark graduated students, publish their cohort on the public Alumni Directory, and enforce post-graduation portal login time limits.')}
           </p>
         </div>
@@ -238,8 +238,8 @@ export default function GraduatedStudentsPage() {
             onClick={() => setActiveTab('registry')}
             className={`px-3 py-1.5 rounded text-xs font-semibold border cursor-pointer transition ${
               activeTab === 'registry'
-                ? 'bg-primary text-white border-primary'
-                : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                ? 'bg-primary text-light border-primary'
+                : 'bg-surface bg-surface-hover text-fg-muted border-border'
             }`}
           >
             {t('Graduated Registry')} ({stats.total_graduated || 0})
@@ -250,8 +250,8 @@ export default function GraduatedStudentsPage() {
               onClick={() => setActiveTab('mark')}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold border cursor-pointer transition ${
                 activeTab === 'mark'
-                  ? 'bg-primary text-white border-primary'
-                  : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                  ? 'bg-primary text-light border-primary'
+                  : 'bg-surface bg-surface-hover text-fg-muted border-border'
               }`}
             >
               <FiUserPlus className="w-3.5 h-3.5" />
@@ -263,16 +263,16 @@ export default function GraduatedStudentsPage() {
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">{t('Total Graduated')}</div>
-          <div className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">{stats.total_graduated || 0}</div>
+        <div className="bg-surface border border-border rounded p-3.5">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-fg-subtle">{t('Total Graduated')}</div>
+          <div className="text-lg font-bold text-fg mt-0.5">{stats.total_graduated || 0}</div>
         </div>
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">{t('Active Portal Login')}</div>
+        <div className="bg-surface border border-border rounded p-3.5">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-fg-subtle">{t('Active Portal Login')}</div>
           <div className="text-lg font-bold text-primary mt-0.5">{stats.active_access_count || 0}</div>
         </div>
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">{t('Expired / Locked Login')}</div>
+        <div className="bg-surface border border-border rounded p-3.5">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-fg-subtle">{t('Expired / Locked Login')}</div>
           <div className="text-lg font-bold text-secondary mt-0.5">{stats.locked_access_count || 0}</div>
         </div>
       </div>
@@ -297,10 +297,10 @@ export default function GraduatedStudentsPage() {
               message={t('Use the academic filters above to load students eligible for graduation.')}
             />
           ) : (
-            <form onSubmit={handleMarkGraduated} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-4">
+            <form onSubmit={handleMarkGraduated} className="bg-surface border border-border rounded p-4 space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase mb-1">
+                  <label className="block text-[11px] font-semibold text-fg-muted text-fg-subtle uppercase mb-1">
                     {t('Graduation Date')}
                   </label>
                   <input
@@ -308,17 +308,17 @@ export default function GraduatedStudentsPage() {
                     value={gradDate}
                     onChange={(e) => setGradDate(e.target.value)}
                     required
-                    className="w-full px-3 py-1.5 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white"
+                    className="w-full px-3 py-1.5 rounded bg-bg-subtle bg-surface border border-border text-fg"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase mb-1">
+                  <label className="block text-[11px] font-semibold text-fg-muted text-fg-subtle uppercase mb-1">
                     {t('Portal Login Time Limit')}
                   </label>
                   <select
                     value={loginPreset}
                     onChange={(e) => setLoginPreset(e.target.value)}
-                    className="w-full px-3 py-1.5 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white cursor-pointer"
+                    className="w-full px-3 py-1.5 rounded bg-bg-subtle bg-surface border border-border text-fg cursor-pointer"
                   >
                     {LOGIN_PRESETS.map((p) => (
                       <option key={p.value} value={p.value}>{p.label}</option>
@@ -327,7 +327,7 @@ export default function GraduatedStudentsPage() {
                 </div>
                 {loginPreset === 'custom_date' && (
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase mb-1">
+                    <label className="block text-[11px] font-semibold text-fg-muted text-fg-subtle uppercase mb-1">
                       {t('Custom Login Expiry Date')}
                     </label>
                     <input
@@ -335,12 +335,12 @@ export default function GraduatedStudentsPage() {
                       value={customExpiryDate}
                       onChange={(e) => setCustomExpiryDate(e.target.value)}
                       required
-                      className="w-full px-3 py-1.5 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white"
+                      className="w-full px-3 py-1.5 rounded bg-bg-subtle bg-surface border border-border text-fg"
                     />
                   </div>
                 )}
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase mb-1">
+                  <label className="block text-[11px] font-semibold text-fg-muted text-fg-subtle uppercase mb-1">
                     {t('Remarks (Optional)')}
                   </label>
                   <input
@@ -348,14 +348,14 @@ export default function GraduatedStudentsPage() {
                     value={remarks}
                     onChange={(e) => setRemarks(e.target.value)}
                     placeholder={t('e.g. Convocation Batch 2026')}
-                    className="w-full px-3 py-1.5 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white"
+                    className="w-full px-3 py-1.5 rounded bg-bg-subtle bg-surface border border-border text-fg"
                   />
                 </div>
               </div>
 
-              <div className="border border-slate-200 dark:border-slate-800 rounded overflow-x-auto">
+              <div className="border border-border rounded overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-[10px] font-semibold uppercase text-slate-500">
+                  <thead className="bg-bg-subtle bg-surface-hover border-b border-border text-[10px] font-semibold uppercase text-fg-subtle">
                     <tr>
                       <th className="py-2 px-3 w-8">
                         <input
@@ -374,10 +374,10 @@ export default function GraduatedStudentsPage() {
                       {cfg.use_semester && <th className="py-2 px-3">{cfg.labels?.semester || 'Semester'}</th>}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <tbody className="divide-y divide-border">
                     {candidates.length === 0 ? (
                       <tr>
-                        <td colSpan={7} className="py-8 text-center text-slate-500">
+                        <td colSpan={7} className="py-8 text-center text-fg-subtle">
                           {t('No students matched the selected academic filters.')}
                         </td>
                       </tr>
@@ -385,7 +385,7 @@ export default function GraduatedStudentsPage() {
                       candidates.map((stu: any) => {
                         const checked = selectedIds.includes(Number(stu.id));
                         return (
-                          <tr key={stu.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                          <tr key={stu.id} className="hover:bg-bg-subtle hover:bg-surface-hover">
                             <td className="py-2 px-3">
                               <input
                                 type="checkbox"
@@ -399,14 +399,14 @@ export default function GraduatedStudentsPage() {
                                 }
                               />
                             </td>
-                            <td className="py-2 px-3 font-semibold text-slate-900 dark:text-white">{stu.name || 'Student'}</td>
-                            <td className="py-2 px-3 font-mono text-slate-600 dark:text-slate-300">
+                            <td className="py-2 px-3 font-semibold text-fg">{stu.name || 'Student'}</td>
+                            <td className="py-2 px-3 font-mono text-fg-muted">
                               {stu.registration_no || '—'} {stu.roll_no ? `(#${stu.roll_no})` : ''}
                             </td>
-                            {cfg.use_department && <td className="py-2 px-3 text-slate-600 dark:text-slate-400">{stu.department_name || '—'}</td>}
-                            {cfg.use_class && <td className="py-2 px-3 text-slate-600 dark:text-slate-400">{stu.class_name || '—'}</td>}
-                            {cfg.use_session && <td className="py-2 px-3 text-slate-600 dark:text-slate-400">{stu.session_name || '—'}</td>}
-                            {cfg.use_semester && <td className="py-2 px-3 text-slate-600 dark:text-slate-400">{stu.semester_name || '—'}</td>}
+                            {cfg.use_department && <td className="py-2 px-3 text-fg-muted text-fg-subtle">{stu.department_name || '—'}</td>}
+                            {cfg.use_class && <td className="py-2 px-3 text-fg-muted text-fg-subtle">{stu.class_name || '—'}</td>}
+                            {cfg.use_session && <td className="py-2 px-3 text-fg-muted text-fg-subtle">{stu.session_name || '—'}</td>}
+                            {cfg.use_semester && <td className="py-2 px-3 text-fg-muted text-fg-subtle">{stu.semester_name || '—'}</td>}
                           </tr>
                         );
                       })
@@ -416,13 +416,13 @@ export default function GraduatedStudentsPage() {
               </div>
 
               <div className="flex items-center justify-between pt-2">
-                <span className="text-xs text-slate-500">
+                <span className="text-xs text-fg-subtle">
                   {selectedIds.length} {t('student(s) selected')}
                 </span>
                 <button
                   type="submit"
                   disabled={submittingMark || selectedIds.length === 0}
-                  className="px-4 py-2 rounded bg-primary hover:bg-primary-dark text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                  className="px-4 py-2 rounded bg-primary hover:bg-primary-dark text-light text-xs font-semibold cursor-pointer disabled:opacity-50"
                 >
                   {submittingMark ? t('Saving...') : t('Mark Selected as Graduated')}
                 </button>
@@ -431,23 +431,23 @@ export default function GraduatedStudentsPage() {
           )}
         </div>
       ) : (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+        <div className="bg-surface border border-border rounded p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <div className="relative">
-                <FiSearch className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                <FiSearch className="w-3.5 h-3.5 text-fg-subtle absolute left-2.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder={t('Search name, reg no...')}
-                  className="pl-8 pr-3 py-1.5 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white"
+                  className="pl-8 pr-3 py-1.5 rounded bg-bg-subtle bg-surface border border-border text-fg"
                 />
               </div>
               <select
                 value={loginFilter}
                 onChange={(e) => setLoginFilter(e.target.value)}
-                className="px-3 py-1.5 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 cursor-pointer"
+                className="px-3 py-1.5 rounded bg-bg-subtle bg-surface border border-border text-fg cursor-pointer"
               >
                 <option value="all">{t('All Login States')}</option>
                 <option value="active">{t('Active Access')}</option>
@@ -457,7 +457,7 @@ export default function GraduatedStudentsPage() {
               <select
                 value={yearFilter}
                 onChange={(e) => setYearFilter(e.target.value)}
-                className="px-3 py-1.5 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 cursor-pointer"
+                className="px-3 py-1.5 rounded bg-bg-subtle bg-surface border border-border text-fg cursor-pointer"
               >
                 <option value="all">{t('All Graduation Years')}</option>
                 {yearsList.map((yr) => (
@@ -468,7 +468,7 @@ export default function GraduatedStudentsPage() {
             <button
               type="button"
               onClick={loadGraduates}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-border text-xs text-fg-muted hover:bg-bg-subtle hover:bg-surface-hover cursor-pointer"
             >
               <FiRefreshCw className="w-3.5 h-3.5" />
               <span>{t('Refresh')}</span>
@@ -480,13 +480,13 @@ export default function GraduatedStudentsPage() {
               <div className="loader loader-sm" />
             </div>
           ) : graduates.length === 0 ? (
-            <div className="py-10 text-center text-xs text-slate-500">
+            <div className="py-10 text-center text-xs text-fg-subtle">
               {t('No graduated student records yet. Switch to "Mark Graduated" to record graduating cohorts.')}
             </div>
           ) : (
-            <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded">
+            <div className="overflow-x-auto border border-border rounded">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-[10px] font-semibold uppercase text-slate-500">
+                <thead className="bg-bg-subtle bg-surface-hover border-b border-border text-[10px] font-semibold uppercase text-fg-subtle">
                   <tr>
                     <th className="py-2.5 px-3">{t('Graduate Name')}</th>
                     <th className="py-2.5 px-3">{t('Academic Cohort')}</th>
@@ -495,7 +495,7 @@ export default function GraduatedStudentsPage() {
                     <th className="py-2.5 px-3 text-right">{t('Actions')}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody className="divide-y divide-border">
                   {graduates.map((g: any) => {
                     const isEditing = editingRowId === g.id;
                     const isRemoving = confirmRemoveId === g.id;
@@ -508,19 +508,19 @@ export default function GraduatedStudentsPage() {
 
                     return (
                       <React.Fragment key={g.id}>
-                        <tr className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30">
+                        <tr className="hover:bg-bg-subtle hover:bg-surface-hover">
                           <td className="py-2.5 px-3">
-                            <div className="font-semibold text-slate-900 dark:text-white">{g.student_name}</div>
-                            <div className="text-[11px] font-mono text-slate-500">
+                            <div className="font-semibold text-fg">{g.student_name}</div>
+                            <div className="text-[11px] font-mono text-fg-subtle">
                               {g.registration_no || '—'}{g.roll_no ? ` • Roll ${g.roll_no}` : ''}
                             </div>
                           </td>
-                          <td className="py-2.5 px-3 text-slate-600 dark:text-slate-300">
+                          <td className="py-2.5 px-3 text-fg-muted">
                             {dims.length > 0 ? dims.join(' | ') : 'General'}
                           </td>
                           <td className="py-2.5 px-3">
-                            <div className="font-semibold text-slate-800 dark:text-slate-200">{g.graduation_year}</div>
-                            <div className="text-[11px] text-slate-500">{String(g.graduation_date || '').slice(0, 10)}</div>
+                            <div className="font-semibold text-fg">{g.graduation_year}</div>
+                            <div className="text-[11px] text-fg-subtle">{String(g.graduation_date || '').slice(0, 10)}</div>
                             <div className="flex flex-wrap gap-1 mt-1">
                               {g.certificate_no && <span className="font-mono text-[10px] px-1.5 py-0.2 rounded bg-primary/10 text-primary">Cert #{g.certificate_no}</span>}
                               {g.testimonial_no && <span className="font-mono text-[10px] px-1.5 py-0.2 rounded bg-secondary/10 text-secondary">Test #{g.testimonial_no}</span>}
@@ -539,7 +539,7 @@ export default function GraduatedStudentsPage() {
                               </span>
                             )}
                             {g.login_allowed_until && (
-                              <div className="text-[10px] text-slate-500 mt-0.5 flex items-center gap-1">
+                              <div className="text-[10px] text-fg-subtle mt-0.5 flex items-center gap-1">
                                 <FiClock className="w-3 h-3" />
                                 <span>Until {String(g.login_allowed_until).slice(0, 10)}</span>
                               </div>
@@ -554,7 +554,7 @@ export default function GraduatedStudentsPage() {
                             </Link>
                             <Link
                               href={tenantUrl('/staff-panel/testimonials')}
-                              className="inline-flex items-center px-2 py-1 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-[11px] hover:bg-slate-100 dark:hover:bg-slate-800"
+                              className="inline-flex items-center px-2 py-1 rounded border border-border text-fg-muted text-[11px] hover:bg-surface-muted hover:bg-surface-hover"
                             >
                               {t('Testimonial')}
                             </Link>
@@ -571,7 +571,7 @@ export default function GraduatedStudentsPage() {
                                   setEditRemarks(g.remarks || '');
                                 }
                               }}
-                              className="inline-flex items-center gap-1 px-2 py-1 rounded border border-slate-200 dark:border-slate-700 text-[11px] text-slate-700 dark:text-slate-300 hover:border-primary hover:text-primary cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded border border-border text-[11px] text-fg-muted hover:border-primary hover:text-primary cursor-pointer"
                             >
                               <FiEdit2 className="w-3 h-3" />
                               <span>{t('Limit')}</span>
@@ -581,14 +581,14 @@ export default function GraduatedStudentsPage() {
                                 <button
                                   type="button"
                                   onClick={() => handleRemoveGraduation(g.id)}
-                                  className="px-2 py-1 rounded bg-secondary text-white text-[11px] font-semibold cursor-pointer"
+                                  className="px-2 py-1 rounded bg-secondary text-light text-[11px] font-semibold cursor-pointer"
                                 >
                                   {t('Confirm')}
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => setConfirmRemoveId(null)}
-                                  className="px-2 py-1 rounded border border-slate-300 text-[11px] cursor-pointer"
+                                  className="px-2 py-1 rounded border border-border text-[11px] cursor-pointer"
                                 >
                                   {t('Cancel')}
                                 </button>
@@ -605,24 +605,24 @@ export default function GraduatedStudentsPage() {
                           </td>
                         </tr>
                         {isEditing && (
-                          <tr className="bg-slate-50/80 dark:bg-slate-800/40">
+                          <tr className="bg-bg-subtle bg-surface-hover">
                             <td colSpan={5} className="p-3">
                               <div className="flex flex-wrap items-end gap-2.5 text-xs">
                                 <div>
-                                  <label className="block text-[10px] font-semibold text-slate-500 uppercase mb-1">{t('Graduation Date')}</label>
+                                  <label className="block text-[10px] font-semibold text-fg-subtle uppercase mb-1">{t('Graduation Date')}</label>
                                   <input
                                     type="date"
                                     value={editGradDate}
                                     onChange={(e) => setEditGradDate(e.target.value)}
-                                    className="px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                                    className="px-2.5 py-1 rounded border border-border bg-surface"
                                   />
                                 </div>
                                 <div>
-                                  <label className="block text-[10px] font-semibold text-slate-500 uppercase mb-1">{t('Login Limit')}</label>
+                                  <label className="block text-[10px] font-semibold text-fg-subtle uppercase mb-1">{t('Login Limit')}</label>
                                   <select
                                     value={editPreset}
                                     onChange={(e) => setEditPreset(e.target.value)}
-                                    className="px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 cursor-pointer"
+                                    className="px-2.5 py-1 rounded border border-border bg-surface cursor-pointer"
                                   >
                                     {LOGIN_PRESETS.map((p) => (
                                       <option key={p.value} value={p.value}>{p.label}</option>
@@ -631,36 +631,36 @@ export default function GraduatedStudentsPage() {
                                 </div>
                                 {editPreset === 'custom_date' && (
                                   <div>
-                                    <label className="block text-[10px] font-semibold text-slate-500 uppercase mb-1">{t('Expiry Date')}</label>
+                                    <label className="block text-[10px] font-semibold text-fg-subtle uppercase mb-1">{t('Expiry Date')}</label>
                                     <input
                                       type="date"
                                       value={editCustomDate}
                                       onChange={(e) => setEditCustomDate(e.target.value)}
-                                      className="px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                                      className="px-2.5 py-1 rounded border border-border bg-surface"
                                     />
                                   </div>
                                 )}
                                 <div className="flex-1 min-w-[160px]">
-                                  <label className="block text-[10px] font-semibold text-slate-500 uppercase mb-1">{t('Remarks')}</label>
+                                  <label className="block text-[10px] font-semibold text-fg-subtle uppercase mb-1">{t('Remarks')}</label>
                                   <input
                                     type="text"
                                     value={editRemarks}
                                     onChange={(e) => setEditRemarks(e.target.value)}
-                                    className="w-full px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                                    className="w-full px-2.5 py-1 rounded border border-border bg-surface"
                                   />
                                 </div>
                                 <button
                                   type="button"
                                   disabled={savingEdit}
                                   onClick={() => handleSaveInlineEdit(g)}
-                                  className="px-3 py-1 rounded bg-primary text-white font-semibold cursor-pointer disabled:opacity-50"
+                                  className="px-3 py-1 rounded bg-primary text-light font-semibold cursor-pointer disabled:opacity-50"
                                 >
                                   {savingEdit ? t('Saving...') : t('Save')}
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => setEditingRowId(null)}
-                                  className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 cursor-pointer"
+                                  className="px-2.5 py-1 rounded border border-border text-fg-muted cursor-pointer"
                                 >
                                   {t('Cancel')}
                                 </button>

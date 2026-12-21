@@ -35,7 +35,7 @@ export default function SemestersPage() {
   const fetchSemesters = useCallback(async (silent = false) => {
     try {
       if (!silent) setLoading(true);
-      const res = await fetch(`/api/${domain}/staff/panel/semesters`);
+      const res = await fetch(`/api/${domain}/staff-panel/semesters`);
       const data = await res.json();
       if (data.success) {
         setSemesters(data.semesters || []);
@@ -114,7 +114,7 @@ export default function SemestersPage() {
     try {
       setSubmitting(true);
       setErrorMsg('');
-      const res = await fetch(`/api/${domain}/staff/panel/semesters`, {
+      const res = await fetch(`/api/${domain}/staff-panel/semesters`, {
         method: editingSemester ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(editingSemester ? { ...formData, id: editingSemester.id } : formData),
@@ -138,7 +138,7 @@ export default function SemestersPage() {
   const handleDelete = async (id: any) => {
     try {
       setDeletingId(id);
-      const res = await fetch(`/api/${domain}/staff/panel/semesters?id=${id}`, { method: 'DELETE' });
+      const res = await fetch(`/api/${domain}/staff-panel/semesters?id=${id}`, { method: 'DELETE' });
       const data = await res.json();
       if (data.success) {
         setDeleteConfirmId(null);
@@ -168,14 +168,14 @@ export default function SemestersPage() {
 
   if (isLocked) {
     return (
-      <div className="w-full max-w-xl mx-auto my-8 p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded text-center space-y-3 shadow-2xs">
-        <h2 className="text-sm font-semibold text-slate-900 dark:text-white">{semesterLabel} {t("Module Disabled")}</h2>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
+      <div className="w-full max-w-xl mx-auto my-8 p-6 bg-surface border border-border rounded text-center space-y-3">
+        <h2 className="text-sm font-semibold text-fg">{semesterLabel} {t("Module Disabled")}</h2>
+        <p className="text-xs text-fg-subtle">
           {t("The")}{' '}{semesterLabel} dimension is currently turned off in Education System settings. Enable it in Academic Hierarchy to manage semesters.
         </p>
         <Link
           href={`/${domain}/staff-panel/system`}
-          className="inline-flex items-center px-3.5 py-1.5 rounded bg-primary hover:bg-primary-dark text-white text-xs font-medium"
+          className="inline-flex items-center px-3.5 py-1.5 rounded bg-primary hover:bg-primary-dark text-light text-xs font-medium"
         >
           {t("Configure Education System")}</Link>
       </div>
@@ -184,18 +184,18 @@ export default function SemestersPage() {
 
   return (
     <div className="w-full space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-3">
         <div>
-          <h1 className="text-lg font-bold text-slate-900 dark:text-white">
+          <h1 className="text-lg font-bold text-fg">
             {t("Academic")}{' '}{semesterLabel}s
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-fg-subtle">
             {t("Configure academic semesters and term cycles used across subjects, admissions, students, exams, and education fees.")}</p>
         </div>
         {permissions.canCreate && !isFormOpen && (
           <button
             onClick={openCreateForm}
-            className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-white transition cursor-pointer shadow-2xs self-start sm:self-center"
+            className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-light transition cursor-pointer self-start sm:self-center"
           >
             {t("Create")}{' '}{semesterLabel}
           </button>
@@ -203,18 +203,18 @@ export default function SemestersPage() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">
+        <div className="bg-surface border border-border rounded-xl p-3.5">
+          <p className="text-[10px] uppercase font-bold text-fg-subtle tracking-wider">
             {t("Total")}{' '}{semesterLabel}s
           </p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">{semesters.length}</span>
-            <span className="text-[11px] font-medium text-slate-500">{t("Configured Terms")}</span>
+            <span className="text-xl font-bold text-fg font-mono">{semesters.length}</span>
+            <span className="text-[11px] font-medium text-fg-subtle">{t("Configured Terms")}</span>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">{t("Active")}</p>
+        <div className="bg-surface border border-border rounded-xl p-3.5">
+          <p className="text-[10px] uppercase font-bold text-fg-subtle tracking-wider">{t("Active")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-primary font-mono">
               {semesters.filter((s: any) => s.status === 'active').length}
@@ -223,14 +223,14 @@ export default function SemestersPage() {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">
+        <div className="bg-surface border border-border rounded-xl p-3.5">
+          <p className="text-[10px] uppercase font-bold text-fg-subtle tracking-wider">
             {t("Upcoming / Archived")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-secondary font-mono">
               {semesters.filter((s: any) => s.status !== 'active').length}
             </span>
-            <span className="text-[11px] font-medium text-slate-500">{t("Other Cycles")}</span>
+            <span className="text-[11px] font-medium text-fg-subtle">{t("Other Cycles")}</span>
           </div>
         </div>
       </div>
@@ -251,25 +251,25 @@ export default function SemestersPage() {
       )}
 
       {deleteConfirmId && (
-        <div className="p-4 rounded-xl bg-secondary/10 border border-secondary/30 text-slate-900 dark:text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="p-4 rounded-xl bg-secondary/10 border border-secondary/30 text-fg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <p className="text-xs font-bold text-secondary">
               {t("Confirm Deleting")}{' '}{semesterLabel}: {semesters.find((s: any) => s.id === deleteConfirmId)?.name || `#${deleteConfirmId}`}?
             </p>
-            <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">
+            <p className="text-[11px] text-fg-muted mt-0.5">
               {t("Students, subjects, and fee rules linked to this")}{' '}{semesterLabel.toLowerCase()} will have their semester reference cleared.
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => setDeleteConfirmId(null)}
-              className="px-3 py-1.5 rounded-lg text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 cursor-pointer"
+              className="px-3 py-1.5 rounded-lg text-xs border border-border text-fg-muted hover:bg-surface hover:bg-surface-hover cursor-pointer"
             >
               {t("Cancel")}</button>
             <button
               onClick={() => handleDelete(deleteConfirmId)}
               disabled={deletingId === deleteConfirmId}
-              className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-secondary hover:bg-secondary-dark text-white cursor-pointer disabled:opacity-50 min-w-[100px] flex items-center justify-center"
+              className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-secondary hover:bg-secondary-dark text-light cursor-pointer disabled:opacity-50 min-w-[100px] flex items-center justify-center"
             >
               {deletingId === deleteConfirmId ? <div className="loader loader-xs loader-white" /> : 'Confirm Delete'}
             </button>
@@ -278,14 +278,14 @@ export default function SemestersPage() {
       )}
 
       {isFormOpen && (
-        <div ref={formSectionRef} className="bg-white dark:bg-slate-900 border border-primary/30 rounded-xl p-4 shadow-2xs space-y-4">
-          <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-slate-800">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+        <div ref={formSectionRef} className="bg-surface border border-primary/30 rounded-xl p-4 space-y-4">
+          <div className="flex items-center justify-between pb-2.5 border-b border-border">
+            <h3 className="text-sm font-semibold text-fg">
               {editingSemester ? `Edit ${semesterLabel}: ${editingSemester.name}` : `Create New ${semesterLabel}`}
             </h3>
             <button
               onClick={closeForm}
-              className="text-xs text-slate-400 hover:text-slate-700 dark:hover:text-white px-2 py-0.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              className="text-xs text-fg-subtle hover:text-fg-muted hover:text-fg px-2 py-0.5 rounded hover:bg-surface-muted hover:bg-surface-hover cursor-pointer"
             >
               {t("Close")}</button>
           </div>
@@ -293,7 +293,7 @@ export default function SemestersPage() {
           <form onSubmit={handleFormSubmit} className="space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-fg-subtle mb-1">
                   {semesterLabel} {t("Name")}{' '}<span className="text-secondary">*</span>
                 </label>
                 <input
@@ -301,14 +301,14 @@ export default function SemestersPage() {
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   placeholder="e.g. 1st Semester / Fall 2026"
-                  className="w-full text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
+                  className="w-full text-xs px-3 py-1.5 rounded-lg border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary"
                   required
                   autoFocus
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-fg-subtle mb-1">
                   Code (Optional)
                 </label>
                 <input
@@ -316,29 +316,29 @@ export default function SemestersPage() {
                   value={formData.code}
                   onChange={(e) => setFormData({ ...formData, code: e.target.value })}
                   placeholder={t("e.g. SEM-01")}
-                  className="w-full text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono focus:outline-hidden focus:ring-1 focus:ring-primary"
+                  className="w-full text-xs px-3 py-1.5 rounded-lg border border-border bg-surface bg-surface-hover text-fg font-mono focus:outline-hidden focus:ring-1 focus:ring-primary"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-fg-subtle mb-1">
                   {t("Order No")}</label>
                 <input
                   type="number"
                   min="1"
                   value={formData.order_no}
                   onChange={(e) => setFormData({ ...formData, order_no: e.target.value })}
-                  className="w-full text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono focus:outline-hidden focus:ring-1 focus:ring-primary"
+                  className="w-full text-xs px-3 py-1.5 rounded-lg border border-border bg-surface bg-surface-hover text-fg font-mono focus:outline-hidden focus:ring-1 focus:ring-primary"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-fg-subtle mb-1">
                   {t("Status")}</label>
                 <select
                   value={formData.status}
                   onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                  className="w-full text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer"
+                  className="w-full text-xs px-3 py-1.5 rounded-lg border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer"
                 >
                   <option value="active">{t("Active")}</option>
                   <option value="upcoming">{t("Upcoming")}</option>
@@ -349,27 +349,27 @@ export default function SemestersPage() {
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-fg-subtle mb-1">
                 {t("Description / Remarks")}</label>
               <input
                 type="text"
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                className="w-full text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
+                className="w-full text-xs px-3 py-1.5 rounded-lg border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary"
               />
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
               <button
                 type="button"
                 onClick={closeForm}
-                className="px-3.5 py-1.5 rounded-lg text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                className="px-3.5 py-1.5 rounded-lg text-xs border border-border text-fg-muted hover:bg-bg-subtle hover:bg-surface-hover cursor-pointer"
               >
                 {t("Cancel")}</button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-white transition cursor-pointer disabled:opacity-50 min-w-[110px] flex items-center justify-center"
+                className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-light transition cursor-pointer disabled:opacity-50 min-w-[110px] flex items-center justify-center"
               >
                 {submitting ? <div className="loader loader-xs loader-white" /> : editingSemester ? `Update ${semesterLabel}` : `Save ${semesterLabel}`}
               </button>
@@ -378,8 +378,8 @@ export default function SemestersPage() {
         </div>
       )}
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-2xs space-y-4">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-2.5 pb-3 border-b border-slate-100 dark:border-slate-800">
+      <div className="bg-surface border border-border rounded-xl p-4 space-y-4">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-2.5 pb-3 border-b border-border">
           <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
             <input
               type="text"
@@ -387,12 +387,12 @@ export default function SemestersPage() {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder={`Search ${semesterLabel.toLowerCase()} name or code...`}
-              className="w-full sm:w-64 text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
+              className="w-full sm:w-64 text-xs px-3 py-1.5 rounded-lg border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary"
             />
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden cursor-pointer"
+              className="text-xs px-2.5 py-1.5 rounded-lg border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden cursor-pointer"
             >
               <option value="all">{t("All Status")}</option>
               <option value="active">{t("Active")}</option>
@@ -403,15 +403,15 @@ export default function SemestersPage() {
           </div>
           <button
             onClick={() => fetchSemesters(false)}
-            className="px-3 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer self-end md:self-auto"
+            className="px-3 py-1.5 text-xs rounded-lg border border-border text-fg-muted hover:bg-bg-subtle hover:bg-surface-hover cursor-pointer self-end md:self-auto"
           >
             {t("Refresh")}</button>
         </div>
 
-        <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
+        <div className="overflow-x-auto border border-border rounded-lg">
           <table className="w-full text-left border-collapse text-xs whitespace-nowrap">
             <thead>
-              <tr className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-bold uppercase text-[10px] tracking-wider">
+              <tr className="bg-bg-subtle bg-surface-hover border-b border-border text-fg-subtle font-bold uppercase text-[10px] tracking-wider">
                 <th className="py-2.5 px-3">{t("Order")}</th>
                 <th className="py-2.5 px-3">{semesterLabel} {t("Name")}</th>
                 <th className="py-2.5 px-3">{t("Code")}</th>
@@ -421,7 +421,7 @@ export default function SemestersPage() {
                 <th className="py-2.5 px-3 text-right">{t("Actions")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+            <tbody className="divide-y divide-border">
               {loading ? (
                 <tr>
                   <td colSpan={7} className="py-10 text-center">
@@ -430,22 +430,22 @@ export default function SemestersPage() {
                 </tr>
               ) : filteredSemesters.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-10 text-center text-slate-400">
+                  <td colSpan={7} className="py-10 text-center text-fg-subtle">
                     {t("No")}{' '}{semesterLabel.toLowerCase()} {t("records found.")}</td>
                 </tr>
               ) : (
                 filteredSemesters.map((sem: any) => (
-                  <tr key={sem.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
-                    <td className="py-2.5 px-3 font-mono text-slate-500">#{sem.order_no ?? 1}</td>
-                    <td className="py-2.5 px-3 font-semibold text-slate-900 dark:text-white">
+                  <tr key={sem.id} className="hover:bg-bg-subtle hover:bg-surface-hover transition-colors">
+                    <td className="py-2.5 px-3 font-mono text-fg-subtle">#{sem.order_no ?? 1}</td>
+                    <td className="py-2.5 px-3 font-semibold text-fg">
                       {sem.name}
                       {sem.description && (
-                        <p className="text-[11px] font-normal text-slate-400 truncate max-w-xs">{sem.description}</p>
+                        <p className="text-[11px] font-normal text-fg-subtle truncate max-w-xs">{sem.description}</p>
                       )}
                     </td>
-                    <td className="py-2.5 px-3 font-mono text-slate-600 dark:text-slate-300">{sem.code || '—'}</td>
-                    <td className="py-2.5 px-3 font-mono text-slate-700 dark:text-slate-300">{sem.student_count || 0}</td>
-                    <td className="py-2.5 px-3 font-mono text-slate-700 dark:text-slate-300">{sem.subject_count || 0}</td>
+                    <td className="py-2.5 px-3 font-mono text-fg-muted">{sem.code || '—'}</td>
+                    <td className="py-2.5 px-3 font-mono text-fg-muted">{sem.student_count || 0}</td>
+                    <td className="py-2.5 px-3 font-mono text-fg-muted">{sem.subject_count || 0}</td>
                     <td className="py-2.5 px-3">
                       <span
                         className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border ${
@@ -462,7 +462,7 @@ export default function SemestersPage() {
                         {permissions.canEdit && (
                           <button
                             onClick={() => openEditForm(sem)}
-                            className="px-2 py-1 rounded text-slate-600 hover:text-primary hover:bg-primary/10 cursor-pointer"
+                            className="px-2 py-1 rounded text-fg-muted hover:text-primary hover:bg-primary/10 cursor-pointer"
                           >
                             {t("Edit")}</button>
                         )}

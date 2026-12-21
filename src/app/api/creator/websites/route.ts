@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import crypto from "node:crypto";
 import dns from "node:dns/promises";
 import slugify from "slugify";
-import pool, { queryDb } from "../../../../../lib/database/db";
-import { getCreatorSession, invalidateWebsiteCache } from "../../../../../lib/middleware/creator";
+import pool, { queryDb } from "src/lib/database/db";
+import { getCreatorSession, invalidateWebsiteCache } from "src/lib/middleware/creator";
 import { getPackageModulesBundle } from "src/lib/modules/packageModulesService";
 import {
   BASE_DOMAIN,
@@ -11,20 +11,20 @@ import {
   CUSTOM_DOMAIN_CNAME_TARGET,
   CUSTOM_DOMAIN_A_TARGET,
   JWT_SECRET,
-} from "../../../../../lib/database/secret";
-import { uploadImage, deleteImage, uploadPdf } from "../../../../../lib/database/cloudinary";
+} from "src/lib/database/secret";
+import { uploadImage, deleteImage, uploadPdf } from "src/lib/database/cloudinary";
 import {
   ensureLifecycleSynced,
   isSubscriptionActiveRecord,
   scheduleWebsiteDeletion,
   cancelWebsiteDeletion,
-} from "../../../../../lib/database/websiteLifecycle";
+} from "src/lib/database/websiteLifecycle";
 import { checkDomainAvailability, checkCustomDomainAvailability } from "./check-domain/route";
-import { buildAcademicConfigPayload } from "../../../../../lib/modules/academicConfig";
-import { setWebsiteContextCache } from "../../../../../lib/redis/redisClient";
-import { normalizeWebsiteFont } from "../../../../../lib/themes/fonts";
-import { ensureWebsiteCustomThemeExtracted } from "../../../../../lib/themes/themeService";
-import { normalizeLocale } from "../../../../../lib/i18n/dictionaries";
+import { buildAcademicConfigPayload } from "src/lib/modules/academicConfig";
+import { setWebsiteContextCache } from "src/lib/redis/redisClient";
+import { normalizeWebsiteFont } from "src/lib/themes/fonts";
+import { ensureWebsiteCustomThemeExtracted } from "src/lib/themes/themeService";
+import { normalizeLocale } from "src/lib/i18n/dictionaries";
 
 export const dynamic = "force-dynamic";
 
@@ -1368,7 +1368,7 @@ export async function handleWebsitesAction(body: any, sessionCreator: any, reque
       websiteId: Number(newWebsite.id),
       creatorId,
       themeId: requestedThemeId,
-    }).catch((err) => console.warn("Initial custom theme extraction failed:", err?.message || err));
+    }).catch((err: any) => console.warn("Initial custom theme extraction failed:", err?.message || err));
     await setWebsiteContextCache({
       websiteId: newWebsite.id,
       academicConfig,
@@ -2421,7 +2421,7 @@ export async function seedWebsiteDefaults(
          VALUES ($1, $2, $3, $4, CURRENT_DATE, TRUE)
          ON CONFLICT (website_id, slug) DO NOTHING`,
         [websiteId, noticeTitle, noticeSlug, noticeDesc]
-      ).catch((innerErr) => console.error("Warning seeding default welcome notice:", innerErr));
+      ).catch((innerErr: any) => console.error("Warning seeding default welcome notice:", innerErr));
     }
   } catch (err: any) {
     console.error("Error seeding website defaults:", err);

@@ -119,7 +119,7 @@ function ModuleThemePreviewFallback({
     const phone = tenantCtx?.website?.contact_phone || '+880 1700-000000';
     const email = tenantCtx?.website?.contact_email || 'admissions@campus.edu';
     const address = tenantCtx?.website?.address || '120 Academic Avenue, Knowledge Park';
-    const cardCls = `bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs ${cardStyleInfo.cardClassName}`;
+    const cardCls = `bg-surface dark:bg-surface-muted border border-border border-border rounded-2xl p-6 shadow-xs ${cardStyleInfo.cardClassName}`;
 
     if (moduleKey === 'admission') {
         const circulars = [
@@ -128,14 +128,14 @@ function ModuleThemePreviewFallback({
         ];
         return (
             <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-                <div className="space-y-2 border-b border-slate-200 dark:border-slate-800 pb-6">
+                <div className="space-y-2 border-b border-border pb-6">
                     <span className="text-[11px] uppercase tracking-[0.2em] font-bold text-primary">{t('Admissions Hub')}</span>
-                    <h1 className="text-3xl font-sans font-bold text-slate-900 dark:text-white">{customTitle || t('Campus Admissions & Enrollment')}</h1>
-                    <p className="text-sm text-slate-600 dark:text-slate-400 max-w-2xl">{customSubtitle || t('Explore open admission circulars, apply online, download admit cards, and verify published merit results.')}</p>
+                    <h1 className="text-3xl font-sans font-bold text-fg">{customTitle || t('Campus Admissions & Enrollment')}</h1>
+                    <p className="text-sm text-fg-muted text-fg-subtle max-w-2xl">{customSubtitle || t('Explore open admission circulars, apply online, download admit cards, and verify published merit results.')}</p>
                     <div className="flex flex-wrap gap-2 pt-2">
-                        <Link href={resolveHref('/admission/apply')} className="px-4 py-2 rounded-xl bg-primary text-white text-xs font-semibold">{t('Apply Online')}</Link>
-                        <Link href={resolveHref('/admission/admit-card')} className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold">{t('Admit Card')}</Link>
-                        <Link href={resolveHref('/admission/results')} className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold">{t('Merit Results')}</Link>
+                        <Link href={resolveHref('/admission/apply')} className="px-4 py-2 rounded-xl bg-primary text-light text-xs font-semibold">{t('Apply Online')}</Link>
+                        <Link href={resolveHref('/admission/admit-card')} className="px-4 py-2 rounded-xl border border-border text-xs font-semibold">{t('Admit Card')}</Link>
+                        <Link href={resolveHref('/admission/results')} className="px-4 py-2 rounded-xl border border-border text-xs font-semibold">{t('Merit Results')}</Link>
                     </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -143,14 +143,14 @@ function ModuleThemePreviewFallback({
                         <div key={idx} className={cardCls} style={cardStyleInfo.cardStyle}>
                             <div className="flex items-center justify-between gap-2 mb-2">
                                 <span className="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-primary/10 text-primary">{t('Open Circular')}</span>
-                                <span className="text-xs font-mono text-slate-500">{c.seats} Seats</span>
+                                <span className="text-xs font-mono text-fg-subtle">{c.seats} Seats</span>
                             </div>
-                            <h3 className="text-base font-semibold text-slate-900 dark:text-white">{c.title}</h3>
-                            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                            <h3 className="text-base font-semibold text-fg">{c.title}</h3>
+                            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-fg-subtle">
                                 <span>{t('Deadline')}: {c.deadline}</span>
                                 <span className="font-semibold text-secondary">{c.fee}</span>
                             </div>
-                            <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                            <div className="mt-4 pt-3 border-t border-border flex items-center justify-between">
                                 <Link href={resolveHref('/admission/apply')} className="text-xs font-semibold text-primary inline-flex items-center gap-1 hover:underline">
                                     <span>{t('Submit Application')}</span>
                                     <FiArrowRight className="w-3.5 h-3.5" />
@@ -169,35 +169,35 @@ function ModuleThemePreviewFallback({
             <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
                 <div className="space-y-1">
                     <span className="text-[11px] uppercase tracking-[0.2em] font-bold text-primary">{isHostel ? t('Residential Application') : t('Online Admission Form')}</span>
-                    <h1 className="text-2xl sm:text-3xl font-sans font-bold text-slate-900 dark:text-white">
+                    <h1 className="text-2xl sm:text-3xl font-sans font-bold text-fg">
                         {customTitle || (isHostel ? t('Apply for Campus Hostel Seat') : t('Submit Admission Application'))}
                     </h1>
-                    <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+                    <p className="text-xs sm:text-sm text-fg-muted text-fg-subtle">
                         {customSubtitle || t('Interactive student form connected to campus admission records in live deployment.')}
                     </p>
                 </div>
                 <div className={cardCls} style={cardStyleInfo.cardStyle}>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                         <div className="space-y-1">
-                            <label className="font-semibold text-slate-700 dark:text-slate-300">{t('Full Name')}</label>
-                            <input readOnly value="Amina Rahman" className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950" />
+                            <label className="font-semibold text-fg-muted">{t('Full Name')}</label>
+                            <input readOnly value="Amina Rahman" className="w-full px-3 py-2 rounded-xl border border-border bg-bg-subtle bg-surface" />
                         </div>
                         <div className="space-y-1">
-                            <label className="font-semibold text-slate-700 dark:text-slate-300">{isHostel ? t('Student ID') : t('Applicant Email')}</label>
-                            <input readOnly value={isHostel ? 'STD-2026-0142' : 'applicant@example.edu'} className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950" />
+                            <label className="font-semibold text-fg-muted">{isHostel ? t('Student ID') : t('Applicant Email')}</label>
+                            <input readOnly value={isHostel ? 'STD-2026-0142' : 'applicant@example.edu'} className="w-full px-3 py-2 rounded-xl border border-border bg-bg-subtle bg-surface" />
                         </div>
                         <div className="space-y-1">
-                            <label className="font-semibold text-slate-700 dark:text-slate-300">{isHostel ? t('Preferred Residence Hall') : t('Target Program / Class')}</label>
-                            <input readOnly value={isHostel ? 'North Scholar Hall' : 'Science — Grade XI'} className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950" />
+                            <label className="font-semibold text-fg-muted">{isHostel ? t('Preferred Residence Hall') : t('Target Program / Class')}</label>
+                            <input readOnly value={isHostel ? 'North Scholar Hall' : 'Science — Grade XI'} className="w-full px-3 py-2 rounded-xl border border-border bg-bg-subtle bg-surface" />
                         </div>
                         <div className="space-y-1">
-                            <label className="font-semibold text-slate-700 dark:text-slate-300">{t('Guardian Phone')}</label>
-                            <input readOnly value="+880 1700-112233" className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950" />
+                            <label className="font-semibold text-fg-muted">{t('Guardian Phone')}</label>
+                            <input readOnly value="+880 1700-112233" className="w-full px-3 py-2 rounded-xl border border-border bg-bg-subtle bg-surface" />
                         </div>
                     </div>
-                    <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
-                        <span className="text-[11px] text-slate-500">{t('Preview mode — form submission activates on live campus domain')}</span>
-                        <button type="button" disabled className="px-4 py-2 rounded-xl bg-primary text-white text-xs font-semibold opacity-90">
+                    <div className="mt-5 pt-4 border-t border-border flex items-center justify-between gap-3">
+                        <span className="text-[11px] text-fg-subtle">{t('Preview mode — form submission activates on live campus domain')}</span>
+                        <button type="button" disabled className="px-4 py-2 rounded-xl bg-primary text-light text-xs font-semibold opacity-90">
                             {t('Proceed & Submit')}
                         </button>
                     </div>
@@ -217,18 +217,18 @@ function ModuleThemePreviewFallback({
             <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
                 <div className="space-y-1">
                     <span className="text-[11px] uppercase tracking-[0.2em] font-bold text-primary">{t('Campus Finance Portal')}</span>
-                    <h1 className="text-2xl sm:text-3xl font-sans font-bold text-slate-900 dark:text-white">{customTitle || t('Online Fee Payments & Student Ledger')}</h1>
-                    <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">{customSubtitle || t('Verify student ID invoices and complete instant gateway payments.')}</p>
+                    <h1 className="text-2xl sm:text-3xl font-sans font-bold text-fg">{customTitle || t('Online Fee Payments & Student Ledger')}</h1>
+                    <p className="text-xs sm:text-sm text-fg-muted text-fg-subtle">{customSubtitle || t('Verify student ID invoices and complete instant gateway payments.')}</p>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {feeOptions.map((item) => (
-                        <Link key={item.href} href={resolveHref(item.href)} className={`${cardCls} hover:border-primary transition-colors block`} style={cardStyleInfo.cardStyle}>
+                        <Link key={item.href} href={resolveHref(item.href)} className={`${cardCls}hover:border-primary transition-colors block`} style={cardStyleInfo.cardStyle}>
                             <div className="flex items-center justify-between gap-2 mb-2">
                                 <span className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center"><FiCreditCard className="w-4 h-4" /></span>
                                 <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-secondary/10 text-secondary">{t(item.badge)}</span>
                             </div>
-                            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{t(item.title)}</h3>
-                            <p className="text-xs text-slate-500 mt-1">{t(item.desc)}</p>
+                            <h3 className="text-sm font-semibold text-fg">{t(item.title)}</h3>
+                            <p className="text-xs text-fg-subtle mt-1">{t(item.desc)}</p>
                         </Link>
                     ))}
                 </div>
@@ -239,23 +239,23 @@ function ModuleThemePreviewFallback({
     if (moduleKey === 'contact') {
         return (
             <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 md:grid-cols-5 gap-6">
-                <div className={`${cardCls} md:col-span-2 space-y-4`} style={cardStyleInfo.cardStyle}>
+                <div className={`${cardCls}md:col-span-2 space-y-4`} style={cardStyleInfo.cardStyle}>
                     <span className="text-[11px] uppercase tracking-[0.2em] font-bold text-primary">{t('Contact Office')}</span>
-                    <h2 className="text-xl font-sans font-bold text-slate-900 dark:text-white">{schoolName}</h2>
-                    <div className="space-y-3 text-xs text-slate-600 dark:text-slate-300">
+                    <h2 className="text-xl font-sans font-bold text-fg">{schoolName}</h2>
+                    <div className="space-y-3 text-xs text-fg-muted">
                         <div className="flex items-center gap-2"><FiPhone className="w-4 h-4 text-primary shrink-0" /><span>{phone}</span></div>
                         <div className="flex items-center gap-2"><FiMail className="w-4 h-4 text-primary shrink-0" /><span>{email}</span></div>
                         <div className="flex items-start gap-2"><FiMapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" /><span>{address}</span></div>
                     </div>
                 </div>
-                <div className={`${cardCls} md:col-span-3 space-y-4`} style={cardStyleInfo.cardStyle}>
-                    <h3 className="text-base font-semibold text-slate-900 dark:text-white">{t('Send an Inquiry')}</h3>
+                <div className={`${cardCls}md:col-span-3 space-y-4`} style={cardStyleInfo.cardStyle}>
+                    <h3 className="text-base font-semibold text-fg">{t('Send an Inquiry')}</h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                        <input readOnly value="Guardian Name" className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950" />
-                        <input readOnly value="email@domain.com" className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950" />
+                        <input readOnly value="Guardian Name" className="px-3 py-2 rounded-xl border border-border bg-bg-subtle bg-surface" />
+                        <input readOnly value="email@domain.com" className="px-3 py-2 rounded-xl border border-border bg-bg-subtle bg-surface" />
                     </div>
-                    <textarea readOnly rows={3} value="Inquiry regarding session enrollment and scholarship assessment schedule." className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs" />
-                    <button type="button" disabled className="px-4 py-2 rounded-xl bg-primary text-white text-xs font-semibold opacity-90">{t('Send Message')}</button>
+                    <textarea readOnly rows={3} value="Inquiry regarding session enrollment and scholarship assessment schedule." className="w-full px-3 py-2 rounded-xl border border-border bg-bg-subtle bg-surface text-xs" />
+                    <button type="button" disabled className="px-4 py-2 rounded-xl bg-primary text-light text-xs font-semibold opacity-90">{t('Send Message')}</button>
                 </div>
             </div>
         );
@@ -271,7 +271,7 @@ function ModuleThemePreviewFallback({
             <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
                 <div className="space-y-1">
                     <span className="text-[11px] uppercase tracking-[0.2em] font-bold text-primary">{t('Campus Courses')}</span>
-                    <h1 className="text-2xl sm:text-3xl font-sans font-bold text-slate-900 dark:text-white">
+                    <h1 className="text-2xl sm:text-3xl font-sans font-bold text-fg">
                         {moduleKey === 'courses/[slug]' ? `Course Preview (${routeParams?.slug || 'featured-course'})` : t('Published Courses & Skill Programs')}
                     </h1>
                 </div>
@@ -281,8 +281,8 @@ function ModuleThemePreviewFallback({
                             <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-primary/10 text-primary">
                                 <FiBookOpen className="w-3 h-3" /> {c.track}
                             </span>
-                            <h3 className="text-sm font-semibold text-slate-900 dark:text-white mt-2">{c.title}</h3>
-                            <div className="mt-3 flex items-center justify-between text-xs text-slate-500">
+                            <h3 className="text-sm font-semibold text-fg mt-2">{c.title}</h3>
+                            <div className="mt-3 flex items-center justify-between text-xs text-fg-subtle">
                                 <span>{c.seats}</span>
                                 <span className="font-bold text-secondary">{c.price}</span>
                             </div>
@@ -306,19 +306,19 @@ function ModuleThemePreviewFallback({
                         {isVerify ? <FiShield className="w-4 h-4" /> : <FiSearch className="w-4 h-4" />}
                         <span>{isVerify ? t('Official Document Verification') : t('Academic & Admission Results Portal')}</span>
                     </div>
-                    <h2 className="text-xl sm:text-2xl font-sans font-bold text-slate-900 dark:text-white mt-1">
+                    <h2 className="text-xl sm:text-2xl font-sans font-bold text-fg mt-1">
                         {customTitle || t('Lookup Published Institutional Record')}
                     </h2>
                     <div className="mt-4 flex flex-col sm:flex-row gap-2">
-                        <input readOnly value="REG-2026-00418" className="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs font-mono" />
-                        <button type="button" disabled className="px-4 py-2 rounded-xl bg-primary text-white text-xs font-semibold opacity-90">{t('Verify & View')}</button>
+                        <input readOnly value="REG-2026-00418" className="flex-1 px-3 py-2 rounded-xl border border-border bg-bg-subtle bg-surface text-xs font-mono" />
+                        <button type="button" disabled className="px-4 py-2 rounded-xl bg-primary text-light text-xs font-semibold opacity-90">{t('Verify & View')}</button>
                     </div>
-                    <div className="mt-5 p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs space-y-1.5">
+                    <div className="mt-5 p-4 rounded-xl bg-bg-subtle bg-surface border border-border text-xs space-y-1.5">
                         <div className="flex items-center justify-between">
-                            <span className="font-semibold text-slate-900 dark:text-white inline-flex items-center gap-1.5"><FiCheckCircle className="w-3.5 h-3.5 text-secondary" /> {t('Sample Verified Output')}</span>
+                            <span className="font-semibold text-fg inline-flex items-center gap-1.5"><FiCheckCircle className="w-3.5 h-3.5 text-secondary" /> {t('Sample Verified Output')}</span>
                             <span className="font-mono text-[11px] text-secondary font-bold">VALID</span>
                         </div>
-                        <p className="text-slate-500">{t('Displays live student grade sheets, admit cards, transfer certificates, or ID card verification records on published tenant sites.')}</p>
+                        <p className="text-fg-subtle">{t('Displays live student grade sheets, admit cards, transfer certificates, or ID card verification records on published tenant sites.')}</p>
                     </div>
                 </div>
             </div>
@@ -344,10 +344,10 @@ function ModuleThemePreviewFallback({
                     <IconComp className="w-4 h-4" />
                     <span>{CAMPUS_MODULE_OPTIONS.find((m) => m.value === moduleKey)?.label || moduleKey}</span>
                 </div>
-                <h2 className="text-2xl font-sans font-bold text-slate-900 dark:text-white mt-2">
+                <h2 className="text-2xl font-sans font-bold text-fg mt-2">
                     {customTitle || `${schoolName} — ${detailVal}`}
                 </h2>
-                <p className="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+                <p className="text-sm text-fg-muted text-fg-subtle mt-2 leading-relaxed">
                     {customSubtitle || t('Complete record details load dynamically from the institution database when deployed on a live campus subdomain.')}
                 </p>
             </div>
@@ -418,14 +418,14 @@ function CampusModuleRenderer(props: any) {
                 {typeof HeaderSlot === 'function' ? (
                     <HeaderSlot minEmptyHeight={24} collisionAxis="y" className="flex flex-col gap-2" />
                 ) : null}
-                <div className="w-10 h-10 mx-auto rounded-xl bg-primary text-white flex items-center justify-center">
+                <div className="w-10 h-10 mx-auto rounded-xl bg-primary text-light flex items-center justify-center">
                     <FiLayers className="w-5 h-5" />
                 </div>
                 <div className="text-xs font-bold uppercase tracking-wider text-primary dark:text-primary-light">
                     {t('Interactive Portal Module')}{': '}{meta?.label || key}
                 </div>
-                {props.customTitle && <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{props.customTitle}</h3>}
-                <p className="text-xs text-slate-600 dark:text-slate-400 max-w-lg mx-auto">
+                {props.customTitle && <h3 className="text-lg font-semibold text-fg">{props.customTitle}</h3>}
+                <p className="text-xs text-fg-muted text-fg-subtle max-w-lg mx-auto">
                     {t('On the live campus website (or when a Preview Institution Domain is selected above), this renders the full interactive module connected to database APIs inside your custom Tailwind wrapper.')}
                 </p>
                 {typeof FooterSlot === 'function' ? (
@@ -455,7 +455,7 @@ function CampusModuleRenderer(props: any) {
                     <ModuleComponent {...extraProps} />
                 </Suspense>
             ) : (
-                <div className="p-8 text-center text-xs text-slate-500">
+                <div className="p-8 text-center text-xs text-fg-subtle">
                     {t('Interactive module')}{' "'}{key}{'" '}{t('is not configured')}{'.'}
                 </div>
             )}

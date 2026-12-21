@@ -7,11 +7,11 @@ import { FiCheckCircle, FiRefreshCw, FiCheck, FiX, FiSave, FiArrowLeft, FiUsers,
 import useTranslation from 'next-translate/useTranslation';
 
 const STATUS_OPTIONS = [
-    { value: 'present', label: 'Present', color: 'bg-secondary text-white border-secondary' },
-    { value: 'late', label: 'Late', color: 'bg-primary/75 text-white border-primary/75' },
-    { value: 'absent', label: 'Absent', color: 'bg-primary text-white border-primary' },
-    { value: 'half_day', label: 'Half Day', color: 'bg-secondary/75 text-white border-secondary/75' },
-    { value: 'leave', label: 'Leave', color: 'bg-slate-700 text-white border-slate-700 dark:bg-slate-600 dark:border-slate-600' }
+    { value: 'present', label: 'Present', color: 'bg-secondary text-light border-secondary' },
+    { value: 'late', label: 'Late', color: 'bg-primary/75 text-light border-primary/75' },
+    { value: 'absent', label: 'Absent', color: 'bg-primary text-light border-primary' },
+    { value: 'half_day', label: 'Half Day', color: 'bg-secondary/75 text-light border-secondary/75' },
+    { value: 'leave', label: 'Leave', color: 'bg-primary text-light border-border bg-surface-muted' }
 ];
 
 export default function TeacherAttendanceTakePage() {
@@ -45,7 +45,7 @@ export default function TeacherAttendanceTakePage() {
         if (!domain || !date) return;
         try {
             setLoading(true);
-            const res = await fetch(`${apiBase}/staff/panel/teacher/attendance?date=${date}`);
+            const res = await fetch(`${apiBase}/staff-panel/teacher/attendance?date=${date}`);
             const data = await res.json();
             if (data.success) {
                 setTeachers(data.teachers || []);
@@ -117,7 +117,7 @@ export default function TeacherAttendanceTakePage() {
                 remark: t.remark || null
             }));
 
-            const res = await fetch(`${apiBase}/staff/panel/teacher/attendance`, {
+            const res = await fetch(`${apiBase}/staff-panel/teacher/attendance`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ records })
@@ -154,53 +154,53 @@ export default function TeacherAttendanceTakePage() {
     return (
         <div className="w-full space-y-4">
             {toastMessage && (
-                <div className="fixed top-5 right-5 z-50 flex items-center gap-2 bg-secondary text-white px-4 py-2.5 rounded shadow-lg text-xs font-medium">
+                <div className="fixed top-5 right-5 z-50 flex items-center gap-2 bg-secondary text-light px-4 py-2.5 rounded text-xs font-medium">
                     <FiCheck className="w-4 h-4 shrink-0" />
                     <span>{toastMessage}</span>
                 </div>
             )}
             {toastError && (
-                <div className="fixed top-5 right-5 z-50 flex items-center gap-2 bg-primary text-white px-4 py-2.5 rounded shadow-lg text-xs font-medium">
+                <div className="fixed top-5 right-5 z-50 flex items-center gap-2 bg-primary text-light px-4 py-2.5 rounded text-xs font-medium">
                     <FiX className="w-4 h-4 shrink-0" />
                     <span>{toastError}</span>
                 </div>
             )}
 
             {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
                 <div>
-                    <div className="flex items-center gap-2 text-[11px] text-slate-500 mb-0.5">
-                        <Link href={tenantUrl('/staff-panel/teacher-list')} className="hover:text-slate-900 dark:hover:text-white flex items-center gap-1">
+                    <div className="flex items-center gap-2 text-[11px] text-fg-subtle mb-0.5">
+                        <Link href={tenantUrl('/staff-panel/teacher-list')} className="hover:text-fg flex items-center gap-1">
                             <FiArrowLeft className="w-3 h-3" />
                             <span>{__t("Teacher Directory")}</span>
                         </Link>
                         <span>/</span>
-                        <span className="text-slate-800 dark:text-slate-200 font-medium">{__t("Daily Attendance")}</span>
+                        <span className="text-fg font-medium">{__t("Daily Attendance")}</span>
                     </div>
-                    <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+                    <h1 className="text-base font-bold text-fg tracking-tight flex items-center gap-2">
                         <FiCheckCircle className="w-4 h-4 text-secondary" />
                         <span>{__t("Teacher Daily Attendance Tracker")}</span>
                     </h1>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <p className="text-[11px] text-fg-subtle">
                         {__t("Log faculty attendance records, check-in/out times, and leave statuses")}{settings?.check_in_grace_minutes ? ` (Grace period: ${settings.check_in_grace_minutes} min)` : ''}.
                     </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
                     <div className="flex items-center gap-2">
-                        <span className="text-xs text-slate-500 font-medium">{__t("Date")}{":"}</span>
+                        <span className="text-xs text-fg-subtle font-medium">{__t("Date")}{":"}</span>
                         <input
                             type="date"
                             value={date}
                             onChange={(e) => setDate(e.target.value)}
-                            className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
+                            className="text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary"
                         />
                     </div>
 
                     <button
                         type="button"
                         onClick={fetchAttendance}
-                        className="p-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded border border-slate-300 dark:border-slate-700 transition cursor-pointer"
+                        className="p-1.5 text-fg-muted hover:bg-surface-muted hover:bg-surface-hover rounded border border-border transition cursor-pointer"
                         title={__t("Refresh")}
                     >
                         <FiRefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -211,7 +211,7 @@ export default function TeacherAttendanceTakePage() {
                             <button
                                 type="button"
                                 onClick={markAllPresent}
-                                className="flex items-center gap-1 px-3 py-1.5 rounded text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                                className="flex items-center gap-1 px-3 py-1.5 rounded text-xs font-medium border border-border text-fg-muted text-fg hover:bg-surface-muted hover:bg-surface-hover transition cursor-pointer"
                             >
                                 <FiCheckSquare className="w-3.5 h-3.5 text-secondary" />
                                 <span>{__t("Mark All Present")}</span>
@@ -221,7 +221,7 @@ export default function TeacherAttendanceTakePage() {
                                 type="button"
                                 onClick={handleSaveAttendance}
                                 disabled={saving || loading || teachers.length === 0}
-                                className="flex items-center gap-1.5 px-4 py-1.5 rounded text-xs font-semibold bg-secondary hover:bg-secondary/90 text-white transition disabled:opacity-50 cursor-pointer shadow-xs"
+                                className="flex items-center gap-1.5 px-4 py-1.5 rounded text-xs font-semibold bg-secondary hover:bg-secondary/90 text-light transition disabled:opacity-50 cursor-pointer"
                             >
                                 <FiSave className="w-3.5 h-3.5" />
                                 <span>{saving ? 'Saving...' : 'Save Roster'}</span>
@@ -233,37 +233,37 @@ export default function TeacherAttendanceTakePage() {
 
             {/* Stats */}
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
-                    <span className="text-[10px] uppercase font-semibold text-slate-400">{__t("Total Teachers")}</span>
-                    <p className="text-lg font-bold font-mono text-slate-900 dark:text-white mt-1">{teachers.length}</p>
+                <div className="bg-surface border border-border rounded p-3">
+                    <span className="text-[10px] uppercase font-semibold text-fg-subtle">{__t("Total Teachers")}</span>
+                    <p className="text-lg font-bold font-mono text-fg mt-1">{teachers.length}</p>
                 </div>
 
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
+                <div className="bg-surface border border-border rounded p-3">
                     <span className="text-[10px] uppercase font-semibold text-secondary">{__t("Present")}</span>
                     <p className="text-lg font-bold font-mono text-secondary mt-1">{currentPresent}</p>
                 </div>
 
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
+                <div className="bg-surface border border-border rounded p-3">
                     <span className="text-[10px] uppercase font-semibold text-primary/80">{__t("Late")}</span>
                     <p className="text-lg font-bold font-mono text-primary/80 mt-1">{currentLate}</p>
                 </div>
 
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
+                <div className="bg-surface border border-border rounded p-3">
                     <span className="text-[10px] uppercase font-semibold text-primary">{__t("Absent")}</span>
                     <p className="text-lg font-bold font-mono text-primary mt-1">{currentAbsent}</p>
                 </div>
 
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
-                    <span className="text-[10px] uppercase font-semibold text-slate-500">{__t("Leave / Half-Day")}</span>
-                    <p className="text-lg font-bold font-mono text-slate-700 dark:text-slate-300 mt-1">{currentLeave}</p>
+                <div className="bg-surface border border-border rounded p-3">
+                    <span className="text-[10px] uppercase font-semibold text-fg-subtle">{__t("Leave / Half-Day")}</span>
+                    <p className="text-lg font-bold font-mono text-fg-muted mt-1">{currentLeave}</p>
                 </div>
             </div>
 
             {/* Roster Table */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-4">
-                <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded">
-                    <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">
-                        <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 dark:text-slate-400">
+            <div className="bg-surface border border-border rounded p-4 space-y-4">
+                <div className="overflow-x-auto border border-border rounded">
+                    <table className="w-full text-left text-xs text-fg-muted divide-y divide-border">
+                        <thead className="bg-surface-hover text-[10px] uppercase font-semibold text-fg-subtle">
                             <tr>
                                 <th className="px-3 py-2">{__t("Faculty Member")}</th>
                                 <th className="px-3 py-2">{__t("Designation")}</th>
@@ -273,7 +273,7 @@ export default function TeacherAttendanceTakePage() {
                                 <th className="px-3 py-2">{__t("Remarks / Notes")}</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-normal">
+                        <tbody className="divide-y divide-border font-normal">
                             {loading ? (
                                 <tr>
                                     <td colSpan={6} className="px-3 py-10 text-center">
@@ -284,40 +284,40 @@ export default function TeacherAttendanceTakePage() {
                                 </tr>
                             ) : teachers.length === 0 ? (
                                 <tr>
-                                    <td colSpan={6} className="px-3 py-8 text-center text-slate-400">
-                                        <FiUsers className="w-6 h-6 mx-auto mb-2 text-slate-300 dark:text-slate-700" />
-                                        <p className="font-medium text-slate-600 dark:text-slate-400">{__t("No active teachers registered")}</p>
-                                        <p className="text-[11px] text-slate-400 mt-0.5">
+                                    <td colSpan={6} className="px-3 py-8 text-center text-fg-subtle">
+                                        <FiUsers className="w-6 h-6 mx-auto mb-2 text-fg-muted" />
+                                        <p className="font-medium text-fg-muted text-fg-subtle">{__t("No active teachers registered")}</p>
+                                        <p className="text-[11px] text-fg-subtle mt-0.5">
                                             {__t("Register teachers first to take institutional attendance.")}</p>
                                     </td>
                                 </tr>
                             ) : (
                                 teachers.map((row) => (
-                                    <tr key={row.teacher_id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+                                    <tr key={row.teacher_id} className="hover:bg-bg-subtle hover:bg-surface-hover transition-colors">
                                         <td className="px-3 py-2">
                                             <div className="flex items-center gap-2">
                                                 {row.photo_url ? (
-                                                    <img src={row.photo_url} alt={row.teacher_name} className="w-7 h-7 rounded-full object-cover border border-slate-200 dark:border-slate-700 shrink-0" />
+                                                    <img src={row.photo_url} alt={row.teacher_name} className="w-7 h-7 rounded-full object-cover border border-border shrink-0" />
                                                 ) : (
-                                                    <div className="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center font-bold text-slate-600 dark:text-slate-300 text-xs shrink-0">
+                                                    <div className="w-7 h-7 rounded-full bg-surface-muted bg-surface-hover flex items-center justify-center font-bold text-fg-muted text-xs shrink-0">
                                                         {row.teacher_name?.charAt(0) || 'T'}
                                                     </div>
                                                 )}
                                                 <div>
-                                                    <p className="font-semibold text-slate-900 dark:text-white leading-tight">
+                                                    <p className="font-semibold text-fg leading-tight">
                                                         {row.teacher_name}
                                                     </p>
-                                                    <p className="text-[10px] text-slate-400">{row.teacher_number || row.teacher_email}</p>
+                                                    <p className="text-[10px] text-fg-subtle">{row.teacher_number || row.teacher_email}</p>
                                                 </div>
                                             </div>
                                         </td>
 
-                                        <td className="px-3 py-2 text-slate-600 dark:text-slate-300">
-                                            {row.designation_title || <span className="text-slate-400 italic">{__t("Faculty")}</span>}
+                                        <td className="px-3 py-2 text-fg-muted">
+                                            {row.designation_title || <span className="text-fg-subtle italic">{__t("Faculty")}</span>}
                                         </td>
 
                                         <td className="px-3 py-2 text-center">
-                                            <div className="inline-flex rounded border border-slate-200 dark:border-slate-700 overflow-hidden text-[10px]">
+                                            <div className="inline-flex rounded border border-border overflow-hidden text-[10px]">
                                                 {STATUS_OPTIONS.map((opt) => {
                                                     const isSelected = row.status === opt.value;
                                                     return (
@@ -329,7 +329,7 @@ export default function TeacherAttendanceTakePage() {
                                                             className={`px-2 py-1 font-medium transition cursor-pointer disabled:opacity-60 ${
                                                                 isSelected
                                                                     ? opt.color
-                                                                    : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'
+                                                                    : 'bg-surface bg-surface-hover text-fg-muted hover:bg-surface-muted'
                                                             }`}
                                                         >
                                                             {opt.label}
@@ -345,7 +345,7 @@ export default function TeacherAttendanceTakePage() {
                                                 disabled={!canModify}
                                                 value={row.in_time || ''}
                                                 onChange={(e) => handleTimeChange(row.teacher_id, 'in_time', e.target.value)}
-                                                className="text-xs px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white w-24 font-mono focus:outline-hidden focus:ring-1 focus:ring-primary"
+                                                className="text-xs px-2 py-1 rounded border border-border bg-surface bg-surface-hover text-fg w-24 font-mono focus:outline-hidden focus:ring-1 focus:ring-primary"
                                             />
                                         </td>
 
@@ -355,7 +355,7 @@ export default function TeacherAttendanceTakePage() {
                                                 disabled={!canModify}
                                                 value={row.out_time || ''}
                                                 onChange={(e) => handleTimeChange(row.teacher_id, 'out_time', e.target.value)}
-                                                className="text-xs px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white w-24 font-mono focus:outline-hidden focus:ring-1 focus:ring-primary"
+                                                className="text-xs px-2 py-1 rounded border border-border bg-surface bg-surface-hover text-fg w-24 font-mono focus:outline-hidden focus:ring-1 focus:ring-primary"
                                             />
                                         </td>
 
@@ -365,7 +365,7 @@ export default function TeacherAttendanceTakePage() {
                                                 disabled={!canModify}
                                                 value={row.remark || ''}
                                                 onChange={(e) => handleRemarkChange(row.teacher_id, e.target.value)}
-                                                className="text-xs px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white w-full max-w-xs focus:outline-hidden focus:ring-1 focus:ring-primary"
+                                                className="text-xs px-2 py-1 rounded border border-border bg-surface bg-surface-hover text-fg w-full max-w-xs focus:outline-hidden focus:ring-1 focus:ring-primary"
                                             />
                                         </td>
                                     </tr>
@@ -375,15 +375,15 @@ export default function TeacherAttendanceTakePage() {
                     </table>
                 </div>
 
-                <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
-                    <span className="text-[11px] text-slate-500">
+                <div className="flex items-center justify-between pt-2 border-t border-border">
+                    <span className="text-[11px] text-fg-subtle">
                         {__t("Roster for")}{' '}{date} • {teachers.length} {__t("faculty entries")}</span>
                     {canModify && (
                         <button
                             type="button"
                             onClick={handleSaveAttendance}
                             disabled={saving || loading || teachers.length === 0}
-                            className="flex items-center gap-1.5 px-5 py-2 rounded text-xs font-semibold bg-secondary hover:bg-secondary/90 text-white transition disabled:opacity-50 cursor-pointer shadow-xs"
+                            className="flex items-center gap-1.5 px-5 py-2 rounded text-xs font-semibold bg-secondary hover:bg-secondary/90 text-light transition disabled:opacity-50 cursor-pointer"
                         >
                             <FiSave className="w-3.5 h-3.5" />
                             <span>{saving ? 'Saving...' : 'Save Attendance Roster'}</span>

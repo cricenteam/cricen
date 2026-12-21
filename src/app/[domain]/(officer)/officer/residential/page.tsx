@@ -50,11 +50,11 @@ export default function OfficerResidentialPage() {
       if (selectedHall) allocParams.set('hall_id', selectedHall);
 
       const [repRes, hallsRes, seatsRes, allocRes, appRes, meRes] = await Promise.all([
-        fetch(getApiEndpoint('/staff/panel/residence/reports')).then((r) => r.json()),
-        fetch(getApiEndpoint('/staff/panel/residence/halls')).then((r) => r.json()),
-        fetch(getApiEndpoint(`/staff/panel/residence/seats?${seatParams.toString()}`)).then((r) => r.json()),
-        fetch(getApiEndpoint(`/staff/panel/residence/allocations?${allocParams.toString()}`)).then((r) => r.json()),
-        fetch(getApiEndpoint('/staff/panel/residence/applications')).then((r) => r.json()),
+        fetch(getApiEndpoint('officer/residence/reports')).then((r) => r.json()),
+        fetch(getApiEndpoint('officer/residence/halls')).then((r) => r.json()),
+        fetch(getApiEndpoint(`officer/residence/seats?${seatParams.toString()}`)).then((r) => r.json()),
+        fetch(getApiEndpoint(`officer/residence/allocations?${allocParams.toString()}`)).then((r) => r.json()),
+        fetch(getApiEndpoint('officer/residence/applications')).then((r) => r.json()),
         fetch(getApiEndpoint('officer/me')).then((r) => r.json()).catch(() => ({})),
       ]);
 
@@ -94,7 +94,7 @@ export default function OfficerResidentialPage() {
       if (feeStatusFilter !== 'all') p.set('status', feeStatusFilter);
       if (selectedHall) p.set('hall_id', selectedHall);
       if (feeSearch.trim()) p.set('search', feeSearch.trim());
-      const res = await fetch(getApiEndpoint(`/staff/panel/residence/fees?${p.toString()}`));
+      const res = await fetch(getApiEndpoint(`officer/residence/fees?${p.toString()}`));
       const json = await res.json();
       if (res.ok && json.success) {
         setFeePayments(json.payload?.payments || []);
@@ -112,7 +112,7 @@ export default function OfficerResidentialPage() {
     e.preventDefault();
     setGenSubmitting(true);
     try {
-      const res = await fetch(getApiEndpoint('/staff/panel/residence/fees'), {
+      const res = await fetch(getApiEndpoint('officer/residence/fees'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'generate', hall_id: genHallId || null, month_name: genMonth, due_date: genDueDate || null, title: genTitle || undefined }),
@@ -131,7 +131,7 @@ export default function OfficerResidentialPage() {
     if (!collectTarget) return;
     setCollectSubmitting(true);
     try {
-      const res = await fetch(getApiEndpoint('/staff/panel/residence/fees'), {
+      const res = await fetch(getApiEndpoint('officer/residence/fees'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'collect', invoice_id: collectTarget.id, paid_amount: parseFloat(collectAmount), payment_method: collectMethod, notes: collectNotes }),
@@ -160,7 +160,7 @@ export default function OfficerResidentialPage() {
 
   const handleVacate = async (allocationId: number) => {
     try {
-      const res = await fetch(getApiEndpoint('/staff/panel/residence/allocations'), {
+      const res = await fetch(getApiEndpoint('officer/residence/allocations'), {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: allocationId, action: 'vacate' }),
@@ -177,7 +177,7 @@ export default function OfficerResidentialPage() {
   const handleToggleMaintenance = async (seat: any) => {
     const nextStatus = seat.status === 'maintenance' ? 'available' : 'maintenance';
     try {
-      const res = await fetch(getApiEndpoint('/staff/panel/residence/seats'), {
+      const res = await fetch(getApiEndpoint('officer/residence/seats'), {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: seat.id, status: nextStatus }),
@@ -193,7 +193,7 @@ export default function OfficerResidentialPage() {
 
   const handleReviewApplication = async (appId: number, status: 'approved' | 'rejected') => {
     try {
-      const res = await fetch(getApiEndpoint('/staff/panel/residence/applications'), {
+      const res = await fetch(getApiEndpoint('officer/residence/applications'), {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: appId, status }),
@@ -213,17 +213,17 @@ export default function OfficerResidentialPage() {
 
   return (
     <div className="w-full space-y-4">
-      <div className="pb-2 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div className="pb-2 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h1 className="text-base font-semibold text-slate-900 dark:text-white">
+          <h1 className="text-base font-semibold text-fg">
             {__t("Residential & Hall Management Desk")}</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-fg-subtle mt-0.5">
             {__t("Live Hall Provost workstation for room seats, student allocations, pending requests, and residence dues.")}</p>
         </div>
         <button
           onClick={loadAll}
           disabled={loading}
-          className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 cursor-pointer self-start sm:self-auto min-w-[96px] flex items-center justify-center"
+          className="px-3 py-1.5 rounded border border-border hover:bg-bg-subtle hover:bg-surface-hover text-xs font-medium text-fg-muted text-fg cursor-pointer self-start sm:self-auto min-w-[96px] flex items-center justify-center"
         >
           {loading ? <div className="loader loader-sm" /> : 'Refresh Data'}
         </button>
@@ -236,29 +236,29 @@ export default function OfficerResidentialPage() {
       )}
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">{__t("Hall Rooms")}</p>
+        <div className="bg-surface border border-border rounded p-3.5">
+          <p className="text-[10px] uppercase font-semibold text-fg-subtle tracking-wider">{__t("Hall Rooms")}</p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-slate-900 dark:text-white font-mono">{reportKpi.total_rooms ?? 0}</span>
-            <span className="text-[10px] text-slate-500">{reportKpi.total_halls ?? 0} {__t("Halls")}</span>
+            <span className="text-lg font-semibold text-fg font-mono">{reportKpi.total_rooms ?? 0}</span>
+            <span className="text-[10px] text-fg-subtle">{reportKpi.total_halls ?? 0} {__t("Halls")}</span>
           </div>
         </div>
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">{__t("Allocated Seats")}</p>
+        <div className="bg-surface border border-border rounded p-3.5">
+          <p className="text-[10px] uppercase font-semibold text-fg-subtle tracking-wider">{__t("Allocated Seats")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-semibold text-primary font-mono">{reportKpi.occupied_seats ?? 0}</span>
             <span className="text-[10px] text-primary">{__t("Occupied")}</span>
           </div>
         </div>
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">{__t("Vacant Seats")}</p>
+        <div className="bg-surface border border-border rounded p-3.5">
+          <p className="text-[10px] uppercase font-semibold text-fg-subtle tracking-wider">{__t("Vacant Seats")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-semibold text-primary-dark dark:text-primary-light font-mono">{reportKpi.vacant_seats ?? 0}</span>
             <span className="text-[10px] text-primary-dark dark:text-primary-light">{__t("Available")}</span>
           </div>
         </div>
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">{__t("Maintenance Holds")}</p>
+        <div className="bg-surface border border-border rounded p-3.5">
+          <p className="text-[10px] uppercase font-semibold text-fg-subtle tracking-wider">{__t("Maintenance Holds")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-semibold text-secondary font-mono">{reportKpi.maintenance_seats ?? 0}</span>
             <span className="text-[10px] text-secondary">{__t("Hold / Repair")}</span>
@@ -266,7 +266,7 @@ export default function OfficerResidentialPage() {
         </div>
       </div>
 
-      <div className="flex border-b border-slate-200 dark:border-slate-800 text-xs font-medium space-x-6 overflow-x-auto">
+      <div className="flex border-b border-border text-xs font-medium space-x-6 overflow-x-auto">
         {[
           { key: 'seats', label: `Seats Roster (${seats.length})` },
           { key: 'allocations', label: `Active Allocations (${allocations.length})` },
@@ -279,7 +279,7 @@ export default function OfficerResidentialPage() {
             className={`pb-2.5 border-b-2 whitespace-nowrap cursor-pointer ${
               activeTab === t.key
                 ? 'border-primary text-primary font-semibold'
-                : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+                : 'border-transparent text-fg-subtle hover:text-fg-muted'
             }`}
           >
             {t.label}
@@ -288,55 +288,55 @@ export default function OfficerResidentialPage() {
       </div>
 
       {activeTab === 'fees' ? (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+        <div className="bg-surface border border-border rounded p-4 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
             <div>
-              <h2 className="text-sm font-bold text-slate-900 dark:text-white">{__t("Hall Fee Billing & Officer Collection")}</h2>
-              <p className="text-xs text-slate-500">{__t("Collected")}{":"}{' '}{currency}{Number(feeMetrics.total_collected ?? 0).toLocaleString()} {'•'} {__t("Due")}{":"}{' '}{currency}{Number(feeMetrics.total_due ?? 0).toLocaleString()}</p>
+              <h2 className="text-sm font-bold text-fg">{__t("Hall Fee Billing & Officer Collection")}</h2>
+              <p className="text-xs text-fg-subtle">{__t("Collected")}{":"}{' '}{currency}{Number(feeMetrics.total_collected ?? 0).toLocaleString()} {'•'} {__t("Due")}{":"}{' '}{currency}{Number(feeMetrics.total_due ?? 0).toLocaleString()}</p>
             </div>
             <div className="flex items-center gap-2">
-              <button onClick={loadHallFees} disabled={feeLoading} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-xs font-medium cursor-pointer">{__t("Refresh")}</button>
-              <button onClick={() => setGenOpen(!genOpen)} className="px-3.5 py-1.5 rounded bg-primary hover:bg-primary-dark text-white text-xs font-semibold cursor-pointer">{genOpen ? 'Close Generator' : '+ Generate Bills'}</button>
+              <button onClick={loadHallFees} disabled={feeLoading} className="px-3 py-1.5 rounded border border-border text-xs font-medium cursor-pointer">{__t("Refresh")}</button>
+              <button onClick={() => setGenOpen(!genOpen)} className="px-3.5 py-1.5 rounded bg-primary hover:bg-primary-dark text-light text-xs font-semibold cursor-pointer">{genOpen ? 'Close Generator' : '+ Generate Bills'}</button>
             </div>
           </div>
 
           {genOpen && (
-            <form onSubmit={handleGenerateHallBills} className="p-3.5 rounded border border-primary/30 bg-slate-50 dark:bg-slate-800/40 grid grid-cols-1 sm:grid-cols-4 gap-2.5">
-              <select value={genHallId} onChange={(e) => setGenHallId(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+            <form onSubmit={handleGenerateHallBills} className="p-3.5 rounded border border-primary/30 bg-bg-subtle bg-surface-hover grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+              <select value={genHallId} onChange={(e) => setGenHallId(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover">
                 <option value="">{__t("All Residence Halls")}</option>
                 {halls.map((h: any) => (<option key={h.id} value={h.id}>{h.name}</option>))}
               </select>
-              <input type="text" required value={genMonth} onChange={(e) => setGenMonth(e.target.value)} placeholder={__t("Month")} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
-              <input type="date" value={genDueDate} onChange={(e) => setGenDueDate(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
+              <input type="text" required value={genMonth} onChange={(e) => setGenMonth(e.target.value)} placeholder={__t("Month")} className="text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover" />
+              <input type="date" value={genDueDate} onChange={(e) => setGenDueDate(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover" />
               <div className="flex gap-2">
-                <input type="text" value={genTitle} onChange={(e) => setGenTitle(e.target.value)} placeholder={__t("Title (optional)")} className="flex-1 text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
-                <button type="submit" disabled={genSubmitting} className="px-3 py-1.5 rounded bg-primary text-white text-xs font-semibold cursor-pointer">{genSubmitting ? '...' : 'Generate'}</button>
+                <input type="text" value={genTitle} onChange={(e) => setGenTitle(e.target.value)} placeholder={__t("Title (optional)")} className="flex-1 text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover" />
+                <button type="submit" disabled={genSubmitting} className="px-3 py-1.5 rounded bg-primary text-light text-xs font-semibold cursor-pointer">{genSubmitting ? '...' : 'Generate'}</button>
               </div>
             </form>
           )}
 
           {collectTarget && (
-            <form onSubmit={handleCollectHallFee} className="p-3.5 rounded border border-secondary/30 bg-slate-50 dark:bg-slate-800/40 grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end">
+            <form onSubmit={handleCollectHallFee} className="p-3.5 rounded border border-secondary/30 bg-bg-subtle bg-surface-hover grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end">
               <div>
-                <span className="block text-[10px] text-slate-500">{__t("Collecting")}{":"}{' '}{collectTarget.invoice_no} ({collectTarget.student_name})</span>
-                <input type="number" step="0.01" required value={collectAmount} onChange={(e) => setCollectAmount(e.target.value)} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono" />
+                <span className="block text-[10px] text-fg-subtle">{__t("Collecting")}{":"}{' '}{collectTarget.invoice_no} ({collectTarget.student_name})</span>
+                <input type="number" step="0.01" required value={collectAmount} onChange={(e) => setCollectAmount(e.target.value)} className="w-full text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover font-mono" />
               </div>
-              <select value={collectMethod} onChange={(e) => setCollectMethod(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+              <select value={collectMethod} onChange={(e) => setCollectMethod(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover">
                 <option value="cash">{__t("Cash Counter")}</option>
                 <option value="bank_transfer">{__t("Bank Deposit")}</option>
                 <option value="mobile_banking">{__t("Mobile Banking")}</option>
               </select>
-              <input type="text" value={collectNotes} onChange={(e) => setCollectNotes(e.target.value)} placeholder={__t("Receipt / notes")} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
+              <input type="text" value={collectNotes} onChange={(e) => setCollectNotes(e.target.value)} placeholder={__t("Receipt / notes")} className="text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover" />
               <div className="flex gap-2">
-                <button type="button" onClick={() => setCollectTarget(null)} className="px-3 py-1.5 rounded border border-slate-300 text-xs cursor-pointer">{__t("Cancel")}</button>
-                <button type="submit" disabled={collectSubmitting} className="px-3 py-1.5 rounded bg-primary text-white text-xs font-semibold cursor-pointer">{collectSubmitting ? '...' : 'Collect'}</button>
+                <button type="button" onClick={() => setCollectTarget(null)} className="px-3 py-1.5 rounded border border-border text-xs cursor-pointer">{__t("Cancel")}</button>
+                <button type="submit" disabled={collectSubmitting} className="px-3 py-1.5 rounded bg-primary text-light text-xs font-semibold cursor-pointer">{collectSubmitting ? '...' : 'Collect'}</button>
               </div>
             </form>
           )}
 
           <div className="flex flex-wrap gap-2">
-            <input type="text" value={feeSearch} onChange={(e) => setFeeSearch(e.target.value)} placeholder={__t("Search student or invoice...")} className="text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
-            <select value={feeStatusFilter} onChange={(e) => setFeeStatusFilter(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+            <input type="text" value={feeSearch} onChange={(e) => setFeeSearch(e.target.value)} placeholder={__t("Search student or invoice...")} className="text-xs px-3 py-1.5 rounded border border-border bg-surface bg-surface-hover" />
+            <select value={feeStatusFilter} onChange={(e) => setFeeStatusFilter(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover">
               <option value="all">{__t("All Status")}</option>
               <option value="unpaid">{__t("Unpaid")}</option>
               <option value="paid">{__t("Paid")}</option>
@@ -345,9 +345,9 @@ export default function OfficerResidentialPage() {
           </div>
 
           {feeLoading ? <TenantLoader fullScreen={false} size="sm" /> : (
-            <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded">
-              <table className="w-full text-left text-xs divide-y divide-slate-200 dark:divide-slate-800">
-                <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500">
+            <div className="overflow-x-auto border border-border rounded">
+              <table className="w-full text-left text-xs divide-y divide-border">
+                <thead className="bg-bg-subtle bg-surface-hover text-[10px] uppercase font-semibold text-fg-subtle">
                   <tr>
                     <th className="px-3 py-2">{__t("Invoice")}</th>
                     <th className="px-3 py-2">{__t("Student")}</th>
@@ -357,42 +357,42 @@ export default function OfficerResidentialPage() {
                     <th className="px-3 py-2 text-right">{__t("Action")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody className="divide-y divide-border">
                   {feePayments.map((p: any) => (
                     <tr key={p.id}>
-                      <td className="px-3 py-2 font-mono">{p.invoice_no}<div className="text-[10px] text-slate-400">{p.month_name}</div></td>
-                      <td className="px-3 py-2">{p.student_name}<div className="text-[10px] text-slate-400 font-mono">{p.registration_no}</div></td>
+                      <td className="px-3 py-2 font-mono">{p.invoice_no}<div className="text-[10px] text-fg-subtle">{p.month_name}</div></td>
+                      <td className="px-3 py-2">{p.student_name}<div className="text-[10px] text-fg-subtle font-mono">{p.registration_no}</div></td>
                       <td className="px-3 py-2">{p.hall_name || '—'}</td>
                       <td className="px-3 py-2 font-mono">{currency}{Number(p.amount).toFixed(2)} / {Number(p.paid_amount || 0).toFixed(2)}</td>
                       <td className="px-3 py-2 uppercase text-[10px] font-semibold">{p.payment_status}</td>
                       <td className="px-3 py-2 text-right">
                         {p.payment_status !== 'paid' && p.payment_status !== 'waived' && (
-                          <button onClick={() => { setCollectTarget(p); setCollectAmount(String(p.net_due ?? Math.max(0, Number(p.amount) - Number(p.paid_amount || 0)))); }} className="px-2 py-1 rounded bg-primary text-white text-[10px] font-semibold cursor-pointer">{__t("Collect")}</button>
+                          <button onClick={() => { setCollectTarget(p); setCollectAmount(String(p.net_due ?? Math.max(0, Number(p.amount) - Number(p.paid_amount || 0)))); }} className="px-2 py-1 rounded bg-primary text-light text-[10px] font-semibold cursor-pointer">{__t("Collect")}</button>
                         )}
                       </td>
                     </tr>
                   ))}
-                  {feePayments.length === 0 && (<tr><td colSpan={6} className="px-3 py-6 text-center text-slate-400">{__t("No hall invoices found.")}</td></tr>)}
+                  {feePayments.length === 0 && (<tr><td colSpan={6} className="px-3 py-6 text-center text-fg-subtle">{__t("No hall invoices found.")}</td></tr>)}
                 </tbody>
               </table>
             </div>
           )}
         </div>
       ) : (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+        <div className="bg-surface border border-border rounded p-4 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder={__t("Search room, seat, hall, or student...")}
-              className="w-full sm:max-w-sm text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-primary"
+              className="w-full sm:max-w-sm text-xs px-3 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg outline-none focus:ring-1 focus:ring-primary"
             />
             <div className="flex items-center gap-2">
               <select
                 value={selectedHall}
                 onChange={(e) => setSelectedHall(e.target.value)}
-                className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer"
+                className="text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg-muted text-fg cursor-pointer"
               >
                 <option value="">{__t("All Halls")}</option>
                 {halls.map((h: any) => (
@@ -403,7 +403,7 @@ export default function OfficerResidentialPage() {
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer"
+                  className="text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg-muted text-fg cursor-pointer"
                 >
                   <option value="all">{__t("All Seats")}</option>
                   <option value="allocated">{__t("Allocated")}</option>
@@ -416,9 +416,9 @@ export default function OfficerResidentialPage() {
           </div>
 
           {activeTab === 'seats' && (
-            <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded">
-              <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">
-                <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500">
+            <div className="overflow-x-auto border border-border rounded">
+              <table className="w-full text-left text-xs text-fg-muted divide-y divide-border">
+                <thead className="bg-bg-subtle bg-surface-hover text-[10px] uppercase font-semibold text-fg-subtle">
                   <tr>
                     <th className="px-3 py-2">{__t("Room / Seat")}</th>
                     <th className="px-3 py-2">{__t("Hall")}</th>
@@ -428,20 +428,20 @@ export default function OfficerResidentialPage() {
                     <th className="px-3 py-2 text-right">{__t("Actions")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody className="divide-y divide-border">
                   {filteredSeats.length === 0 ? (
-                    <tr><td colSpan={6} className="px-3 py-8 text-center text-slate-400">{__t("No seats match filter.")}</td></tr>
+                    <tr><td colSpan={6} className="px-3 py-8 text-center text-fg-subtle">{__t("No seats match filter.")}</td></tr>
                   ) : (
                     filteredSeats.map((s: any) => (
-                      <tr key={s.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                        <td className="px-3 py-2 font-mono text-slate-900 dark:text-slate-200">
+                      <tr key={s.id} className="hover:bg-bg-subtle hover:bg-surface-hover">
+                        <td className="px-3 py-2 font-mono text-fg">
                           {__t("Rm")}{' '}{s.room_number} - {s.seat_number}
                         </td>
                         <td className="px-3 py-2">{s.hall_name}</td>
-                        <td className="px-3 py-2 font-medium text-slate-900 dark:text-white">
+                        <td className="px-3 py-2 font-medium text-fg">
                           {s.student_name ? `${s.student_name} (${s.registration_no})` : s.status === 'maintenance' ? 'Maintenance Hold' : 'Vacant'}
                         </td>
-                        <td className="px-3 py-2 font-mono text-[11px] text-slate-500">
+                        <td className="px-3 py-2 font-mono text-[11px] text-fg-subtle">
                           {s.allocated_date ? new Date(s.allocated_date).toLocaleDateString('en-GB') : '—'}
                         </td>
                         <td className="px-3 py-2">
@@ -467,7 +467,7 @@ export default function OfficerResidentialPage() {
                           ) : (
                             <button
                               onClick={() => handleToggleMaintenance(s)}
-                              className="px-2 py-0.5 rounded text-[10px] font-medium border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                              className="px-2 py-0.5 rounded text-[10px] font-medium border border-border hover:bg-surface-muted hover:bg-surface-hover cursor-pointer"
                             >
                               {s.status === 'maintenance' ? 'Mark Available' : 'Hold Repair'}
                             </button>
@@ -482,9 +482,9 @@ export default function OfficerResidentialPage() {
           )}
 
           {activeTab === 'allocations' && (
-            <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded">
-              <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">
-                <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500">
+            <div className="overflow-x-auto border border-border rounded">
+              <table className="w-full text-left text-xs text-fg-muted divide-y divide-border">
+                <thead className="bg-bg-subtle bg-surface-hover text-[10px] uppercase font-semibold text-fg-subtle">
                   <tr>
                     <th className="px-3 py-2">{__t("Student")}</th>
                     <th className="px-3 py-2">{__t("Hall & Seat")}</th>
@@ -493,15 +493,15 @@ export default function OfficerResidentialPage() {
                     <th className="px-3 py-2 text-right">{__t("Action")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody className="divide-y divide-border">
                   {allocations.length === 0 ? (
-                    <tr><td colSpan={5} className="px-3 py-8 text-center text-slate-400">{__t("No active allocations.")}</td></tr>
+                    <tr><td colSpan={5} className="px-3 py-8 text-center text-fg-subtle">{__t("No active allocations.")}</td></tr>
                   ) : (
                     allocations.map((a: any) => (
-                      <tr key={a.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                      <tr key={a.id} className="hover:bg-bg-subtle hover:bg-surface-hover">
                         <td className="px-3 py-2">
-                          <div className="font-semibold text-slate-900 dark:text-white">{a.student_name}</div>
-                          <div className="text-[10px] font-mono text-slate-400">{__t("Reg")}{":"}{' '}{a.registration_no}</div>
+                          <div className="font-semibold text-fg">{a.student_name}</div>
+                          <div className="text-[10px] font-mono text-fg-subtle">{__t("Reg")}{":"}{' '}{a.registration_no}</div>
                         </td>
                         <td className="px-3 py-2">{a.hall_name} {"• "}{__t("Rm")}{' '}{a.room_number} • {a.seat_number}</td>
                         <td className="px-3 py-2 font-mono">{a.allocated_date ? new Date(a.allocated_date).toLocaleDateString('en-GB') : '—'}</td>
@@ -524,9 +524,9 @@ export default function OfficerResidentialPage() {
           )}
 
           {activeTab === 'applications' && (
-            <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded">
-              <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">
-                <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500">
+            <div className="overflow-x-auto border border-border rounded">
+              <table className="w-full text-left text-xs text-fg-muted divide-y divide-border">
+                <thead className="bg-bg-subtle bg-surface-hover text-[10px] uppercase font-semibold text-fg-subtle">
                   <tr>
                     <th className="px-3 py-2">{__t("Student")}</th>
                     <th className="px-3 py-2">{__t("Preferred Hall")}</th>
@@ -535,15 +535,15 @@ export default function OfficerResidentialPage() {
                     <th className="px-3 py-2 text-right">{__t("Review")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody className="divide-y divide-border">
                   {applications.length === 0 ? (
-                    <tr><td colSpan={5} className="px-3 py-8 text-center text-slate-400">{__t("No applications recorded.")}</td></tr>
+                    <tr><td colSpan={5} className="px-3 py-8 text-center text-fg-subtle">{__t("No applications recorded.")}</td></tr>
                   ) : (
                     applications.map((app: any) => (
-                      <tr key={app.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                      <tr key={app.id} className="hover:bg-bg-subtle hover:bg-surface-hover">
                         <td className="px-3 py-2">
-                          <div className="font-semibold text-slate-900 dark:text-white">{app.student_name}</div>
-                          <div className="text-[10px] font-mono text-slate-400">{__t("Reg")}{":"}{' '}{app.registration_no}</div>
+                          <div className="font-semibold text-fg">{app.student_name}</div>
+                          <div className="text-[10px] font-mono text-fg-subtle">{__t("Reg")}{":"}{' '}{app.registration_no}</div>
                         </td>
                         <td className="px-3 py-2">{app.preferred_hall_name || 'Any Hall'}</td>
                         <td className="px-3 py-2 max-w-xs truncate">{app.reason || '—'}</td>
@@ -553,7 +553,7 @@ export default function OfficerResidentialPage() {
                             <>
                               <button
                                 onClick={() => handleReviewApplication(app.id, 'approved')}
-                                className="px-2 py-0.5 rounded text-[10px] font-semibold bg-primary hover:bg-primary-dark text-white cursor-pointer"
+                                className="px-2 py-0.5 rounded text-[10px] font-semibold bg-primary hover:bg-primary-dark text-light cursor-pointer"
                               >
                                 {__t("Approve")}</button>
                               <button

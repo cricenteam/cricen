@@ -30,19 +30,19 @@ export default function OfficerIdCardDownloadPage() {
         async function initData() {
             setLoading(true);
             try {
-                let tplRes = await fetch(getApiEndpoint('staff/panel/templates?category=officer_id_card'));
+                let tplRes = await fetch(getApiEndpoint('staff-panel/templates?category=officer_id_card'));
                 let tplData = await tplRes.json();
                 if (tplRes.ok && tplData.success && tplData.active_template) {
                     setActiveTemplate(tplData.active_template);
                 }
                 else {
-                    tplRes = await fetch(getApiEndpoint('staff/panel/templates?category=teacher_id_card'));
+                    tplRes = await fetch(getApiEndpoint('staff-panel/templates?category=teacher_id_card'));
                     tplData = await tplRes.json();
                     if (tplRes.ok && tplData.success && tplData.active_template) {
                         setActiveTemplate(tplData.active_template);
                     }
                 }
-                const res = await fetch(getApiEndpoint('staff/panel/officers'));
+                const res = await fetch(getApiEndpoint('staff-panel/officers'));
                 const data = await res.json();
                 if (res.ok && data.success) {
                     const list = data.officers || data.payload?.officers || [];
@@ -67,7 +67,7 @@ export default function OfficerIdCardDownloadPage() {
                 params.set('search', archiveSearch.trim());
             if (archiveStatus !== 'all')
                 params.set('status', archiveStatus);
-            const res = await fetch(getApiEndpoint(`staff/panel/officer-ids?${params.toString()}`));
+            const res = await fetch(getApiEndpoint(`staff-panel/officer-ids?${params.toString()}`));
             const data = await res.json();
             if (res.ok && data.success) {
                 setIssuedCards(data.payload?.id_cards || []);
@@ -112,7 +112,7 @@ export default function OfficerIdCardDownloadPage() {
                 department: off.department,
                 designation: off.designation,
             }));
-            const res = await fetch(getApiEndpoint('staff/panel/officer-ids'), {
+            const res = await fetch(getApiEndpoint('staff-panel/officer-ids'), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -252,7 +252,7 @@ export default function OfficerIdCardDownloadPage() {
     };
     const handleUpdateStatus = async (cardId: any, newStatus: any) => {
         try {
-            const res = await fetch(getApiEndpoint('staff/panel/officer-ids'), {
+            const res = await fetch(getApiEndpoint('staff-panel/officer-ids'), {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ id: cardId, card_status: newStatus }),
@@ -274,7 +274,7 @@ export default function OfficerIdCardDownloadPage() {
         if (!true)
             return;
         try {
-            const res = await fetch(getApiEndpoint(`staff/panel/officer-ids?id=${cardId}`), {
+            const res = await fetch(getApiEndpoint(`staff-panel/officer-ids?id=${cardId}`), {
                 method: 'DELETE',
             });
             const data = await res.json();
@@ -301,36 +301,36 @@ export default function OfficerIdCardDownloadPage() {
     const selectedOfficers = filteredOfficers.filter((o: any) => selectedIds.includes(o.id));
     const departments = ['Hall', 'Library', 'Club', 'Accounts', 'Administration', 'General', 'Hostel', 'Inventory'];
     return (<div className="w-full space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800 print:hidden">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border print:hidden">
         <div>
-          <h1 className="text-base font-semibold text-slate-900 dark:text-white">
+          <h1 className="text-base font-semibold text-fg">
             {t("Officer ID Card Generation & Registry")}</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-fg-subtle mt-0.5">
             {t("Generate high-resolution administrative passes, persist issued records in database, and export print files.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="inline-flex rounded border border-slate-200 dark:border-slate-700 p-0.5 bg-slate-50 dark:bg-slate-800 text-xs">
+          <div className="inline-flex rounded border border-border p-0.5 bg-bg-subtle bg-surface-hover text-xs">
             <button type="button" onClick={() => setActiveTab('generate')} className={`px-3 py-1 rounded font-medium transition cursor-pointer ${activeTab === 'generate'
-            ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs'
-            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'}`}>
+            ? 'bg-surface text-fg'
+            : 'text-fg-muted text-fg-subtle hover:text-fg'}`}>
               {t("Generate Cards")}</button>
             <button type="button" onClick={() => setActiveTab('archive')} className={`px-3 py-1 rounded font-medium transition cursor-pointer flex items-center gap-1.5 ${activeTab === 'archive'
-            ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs'
-            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'}`}>
+            ? 'bg-surface text-fg'
+            : 'text-fg-muted text-fg-subtle hover:text-fg'}`}>
               <FiList /> {t("Issued Officer Registry")}</button>
           </div>
 
-          <Link href={tenantUrl('/staff-panel/officer-id-card-templates')} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 transition-colors">
+          <Link href={tenantUrl('/staff-panel/officer-id-card-templates')} className="px-3 py-1.5 rounded border border-border hover:bg-bg-subtle hover:bg-surface-hover text-xs font-medium text-fg-muted transition-colors">
             {t("Change Template")}</Link>
         </div>
       </div>
 
       {activeTab === 'archive' ? (<div className="space-y-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="bg-surface border border-border rounded p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">{t("Status")}{":"}</span>
-              <select value={archiveStatus} onChange={(e: any) => setArchiveStatus(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200">
+              <span className="text-xs font-semibold text-fg">{t("Status")}{":"}</span>
+              <select value={archiveStatus} onChange={(e: any) => setArchiveStatus(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg">
                 <option value="all">{t("All")}</option>
                 <option value="active">{t("Active")}</option>
                 <option value="expired">{t("Expired")}</option>
@@ -342,23 +342,23 @@ export default function OfficerIdCardDownloadPage() {
 
             <div className="flex items-center gap-2 w-full sm:w-auto">
               <div className="relative w-full sm:w-64">
-                <input type="text" value={archiveSearch} onChange={(e: any) => setArchiveSearch(e.target.value)} className="w-full text-xs pl-8 pr-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
-                <FiSearch className="absolute left-2.5 top-2.5 text-slate-400 text-xs"/>
+                <input type="text" value={archiveSearch} onChange={(e: any) => setArchiveSearch(e.target.value)} className="w-full text-xs pl-8 pr-3 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg"/>
+                <FiSearch className="absolute left-2.5 top-2.5 text-fg-subtle text-xs"/>
               </div>
-              <button type="button" onClick={fetchIssuedArchive} className="p-2 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer" title={t("Refresh Registry")}>
+              <button type="button" onClick={fetchIssuedArchive} className="p-2 rounded border border-border hover:bg-bg-subtle hover:bg-surface-hover text-fg-muted cursor-pointer" title={t("Refresh Registry")}>
                 <FiRefreshCw className={loadingArchive ? 'animate-spin' : ''}/>
               </button>
             </div>
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded shadow-2xs overflow-hidden">
+          <div className="bg-surface border border-border rounded overflow-hidden">
             {loadingArchive ? (<div className="py-16 flex flex-col items-center justify-center gap-2">
                 <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin"/>
-                <span className="text-xs text-slate-400">{t("Loading officer cards...")}</span>
-              </div>) : issuedCards.length === 0 ? (<div className="p-12 text-center text-xs text-slate-400">
+                <span className="text-xs text-fg-subtle">{t("Loading officer cards...")}</span>
+              </div>) : issuedCards.length === 0 ? (<div className="p-12 text-center text-xs text-fg-subtle">
                 {t("No issued officer ID cards found. Switch to \"Generate Cards\" to issue new cards.")}</div>) : (<div className="overflow-x-auto">
-                <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
-                  <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 tracking-wider border-b border-slate-200 dark:border-slate-800">
+                <table className="w-full text-left text-xs text-fg-muted">
+                  <thead className="bg-bg-subtle bg-surface-hover text-[10px] uppercase font-semibold text-fg-subtle tracking-wider border-b border-border">
                     <tr>
                       <th className="px-3.5 py-2.5">{t("Card Number")}</th>
                       <th className="px-3.5 py-2.5">{t("Officer")}</th>
@@ -368,21 +368,21 @@ export default function OfficerIdCardDownloadPage() {
                       <th className="px-3.5 py-2.5 text-right">{t("Actions")}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 font-medium">
-                    {issuedCards.map((card: any) => (<tr key={card.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition-colors">
-                        <td className="px-3.5 py-2.5 font-mono text-[11px] font-semibold text-slate-900 dark:text-slate-100">
+                  <tbody className="divide-y divide-border font-medium">
+                    {issuedCards.map((card: any) => (<tr key={card.id} className="hover:bg-bg-subtle hover:bg-surface-hover transition-colors">
+                        <td className="px-3.5 py-2.5 font-mono text-[11px] font-semibold text-fg">
                           {card.card_number}
                         </td>
                         <td className="px-3.5 py-2.5">
                           <div className="flex items-center gap-2">
-                            {card.officer_photo_url ? (<img src={card.officer_photo_url} alt={card.officer_name} className="w-7 h-7 rounded-full object-cover border border-slate-200 dark:border-slate-700"/>) : (<div className="w-7 h-7 rounded-full bg-primary/10 dark:bg-primary/15 text-primary flex items-center justify-center font-bold text-[10px]">
+                            {card.officer_photo_url ? (<img src={card.officer_photo_url} alt={card.officer_name} className="w-7 h-7 rounded-full object-cover border border-border"/>) : (<div className="w-7 h-7 rounded-full bg-primary/10 dark:bg-primary/15 text-primary flex items-center justify-center font-bold text-[10px]">
                                 {card.officer_name?.[0] || 'O'}
                               </div>)}
                             <div>
-                              <div className="font-semibold text-slate-900 dark:text-white">
+                              <div className="font-semibold text-fg">
                                 {card.officer_name || 'Officer'}
                               </div>
-                              <div className="text-[10px] text-slate-400">
+                              <div className="text-[10px] text-fg-subtle">
                                 {card.officer_email || card.officer_phone || '-'}
                               </div>
                             </div>
@@ -390,19 +390,19 @@ export default function OfficerIdCardDownloadPage() {
                         </td>
                         <td className="px-3.5 py-2.5">
                           <div>
-                            <span className="font-semibold text-slate-800 dark:text-slate-200">
+                            <span className="font-semibold text-fg">
                               {card.designation_name || 'Officer'}
                             </span>
-                            <span className="text-[11px] text-slate-400 block">
+                            <span className="text-[11px] text-fg-subtle block">
                               {card.department_name || 'General'}
                             </span>
                           </div>
                         </td>
-                        <td className="px-3.5 py-2.5 text-slate-500 dark:text-slate-400">
+                        <td className="px-3.5 py-2.5 text-fg-subtle">
                           <div>
                             {t("Issued")}{":"}{' '}{card.issue_date ? new Date(card.issue_date).toLocaleDateString() : '-'}
                           </div>
-                          <div className="text-[10px] text-slate-400">
+                          <div className="text-[10px] text-fg-subtle">
                             {t("Valid")}{":"}{' '}{card.valid_upto || (card.expiry_date ? new Date(card.expiry_date).toLocaleDateString() : 'Dec 2028')}
                           </div>
                         </td>
@@ -430,14 +430,14 @@ export default function OfficerIdCardDownloadPage() {
               </div>)}
           </div>
         </div>) : (<div className="space-y-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3 print:hidden">
+          <div className="bg-surface border border-border rounded p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 print:hidden">
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative w-48 sm:w-60">
-                <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs pl-8 pr-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
-                <FiSearch className="absolute left-2.5 top-2.5 text-slate-400 text-xs"/>
+                <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs pl-8 pr-3 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg"/>
+                <FiSearch className="absolute left-2.5 top-2.5 text-fg-subtle text-xs"/>
               </div>
 
-              <select value={selectedDept} onChange={(e: any) => setSelectedDept(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200">
+              <select value={selectedDept} onChange={(e: any) => setSelectedDept(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg">
                 <option value="all">{t("All Departments")}</option>
                 {departments.map((d: any) => (<option key={d} value={d}>
                     {d}
@@ -446,48 +446,48 @@ export default function OfficerIdCardDownloadPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex rounded border border-slate-200 dark:border-slate-700 p-0.5 bg-slate-50 dark:bg-slate-800 text-xs">
+              <div className="inline-flex rounded border border-border p-0.5 bg-bg-subtle bg-surface-hover text-xs">
                 <button type="button" onClick={() => setCardSideView('both')} className={`px-2.5 py-1 rounded font-medium transition cursor-pointer ${cardSideView === 'both'
-                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'}`}>
+                ? 'bg-surface text-fg'
+                : 'text-fg-muted text-fg-subtle hover:text-fg'}`}>
                   Both Sides (Paired)
                 </button>
                 <button type="button" onClick={() => setCardSideView('front')} className={`px-2.5 py-1 rounded font-medium transition cursor-pointer ${cardSideView === 'front'
-                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'}`}>
+                ? 'bg-surface text-fg'
+                : 'text-fg-muted text-fg-subtle hover:text-fg'}`}>
                   {t("Front Only")}</button>
                 <button type="button" onClick={() => setCardSideView('back')} className={`px-2.5 py-1 rounded font-medium transition cursor-pointer ${cardSideView === 'back'
-                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'}`}>
+                ? 'bg-surface text-fg'
+                : 'text-fg-muted text-fg-subtle hover:text-fg'}`}>
                   {t("Back Only")}</button>
               </div>
 
-              <button type="button" onClick={toggleSelectAll} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium cursor-pointer">
+              <button type="button" onClick={toggleSelectAll} className="px-3 py-1.5 rounded border border-border hover:bg-bg-subtle hover:bg-surface-hover text-xs font-medium cursor-pointer">
                 {selectedIds.length === filteredOfficers.length ? 'Deselect All' : 'Select All'}
               </button>
-              <button type="button" onClick={handleIssueAndSave} disabled={selectedIds.length === 0 || isSaving} className="px-3 py-1.5 rounded border border-secondary bg-secondary/10 text-secondary-dark hover:bg-secondary/10 dark:bg-secondary/15 dark:text-secondary-light text-xs font-medium shadow-xs cursor-pointer flex items-center gap-1.5 disabled:opacity-50">
+              <button type="button" onClick={handleIssueAndSave} disabled={selectedIds.length === 0 || isSaving} className="px-3 py-1.5 rounded border border-secondary bg-secondary/10 text-secondary-dark hover:bg-secondary/10 dark:bg-secondary/15 dark:text-secondary-light text-xs font-medium cursor-pointer flex items-center gap-1.5 disabled:opacity-50">
                 <FiSave /> {isSaving ? 'Issuing...' : `Issue & Save in DB (${selectedIds.length})`}
               </button>
-              <button type="button" onClick={handleBatchPdfDownload} disabled={selectedIds.length === 0 || isExporting} className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-900 rounded text-xs font-medium shadow-xs cursor-pointer disabled:opacity-50">
+              <button type="button" onClick={handleBatchPdfDownload} disabled={selectedIds.length === 0 || isExporting} className="px-3 py-1.5 bg-primary hover:bg-primary-dark hover:bg-surface text-light text-fg rounded text-xs font-medium cursor-pointer disabled:opacity-50">
                 {isExporting ? 'Generating PDF...' : `Download Batch PDF (${selectedIds.length} - ${cardSideView.toUpperCase()})`}
               </button>
             </div>
           </div>
 
-          <div className={`grid grid-cols-1 ${cardSideView === 'both' ? 'md:grid-cols-2 xl:grid-cols-2' : 'sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4'} gap-4 print:grid-cols-2`}>
+          <div className={`grid grid-cols-1 ${cardSideView === 'both' ? 'md:grid-cols-2 xl:grid-cols-2' : 'sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4'}gap-4 print:grid-cols-2`}>
             {selectedOfficers.map((o: any) => {
                 const cardData = compileOfficerCard(o);
                 const cardWidth = activeTemplate ? `${activeTemplate.dimension_width * 3.7795}px` : '325px';
                 const cardHeight = activeTemplate ? `${activeTemplate.dimension_height * 3.7795}px` : '204px';
-                return (<div key={o.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 flex flex-col justify-between shadow-2xs gap-3 print:border-none print:shadow-none">
-                  <div className={`flex flex-wrap justify-center items-center gap-3 overflow-hidden bg-slate-50 dark:bg-slate-950 p-3 rounded ${cardSideView === 'both' ? 'sm:flex-row' : ''}`}>
+                return (<div key={o.id} className="bg-surface border border-border rounded p-3 flex flex-col justify-between gap-3 print:border-none print:shadow-none">
+                  <div className={`flex flex-wrap justify-center items-center gap-3 overflow-hidden bg-bg-subtle bg-surface p-3 rounded ${cardSideView === 'both' ? 'sm:flex-row' : ''}`}>
                     {cardData ? (<>
                         {(cardSideView === 'both' || cardSideView === 'front') && (<div className="flex flex-col items-center gap-1.5">
-                            {cardSideView === 'both' && (<span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">
+                            {cardSideView === 'both' && (<span className="text-[10px] uppercase font-bold tracking-wider text-fg-subtle">
                                 {t("Front Side")}</span>)}
                             <div ref={(el: any) => {
                                 cardFrontRefs.current[o.id] = el;
-                            }} className="rounded overflow-hidden shadow-xs bg-white text-slate-900 border border-slate-200 dark:border-slate-800" style={{
+                            }} className="rounded overflow-hidden bg-surface text-fg border border-border" style={{
                                 width: cardWidth,
                                 height: cardHeight,
                                 maxWidth: '100%',
@@ -497,11 +497,11 @@ export default function OfficerIdCardDownloadPage() {
                           </div>)}
 
                         {(cardSideView === 'both' || cardSideView === 'back') && (<div className="flex flex-col items-center gap-1.5">
-                            {cardSideView === 'both' && (<span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">
+                            {cardSideView === 'both' && (<span className="text-[10px] uppercase font-bold tracking-wider text-fg-subtle">
                                 {t("Back Side")}</span>)}
                             <div ref={(el: any) => {
                                 cardBackRefs.current[o.id] = el;
-                            }} className="rounded overflow-hidden shadow-xs bg-white text-slate-900 border border-slate-200 dark:border-slate-800" style={{
+                            }} className="rounded overflow-hidden bg-surface text-fg border border-border" style={{
                                 width: cardWidth,
                                 height: cardHeight,
                                 maxWidth: '100%',
@@ -511,11 +511,11 @@ export default function OfficerIdCardDownloadPage() {
                           </div>)}
                       </>) : (<>
                         {(cardSideView === 'both' || cardSideView === 'front') && (<div className="flex flex-col items-center gap-1.5">
-                            {cardSideView === 'both' && (<span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">
+                            {cardSideView === 'both' && (<span className="text-[10px] uppercase font-bold tracking-wider text-fg-subtle">
                                 {t("Front Side")}</span>)}
                             <div ref={(el: any) => {
                                 cardFrontRefs.current[o.id] = el;
-                            }} className="rounded overflow-hidden shadow-xs bg-white text-slate-900 border border-slate-200 dark:border-slate-800" style={{
+                            }} className="rounded overflow-hidden bg-surface text-fg border border-border" style={{
                                 width: cardWidth,
                                 height: cardHeight,
                                 maxWidth: '100%',
@@ -584,11 +584,11 @@ export default function OfficerIdCardDownloadPage() {
                           </div>)}
 
                         {(cardSideView === 'both' || cardSideView === 'back') && (<div className="flex flex-col items-center gap-1.5">
-                            {cardSideView === 'both' && (<span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">
+                            {cardSideView === 'both' && (<span className="text-[10px] uppercase font-bold tracking-wider text-fg-subtle">
                                 {t("Back Side")}</span>)}
                             <div ref={(el: any) => {
                                 cardBackRefs.current[o.id] = el;
-                            }} className="rounded overflow-hidden shadow-xs bg-white text-slate-900 border border-slate-200 dark:border-slate-800" style={{
+                            }} className="rounded overflow-hidden bg-surface text-fg border border-border" style={{
                                 width: cardWidth,
                                 height: cardHeight,
                                 maxWidth: '100%',
@@ -622,10 +622,10 @@ export default function OfficerIdCardDownloadPage() {
                       </>)}
                   </div>
 
-                  <div className="flex items-center justify-between border-t border-slate-100 dark:border-slate-800 pt-2 print:hidden">
+                  <div className="flex items-center justify-between border-t border-border pt-2 print:hidden">
                     <label className="flex items-center gap-1.5 cursor-pointer">
-                      <input type="checkbox" checked={selectedIds.includes(o.id)} onChange={() => toggleSelect(o.id)} className="rounded border-slate-300 text-primary focus:ring-primary/30 cursor-pointer"/>
-                      <span className="text-[11px] font-medium text-slate-700 dark:text-slate-300">
+                      <input type="checkbox" checked={selectedIds.includes(o.id)} onChange={() => toggleSelect(o.id)} className="rounded border-border text-primary focus:ring-primary/30 cursor-pointer"/>
+                      <span className="text-[11px] font-medium text-fg-muted">
                         {t("Include")}</span>
                     </label>
 
@@ -638,7 +638,7 @@ export default function OfficerIdCardDownloadPage() {
             })}
           </div>
 
-          {selectedOfficers.length === 0 && (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-8 text-center text-xs text-slate-500">
+          {selectedOfficers.length === 0 && (<div className="bg-surface border border-border rounded p-8 text-center text-xs text-fg-subtle">
               {t("No officers found matching the selected criteria.")}</div>)}
         </div>)}
     </div>);

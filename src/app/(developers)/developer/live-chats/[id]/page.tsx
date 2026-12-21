@@ -267,12 +267,12 @@ export default function SingleLiveChatPage() {
         return <LoadingScreen fullScreen={false} label={`Connecting to live chat stream #${chatId}...`}/>;
     }
     if (error || !chat) {
-        return (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-12 text-center space-y-4">
-        <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">{t("Chat Session Not Found")}</h2>
-        <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+        return (<div className="magic-card w-full p-12 text-center space-y-4">
+        <h2 className="text-base font-semibold text-fg">{t("Chat Session Not Found")}</h2>
+        <p className="text-xs text-fg-muted max-w-md mx-auto">
           {error || `The chat session with ID #${chatId} does not exist or has been deleted.`}
         </p>
-        <Link href="/developer/live-chats" className="inline-block px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs transition-colors cursor-pointer">
+        <Link href="/developer/live-chats" className="magic-btn-primary px-3 py-1.5 text-xs cursor-pointer">
           {t("Back to Live Chat Workspace")}</Link>
       </div>);
     }
@@ -288,43 +288,41 @@ export default function SingleLiveChatPage() {
             href: `/developer/live-chats/${c.id}`,
         }))} activeId={chatId}/>
 
-      {actionNotice.text && (<div className={`p-3 rounded flex items-center justify-between text-xs font-medium transition-all ${actionNotice.type === 'error'
-                ? 'bg-secondary/10 border border-secondary/25 text-secondary dark:bg-secondary/90 dark:border-secondary dark:text-secondary/80'
-                : 'bg-primary/10 border border-primary/25 text-primary dark:bg-primary/90 dark:border-primary dark:text-primary/80'}`}>
+      {actionNotice.text && (<div className={`p-3 rounded-lg flex items-center justify-between text-xs font-medium transition-all ${actionNotice.type === 'error'
+                ? 'bg-primary-soft border border-primary-border text-primary'
+                : 'bg-secondary-soft border border-secondary-border text-secondary'}`}>
           <span>{actionNotice.text}</span>
-          <button onClick={() => setActionNotice({ text: '', type: '' })} className="text-xs text-slate-500 hover:text-slate-700 cursor-pointer">
+          <button onClick={() => setActionNotice({ text: '', type: '' })} className="text-xs text-fg-muted hover:text-fg cursor-pointer">
             {t("Dismiss")}</button>
         </div>)}
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4">
+      <div className="magic-card flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4">
         <div className="flex items-center gap-3">
-          <Link href="/developer/live-chats" className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium transition-colors">
+          <Link href="/developer/live-chats" className="magic-btn-secondary px-2.5 py-1 text-xs">
             {t("Back")}</Link>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              <h1 className="text-base font-semibold tracking-tight text-fg">
                 {chat.visitor_name}
               </h1>
-              <span className="font-mono text-xs text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">
+              <span className="magic-pill font-mono text-xs tabular-nums">
                 #{chat.id}
               </span>
-              <span className={`text-[9px] font-medium uppercase px-1.5 py-0.5 rounded border ${status === 'ACTIVE'
-            ? 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary/80 dark:border-primary'
+              <span className={`magic-pill text-[9px] font-medium uppercase ${status === 'ACTIVE' || status === 'RESOLVED'
+            ? 'magic-pill-secondary'
             : status === 'OPEN'
-                ? 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary/80 dark:border-primary'
-                : status === 'RESOLVED'
-                    ? 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary/80 dark:border-secondary'
-                    : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'}`}>
+                ? 'magic-pill-primary'
+                : ''}`}>
                 {status}
               </span>
 
-              {chat.assigned_developer_name ? (<span className="text-[10px] font-medium text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700">
+              {chat.assigned_developer_name ? (<span className="magic-pill text-[10px] font-medium text-fg">
                   {t("Assigned")}{":"}{' '}{chat.assigned_developer_name}
-                </span>) : (<span className="text-[10px] font-normal text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">
+                </span>) : (<span className="magic-pill text-[10px] font-normal">
                   {t("Unassigned")}</span>)}
             </div>
 
-            <p className="text-xs text-slate-400 mt-1 flex items-center gap-2 flex-wrap">
+            <p className="text-xs text-fg-muted mt-1 flex items-center gap-2 flex-wrap tabular-nums">
               <span>{chat.visitor_email || 'No email provided'}</span>
               {chat.ip_address && <span>{"• "}{t("IP")}{":"}{' '}{chat.ip_address}</span>}
               <span>
@@ -341,47 +339,47 @@ export default function SingleLiveChatPage() {
         </div>
 
         <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
-          {currentUser && !isAssignedToMe && (<button type="button" disabled={assignLoading} onClick={() => handleAssignDeveloper(currentUser.id)} className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium transition-colors cursor-pointer">
+          {currentUser && !isAssignedToMe && (<button type="button" disabled={assignLoading} onClick={() => handleAssignDeveloper(currentUser.id)} className="magic-btn-secondary px-2.5 py-1 text-xs cursor-pointer">
               {t("Assign to Me")}</button>)}
 
-          <select value={chat.assigned_developer_id || ''} disabled={assignLoading} onChange={(e: any) => handleAssignDeveloper(e.target.value)} className="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1 text-xs text-slate-700 dark:text-slate-200 font-normal focus:outline-none focus:border-slate-800 cursor-pointer disabled:opacity-50">
+          <select value={chat.assigned_developer_id || ''} disabled={assignLoading} onChange={(e: any) => handleAssignDeveloper(e.target.value)} className="input-style px-2.5 py-1 text-xs cursor-pointer disabled:opacity-50 w-auto">
             <option value="">{t("Assign Developer...")}</option>
             {developers.map((dev: any) => (<option key={dev.id} value={dev.id}>
                 {dev.name} ({dev.role_name || 'Staff'})
               </option>))}
           </select>
 
-          <select value={status} disabled={statusLoading} onChange={(e: any) => handleStatusChange(e.target.value)} className="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1 text-xs text-slate-800 dark:text-slate-200 font-medium focus:outline-none focus:border-slate-800 cursor-pointer disabled:opacity-50">
+          <select value={status} disabled={statusLoading} onChange={(e: any) => handleStatusChange(e.target.value)} className="input-style px-2.5 py-1 text-xs font-medium cursor-pointer disabled:opacity-50 w-auto">
             <option value="OPEN">{t("Status: OPEN")}</option>
             <option value="ACTIVE">{t("Status: ACTIVE")}</option>
             <option value="RESOLVED">{t("Status: RESOLVED")}</option>
             <option value="CLOSED">{t("Status: CLOSED")}</option>
           </select>
 
-          <button type="button" disabled={refreshing} onClick={handleManualRefresh} className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium transition-colors cursor-pointer disabled:opacity-50">
+          <button type="button" disabled={refreshing} onClick={handleManualRefresh} className="magic-btn-secondary px-2.5 py-1 text-xs cursor-pointer disabled:opacity-50">
             {refreshing ? 'Syncing...' : 'Refresh'}
           </button>
 
-          {confirmDeleteEntity ? (<span className="inline-flex items-center gap-1.5"><button type="button" onClick={handleDeleteChat} className="px-2.5 py-1 rounded bg-secondary text-white text-xs font-medium cursor-pointer">{t("Confirm Delete")}</button><button type="button" onClick={() => setConfirmDeleteEntity(false)} className="px-2.5 py-1 rounded border border-slate-300 text-slate-600 text-xs cursor-pointer">{t("Cancel")}</button></span>) : (<button type="button" onClick={() => setConfirmDeleteEntity(true)} className="px-2.5 py-1 rounded border border-secondary/25 dark:border-secondary text-secondary dark:text-secondary hover:bg-secondary/10 dark:hover:bg-secondary/90 text-xs font-medium transition-colors cursor-pointer disabled:opacity-50">
+          {confirmDeleteEntity ? (<span className="inline-flex items-center gap-1.5"><button type="button" onClick={handleDeleteChat} className="magic-btn-primary px-2.5 py-1 text-xs cursor-pointer">{t("Confirm Delete")}</button><button type="button" onClick={() => setConfirmDeleteEntity(false)} className="magic-btn-secondary px-2.5 py-1 text-xs cursor-pointer">{t("Cancel")}</button></span>) : (<button type="button" onClick={() => setConfirmDeleteEntity(true)} className="px-2.5 py-1 rounded-md border border-primary-border text-primary hover:bg-primary-soft text-xs font-medium transition-colors cursor-pointer disabled:opacity-50">
             {deleting ? 'Deleting...' : 'Delete'}
           </button>)}
         </div>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded overflow-hidden flex flex-col h-[600px]">
-        <div className="flex-1 p-4 overflow-y-auto space-y-3 bg-slate-50/40 dark:bg-slate-950/30">
-          {messages.length === 0 ? (<div className="flex flex-col items-center justify-center h-full text-center text-slate-400">
+      <div className="magic-card overflow-hidden flex flex-col h-[600px]">
+        <div className="flex-1 p-4 overflow-y-auto space-y-3 bg-bg-subtle">
+          {messages.length === 0 ? (<div className="flex flex-col items-center justify-center h-full text-center text-fg-subtle">
               <p className="text-xs font-normal">{t("No messages in this chat session yet.")}</p>
             </div>) : (messages.map((msg: any, idx: any) => {
             const isStaff = ['ADMIN', 'STAFF', 'DEVELOPER'].includes(String(msg.sender_type || '').toUpperCase());
             return (<div key={msg.id || idx} className={`flex flex-col ${isStaff ? 'items-end' : 'items-start'}`}>
                   <div className="flex items-center gap-1.5 mb-1 px-1">
-                    <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                    <span className="text-[11px] font-semibold text-fg">
                       {isStaff
                     ? msg.sender_name || 'Support Specialist'
                     : `${msg.sender_name || chat.visitor_name} (Visitor)`}
                     </span>
-                    <span className="text-[10px] text-slate-400">
+                    <span className="text-[10px] text-fg-subtle tabular-nums">
                       {msg.created_at
                     ? new Date(msg.created_at).toLocaleTimeString([], {
                         hour: '2-digit',
@@ -391,9 +389,9 @@ export default function SingleLiveChatPage() {
                     </span>
                   </div>
 
-                  <div className={`max-w-[85%] sm:max-w-[70%] p-3 rounded text-xs leading-relaxed whitespace-pre-wrap ${isStaff
-                    ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
-                    : 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700'}`}>
+                  <div className={`max-w-[85%] sm:max-w-[70%] p-3 rounded-lg text-xs leading-relaxed whitespace-pre-wrap ${isStaff
+                    ? 'bg-primary text-light'
+                    : 'bg-surface text-fg border border-border'}`}>
                     {msg.message}
                   </div>
                 </div>);
@@ -401,10 +399,10 @@ export default function SingleLiveChatPage() {
           <div ref={messagesEndRef}/>
         </div>
 
-        <form onSubmit={handleSendReply} className="p-3 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2">
-          <input type="text" required value={replyMessage} onChange={(e: any) => setReplyMessage(e.target.value)} className="flex-1 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-slate-800"/>
+        <form onSubmit={handleSendReply} className="p-3 bg-surface border-t border-border flex items-center gap-2">
+          <input type="text" required value={replyMessage} onChange={(e: any) => setReplyMessage(e.target.value)} className="input-style flex-1 px-3 py-1.5 text-xs"/>
 
-          <button type="submit" disabled={!replyMessage.trim() || sendingReply} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white text-xs font-medium transition-colors cursor-pointer shrink-0">
+          <button type="submit" disabled={!replyMessage.trim() || sendingReply} className="magic-btn-primary px-3 py-1.5 disabled:opacity-40 text-xs cursor-pointer shrink-0">
             {sendingReply ? 'Sending...' : 'Send Reply'}
           </button>
         </form>

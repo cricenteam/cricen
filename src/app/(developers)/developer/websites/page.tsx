@@ -115,13 +115,13 @@ export default function AdminWebsitesPage() {
     };
     if (!canView && user) {
         return (<div className="min-h-[60vh] flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white dark:bg-slate-900 border border-secondary/25 dark:border-secondary rounded p-6 text-center">
+        <div className="max-w-md w-full bg-surface border border-secondary/25 dark:border-secondary rounded p-6 text-center">
           <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-secondary/10 dark:bg-secondary/90 text-secondary flex items-center justify-center text-xl">
             <FiShield />
           </div>
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white mb-1">{t("Access Restricted")}</h2>
-          <p className="text-xs text-slate-500 mb-4">{t("You require website viewing permissions to access this directory.")}</p>
-          <Link href="/developer/overview" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-medium">
+          <h2 className="text-base font-semibold text-fg mb-1">{t("Access Restricted")}</h2>
+          <p className="text-xs text-fg-subtle mb-4">{t("You require website viewing permissions to access this directory.")}</p>
+          <Link href="/developer/overview" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-primary bg-surface text-light text-fg text-xs font-medium">
             <FiArrowLeft /> {t("Return to Overview")}</Link>
         </div>
       </div>);
@@ -149,18 +149,18 @@ export default function AdminWebsitesPage() {
     const onlineSites = websites.filter((w: any) => Boolean(w.is_published)).length;
     const maintenanceSites = websites.filter((w: any) => !w.is_published).length;
     return (<div className="w-full space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface border border-border rounded p-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <h1 className="text-base font-semibold text-slate-900 dark:text-white">{t("Hosted Websites Directory")}</h1>
+            <h1 className="text-base font-semibold text-fg">{t("Hosted Websites Directory")}</h1>
 
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-fg-subtle">
             {t("View all tenant institution portals, domain mappings, allocations, and open detailed controls.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => fetchWebsites(true)} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer transition-colors">
+          <button type="button" onClick={() => fetchWebsites(true)} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-border text-xs font-medium text-fg-muted hover:bg-bg-subtle hover:bg-surface-hover cursor-pointer transition-colors">
             <FiRefreshCw className="text-xs"/>
             <span>{t("Refresh")}</span>
           </button>
@@ -173,36 +173,36 @@ export default function AdminWebsitesPage() {
         </div>)}
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-xs">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">{t("Total Portals")}</div>
-          <div className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">{totalSites}</div>
+        <div className="bg-surface border border-border rounded p-3">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-fg-subtle">{t("Total Portals")}</div>
+          <div className="text-lg font-bold text-fg mt-0.5">{totalSites}</div>
         </div>
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-xs">
+        <div className="bg-surface border border-border rounded p-3">
           <div className="text-[10px] font-semibold uppercase tracking-wider text-primary">{t("Active Status")}</div>
-          <div className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">{activeSites}</div>
+          <div className="text-lg font-bold text-fg mt-0.5">{activeSites}</div>
         </div>
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-xs">
+        <div className="bg-surface border border-border rounded p-3">
           <div className="text-[10px] font-semibold uppercase tracking-wider text-primary">{t("Public Online")}</div>
-          <div className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">{onlineSites}</div>
+          <div className="text-lg font-bold text-fg mt-0.5">{onlineSites}</div>
         </div>
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-xs">
+        <div className="bg-surface border border-border rounded p-3">
           <div className="text-[10px] font-semibold uppercase tracking-wider text-secondary">{t("Maintenance Mode")}</div>
-          <div className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">{maintenanceSites}</div>
+          <div className="text-lg font-bold text-fg mt-0.5">{maintenanceSites}</div>
         </div>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-3">
-        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
+      <div className="bg-surface border border-border rounded p-4 space-y-3">
+        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 border-b border-border pb-3">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1">
             <div className="relative flex-1 max-w-md">
-              <span className="absolute inset-y-0 left-0 flex items-center pl-2.5 pointer-events-none text-slate-400 text-xs">
+              <span className="absolute inset-y-0 left-0 flex items-center pl-2.5 pointer-events-none text-fg-subtle text-xs">
                 <FiSearch />
               </span>
-              <input type="text" aria-label={t("Search websites")} value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded pl-8 pr-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800 font-normal"/>
+              <input type="text" aria-label={t("Search websites")} value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full bg-surface border border-border rounded pl-8 pr-3 py-1.5 text-xs text-fg focus:outline-none focus:border-border font-normal"/>
             </div>
 
             <div className="flex items-center gap-2">
-              <select aria-label={t("Filter by Status")} value={statusFilter} onChange={(e: any) => setStatusFilter(e.target.value)} className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none">
+              <select aria-label={t("Filter by Status")} value={statusFilter} onChange={(e: any) => setStatusFilter(e.target.value)} className="bg-surface border border-border rounded px-2.5 py-1.5 text-xs text-fg focus:outline-none">
                 <option value="ALL">{t("All Statuses")}</option>
                 <option value="active">{t("Active")}</option>
                 <option value="pending">{t("Pending")}</option>
@@ -211,7 +211,7 @@ export default function AdminWebsitesPage() {
                 <option value="archived">{t("Archived")}</option>
               </select>
 
-              <select aria-label={t("Filter by Mode")} value={modeFilter} onChange={(e: any) => setModeFilter(e.target.value)} className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none">
+              <select aria-label={t("Filter by Mode")} value={modeFilter} onChange={(e: any) => setModeFilter(e.target.value)} className="bg-surface border border-border rounded px-2.5 py-1.5 text-xs text-fg focus:outline-none">
                 <option value="ALL">{t("All Modes")}</option>
                 <option value="ONLINE">Online (Public)</option>
                 <option value="MAINTENANCE">{t("Maintenance")}</option>
@@ -219,14 +219,14 @@ export default function AdminWebsitesPage() {
             </div>
           </div>
 
-          <div className="text-xs text-slate-500 font-medium shrink-0">
+          <div className="text-xs text-fg-subtle font-medium shrink-0">
             {t("Showing")}{' '}{filtered.length} {t("of")}{' '}{websites.length} {t("websites")}</div>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 text-[10px] uppercase font-semibold">
+              <tr className="border-b border-border text-fg-subtle text-[10px] uppercase font-semibold">
                 <th className="pb-2 whitespace-nowrap">{t("ID")}</th>
                 <th className="pb-2 whitespace-nowrap">{t("Website & Institution")}</th>
                 <th className="pb-2 whitespace-nowrap">{t("Domains")}</th>
@@ -237,17 +237,17 @@ export default function AdminWebsitesPage() {
                 <th className="pb-2 text-right whitespace-nowrap">{t("Controls")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+            <tbody className="divide-y divide-border text-fg-muted">
               {loading ? (<tr>
                   <td colSpan={8} className="py-12 text-center">
                     <LoadingScreen fullScreen={false} size="sm" label="Loading websites..."/>
                   </td>
                 </tr>) : filtered.length === 0 ? (<tr>
-                  <td colSpan={8} className="py-12 text-center text-slate-400 text-xs font-normal">
+                  <td colSpan={8} className="py-12 text-center text-fg-subtle text-xs font-normal">
                     {t("No matching websites found.")}</td>
-                </tr>) : (filtered.map((w: any) => (<tr key={w.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+                </tr>) : (filtered.map((w: any) => (<tr key={w.id} className="hover:bg-bg-subtle hover:bg-surface-hover transition-colors">
                     <td className="py-2.5 font-mono font-medium">
-                      <Link href={`/developer/websites/${w.id}`} className="text-slate-900 dark:text-white hover:underline font-semibold">
+                      <Link href={`/developer/websites/${w.id}`} className="text-fg hover:underline font-semibold">
                         #{w.id}
                       </Link>
                     </td>
@@ -256,14 +256,14 @@ export default function AdminWebsitesPage() {
                       <div className="space-y-0.5">
                         <div className="flex items-center gap-2">
                           <div className="flex items-center -space-x-1 flex-shrink-0">
-                            <span className="w-2.5 h-2.5 rounded-full border border-white dark:border-slate-800 shadow-xs inline-block" style={{ backgroundColor: w.primary_color || '#1e40af' }}/>
-                            <span className="w-2.5 h-2.5 rounded-full border border-white dark:border-slate-800 shadow-xs inline-block" style={{ backgroundColor: w.secondary_color || '#0ea5e9' }}/>
+                            <span className="w-2.5 h-2.5 rounded-full border border-light border-border inline-block" style={{ backgroundColor: w.primary_color || '#1e40af' }}/>
+                            <span className="w-2.5 h-2.5 rounded-full border border-light border-border inline-block" style={{ backgroundColor: w.secondary_color || '#0ea5e9' }}/>
                           </div>
-                          <Link href={`/developer/websites/${w.id}`} className="text-slate-900 dark:text-white hover:underline font-semibold">
+                          <Link href={`/developer/websites/${w.id}`} className="text-fg hover:underline font-semibold">
                             {w.name}
                           </Link>
                         </div>
-                        <div className="text-[11px] text-slate-400">
+                        <div className="text-[11px] text-fg-subtle">
                           {w.institution_type || 'School'} {w.eiin_number ? `• EIIN: ${w.eiin_number}` : ''}
                         </div>
                       </div>
@@ -271,11 +271,11 @@ export default function AdminWebsitesPage() {
 
                     <td className="py-2.5 font-mono text-[11px]">
                       <div className="space-y-0.5">
-                        <div className="text-slate-800 dark:text-slate-200 flex items-center gap-1">
-                          <FiGlobe className="text-slate-400 text-[10px]"/>
+                        <div className="text-fg flex items-center gap-1">
+                          <FiGlobe className="text-fg-subtle text-[10px]"/>
                           <span>{w.subdomain}.{baseDomain}</span>
                         </div>
-                        {w.custom_domain && (<div className="text-slate-500 flex items-center gap-1">
+                        {w.custom_domain && (<div className="text-fg-subtle flex items-center gap-1">
                             <span>{w.custom_domain}</span>
                             {w.custom_domain_verified ? (<span className="text-[9px] text-primary font-bold uppercase">{"("}{t("Verified")}{")"}</span>) : (<span className="text-[9px] text-secondary font-bold uppercase">{"("}{t("Pending")}{")"}</span>)}
                           </div>)}
@@ -284,19 +284,19 @@ export default function AdminWebsitesPage() {
 
                     <td className="py-2.5">
                       {w.creator_id ? (<Link href={`/developer/creators/${w.creator_id}`} className="hover:underline space-y-0.5 block">
-                          <div className="font-medium text-slate-900 dark:text-white">
+                          <div className="font-medium text-fg">
                             {w.creator_name || `Creator #${w.creator_id}`}
                           </div>
-                          <div className="text-[11px] text-slate-400 font-mono">{w.creator_email}</div>
-                        </Link>) : (<span className="text-slate-400 font-normal">{t("Unassigned")}</span>)}
+                          <div className="text-[11px] text-fg-subtle font-mono">{w.creator_email}</div>
+                        </Link>) : (<span className="text-fg-subtle font-normal">{t("Unassigned")}</span>)}
                     </td>
 
                     <td className="py-2.5 font-mono text-[11px]">
                       <div className="space-y-0.5">
-                        <div className="text-slate-800 dark:text-slate-200 font-medium">
+                        <div className="text-fg font-medium">
                           {w.package_name || 'Standard Tier'}
                         </div>
-                        <div className="text-slate-400">{w.storage_used_mb ?? 0} {t("MB used")}</div>
+                        <div className="text-fg-subtle">{w.storage_used_mb ?? 0} {t("MB used")}</div>
                       </div>
                     </td>
 
@@ -307,7 +307,7 @@ export default function AdminWebsitesPage() {
                     ? 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary dark:border-secondary'
                     : String(w.status).toLowerCase() === 'pending'
                         ? 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary dark:border-secondary'
-                        : 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300'}`}>
+                        : 'bg-surface-muted text-fg-muted border-border bg-surface-hover'}`}>
                         {w.status || 'active'}
                       </span>
                     </td>
@@ -327,7 +327,7 @@ export default function AdminWebsitesPage() {
 
                     <td className="py-2.5 text-right whitespace-nowrap">
                       <div className="flex items-center justify-end gap-1.5">
-                        <Link href={`/developer/websites/${w.id}`} className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 text-xs font-medium transition-colors">
+                        <Link href={`/developer/websites/${w.id}`} className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-primary hover:bg-primary-dark text-light bg-surface text-fg hover:bg-primary text-xs font-medium transition-colors">
                           <FiSettings className="text-[11px]"/>
                           <span>{t("Control & Manage")}</span>
                         </Link>
@@ -344,16 +344,16 @@ export default function AdminWebsitesPage() {
         </div>
       </div>
 
-      {scheduleTarget && (<div className="bg-white dark:bg-slate-900 border border-secondary/30 rounded w-full p-5 space-y-4 shadow-xs">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+      {scheduleTarget && (<div className="bg-surface border border-secondary/30 rounded w-full p-5 space-y-4">
+            <h3 className="text-sm font-semibold text-fg">
               {t("Schedule 30-Day Website Deletion")}</h3>
-            <p className="text-xs text-slate-600 dark:text-slate-300">
+            <p className="text-xs text-fg-muted">
               {t("Website")}{" \""}{scheduleTarget.name}&quot; will not be deleted immediately. It will be scheduled for automatic permanent deletion after 30 days. You can cancel this anytime before the 30-day period ends.
             </p>
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-              <button type="button" onClick={() => setScheduleTarget(null)} className="px-3 py-1.5 rounded border border-slate-300 text-xs text-slate-700 cursor-pointer">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
+              <button type="button" onClick={() => setScheduleTarget(null)} className="px-3 py-1.5 rounded border border-border text-xs text-fg-muted cursor-pointer">
                 {t("Cancel")}</button>
-              <button type="button" disabled={deletingId !== null} onClick={handleDelete} className="px-3.5 py-1.5 rounded bg-secondary hover:bg-secondary/90 text-white text-xs font-medium cursor-pointer disabled:opacity-50">
+              <button type="button" disabled={deletingId !== null} onClick={handleDelete} className="px-3.5 py-1.5 rounded bg-secondary hover:bg-secondary/90 text-light text-xs font-medium cursor-pointer disabled:opacity-50">
                 {deletingId !== null ? 'Scheduling...' : 'Schedule Deletion (30 Days)'}
               </button>
             </div>

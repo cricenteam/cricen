@@ -45,7 +45,7 @@ export default function ClubModeratorPage() {
     const loadData = async (targetClubId: any) => {
         setLoading(true);
         try {
-            let url = `/api/${domain}/staff/panel/clubs/moderator`;
+            let url = `/api/${domain}/staff-panel/clubs/moderator`;
             if (targetClubId) {
                 url += `?club_id=${targetClubId}`;
             }
@@ -95,7 +95,7 @@ export default function ClubModeratorPage() {
         }
         setAssigning(true);
         try {
-            const res = await fetch(`/api/${domain}/staff/panel/clubs/moderator`, {
+            const res = await fetch(`/api/${domain}/staff-panel/clubs/moderator`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -127,7 +127,7 @@ export default function ClubModeratorPage() {
             return;
         setCreatingChat(true);
         try {
-            const res = await fetch(`/api/${domain}/staff/panel/clubs/moderator`, {
+            const res = await fetch(`/api/${domain}/staff-panel/clubs/moderator`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -158,7 +158,7 @@ export default function ClubModeratorPage() {
         if (!selectedClubId)
             return;
         try {
-            const res = await fetch(`/api/${domain}/staff/panel/clubs/moderator`, {
+            const res = await fetch(`/api/${domain}/staff-panel/clubs/moderator`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -187,7 +187,7 @@ export default function ClubModeratorPage() {
             return;
         setSendingMsg(true);
         try {
-            const res = await fetch(`/api/${domain}/staff/panel/clubs/chat`, {
+            const res = await fetch(`/api/${domain}/staff-panel/clubs/chat`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -222,7 +222,7 @@ export default function ClubModeratorPage() {
         }
         setAddingMember(true);
         try {
-            const res = await fetch(`/api/${domain}/staff/panel/clubs/moderator`, {
+            const res = await fetch(`/api/${domain}/staff-panel/clubs/moderator`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -255,7 +255,7 @@ export default function ClubModeratorPage() {
     };
     const handleToggleMemberChat = async (memberId: any, currentAccess: any) => {
         try {
-            const res = await fetch(`/api/${domain}/staff/panel/clubs/moderator`, {
+            const res = await fetch(`/api/${domain}/staff-panel/clubs/moderator`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -281,7 +281,7 @@ export default function ClubModeratorPage() {
     const handleRemoveMember = async (memberId: any) => {
         setDeletingMemberId(memberId);
         try {
-            const res = await fetch(`/api/${domain}/staff/panel/clubs/members?id=${memberId}`, {
+            const res = await fetch(`/api/${domain}/staff-panel/clubs/members?id=${memberId}`, {
                 method: 'DELETE',
             });
             const data = await res.json();
@@ -305,27 +305,27 @@ export default function ClubModeratorPage() {
     const hasChat = currentClub?.has_chat_box || currentClub?.chat_id;
     const isChatActive = (currentClub?.chat_box_status === 'active' || currentClub?.chat_is_active) && hasChat;
     return (<div className="w-full space-y-4">
-      {toastMessage && (<div className="p-3 rounded text-xs bg-secondary/10 dark:bg-secondary/15 border border-secondary/30 dark:border-secondary/30 text-secondary-dark dark:text-secondary-light flex items-center justify-between shadow-2xs">
+      {toastMessage && (<div className="p-3 rounded text-xs bg-secondary/10 dark:bg-secondary/15 border border-secondary/30 dark:border-secondary/30 text-secondary-dark dark:text-secondary-light flex items-center justify-between">
           <span>{toastMessage}</span>
           <span className="text-[10px] font-mono uppercase">{__t("OK")}</span>
         </div>)}
-      {toastError && (<div className="p-3 rounded text-xs bg-primary/10 dark:bg-primary/15 border border-primary/30 dark:border-primary/30 text-primary-dark dark:text-primary-light flex items-center justify-between shadow-2xs">
+      {toastError && (<div className="p-3 rounded text-xs bg-primary/10 dark:bg-primary/15 border border-primary/30 dark:border-primary/30 text-primary-dark dark:text-primary-light flex items-center justify-between">
           <span>{toastError}</span>
           <span className="text-[10px] font-mono uppercase">{__t("ERROR")}</span>
         </div>)}
 
-      <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+      <div className="w-full bg-surface border border-border rounded p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+          <h2 className="text-sm font-semibold text-fg">
             {__t("Club Moderator & Chat Management")}</h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-fg-subtle mt-0.5">
             {__t("Assign faculty moderators, initialize official chat boxes, and manage student member chat authorization.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
-          <label className="text-xs font-medium text-slate-600 dark:text-slate-400 whitespace-nowrap">
+          <label className="text-xs font-medium text-fg-muted text-fg-subtle whitespace-nowrap">
             {__t("Select Club")}{":"}</label>
-          <select value={selectedClubId} onChange={(e: any) => handleClubSelect(e.target.value)} className="text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer">
+          <select value={selectedClubId} onChange={(e: any) => handleClubSelect(e.target.value)} className="text-xs px-3 py-1.5 rounded border border-border bg-bg-subtle bg-surface-hover text-fg font-medium focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer">
             {clubs.map((c: any) => (<option key={c.id} value={c.id}>
                 {c.name} ({c.category || 'General'})
               </option>))}
@@ -333,16 +333,16 @@ export default function ClubModeratorPage() {
         </div>
       </div>
 
-      {loading ? (<div className="w-full p-12 text-center text-xs text-slate-400 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded">
-          {__t("Loading moderator configuration workstation...")}</div>) : !currentClub ? (<div className="w-full p-8 text-center text-xs text-slate-400 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded">
+      {loading ? (<div className="w-full p-12 text-center text-xs text-fg-subtle bg-surface border border-border rounded">
+          {__t("Loading moderator configuration workstation...")}</div>) : !currentClub ? (<div className="w-full p-8 text-center text-xs text-fg-subtle bg-surface border border-border rounded">
           {__t("No clubs registered yet. Please create a club first.")}</div>) : (<div className="w-full space-y-4">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-4">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+            <div className="bg-surface border border-border rounded p-4 space-y-4">
+              <div className="flex items-center justify-between pb-2 border-b border-border">
                 <div>
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                  <h3 className="text-sm font-semibold text-fg">
                     {__t("Assigned Faculty Moderator")}</h3>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-fg-subtle">
                     {__t("Faculty member responsible for guiding")}{' '}{currentClub.name}
                   </p>
                 </div>
@@ -353,29 +353,29 @@ export default function ClubModeratorPage() {
                 </span>
               </div>
 
-              {currentClub.moderator_name ? (<div className="flex items-center gap-3 p-3 rounded border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
-                  {currentClub.moderator_photo ? (<img src={currentClub.moderator_photo} alt={currentClub.moderator_name} className="w-10 h-10 rounded object-cover border border-slate-200 shrink-0"/>) : (<div className="w-10 h-10 rounded bg-primary/10 text-primary font-semibold text-xs flex items-center justify-center shrink-0 border border-primary/20">
+              {currentClub.moderator_name ? (<div className="flex items-center gap-3 p-3 rounded border border-border bg-bg-subtle bg-surface-hover">
+                  {currentClub.moderator_photo ? (<img src={currentClub.moderator_photo} alt={currentClub.moderator_name} className="w-10 h-10 rounded object-cover border border-border shrink-0"/>) : (<div className="w-10 h-10 rounded bg-primary/10 text-primary font-semibold text-xs flex items-center justify-center shrink-0 border border-primary/20">
                       {currentClub.moderator_name.slice(0, 2).toUpperCase()}
                     </div>)}
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                    <p className="text-xs font-semibold text-fg truncate">
                       {currentClub.moderator_name}
                     </p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                    <p className="text-[11px] text-fg-subtle truncate">
                       {currentClub.moderator_designation || 'Faculty Member'} {__t("&bull")}{";"}{' '}{currentClub.moderator_email}
                     </p>
-                    {currentClub.moderator_phone && (<p className="text-[10px] text-slate-400 font-mono mt-0.5">
+                    {currentClub.moderator_phone && (<p className="text-[10px] text-fg-subtle font-mono mt-0.5">
                         {__t("Tel")}{":"}{' '}{currentClub.moderator_phone}
                       </p>)}
                   </div>
-                </div>) : (<div className="p-3 rounded border border-dashed border-slate-200 dark:border-slate-700 text-center text-xs text-slate-400">
+                </div>) : (<div className="p-3 rounded border border-dashed border-border text-center text-xs text-fg-subtle">
                   {__t("No teacher is currently assigned as moderator for this club.")}</div>)}
 
               <form onSubmit={handleAssignModerator} className="space-y-3 pt-2">
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-[11px] font-medium text-fg-muted mb-1">
                     {__t("Assign Faculty Teacher")}</label>
-                  <select value={assignedTeacherId} onChange={(e: any) => setAssignedTeacherId(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer">
+                  <select value={assignedTeacherId} onChange={(e: any) => setAssignedTeacherId(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer">
                     <option value="">Unassigned (Remove Moderator)</option>
                     {teachers.map((t: any) => (<option key={t.id} value={t.id}>
                         {t.name} {t.designation ? `(${t.designation})` : ''} - {t.email}
@@ -384,55 +384,55 @@ export default function ClubModeratorPage() {
                 </div>
 
                 <div className="flex justify-end">
-                  <button type="submit" disabled={assigning} className="px-3.5 py-1.5 rounded bg-primary hover:bg-primary-dark text-white text-xs font-medium cursor-pointer transition disabled:opacity-50">
+                  <button type="submit" disabled={assigning} className="px-3.5 py-1.5 rounded bg-primary hover:bg-primary-dark text-light text-xs font-medium cursor-pointer transition disabled:opacity-50">
                     {assigning ? 'Updating...' : 'Save Moderator Assignment'}
                   </button>
                 </div>
               </form>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-4">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+            <div className="bg-surface border border-border rounded p-4 space-y-4">
+              <div className="flex items-center justify-between pb-2 border-b border-border">
                 <div>
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                  <h3 className="text-sm font-semibold text-fg">
                     {__t("Club Live Chat Box")}</h3>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-fg-subtle">
                     {__t("Real-time discussion box created by the assigned moderator")}</p>
                 </div>
                 <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium border ${isChatActive
                 ? 'bg-secondary/10 text-secondary-dark border-secondary/30 dark:bg-secondary/15 dark:text-secondary-light dark:border-secondary/30'
                 : hasChat
                     ? 'bg-primary/10 text-primary-dark border-primary/30 dark:bg-primary/15 dark:text-primary-light dark:border-primary/30'
-                    : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'}`}>
+                    : 'bg-surface-muted text-fg-muted border-border bg-surface-hover text-fg-subtle'}`}>
                   {isChatActive ? 'Active' : hasChat ? 'Paused' : 'Not Created'}
                 </span>
               </div>
 
               {!hasChat ? (<form onSubmit={handleCreateChatBox} className="space-y-3">
-                  <p className="text-xs text-slate-600 dark:text-slate-400">
+                  <p className="text-xs text-fg-muted text-fg-subtle">
                     {__t("Initialize a designated chat box for")}{' '}<strong>{currentClub.name}</strong>{". "}{__t("The assigned moderator teacher and approved members can communicate in real time")}{"."}</p>
                   <div>
-                    <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
+                    <label className="block text-[11px] font-medium text-fg-muted mb-1">
                       {__t("Chat Box Title")}</label>
-                    <input type="text" value={chatTitle} onChange={(e: any) => setChatTitle(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"/>
+                    <input type="text" value={chatTitle} onChange={(e: any) => setChatTitle(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary"/>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
+                    <label className="block text-[11px] font-medium text-fg-muted mb-1">
                       {__t("Room Description")}</label>
-                    <input type="text" value={chatDescription} onChange={(e: any) => setChatDescription(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"/>
+                    <input type="text" value={chatDescription} onChange={(e: any) => setChatDescription(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary"/>
                   </div>
                   <div className="flex justify-end">
-                    <button type="submit" disabled={creatingChat} className="px-3.5 py-1.5 rounded bg-primary hover:bg-primary-dark text-white text-xs font-medium cursor-pointer transition disabled:opacity-50">
+                    <button type="submit" disabled={creatingChat} className="px-3.5 py-1.5 rounded bg-primary hover:bg-primary-dark text-light text-xs font-medium cursor-pointer transition disabled:opacity-50">
                       {creatingChat ? 'Creating...' : '+ Create Chat Box'}
                     </button>
                   </div>
                 </form>) : (<div className="space-y-3">
-                  <div className="flex items-center justify-between p-3 rounded border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
+                  <div className="flex items-center justify-between p-3 rounded border border-border bg-bg-subtle bg-surface-hover">
                     <div>
-                      <p className="text-xs font-semibold text-slate-900 dark:text-white">
+                      <p className="text-xs font-semibold text-fg">
                         {currentClub.chat_title || currentClub.chat_box_title || `${currentClub.name} Chat`}
                       </p>
-                      <p className="text-[11px] text-slate-500">
+                      <p className="text-[11px] text-fg-subtle">
                         {currentClub.chat_access_count || 0} members authorized to post &bull; Status: {currentClub.chat_box_status || 'active'}
                       </p>
                     </div>
@@ -444,29 +444,29 @@ export default function ClubModeratorPage() {
                     </button>
                   </div>
 
-                  <div className="border border-slate-200 dark:border-slate-800 rounded p-3 h-44 overflow-y-auto space-y-2 bg-slate-50 dark:bg-slate-950/40">
-                    {selectedClubChatMessages.length === 0 ? (<p className="text-center text-[11px] text-slate-400 pt-12">
+                  <div className="border border-border rounded p-3 h-44 overflow-y-auto space-y-2 bg-bg-subtle bg-surface">
+                    {selectedClubChatMessages.length === 0 ? (<p className="text-center text-[11px] text-fg-subtle pt-12">
                         {__t("No messages exchanged yet. Send the first announcement below.")}</p>) : (selectedClubChatMessages.map((msg: any) => (<div key={msg.id} className="text-xs space-y-0.5">
                           <div className="flex items-center gap-1.5">
-                            <span className="font-semibold text-slate-800 dark:text-slate-200 text-[11px]">
+                            <span className="font-semibold text-fg text-[11px]">
                               {msg.sender_name}
                             </span>
-                            <span className="text-[9px] uppercase px-1 py-0.2 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
+                            <span className="text-[9px] uppercase px-1 py-0.2 rounded bg-surface-muted bg-surface-hover text-fg-muted text-fg-subtle">
                               {msg.sender_type}
                             </span>
-                            <span className="text-[10px] text-slate-400 font-mono">
+                            <span className="text-[10px] text-fg-subtle font-mono">
                               {new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                             </span>
                           </div>
-                          <p className="text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded px-2.5 py-1 text-[11px]">
+                          <p className="text-fg-muted bg-surface border border-border rounded px-2.5 py-1 text-[11px]">
                             {msg.message}
                           </p>
                         </div>)))}
                   </div>
 
                   <form onSubmit={handleSendMessage} className="flex gap-2">
-                    <input type="text" value={chatMessageText} onChange={(e: any) => setChatMessageText(e.target.value)} className="flex-1 px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"/>
-                    <button type="submit" disabled={sendingMsg || !chatMessageText.trim()} className="px-3.5 py-1.5 rounded bg-primary hover:bg-primary-dark text-white text-xs font-medium cursor-pointer transition disabled:opacity-50">
+                    <input type="text" value={chatMessageText} onChange={(e: any) => setChatMessageText(e.target.value)} className="flex-1 px-3 py-1.5 text-xs rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary"/>
+                    <button type="submit" disabled={sendingMsg || !chatMessageText.trim()} className="px-3.5 py-1.5 rounded bg-primary hover:bg-primary-dark text-light text-xs font-medium cursor-pointer transition disabled:opacity-50">
                       {sendingMsg ? 'Posting...' : 'Send'}
                     </button>
                   </form>
@@ -474,39 +474,39 @@ export default function ClubModeratorPage() {
             </div>
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <div className="bg-surface border border-border rounded p-4 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
               <div>
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                <h3 className="text-sm font-semibold text-fg">
                   {__t("Club Members & Chat Access Control")}</h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-xs text-fg-subtle mt-0.5">
                   {__t("The moderator can add students to the club and grant or revoke their access to the live chat box.")}</p>
               </div>
 
               <div className="flex items-center gap-2">
-                <span className="text-xs font-mono text-slate-500">
+                <span className="text-xs font-mono text-fg-subtle">
                   {selectedClubMembers.length} Members ({selectedClubMembers.filter((m: any) => m.can_access_chat).length} {__t("Chat Authorized")}{")"}</span>
-                <button onClick={() => setIsAddMemberOpen(!isAddMemberOpen)} className="px-3 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-white cursor-pointer transition">
+                <button onClick={() => setIsAddMemberOpen(!isAddMemberOpen)} className="px-3 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-light cursor-pointer transition">
                   {isAddMemberOpen ? 'Close Form' : '+ Add Club Member'}
                 </button>
               </div>
             </div>
 
-            {isAddMemberOpen && (<div className="bg-slate-50 dark:bg-slate-800/50 border border-primary/30 rounded p-4 shadow-xs space-y-3">
-                <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-700">
-                  <h4 className="text-xs font-semibold text-slate-900 dark:text-white">
+            {isAddMemberOpen && (<div className="bg-bg-subtle bg-surface-hover border border-primary/30 rounded p-4 space-y-3">
+                <div className="flex items-center justify-between pb-2 border-b border-border">
+                  <h4 className="text-xs font-semibold text-fg">
                     {__t("Enroll Student into")}{' '}{currentClub.name}
                   </h4>
-                  <button onClick={() => setIsAddMemberOpen(false)} className="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">
+                  <button onClick={() => setIsAddMemberOpen(false)} className="text-xs text-fg-subtle hover:text-fg-muted hover:text-fg cursor-pointer">
                     {__t("Cancel")}</button>
                 </div>
 
                 <form onSubmit={handleAddMember} className="space-y-3">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
+                      <label className="block text-[11px] font-medium text-fg-muted mb-1">
                         {__t("Select Student")}{" *"}</label>
-                      <select required value={newMemberStudentId} onChange={(e: any) => setNewMemberStudentId(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer">
+                      <select required value={newMemberStudentId} onChange={(e: any) => setNewMemberStudentId(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer">
                         <option value="">{__t("Select an enrolled student...")}</option>
                         {students.map((s: any) => (<option key={s.id} value={s.id}>
                             {s.name} ({s.registration_no || `Roll: ${s.roll_no}`}) - {s.class_name || 'Class'}
@@ -515,9 +515,9 @@ export default function ClubModeratorPage() {
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
+                      <label className="block text-[11px] font-medium text-fg-muted mb-1">
                         {__t("Club Position / Role")}</label>
-                      <select value={newMemberRole} onChange={(e: any) => setNewMemberRole(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer">
+                      <select value={newMemberRole} onChange={(e: any) => setNewMemberRole(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer">
                         <option value="member">{__t("General Member")}</option>
                         <option value="executive">{__t("Executive Committee Member")}</option>
                         <option value="president">{__t("President")}</option>
@@ -529,15 +529,15 @@ export default function ClubModeratorPage() {
 
                   <div className="flex items-center justify-between pt-1">
                     <div className="flex items-center gap-2">
-                      <input type="checkbox" id="newMemberCanChat" checked={newMemberCanChat} onChange={(e: any) => setNewMemberCanChat(e.target.checked)} className="rounded border-slate-300 text-primary focus:ring-primary cursor-pointer"/>
-                      <label htmlFor="newMemberCanChat" className="text-xs font-medium text-slate-900 dark:text-white cursor-pointer">
+                      <input type="checkbox" id="newMemberCanChat" checked={newMemberCanChat} onChange={(e: any) => setNewMemberCanChat(e.target.checked)} className="rounded border-border text-primary focus:ring-primary cursor-pointer"/>
+                      <label htmlFor="newMemberCanChat" className="text-xs font-medium text-fg cursor-pointer">
                         {__t("Grant Access to Club Chat Box")}</label>
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <button type="button" onClick={() => setIsAddMemberOpen(false)} className="px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 cursor-pointer">
+                      <button type="button" onClick={() => setIsAddMemberOpen(false)} className="px-3 py-1.5 rounded border border-border text-xs font-medium text-fg-muted hover:bg-surface-muted cursor-pointer">
                         {__t("Cancel")}</button>
-                      <button type="submit" disabled={addingMember} className="px-4 py-1.5 rounded bg-primary hover:bg-primary-dark text-white text-xs font-medium cursor-pointer transition disabled:opacity-50">
+                      <button type="submit" disabled={addingMember} className="px-4 py-1.5 rounded bg-primary hover:bg-primary-dark text-light text-xs font-medium cursor-pointer transition disabled:opacity-50">
                         {addingMember ? 'Enrolling...' : 'Enroll Student'}
                       </button>
                     </div>
@@ -545,9 +545,9 @@ export default function ClubModeratorPage() {
                 </form>
               </div>)}
 
-            <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded">
-              <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">
-                <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 dark:text-slate-400">
+            <div className="overflow-x-auto border border-border rounded">
+              <table className="w-full text-left text-xs text-fg-muted divide-y divide-border">
+                <thead className="bg-bg-subtle bg-surface-hover text-[10px] uppercase font-semibold text-fg-subtle">
                   <tr>
                     <th className="px-3 py-2">{__t("Student Name")}</th>
                     <th className="px-3 py-2">{__t("Reg No / Roll")}</th>
@@ -558,29 +558,29 @@ export default function ClubModeratorPage() {
                     <th className="px-3 py-2 text-right">{__t("Actions")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-normal">
+                <tbody className="divide-y divide-border font-normal">
                   {selectedClubMembers.length === 0 ? (<tr>
-                      <td colSpan={7} className="px-3 py-8 text-center text-slate-400">
+                      <td colSpan={7} className="px-3 py-8 text-center text-fg-subtle">
                         {__t("No student members added to this club yet. Click \"+ Add Club Member\" to enroll members.")}</td>
-                    </tr>) : (selectedClubMembers.map((member: any) => (<tr key={member.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
-                        <td className="px-3 py-2 font-medium text-slate-900 dark:text-white">
+                    </tr>) : (selectedClubMembers.map((member: any) => (<tr key={member.id} className="hover:bg-bg-subtle hover:bg-surface-hover transition-colors">
+                        <td className="px-3 py-2 font-medium text-fg">
                           {member.student_name || `Student #${member.student_id}`}
                         </td>
-                        <td className="px-3 py-2 font-mono text-[11px] text-slate-500">
+                        <td className="px-3 py-2 font-mono text-[11px] text-fg-subtle">
                           {member.registration_no || member.roll_no || '—'}
                         </td>
-                        <td className="px-3 py-2 text-slate-500">
+                        <td className="px-3 py-2 text-fg-subtle">
                           {member.class_name || 'General'}
                         </td>
                         <td className="px-3 py-2">
-                          <span className="capitalize font-medium text-slate-700 dark:text-slate-300">
+                          <span className="capitalize font-medium text-fg-muted">
                             {member.role?.replace('_', ' ') || 'member'}
                           </span>
                         </td>
                         <td className="px-3 py-2 text-center">
                           <button onClick={() => handleToggleMemberChat(member.id, member.can_access_chat)} className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium border cursor-pointer transition ${member.can_access_chat
                     ? 'bg-secondary/10 text-secondary-dark border-secondary/30 dark:bg-secondary/15 dark:text-secondary-light dark:border-secondary/30 hover:bg-secondary/10'
-                    : 'bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 hover:bg-slate-200'}`} title={__t("Click to toggle chat box access")}>
+                    : 'bg-surface-muted text-fg-subtle border-border bg-surface-hover hover:bg-surface-muted'}`} title={__t("Click to toggle chat box access")}>
                             {member.can_access_chat ? 'Granted (Can Chat)' : 'Restricted (No Chat)'}
                           </button>
                         </td>
@@ -594,9 +594,9 @@ export default function ClubModeratorPage() {
                         <td className="px-3 py-2 text-right">
                           {confirmDeleteMemberId === member.id ? (<div className="inline-flex items-center gap-1.5 bg-primary/10 dark:bg-primary/15 border border-primary/30 dark:border-primary/30 p-1 rounded">
                               <span className="text-[10px] text-primary-dark dark:text-primary-light">{__t("Remove?")}</span>
-                              <button onClick={() => handleRemoveMember(member.id)} disabled={deletingMemberId === member.id} className="px-1.5 py-0.5 bg-primary text-white text-[10px] rounded cursor-pointer">
+                              <button onClick={() => handleRemoveMember(member.id)} disabled={deletingMemberId === member.id} className="px-1.5 py-0.5 bg-primary text-light text-[10px] rounded cursor-pointer">
                                 {__t("Yes")}</button>
-                              <button onClick={() => setConfirmDeleteMemberId(null)} className="px-1.5 py-0.5 border border-slate-300 text-slate-600 text-[10px] rounded cursor-pointer">
+                              <button onClick={() => setConfirmDeleteMemberId(null)} className="px-1.5 py-0.5 border border-border text-fg-muted text-[10px] rounded cursor-pointer">
                                 {__t("No")}</button>
                             </div>) : (<button onClick={() => setConfirmDeleteMemberId(member.id)} className="p-1 rounded text-primary hover:bg-primary/10 dark:hover:bg-primary/15 cursor-pointer inline-flex items-center" title={__t("Remove Member")}>
                               <FiTrash2 className="text-xs"/>

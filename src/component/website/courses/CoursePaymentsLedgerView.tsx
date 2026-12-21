@@ -44,16 +44,16 @@ export default function CoursePaymentsLedgerView({
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-4">
         <div>
           <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">{portalLabel}</span>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white">{__t("Course Payments & Transactions")}</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <h1 className="text-xl font-bold text-fg">{__t("Course Payments & Transactions")}</h1>
+          <p className="text-xs text-fg-subtle">
             {__t("Track your course fee invoices, discounts applied, and gateway transaction receipts.")}</p>
         </div>
         <Link
           href={tenantUrl(backHref)}
-          className="self-start px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold"
+          className="self-start px-3.5 py-2 rounded-lg border border-border bg-surface text-xs font-semibold"
         >
           {"← "}{__t("Back to Courses")}</Link>
       </div>
@@ -64,8 +64,8 @@ export default function CoursePaymentsLedgerView({
           onClick={() => setTab('payments')}
           className={`px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer ${
             tab === 'payments'
-              ? 'bg-primary text-white'
-              : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'
+              ? 'bg-primary text-light'
+              : 'bg-surface border border-border'
           }`}
         >
           Course Invoices ({payments.length})
@@ -75,8 +75,8 @@ export default function CoursePaymentsLedgerView({
           onClick={() => setTab('transactions')}
           className={`px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer ${
             tab === 'transactions'
-              ? 'bg-primary text-white'
-              : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'
+              ? 'bg-primary text-light'
+              : 'bg-surface border border-border'
           }`}
         >
           Payment Transactions ({transactions.length})
@@ -88,13 +88,13 @@ export default function CoursePaymentsLedgerView({
           <div className="loader loader-md" />
         </div>
       ) : tab === 'payments' ? (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 overflow-x-auto">
+        <div className="bg-surface border border-border rounded-xl p-4 overflow-x-auto">
           {payments.length === 0 ? (
-            <p className="py-8 text-center text-xs text-slate-500">{__t("No course invoices recorded yet.")}</p>
+            <p className="py-8 text-center text-xs text-fg-subtle">{__t("No course invoices recorded yet.")}</p>
           ) : (
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
+                <tr className="border-b border-border text-fg-subtle">
                   <th className="py-2 pr-3">{__t("Invoice")}</th>
                   <th className="py-2 pr-3">{__t("Course")}</th>
                   <th className="py-2 pr-3">{__t("Gross")}</th>
@@ -104,7 +104,7 @@ export default function CoursePaymentsLedgerView({
                   <th className="py-2">{__t("Action")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-border">
                 {payments.map((p) => (
                   <tr key={p.id}>
                     <td className="py-2.5 pr-3 font-mono font-semibold">{p.invoice_no}</td>
@@ -126,7 +126,7 @@ export default function CoursePaymentsLedgerView({
                         <Link href={tenantUrl(`/courses/${p.course_slug}`)} className="text-primary font-semibold hover:underline">
                           {__t("Pay Now")}{" →"}</Link>
                       ) : (
-                        <span className="text-slate-400">{p.payment_method || 'Settled'}</span>
+                        <span className="text-fg-subtle">{p.payment_method || 'Settled'}</span>
                       )}
                     </td>
                   </tr>
@@ -136,13 +136,13 @@ export default function CoursePaymentsLedgerView({
           )}
         </div>
       ) : (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 overflow-x-auto">
+        <div className="bg-surface border border-border rounded-xl p-4 overflow-x-auto">
           {transactions.length === 0 ? (
-            <p className="py-8 text-center text-xs text-slate-500">{__t("No completed course transactions yet.")}</p>
+            <p className="py-8 text-center text-xs text-fg-subtle">{__t("No completed course transactions yet.")}</p>
           ) : (
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
+                <tr className="border-b border-border text-fg-subtle">
                   <th className="py-2 pr-3">{__t("Transaction ID")}</th>
                   <th className="py-2 pr-3">{__t("Invoice")}</th>
                   <th className="py-2 pr-3">{__t("Course")}</th>
@@ -151,7 +151,7 @@ export default function CoursePaymentsLedgerView({
                   <th className="py-2">{__t("Date")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-border">
                 {transactions.map((t) => (
                   <tr key={t.id}>
                     <td className="py-2.5 pr-3 font-mono font-semibold">{t.transaction_id}</td>

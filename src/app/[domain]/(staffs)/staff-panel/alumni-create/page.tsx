@@ -36,7 +36,7 @@ export default function AlumniCreatePage() {
         setError(null);
         setSuccessMsg(null);
         try {
-            const res = await fetch(`/api/${domain}/staff/panel/alumni`, {
+            const res = await fetch(`/api/${domain}/staff-panel/alumni`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(form),
@@ -63,17 +63,17 @@ export default function AlumniCreatePage() {
             <div className="flex items-center justify-between">
                 <Link
                     href={`/${domain}/staff-panel/alumni-list`}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-fg-muted hover:text-fg text-fg-subtle transition-colors"
                 >
                     <span>{"← "}{t("Back to Alumni Directory")}</span>
                 </Link>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md shadow-xs overflow-hidden">
-                <div className="p-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30">
-                    <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+            <div className="bg-surface border border-border rounded-md overflow-hidden">
+                <div className="p-4 border-b border-border bg-bg-subtle bg-surface-hover">
+                    <h2 className="text-sm font-semibold text-fg">
                         {t("Register Alumni Profile")}</h2>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    <p className="text-xs text-fg-subtle mt-0.5">
                         {t("Record a graduate's cohort details, career placement, higher education, and achievements.")}</p>
                 </div>
 
@@ -91,7 +91,7 @@ export default function AlumniCreatePage() {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                         <div className="space-y-1 sm:col-span-2">
-                            <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                            <label className="text-xs font-medium text-fg-muted">
                                 {t("Full Name")}{' '}<span className="text-secondary">*</span>
                             </label>
                             <input
@@ -100,12 +100,12 @@ export default function AlumniCreatePage() {
                                 value={form.name}
                                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                                 placeholder={t("e.g. Ayesha Rahman")}
-                                className="w-full px-3 py-2 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
+                                className="w-full px-3 py-2 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg placeholder:text-fg-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
                             />
                         </div>
 
                         <div className="space-y-1">
-                            <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                            <label className="text-xs font-medium text-fg-muted">
                                 {t("Graduation Year")}</label>
                             <input
                                 type="number"
@@ -114,84 +114,84 @@ export default function AlumniCreatePage() {
                                 value={form.graduation_year}
                                 onChange={(e) => setForm({ ...form, graduation_year: e.target.value })}
                                 placeholder="e.g. 2024"
-                                className="w-full px-3 py-2 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white font-mono placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
+                                className="w-full px-3 py-2 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg font-mono placeholder:text-fg-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
                             />
                         </div>
 
                         <div className="space-y-1">
-                            <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                            <label className="text-xs font-medium text-fg-muted">
                                 {t("Passing Class / Department")}</label>
                             <input
                                 type="text"
                                 value={form.passing_class}
                                 onChange={(e) => setForm({ ...form, passing_class: e.target.value })}
                                 placeholder="e.g. Class XII (Science)"
-                                className="w-full px-3 py-2 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
+                                className="w-full px-3 py-2 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg placeholder:text-fg-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
                             />
                         </div>
 
                         <div className="space-y-1">
-                            <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                            <label className="text-xs font-medium text-fg-muted">
                                 {t("Email Address")}</label>
                             <input
                                 type="email"
                                 value={form.email}
                                 onChange={(e) => setForm({ ...form, email: e.target.value })}
                                 placeholder={t("graduate@example.com")}
-                                className="w-full px-3 py-2 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
+                                className="w-full px-3 py-2 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg placeholder:text-fg-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
                             />
                         </div>
 
                         <div className="space-y-1">
-                            <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                            <label className="text-xs font-medium text-fg-muted">
                                 {t("Contact Phone")}</label>
                             <input
                                 type="text"
                                 value={form.phone}
                                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
                                 placeholder="+880..."
-                                className="w-full px-3 py-2 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
+                                className="w-full px-3 py-2 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg placeholder:text-fg-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
                             />
                         </div>
 
                         <div className="space-y-1">
-                            <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                            <label className="text-xs font-medium text-fg-muted">
                                 {t("Current Profession / Role")}</label>
                             <input
                                 type="text"
                                 value={form.current_profession}
                                 onChange={(e) => setForm({ ...form, current_profession: e.target.value })}
                                 placeholder={t("e.g. Research Associate")}
-                                className="w-full px-3 py-2 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
+                                className="w-full px-3 py-2 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg placeholder:text-fg-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
                             />
                         </div>
 
                         <div className="space-y-1">
-                            <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                            <label className="text-xs font-medium text-fg-muted">
                                 {t("Organization / Company")}</label>
                             <input
                                 type="text"
                                 value={form.company_name}
                                 onChange={(e) => setForm({ ...form, company_name: e.target.value })}
                                 placeholder="e.g. Bangladesh Academy of Sciences"
-                                className="w-full px-3 py-2 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
+                                className="w-full px-3 py-2 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg placeholder:text-fg-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
                             />
                         </div>
 
                         <div className="space-y-1">
-                            <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                            <label className="text-xs font-medium text-fg-muted">
                                 {t("Higher Study Institute")}</label>
                             <input
                                 type="text"
                                 value={form.higher_study_institute}
                                 onChange={(e) => setForm({ ...form, higher_study_institute: e.target.value })}
                                 placeholder="e.g. BUET / University of Dhaka"
-                                className="w-full px-3 py-2 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
+                                className="w-full px-3 py-2 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg placeholder:text-fg-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
                             />
                         </div>
 
                         <div className="space-y-1">
-                            <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                            <label className="text-xs font-medium text-fg-muted">
                                 Photo URL (Optional)
                             </label>
                             <input
@@ -199,33 +199,33 @@ export default function AlumniCreatePage() {
                                 value={form.photo_url}
                                 onChange={(e) => setForm({ ...form, photo_url: e.target.value })}
                                 placeholder={t("https://...")}
-                                className="w-full px-3 py-2 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
+                                className="w-full px-3 py-2 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg placeholder:text-fg-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
                             />
                         </div>
 
                         <div className="space-y-1 sm:col-span-2">
-                            <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                            <label className="text-xs font-medium text-fg-muted">
                                 {t("Notable Achievements")}</label>
                             <textarea
                                 rows={3}
                                 value={form.achievements}
                                 onChange={(e) => setForm({ ...form, achievements: e.target.value })}
                                 placeholder={t("National scholarships, distinctions, or alumni highlights...")}
-                                className="w-full px-3 py-2 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
+                                className="w-full px-3 py-2 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg placeholder:text-fg-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
                             />
                         </div>
                     </div>
 
-                    <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2">
+                    <div className="pt-3 border-t border-border flex items-center justify-end gap-2">
                         <Link
                             href={`/${domain}/staff-panel/alumni-list`}
-                            className="px-3.5 py-1.5 rounded-md text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition"
+                            className="px-3.5 py-1.5 rounded-md text-xs font-medium border border-border hover:bg-surface-muted hover:bg-surface-hover text-fg-muted transition"
                         >
                             {t("Cancel")}</Link>
                         <button
                             type="submit"
                             disabled={submitting}
-                            className="px-4 py-1.5 rounded-md text-xs font-medium bg-primary hover:bg-primary-dark text-white shadow-xs transition cursor-pointer disabled:opacity-50 flex items-center justify-center min-w-[140px]"
+                            className="px-4 py-1.5 rounded-md text-xs font-medium bg-primary hover:bg-primary-dark text-light transition cursor-pointer disabled:opacity-50 flex items-center justify-center min-w-[140px]"
                         >
                             {submitting ? <Loader size="sm" variant="white" /> : <span>{t("Save Alumni Profile")}</span>}
                         </button>

@@ -16,8 +16,8 @@ export default function ClubImagesPage() {
     setLoading(true);
     try {
       const [clubsRes, newsRes] = await Promise.all([
-        fetch(getApiEndpoint('staff/panel/clubs')).then((r) => r.json()),
-        fetch(getApiEndpoint('staff/panel/clubs/news')).then((r) => r.json()),
+        fetch(getApiEndpoint('staff-panel/clubs')).then((r) => r.json()),
+        fetch(getApiEndpoint('staff-panel/clubs/news')).then((r) => r.json()),
       ]);
       const combined: any[] = [];
       if (clubsRes.success) {
@@ -54,10 +54,10 @@ export default function ClubImagesPage() {
 
   return (
     <div className="space-y-4">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-surface border border-border rounded p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm font-bold text-slate-900 dark:text-white">{t("Club Media & Images Archive")}</h2>
-          <p className="text-xs text-slate-500">{t("Logos and news photographs uploaded across active campus clubs.")}</p>
+          <h2 className="text-sm font-bold text-fg">{t("Club Media & Images Archive")}</h2>
+          <p className="text-xs text-fg-subtle">{t("Logos and news photographs uploaded across active campus clubs.")}</p>
         </div>
         <div className="flex items-center gap-2">
           <input
@@ -65,39 +65,39 @@ export default function ClubImagesPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t("Filter by title or club...")}
-            className="px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
+            className="px-3 py-1.5 text-xs rounded border border-border bg-bg-subtle bg-surface-hover text-fg"
           />
           <Link
             href={tenantUrl ? tenantUrl('/staff-panel/club-news') : '/staff-panel/club-news'}
-            className="px-3 py-1.5 text-xs font-semibold rounded bg-primary hover:bg-primary-dark text-white"
+            className="px-3 py-1.5 text-xs font-semibold rounded bg-primary hover:bg-primary-dark text-light"
           >
             {t("Manage News Media")}</Link>
         </div>
       </div>
 
       {loading ? (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-12 flex items-center justify-center">
+        <div className="bg-surface border border-border rounded p-12 flex items-center justify-center">
           <div className="loader loader-sm" />
         </div>
       ) : filtered.length === 0 ? (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-10 text-center text-xs text-slate-500">
+        <div className="bg-surface border border-border rounded p-10 text-center text-xs text-fg-subtle">
           {t("No club logos or news images found. Upload logos in Clubs List or news images in Club News.")}</div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {filtered.map((item) => (
             <div
               key={item.id}
-              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded overflow-hidden flex flex-col"
+              className="bg-surface border border-border rounded overflow-hidden flex flex-col"
             >
-              <div className="relative w-full aspect-video bg-slate-100 dark:bg-slate-800">
+              <div className="relative w-full aspect-video bg-surface-muted bg-surface-hover">
                 <Image src={item.url} alt={item.title} fill className="object-cover" unoptimized />
               </div>
               <div className="p-3 space-y-1">
                 <span className="inline-block px-2 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-semibold">
                   {item.type}
                 </span>
-                <h3 className="text-xs font-bold text-slate-900 dark:text-white line-clamp-1">{item.title}</h3>
-                {item.subtitle && <p className="text-[11px] text-slate-500">{item.subtitle}</p>}
+                <h3 className="text-xs font-bold text-fg line-clamp-1">{item.title}</h3>
+                {item.subtitle && <p className="text-[11px] text-fg-subtle">{item.subtitle}</p>}
               </div>
             </div>
           ))}

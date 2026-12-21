@@ -71,29 +71,29 @@ const LeavesPage = () => {
     };
     const statusBadge = (status: any) => {
         if (status === 'Approved')
-            return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100"><FiCheck className="text-[9px]"/> {t("Approved")}</span>;
+            return <span className="magic-pill-secondary text-[10px]"><FiCheck className="text-[9px]"/> {t("Approved")}</span>;
         if (status === 'Rejected')
-            return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-100"><FiX className="text-[9px]"/> {t("Rejected")}</span>;
-        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-100"><FiClock className="text-[9px]"/> {t("Pending")}</span>;
+            return <span className="magic-pill-primary text-[10px]"><FiX className="text-[9px]"/> {t("Rejected")}</span>;
+        return <span className="magic-pill text-[10px]"><FiClock className="text-[9px]"/> {t("Pending")}</span>;
     };
     return (<div className="w-full space-y-5">
-      <div className="flex items-center justify-between pb-3 border-b border-slate-200">
+      <div className="flex items-center justify-between pb-3 border-b border-border">
         <div>
-          <h1 className="text-lg font-bold text-slate-800 flex items-center gap-2">
+          <h1 className="text-lg font-semibold tracking-tight text-fg flex items-center gap-2">
             <FiCalendar className="text-primary"/> {t("Leave Applications")}</h1>
-          <p className="text-xs text-slate-500 mt-0.5">{t("Apply for leaves and monitor your application status.")}</p>
+          <p className="text-xs text-fg-muted mt-0.5">{t("Apply for leaves and monitor your application status.")}</p>
         </div>
-        <button onClick={() => setShowModal(true)} className="inline-flex items-center gap-1 px-3 py-1.5 bg-primary hover:bg-primary-dark text-white rounded-lg text-xs font-medium shadow-2xs transition-colors">
+        <button onClick={() => setShowModal(true)} className="magic-btn-primary text-xs">
           <FiPlus /> {t("Apply Leave")}</button>
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+      <div className="magic-card overflow-hidden">
         {loading ? (<div className="py-12 flex justify-center items-center">
             <div className="loader loader-sm"/>
-          </div>) : applications.length === 0 ? (<div className="py-10 text-center text-xs text-slate-400">{t("No leave applications submitted yet.")}</div>) : (<div className="overflow-x-auto">
+          </div>) : applications.length === 0 ? (<div className="py-10 text-center text-xs text-fg-muted">{t("No leave applications submitted yet.")}</div>) : (<div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-xs">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-[10px] font-semibold text-slate-500 uppercase">
+                <tr className="bg-surface-muted border-b border-border text-[10px] font-semibold text-fg-subtle uppercase tracking-wider">
                   <th className="px-4 py-2.5">{t("Applied")}</th>
                   <th className="px-4 py-2.5">{t("Type")}</th>
                   <th className="px-4 py-2.5">{t("Duration")}</th>
@@ -101,17 +101,17 @@ const LeavesPage = () => {
                   <th className="px-4 py-2.5">{t("Reason")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
-                {applications.map((app: any) => (<tr key={app.id} className="hover:bg-slate-50/50">
-                    <td className="px-4 py-2.5 text-slate-400 font-mono text-[11px]">
+              <tbody className="divide-y divide-border">
+                {applications.map((app: any) => (<tr key={app.id} className="hover:bg-surface-hover transition-colors">
+                    <td className="px-4 py-2.5 text-fg-subtle font-mono text-[11px] tabular-nums">
                       {new Date(app.created_at).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </td>
-                    <td className="px-4 py-2.5 font-semibold text-slate-800">{app.type}</td>
-                    <td className="px-4 py-2.5 text-slate-600">
+                    <td className="px-4 py-2.5 font-semibold text-fg">{app.type}</td>
+                    <td className="px-4 py-2.5 text-fg-muted tabular-nums">
                       {new Date(app.start_date).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })} – {new Date(app.end_date).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </td>
                     <td className="px-4 py-2.5">{statusBadge(app.status)}</td>
-                    <td className="px-4 py-2.5 text-slate-500 max-w-xs">
+                    <td className="px-4 py-2.5 text-fg-muted max-w-xs">
                       <RichTextDisplay html={app.reason} className="line-clamp-2 text-xs"/>
                     </td>
                   </tr>))}
@@ -120,19 +120,19 @@ const LeavesPage = () => {
           </div>)}
       </div>
 
-      {showModal && (<div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl p-5 w-full max-w-lg shadow-xl flex flex-col gap-4">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-              <h2 className="text-sm font-bold text-slate-800">{t("New Leave Application")}</h2>
-              <button onClick={() => setShowModal(false)} className="p-1 text-slate-400 hover:text-slate-600 rounded">
+      {showModal && (<div className="fixed inset-0 bg-dark/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="magic-card p-5 w-full max-w-lg flex flex-col gap-4">
+            <div className="flex items-center justify-between border-b border-border pb-3">
+              <h2 className="text-sm font-semibold tracking-tight text-fg">{t("New Leave Application")}</h2>
+              <button onClick={() => setShowModal(false)} className="p-1 text-fg-subtle hover:text-fg rounded-md cursor-pointer">
                 <FiX />
               </button>
             </div>
 
             <form onSubmit={handleSubmit} className="flex flex-col gap-3">
               <div className="flex flex-col gap-1">
-                <label className="text-[10px] font-semibold text-slate-500 uppercase">{t("Leave Type")}</label>
-                <select value={type} onChange={(e: any) => setType(e.target.value)} required className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium outline-none focus:border-primary">
+                <label className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider">{t("Leave Type")}</label>
+                <select value={type} onChange={(e: any) => setType(e.target.value)} required className="input-style w-full text-xs font-medium">
                   <option value="">{"-- "}{t("Choose Type")}{" --"}</option>
                   <option>{t("Casual Leave")}</option>
                   <option>{t("Medical/Sick Leave")}</option>
@@ -143,21 +143,21 @@ const LeavesPage = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] font-semibold text-slate-500 uppercase">{t("Start Date")}</label>
-                  <input type="date" value={startDate} onChange={(e: any) => setStartDate(e.target.value)} required className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium outline-none focus:border-primary"/>
+                  <label className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider">{t("Start Date")}</label>
+                  <input type="date" value={startDate} onChange={(e: any) => setStartDate(e.target.value)} required className="input-style w-full text-xs font-medium"/>
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] font-semibold text-slate-500 uppercase">{t("End Date")}</label>
-                  <input type="date" value={endDate} onChange={(e: any) => setEndDate(e.target.value)} required className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium outline-none focus:border-primary"/>
+                  <label className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider">{t("End Date")}</label>
+                  <input type="date" value={endDate} onChange={(e: any) => setEndDate(e.target.value)} required className="input-style w-full text-xs font-medium"/>
                 </div>
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="text-[10px] font-semibold text-slate-500 uppercase">{t("Reason")}</label>
+                <label className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider">{t("Reason")}</label>
                 <TiptapEditor value={reason} onChange={(val: any) => setReason(val)}/>
               </div>
 
-              <button type="submit" disabled={submitting} className="w-full py-2 bg-primary hover:bg-primary-dark text-white rounded-lg text-xs font-semibold disabled:opacity-50 transition-colors">
+              <button type="submit" disabled={submitting} className="magic-btn-primary w-full text-xs disabled:opacity-50">
                 {submitting ? 'Submitting...' : 'Submit Application'}
               </button>
             </form>

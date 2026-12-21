@@ -26,7 +26,7 @@ export default function SearchFilteredStudentsPage() {
             if (semesterId) params.set('semester_id', semesterId);
             if (classId) params.set('class_id', classId);
             if (sectionId) params.set('section_id', sectionId);
-            const res = await fetch(getApiEndpoint(`staff/panel/students?${params.toString()}`));
+            const res = await fetch(getApiEndpoint(`staff-panel/students?${params.toString()}`));
             const data = await res.json();
             if (res.ok && data.success) {
                 setStudents(data.payload?.students || []);
@@ -74,19 +74,19 @@ export default function SearchFilteredStudentsPage() {
         return parts.length > 0 ? parts.join(' • ') : '—';
     };
     return (<div className="w-full space-y-4">
-      <div className="pb-3 border-b border-slate-200 dark:border-slate-800">
-        <h1 className="text-base font-semibold text-slate-900 dark:text-white tracking-tight">
+      <div className="pb-3 border-b border-border">
+        <h1 className="text-base font-semibold text-fg tracking-tight">
           {t("Advanced Multi-Criteria Student Search")}</h1>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
+        <p className="text-xs text-fg-subtle">
           {t("Filter by configured academic hierarchy and profile verification status to find specific student groups.")}</p>
       </div>
 
       <StudentFilterBar onFilter={loadData} onReset={handleReset} onConfigLoaded={setAcademicConfig} loading={loading} title={t("Multi-Criteria Academic Filter")} description="Select configured hierarchy filters to initiate query"/>
 
-      {!hasFiltered ? (<StudentFilterEmptyState title={t("Select Academic Filters to Search Roster")} description="Choose configured academic filters above and click 'View Data' to run the multi-filter student search."/>) : (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+      {!hasFiltered ? (<StudentFilterEmptyState title={t("Select Academic Filters to Search Roster")} description="Choose configured academic filters above and click 'View Data' to run the multi-filter student search."/>) : (<div className="bg-surface border border-border rounded p-4 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+              <span className="text-xs font-semibold text-fg">
                 {t("Filtered")}{":"}</span>
               {academicConfig?.use_department && (<span className="px-2 py-0.5 rounded text-[11px] font-medium bg-primary/10 text-primary dark:text-primary-light border border-primary/20">
                 {labels.department}: {filterInfo?.departmentName}
@@ -94,17 +94,17 @@ export default function SearchFilteredStudentsPage() {
               {academicConfig?.use_session && (<span className="px-2 py-0.5 rounded text-[11px] font-mono bg-secondary/10 text-secondary dark:text-secondary-light border border-secondary/20">
                 {filterInfo?.sessionName}
               </span>)}
-              {academicConfig?.use_class && (<span className="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+              {academicConfig?.use_class && (<span className="px-2 py-0.5 rounded text-[11px] font-medium bg-surface-muted bg-surface-hover text-fg-muted">
                 {labels.class}: {filterInfo?.className}
               </span>)}
-              {academicConfig?.use_section && (<span className="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+              {academicConfig?.use_section && (<span className="px-2 py-0.5 rounded text-[11px] font-medium bg-surface-muted bg-surface-hover text-fg-muted">
                 {labels.section}: {filterInfo?.sectionName}
               </span>)}
-              <span className="text-xs text-slate-400">({filtered.length} {t("matches")}{")"}</span>
+              <span className="text-xs text-fg-subtle">({filtered.length} {t("matches")}{")"}</span>
             </div>
 
             <div className="flex items-center gap-2">
-              <select value={statusFilter} onChange={(e: any) => setStatusFilter(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer">
+              <select value={statusFilter} onChange={(e: any) => setStatusFilter(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-border bg-bg-subtle bg-surface text-fg outline-none focus:border-primary cursor-pointer">
                 <option value="all">{t("All Verification Statuses")}</option>
                 <option value="verified">{t("Verified")}</option>
                 <option value="submitted">{t("Submitted")}</option>
@@ -112,14 +112,14 @@ export default function SearchFilteredStudentsPage() {
                 <option value="rejected">{t("Rejected")}</option>
               </select>
 
-              <input type="text" placeholder={t("Search reg no, roll, name...")} value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="text-xs px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-primary"/>
+              <input type="text" placeholder={t("Search reg no, roll, name...")} value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="text-xs px-3 py-1.5 rounded border border-border bg-bg-subtle bg-surface text-fg outline-none focus:border-primary"/>
             </div>
           </div>
 
-          {filtered.length === 0 ? (<div className="p-8 text-center text-xs text-slate-400">
-              {t("No students match the selected filter criteria.")}</div>) : (<div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded">
-              <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
-                <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 tracking-wider">
+          {filtered.length === 0 ? (<div className="p-8 text-center text-xs text-fg-subtle">
+              {t("No students match the selected filter criteria.")}</div>) : (<div className="overflow-x-auto border border-border rounded">
+              <table className="w-full text-left text-xs text-fg-muted">
+                <thead className="bg-bg-subtle bg-surface-hover text-[10px] uppercase font-semibold text-fg-subtle tracking-wider">
                   <tr>
                     <th className="px-3 py-2.5">{t("Reg No")}</th>
                     <th className="px-3 py-2.5">{t("Roll No")}</th>
@@ -131,24 +131,24 @@ export default function SearchFilteredStudentsPage() {
                     <th className="px-3 py-2.5">{t("Active")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                  {filtered.map((s: any) => (<tr key={s.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                      <td className="px-3 py-2 font-mono font-medium text-slate-900 dark:text-white">
+                <tbody className="divide-y divide-border">
+                  {filtered.map((s: any) => (<tr key={s.id} className="hover:bg-bg-subtle hover:bg-surface-hover">
+                      <td className="px-3 py-2 font-mono font-medium text-fg">
                         {s.registration_no}
                       </td>
-                      <td className="px-3 py-2 font-mono text-[11px] text-slate-600 dark:text-slate-400">
+                      <td className="px-3 py-2 font-mono text-[11px] text-fg-muted text-fg-subtle">
                         {s.roll_no || '—'}
                       </td>
-                      <td className="px-3 py-2 font-mono text-[10px] text-slate-500">
+                      <td className="px-3 py-2 font-mono text-[10px] text-fg-subtle">
                         {s.student_unique_id}
                       </td>
-                      <td className="px-3 py-2 font-medium text-slate-900 dark:text-white">
-                        {s.name || <span className="text-slate-400 italic">{t("Not set")}</span>}
+                      <td className="px-3 py-2 font-medium text-fg">
+                        {s.name || <span className="text-fg-subtle italic">{t("Not set")}</span>}
                       </td>
-                      <td className="px-3 py-2 text-slate-600 dark:text-slate-400">
+                      <td className="px-3 py-2 text-fg-muted text-fg-subtle">
                         {formatScopeCell(s)}
                       </td>
-                      <td className="px-3 py-2 font-mono text-[11px] text-slate-600 dark:text-slate-400">
+                      <td className="px-3 py-2 font-mono text-[11px] text-fg-muted text-fg-subtle">
                         {s.number || '—'}
                       </td>
                       <td className="px-3 py-2">
@@ -156,7 +156,7 @@ export default function SearchFilteredStudentsPage() {
                         ? 'bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/20'
                         : s.verification_status === 'submitted'
                             ? 'bg-primary/10 text-primary-dark dark:text-primary-light border border-primary/20'
-                            : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700'}`}>
+                            : 'bg-surface-muted text-fg-muted bg-surface-hover border border-border'}`}>
                           {s.verification_status}
                         </span>
                       </td>

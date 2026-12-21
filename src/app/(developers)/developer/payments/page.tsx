@@ -179,38 +179,38 @@ export default function AdminPaymentsPage() {
     });
     const unpaidCount = payments.filter((p: any) => ['unpaid', 'pending', 'due'].includes(String(p.status || '').toLowerCase())).length;
     return (<div className="w-full space-y-4 text-xs">
-      {toastMessage && (<div className="p-3.5 rounded-xl bg-primary/10 dark:bg-primary/90 border border-primary/25 dark:border-primary text-primary dark:text-primary/80 flex items-center justify-between">
+      {toastMessage && (<div className="p-3.5 rounded-xl bg-secondary-soft border border-secondary-border text-secondary flex items-center justify-between">
           <span className="font-medium">{toastMessage}</span>
-          <button type="button" onClick={() => setToastMessage('')} className="text-primary hover:underline font-bold cursor-pointer">
+          <button type="button" onClick={() => setToastMessage('')} className="text-secondary hover:underline font-bold cursor-pointer">
             {t("Dismiss")}</button>
         </div>)}
 
-      {errorMessage && (<div className="p-3.5 rounded-xl bg-secondary/10 dark:bg-secondary/90 border border-secondary/25 dark:border-secondary text-secondary dark:text-secondary/80 flex items-center justify-between">
+      {errorMessage && (<div className="p-3.5 rounded-xl bg-primary-soft border border-primary-border text-primary flex items-center justify-between">
           <span className="font-medium">{errorMessage}</span>
-          <button type="button" onClick={() => setErrorMessage('')} className="text-secondary hover:underline font-bold cursor-pointer">
+          <button type="button" onClick={() => setErrorMessage('')} className="text-primary hover:underline font-bold cursor-pointer">
             {t("Dismiss")}</button>
         </div>)}
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+      <div className="magic-card flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <h1 className="text-base font-bold text-slate-900 dark:text-white">{t("Platform Payment Management")}</h1>
+          <div className="flex items-center gap-2 mb-1 flex-wrap">
+            <h1 className="text-base font-bold tracking-tight text-fg">{t("Platform Payment Management")}</h1>
 
-            {unpaidCount > 0 && (<span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-secondary/10 text-secondary border border-secondary/25 dark:bg-secondary/90 dark:border-secondary dark:text-secondary/80">
+            {unpaidCount > 0 && (<span className="magic-pill magic-pill-primary text-[10px] font-semibold tabular-nums">
                 {unpaidCount} {t("Awaiting Settlement")}</span>)}
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-fg-muted">
             {t("Monitor PayStation transactions, collect developer manual payments, and manage instant subscription provisioning.")}</p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <button type="button" onClick={fetchPayments} className="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 font-medium cursor-pointer">
+        <div className="flex items-center gap-2 flex-wrap">
+          <button type="button" onClick={fetchPayments} className="magic-btn-secondary px-3.5 py-2 text-xs cursor-pointer">
             {t("Refresh")}</button>
-          <Link href="/developer/purchases" className="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 font-medium">
+          <Link href="/developer/purchases" className="magic-btn-secondary px-3.5 py-2 text-xs">
             {t("View Purchases")}</Link>
-          <button type="button" onClick={() => setShowForm(!showForm)} className={`px-4 py-2 rounded-xl font-bold transition-colors cursor-pointer ${showForm
-            ? 'border border-slate-300 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300'
-            : 'bg-primary hover:bg-primary text-white shadow-sm'}`}>
+          <button type="button" onClick={() => setShowForm(!showForm)} className={`px-4 py-2 rounded-md font-bold transition-colors cursor-pointer ${showForm
+            ? 'magic-btn-secondary'
+            : 'magic-btn-primary'}`}>
             {showForm ? 'Hide Form' : 'Take Manual Payment'}
           </button>
         </div>
@@ -221,32 +221,32 @@ export default function AdminPaymentsPage() {
                 fetchPayments();
             }} onCancel={() => setShowForm(false)}/>)}
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4 shadow-sm">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+      <div className="magic-card p-5 space-y-4">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-b border-border pb-4">
           <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
             <div className="w-full sm:w-80">
-              <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-bold text-fg-subtle uppercase tracking-wider mb-1">
                 {t("Search Payments")}</label>
-              <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-800 dark:text-slate-200 focus:outline-hidden focus:border-primary"/>
+              <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="input-style px-3.5 py-2 text-xs"/>
             </div>
 
-            <div className="inline-flex rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-1 text-xs">
-              {['ALL', 'UNPAID', 'PENDING', 'COMPLETED', 'FAILED'].map((st: any) => (<button key={st} type="button" onClick={() => setStatusFilter(st)} className={`px-3 py-1 rounded-lg text-xs transition cursor-pointer ${statusFilter === st
-                ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 font-bold'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-normal'}`}>
+            <div className="inline-flex rounded-lg border border-border bg-bg-subtle p-1 text-xs">
+              {['ALL', 'UNPAID', 'PENDING', 'COMPLETED', 'FAILED'].map((st: any) => (<button key={st} type="button" onClick={() => setStatusFilter(st)} className={`px-3 py-1 rounded-md text-xs transition cursor-pointer ${statusFilter === st
+                ? 'bg-primary text-light font-bold'
+                : 'text-fg-muted hover:text-fg font-normal'}`}>
                   {st}
                 </button>))}
             </div>
           </div>
 
-          <div className="text-xs text-slate-500 font-medium">
+          <div className="text-xs text-fg-muted font-medium tabular-nums">
             {t("Showing")}{' '}{filtered.length} {t("of")}{' '}{payments.length} {t("records")}</div>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 text-[10px] uppercase font-bold tracking-wider">
+              <tr className="border-b border-border text-fg-subtle text-[10px] uppercase font-bold tracking-wider">
                 <th className="pb-3 whitespace-nowrap">{t("ID")}</th>
                 <th className="pb-3 whitespace-nowrap">{t("Transaction ID")}</th>
                 <th className="pb-3 whitespace-nowrap">{t("Creator")}</th>
@@ -259,13 +259,13 @@ export default function AdminPaymentsPage() {
                 <th className="pb-3 text-right whitespace-nowrap">{t("Actions")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+            <tbody className="divide-y divide-border text-fg-muted">
               {loading ? (<tr>
                   <td colSpan={10} className="py-12 text-center">
                     <LoadingScreen fullScreen={false} size="sm" label="Loading payments..."/>
                   </td>
                 </tr>) : filtered.length === 0 ? (<tr>
-                  <td colSpan={10} className="py-12 text-center text-slate-400 text-xs font-normal">
+                  <td colSpan={10} className="py-12 text-center text-fg-subtle text-xs font-normal">
                     {t("No payment transactions found.")}</td>
                 </tr>) : (filtered.map((p: any) => {
             const st = String(p.status || '').toLowerCase();
@@ -278,58 +278,58 @@ export default function AdminPaymentsPage() {
             const curr = String(p.currency || 'BDT').toUpperCase();
             const sym = getCurrencySymbol(curr);
             const formattedAmount = `${sym}${numAmount.toFixed(2)} ${curr}`;
-            return (<tr key={p.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
-                      <td className="py-3 font-mono font-bold text-slate-400">#{p.id}</td>
+            return (<tr key={p.id} className="hover:bg-surface-hover transition-colors">
+                      <td className="py-3 font-mono font-bold text-fg-subtle tabular-nums">#{p.id}</td>
 
-                      <td className="py-3 font-mono font-medium text-slate-800 dark:text-slate-200">
+                      <td className="py-3 font-mono font-medium text-fg tabular-nums">
                         {p.transaction_id || p.id}
                       </td>
 
                       <td className="py-3">
-                        <div className="font-semibold text-slate-800 dark:text-slate-200">{p.creator_name || `Creator #${p.creator_id}`}</div>
-                        <div className="text-[11px] text-slate-400 font-mono">{p.creator_email || `ID: ${p.creator_id}`}</div>
+                        <div className="font-semibold text-fg">{p.creator_name || `Creator #${p.creator_id}`}</div>
+                        <div className="text-[11px] text-fg-subtle font-mono">{p.creator_email || `ID: ${p.creator_id}`}</div>
                       </td>
 
                       <td className="py-3">
-                        <div className="font-medium text-slate-800 dark:text-slate-200">
+                        <div className="font-medium text-fg">
                           {p.package_name || (p.package_id ? `Package #${p.package_id}` : 'General Payment')}
                         </div>
-                        {p.billing_interval && (<span className="text-[10px] text-slate-400 uppercase font-semibold">{p.billing_interval}</span>)}
+                        {p.billing_interval && (<span className="text-[10px] text-fg-subtle uppercase font-semibold">{p.billing_interval}</span>)}
                       </td>
 
-                      <td className="py-3 font-mono font-bold text-slate-900 dark:text-white">
+                      <td className="py-3 font-mono font-bold text-fg tabular-nums">
                         {formattedAmount}
                       </td>
 
                       <td className="py-3">
-                        <span className="font-mono text-xs">{gatewayDisplay}</span>
+                        <span className="font-mono text-xs text-fg">{gatewayDisplay}</span>
                         {p.payment_method && p.payment_method !== p.payment_gateway && (
-                          <span className="block text-[10px] text-slate-400 font-mono">{p.payment_method}</span>
+                          <span className="block text-[10px] text-fg-subtle font-mono">{p.payment_method}</span>
                         )}
                       </td>
 
                       <td className="py-3">
-                        <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${isCompleted
-                    ? 'bg-primary/10 text-primary border border-primary/25 dark:bg-primary/90 dark:border-primary dark:text-primary'
+                        <span className={`magic-pill text-[10px] font-bold uppercase tracking-wider ${isCompleted
+                    ? 'magic-pill-secondary'
                     : isUnpaid
-                        ? 'bg-secondary/10 text-secondary border border-secondary/25 dark:bg-secondary/90 dark:border-secondary dark:text-secondary'
-                        : 'bg-secondary/10 text-secondary border border-secondary/25 dark:bg-secondary/90 dark:border-secondary dark:text-secondary'}`}>
+                        ? 'magic-pill-primary'
+                        : ''}`}>
                           {p.status}
                         </span>
                       </td>
 
                       <td className="py-3">
                         {p.developer_name || p.processed_by_developer_id ? (<div>
-                            <span className="font-medium text-primary dark:text-primary">
+                            <span className="font-medium text-primary">
                               {p.developer_name || `Developer #${p.processed_by_developer_id}`}
                             </span>
-                            <span className="block text-[10px] text-slate-400 font-mono">
+                            <span className="block text-[10px] text-fg-subtle font-mono tabular-nums">
                               {t("Dev ID #")}{p.processed_by_developer_id}
                             </span>
-                          </div>) : (<span className="text-slate-400 text-[11px]">{t("System Online")}</span>)}
+                          </div>) : (<span className="text-fg-subtle text-[11px]">{t("System Online")}</span>)}
                       </td>
 
-                      <td className="py-3 text-slate-500 text-[11px] font-mono whitespace-nowrap">
+                      <td className="py-3 text-fg-subtle text-[11px] font-mono whitespace-nowrap tabular-nums">
                         {p.created_at ? new Date(p.created_at).toLocaleDateString() : '—'}
                       </td>
 
@@ -339,17 +339,17 @@ export default function AdminPaymentsPage() {
                         setConfirmPaidTarget(p);
                         setConfirmPaidMethod('manual_payment');
                         setConfirmPaidNotes(`Manual payment collected and verified by developer`);
-                    }} className="px-2.5 py-1 rounded-lg bg-primary hover:bg-primary text-white text-xs font-bold transition cursor-pointer shadow-xs">
+                    }} className="magic-btn-primary px-2.5 py-1 text-xs cursor-pointer">
                               {t("Take Manual Pay")}</button>)}
 
                           <button type="button" onClick={() => {
                     setEditingPayment(p);
                     setEditStatus(p.status || 'UNPAID');
                     setEditNotes(p.manual_payment_notes || '');
-                }} className="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition cursor-pointer">
+                }} className="magic-btn-secondary px-2.5 py-1 text-xs cursor-pointer">
                             {t("Status")}</button>
 
-                          <button type="button" onClick={() => setConfirmDeleteTarget(p)} className="px-2 py-1 rounded-lg border border-secondary/25 text-secondary hover:bg-secondary/10 dark:border-secondary dark:hover:bg-secondary/90 text-xs font-medium transition cursor-pointer">
+                          <button type="button" onClick={() => setConfirmDeleteTarget(p)} className="px-2 py-1 rounded-md border border-primary-border text-primary hover:bg-primary-soft text-xs font-medium transition cursor-pointer">
                             {t("Delete")}</button>
                         </div>
                       </td>
@@ -360,18 +360,18 @@ export default function AdminPaymentsPage() {
         </div>
       </div>
 
-      {confirmPaidTarget && (<div className="bg-white dark:bg-slate-900 rounded border border-primary/30 p-5 w-full shadow-xs space-y-4">
+      {confirmPaidTarget && (<div className="magic-card border-primary-border p-5 w-full space-y-4">
             <div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">{t("Confirm Manual Payment Settlement")}</h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                {t("Taking manual payment for Payment #")}{confirmPaidTarget.id} {"("}{t("Creator #")}{confirmPaidTarget.creator_id}) will record your developer ID, set the gateway to <span className="font-mono font-semibold">{t("manual_payment")}</span>, and start or update their subscription.
+              <h3 className="text-base font-bold text-fg">{t("Confirm Manual Payment Settlement")}</h3>
+              <p className="text-xs text-fg-muted mt-1">
+                {t("Taking manual payment for Payment #")}{confirmPaidTarget.id} {"("}{t("Creator #")}{confirmPaidTarget.creator_id}) will record your developer ID, set the gateway to <span className="font-mono font-semibold text-fg">{t("manual_payment")}</span>, and start or update their subscription.
               </p>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-semibold text-fg-muted mb-1">
                 {t("Manual Payment Method")}</label>
-              <select value={confirmPaidMethod} onChange={(e: any) => setConfirmPaidMethod(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-hidden focus:border-primary">
+              <select value={confirmPaidMethod} onChange={(e: any) => setConfirmPaidMethod(e.target.value)} className="input-style px-3 py-2 text-xs">
                 <option value="manual_payment">Manual Payment (General)</option>
                 <option value="manual_cash">{t("Cash Payment")}</option>
                 <option value="manual_bank_transfer">{t("Bank Wire / Transfer")}</option>
@@ -382,50 +382,50 @@ export default function AdminPaymentsPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-semibold text-fg-muted mb-1">
                 {t("Manual Payment Notes / Settlement Reference")}</label>
-              <textarea rows={3} value={confirmPaidNotes} onChange={(e: any) => setConfirmPaidNotes(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl p-3 text-xs text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
+              <textarea rows={3} value={confirmPaidNotes} onChange={(e: any) => setConfirmPaidNotes(e.target.value)} className="input-style p-3 text-xs"/>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-              <button type="button" onClick={() => setConfirmPaidTarget(null)} className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium hover:bg-slate-50 transition cursor-pointer">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
+              <button type="button" onClick={() => setConfirmPaidTarget(null)} className="magic-btn-secondary px-4 py-2 text-xs cursor-pointer">
                 {t("Cancel")}</button>
-              <button type="button" disabled={updatingId === confirmPaidTarget.id} onClick={handleExecuteMarkAsPaid} className="px-4 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-primary/90 text-white transition disabled:opacity-50 cursor-pointer shadow-md">
+              <button type="button" disabled={updatingId === confirmPaidTarget.id} onClick={handleExecuteMarkAsPaid} className="magic-btn-primary px-4 py-2 text-xs disabled:opacity-50 cursor-pointer">
                 {updatingId === confirmPaidTarget.id ? 'Activating...' : 'Confirm Paid & Activate'}
               </button>
             </div>
         </div>)}
 
-      {confirmDeleteTarget && (<div className="bg-white dark:bg-slate-900 rounded border border-secondary/30 p-5 w-full shadow-xs space-y-4">
+      {confirmDeleteTarget && (<div className="magic-card border-primary-border p-5 w-full space-y-4">
             <div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">{t("Delete Payment Record")}</h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              <h3 className="text-base font-bold text-fg">{t("Delete Payment Record")}</h3>
+              <p className="text-xs text-fg-muted mt-1">
                 {t("Are you sure you want to permanently delete Payment #")}{confirmDeleteTarget.id}{t("? This action cannot be undone.")}</p>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-              <button type="button" onClick={() => setConfirmDeleteTarget(null)} className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium hover:bg-slate-50 transition cursor-pointer">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
+              <button type="button" onClick={() => setConfirmDeleteTarget(null)} className="magic-btn-secondary px-4 py-2 text-xs cursor-pointer">
                 {t("Cancel")}</button>
-              <button type="button" disabled={deletingId === confirmDeleteTarget.id} onClick={handleExecuteDelete} className="px-4 py-2 rounded-xl text-xs font-bold bg-secondary hover:bg-secondary/90 text-white transition disabled:opacity-50 cursor-pointer shadow-md">
+              <button type="button" disabled={deletingId === confirmDeleteTarget.id} onClick={handleExecuteDelete} className="magic-btn-primary px-4 py-2 text-xs disabled:opacity-50 cursor-pointer">
                 {deletingId === confirmDeleteTarget.id ? 'Deleting...' : 'Delete Permanently'}
               </button>
             </div>
         </div>)}
 
-      {editingPayment && (<div className="bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 p-5 w-full shadow-xs space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+      {editingPayment && (<div className="magic-card p-5 w-full space-y-4">
+            <div className="flex items-center justify-between pb-2 border-b border-border">
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">{t("Update Payment Status")}</h3>
-                <p className="text-xs text-slate-500">{t("Invoice #")}{editingPayment.id} {"• "}{t("Creator #")}{editingPayment.creator_id}</p>
+                <h3 className="text-sm font-bold text-fg">{t("Update Payment Status")}</h3>
+                <p className="text-xs text-fg-muted tabular-nums">{t("Invoice #")}{editingPayment.id} {"• "}{t("Creator #")}{editingPayment.creator_id}</p>
               </div>
-              <button type="button" onClick={() => setEditingPayment(null)} className="px-2.5 py-1 text-xs text-slate-400 hover:text-slate-600 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer">
+              <button type="button" onClick={() => setEditingPayment(null)} className="magic-btn-secondary px-2.5 py-1 text-xs cursor-pointer">
                 {t("Close")}</button>
             </div>
 
             <form onSubmit={handleSaveModalStatus} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{t("Status")}</label>
-                <select value={editStatus} onChange={(e: any) => setEditStatus(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-hidden focus:border-primary">
+                <label className="block text-xs font-semibold text-fg-muted mb-1">{t("Status")}</label>
+                <select value={editStatus} onChange={(e: any) => setEditStatus(e.target.value)} className="input-style px-3 py-2 text-xs">
                   <option value="UNPAID">UNPAID (Pending Customer Payment)</option>
                   <option value="PENDING">PENDING (Processing)</option>
                   <option value="COMPLETED">COMPLETED (Paid &amp; Activate Subscription)</option>
@@ -435,18 +435,18 @@ export default function AdminPaymentsPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-fg-muted mb-1">
                   {t("Manual Payment Notes")}</label>
-                <input type="text" value={editNotes} onChange={(e: any) => setEditNotes(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
+                <input type="text" value={editNotes} onChange={(e: any) => setEditNotes(e.target.value)} className="input-style px-3 py-2 text-xs"/>
               </div>
 
-              {editStatus === 'COMPLETED' && !editingPayment.subscription_id && (<div className="p-3 rounded-xl bg-primary/10 border border-primary/25 text-primary text-xs leading-relaxed">
+              {editStatus === 'COMPLETED' && !editingPayment.subscription_id && (<div className="p-3 rounded-lg bg-secondary-soft border border-secondary-border text-secondary text-xs leading-relaxed">
                   {t("Notice: Setting status to COMPLETED will automatically generate and activate the creator's subscription.")}</div>)}
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-                <button type="button" onClick={() => setEditingPayment(null)} className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium hover:bg-slate-50 transition cursor-pointer">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
+                <button type="button" onClick={() => setEditingPayment(null)} className="magic-btn-secondary px-4 py-2 text-xs cursor-pointer">
                   {t("Cancel")}</button>
-                <button type="submit" disabled={updatingId === editingPayment.id} className="px-4 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-primary/90 text-white transition disabled:opacity-50 cursor-pointer shadow-md">
+                <button type="submit" disabled={updatingId === editingPayment.id} className="magic-btn-primary px-4 py-2 text-xs disabled:opacity-50 cursor-pointer">
                   {updatingId === editingPayment.id ? 'Saving...' : 'Update Status'}
                 </button>
               </div>

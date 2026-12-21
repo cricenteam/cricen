@@ -76,7 +76,7 @@ export default function MessageWhatsappPage() {
         setLoading(true);
         setActionError(null);
         try {
-            const res = await fetch(`/api/${domain}/staff/panel/messages?platform=whatsapp`);
+            const res = await fetch(`/api/${domain}/staff-panel/messages?platform=whatsapp`);
             const data = await res.json();
             if (data.success) {
                 setConversations(data.conversations || []);
@@ -100,7 +100,7 @@ export default function MessageWhatsappPage() {
     const fetchMessages = async (convId: any) => {
         setMessagesLoading(true);
         try {
-            const res = await fetch(`/api/${domain}/staff/panel/messages?platform=whatsapp&conversationId=${convId}`);
+            const res = await fetch(`/api/${domain}/staff-panel/messages?platform=whatsapp&conversationId=${convId}`);
             const data = await res.json();
             if (data.success) {
                 setMessages(data.messages || []);
@@ -134,7 +134,7 @@ export default function MessageWhatsappPage() {
         setMessages((prev: any) => [...prev, tempMessage]);
         setReplyText('');
         try {
-            const res = await fetch(`/api/${domain}/staff/panel/messages`, {
+            const res = await fetch(`/api/${domain}/staff-panel/messages`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -169,7 +169,7 @@ export default function MessageWhatsappPage() {
     };
     const handleUpdateStatus = async (convId: any, newStatus: any) => {
         try {
-            const res = await fetch(`/api/${domain}/staff/panel/messages`, {
+            const res = await fetch(`/api/${domain}/staff-panel/messages`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -193,7 +193,7 @@ export default function MessageWhatsappPage() {
         if (!true)
             return;
         try {
-            const res = await fetch(`/api/${domain}/staff/panel/messages?conversationId=${convId}`, {
+            const res = await fetch(`/api/${domain}/staff-panel/messages?conversationId=${convId}`, {
                 method: 'DELETE'
             });
             const data = await res.json();
@@ -218,98 +218,98 @@ export default function MessageWhatsappPage() {
     });
     const hasWhatsappConfig = Boolean(metaConfig?.whatsapp?.configured);
     return (<div className="w-full space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
         <div>
-          <h1 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-            <FaWhatsapp className="text-emerald-600" size={18}/> {t("WhatsApp Cloud API")}</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <h1 className="text-base font-semibold text-fg flex items-center gap-2">
+            <FaWhatsapp className="text-secondary" size={18}/> {t("WhatsApp Cloud API")}</h1>
+          <p className="text-xs text-fg-subtle mt-0.5">
             {t("Direct institutional WhatsApp messages, admission queries, and automated student notifications.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-2 text-xs font-medium px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+          <div className="flex items-center gap-2 text-xs font-medium px-2.5 py-1 rounded bg-surface-muted bg-surface-hover text-fg-muted">
             <span>{stats.totalThreads} {t("Chats")}</span>
-            <span className="text-slate-300 dark:text-slate-600">•</span>
-            <span className="text-emerald-600 dark:text-emerald-400">{stats.openThreads} {t("Open")}</span>
+            <span className="text-fg-muted">•</span>
+            <span className="text-secondary">{stats.openThreads} {t("Open")}</span>
             {stats.totalUnread > 0 && (<>
-                <span className="text-slate-300 dark:text-slate-600">•</span>
-                <span className="text-emerald-600 font-semibold">{stats.totalUnread} {t("Unread")}</span>
+                <span className="text-fg-muted">•</span>
+                <span className="text-secondary font-semibold">{stats.totalUnread} {t("Unread")}</span>
               </>)}
           </div>
 
-          <button onClick={fetchConversations} disabled={loading} className="p-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer disabled:opacity-50" title={t("Refresh Conversations")}>
+          <button onClick={fetchConversations} disabled={loading} className="p-1.5 rounded border border-border hover:bg-surface-muted hover:bg-surface-hover text-fg-muted cursor-pointer disabled:opacity-50" title={t("Refresh Conversations")}>
             <FiRefreshCw className={loading ? 'animate-spin' : ''} size={14}/>
           </button>
         </div>
       </div>
 
-      {!hasWhatsappConfig && (<div className="p-3 rounded text-xs bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      {!hasWhatsappConfig && (<div className="p-3 rounded text-xs bg-secondary-soft border border-secondary-border text-secondary flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <FiAlertCircle className="text-emerald-600 shrink-0" size={16}/>
+            <FiAlertCircle className="text-secondary shrink-0" size={16}/>
             <span>
-              <strong>{t("Notice")}{":"}</strong> <code className="font-mono bg-emerald-100 dark:bg-emerald-900/60 px-1 rounded">WHATSAPP_PHONE_NUMBER_ID</code> {t("or")}{' '}<code className="font-mono bg-emerald-100 dark:bg-emerald-900/60 px-1 rounded">META_PAGE_ACCESS_TOKEN</code> is missing for this website.
+              <strong>{t("Notice")}{":"}</strong> <code className="font-mono bg-secondary-soft px-1 rounded">WHATSAPP_PHONE_NUMBER_ID</code> {t("or")}{' '}<code className="font-mono bg-secondary-soft px-1 rounded">META_PAGE_ACCESS_TOKEN</code> is missing for this website.
             </span>
           </div>
-          <Link href="/staff-panel/configure-meta" className="px-2.5 py-1 rounded text-[11px] font-medium bg-emerald-600 hover:bg-emerald-700 text-white shrink-0 flex items-center gap-1 transition">
+          <Link href="/staff-panel/configure-meta" className="px-2.5 py-1 rounded text-[11px] font-medium bg-secondary hover:bg-secondary-dark text-light shrink-0 flex items-center gap-1 transition">
             {t("Configure in Meta Settings")}{' '}<FiExternalLink />
           </Link>
         </div>)}
 
-      {actionError && (<div className="p-2.5 rounded text-xs bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300 flex items-center justify-between">
+      {actionError && (<div className="p-2.5 rounded text-xs bg-primary-soft border border-primary-border text-primary flex items-center justify-between">
           <span>{actionError}</span>
-          <button onClick={() => setActionError(null)} className="text-xs text-rose-500 hover:underline">
+          <button onClick={() => setActionError(null)} className="text-xs text-primary hover:underline">
             {t("Dismiss")}</button>
         </div>)}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 min-h-[560px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded shadow-2xs overflow-hidden">
-        <div className="lg:col-span-4 border-r border-slate-200 dark:border-slate-800 flex flex-col">
-          <div className="p-3 border-b border-slate-100 dark:border-slate-800 space-y-2">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 min-h-[560px] bg-surface border border-border rounded overflow-hidden">
+        <div className="lg:col-span-4 border-r border-border flex flex-col">
+          <div className="p-3 border-b border-border space-y-2">
             <div className="relative">
-              <input type="text" value={searchQuery} onChange={(e: any) => setSearchQuery(e.target.value)} className="w-full text-xs pl-8 pr-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-emerald-600"/>
-              <FiSearch className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" size={13}/>
+              <input type="text" value={searchQuery} onChange={(e: any) => setSearchQuery(e.target.value)} className="w-full text-xs pl-8 pr-3 py-1.5 rounded border border-border bg-bg-subtle bg-surface-hover text-fg placeholder:text-fg-subtle focus:outline-hidden focus:ring-1 focus:ring-secondary"/>
+              <FiSearch className="absolute left-2.5 top-1/2 -translate-y-1/2 text-fg-subtle" size={13}/>
             </div>
 
             <div className="flex items-center gap-1 text-[11px]">
               {['ALL', 'OPEN', 'RESOLVED'].map((filter: any) => (<button key={filter} onClick={() => setStatusFilter(filter)} className={`px-2.5 py-0.5 rounded transition cursor-pointer ${statusFilter === filter
-                ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 font-medium'
-                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}`}>
+                ? 'bg-primary text-light text-fg font-medium'
+                : 'text-fg-muted text-fg-subtle hover:bg-surface-muted hover:bg-surface-hover'}`}>
                   {filter}
                 </button>))}
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/60 max-h-[500px]">
-            {filteredConversations.length === 0 ? (<div className="p-8 text-center text-xs text-slate-400 dark:text-slate-500">
-                <FaWhatsapp className="mx-auto mb-2 text-slate-300 dark:text-slate-700" size={24}/>
+          <div className="flex-1 overflow-y-auto divide-y divide-border max-h-[500px]">
+            {filteredConversations.length === 0 ? (<div className="p-8 text-center text-xs text-fg-subtle">
+                <FaWhatsapp className="mx-auto mb-2 text-fg-muted" size={24}/>
                 <p>{t("No WhatsApp conversations.")}</p>
-                <p className="text-[11px] text-slate-400 mt-1">{t("Inbound messages from parents and students will appear here.")}</p>
+                <p className="text-[11px] text-fg-subtle mt-1">{t("Inbound messages from parents and students will appear here.")}</p>
               </div>) : (filteredConversations.map((conv: any) => {
             const isSelected = selectedConv?.id === conv.id;
             return (<div key={conv.id} onClick={() => setSelectedConv(conv)} className={`p-3 cursor-pointer transition ${isSelected
-                    ? 'bg-emerald-50/70 dark:bg-emerald-950/40 border-l-2 border-emerald-600'
-                    : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'}`}>
+                    ? 'bg-secondary-soft border-l-2 border-secondary'
+                    : 'hover:bg-bg-subtle hover:bg-surface-hover'}`}>
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2 truncate">
-                        <div className="w-7 h-7 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-600 flex items-center justify-center font-semibold text-xs shrink-0">
+                        <div className="w-7 h-7 rounded-full bg-secondary-soft text-secondary flex items-center justify-center font-semibold text-xs shrink-0">
                           {conv.recipient_name ? conv.recipient_name.charAt(0).toUpperCase() : <FiUser />}
                         </div>
                         <div className="truncate">
-                          <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                          <p className="text-xs font-semibold text-fg truncate">
                             {conv.recipient_name || conv.recipient_phone || 'WhatsApp User'}
                           </p>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                          <p className="text-[11px] text-fg-subtle truncate mt-0.5">
                             {conv.last_message || 'No messages'}
                           </p>
                         </div>
                       </div>
 
                       <div className="text-right shrink-0">
-                        <p className="text-[10px] text-slate-400">
+                        <p className="text-[10px] text-fg-subtle">
                           {conv.last_message_at
                     ? new Date(conv.last_message_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
                     : ''}
                         </p>
-                        {conv.unread_count > 0 && (<span className="inline-block mt-1 px-1.5 py-0.2 rounded-full text-[9px] font-semibold bg-emerald-600 text-white">
+                        {conv.unread_count > 0 && (<span className="inline-block mt-1 px-1.5 py-0.2 rounded-full text-[9px] font-semibold bg-secondary text-light">
                             {conv.unread_count}
                           </span>)}
                       </div>
@@ -321,57 +321,57 @@ export default function MessageWhatsappPage() {
 
         <div className="lg:col-span-8 flex flex-col justify-between">
           {selectedConv ? (<>
-              <div className="p-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/30">
+              <div className="p-3 border-b border-border flex items-center justify-between bg-bg-subtle bg-surface-hover">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-semibold text-xs">
+                  <div className="w-8 h-8 rounded-full bg-secondary text-light flex items-center justify-center font-semibold text-xs">
                     {selectedConv.recipient_name ? selectedConv.recipient_name.charAt(0).toUpperCase() : 'W'}
                   </div>
                   <div>
-                    <h2 className="text-xs font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
+                    <h2 className="text-xs font-semibold text-fg flex items-center gap-1.5">
                       {selectedConv.recipient_name || 'WhatsApp Contact'}
-                      {selectedConv.recipient_phone && (<span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 flex items-center gap-1">
+                      {selectedConv.recipient_phone && (<span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-secondary-soft text-secondary flex items-center gap-1">
                           <FiPhone size={10}/> +{selectedConv.recipient_phone}
                         </span>)}
                     </h2>
-                    <p className="text-[10px] text-slate-400">
+                    <p className="text-[10px] text-fg-subtle">
                       {t("Channel: WhatsApp Cloud API • Status")}{":"}{' '}{selectedConv.status || 'OPEN'}
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <select value={selectedConv.status || 'OPEN'} onChange={(e: any) => handleUpdateStatus(selectedConv.id, e.target.value)} className="text-xs px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 focus:outline-hidden cursor-pointer">
+                  <select value={selectedConv.status || 'OPEN'} onChange={(e: any) => handleUpdateStatus(selectedConv.id, e.target.value)} className="text-xs px-2 py-1 rounded border border-border bg-surface bg-surface-hover text-fg-muted focus:outline-hidden cursor-pointer">
                     <option value="OPEN">{t("Open")}</option>
                     <option value="RESOLVED">{t("Resolved")}</option>
                     <option value="SPAM">{t("Spam")}</option>
                   </select>
 
-                  <button onClick={() => handleDeleteConversation(selectedConv.id)} className="p-1.5 rounded text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer" title={t("Delete Conversation")}>
+                  <button onClick={() => handleDeleteConversation(selectedConv.id)} className="p-1.5 rounded text-primary hover:bg-primary-soft cursor-pointer" title={t("Delete Conversation")}>
                     <FiTrash2 size={14}/>
                   </button>
                 </div>
               </div>
 
-              <div className="flex-1 p-4 overflow-y-auto space-y-3 max-h-[420px] bg-slate-50/20 dark:bg-slate-950/10">
+              <div className="flex-1 p-4 overflow-y-auto space-y-3 max-h-[420px] bg-bg-subtle bg-surface">
                 {messagesLoading ? (<div className="py-12 flex justify-center items-center">
                     <div className="loader loader-sm"/>
-                  </div>) : messages.length === 0 ? (<div className="py-12 text-center text-xs text-slate-400">
+                  </div>) : messages.length === 0 ? (<div className="py-12 text-center text-xs text-fg-subtle">
                     {t("No messages in this chat.")}</div>) : (messages.map((msg: any) => {
                 const isStaff = msg.sender_type === 'STAFF';
                 return (<div key={msg.id} className={`flex flex-col ${isStaff ? 'items-end' : 'items-start'}`}>
                         <div className={`max-w-[75%] rounded-lg px-3 py-2 text-xs leading-relaxed ${isStaff
-                        ? 'bg-emerald-700 text-white rounded-br-xs'
-                        : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-bl-xs shadow-2xs'}`}>
+                        ? 'bg-secondary-dark text-light rounded-br-xs'
+                        : 'bg-surface bg-surface-hover border border-border text-fg rounded-bl-xs'}`}>
                           <p className="whitespace-pre-wrap break-words">{msg.message_text}</p>
                         </div>
-                        <div className="flex items-center gap-1.5 mt-0.5 text-[10px] text-slate-400 px-1">
+                        <div className="flex items-center gap-1.5 mt-0.5 text-[10px] text-fg-subtle px-1">
                           <span>
                             {msg.created_at
                         ? new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
                         : ''}
                           </span>
                           {isStaff && (<span>
-                              {msg.delivery_status === 'SENT' ? (<FiCheckCircle className="text-emerald-500 inline" size={10}/>) : msg.delivery_status === 'SENDING' ? (<span className="text-amber-500 text-[9px]">{t("sending...")}</span>) : msg.delivery_status === 'FAILED' ? (<span className="text-rose-500 text-[9px]" title={msg.error_message}>{t("failed")}</span>) : (<FiCheck className="inline" size={10}/>)}
+                              {msg.delivery_status === 'SENT' ? (<FiCheckCircle className="text-secondary inline" size={10}/>) : msg.delivery_status === 'SENDING' ? (<span className="text-secondary text-[9px]">{t("sending...")}</span>) : msg.delivery_status === 'FAILED' ? (<span className="text-primary text-[9px]" title={msg.error_message}>{t("failed")}</span>) : (<FiCheck className="inline" size={10}/>)}
                             </span>)}
                         </div>
                       </div>);
@@ -379,23 +379,23 @@ export default function MessageWhatsappPage() {
                 <div ref={messagesEndRef}/>
               </div>
 
-              <div className="p-3 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900">
+              <div className="p-3 border-t border-border bg-surface">
                 <form onSubmit={handleSendMessage} className="flex items-end gap-2">
                   <textarea rows={2} value={replyText} onChange={(e: any) => setReplyText(e.target.value)} onKeyDown={(e: any) => {
                 if (e.key === 'Enter' && !e.shiftKey) {
                     e.preventDefault();
                     handleSendMessage();
                 }
-            }} className="flex-1 text-xs px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-emerald-600 resize-none transition"/>
-                  <button type="submit" disabled={sending || !replyText.trim()} className="px-4 py-2 rounded text-xs font-medium bg-emerald-600 hover:bg-emerald-700 text-white transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shrink-0 h-[42px]">
+            }} className="flex-1 text-xs px-3 py-2 rounded border border-border bg-bg-subtle bg-surface-hover text-fg placeholder:text-fg-subtle focus:outline-hidden focus:ring-1 focus:ring-secondary resize-none transition"/>
+                  <button type="submit" disabled={sending || !replyText.trim()} className="px-4 py-2 rounded text-xs font-medium bg-secondary hover:bg-secondary-dark text-light transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shrink-0 h-[42px]">
                     <FiSend /> {sending ? 'Sending...' : 'Send'}
                   </button>
                 </form>
               </div>
-            </>) : (<div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-slate-400">
-              <FaWhatsapp size={36} className="text-slate-200 dark:text-slate-800 mb-2"/>
-              <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">{t("Select a WhatsApp Conversation")}</p>
-              <p className="text-xs text-slate-400 max-w-sm mt-1">
+            </>) : (<div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-fg-subtle">
+              <FaWhatsapp size={36} className="text-fg-muted text-fg mb-2"/>
+              <p className="text-sm font-semibold text-fg-muted">{t("Select a WhatsApp Conversation")}</p>
+              <p className="text-xs text-fg-subtle max-w-sm mt-1">
                 {t("Choose a parent or student inquiry from the left to read messages and send direct responses.")}</p>
             </div>)}
         </div>

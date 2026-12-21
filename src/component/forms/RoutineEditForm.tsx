@@ -139,20 +139,20 @@ const RoutineEditForm = ({ routine, onSuccess, onCancel }: any) => {
         }
     };
     if (loadingLists) {
-        return (<div className="w-full bg-white border border-slate-100 rounded-3xl p-8 flex items-center justify-center">
+        return (<div className="w-full bg-surface border border-border rounded-3xl p-8 flex items-center justify-center">
         <div className="loader loader-sm"/>
       </div>);
     }
-    return (<div className="w-full bg-white border border-slate-100 rounded-3xl p-6 md:p-8 shadow-[0_10px_30px_rgba(0,0,0,0.02)] animate-fade-up">
-      <h2 className="text-lg font-bold text-slate-800 mb-5 flex items-center gap-2">
+    return (<div className="w-full bg-surface border border-border rounded-3xl p-6 md:p-8 shadow-[0_10px_30px_rgba(0,0,0,0.02)] animate-fade-up">
+      <h2 className="text-lg font-bold text-fg mb-5 flex items-center gap-2">
         {t("📅 Edit Class Routine Entry")}</h2>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-5">
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-              <FiClock className="text-slate-400"/> {t("Day of Week")}</label>
-            <select required value={dayId} onChange={(e: any) => setDayId(e.target.value)} disabled={submitting} className="w-full px-3.5 py-2.5 bg-slate-55 border border-slate-200 rounded-xl text-sm text-slate-900 outline-none transition-all duration-200 focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/5">
+            <label className="text-xs font-bold text-fg-subtle uppercase tracking-wider flex items-center gap-1">
+              <FiClock className="text-fg-subtle"/> {t("Day of Week")}</label>
+            <select required value={dayId} onChange={(e: any) => setDayId(e.target.value)} disabled={submitting} className="w-full px-3.5 py-2.5 bg-surface-muted border border-border rounded-xl text-sm text-fg outline-none transition-all duration-200 focus:bg-surface focus:border-primary focus:ring-4 focus:ring-primary/5">
               <option value="">{t("Select Day...")}</option>
               {days.map((day: any) => (<option key={day.id} value={day.id} disabled={day.status === 'off'}>
                   {day.name} {day.status === 'off' ? '(Off)' : ''}
@@ -161,9 +161,9 @@ const RoutineEditForm = ({ routine, onSuccess, onCancel }: any) => {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-              <FiLayers className="text-slate-400"/> {t("Class")}</label>
-            <select required value={classId} onChange={(e: any) => setClassId(e.target.value)} disabled={submitting} className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 outline-none transition-all duration-200 focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/5">
+            <label className="text-xs font-bold text-fg-subtle uppercase tracking-wider flex items-center gap-1">
+              <FiLayers className="text-fg-subtle"/> {t("Class")}</label>
+            <select required value={classId} onChange={(e: any) => setClassId(e.target.value)} disabled={submitting} className="w-full px-3.5 py-2.5 bg-bg-subtle border border-border rounded-xl text-sm text-fg outline-none transition-all duration-200 focus:bg-surface focus:border-primary focus:ring-4 focus:ring-primary/5">
               <option value="">{t("Select Class...")}</option>
               {classes.map((c: any) => (<option key={c.id} value={c.id}>
                   {c.name}
@@ -172,10 +172,10 @@ const RoutineEditForm = ({ routine, onSuccess, onCancel }: any) => {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-              <FiLayers className="text-slate-400"/> Section (Optional)
+            <label className="text-xs font-bold text-fg-subtle uppercase tracking-wider flex items-center gap-1">
+              <FiLayers className="text-fg-subtle"/> Section (Optional)
             </label>
-            <select value={sectionId} onChange={(e: any) => setSectionId(e.target.value)} disabled={submitting || !classId} className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 outline-none transition-all duration-200 focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/5 disabled:opacity-60">
+            <select value={sectionId} onChange={(e: any) => setSectionId(e.target.value)} disabled={submitting || !classId} className="w-full px-3.5 py-2.5 bg-bg-subtle border border-border rounded-xl text-sm text-fg outline-none transition-all duration-200 focus:bg-surface focus:border-primary focus:ring-4 focus:ring-primary/5 disabled:opacity-60">
               <option value="">All Sections (Class-Wide)</option>
               {sections.map((s: any) => (<option key={s.id} value={s.id}>
                   {s.name}
@@ -184,9 +184,9 @@ const RoutineEditForm = ({ routine, onSuccess, onCancel }: any) => {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-              <FiBook className="text-slate-400"/> {t("Subject")}</label>
-            <select required value={classSubjectId} onChange={(e: any) => setClassSubjectId(e.target.value)} disabled={submitting || !classId} className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 outline-none transition-all duration-200 focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/5 disabled:opacity-60">
+            <label className="text-xs font-bold text-fg-subtle uppercase tracking-wider flex items-center gap-1">
+              <FiBook className="text-fg-subtle"/> {t("Subject")}</label>
+            <select required value={classSubjectId} onChange={(e: any) => setClassSubjectId(e.target.value)} disabled={submitting || !classId} className="w-full px-3.5 py-2.5 bg-bg-subtle border border-border rounded-xl text-sm text-fg outline-none transition-all duration-200 focus:bg-surface focus:border-primary focus:ring-4 focus:ring-primary/5 disabled:opacity-60">
               <option value="">{t("Select Subject...")}</option>
               {filteredClassSubjects.map((cs: any) => (<option key={cs.id} value={cs.id}>
                   {cs.subject_name} ({cs.subject_code})
@@ -197,22 +197,22 @@ const RoutineEditForm = ({ routine, onSuccess, onCancel }: any) => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-              <FiClock className="text-slate-400"/> {t("Start Time")}{" *"}</label>
-            <input type="time" required value={startTime} onChange={(e: any) => setStartTime(e.target.value)} disabled={submitting} className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 outline-none transition-all duration-200 focus:bg-white focus:border-primary/5 bg-slate-50"/>
+            <label className="text-xs font-bold text-fg-subtle uppercase tracking-wider flex items-center gap-1">
+              <FiClock className="text-fg-subtle"/> {t("Start Time")}{" *"}</label>
+            <input type="time" required value={startTime} onChange={(e: any) => setStartTime(e.target.value)} disabled={submitting} className="w-full px-3.5 py-2.5 bg-bg-subtle border border-border rounded-xl text-sm text-fg outline-none transition-all duration-200 focus:bg-surface focus:border-primary/5"/>
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-              <FiClock className="text-slate-400"/> {t("Finish Time")}{" *"}</label>
-            <input type="time" required value={endTime} onChange={(e: any) => setEndTime(e.target.value)} disabled={submitting} className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 outline-none transition-all duration-200 focus:bg-white focus:border-primary/5 bg-slate-50"/>
+            <label className="text-xs font-bold text-fg-subtle uppercase tracking-wider flex items-center gap-1">
+              <FiClock className="text-fg-subtle"/> {t("Finish Time")}{" *"}</label>
+            <input type="time" required value={endTime} onChange={(e: any) => setEndTime(e.target.value)} disabled={submitting} className="w-full px-3.5 py-2.5 bg-bg-subtle border border-border rounded-xl text-sm text-fg outline-none transition-all duration-200 focus:bg-surface focus:border-primary/5"/>
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
-          <button type="button" onClick={onCancel} disabled={submitting} className="px-4 py-2 border border-slate-200 hover:bg-slate-50 text-slate-600 text-sm font-semibold rounded-xl transition-all duration-150 cursor-pointer disabled:opacity-60 bg-white">
+        <div className="flex items-center justify-end gap-3 pt-3 border-t border-border">
+          <button type="button" onClick={onCancel} disabled={submitting} className="px-4 py-2 border border-border hover:bg-bg-subtle text-fg-muted text-sm font-semibold rounded-xl transition-all duration-150 cursor-pointer disabled:opacity-60 bg-surface">
             {t("Cancel")}</button>
-          <button type="submit" disabled={submitting} className="px-5 py-2 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl shadow-xs transition-all duration-150 cursor-pointer flex items-center gap-2 disabled:opacity-60">
+          <button type="submit" disabled={submitting} className="px-5 py-2 bg-primary hover:bg-primary-dark text-light text-sm font-semibold rounded-xl transition-all duration-150 cursor-pointer flex items-center gap-2 disabled:opacity-60">
             {submitting ? 'Saving...' : 'Save Routine'}
           </button>
         </div>

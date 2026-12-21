@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import useTranslation from 'next-translate/useTranslation';
+import { authFetch } from 'src/app/[domain]/(auth)/auth/api';
 
 export default function ApplicantRegisterPage() {
   const { t } = useTranslation('common');
@@ -36,7 +37,7 @@ export default function ApplicantRegisterPage() {
 
     setLoading(true);
     try {
-      const res = await fetch(getApiEndpoint('applicant/auth'), {
+      const res = await authFetch(getApiEndpoint, 'auth/applicant/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -66,9 +67,9 @@ export default function ApplicantRegisterPage() {
   };
 
   return (
-    <div className="w-full min-h-screen flex flex-col items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-slate-50 dark:bg-slate-950">
-      <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-6 sm:p-8 shadow-xs space-y-6">
-        <div className="text-center space-y-1.5 border-b border-slate-100 dark:border-slate-800 pb-5">
+    <div className="w-full min-h-screen flex flex-col items-center justify-center py-12 px-4 sm:px-6 lg:px-8 animate-fade-in">
+      <div className="w-full max-w-md magic-card p-6 sm:p-8 shadow-xs space-y-6 animate-fade-up">
+        <div className="text-center space-y-2 border-b border-border pb-5">
           {website?.logo && (
             <img
               src={website.logo}
@@ -76,68 +77,71 @@ export default function ApplicantRegisterPage() {
               className="h-10 w-auto mx-auto object-contain mb-2"
             />
           )}
-          {website?.name && (
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-primary">
-              {website.name}
-            </p>
-          )}
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
-            {t("Create Applicant Account")}</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            {t("Register once to apply to admission circulars, manage admit cards, pay fees, and track results.")}</p>
+          <span className="magic-pill magic-pill-primary">
+            {website?.name || t("Admission Portal")}
+          </span>
+          <h1 className="text-xl sm:text-2xl font-semibold text-fg tracking-tight pt-1">
+            {t("Create Applicant Account")}
+          </h1>
+          <p className="text-xs text-fg-muted">
+            {t("Register once to apply to admission circulars, manage admit cards, pay fees, and track results.")}
+          </p>
         </div>
 
         <form onSubmit={handleRegister} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              {t("Applicant Full Name")}</label>
+            <label className="block text-xs font-medium text-fg-muted uppercase tracking-wider mb-1.5">
+              {t("Applicant Full Name")}
+            </label>
             <input
               type="text"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder={t("e.g., Ayesha Rahman")}
-              className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary"
+              className="input-style text-xs"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                {t("Email Address")}</label>
+              <label className="block text-xs font-medium text-fg-muted uppercase tracking-wider mb-1.5">
+                {t("Email Address")}
+              </label>
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={t("you@example.com")}
-                className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary"
+                className="input-style text-xs"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                {t("Mobile Number")}</label>
+              <label className="block text-xs font-medium text-fg-muted uppercase tracking-wider mb-1.5">
+                {t("Mobile Number")}
+              </label>
               <input
                 type="text"
                 required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder={t("+8801XXXXXXXXX")}
-                className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary"
+                className="input-style text-xs font-mono"
               />
             </div>
           </div>
 
           <div>
-            <div className="flex items-center justify-between mb-1">
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="text-xs font-medium text-fg-muted uppercase tracking-wider">
                 Password (min 8 characters)
               </label>
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                className="text-[11px] font-medium text-primary cursor-pointer"
+                className="text-[11px] font-medium text-primary hover:underline cursor-pointer"
               >
                 {showPassword ? 'Hide' : 'Show'}
               </button>
@@ -149,13 +153,14 @@ export default function ApplicantRegisterPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder={t("Create a strong password")}
-              className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary"
+              className="input-style text-xs"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              {t("Confirm Password")}</label>
+            <label className="block text-xs font-medium text-fg-muted uppercase tracking-wider mb-1.5">
+              {t("Confirm Password")}
+            </label>
             <input
               type={showPassword ? 'text' : 'password'}
               required
@@ -163,27 +168,29 @@ export default function ApplicantRegisterPage() {
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder={t("Repeat password")}
-              className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary"
+              className="input-style text-xs"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 px-4 rounded bg-primary hover:bg-primary-dark text-white text-xs sm:text-sm font-semibold transition cursor-pointer disabled:opacity-50"
+            className="w-full magic-btn-primary py-2.5 text-xs font-semibold cursor-pointer disabled:opacity-50"
           >
             {loading ? 'Creating Account...' : 'Register & Send Verification Code'}
           </button>
         </form>
 
-        <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+        <div className="pt-4 border-t border-border flex items-center justify-between text-xs text-fg-muted">
           <span>
             {t("Already registered?")}{' '}
             <Link href={tenantUrl('/auth/applicant/login')} className="text-primary font-semibold hover:underline">
-              {t("Sign In")}</Link>
+              {t("Sign In")}
+            </Link>
           </span>
-          <Link href={tenantUrl('/auth/applicant/verify')} className="hover:underline">
-            {t("Verify Code")}</Link>
+          <Link href={tenantUrl('/auth/applicant/verify')} className="hover:text-fg hover:underline transition-colors">
+            {t("Verify Code")}
+          </Link>
         </div>
       </div>
     </div>

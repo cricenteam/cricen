@@ -312,13 +312,13 @@ export default function PuckDocumentStudio({
     const puckInitialData = activeSide === 'front' ? frontDataRef.current : backDataRef.current;
 
     return (
-        <div className="h-screen w-screen flex flex-col bg-slate-950 text-slate-100 overflow-hidden">
+        <div className="h-screen w-screen flex flex-col bg-primary text-fg-muted overflow-hidden">
             {/* Top Toolbar */}
-            <div className="h-12 px-3 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0 overflow-x-auto">
+            <div className="h-12 px-3 bg-primary border-b border-border flex items-center justify-between gap-2 shrink-0 overflow-x-auto">
                 <div className="flex items-center gap-2 min-w-0">
                     <Link
                         href={onExitUrl}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium shrink-0"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-primary hover:bg-primary-dark text-fg-muted text-xs font-medium shrink-0"
                     >
                         <FiArrowLeft className="w-3.5 h-3.5" />
                         <span>{__t("Back")}</span>
@@ -328,11 +328,11 @@ export default function PuckDocumentStudio({
                         type="text"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        className="bg-slate-800 border border-slate-700 rounded px-2.5 py-1 text-xs font-semibold text-white w-40 sm:w-52"
+                        className="bg-primary border border-border rounded px-2.5 py-1 text-xs font-semibold text-light w-40 sm:w-52"
                         placeholder={__t("Template Name")}
                     />
 
-                    <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-amber-950/70 text-amber-300 border border-amber-700 shrink-0">
+                    <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-secondary-soft text-secondary border border-secondary-border shrink-0">
                         {mode === 'developer' ? 'Developer Puck' : 'School Puck'}
                     </span>
                 </div>
@@ -340,12 +340,12 @@ export default function PuckDocumentStudio({
                 {/* Front / Back & Exact Page Size Controls */}
                 <div className="flex items-center gap-1.5 shrink-0">
                     {hasBack && (
-                        <div className="flex items-center bg-slate-950 p-0.5 rounded border border-slate-800 text-xs">
+                        <div className="flex items-center bg-primary p-0.5 rounded border border-border text-xs">
                             <button
                                 type="button"
                                 onClick={() => setActiveSide('front')}
                                 className={`px-2 py-1 rounded font-medium cursor-pointer ${
-                                    activeSide === 'front' ? 'bg-sky-600 text-white' : 'text-slate-400 hover:text-white'
+                                    activeSide === 'front' ? 'bg-primary text-light' : 'text-fg-subtle hover:text-light'
                                 }`}
                             >
                                 {__t("Front")}</button>
@@ -353,7 +353,7 @@ export default function PuckDocumentStudio({
                                 type="button"
                                 onClick={() => setActiveSide('back')}
                                 className={`px-2 py-1 rounded font-medium cursor-pointer ${
-                                    activeSide === 'back' ? 'bg-sky-600 text-white' : 'text-slate-400 hover:text-white'
+                                    activeSide === 'back' ? 'bg-primary text-light' : 'text-fg-subtle hover:text-light'
                                 }`}
                             >
                                 {__t("Back")}</button>
@@ -383,8 +383,8 @@ export default function PuckDocumentStudio({
                         onClick={() => setUseLivePreview((v) => !v)}
                         className={`inline-flex items-center gap-1 px-2 py-1.5 rounded border text-xs cursor-pointer ${
                             useLivePreview
-                                ? 'border-emerald-600 bg-emerald-950/60 text-emerald-300'
-                                : 'border-slate-700 bg-slate-800 text-slate-300'
+                                ? 'border-secondary bg-secondary-soft text-secondary'
+                                : 'border-border bg-primary text-fg-muted'
                         }`}
                         title="Toggle between raw {{tags}} and sample document preview values"
                     >
@@ -397,18 +397,18 @@ export default function PuckDocumentStudio({
                         onClick={() => setShowTagsBar((v) => !v)}
                         className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded border text-xs cursor-pointer ${
                             showTagsBar
-                                ? 'border-amber-500 bg-amber-950/60 text-amber-200'
-                                : 'border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200'
+                                ? 'border-secondary-border bg-secondary-soft text-secondary'
+                                : 'border-border bg-primary hover:bg-primary-dark text-fg-muted'
                         }`}
                     >
-                        <FiTag className="w-3.5 h-3.5 text-amber-400" />
+                        <FiTag className="w-3.5 h-3.5 text-secondary" />
                         <span>{__t("Merge Tags")}</span>
                     </button>
 
                     <button
                         type="button"
                         onClick={handleResetStarter}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-slate-700 bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-border bg-primary hover:bg-primary-dark text-xs text-fg-muted cursor-pointer"
                         title={__t("Load Page-Builder atomic starter layout for current side")}
                     >
                         <FiRefreshCw className="w-3.5 h-3.5" />
@@ -419,7 +419,7 @@ export default function PuckDocumentStudio({
                         type="button"
                         disabled={saving}
                         onClick={() => handleSaveAll()}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-secondary hover:bg-secondary text-light text-xs font-semibold cursor-pointer disabled:opacity-50"
                     >
                         <FiSave className="w-3.5 h-3.5" />
                         <span>{saving ? 'Saving...' : 'Save Layout'}</span>
@@ -429,8 +429,8 @@ export default function PuckDocumentStudio({
 
             {/* Inline Merge Tags Copy + Insert Bar */}
             {showTagsBar && (
-                <div className="px-3 py-2 bg-slate-900 border-b border-slate-800 flex items-center gap-1.5 overflow-x-auto text-[11px] shrink-0">
-                    <span className="text-slate-400 font-semibold uppercase tracking-wider shrink-0 mr-1">
+                <div className="px-3 py-2 bg-primary border-b border-border flex items-center gap-1.5 overflow-x-auto text-[11px] shrink-0">
+                    <span className="text-fg-subtle font-semibold uppercase tracking-wider shrink-0 mr-1">
                         {__t("Insert / Copy Tag")}{":"}</span>
                     {mergeTags.slice(0, 26).map((t: any) => {
                         const tagStr = typeof t === 'string' ? t : t.tag;
@@ -438,13 +438,13 @@ export default function PuckDocumentStudio({
                         return (
                             <div
                                 key={tagStr}
-                                className="inline-flex items-center rounded bg-slate-800 border border-slate-700 shrink-0 overflow-hidden"
+                                className="inline-flex items-center rounded bg-primary border border-border shrink-0 overflow-hidden"
                             >
                                 <button
                                     type="button"
                                     onClick={() => handleInsertTagBlock(tagStr, label)}
                                     title={`Insert movable text block for ${label}`}
-                                    className="inline-flex items-center gap-1 px-2 py-0.5 hover:bg-emerald-700 text-emerald-300 font-medium cursor-pointer"
+                                    className="inline-flex items-center gap-1 px-2 py-0.5 hover:bg-secondary-dark text-secondary font-medium cursor-pointer"
                                 >
                                     <FiPlus className="w-2.5 h-2.5" />
                                     <span>{tagStr}</span>
@@ -453,7 +453,7 @@ export default function PuckDocumentStudio({
                                     type="button"
                                     onClick={() => handleCopyTag(tagStr)}
                                     title={`Copy ${tagStr}`}
-                                    className="px-1.5 py-0.5 hover:bg-sky-700 border-l border-slate-700 text-sky-300 cursor-pointer"
+                                    className="px-1.5 py-0.5 hover:bg-primary-dark border-l border-border text-primary cursor-pointer"
                                 >
                                     <FiCopy className="w-2.5 h-2.5" />
                                 </button>
@@ -464,7 +464,7 @@ export default function PuckDocumentStudio({
             )}
 
             {/* Main Page-Builder-Grade Puck Editor */}
-            <div className="flex-1 min-h-0 overflow-hidden bg-white text-slate-900">
+            <div className="flex-1 min-h-0 overflow-hidden bg-surface text-fg">
                 <Puck
                     key={`${taskKey}-${initialTemplate?.id}-${activeSide}-${canvasRevision}`}
                     config={DOCUMENT_PUCK_CONFIG}

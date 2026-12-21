@@ -331,9 +331,9 @@ export default function ShareholdersPage() {
   }, [shareholders, searchTerm, statusFilter]);
 
   return (
-    <div className="w-full space-y-4 text-xs text-slate-800 dark:text-slate-200">
+    <div className="w-full space-y-4 text-xs text-fg">
       {toastMessage && (
-        <div className="p-3 rounded bg-primary/10 dark:bg-primary/90 border border-primary/25 dark:border-primary text-primary dark:text-primary/80 font-medium flex items-center justify-between">
+        <div className="p-3 rounded-lg bg-secondary-soft border border-secondary-border text-secondary font-medium flex items-center justify-between">
           <div className="flex items-center gap-2">
             <BiCheckCircle className="text-sm" />
             <span>{toastMessage}</span>
@@ -344,7 +344,7 @@ export default function ShareholdersPage() {
       )}
 
       {errorMessage && (
-        <div className="p-3 rounded bg-secondary/10 dark:bg-secondary/90 border border-secondary/25 dark:border-secondary text-secondary dark:text-secondary/80 font-medium flex items-center justify-between">
+        <div className="p-3 rounded-lg bg-primary-soft border border-primary-border text-primary font-medium flex items-center justify-between">
           <div className="flex items-center gap-2">
             <BiInfoCircle className="text-sm" />
             <span>{errorMessage}</span>
@@ -354,11 +354,11 @@ export default function ShareholdersPage() {
         </div>
       )}
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs">
+      <div className="magic-card flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-medium text-slate-900 dark:text-white tracking-tight">
+          <h1 className="text-xl sm:text-2xl font-medium text-fg tracking-tight">
             {t("Shareholders & Equity")}</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-normal">
+          <p className="text-xs text-fg-muted mt-0.5 font-normal">
             {t("Manage cap table equity distribution, dividend entitlements, and linked withdrawal channels.")}</p>
         </div>
 
@@ -366,7 +366,7 @@ export default function ShareholdersPage() {
           <button
             type="button"
             onClick={fetchShareholdersData}
-            className="px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-normal cursor-pointer flex items-center gap-1.5"
+            className="magic-btn-secondary px-3 py-1.5 text-xs font-normal cursor-pointer flex items-center gap-1.5"
           >
             <BiRefresh className="text-sm" />
             <span>{t("Refresh")}</span>
@@ -374,7 +374,7 @@ export default function ShareholdersPage() {
           <button
             type="button"
             onClick={() => (showFormPanel ? setShowFormPanel(false) : openCreatePanel())}
-            className="px-3.5 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 text-xs font-medium cursor-pointer flex items-center gap-1.5"
+            className="magic-btn-primary px-3.5 py-1.5 text-xs cursor-pointer flex items-center gap-1.5"
           >
             <BiPlus className="text-sm" />
             <span>{showFormPanel ? 'Close Form' : 'New Shareholder'}</span>
@@ -382,144 +382,144 @@ export default function ShareholdersPage() {
         </div>
       </div>
 
-      <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2 overflow-x-auto text-xs">
-        <Link href="/developer/shareholders" className="px-3 py-1.5 rounded font-medium bg-slate-900 text-white dark:bg-white dark:text-slate-900">
+      <div className="flex items-center gap-2 border-b border-border pb-2 overflow-x-auto text-xs">
+        <Link href="/developer/shareholders" className="px-3 py-1.5 rounded-md font-medium bg-primary text-light">
           {t("Shareholders")}</Link>
-        <Link href="/developer/investments" className="px-3 py-1.5 rounded font-normal text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition-colors">
+        <Link href="/developer/investments" className="px-3 py-1.5 rounded-md font-normal text-fg-muted hover:text-fg hover:bg-surface-hover transition-colors">
           {t("Investments")}</Link>
-        <Link href="/developer/expenses" className="px-3 py-1.5 rounded font-normal text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition-colors">
+        <Link href="/developer/expenses" className="px-3 py-1.5 rounded-md font-normal text-fg-muted hover:text-fg hover:bg-surface-hover transition-colors">
           {t("Expenses")}</Link>
-        <Link href="/developer/monthly-accounting" className="px-3 py-1.5 rounded font-normal text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition-colors">
+        <Link href="/developer/monthly-accounting" className="px-3 py-1.5 rounded-md font-normal text-fg-muted hover:text-fg hover:bg-surface-hover transition-colors">
           {t("Accounting")}</Link>
-        <Link href="/developer/withdraws" className="px-3 py-1.5 rounded font-normal text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition-colors">
+        <Link href="/developer/withdraws" className="px-3 py-1.5 rounded-md font-normal text-fg-muted hover:text-fg hover:bg-surface-hover transition-colors">
           {t("Withdrawals")}</Link>
-        <Link href="/developer/cashflow" className="px-3 py-1.5 rounded font-normal text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition-colors">
+        <Link href="/developer/cashflow" className="px-3 py-1.5 rounded-md font-normal text-fg-muted hover:text-fg hover:bg-surface-hover transition-colors">
           {t("Cashflow")}</Link>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+        <div className="magic-card p-4 space-y-1">
+          <div className="flex items-center justify-between text-fg-muted">
             <span className="text-xs font-normal">{t("Allocated Equity")}</span>
-            <BiPieChartAlt2 className="text-sm text-slate-400" />
+            <BiPieChartAlt2 className="text-sm text-fg-subtle" />
           </div>
-          <div className="text-lg font-medium text-slate-900 dark:text-white">
+          <div className="text-lg font-medium text-fg tabular-nums">
             {Number(stats.totalAllocatedPercentage || 0).toFixed(2)}%
           </div>
-          <span className="text-[11px] text-slate-400 font-normal">
+          <span className="text-[11px] text-fg-subtle font-normal tabular-nums">
             {t("Unallocated")}{":"}{' '}{Number(stats.unallocatedPercentage || 0).toFixed(2)}%
           </span>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+        <div className="magic-card p-4 space-y-1">
+          <div className="flex items-center justify-between text-fg-muted">
             <span className="text-xs font-normal">{t("Total Shares")}</span>
-            <BiAward className="text-sm text-slate-400" />
+            <BiAward className="text-sm text-fg-subtle" />
           </div>
-          <div className="text-lg font-medium text-slate-900 dark:text-white">
+          <div className="text-lg font-medium text-fg tabular-nums">
             {Number(stats.totalSharesAllocated || 0).toLocaleString()}
           </div>
-          <span className="text-[11px] text-slate-400 font-normal">
+          <span className="text-[11px] text-fg-subtle font-normal tabular-nums">
             {stats.activeShareholders} {t("active partners")}</span>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+        <div className="magic-card p-4 space-y-1">
+          <div className="flex items-center justify-between text-fg-muted">
             <span className="text-xs font-normal">{t("Net Profit")}</span>
-            <BiDollarCircle className="text-sm text-primary" />
+            <BiDollarCircle className="text-sm text-secondary" />
           </div>
-          <div className="text-lg font-medium text-primary dark:text-primary">
+          <div className="text-lg font-medium text-secondary tabular-nums">
             ৳{Number(stats.netProfit || 0).toLocaleString()}
           </div>
-          <span className="text-[11px] text-slate-400 font-normal">
+          <span className="text-[11px] text-fg-subtle font-normal tabular-nums">
             {t("Inflow: ৳")}{Number(stats.totalInflow || 0).toLocaleString()}
           </span>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+        <div className="magic-card p-4 space-y-1">
+          <div className="flex items-center justify-between text-fg-muted">
             <span className="text-xs font-normal">{t("Dividends Disbursed")}</span>
             <BiTrendingDown className="text-sm text-primary" />
           </div>
-          <div className="text-lg font-medium text-primary dark:text-primary">
+          <div className="text-lg font-medium text-primary tabular-nums">
             ৳{Number(stats.totalDividendsDisbursed || 0).toLocaleString()}
           </div>
-          <span className="text-[11px] text-slate-400 font-normal">
+          <span className="text-[11px] text-fg-subtle font-normal tabular-nums">
             {t("Outflow: ৳")}{Number(stats.totalOutflow || 0).toLocaleString()}
           </span>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+        <div className="magic-card p-4 space-y-1">
+          <div className="flex items-center justify-between text-fg-muted">
             <span className="text-xs font-normal">{t("Retained Reserve")}</span>
             <BiTrendingUp className="text-sm text-secondary" />
           </div>
-          <div className="text-lg font-medium text-secondary dark:text-secondary">
+          <div className="text-lg font-medium text-secondary tabular-nums">
             ৳{Math.max(0, Number(stats.netProfit || 0) - Number(stats.totalDividendsDisbursed || 0)).toLocaleString()}
           </div>
-          <span className="text-[11px] text-slate-400 font-normal">Platform Reserve (BDT)</span>
+          <span className="text-[11px] text-fg-subtle font-normal">Platform Reserve (BDT)</span>
         </div>
       </div>
 
       {showFormPanel && (
-        <form onSubmit={handleSaveShareholder} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 shadow-xs space-y-4">
-          <div className="border-b border-slate-100 dark:border-slate-800 pb-3 flex items-center justify-between">
+        <form onSubmit={handleSaveShareholder} className="magic-card p-5 space-y-4">
+          <div className="border-b border-border pb-3 flex items-center justify-between">
             <div>
-              <h2 className="text-sm font-medium text-slate-900 dark:text-white">
+              <h2 className="text-sm font-medium text-fg">
                 {editingShareholder ? `Edit Shareholder: ${editingShareholder.name}` : 'Add Corporate Shareholder'}
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="text-xs text-fg-muted mt-0.5">
                 {t("Assign cap table equity, title, and linked dividend payout channels.")}</p>
             </div>
-            <button type="button" onClick={() => setShowFormPanel(false)} className="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer">
+            <button type="button" onClick={() => setShowFormPanel(false)} className="text-xs text-fg-muted hover:text-fg cursor-pointer">
               {t("Cancel")}</button>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="space-y-1">
-              <label className="text-xs font-normal text-slate-700 dark:text-slate-300">{t("Full Legal Name")}</label>
+              <label className="text-xs font-normal text-fg-muted">{t("Full Legal Name")}</label>
               <input
                 type="text"
                 required
                 value={formName}
                 onChange={(e) => setFormName(e.target.value)}
-                className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-normal outline-hidden focus:border-slate-400"
+                className="input-style px-3 py-1.5 text-xs font-normal"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-normal text-slate-700 dark:text-slate-300">{t("Email Address")}</label>
+              <label className="text-xs font-normal text-fg-muted">{t("Email Address")}</label>
               <input
                 type="email"
                 required
                 value={formEmail}
                 onChange={(e) => setFormEmail(e.target.value)}
-                className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-normal outline-hidden focus:border-slate-400"
+                className="input-style px-3 py-1.5 text-xs font-normal"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-normal text-slate-700 dark:text-slate-300">{t("Phone Number")}</label>
+              <label className="text-xs font-normal text-fg-muted">{t("Phone Number")}</label>
               <input
                 type="text"
                 value={formPhone}
                 onChange={(e) => setFormPhone(e.target.value)}
-                className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-normal outline-hidden focus:border-slate-400"
+                className="input-style px-3 py-1.5 text-xs font-normal"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-normal text-slate-700 dark:text-slate-300">{t("Role / Title")}</label>
+              <label className="text-xs font-normal text-fg-muted">{t("Role / Title")}</label>
               <input
                 type="text"
                 value={formRoleTitle}
                 onChange={(e) => setFormRoleTitle(e.target.value)}
-                className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-normal outline-hidden focus:border-slate-400"
+                className="input-style px-3 py-1.5 text-xs font-normal"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-normal text-slate-700 dark:text-slate-300">Equity Share Percentage (%)</label>
+              <label className="text-xs font-normal text-fg-muted">Equity Share Percentage (%)</label>
               <input
                 type="number"
                 step="0.01"
@@ -528,27 +528,27 @@ export default function ShareholdersPage() {
                 required
                 value={formSharePercentage}
                 onChange={(e) => setFormSharePercentage(e.target.value)}
-                className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-mono outline-hidden focus:border-slate-400"
+                className="input-style px-3 py-1.5 text-xs font-mono"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-normal text-slate-700 dark:text-slate-300">{t("Total Issued Shares")}</label>
+              <label className="text-xs font-normal text-fg-muted">{t("Total Issued Shares")}</label>
               <input
                 type="number"
                 min="0"
                 value={formTotalShares}
                 onChange={(e) => setFormTotalShares(e.target.value)}
-                className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-mono outline-hidden focus:border-slate-400"
+                className="input-style px-3 py-1.5 text-xs font-mono"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-normal text-slate-700 dark:text-slate-300">{t("Payout Method")}</label>
+              <label className="text-xs font-normal text-fg-muted">{t("Payout Method")}</label>
               <select
                 value={formPayoutMethod}
                 onChange={(e) => setFormPayoutMethod(e.target.value)}
-                className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-normal outline-hidden focus:border-slate-400"
+                className="input-style px-3 py-1.5 text-xs font-normal"
               >
                 <option value="bank_transfer">Bank Transfer (EFT/NPSB)</option>
                 <option value="bkash">bKash (MFS)</option>
@@ -559,7 +559,7 @@ export default function ShareholdersPage() {
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-normal text-slate-700 dark:text-slate-300">{t("Account / MFS Number")}</label>
+              <label className="text-xs font-normal text-fg-muted">{t("Account / MFS Number")}</label>
               <input
                 type="text"
                 value={formAccountNumber || formMfsNumber}
@@ -567,46 +567,46 @@ export default function ShareholdersPage() {
                   setFormAccountNumber(e.target.value);
                   setFormMfsNumber(e.target.value);
                 }}
-                className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-mono outline-hidden focus:border-slate-400"
+                className="input-style px-3 py-1.5 text-xs font-mono"
               />
             </div>
 
             {formPayoutMethod === 'bank_transfer' && (
               <>
                 <div className="space-y-1">
-                  <label className="text-xs font-normal text-slate-700 dark:text-slate-300">{t("Bank Name")}</label>
+                  <label className="text-xs font-normal text-fg-muted">{t("Bank Name")}</label>
                   <input
                     type="text"
                     value={formBankName}
                     onChange={(e) => setFormBankName(e.target.value)}
-                    className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-normal outline-hidden focus:border-slate-400"
+                    className="input-style px-3 py-1.5 text-xs font-normal"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-normal text-slate-700 dark:text-slate-300">{t("Account Holder Name")}</label>
+                  <label className="text-xs font-normal text-fg-muted">{t("Account Holder Name")}</label>
                   <input
                     type="text"
                     value={formAccountHolder}
                     onChange={(e) => setFormAccountHolder(e.target.value)}
-                    className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-normal outline-hidden focus:border-slate-400"
+                    className="input-style px-3 py-1.5 text-xs font-normal"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-normal text-slate-700 dark:text-slate-300">{t("Branch Name")}</label>
+                  <label className="text-xs font-normal text-fg-muted">{t("Branch Name")}</label>
                   <input
                     type="text"
                     value={formBranch}
                     onChange={(e) => setFormBranch(e.target.value)}
-                    className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-normal outline-hidden focus:border-slate-400"
+                    className="input-style px-3 py-1.5 text-xs font-normal"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-normal text-slate-700 dark:text-slate-300">{t("Routing Number")}</label>
+                  <label className="text-xs font-normal text-fg-muted">{t("Routing Number")}</label>
                   <input
                     type="text"
                     value={formRoutingNumber}
                     onChange={(e) => setFormRoutingNumber(e.target.value)}
-                    className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-mono outline-hidden focus:border-slate-400"
+                    className="input-style px-3 py-1.5 text-xs font-mono"
                   />
                 </div>
               </>
@@ -615,12 +615,12 @@ export default function ShareholdersPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <label className="text-xs font-normal text-slate-700 dark:text-slate-300">{t("Internal Governance Notes")}</label>
+              <label className="text-xs font-normal text-fg-muted">{t("Internal Governance Notes")}</label>
               <textarea
                 rows={2}
                 value={formNotes}
                 onChange={(e) => setFormNotes(e.target.value)}
-                className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-normal outline-hidden focus:border-slate-400"
+                className="input-style px-3 py-1.5 text-xs font-normal"
               />
             </div>
 
@@ -630,25 +630,25 @@ export default function ShareholdersPage() {
                 id="shareholder-active-panel"
                 checked={formIsActive}
                 onChange={(e) => setFormIsActive(e.target.checked)}
-                className="rounded border-slate-300 text-slate-900 focus:ring-0 cursor-pointer"
+                className="rounded border-border text-primary focus:ring-0 cursor-pointer"
               />
-              <label htmlFor="shareholder-active-panel" className="text-xs font-normal text-slate-700 dark:text-slate-300 cursor-pointer">
+              <label htmlFor="shareholder-active-panel" className="text-xs font-normal text-fg cursor-pointer">
                 Active Shareholder (Eligible for dividend payout calculations)
               </label>
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
             <button
               type="button"
               onClick={() => setShowFormPanel(false)}
-              className="px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-normal cursor-pointer"
+              className="magic-btn-secondary px-3 py-1.5 text-xs font-normal cursor-pointer"
             >
               {t("Cancel")}</button>
             <button
               type="submit"
               disabled={submitting}
-              className="px-4 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 text-xs font-medium cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+              className="magic-btn-primary px-4 py-1.5 text-xs cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
             >
               {submitting && <BiLoaderAlt className="animate-spin text-sm" />}
               <span>{editingShareholder ? 'Save Changes' : 'Create Shareholder'}</span>
@@ -658,23 +658,23 @@ export default function ShareholdersPage() {
       )}
 
       {dividendTarget && (
-        <form onSubmit={handleDisburseDividend} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 shadow-xs space-y-4">
-          <div className="border-b border-slate-100 dark:border-slate-800 pb-3 flex items-center justify-between">
+        <form onSubmit={handleDisburseDividend} className="magic-card p-5 space-y-4">
+          <div className="border-b border-border pb-3 flex items-center justify-between">
             <div>
-              <h2 className="text-sm font-medium text-slate-900 dark:text-white">
+              <h2 className="text-sm font-medium text-fg">
                 {t("Disburse Dividend Payout for")}{' '}{dividendTarget.name}
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="text-xs text-fg-muted mt-0.5 tabular-nums">
                 {t("Equity Share")}{":"}{' '}{dividendTarget.share_percentage}{"% "}{t("&middot; Eligible Dividend: ৳")}{Number(dividendTarget.eligible_dividend || 0).toLocaleString()}
               </p>
             </div>
-            <button type="button" onClick={() => setDividendTarget(null)} className="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer">
+            <button type="button" onClick={() => setDividendTarget(null)} className="text-xs text-fg-muted hover:text-fg cursor-pointer">
               {t("Cancel")}</button>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <label className="text-xs font-normal text-slate-700 dark:text-slate-300">Dividend Amount (BDT)</label>
+              <label className="text-xs font-normal text-fg-muted">Dividend Amount (BDT)</label>
               <input
                 type="number"
                 step="0.01"
@@ -682,32 +682,32 @@ export default function ShareholdersPage() {
                 required
                 value={dividendAmount}
                 onChange={(e) => setDividendAmount(e.target.value)}
-                className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-mono outline-hidden focus:border-slate-400"
+                className="input-style px-3 py-1.5 text-xs font-mono"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-normal text-slate-700 dark:text-slate-300">{t("Notes / Resolution Reference")}</label>
+              <label className="text-xs font-normal text-fg-muted">{t("Notes / Resolution Reference")}</label>
               <input
                 type="text"
                 value={dividendNotes}
                 onChange={(e) => setDividendNotes(e.target.value)}
-                className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-normal outline-hidden focus:border-slate-400"
+                className="input-style px-3 py-1.5 text-xs font-normal"
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
             <button
               type="button"
               onClick={() => setDividendTarget(null)}
-              className="px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-normal cursor-pointer"
+              className="magic-btn-secondary px-3 py-1.5 text-xs font-normal cursor-pointer"
             >
               {t("Cancel")}</button>
             <button
               type="submit"
               disabled={payingDividend}
-              className="px-4 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 text-xs font-medium cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+              className="magic-btn-primary px-4 py-1.5 text-xs cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
             >
               {payingDividend && <BiLoaderAlt className="animate-spin text-sm" />}
               <span>{t("Confirm Payout")}</span>
@@ -716,24 +716,24 @@ export default function ShareholdersPage() {
         </form>
       )}
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded shadow-xs overflow-hidden">
-        <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="magic-card overflow-hidden">
+        <div className="p-4 border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="w-full md:w-72">
-            <label className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1">
+            <label className="block text-[11px] font-medium text-fg-subtle uppercase tracking-wider mb-1">
               {t("Search Shareholders")}</label>
             <div className="relative">
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-8 pr-7 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white font-normal outline-hidden focus:border-slate-400"
+                className="input-style pl-8 pr-7 py-1.5 text-xs font-normal"
               />
-              <BiSearch className="absolute left-2.5 top-2 text-sm text-slate-400 pointer-events-none" />
+              <BiSearch className="absolute left-2.5 top-2 text-sm text-fg-subtle pointer-events-none" />
               {searchTerm && (
                 <button
                   type="button"
                   onClick={() => setSearchTerm('')}
-                  className="absolute right-2 top-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                  className="absolute right-2 top-1.5 text-fg-subtle hover:text-fg cursor-pointer"
                 >
                   <BiX className="text-sm" />
                 </button>
@@ -742,7 +742,7 @@ export default function ShareholdersPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <div className="inline-flex rounded border border-slate-200 dark:border-slate-800 p-0.5 bg-slate-50 dark:bg-slate-800/50 text-xs">
+            <div className="inline-flex rounded-md border border-border p-0.5 bg-bg-subtle text-xs">
               {['ALL', 'ACTIVE', 'INACTIVE'].map((st) => (
                 <button
                   key={st}
@@ -750,15 +750,15 @@ export default function ShareholdersPage() {
                   onClick={() => setStatusFilter(st)}
                   className={`px-2.5 py-1 rounded font-normal capitalize cursor-pointer transition ${
                     statusFilter === st
-                      ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 font-medium'
-                      : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                      ? 'bg-primary text-light font-medium'
+                      : 'text-fg-muted hover:text-fg'
                   }`}
                 >
                   {st}
                 </button>
               ))}
             </div>
-            <span className="text-slate-400 font-normal">
+            <span className="text-fg-subtle font-normal tabular-nums">
               {t("Showing")}{' '}{filteredShareholders.length} {t("of")}{' '}{shareholders.length} {t("partners")}</span>
           </div>
         </div>
@@ -766,15 +766,15 @@ export default function ShareholdersPage() {
         {loading ? (
           <LoadingScreen fullScreen={false} label="Loading cap table & shareholders..." />
         ) : filteredShareholders.length === 0 ? (
-          <div className="py-10 text-center space-y-2 text-slate-400">
-            <p className="font-medium text-slate-600 dark:text-slate-300">{t("No Shareholders Found")}</p>
+          <div className="py-10 text-center space-y-2 text-fg-subtle">
+            <p className="font-medium text-fg">{t("No Shareholders Found")}</p>
             <p className="text-xs">{t("Add founders, partners, or equity investors to track equity shares.")}</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 font-normal">
+                <tr className="border-b border-border bg-bg-subtle text-fg-subtle font-normal">
                   <th className="py-2.5 px-3">{t("Shareholder")}</th>
                   <th className="py-2.5 px-3">{t("Role / Designation")}</th>
                   <th className="py-2.5 px-3 text-right">{t("Invested Capital")}</th>
@@ -786,39 +786,39 @@ export default function ShareholdersPage() {
                   <th className="py-2.5 px-3 text-right">{t("Actions")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300 font-normal">
+              <tbody className="divide-y divide-border text-fg-muted font-normal">
                 {filteredShareholders.map((s) => (
-                  <tr key={s.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition-colors">
+                  <tr key={s.id} className="hover:bg-surface-hover transition-colors">
                     <td className="py-2.5 px-3">
-                      <div className="font-medium text-slate-900 dark:text-white">{s.name}</div>
-                      <div className="text-[11px] text-slate-400 font-mono">{s.email}</div>
+                      <div className="font-medium text-fg">{s.name}</div>
+                      <div className="text-[11px] text-fg-subtle font-mono">{s.email}</div>
                     </td>
                     <td className="py-2.5 px-3">
-                      <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px]">
+                      <span className="magic-pill text-[11px]">
                         {s.role_title || 'Shareholder'}
                       </span>
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono">
+                    <td className="py-2.5 px-3 text-right font-mono tabular-nums">
                       ৳{Number(s.total_invested || 0).toLocaleString()}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono font-medium text-slate-900 dark:text-white">
+                    <td className="py-2.5 px-3 text-right font-mono font-medium text-fg tabular-nums">
                       {Number(s.share_percentage || 0).toFixed(2)}%
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono">
+                    <td className="py-2.5 px-3 text-right font-mono tabular-nums">
                       {Number(s.total_shares || 0).toLocaleString()}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono font-medium text-primary dark:text-primary">
+                    <td className="py-2.5 px-3 text-right font-mono font-medium text-secondary tabular-nums">
                       ৳{Number(s.eligible_dividend || 0).toLocaleString()}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono text-slate-500">
+                    <td className="py-2.5 px-3 text-right font-mono text-fg-subtle tabular-nums">
                       ৳{Number(s.total_withdrawn || 0).toLocaleString()}
                     </td>
                     <td className="py-2.5 px-3 text-center">
                       <span
-                        className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium uppercase tracking-wider ${
+                        className={`magic-pill text-[10px] font-medium uppercase tracking-wider ${
                           s.is_active
-                            ? 'bg-primary/10 text-primary border border-primary/25 dark:bg-primary/90 dark:text-primary dark:border-primary'
-                            : 'bg-slate-100 text-slate-500 border border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'
+                            ? 'magic-pill-secondary'
+                            : ''
                         }`}
                       >
                         {s.is_active ? 'Active' : 'Inactive'}
@@ -831,14 +831,14 @@ export default function ShareholdersPage() {
                             type="button"
                             disabled={deleting}
                             onClick={() => handleDeleteShareholder(s)}
-                            className="px-2 py-1 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer disabled:opacity-50"
+                            className="magic-btn-primary px-2 py-1 text-[11px] cursor-pointer disabled:opacity-50"
                           >
                             {deleting ? 'Removing...' : 'Confirm'}
                           </button>
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteId(null)}
-                            className="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-[11px] cursor-pointer"
+                            className="magic-btn-secondary px-2 py-1 text-[11px] cursor-pointer"
                           >
                             {t("Cancel")}</button>
                         </div>
@@ -848,7 +848,7 @@ export default function ShareholdersPage() {
                             type="button"
                             onClick={() => openDividendPanel(s)}
                             disabled={!s.is_active}
-                            className="px-2 py-1 rounded border border-primary/25 dark:border-primary bg-primary/10 dark:bg-primary/90 text-primary dark:text-primary/80 text-[11px] font-medium cursor-pointer disabled:opacity-40 inline-flex items-center gap-1"
+                            className="px-2 py-1 rounded-md border border-secondary-border bg-secondary-soft text-secondary text-[11px] font-medium cursor-pointer disabled:opacity-40 inline-flex items-center gap-1"
                           >
                             <BiMoneyWithdraw className="text-xs" />
                             <span>{t("Dividend")}</span>
@@ -856,14 +856,14 @@ export default function ShareholdersPage() {
                           <button
                             type="button"
                             onClick={() => openEditPanel(s)}
-                            className="p-1 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 cursor-pointer"
+                            className="p-1 rounded-md border border-border hover:bg-surface-hover text-fg-muted cursor-pointer"
                           >
                             <BiEdit className="text-sm" />
                           </button>
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteId(s.id)}
-                            className="p-1 rounded border border-secondary/25 dark:border-secondary hover:bg-secondary/10 dark:hover:bg-secondary/90 text-secondary dark:text-secondary cursor-pointer"
+                            className="p-1 rounded-md border border-primary-border hover:bg-primary-soft text-primary cursor-pointer"
                           >
                             <BiTrash className="text-sm" />
                           </button>
@@ -878,25 +878,25 @@ export default function ShareholdersPage() {
         )}
       </div>
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded shadow-xs overflow-hidden">
-        <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+      <div className="magic-card overflow-hidden">
+        <div className="p-4 border-b border-border flex items-center justify-between">
           <div>
-            <h2 className="text-sm font-medium text-slate-900 dark:text-white">
+            <h2 className="text-sm font-medium text-fg">
               {t("Recent Shareholder Dividend Withdrawals")}</h2>
-            <p className="text-[11px] text-slate-400">{t("Disbursement history for equity payouts.")}</p>
+            <p className="text-[11px] text-fg-subtle">{t("Disbursement history for equity payouts.")}</p>
           </div>
-          <Link href="/developer/withdraws" className="text-xs font-medium text-slate-700 dark:text-slate-300 hover:underline">
+          <Link href="/developer/withdraws" className="text-xs font-medium text-primary hover:underline">
             {t("View All")}</Link>
         </div>
 
         {recentWithdrawals.length === 0 ? (
-          <div className="py-6 text-center text-slate-400 text-xs">
+          <div className="py-6 text-center text-fg-subtle text-xs">
             {t("No dividend payouts have been recorded yet.")}</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 font-normal">
+                <tr className="border-b border-border bg-bg-subtle text-fg-subtle font-normal">
                   <th className="py-2.5 px-3">{t("ID / Date")}</th>
                   <th className="py-2.5 px-3">{t("Shareholder")}</th>
                   <th className="py-2.5 px-3">{t("Method")}</th>
@@ -905,35 +905,35 @@ export default function ShareholdersPage() {
                   <th className="py-2.5 px-3">{t("Processed By")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-normal">
+              <tbody className="divide-y divide-border font-normal">
                 {recentWithdrawals.map((w) => (
-                  <tr key={w.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
-                    <td className="py-2.5 px-3 font-mono text-slate-500">
+                  <tr key={w.id} className="hover:bg-surface-hover">
+                    <td className="py-2.5 px-3 font-mono text-fg-subtle tabular-nums">
                       #{w.id} {t("&middot")}{";"}{' '}{new Date(w.created_at).toLocaleDateString()}
                     </td>
-                    <td className="py-2.5 px-3 font-medium text-slate-900 dark:text-white">
+                    <td className="py-2.5 px-3 font-medium text-fg">
                       {w.shareholder_name || 'Shareholder'}
                     </td>
-                    <td className="py-2.5 px-3 uppercase text-[10px] text-slate-500">
+                    <td className="py-2.5 px-3 uppercase text-[10px] text-fg-muted">
                       {w.method?.replace('_', ' ')}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono font-medium text-primary dark:text-primary">
+                    <td className="py-2.5 px-3 text-right font-mono font-medium text-secondary tabular-nums">
                       ৳{Number(w.amount || 0).toLocaleString()}
                     </td>
                     <td className="py-2.5 px-3">
                       <span
-                        className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium uppercase ${
+                        className={`magic-pill text-[10px] font-medium uppercase ${
                           w.status === 'processed'
-                            ? 'bg-primary/10 text-primary dark:bg-primary/90 dark:text-primary'
+                            ? 'magic-pill-secondary'
                             : w.status === 'rejected'
-                            ? 'bg-secondary/10 text-secondary dark:bg-secondary/90 dark:text-secondary'
-                            : 'bg-secondary/10 text-secondary dark:bg-secondary/90 dark:text-secondary'
+                            ? 'magic-pill-primary'
+                            : ''
                         }`}
                       >
                         {w.status}
                       </span>
                     </td>
-                    <td className="py-2.5 px-3 text-slate-500">
+                    <td className="py-2.5 px-3 text-fg-muted">
                       {w.processed_by_name || 'Automated / Pending'}
                     </td>
                   </tr>

@@ -133,67 +133,67 @@ export default function PackageDetailPage({ params }: any) {
         return <LoadingScreen fullScreen={false} label="Loading subscription tier..."/>;
     }
     if (error && !pkg) {
-        return (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-6 text-center space-y-3">
-        <h2 className="text-base font-semibold text-slate-900 dark:text-white">{t("Package Not Found")}</h2>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
+        return (<div className="magic-card w-full p-6 text-center space-y-3">
+        <h2 className="text-base font-semibold text-fg">{t("Package Not Found")}</h2>
+        <p className="text-xs text-fg-muted">
           {error || `No subscription package matching slug "${slug}" exists.`}
         </p>
-        <Link href="/developer/packages" className="inline-block px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-xs font-medium transition-colors">
+        <Link href="/developer/packages" className="magic-btn-primary px-3 py-1.5 text-xs">
           {t("Return to Packages")}</Link>
       </div>);
     }
     return (<div className="w-full space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4">
+      <div className="magic-card flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4">
         <div>
-          <div className="flex items-center gap-1.5 mb-1 text-xs text-slate-500">
-            <Link href="/developer" className="hover:underline">{t("Dashboard")}</Link>
+          <div className="flex items-center gap-1.5 mb-1 text-xs text-fg-subtle">
+            <Link href="/developer" className="hover:underline hover:text-fg">{t("Dashboard")}</Link>
             <span>/</span>
-            <Link href="/developer/packages" className="hover:underline">{t("Packages")}</Link>
+            <Link href="/developer/packages" className="hover:underline hover:text-fg">{t("Packages")}</Link>
             <span>/</span>
-            <span className="text-slate-800 dark:text-slate-200 font-medium">{pkg?.name || 'Package'}</span>
+            <span className="text-fg font-medium">{pkg?.name || 'Package'}</span>
           </div>
 
           <div>
-            <h1 className="text-base font-semibold text-slate-900 dark:text-white">
+            <h1 className="text-base font-semibold tracking-tight text-fg">
               {t("Edit Package")}{":"}{' '}{pkg?.name}
             </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-xs text-fg-muted mt-0.5">
               {t("Manage quotas, pricing models, and module entitlements for")}{" \""}{pkg?.name}&quot;
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <Link href="/developer/packages" className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors">
+          <Link href="/developer/packages" className="magic-btn-secondary px-3 py-1.5 text-xs">
             {t("All Packages")}</Link>
 
-          {canDelete && !confirmDelete && (<button type="button" disabled={deleting} onClick={() => setConfirmDelete(true)} className="px-3 py-1.5 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs font-medium transition-colors cursor-pointer disabled:opacity-50">
+          {canDelete && !confirmDelete && (<button type="button" disabled={deleting} onClick={() => setConfirmDelete(true)} className="px-3 py-1.5 rounded-md border border-primary-border text-primary hover:bg-primary-soft text-xs font-medium transition-colors cursor-pointer disabled:opacity-50">
               {t("Delete")}</button>)}
         </div>
       </div>
 
-      {confirmDelete && (<div className="p-4 rounded border border-secondary/40 bg-secondary/10 dark:bg-secondary/90 dark:border-secondary flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      {confirmDelete && (<div className="p-4 rounded-lg border border-primary-border bg-primary-soft flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <div className="text-xs font-semibold text-secondary dark:text-secondary/80">
+            <div className="text-xs font-semibold text-primary">
               {t("Permanently delete")}{" \""}{pkg?.name}&quot;?
             </div>
-            <div className="text-[11px] text-secondary dark:text-secondary mt-0.5">
+            <div className="text-[11px] text-primary mt-0.5">
               {t("This action cannot be undone. Any websites or subscriptions linked to this package may be affected.")}</div>
           </div>
           <div className="flex items-center gap-2">
-            <button type="button" disabled={deleting} onClick={handleExecuteDelete} className="px-3 py-1.5 rounded bg-secondary hover:bg-secondary text-white text-xs font-medium transition-colors cursor-pointer disabled:opacity-50">
+            <button type="button" disabled={deleting} onClick={handleExecuteDelete} className="magic-btn-primary px-3 py-1.5 text-xs cursor-pointer disabled:opacity-50">
               {deleting ? 'Deleting...' : 'Yes, Delete Permanently'}
             </button>
-            <button type="button" disabled={deleting} onClick={() => setConfirmDelete(false)} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+            <button type="button" disabled={deleting} onClick={() => setConfirmDelete(false)} className="magic-btn-secondary px-3 py-1.5 text-xs cursor-pointer">
               {t("Cancel")}</button>
           </div>
         </div>)}
 
-      {error && (<div className="p-3 rounded border border-secondary/25 bg-secondary/10 text-secondary text-xs font-medium">
+      {error && (<div className="p-3 rounded-lg border border-primary-border bg-primary-soft text-primary text-xs font-medium">
           {error}
         </div>)}
 
-      {actionMessage && (<div className="p-3 rounded border border-primary/25 bg-primary/10 text-primary text-xs font-medium">
+      {actionMessage && (<div className="p-3 rounded-lg border border-secondary-border bg-secondary-soft text-secondary text-xs font-medium">
           {actionMessage}
         </div>)}
 

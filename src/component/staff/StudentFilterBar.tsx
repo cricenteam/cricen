@@ -48,7 +48,7 @@ export default function StudentFilterBar({
         const loadAcademicMetadata = async () => {
             setLoadingMetadata(true);
             try {
-                const resJson = await fetch(getApiEndpoint('staff/panel/students?metadata=1'))
+                const resJson = await fetch(getApiEndpoint('staff-panel/students?metadata=1'))
                     .then((r) => r.json())
                     .catch(() => ({}));
                 if (!isMounted) return;
@@ -143,13 +143,13 @@ export default function StudentFilterBar({
 
     if (loadingMetadata || !academicConfig) {
         return (
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-3">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pb-2 border-b border-slate-100 dark:border-slate-800">
+            <div className="bg-surface border border-border rounded p-4 space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pb-2 border-b border-border">
                     <div>
-                        <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-800 dark:text-slate-200">
+                        <h3 className="text-xs font-semibold uppercase tracking-wider text-fg">
                             {title}
                         </h3>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        <p className="text-[11px] text-fg-subtle">
                             {description}
                         </p>
                     </div>
@@ -162,13 +162,13 @@ export default function StudentFilterBar({
     }
 
     return (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-3">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pb-2 border-b border-slate-100 dark:border-slate-800">
+        <div className="bg-surface border border-border rounded p-4 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pb-2 border-b border-border">
                 <div>
-                    <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-800 dark:text-slate-200">
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-fg">
                         {title}
                     </h3>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <p className="text-[11px] text-fg-subtle">
                         {description}
                     </p>
                 </div>
@@ -177,14 +177,14 @@ export default function StudentFilterBar({
             <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
                 {academicConfig.use_department && (
                     <div>
-                        <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
+                        <label className="block text-[10px] font-semibold uppercase tracking-wider text-fg-muted text-fg-subtle mb-1">
                             {deptLabel}
                         </label>
                         <select
                             value={selectedDepartment}
                             onChange={(e) => setSelectedDepartment(e.target.value)}
                             disabled={loadingMetadata}
-                            className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer disabled:opacity-50"
+                            className="w-full text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg outline-none focus:border-primary cursor-pointer disabled:opacity-50"
                         >
                             <option value="">{t("All")}{' '}{deptLabel}s</option>
                             {departments.map((d) => (
@@ -198,14 +198,14 @@ export default function StudentFilterBar({
 
                 {academicConfig.use_session && (
                     <div>
-                        <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
+                        <label className="block text-[10px] font-semibold uppercase tracking-wider text-fg-muted text-fg-subtle mb-1">
                             {sessionLabel}
                         </label>
                         <select
                             value={selectedSession}
                             onChange={(e) => setSelectedSession(e.target.value)}
                             disabled={loadingMetadata}
-                            className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer disabled:opacity-50"
+                            className="w-full text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg outline-none focus:border-primary cursor-pointer disabled:opacity-50"
                         >
                             <option value="">{t("All")}{' '}{sessionLabel}s</option>
                             {sessions.map((ses) => (
@@ -219,14 +219,14 @@ export default function StudentFilterBar({
 
                 {academicConfig.use_semester && (
                     <div>
-                        <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
+                        <label className="block text-[10px] font-semibold uppercase tracking-wider text-fg-muted text-fg-subtle mb-1">
                             {semesterLabel}
                         </label>
                         <select
                             value={selectedSemester}
                             onChange={(e) => setSelectedSemester(e.target.value)}
                             disabled={loadingMetadata}
-                            className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer disabled:opacity-50"
+                            className="w-full text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg outline-none focus:border-primary cursor-pointer disabled:opacity-50"
                         >
                             <option value="">{t("All")}{' '}{semesterLabel}s</option>
                             {semesters.map((sem) => (
@@ -240,14 +240,14 @@ export default function StudentFilterBar({
 
                 {academicConfig.use_class && (
                     <div>
-                        <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
+                        <label className="block text-[10px] font-semibold uppercase tracking-wider text-fg-muted text-fg-subtle mb-1">
                             {classLabel}
                         </label>
                         <select
                             value={selectedClass}
                             onChange={(e) => setSelectedClass(e.target.value)}
                             disabled={loadingMetadata}
-                            className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer disabled:opacity-50"
+                            className="w-full text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg outline-none focus:border-primary cursor-pointer disabled:opacity-50"
                         >
                             <option value="">{t("All")}{' '}{classLabel}s</option>
                             {classes.map((cls) => (
@@ -261,14 +261,14 @@ export default function StudentFilterBar({
 
                 {academicConfig.use_section && (
                     <div>
-                        <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
+                        <label className="block text-[10px] font-semibold uppercase tracking-wider text-fg-muted text-fg-subtle mb-1">
                             {sectionLabel}
                         </label>
                         <select
                             value={selectedSection}
                             onChange={(e) => setSelectedSection(e.target.value)}
                             disabled={loadingMetadata || sections.length === 0}
-                            className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer disabled:opacity-50"
+                            className="w-full text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg outline-none focus:border-primary cursor-pointer disabled:opacity-50"
                         >
                             <option value="">{t("All")}{' '}{sectionLabel}s</option>
                             {sections.map((sec) => (
@@ -286,7 +286,7 @@ export default function StudentFilterBar({
                     <button
                         type="submit"
                         disabled={loading || loadingMetadata}
-                        className="flex-1 py-1.5 px-3 bg-primary hover:bg-primary-dark text-white rounded text-xs font-medium shadow-2xs transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1"
+                        className="flex-1 py-1.5 px-3 bg-primary hover:bg-primary-dark text-light rounded text-xs font-medium transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1"
                     >
                         {loading ? 'Loading...' : submitLabel}
                     </button>
@@ -294,7 +294,7 @@ export default function StudentFilterBar({
                     <button
                         type="button"
                         onClick={handleReset}
-                        className="py-1.5 px-2.5 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 rounded text-xs font-medium transition-colors cursor-pointer"
+                        className="py-1.5 px-2.5 border border-border hover:bg-bg-subtle hover:bg-surface-hover text-fg-muted text-fg-subtle rounded text-xs font-medium transition-colors cursor-pointer"
                         title={t("Clear filters")}
                     >
                         {t("Reset")}</button>

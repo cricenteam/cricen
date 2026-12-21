@@ -233,9 +233,9 @@ export default function DeveloperWithdrawsPage() {
   const usdBal = balances.find((b) => b.currency === 'USD');
 
   return (
-    <div className="w-full space-y-4 text-xs text-slate-800 dark:text-slate-200">
+    <div className="w-full space-y-4 text-xs text-fg">
       {toastMessage && (
-        <div className="p-3 rounded bg-primary/10 dark:bg-primary/90 border border-primary/25 dark:border-primary text-primary dark:text-primary/80 font-medium flex items-center justify-between">
+        <div className="p-3 rounded-lg bg-secondary-soft border border-secondary-border text-secondary font-medium flex items-center justify-between">
           <div className="flex items-center gap-2">
             <BiCheckCircle className="text-sm" />
             <span>{toastMessage}</span>
@@ -246,7 +246,7 @@ export default function DeveloperWithdrawsPage() {
       )}
 
       {errorMessage && (
-        <div className="p-3 rounded bg-secondary/10 dark:bg-secondary/90 border border-secondary/25 dark:border-secondary text-secondary dark:text-secondary/80 font-medium flex items-center justify-between">
+        <div className="p-3 rounded-lg bg-primary-soft border border-primary-border text-primary font-medium flex items-center justify-between">
           <div className="flex items-center gap-2">
             <BiInfoCircle className="text-sm" />
             <span>{errorMessage}</span>
@@ -256,11 +256,11 @@ export default function DeveloperWithdrawsPage() {
         </div>
       )}
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs">
+      <div className="magic-card flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-medium text-slate-900 dark:text-white tracking-tight">
+          <h1 className="text-xl sm:text-2xl font-medium text-fg tracking-tight">
             {__t("Withdrawals & Payouts")}</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-normal">
+          <p className="text-xs text-fg-muted mt-0.5 font-normal">
             {__t("Process platform balance withdrawals, shareholder dividends, bank transfers, and MFS disbursements.")}</p>
         </div>
 
@@ -268,7 +268,7 @@ export default function DeveloperWithdrawsPage() {
           <button
             type="button"
             onClick={fetchWithdraws}
-            className="px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-normal cursor-pointer flex items-center gap-1.5"
+            className="magic-btn-secondary px-3 py-1.5 text-xs font-normal cursor-pointer flex items-center gap-1.5"
           >
             <BiRefresh className="text-sm" />
             <span>{__t("Refresh")}</span>
@@ -281,7 +281,7 @@ export default function DeveloperWithdrawsPage() {
               setSelectedShareholderId('');
               setShowRequestPanel(!showRequestPanel);
             }}
-            className="px-3.5 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 text-xs font-medium cursor-pointer flex items-center gap-1.5"
+            className="magic-btn-primary px-3.5 py-1.5 text-xs cursor-pointer flex items-center gap-1.5"
           >
             <BiPlus className="text-sm" />
             <span>{showRequestPanel ? 'Close Form' : 'Request Withdrawal'}</span>
@@ -289,69 +289,69 @@ export default function DeveloperWithdrawsPage() {
         </div>
       </div>
 
-      <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2 overflow-x-auto text-xs">
-        <Link href="/developer/shareholders" className="px-3 py-1.5 rounded font-normal text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition-colors">
+      <div className="flex items-center gap-2 border-b border-border pb-2 overflow-x-auto text-xs">
+        <Link href="/developer/shareholders" className="px-3 py-1.5 rounded-md font-normal text-fg-muted hover:text-fg hover:bg-surface-hover transition-colors">
           {__t("Shareholders")}</Link>
-        <Link href="/developer/investments" className="px-3 py-1.5 rounded font-normal text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition-colors">
+        <Link href="/developer/investments" className="px-3 py-1.5 rounded-md font-normal text-fg-muted hover:text-fg hover:bg-surface-hover transition-colors">
           {__t("Investments")}</Link>
-        <Link href="/developer/expenses" className="px-3 py-1.5 rounded font-normal text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition-colors">
+        <Link href="/developer/expenses" className="px-3 py-1.5 rounded-md font-normal text-fg-muted hover:text-fg hover:bg-surface-hover transition-colors">
           {__t("Expenses")}</Link>
-        <Link href="/developer/monthly-accounting" className="px-3 py-1.5 rounded font-normal text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition-colors">
+        <Link href="/developer/monthly-accounting" className="px-3 py-1.5 rounded-md font-normal text-fg-muted hover:text-fg hover:bg-surface-hover transition-colors">
           {__t("Accounting")}</Link>
-        <Link href="/developer/withdraws" className="px-3 py-1.5 rounded font-medium bg-slate-900 text-white dark:bg-white dark:text-slate-900">
+        <Link href="/developer/withdraws" className="px-3 py-1.5 rounded-md font-medium bg-primary text-light">
           {__t("Withdrawals")}</Link>
-        <Link href="/developer/cashflow" className="px-3 py-1.5 rounded font-normal text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition-colors">
+        <Link href="/developer/cashflow" className="px-3 py-1.5 rounded-md font-normal text-fg-muted hover:text-fg hover:bg-surface-hover transition-colors">
           {__t("Cashflow")}</Link>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
-          <span className="text-slate-500 font-normal text-xs block">{__t("BDT Available for Payout")}</span>
-          <div className="text-lg font-medium text-slate-900 dark:text-white">
+        <div className="magic-card p-4 space-y-1">
+          <span className="text-fg-muted font-normal text-xs block">{__t("BDT Available for Payout")}</span>
+          <div className="text-lg font-medium text-fg tabular-nums">
             ৳{Number(bdtBal?.available_balance || 0).toLocaleString()}
           </div>
-          <span className="text-[11px] text-slate-400 font-normal">
+          <span className="text-[11px] text-fg-subtle font-normal tabular-nums">
             {__t("Disbursed: ৳")}{Number(bdtBal?.total_withdrawn || 0).toLocaleString()}
           </span>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
-          <span className="text-slate-500 font-normal text-xs block">{__t("USD Available for Payout")}</span>
-          <div className="text-lg font-medium text-slate-900 dark:text-white">
+        <div className="magic-card p-4 space-y-1">
+          <span className="text-fg-muted font-normal text-xs block">{__t("USD Available for Payout")}</span>
+          <div className="text-lg font-medium text-fg tabular-nums">
             ${Number(usdBal?.available_balance || 0).toLocaleString()}
           </div>
-          <span className="text-[11px] text-slate-400 font-normal">
+          <span className="text-[11px] text-fg-subtle font-normal tabular-nums">
             {__t("Disbursed: $")}{Number(usdBal?.total_withdrawn || 0).toLocaleString()}
           </span>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-1">
-          <span className="text-slate-500 font-normal text-xs block">{__t("Pending Approvals")}</span>
-          <div className="text-lg font-medium text-secondary dark:text-secondary">
+        <div className="magic-card p-4 space-y-1">
+          <span className="text-fg-muted font-normal text-xs block">{__t("Pending Approvals")}</span>
+          <div className="text-lg font-medium text-primary tabular-nums">
             {withdraws.filter((w) => w.status === 'pending').length}
           </div>
-          <span className="text-[11px] text-slate-400 font-normal">{__t("Total Requests")}{":"}{' '}{withdraws.length}</span>
+          <span className="text-[11px] text-fg-subtle font-normal tabular-nums">{__t("Total Requests")}{":"}{' '}{withdraws.length}</span>
         </div>
       </div>
 
       {showRequestPanel && (
-        <form onSubmit={handleCreateWithdraw} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 shadow-xs space-y-4">
-          <div className="border-b border-slate-100 dark:border-slate-800 pb-3 flex items-center justify-between">
-            <h2 className="text-sm font-medium text-slate-900 dark:text-white">{__t("Request Payout Withdrawal")}</h2>
-            <button type="button" onClick={() => setShowRequestPanel(false)} className="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer">
+        <form onSubmit={handleCreateWithdraw} className="magic-card p-5 space-y-4">
+          <div className="border-b border-border pb-3 flex items-center justify-between">
+            <h2 className="text-sm font-medium text-fg">{__t("Request Payout Withdrawal")}</h2>
+            <button type="button" onClick={() => setShowRequestPanel(false)} className="text-xs text-fg-muted hover:text-fg cursor-pointer">
               {__t("Cancel")}</button>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="space-y-1">
-              <label className="text-xs font-normal text-slate-700 dark:text-slate-300">{__t("Withdrawal Category")}</label>
+              <label className="text-xs font-normal text-fg-muted">{__t("Withdrawal Category")}</label>
               <select
                 value={withdrawType}
                 onChange={(e) => {
                   setWithdrawType(e.target.value);
                   setSelectedShareholderId('');
                 }}
-                className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-normal outline-hidden focus:border-slate-400"
+                className="input-style px-3 py-1.5 text-xs font-normal"
               >
                 <option value="developer">{__t("Developer Payout")}</option>
                 <option value="dividend">{__t("Shareholder Dividend")}</option>
@@ -360,12 +360,12 @@ export default function DeveloperWithdrawsPage() {
 
             {withdrawType === 'dividend' && (
               <div className="space-y-1">
-                <label className="text-xs font-normal text-slate-700 dark:text-slate-300">{__t("Shareholder Beneficiary")}</label>
+                <label className="text-xs font-normal text-fg-muted">{__t("Shareholder Beneficiary")}</label>
                 <select
                   value={selectedShareholderId}
                   onChange={(e) => handleShareholderSelect(e.target.value)}
                   required
-                  className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-normal outline-hidden focus:border-slate-400"
+                  className="input-style px-3 py-1.5 text-xs font-normal"
                 >
                   <option value="">{"-- "}{__t("Choose Shareholder")}{" --"}</option>
                   {shareholders.map((s) => (
@@ -378,23 +378,23 @@ export default function DeveloperWithdrawsPage() {
             )}
 
             <div className="space-y-1">
-              <label className="text-xs font-normal text-slate-700 dark:text-slate-300">{__t("Amount")}</label>
+              <label className="text-xs font-normal text-fg-muted">{__t("Amount")}</label>
               <input
                 type="number"
                 step="0.01"
                 required
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-mono outline-hidden focus:border-slate-400"
+                className="input-style px-3 py-1.5 text-xs font-mono"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-normal text-slate-700 dark:text-slate-300">{__t("Currency")}</label>
+              <label className="text-xs font-normal text-fg-muted">{__t("Currency")}</label>
               <select
                 value={currency}
                 onChange={(e) => setCurrency(e.target.value)}
-                className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-normal outline-hidden focus:border-slate-400"
+                className="input-style px-3 py-1.5 text-xs font-normal"
               >
                 <option value="BDT">BDT (৳)</option>
                 <option value="USD">USD ($)</option>
@@ -402,11 +402,11 @@ export default function DeveloperWithdrawsPage() {
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-normal text-slate-700 dark:text-slate-300">{__t("Disbursement Method")}</label>
+              <label className="text-xs font-normal text-fg-muted">{__t("Disbursement Method")}</label>
               <select
                 value={method}
                 onChange={(e) => setMethod(e.target.value)}
-                className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-normal outline-hidden focus:border-slate-400"
+                className="input-style px-3 py-1.5 text-xs font-normal"
               >
                 <option value="bank_transfer">{__t("Bank Transfer")}</option>
                 <option value="bkash">{__t("bKash")}</option>
@@ -418,79 +418,79 @@ export default function DeveloperWithdrawsPage() {
             {method === 'bank_transfer' ? (
               <>
                 <div className="space-y-1">
-                  <label className="text-xs font-normal text-slate-700 dark:text-slate-300">{__t("Bank Name")}</label>
+                  <label className="text-xs font-normal text-fg-muted">{__t("Bank Name")}</label>
                   <input
                     type="text"
                     required
                     value={bankName}
                     onChange={(e) => setBankName(e.target.value)}
-                    className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-normal outline-hidden focus:border-slate-400"
+                    className="input-style px-3 py-1.5 text-xs font-normal"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-normal text-slate-700 dark:text-slate-300">{__t("Account Number")}</label>
+                  <label className="text-xs font-normal text-fg-muted">{__t("Account Number")}</label>
                   <input
                     type="text"
                     required
                     value={accountNumber}
                     onChange={(e) => setAccountNumber(e.target.value)}
-                    className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-mono outline-hidden focus:border-slate-400"
+                    className="input-style px-3 py-1.5 text-xs font-mono"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-normal text-slate-700 dark:text-slate-300">{__t("Account Holder Name")}</label>
+                  <label className="text-xs font-normal text-fg-muted">{__t("Account Holder Name")}</label>
                   <input
                     type="text"
                     value={accountHolder}
                     onChange={(e) => setAccountHolder(e.target.value)}
-                    className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-normal outline-hidden focus:border-slate-400"
+                    className="input-style px-3 py-1.5 text-xs font-normal"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-normal text-slate-700 dark:text-slate-300">{__t("Branch & Routing")}</label>
+                  <label className="text-xs font-normal text-fg-muted">{__t("Branch & Routing")}</label>
                   <input
                     type="text"
                     value={branch}
                     onChange={(e) => setBranch(e.target.value)}
-                    className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-normal outline-hidden focus:border-slate-400"
+                    className="input-style px-3 py-1.5 text-xs font-normal"
                   />
                 </div>
               </>
             ) : (
               <div className="space-y-1">
-                <label className="text-xs font-normal text-slate-700 dark:text-slate-300">{__t("MFS Phone Number")}</label>
+                <label className="text-xs font-normal text-fg-muted">{__t("MFS Phone Number")}</label>
                 <input
                   type="text"
                   required
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-mono outline-hidden focus:border-slate-400"
+                  className="input-style px-3 py-1.5 text-xs font-mono"
                 />
               </div>
             )}
 
             <div className="space-y-1 sm:col-span-2">
-              <label className="text-xs font-normal text-slate-700 dark:text-slate-300">{__t("Notes")}</label>
+              <label className="text-xs font-normal text-fg-muted">{__t("Notes")}</label>
               <input
                 type="text"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-normal outline-hidden focus:border-slate-400"
+                className="input-style px-3 py-1.5 text-xs font-normal"
               />
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex justify-end gap-2 pt-2 border-t border-border">
             <button
               type="button"
               onClick={() => setShowRequestPanel(false)}
-              className="px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-normal cursor-pointer"
+              className="magic-btn-secondary px-3 py-1.5 text-xs font-normal cursor-pointer"
             >
               {__t("Cancel")}</button>
             <button
               type="submit"
               disabled={submitting}
-              className="px-4 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 text-xs font-medium cursor-pointer disabled:opacity-50"
+              className="magic-btn-primary px-4 py-1.5 text-xs cursor-pointer disabled:opacity-50"
             >
               {submitting ? 'Submitting...' : 'Submit Request'}
             </button>
@@ -499,22 +499,22 @@ export default function DeveloperWithdrawsPage() {
       )}
 
       {statusTarget && (
-        <form onSubmit={handleUpdateStatus} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 shadow-xs space-y-4">
-          <div className="border-b border-slate-100 dark:border-slate-800 pb-3 flex items-center justify-between">
-            <h2 className="text-sm font-medium text-slate-900 dark:text-white">
+        <form onSubmit={handleUpdateStatus} className="magic-card p-5 space-y-4">
+          <div className="border-b border-border pb-3 flex items-center justify-between">
+            <h2 className="text-sm font-medium text-fg tabular-nums">
               {__t("Update Withdrawal #")}{statusTarget.id}
             </h2>
-            <button type="button" onClick={() => setStatusTarget(null)} className="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer">
+            <button type="button" onClick={() => setStatusTarget(null)} className="text-xs text-fg-muted hover:text-fg cursor-pointer">
               {__t("Cancel")}</button>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="space-y-1">
-              <label className="text-xs font-normal text-slate-700 dark:text-slate-300">{__t("Status")}</label>
+              <label className="text-xs font-normal text-fg-muted">{__t("Status")}</label>
               <select
                 value={newStatus}
                 onChange={(e) => setNewStatus(e.target.value)}
-                className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-normal outline-hidden focus:border-slate-400"
+                className="input-style px-3 py-1.5 text-xs font-normal"
               >
                 <option value="approved">{__t("Approved")}</option>
                 <option value="processed">Processed (Disburse &amp; Deduct Balance)</option>
@@ -523,37 +523,37 @@ export default function DeveloperWithdrawsPage() {
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-normal text-slate-700 dark:text-slate-300">{__t("Transaction Reference")}</label>
+              <label className="text-xs font-normal text-fg-muted">{__t("Transaction Reference")}</label>
               <input
                 type="text"
                 value={transactionRef}
                 onChange={(e) => setTransactionRef(e.target.value)}
-                className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-mono outline-hidden focus:border-slate-400"
+                className="input-style px-3 py-1.5 text-xs font-mono"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-normal text-slate-700 dark:text-slate-300">{__t("Approval Notes")}</label>
+              <label className="text-xs font-normal text-fg-muted">{__t("Approval Notes")}</label>
               <input
                 type="text"
                 value={statusNotes}
                 onChange={(e) => setStatusNotes(e.target.value)}
-                className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-normal outline-hidden focus:border-slate-400"
+                className="input-style px-3 py-1.5 text-xs font-normal"
               />
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex justify-end gap-2 pt-2 border-t border-border">
             <button
               type="button"
               onClick={() => setStatusTarget(null)}
-              className="px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-normal cursor-pointer"
+              className="magic-btn-secondary px-3 py-1.5 text-xs font-normal cursor-pointer"
             >
               {__t("Cancel")}</button>
             <button
               type="submit"
               disabled={updatingStatus}
-              className="px-4 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 text-xs font-medium cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+              className="magic-btn-primary px-4 py-1.5 text-xs cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
             >
               {updatingStatus && <BiLoaderAlt className="animate-spin text-sm" />}
               <span>{__t("Save Status")}</span>
@@ -562,24 +562,24 @@ export default function DeveloperWithdrawsPage() {
         </form>
       )}
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded shadow-xs overflow-hidden">
-        <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div className="magic-card overflow-hidden">
+        <div className="p-4 border-b border-border flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="w-full md:w-72">
-            <label className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider mb-1">
+            <label className="block text-[11px] font-medium text-fg-subtle uppercase tracking-wider mb-1">
               {__t("Search Withdrawals")}</label>
             <div className="relative">
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-8 pr-7 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white font-normal outline-hidden focus:border-slate-400"
+                className="input-style pl-8 pr-7 py-1.5 text-xs font-normal"
               />
-              <BiSearch className="absolute left-2.5 top-2 text-sm text-slate-400 pointer-events-none" />
+              <BiSearch className="absolute left-2.5 top-2 text-sm text-fg-subtle pointer-events-none" />
               {searchTerm && (
                 <button
                   type="button"
                   onClick={() => setSearchTerm('')}
-                  className="absolute right-2 top-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                  className="absolute right-2 top-1.5 text-fg-subtle hover:text-fg cursor-pointer"
                 >
                   <BiX className="text-sm" />
                 </button>
@@ -588,7 +588,7 @@ export default function DeveloperWithdrawsPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded border border-slate-200 dark:border-slate-800 p-0.5 bg-slate-50 dark:bg-slate-800/50 text-xs">
+            <div className="inline-flex rounded-md border border-border p-0.5 bg-bg-subtle text-xs">
               {['ALL', 'pending', 'approved', 'processed', 'rejected'].map((s) => (
                 <button
                   key={s}
@@ -596,8 +596,8 @@ export default function DeveloperWithdrawsPage() {
                   onClick={() => setStatusFilter(s)}
                   className={`px-2.5 py-1 rounded capitalize cursor-pointer transition ${
                     statusFilter === s
-                      ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 font-medium'
-                      : 'text-slate-500 hover:text-slate-900 dark:hover:text-white font-normal'
+                      ? 'bg-primary text-light font-medium'
+                      : 'text-fg-muted hover:text-fg font-normal'
                   }`}
                 >
                   {s}
@@ -605,7 +605,7 @@ export default function DeveloperWithdrawsPage() {
               ))}
             </div>
 
-            <div className="inline-flex rounded border border-slate-200 dark:border-slate-800 p-0.5 bg-slate-50 dark:bg-slate-800/50 text-xs">
+            <div className="inline-flex rounded-md border border-border p-0.5 bg-bg-subtle text-xs">
               {['ALL', 'payout', 'dividend'].map((t) => (
                 <button
                   key={t}
@@ -613,8 +613,8 @@ export default function DeveloperWithdrawsPage() {
                   onClick={() => setTypeFilter(t)}
                   className={`px-2.5 py-1 rounded capitalize cursor-pointer transition ${
                     typeFilter === t
-                      ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 font-medium'
-                      : 'text-slate-500 hover:text-slate-900 dark:hover:text-white font-normal'
+                      ? 'bg-primary text-light font-medium'
+                      : 'text-fg-muted hover:text-fg font-normal'
                   }`}
                 >
                   {t}
@@ -622,7 +622,7 @@ export default function DeveloperWithdrawsPage() {
               ))}
             </div>
 
-            <div className="inline-flex rounded border border-slate-200 dark:border-slate-800 p-0.5 bg-slate-50 dark:bg-slate-800/50 text-xs">
+            <div className="inline-flex rounded-md border border-border p-0.5 bg-bg-subtle text-xs">
               {['ALL', 'BDT', 'USD'].map((c) => (
                 <button
                   key={c}
@@ -630,8 +630,8 @@ export default function DeveloperWithdrawsPage() {
                   onClick={() => setCurrencyFilter(c)}
                   className={`px-2.5 py-1 rounded cursor-pointer transition ${
                     currencyFilter === c
-                      ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 font-medium'
-                      : 'text-slate-500 hover:text-slate-900 dark:hover:text-white font-normal'
+                      ? 'bg-primary text-light font-medium'
+                      : 'text-fg-muted hover:text-fg font-normal'
                   }`}
                 >
                   {c}
@@ -639,7 +639,7 @@ export default function DeveloperWithdrawsPage() {
               ))}
             </div>
 
-            <span className="text-slate-400 font-normal">
+            <span className="text-fg-subtle font-normal tabular-nums">
               {__t("Showing")}{' '}{filteredWithdraws.length} {__t("records")}</span>
           </div>
         </div>
@@ -647,16 +647,16 @@ export default function DeveloperWithdrawsPage() {
         {loading ? (
           <LoadingScreen fullScreen={false} label="Loading withdrawal records..." />
         ) : filteredWithdraws.length === 0 ? (
-          <div className="py-10 text-center space-y-2 text-slate-400">
-            <BiMoneyWithdraw className="text-2xl mx-auto text-slate-400" />
-            <p className="font-medium text-slate-600 dark:text-slate-300">{__t("No Withdrawal Records")}</p>
+          <div className="py-10 text-center space-y-2 text-fg-subtle">
+            <BiMoneyWithdraw className="text-2xl mx-auto text-fg-subtle" />
+            <p className="font-medium text-fg">{__t("No Withdrawal Records")}</p>
             <p className="text-xs">{__t("Submit a withdrawal request to initiate disbursement from available balance.")}</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 font-normal">
+                <tr className="border-b border-border bg-bg-subtle text-fg-subtle font-normal">
                   <th className="py-2.5 px-3">{__t("ID / Date")}</th>
                   <th className="py-2.5 px-3">{__t("Beneficiary / Type")}</th>
                   <th className="py-2.5 px-3 text-right">{__t("Amount")}</th>
@@ -666,70 +666,68 @@ export default function DeveloperWithdrawsPage() {
                   <th className="py-2.5 px-3 text-right">{__t("Actions")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-normal">
+              <tbody className="divide-y divide-border font-normal">
                 {filteredWithdraws.map((w) => {
                   const sym = w.currency === 'BDT' ? '৳' : '$';
                   const details = typeof w.account_details === 'string' ? JSON.parse(w.account_details || '{}') : (w.account_details || {});
                   const isDividend = w.withdraw_type === 'dividend' || Boolean(w.shareholder_name);
 
                   return (
-                    <tr key={w.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
+                    <tr key={w.id} className="hover:bg-surface-hover">
                       <td className="py-2.5 px-3">
-                        <span className="font-mono font-medium text-slate-900 dark:text-white block">#{w.id}</span>
-                        <span className="text-[10px] text-slate-400">{new Date(w.created_at).toLocaleDateString()}</span>
+                        <span className="font-mono font-medium text-fg block tabular-nums">#{w.id}</span>
+                        <span className="text-[10px] text-fg-subtle tabular-nums">{new Date(w.created_at).toLocaleDateString()}</span>
                       </td>
 
                       <td className="py-2.5 px-3">
                         <div className="flex items-center gap-1.5 mb-0.5">
-                          <span className={`px-1.5 py-0.5 rounded text-[9px] font-medium uppercase ${
+                          <span className={`magic-pill text-[9px] font-medium uppercase ${
                             isDividend
-                              ? 'bg-secondary/10 dark:bg-secondary/90 text-secondary dark:text-secondary/80 border border-secondary/25 dark:border-secondary'
-                              : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                              ? 'magic-pill-primary'
+                              : ''
                           }`}>
                             {isDividend ? 'DIVIDEND' : 'PAYOUT'}
                           </span>
-                          <span className="font-medium text-slate-900 dark:text-white">
+                          <span className="font-medium text-fg">
                             {w.shareholder_name || w.requester_name || `Dev #${w.requested_by_id}`}
                           </span>
                         </div>
-                        <span className="text-[11px] text-slate-400">{w.shareholder_email || w.requester_email}</span>
+                        <span className="text-[11px] text-fg-subtle">{w.shareholder_email || w.requester_email}</span>
                       </td>
 
                       <td className="py-2.5 px-3 text-right">
-                        <span className="font-mono font-medium text-slate-900 dark:text-white">
+                        <span className="font-mono font-medium text-fg tabular-nums">
                           {sym}{Number(w.amount).toLocaleString()}
                         </span>
-                        <span className="block text-[10px] text-slate-400 uppercase">{w.currency}</span>
+                        <span className="block text-[10px] text-fg-subtle uppercase">{w.currency}</span>
                       </td>
 
                       <td className="py-2.5 px-3">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-medium uppercase bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                        <span className="magic-pill text-[10px] font-medium uppercase">
                           {w.method?.replace('_', ' ')}
                         </span>
                       </td>
 
                       <td className="py-2.5 px-3 text-[11px]">
                         {details.bank_name && (
-                          <div className="font-medium text-slate-800 dark:text-slate-200 flex items-center gap-1">
-                            <BiBuildingHouse className="text-xs text-slate-400" />
+                          <div className="font-medium text-fg flex items-center gap-1">
+                            <BiBuildingHouse className="text-xs text-fg-subtle" />
                             <span>{details.bank_name}</span>
                           </div>
                         )}
-                        {details.account_number && <div className="font-mono text-slate-500">A/C: {details.account_number}</div>}
-                        {details.phone && <div className="font-mono text-slate-500">{__t("MFS")}{":"}{' '}{details.phone}</div>}
-                        {w.transaction_reference && <div className="font-mono text-[10px] text-slate-400">{__t("Ref")}{":"}{' '}{w.transaction_reference}</div>}
+                        {details.account_number && <div className="font-mono text-fg-muted">A/C: {details.account_number}</div>}
+                        {details.phone && <div className="font-mono text-fg-muted">{__t("MFS")}{":"}{' '}{details.phone}</div>}
+                        {w.transaction_reference && <div className="font-mono text-[10px] text-fg-subtle">{__t("Ref")}{":"}{' '}{w.transaction_reference}</div>}
                       </td>
 
                       <td className="py-2.5 px-3">
                         <span
-                          className={`px-2 py-0.5 rounded text-[10px] font-medium uppercase ${
-                            w.status === 'processed'
-                              ? 'bg-primary/10 text-primary dark:bg-primary/90 dark:text-primary'
-                              : w.status === 'approved'
-                              ? 'bg-primary/10 text-primary dark:bg-primary/90 dark:text-primary'
+                          className={`magic-pill text-[10px] font-medium uppercase ${
+                            w.status === 'processed' || w.status === 'approved'
+                              ? 'magic-pill-secondary'
                               : w.status === 'rejected'
-                              ? 'bg-secondary/10 text-secondary dark:bg-secondary/90 dark:text-secondary'
-                              : 'bg-secondary/10 text-secondary dark:bg-secondary/90 dark:text-secondary'
+                              ? 'magic-pill-primary'
+                              : ''
                           }`}
                         >
                           {w.status}
@@ -746,7 +744,7 @@ export default function DeveloperWithdrawsPage() {
                               setNewStatus(w.status === 'pending' ? 'approved' : 'processed');
                               if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
                             }}
-                            className="px-2.5 py-1 rounded bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-medium text-[11px] hover:opacity-90 cursor-pointer"
+                            className="magic-btn-primary px-2.5 py-1 text-[11px] cursor-pointer"
                           >
                             {__t("Update")}</button>
                         )}

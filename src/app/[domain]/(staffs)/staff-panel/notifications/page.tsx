@@ -45,7 +45,7 @@ export default function StaffNotificationsPage() {
     const loadMe = async () => {
       try {
         if (typeof getApiEndpoint !== 'function') return;
-        const res = await fetch(getApiEndpoint('staff/me'));
+        const res = await fetch(getApiEndpoint('staff-panel/me'));
         if (!res.ok) {
           if (active) setIsCreatorAdmin(true);
           return;
@@ -75,7 +75,7 @@ export default function StaffNotificationsPage() {
       ? `staff:${websiteId}:${staffId}`
       : null
     : null;
-  const apiUrl = typeof getApiEndpoint === 'function' ? getApiEndpoint('staff/panel/notifications') : null;
+  const apiUrl = typeof getApiEndpoint === 'function' ? getApiEndpoint('staff-panel/notifications') : null;
 
   return (
     <NotificationsPageView

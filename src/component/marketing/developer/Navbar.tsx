@@ -229,7 +229,7 @@ export default function AdminNavbar({ onToggleSidebar, currentUser = null }: any
 
             <div className="hidden sm:block relative flex-1 max-w-sm lg:max-w-md mx-2">
                 <div className="relative flex items-center">
-                    <FiSearch className="w-3.5 h-3.5 text-fg-subtle absolute left-2.5 pointer-events-none"
+                    <FiSearch className="w-3.5 h-3.5 text-fg-subtle absolute left-2.5 pointer-events-none" />
                     <input ref={searchInputRef} type="text" value={searchQuery} onFocus={() => setSearchOpen(true)} onChange={(e) => {
                         setSearchQuery(e.target.value);
                         setSearchOpen(true);
@@ -298,7 +298,7 @@ export default function AdminNavbar({ onToggleSidebar, currentUser = null }: any
 
         {mobileSearchOpen && (<div className="sm:hidden px-4 pb-2.5 pt-1 border-t border-border bg-surface">
             <div className="relative flex items-center">
-                <FiSearch className="w-3.5 h-3.5 text-fg-subtle absolute left-2.5 pointer-events-none"
+                <FiSearch className="w-3.5 h-3.5 text-fg-subtle absolute left-2.5 pointer-events-none" />
                 <input ref={mobileSearchInputRef} type="text" value={searchQuery} onFocus={() => setSearchOpen(true)} onChange={(e) => {
                     setSearchQuery(e.target.value);
                     setSearchOpen(true);

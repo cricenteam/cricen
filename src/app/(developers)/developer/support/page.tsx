@@ -317,47 +317,47 @@ export default function SupportChatPage() {
 
   return (
     <div className="w-full space-y-4">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+      <div className="bg-surface border border-border rounded p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-base font-semibold text-slate-900 dark:text-white">
+            <h1 className="text-base font-semibold text-fg">
               {__t("Support Tickets & Helpdesk")}</h1>
-            <span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700">
+            <span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-surface-muted bg-surface-hover text-fg-muted border-border">
               {__t("Support & Comms")}</span>
             <span
               className={`inline-flex items-center gap-1 text-[9px] font-medium px-1.5 py-0.5 rounded border ${
                 socketConnected
                   ? 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary/80 dark:border-primary'
-                  : 'bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'
+                  : 'bg-surface-muted text-fg-subtle border-border bg-surface-hover'
               }`}
             >
-              <span className={`w-1.5 h-1.5 rounded-full ${socketConnected ? 'bg-primary' : 'bg-slate-400'}`} />
+              <span className={`w-1.5 h-1.5 rounded-full ${socketConnected ? 'bg-primary' : 'bg-surface-muted'}`} />
               {socketConnected ? 'Live' : 'Syncing'}
             </span>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-fg-subtle mt-0.5">
             {__t("Resolve creator inquiries, manage ticket lifecycles, and communicate via real-time thread.")}</p>
         </div>
 
         <div className="flex flex-wrap items-end gap-2.5">
           <div className="w-full sm:w-56">
-            <label className="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">
+            <label className="block text-[10px] font-semibold text-fg-subtle mb-0.5">
               {__t("Search Tickets")}</label>
             <input
               type="text"
               value={searchTerm}
               onChange={(e: any) => setSearchTerm(e.target.value)}
-              className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-slate-800"
+              className="w-full bg-surface bg-surface-hover border border-border rounded px-2.5 py-1 text-xs text-fg focus:outline-none focus:border-border"
             />
           </div>
 
           <div>
-            <label className="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">
+            <label className="block text-[10px] font-semibold text-fg-subtle mb-0.5">
               {__t("Status Filter")}</label>
             <select
               value={statusFilter}
               onChange={(e: any) => setStatusFilter(e.target.value)}
-              className="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1 text-xs text-slate-700 dark:text-slate-300 focus:outline-none focus:border-slate-800 cursor-pointer"
+              className="bg-surface bg-surface-hover border border-border rounded px-2.5 py-1 text-xs text-fg-muted focus:outline-none focus:border-border cursor-pointer"
             >
               <option value="ALL">{__t("All Statuses")}</option>
               <option value="OPEN">{__t("Open Only")}</option>
@@ -370,12 +370,12 @@ export default function SupportChatPage() {
             <button
               type="button"
               onClick={() => fetchTickets(true)}
-              className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors cursor-pointer"
+              className="px-2.5 py-1 rounded border border-border text-fg-muted hover:bg-bg-subtle hover:bg-surface-hover text-xs font-medium transition-colors cursor-pointer"
             >
               {__t("Refresh")}</button>
             <Link
               href="/developer/support/details"
-              className="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-xs font-medium transition-colors cursor-pointer"
+              className="px-2.5 py-1 rounded bg-primary hover:bg-primary-dark text-light hover:bg-surface text-fg text-xs font-medium transition-colors cursor-pointer"
             >
               {__t("Table View")}</Link>
           </div>
@@ -410,10 +410,10 @@ export default function SupportChatPage() {
       {loading && tickets.length === 0 ? (
         <LoadingScreen fullScreen={false} label="Loading support chats..." />
       ) : filteredTickets.length === 0 ? (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-12 text-center">
-          <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 mb-1">
+        <div className="bg-surface border border-border rounded p-12 text-center">
+          <h3 className="text-base font-semibold text-fg mb-1">
             {__t("No support tickets found")}</h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
+          <p className="text-xs text-fg-subtle mb-4">
             {searchTerm || statusFilter !== 'ALL'
               ? 'No tickets match your search keyword or status filter criteria.'
               : 'There are currently no active support tickets or conversations.'}
@@ -425,24 +425,24 @@ export default function SupportChatPage() {
                 setSearchTerm('');
                 setStatusFilter('ALL');
               }}
-              className="inline-block px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition-colors cursor-pointer"
+              className="inline-block px-3 py-1.5 rounded bg-primary hover:bg-primary-dark text-light text-xs font-medium transition-colors cursor-pointer"
             >
               {__t("Clear Filters")}</button>
           )}
         </div>
       ) : activeTicket ? (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded overflow-hidden flex flex-col h-[650px]">
-          <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 bg-slate-50/50 dark:bg-slate-900/50">
+        <div className="bg-surface border border-border rounded overflow-hidden flex flex-col h-[650px]">
+          <div className="px-4 py-3 border-b border-border flex items-center justify-between gap-3 bg-bg-subtle bg-surface">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 flex items-center justify-center font-semibold text-xs shrink-0">
+              <div className="w-8 h-8 rounded bg-surface-muted bg-surface-hover text-fg-muted text-fg border border-border flex items-center justify-center font-semibold text-xs shrink-0">
                 {(activeTicket.requester_name || activeTicket.creator_name || 'C').charAt(0).toUpperCase()}
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+                  <h2 className="text-sm font-semibold text-fg truncate">
                     {activeTicket.requester_name || activeTicket.creator_name || 'Support Requester'}
                   </h2>
-                  <span className="text-[10px] text-slate-400 font-mono">#{activeTicket.id}</span>
+                  <span className="text-[10px] text-fg-subtle font-mono">#{activeTicket.id}</span>
                   <span
                     className={`text-[9px] font-medium px-1.5 py-0.5 rounded border uppercase ${
                       String(activeTicket.status).toLowerCase() === 'resolved'
@@ -455,7 +455,7 @@ export default function SupportChatPage() {
                     {activeTicket.status || 'OPEN'}
                   </span>
                 </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                <p className="text-xs text-fg-subtle truncate">
                   {activeTicket.subject}
                 </p>
               </div>
@@ -480,27 +480,27 @@ export default function SupportChatPage() {
 
               <Link
                 href="/developer/support/details"
-                className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors"
+                className="px-2.5 py-1 rounded border border-border text-fg-muted hover:bg-bg-subtle hover:bg-surface-hover text-xs font-medium transition-colors"
               >
                 {__t("Details")}</Link>
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/30 dark:bg-slate-900/30">
-            <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded p-4 text-xs space-y-1.5">
-              <div className="flex items-center justify-between text-[11px] text-slate-400">
-                <span className="font-semibold text-slate-700 dark:text-slate-300">
+          <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-bg-subtle bg-surface">
+            <div className="bg-surface bg-surface-hover border border-border rounded p-4 text-xs space-y-1.5">
+              <div className="flex items-center justify-between text-[11px] text-fg-subtle">
+                <span className="font-semibold text-fg-muted">
                   {activeTicket.requester_name || activeTicket.creator_name || 'Requester'} {"("}{__t("Ticket")}{' '}{activeTicket.ticket_number || `#${activeTicket.id}`})
                 </span>
                 <span>
                   {activeTicket.created_at ? new Date(activeTicket.created_at).toLocaleDateString() : ''}
                 </span>
               </div>
-              <p className="text-slate-800 dark:text-slate-200 whitespace-pre-wrap leading-relaxed font-medium">
+              <p className="text-fg whitespace-pre-wrap leading-relaxed font-medium">
                 {activeTicket.subject}
               </p>
               {activeTicket.message && (
-                <p className="text-slate-700 dark:text-slate-300 whitespace-pre-wrap leading-relaxed">
+                <p className="text-fg-muted whitespace-pre-wrap leading-relaxed">
                   {activeTicket.message}
                 </p>
               )}
@@ -525,17 +525,17 @@ export default function SupportChatPage() {
                     className={`flex items-end gap-2 ${isStaff ? 'justify-end' : 'justify-start'}`}
                   >
                     {!isStaff && (
-                      <div className="w-7 h-7 rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center font-semibold text-[10px] shrink-0 mb-1">
+                      <div className="w-7 h-7 rounded bg-surface-muted text-fg-muted text-fg flex items-center justify-center font-semibold text-[10px] shrink-0 mb-1">
                         {(m.sender_name || activeTicket.requester_name || 'C').charAt(0).toUpperCase()}
                       </div>
                     )}
                     <div
                       className={`${
                         messageImages.length > 0 ? 'w-full sm:w-[440px] max-w-[85%]' : 'max-w-[75%] sm:max-w-md'
-                      } rounded p-3 text-xs leading-relaxed space-y-2 ${
+                      }rounded p-3 text-xs leading-relaxed space-y-2 ${
                         isStaff
-                          ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
-                          : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100'
+                          ? 'bg-primary text-light text-fg'
+                          : 'bg-surface bg-surface-hover border border-border text-fg'
                       }`}
                     >
                       <div className="flex items-center gap-1.5 text-[10px] opacity-75">
@@ -562,14 +562,14 @@ export default function SupportChatPage() {
                               <div
                                 key={idx}
                                 onClick={() => setPreviewModalImage(src)}
-                                className="relative group w-full rounded border border-black/15 bg-black/5 dark:bg-white/5 cursor-pointer"
+                                className="relative group w-full rounded border border-dark/15 bg-dark/60 dark:bg-light/5 cursor-pointer"
                               >
                                 <img
                                   src={src}
                                   alt={img.file_name || 'Attachment'}
                                   className="w-full h-auto block rounded"
                                 />
-                                <div className="absolute inset-0 rounded bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-[11px] font-medium pointer-events-none">
+                                <div className="absolute inset-0 rounded bg-dark/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-light text-[11px] font-medium pointer-events-none">
                                   <span>{__t("Click to enlarge")}</span>
                                 </div>
                               </div>
@@ -586,30 +586,30 @@ export default function SupportChatPage() {
           </div>
 
           {typingUser && (
-            <div className="px-4 py-1 text-[11px] text-slate-500 dark:text-slate-400 bg-slate-50/40 dark:bg-slate-900/40 border-t border-slate-100 dark:border-slate-800">
+            <div className="px-4 py-1 text-[11px] text-fg-subtle bg-bg-subtle bg-surface border-t border-border">
               {typingUser} {__t("is typing...")}</div>
           )}
 
           {selectedImage && imagePreview && (
-            <div className="mx-3 mt-2 p-2 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded flex items-center justify-between gap-3">
+            <div className="mx-3 mt-2 p-2 bg-bg-subtle bg-surface-hover border border-border rounded flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 overflow-hidden">
                 <img
                   src={imagePreview}
                   alt="Selected"
-                  className="w-12 h-12 object-cover rounded border border-slate-300 dark:border-slate-600 shrink-0"
+                  className="w-12 h-12 object-cover rounded border border-border shrink-0"
                 />
                 <div className="truncate text-left">
-                  <p className="text-[11px] font-medium text-slate-800 dark:text-slate-100 truncate">
+                  <p className="text-[11px] font-medium text-fg truncate">
                     {selectedImage.name}
                   </p>
-                  <p className="text-[10px] text-slate-400 font-mono">
+                  <p className="text-[10px] text-fg-subtle font-mono">
                     {(selectedImage.size / 1024).toFixed(1)} {__t("KB")}</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={handleRemoveSelectedImage}
-                className="text-slate-400 hover:text-secondary p-1.5 rounded hover:bg-slate-200/60 dark:hover:bg-slate-700 cursor-pointer transition-colors"
+                className="text-fg-subtle hover:text-secondary p-1.5 rounded hover:bg-surface-muted cursor-pointer transition-colors"
                 title={__t("Remove image")}
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -621,7 +621,7 @@ export default function SupportChatPage() {
 
           <form
             onSubmit={handleSendReply}
-            className="p-3 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center gap-2"
+            className="p-3 border-t border-border bg-surface flex items-center gap-2"
           >
             <input
               type="file"
@@ -633,7 +633,7 @@ export default function SupportChatPage() {
             />
             <label
               htmlFor="support-hub-image-input"
-              className="p-2 rounded border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer transition-colors flex items-center justify-center shrink-0"
+              className="p-2 rounded border border-border text-fg-muted hover:text-fg hover:bg-bg-subtle hover:bg-surface-hover cursor-pointer transition-colors flex items-center justify-center shrink-0"
               title={__t("Attach image (or paste image with Ctrl+V)")}
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -661,12 +661,12 @@ export default function SupportChatPage() {
                 }
               }}
               disabled={sendingReply || !canReply}
-              className="flex-1 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-slate-800"
+              className="flex-1 bg-surface bg-surface-hover border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-border"
             />
             <button
               type="submit"
               disabled={(!replyMessage.trim() && !selectedImage) || sendingReply || !canReply}
-              className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-xs font-medium transition-colors cursor-pointer shrink-0"
+              className="px-3 py-1.5 rounded bg-primary hover:bg-primary-dark disabled:opacity-50 text-light text-xs font-medium transition-colors cursor-pointer shrink-0"
             >
               {sendingReply ? 'Sending...' : 'Send'}
             </button>
@@ -675,9 +675,9 @@ export default function SupportChatPage() {
       ) : null}
 
       {previewModalImage && (
-        <div className="bg-white dark:bg-slate-900 rounded p-3 space-y-2 border border-slate-200 dark:border-slate-800">
-          <div className="flex items-center justify-between pb-2 px-1 border-b border-slate-100 dark:border-slate-800">
-            <span className="text-xs font-medium text-slate-800 dark:text-slate-100">{__t("Attachment Preview")}</span>
+        <div className="bg-surface rounded p-3 space-y-2 border border-border">
+          <div className="flex items-center justify-between pb-2 px-1 border-b border-border">
+            <span className="text-xs font-medium text-fg">{__t("Attachment Preview")}</span>
             <div className="flex items-center gap-3">
               <a
                 href={previewModalImage}
@@ -690,12 +690,12 @@ export default function SupportChatPage() {
               <button
                 type="button"
                 onClick={() => setPreviewModalImage(null)}
-                className="px-2 py-1 rounded text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium cursor-pointer"
+                className="px-2 py-1 rounded text-fg-subtle hover:text-fg hover:bg-surface-muted hover:bg-surface-hover text-xs font-medium cursor-pointer"
               >
                 {__t("Close")}</button>
             </div>
           </div>
-          <div className="p-2 max-h-[75vh] overflow-y-auto bg-slate-50 dark:bg-slate-950/50 rounded">
+          <div className="p-2 max-h-[75vh] overflow-y-auto bg-bg-subtle bg-surface rounded">
             <img src={previewModalImage} alt="Enlarged attachment" className="w-full h-auto block rounded" />
           </div>
         </div>

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import useTranslation from 'next-translate/useTranslation';
+import { authFetch } from 'src/app/[domain]/(auth)/auth/api';
 
 export default function ApplicantLoginPage() {
   const { t } = useTranslation('common');
@@ -43,7 +44,7 @@ export default function ApplicantLoginPage() {
     }
     setLoading(true);
     try {
-      const res = await fetch(getApiEndpoint('applicant/auth'), {
+      const res = await authFetch(getApiEndpoint, 'auth/applicant/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -79,9 +80,9 @@ export default function ApplicantLoginPage() {
   };
 
   return (
-    <div className="w-full min-h-screen flex flex-col items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-slate-50 dark:bg-slate-950">
-      <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-6 sm:p-8 shadow-xs space-y-6">
-        <div className="text-center space-y-1.5 border-b border-slate-100 dark:border-slate-800 pb-5">
+    <div className="w-full min-h-screen flex flex-col items-center justify-center py-12 px-4 sm:px-6 lg:px-8 animate-fade-in">
+      <div className="w-full max-w-md magic-card p-6 sm:p-8 shadow-xs space-y-6 animate-fade-up">
+        <div className="text-center space-y-2 border-b border-border pb-5">
           {website?.logo && (
             <img
               src={website.logo}
@@ -89,47 +90,50 @@ export default function ApplicantLoginPage() {
               className="h-10 w-auto mx-auto object-contain mb-2"
             />
           )}
-          {website?.name && (
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-primary">
-              {website.name}
-            </p>
-          )}
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
-            {t("Admission Applicant Login")}</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            {t("Access circulars, application forms, fees, admit cards, and admission results.")}</p>
+          <span className="magic-pill magic-pill-primary">
+            {website?.name || t("Admission Portal")}
+          </span>
+          <h1 className="text-xl sm:text-2xl font-semibold text-fg tracking-tight pt-1">
+            {t("Admission Applicant Login")}
+          </h1>
+          <p className="text-xs text-fg-muted">
+            {t("Access circulars, application forms, fees, admit cards, and admission results.")}
+          </p>
         </div>
 
         {lockoutState.isLocked && (
-          <div className="p-3 rounded border border-secondary/30 bg-secondary/10 text-secondary text-xs space-y-1">
+          <div className="p-3.5 rounded-lg border border-primary-border bg-primary-soft text-primary text-xs space-y-1">
             <div className="font-semibold">{lockoutState.message}</div>
-            <div>{t("Try again in")}{' '}{formatTimer(lockoutState.remainingSeconds)}</div>
+            <div className="tabular-nums font-mono">{t("Try again in")}{' '}{formatTimer(lockoutState.remainingSeconds)}</div>
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-              {t("Registered Email or Phone")}</label>
+            <label className="block text-xs font-medium text-fg-muted uppercase tracking-wider mb-1.5">
+              {t("Registered Email or Phone")}
+            </label>
             <input
               type="text"
               required
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
               placeholder={t("applicant@example.com or +8801...")}
-              className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary"
+              className="input-style text-xs"
             />
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                {t("Password")}</label>
+              <label className="text-xs font-medium text-fg-muted uppercase tracking-wider">
+                {t("Password")}
+              </label>
               <Link
                 href={tenantUrl('/auth/applicant/recovery')}
-                className="text-[11px] font-medium text-primary hover:underline"
+                className="text-xs font-medium text-primary hover:underline transition"
               >
-                {t("Forgot password?")}</Link>
+                {t("Forgot password?")}
+              </Link>
             </div>
             <div className="relative">
               <input
@@ -138,12 +142,12 @@ export default function ApplicantLoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder={t("Enter your password")}
-                className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 pr-14 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary"
+                className="input-style pr-14 text-xs"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-fg-subtle hover:text-fg cursor-pointer transition-colors"
               >
                 {showPassword ? 'Hide' : 'Show'}
               </button>
@@ -153,20 +157,22 @@ export default function ApplicantLoginPage() {
           <button
             type="submit"
             disabled={loading || lockoutState.isLocked}
-            className="w-full py-2.5 px-4 rounded bg-primary hover:bg-primary-dark text-white text-xs sm:text-sm font-semibold transition cursor-pointer disabled:opacity-50"
+            className="w-full magic-btn-primary py-2.5 text-xs font-semibold cursor-pointer disabled:opacity-50"
           >
             {loading ? 'Signing in...' : 'Sign In to Applicant Portal'}
           </button>
         </form>
 
-        <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+        <div className="pt-4 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-fg-muted">
           <span>
             {t("New applicant?")}{' '}
             <Link href={tenantUrl('/auth/applicant/register')} className="text-primary font-semibold hover:underline">
-              {t("Create Applicant Account")}</Link>
+              {t("Create Applicant Account")}
+            </Link>
           </span>
-          <Link href={tenantUrl('/admission')} className="hover:underline text-slate-600 dark:text-slate-300">
-            {t("Admission Circulars")}</Link>
+          <Link href={tenantUrl('/admission')} className="hover:text-fg hover:underline transition-colors">
+            {t("Admission Circulars")}
+          </Link>
         </div>
       </div>
     </div>

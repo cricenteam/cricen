@@ -101,26 +101,26 @@ const AdminLoginForm = () => {
         return (<form onSubmit={handleOtpSubmit} className="w-full flex flex-col gap-5 animate-fade-up">
         <div className="flex flex-col items-center text-center gap-2 p-4 bg-primary/5 border border-primary/10 rounded-2xl">
           
-          <h3 className="text-base font-bold text-slate-800">{t("Two-Factor Authentication")}</h3>
-          <p className="text-xs text-slate-500 max-w-64">
-            {t("We sent a 6-digit verification code to")}{' '}<span className="font-semibold text-slate-700">{email}</span>
+          <h3 className="text-base font-bold text-fg">{t("Two-Factor Authentication")}</h3>
+          <p className="text-xs text-fg-subtle max-w-64">
+            {t("We sent a 6-digit verification code to")}{' '}<span className="font-semibold text-fg-muted">{email}</span>
           </p>
         </div>
 
         <div className="flex flex-col gap-2">
-          <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+          <label className="text-xs font-semibold text-fg-subtle uppercase tracking-wider flex items-center gap-1.5">
             <FiShield className="text-sm"/> {t("6-Digit Security Code")}</label>
-          <input type="text" required maxLength={6} autoFocus value={otpCode} onChange={(e: any) => setOtpCode(e.target.value.replace(/[^0-9]/g, ''))} disabled={loading} className="w-full text-center px-4 py-3 bg-white border border-slate-300 rounded-xl text-xl font-bold tracking-[0.4em] text-slate-900 placeholder:text-slate-300 outline-none transition-all duration-200 focus:border-primary focus:ring-4 focus:ring-primary/10"/>
+          <input type="text" required maxLength={6} autoFocus value={otpCode} onChange={(e: any) => setOtpCode(e.target.value.replace(/[^0-9]/g, ''))} disabled={loading} className="w-full text-center px-4 py-3 bg-surface border border-border rounded-xl text-xl font-bold tracking-[0.4em] text-fg placeholder:text-fg-muted outline-none transition-all duration-200 focus:border-primary focus:ring-4 focus:ring-primary/10"/>
         </div>
 
-        <button type="submit" disabled={loading || otpCode.length !== 6} className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold transition-all duration-200 active:scale-[0.98] disabled:opacity-50 cursor-pointer">
+        <button type="submit" disabled={loading || otpCode.length !== 6} className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-primary hover:bg-primary-dark text-light text-sm font-semibold transition-all duration-200 active:scale-[0.98] disabled:opacity-50 cursor-pointer">
           {loading ? (<div className="loader loader-sm loader-white"/>) : (<>
               Verify & Log In <FiArrowRight className="text-lg"/>
             </>)}
         </button>
 
-        <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
-          <button type="button" onClick={() => setStep('credentials')} className="flex items-center gap-1 font-semibold text-slate-500 hover:text-slate-800 transition-colors cursor-pointer">
+        <div className="flex items-center justify-between pt-2 border-t border-border text-xs">
+          <button type="button" onClick={() => setStep('credentials')} className="flex items-center gap-1 font-semibold text-fg-subtle hover:text-fg transition-colors cursor-pointer">
             <FiArrowLeft className="text-sm"/> {t("Back to credentials")}</button>
 
           <button type="button" onClick={handleResendCode} disabled={resending} className="flex items-center gap-1.5 font-semibold text-primary hover:text-primary-dark transition-colors disabled:opacity-50 cursor-pointer">
@@ -132,22 +132,22 @@ const AdminLoginForm = () => {
     }
     return (<form onSubmit={handleCredentialsSubmit} className="w-full flex flex-col gap-5">
       <div className="flex flex-col gap-2">
-        <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+        <label className="text-xs font-semibold text-fg-subtle uppercase tracking-wider flex items-center gap-1.5">
           <FiMail className="text-sm"/> {t("Email Address")}</label>
-        <input type="email" required value={email} onChange={(e: any) => setEmail(e.target.value)} disabled={loading} className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all duration-200 focus:border-primary focus:ring-4 focus:ring-primary/10"/>
+        <input type="email" required value={email} onChange={(e: any) => setEmail(e.target.value)} disabled={loading} className="w-full px-3.5 py-2.5 bg-surface border border-border rounded-xl text-sm text-fg placeholder:text-fg-muted outline-none transition-all duration-200 focus:border-primary focus:ring-4 focus:ring-primary/10"/>
       </div>
 
       <div className="flex flex-col gap-2">
         <div className="flex justify-between items-center">
-          <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+          <label className="text-xs font-semibold text-fg-subtle uppercase tracking-wider flex items-center gap-1.5">
             <FiLock className="text-sm"/> {t("Password")}</label>
           <Link href="/auth/access/admin/recovery" className="text-xs font-medium text-primary hover:text-primary transition-colors">
             {t("Forgot Password?")}</Link>
         </div>
-        <input type="password" required value={password} onChange={(e: any) => setPassword(e.target.value)} disabled={loading} className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all duration-200 focus:border-primary focus:ring-4 focus:ring-primary/10"/>
+        <input type="password" required value={password} onChange={(e: any) => setPassword(e.target.value)} disabled={loading} className="w-full px-3.5 py-2.5 bg-surface border border-border rounded-xl text-sm text-fg placeholder:text-fg-muted outline-none transition-all duration-200 focus:border-primary focus:ring-4 focus:ring-primary/10"/>
       </div>
 
-      <button type="submit" disabled={loading} className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold transition-all duration-200 active:scale-[0.98] disabled:opacity-50 cursor-pointer">
+      <button type="submit" disabled={loading} className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-primary hover:bg-primary-dark text-light text-sm font-semibold transition-all duration-200 active:scale-[0.98] disabled:opacity-50 cursor-pointer">
         {loading ? (<div className="loader loader-sm loader-white"/>) : (<>
             <FiShield className="text-lg"/> Access Portal <FiArrowRight className="text-lg"/>
           </>)}

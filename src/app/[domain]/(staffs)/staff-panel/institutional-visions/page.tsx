@@ -9,7 +9,7 @@ import Loader from 'src/component/common/Loader';
 import useTranslation from 'next-translate/useTranslation';
 const TiptapEditor = dynamic(() => import('src/component/website/ui/TiptapEditor'), {
     ssr: false,
-    loading: () => (<div className="h-36 border border-slate-200 dark:border-slate-800 rounded-lg animate-pulse bg-slate-50 dark:bg-slate-800/50 flex items-center justify-center text-xs text-slate-400">
+    loading: () => (<div className="h-36 border border-border rounded-lg animate-pulse bg-surface-hover flex items-center justify-center text-xs text-fg-subtle">
       Loading Rich Text Editor...
     </div>),
 });
@@ -32,7 +32,7 @@ export default function InstitutionalVisionsPage() {
     const [formDescription, setFormDescription] = useState<any>('');
     const [formOrderNo, setFormOrderNo] = useState<any>(0);
     const [formIsActive, setFormIsActive] = useState<any>(true);
-    const apiEndpoint = useMemo(() => getApiEndpoint('staff/panel/visions'), [getApiEndpoint]);
+    const apiEndpoint = useMemo(() => getApiEndpoint('staff-panel/visions'), [getApiEndpoint]);
     const fetchVisions = useCallback(async (silent: any = false) => {
         if (!silent)
             setLoading(true);
@@ -204,43 +204,43 @@ export default function InstitutionalVisionsPage() {
         });
     }, [visions, statusFilter, searchTerm]);
     return (<div className="w-full space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-5">
           <div>
             <div className="flex items-center gap-2">
 
-              <span className="text-xs text-slate-400 font-mono">
+              <span className="text-xs text-fg-subtle font-mono">
                 {website?.domain || 'Portal'}
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1 tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-bold text-fg mt-1 tracking-tight">
               {t("Institutional Visions & Core Principles")}</h1>
-            <p className="text-sm text-slate-600 dark:text-slate-400 mt-1 max-w-2xl">
+            <p className="text-sm text-fg-muted text-fg-subtle mt-1 max-w-2xl">
               {t("Publish foundational educational visions and ethical guiding principles. Format descriptions with the Tiptap rich text editor.")}</p>
           </div>
 
           <div className="flex items-center gap-2.5">
-            <button type="button" onClick={() => fetchVisions(true)} disabled={refreshing || loading} className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/80 transition shadow-xs cursor-pointer disabled:opacity-50" title={t("Refresh Records")}>
+            <button type="button" onClick={() => fetchVisions(true)} disabled={refreshing || loading} className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-fg-muted text-fg bg-surface border border-border rounded-lg hover:bg-surface-muted hover:bg-surface-hover transition cursor-pointer disabled:opacity-50" title={t("Refresh Records")}>
               <FiRefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`}/>
               <span className="hidden sm:inline">{t("Refresh")}</span>
             </button>
 
-            <button type="button" onClick={openCreateModal} className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-primary hover:bg-primary-dark rounded-lg transition shadow-xs cursor-pointer active:scale-[0.98]">
+            <button type="button" onClick={openCreateModal} className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-light bg-primary hover:bg-primary-dark rounded-lg transition cursor-pointer active:scale-[0.98]">
               <FiPlus className="w-4 h-4"/>
               <span>{t("New Vision")}</span>
             </button>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 bg-white dark:bg-slate-900 p-3 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 bg-surface p-3 sm:p-4 rounded-xl border border-border">
           <div className="sm:col-span-8 relative">
-            <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4"/>
-            <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} placeholder={t("Search vision statements...")} className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition"/>
-            {searchTerm && (<button type="button" onClick={() => setSearchTerm('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs cursor-pointer">
+            <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-fg-subtle w-4 h-4"/>
+            <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} placeholder={t("Search vision statements...")} className="w-full pl-9 pr-4 py-2 text-xs bg-surface border border-border rounded-lg text-fg placeholder:text-fg-subtle focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition"/>
+            {searchTerm && (<button type="button" onClick={() => setSearchTerm('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-fg-subtle hover:text-fg-muted hover:text-fg text-xs cursor-pointer">
                 {t("Clear")}</button>)}
           </div>
 
           <div className="sm:col-span-4 flex items-center gap-3">
-            <select value={statusFilter} onChange={(e: any) => setStatusFilter(e.target.value)} className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition">
+            <select value={statusFilter} onChange={(e: any) => setStatusFilter(e.target.value)} className="w-full px-3 py-2 text-xs bg-surface border border-border rounded-lg text-fg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition">
               <option value="all">{t("Status: All Records")}</option>
               <option value="active">{t("Status: Active Only")}</option>
               <option value="inactive">{t("Status: Inactive Only")}</option>
@@ -248,27 +248,27 @@ export default function InstitutionalVisionsPage() {
           </div>
         </div>
 
-        {loading ? (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-16 flex items-center justify-center">
+        {loading ? (<div className="bg-surface border border-border rounded-xl p-16 flex items-center justify-center">
             <Loader size="md" />
-          </div>) : filteredVisions.length === 0 ? (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-12 text-center space-y-3">
-            <div className="w-12 h-12 mx-auto rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400">
+          </div>) : filteredVisions.length === 0 ? (<div className="bg-surface border border-border rounded-xl p-12 text-center space-y-3">
+            <div className="w-12 h-12 mx-auto rounded-full bg-surface-muted bg-surface-hover flex items-center justify-center text-fg-subtle">
               <FiAlertCircle className="w-6 h-6"/>
             </div>
-            <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+            <h3 className="text-sm font-semibold text-fg">
               {t("No visions found")}</h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+            <p className="text-xs text-fg-subtle max-w-md mx-auto">
               {searchTerm || statusFilter !== 'all'
                 ? 'No items match your active search filters.'
                 : 'There are currently no institutional visions published. Click "New Vision" to create your first entry.'}
             </p>
-            <button type="button" onClick={openCreateModal} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-primary hover:bg-primary-dark rounded-md transition shadow-xs cursor-pointer">
+            <button type="button" onClick={openCreateModal} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-light bg-primary hover:bg-primary-dark rounded-md transition cursor-pointer">
               <FiPlus className="w-3.5 h-3.5"/>
               <span>{t("Create First Vision")}</span>
             </button>
-          </div>) : (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-xs">
+          </div>) : (<div className="bg-surface border border-border rounded-xl overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs text-slate-600 dark:text-slate-300">
-                <thead className="bg-slate-100/70 dark:bg-slate-800/60 uppercase text-[10px] text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 font-semibold tracking-wider">
+              <table className="w-full text-left text-xs text-fg-muted">
+                <thead className="bg-surface-muted bg-surface-hover uppercase text-[10px] text-fg-muted text-fg-subtle border-b border-border font-semibold tracking-wider">
                   <tr>
                     <th scope="col" className="px-4 py-3.5 w-12 text-center">
                       #
@@ -283,41 +283,41 @@ export default function InstitutionalVisionsPage() {
                       {t("Actions")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                  {filteredVisions.map((item: any, idx: any) => (<tr key={item.id || idx} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
-                      <td className="px-4 py-3.5 text-center font-mono text-[11px] text-slate-400">
+                <tbody className="divide-y divide-border">
+                  {filteredVisions.map((item: any, idx: any) => (<tr key={item.id || idx} className="hover:bg-bg-subtle hover:bg-surface-hover transition-colors">
+                      <td className="px-4 py-3.5 text-center font-mono text-[11px] text-fg-subtle">
                         {item.order_no ?? idx + 1}
                       </td>
 
                       <td className="px-4 py-3.5 space-y-1 max-w-lg">
-                        <div className="font-semibold text-slate-900 dark:text-white text-xs">
+                        <div className="font-semibold text-fg text-xs">
                           {item.title}
                         </div>
-                        {item.description && (<div className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed prose prose-xs dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: item.description }}/>)}
+                        {item.description && (<div className="text-[11px] text-fg-subtle line-clamp-2 leading-relaxed prose prose-xs dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: item.description }}/>)}
                       </td>
 
-                      <td className="px-4 py-3.5 text-center font-mono text-xs text-slate-500">
+                      <td className="px-4 py-3.5 text-center font-mono text-xs text-fg-subtle">
                         {item.order_no ?? 0}
                       </td>
 
                       <td className="px-4 py-3.5 text-center">
                         <button type="button" onClick={() => handleToggleStatus(item)} className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold transition cursor-pointer ${item.is_active
                     ? 'bg-primary/10 text-primary border border-primary/20'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-slate-200'}`} title={t("Click to toggle Active status")}>
-                          <span className={`w-1.5 h-1.5 rounded-full ${item.is_active ? 'bg-primary' : 'bg-slate-400'}`}/>
+                    : 'bg-surface-muted bg-surface-hover text-fg-subtle border border-border hover:bg-surface-muted'}`} title={t("Click to toggle Active status")}>
+                          <span className={`w-1.5 h-1.5 rounded-full ${item.is_active ? 'bg-primary' : 'bg-surface-muted'}`}/>
                           <span>{item.is_active ? 'Active' : 'Inactive'}</span>
                         </button>
                       </td>
 
                       <td className="px-4 py-3.5 text-right space-x-1.5 whitespace-nowrap">
-                        <button type="button" onClick={() => openEditModal(item)} className="p-1.5 rounded text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title={t("Edit")}>
+                        <button type="button" onClick={() => openEditModal(item)} className="p-1.5 rounded text-fg-muted hover:text-primary dark:hover:text-primary hover:bg-surface-muted hover:bg-surface-hover transition cursor-pointer" title={t("Edit")}>
                           <FiEdit2 className="w-3.5 h-3.5"/>
                         </button>
 
                         <button type="button" onClick={() => {
                     setVisionToDelete(item);
                     setDeleteConfirmOpen(true);
-                }} className="p-1.5 rounded text-slate-600 dark:text-slate-300 hover:text-secondary hover:bg-secondary/10 transition cursor-pointer" title={t("Delete")}>
+                }} className="p-1.5 rounded text-fg-muted hover:text-secondary hover:bg-secondary/10 transition cursor-pointer" title={t("Delete")}>
                           <FiTrash2 className="w-3.5 h-3.5"/>
                         </button>
                       </td>
@@ -327,80 +327,80 @@ export default function InstitutionalVisionsPage() {
             </div>
           </div>)}
 
-        {isModalOpen && (<div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl my-6">
-              <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800">
+        {isModalOpen && (<div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-dark/60 backdrop-blur-xs overflow-y-auto">
+            <div className="bg-surface border border-border rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl my-6">
+              <div className="flex items-center justify-between px-6 py-4 border-b border-border">
                 <div className="flex items-center gap-2">
                   <span className="p-2 rounded-lg bg-primary/10 text-primary">
                     <FiCompass className="w-4 h-4"/>
                   </span>
                   <div>
-                    <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                    <h3 className="text-base font-bold text-fg">
                       {modalMode === 'create' ? 'Create New Vision' : 'Edit Vision'}
                     </h3>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <p className="text-[11px] text-fg-subtle">
                       {t("Formulate institutional visions and strategic directions via Tiptap.")}</p>
                   </div>
                 </div>
 
-                <button type="button" onClick={() => setIsModalOpen(false)} className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+                <button type="button" onClick={() => setIsModalOpen(false)} className="p-1.5 rounded-lg text-fg-subtle hover:text-fg-muted hover:text-fg hover:bg-surface-muted hover:bg-surface-hover transition cursor-pointer">
                   <FiX className="w-5 h-5"/>
                 </button>
               </div>
 
               <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-fg-muted mb-1">
                     {t("Vision Title")}{' '}<span className="text-secondary">*</span>
                   </label>
-                  <input type="text" value={formTitle} onChange={(e: any) => setFormTitle(e.target.value)} required placeholder="e.g. Global Academic Leadership" className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition font-medium"/>
+                  <input type="text" value={formTitle} onChange={(e: any) => setFormTitle(e.target.value)} required placeholder="e.g. Global Academic Leadership" className="w-full px-3 py-2 text-xs bg-surface border border-border rounded-lg text-fg placeholder:text-fg-subtle focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition font-medium"/>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    <label className="block text-xs font-semibold text-fg-muted mb-1">
                       Icon Key (Optional)
                     </label>
-                    <input type="text" value={formIcon} onChange={(e: any) => setFormIcon(e.target.value)} placeholder="e.g. compass, globe, star" className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition"/>
+                    <input type="text" value={formIcon} onChange={(e: any) => setFormIcon(e.target.value)} placeholder="e.g. compass, globe, star" className="w-full px-3 py-2 text-xs bg-surface border border-border rounded-lg text-fg placeholder:text-fg-subtle focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition"/>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    <label className="block text-xs font-semibold text-fg-muted mb-1">
                       {t("Display Order Number")}</label>
                     <div className="relative">
-                      <FiHash className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-3.5 h-3.5"/>
-                      <input type="number" value={formOrderNo} onChange={(e: any) => setFormOrderNo(e.target.value)} min="0" className="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition font-mono"/>
+                      <FiHash className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-subtle w-3.5 h-3.5"/>
+                      <input type="number" value={formOrderNo} onChange={(e: any) => setFormOrderNo(e.target.value)} min="0" className="w-full pl-8 pr-3 py-2 text-xs bg-surface border border-border rounded-lg text-fg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition font-mono"/>
                     </div>
                   </div>
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    <label className="text-xs font-semibold text-fg-muted">
                       Description & Content (Tiptap Rich Text Editor){' '}
                       <span className="text-secondary">*</span>
                     </label>
-                    <span className="text-[10px] text-slate-400">
+                    <span className="text-[10px] text-fg-subtle">
                       {t("Supports headings, bold, italic, lists, and links")}</span>
                   </div>
 
-                  <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden bg-white dark:bg-slate-900 focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary transition">
+                  <div className="border border-border rounded-xl overflow-hidden bg-surface focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary transition">
                     <TiptapEditor value={formDescription} onChange={(val: any) => setFormDescription(val)} minHeight="180px"/>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2 pt-1">
-                  <input type="checkbox" id="visionIsActive" checked={formIsActive} onChange={(e: any) => setFormIsActive(e.target.checked)} className="w-4 h-4 rounded border-slate-300 dark:border-slate-700 text-primary focus:ring-primary/20 cursor-pointer"/>
-                  <label htmlFor="visionIsActive" className="text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer select-none">
+                  <input type="checkbox" id="visionIsActive" checked={formIsActive} onChange={(e: any) => setFormIsActive(e.target.checked)} className="w-4 h-4 rounded border-border text-primary focus:ring-primary/20 cursor-pointer"/>
+                  <label htmlFor="visionIsActive" className="text-xs font-medium text-fg-muted cursor-pointer select-none">
                     Publicly Active (Display on institutional about pages)
                   </label>
                 </div>
 
-                <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
-                  <button type="button" onClick={() => setIsModalOpen(false)} disabled={submitting} className="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition cursor-pointer">
+                <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
+                  <button type="button" onClick={() => setIsModalOpen(false)} disabled={submitting} className="px-4 py-2 text-xs font-semibold text-fg-muted hover:bg-surface-muted hover:bg-surface-hover rounded-lg transition cursor-pointer">
                     {t("Cancel")}</button>
 
-                  <button type="submit" disabled={submitting} className="inline-flex items-center justify-center min-w-[120px] px-5 py-2 text-xs font-semibold text-white bg-primary hover:bg-primary-dark rounded-lg transition shadow-xs cursor-pointer disabled:opacity-50">
+                  <button type="submit" disabled={submitting} className="inline-flex items-center justify-center min-w-[120px] px-5 py-2 text-xs font-semibold text-light bg-primary hover:bg-primary-dark rounded-lg transition cursor-pointer disabled:opacity-50">
                     {submitting ? <Loader size="sm" variant="white" /> : (<span>{modalMode === 'create' ? 'Publish Vision' : 'Save Changes'}</span>)}
                   </button>
                 </div>
@@ -408,18 +408,18 @@ export default function InstitutionalVisionsPage() {
             </div>
           </div>)}
 
-        {deleteConfirmOpen && visionToDelete && (<div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
+        {deleteConfirmOpen && visionToDelete && (<div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-dark/60 backdrop-blur-xs">
+            <div className="bg-surface border border-border rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
               <div className="w-12 h-12 rounded-full bg-secondary/10 text-secondary flex items-center justify-center">
                 <FiTrash2 className="w-6 h-6"/>
               </div>
 
               <div className="space-y-1">
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                <h3 className="text-base font-bold text-fg">
                   {t("Delete Vision?")}</h3>
-                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                <p className="text-xs text-fg-muted text-fg-subtle leading-relaxed">
                   {t("Are you sure you want to permanently delete")}{' '}
-                  <span className="font-semibold text-slate-800 dark:text-slate-200">
+                  <span className="font-semibold text-fg">
                     &quot;{visionToDelete.title}&quot;
                   </span>
                   {t("? This action cannot be reversed.")}</p>
@@ -429,10 +429,10 @@ export default function InstitutionalVisionsPage() {
                 <button type="button" onClick={() => {
                 setDeleteConfirmOpen(false);
                 setVisionToDelete(null);
-            }} disabled={submitting} className="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition cursor-pointer">
+            }} disabled={submitting} className="px-4 py-2 text-xs font-semibold text-fg-muted hover:bg-surface-muted hover:bg-surface-hover rounded-lg transition cursor-pointer">
                   {t("Cancel")}</button>
 
-                <button type="button" onClick={handleConfirmDelete} disabled={submitting} className="inline-flex items-center justify-center min-w-[120px] px-4 py-2 text-xs font-semibold text-white bg-secondary hover:bg-secondary-dark rounded-lg transition shadow-xs cursor-pointer disabled:opacity-50">
+                <button type="button" onClick={handleConfirmDelete} disabled={submitting} className="inline-flex items-center justify-center min-w-[120px] px-4 py-2 text-xs font-semibold text-light bg-secondary hover:bg-secondary-dark rounded-lg transition cursor-pointer disabled:opacity-50">
                   {submitting ? <Loader size="sm" variant="white" /> : (<span>{t("Confirm Delete")}</span>)}
                 </button>
               </div>

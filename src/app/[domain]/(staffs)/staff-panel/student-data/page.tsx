@@ -36,7 +36,7 @@ export default function StudentDataPage() {
             if (semesterId) params.set('semester_id', semesterId);
             if (classId) params.set('class_id', classId);
             if (sectionId) params.set('section_id', sectionId);
-            const res = await fetch(getApiEndpoint(`staff/panel/students?${params.toString()}`));
+            const res = await fetch(getApiEndpoint(`staff-panel/students?${params.toString()}`));
             const data = await res.json();
             if (res.ok && data.success) {
                 setStudents(data.payload?.students || []);
@@ -71,7 +71,7 @@ export default function StudentDataPage() {
         setDetailLoading(true);
         setDetailData(null);
         try {
-            const res = await fetch(getApiEndpoint(`staff/panel/students?id=${student.id}`));
+            const res = await fetch(getApiEndpoint(`staff-panel/students?id=${student.id}`));
             const data = await res.json();
             if (res.ok && data.success) {
                 setDetailData(data.payload);
@@ -108,7 +108,7 @@ export default function StudentDataPage() {
         const cleanReg = editingStudent.registration_no.trim().replace(/^REG-?/i, '');
         setSavingStudent(true);
         try {
-            const res = await fetch(getApiEndpoint('staff/panel/students'), {
+            const res = await fetch(getApiEndpoint('staff-panel/students'), {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -178,11 +178,11 @@ export default function StudentDataPage() {
 
     return (
         <div className="w-full space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
                 <div>
-                    <h1 className="text-base font-semibold text-slate-900 dark:text-white tracking-tight">
+                    <h1 className="text-base font-semibold text-fg tracking-tight">
                         {t("Students Data Registry")}</h1>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                    <p className="text-xs text-fg-subtle">
                         {t("Filter rosters and inspect or edit registered student records.")}</p>
                 </div>
             </div>
@@ -202,10 +202,10 @@ export default function StudentDataPage() {
                     description="Choose relevant academic filters in the bar above and click 'View Data' to display registered students."
                 />
             ) : (
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-4">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div className="bg-surface border border-border rounded p-4 space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
                         <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                            <span className="text-xs font-semibold text-fg">
                                 {t("Filtered Roster")}{":"}</span>
                             {academicConfig?.use_department && (
                                 <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-primary/10 text-primary dark:text-primary-light border border-primary/20">
@@ -218,16 +218,16 @@ export default function StudentDataPage() {
                                 </span>
                             )}
                             {academicConfig?.use_class && (
-                                <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                                <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-surface-muted bg-surface-hover text-fg-muted">
                                     {labels.class}: {filterInfo?.className}
                                 </span>
                             )}
                             {academicConfig?.use_section && (
-                                <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                                <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-surface-muted bg-surface-hover text-fg-muted">
                                     {labels.section}: {filterInfo?.sectionName}
                                 </span>
                             )}
-                            <span className="text-xs text-slate-400">
+                            <span className="text-xs text-fg-subtle">
                                 ({filteredStudents.length} {t("of")}{' '}{students.length} {t("students")}{")"}</span>
                         </div>
 
@@ -237,25 +237,25 @@ export default function StudentDataPage() {
                                 placeholder={t("Search reg no, roll, name, email...")}
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
-                                className="w-full text-xs px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-primary"
+                                className="w-full text-xs px-3 py-1.5 rounded border border-border bg-bg-subtle bg-surface text-fg outline-none focus:border-primary"
                             />
                         </div>
                     </div>
 
                     {selectedStudent && (
-                        <div className="bg-white dark:bg-slate-900 border border-primary/30 rounded p-4 space-y-4 shadow-sm mb-4">
-                            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                        <div className="bg-surface border border-primary/30 rounded p-4 space-y-4 mb-4">
+                            <div className="flex items-center justify-between border-b border-border pb-3">
                                 <div>
-                                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                                    <h3 className="text-sm font-bold text-fg">
                                         {t("Student Record Details")}</h3>
-                                    <p className="text-[11px] text-slate-500 font-mono">
+                                    <p className="text-[11px] text-fg-subtle font-mono">
                                         {selectedStudent.registration_no}{selectedStudent.student_unique_id ? ` • ${selectedStudent.student_unique_id}` : ''}
                                     </p>
                                 </div>
                                 <button
                                     type="button"
                                     onClick={() => setSelectedStudent(null)}
-                                    className="px-2.5 py-1 text-xs rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 cursor-pointer"
+                                    className="px-2.5 py-1 text-xs rounded border border-border hover:bg-surface-muted hover:bg-surface-hover text-fg-subtle cursor-pointer"
                                 >
                                     {t("Close Details")}</button>
                             </div>
@@ -266,70 +266,70 @@ export default function StudentDataPage() {
                                 </div>
                             ) : (
                                 <div className="space-y-4 text-xs">
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 p-3 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 p-3 rounded bg-bg-subtle bg-surface border border-border">
                                         <div>
-                                            <span className="text-[10px] text-slate-400 block uppercase font-semibold">{t("Registration No")}</span>
-                                            <span className="font-mono font-medium text-slate-900 dark:text-white">{selectedStudent.registration_no}</span>
+                                            <span className="text-[10px] text-fg-subtle block uppercase font-semibold">{t("Registration No")}</span>
+                                            <span className="font-mono font-medium text-fg">{selectedStudent.registration_no}</span>
                                         </div>
                                         <div>
-                                            <span className="text-[10px] text-slate-400 block uppercase font-semibold">{t("Roll Number")}</span>
-                                            <span className="font-mono font-medium text-slate-900 dark:text-white">{selectedStudent.roll_no || '—'}</span>
+                                            <span className="text-[10px] text-fg-subtle block uppercase font-semibold">{t("Roll Number")}</span>
+                                            <span className="font-mono font-medium text-fg">{selectedStudent.roll_no || '—'}</span>
                                         </div>
                                         {academicConfig?.use_department && (
                                             <div>
-                                                <span className="text-[10px] text-slate-400 block uppercase font-semibold">{labels.department}</span>
-                                                <span className="text-slate-900 dark:text-white">{selectedStudent.department_name || '—'}</span>
+                                                <span className="text-[10px] text-fg-subtle block uppercase font-semibold">{labels.department}</span>
+                                                <span className="text-fg">{selectedStudent.department_name || '—'}</span>
                                             </div>
                                         )}
                                         {academicConfig?.use_session && (
                                             <div>
-                                                <span className="text-[10px] text-slate-400 block uppercase font-semibold">{labels.session}</span>
-                                                <span className="text-slate-900 dark:text-white">{selectedStudent.session_name || '—'}</span>
+                                                <span className="text-[10px] text-fg-subtle block uppercase font-semibold">{labels.session}</span>
+                                                <span className="text-fg">{selectedStudent.session_name || '—'}</span>
                                             </div>
                                         )}
                                         {academicConfig?.use_class && (
                                             <div>
-                                                <span className="text-[10px] text-slate-400 block uppercase font-semibold">{labels.class}{academicConfig?.use_section ? ` & ${labels.section}` : ''}</span>
-                                                <span className="text-slate-900 dark:text-white">
+                                                <span className="text-[10px] text-fg-subtle block uppercase font-semibold">{labels.class}{academicConfig?.use_section ? ` & ${labels.section}` : ''}</span>
+                                                <span className="text-fg">
                                                     {selectedStudent.class_name || '—'} {selectedStudent.section_name ? `(${selectedStudent.section_name})` : ''}
                                                 </span>
                                             </div>
                                         )}
                                         <div>
-                                            <span className="text-[10px] text-slate-400 block uppercase font-semibold">{t("Student Name")}</span>
-                                            <span className="text-slate-900 dark:text-white">{selectedStudent.name || 'Not provided'}</span>
+                                            <span className="text-[10px] text-fg-subtle block uppercase font-semibold">{t("Student Name")}</span>
+                                            <span className="text-fg">{selectedStudent.name || 'Not provided'}</span>
                                         </div>
                                         <div>
-                                            <span className="text-[10px] text-slate-400 block uppercase font-semibold">{t("Email")}</span>
-                                            <span className="text-slate-900 dark:text-white font-mono">{selectedStudent.email || 'Not provided'}</span>
+                                            <span className="text-[10px] text-fg-subtle block uppercase font-semibold">{t("Email")}</span>
+                                            <span className="text-fg font-mono">{selectedStudent.email || 'Not provided'}</span>
                                         </div>
                                     </div>
 
                                     {detailData?.address && (
-                                        <div className="p-3 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1">
-                                            <span className="text-[10px] text-slate-400 block uppercase font-semibold">{t("Address Information")}</span>
-                                            <p className="text-slate-700 dark:text-slate-300">
+                                        <div className="p-3 rounded bg-bg-subtle bg-surface border border-border space-y-1">
+                                            <span className="text-[10px] text-fg-subtle block uppercase font-semibold">{t("Address Information")}</span>
+                                            <p className="text-fg-muted">
                                                 <strong>{t("Present")}{":"}</strong> {detailData.address.present_address || '—'}
                                             </p>
-                                            <p className="text-slate-700 dark:text-slate-300">
+                                            <p className="text-fg-muted">
                                                 <strong>{t("Permanent")}{":"}</strong> {detailData.address.permanent_address || '—'}
                                             </p>
-                                            <p className="text-slate-500 text-[11px]">
+                                            <p className="text-fg-subtle text-[11px]">
                                                 {[detailData.address.upazila, detailData.address.district, detailData.address.city].filter(Boolean).join(', ')}
                                             </p>
                                         </div>
                                     )}
 
                                     {detailData?.guardian && (
-                                        <div className="p-3 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1">
-                                            <span className="text-[10px] text-slate-400 block uppercase font-semibold">{t("Guardian Information")}</span>
-                                            <p className="text-slate-700 dark:text-slate-300">
+                                        <div className="p-3 rounded bg-bg-subtle bg-surface border border-border space-y-1">
+                                            <span className="text-[10px] text-fg-subtle block uppercase font-semibold">{t("Guardian Information")}</span>
+                                            <p className="text-fg-muted">
                                                 <strong>{t("Father")}{":"}</strong> {detailData.guardian.father_name || '—'} ({detailData.guardian.father_phone || 'No phone'})
                                             </p>
-                                            <p className="text-slate-700 dark:text-slate-300">
+                                            <p className="text-fg-muted">
                                                 <strong>{t("Mother")}{":"}</strong> {detailData.guardian.mother_name || '—'} ({detailData.guardian.mother_phone || 'No phone'})
                                             </p>
-                                            <p className="text-slate-700 dark:text-slate-300">
+                                            <p className="text-fg-muted">
                                                 <strong>{t("Primary Guardian")}{":"}</strong> {detailData.guardian.guardian_name || '—'} ({detailData.guardian.guardian_relation || '—'}) • {detailData.guardian.guardian_phone || '—'}
                                             </p>
                                         </div>
@@ -340,12 +340,12 @@ export default function StudentDataPage() {
                     )}
 
                     {filteredStudents.length === 0 ? (
-                        <div className="p-8 text-center text-xs text-slate-400">
+                        <div className="p-8 text-center text-xs text-fg-subtle">
                             {t("No students found matching your filters.")}</div>
                     ) : (
-                        <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded">
-                            <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
-                                <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 tracking-wider">
+                        <div className="overflow-x-auto border border-border rounded">
+                            <table className="w-full text-left text-xs text-fg-muted">
+                                <thead className="bg-bg-subtle bg-surface-hover text-[10px] uppercase font-semibold text-fg-subtle tracking-wider">
                                     <tr>
                                         <th className="px-3 py-2.5">{t("Reg No")}</th>
                                         <th className="px-3 py-2.5">{t("Roll")}</th>
@@ -356,22 +356,22 @@ export default function StudentDataPage() {
                                         <th className="px-3 py-2.5 text-right">{t("Actions")}</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                                <tbody className="divide-y divide-border">
                                     {filteredStudents.map((s) => (
-                                        <tr key={s.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
-                                            <td className="px-3 py-2 font-mono font-medium text-slate-900 dark:text-white">
+                                        <tr key={s.id} className="hover:bg-bg-subtle hover:bg-surface-hover transition-colors">
+                                            <td className="px-3 py-2 font-mono font-medium text-fg">
                                                 {s.registration_no}
                                             </td>
-                                            <td className="px-3 py-2 font-mono text-[11px] text-slate-600 dark:text-slate-400">
+                                            <td className="px-3 py-2 font-mono text-[11px] text-fg-muted text-fg-subtle">
                                                 {s.roll_no || '—'}
                                             </td>
-                                            <td className="px-3 py-2 font-medium text-slate-900 dark:text-white">
-                                                {s.name || <span className="text-slate-400 italic">{t("Not set")}</span>}
+                                            <td className="px-3 py-2 font-medium text-fg">
+                                                {s.name || <span className="text-fg-subtle italic">{t("Not set")}</span>}
                                             </td>
-                                            <td className="px-3 py-2 font-mono text-[11px] text-slate-600 dark:text-slate-300">
-                                                {s.email || <span className="text-slate-400 italic">{t("None")}</span>}
+                                            <td className="px-3 py-2 font-mono text-[11px] text-fg-muted">
+                                                {s.email || <span className="text-fg-subtle italic">{t("None")}</span>}
                                             </td>
-                                            <td className="px-3 py-2 text-slate-600 dark:text-slate-400">
+                                            <td className="px-3 py-2 text-fg-muted text-fg-subtle">
                                                 {formatScopeCell(s)}
                                             </td>
                                             <td className="px-3 py-2">
@@ -381,7 +381,7 @@ export default function StudentDataPage() {
                                                             ? 'bg-secondary/10 text-secondary dark:text-secondary-light border border-secondary/20'
                                                             : s.verification_status === 'submitted'
                                                                 ? 'bg-primary/10 text-primary dark:text-primary-light border border-primary/20'
-                                                                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
+                                                                : 'bg-surface-muted bg-surface-hover text-fg-muted border border-border'
                                                     }`}
                                                 >
                                                     {s.verification_status === 'pending_setup' ? 'Pending Setup' : s.verification_status}
@@ -405,7 +405,7 @@ export default function StudentDataPage() {
                                                         className={`px-2.5 py-1 text-[11px] font-medium rounded border cursor-pointer transition ${
                                                             selectedStudent?.id === s.id
                                                                 ? 'border-primary/40 bg-primary/10 text-primary'
-                                                                : 'border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'
+                                                                : 'border-border hover:bg-surface-muted hover:bg-surface-hover text-fg-muted'
                                                         }`}
                                                     >
                                                         {selectedStudent?.id === s.id ? 'Close' : 'View'}
@@ -422,16 +422,16 @@ export default function StudentDataPage() {
             )}
 
             {showEditStudentModal && editingStudent && (
-                <div className="bg-white dark:bg-slate-900 border border-primary/30 rounded p-5 w-full shadow-2xs space-y-4">
-                    <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+                <div className="bg-surface border border-primary/30 rounded p-5 w-full space-y-4">
+                    <div className="flex items-center justify-between border-b border-border pb-3">
                         <div className="flex items-center gap-2">
                             <div className="p-2 bg-primary/10 text-primary dark:text-primary-light rounded">
                                 <FiEdit3 className="w-4 h-4" />
                             </div>
                             <div>
-                                <h3 className="font-bold text-sm text-slate-900 dark:text-white">
+                                <h3 className="font-bold text-sm text-fg">
                                     {t("Edit Student Profile")}</h3>
-                                <p className="text-[11px] text-slate-400 font-mono">
+                                <p className="text-[11px] text-fg-subtle font-mono">
                                     {t("ID #")}{editingStudent.id}{editingStudent.student_unique_id ? ` • ${editingStudent.student_unique_id}` : ''}
                                 </p>
                             </div>
@@ -442,7 +442,7 @@ export default function StudentDataPage() {
                                 setShowEditStudentModal(false);
                                 setEditingStudent(null);
                             }}
-                            className="text-slate-400 hover:text-slate-600 dark:hover:text-white text-base cursor-pointer"
+                            className="text-fg-subtle hover:text-fg-muted hover:text-fg text-base cursor-pointer"
                         >
                             ✕
                         </button>
@@ -451,7 +451,7 @@ export default function StudentDataPage() {
                     <form onSubmit={handleUpdateStudent} className="space-y-3.5 text-xs">
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                             <div>
-                                <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                                <label className="block font-semibold text-fg-muted mb-1">
                                     {t("Registration Number")}{" *"}</label>
                                 <input
                                     type="text"
@@ -463,28 +463,28 @@ export default function StudentDataPage() {
                                             registration_no: e.target.value.replace(/^REG-?/i, ''),
                                         })
                                     }
-                                    className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono focus:outline-hidden focus:border-primary"
+                                    className="w-full px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg font-mono focus:outline-hidden focus:border-primary"
                                 />
                             </div>
 
                             <div>
-                                <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                                <label className="block font-semibold text-fg-muted mb-1">
                                     {t("Roll Number")}</label>
                                 <input
                                     type="text"
                                     value={editingStudent.roll_no}
                                     onChange={(e) => setEditingStudent({ ...editingStudent, roll_no: e.target.value })}
-                                    className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono focus:outline-hidden focus:border-primary"
+                                    className="w-full px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg font-mono focus:outline-hidden focus:border-primary"
                                 />
                             </div>
 
                             <div>
-                                <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                                <label className="block font-semibold text-fg-muted mb-1">
                                     {t("Student Type")}</label>
                                 <select
                                     value={editingStudent.student_type || 'regular'}
                                     onChange={(e) => setEditingStudent({ ...editingStudent, student_type: e.target.value })}
-                                    className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer"
+                                    className="w-full px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:border-primary cursor-pointer"
                                 >
                                     <option value="regular">{t("Regular")}</option>
                                     <option value="irregular">{t("Irregular / Retake")}</option>
@@ -494,54 +494,54 @@ export default function StudentDataPage() {
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                                <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                                <label className="block font-semibold text-fg-muted mb-1">
                                     {t("Student Full Name")}</label>
                                 <input
                                     type="text"
                                     value={editingStudent.name}
                                     onChange={(e) => setEditingStudent({ ...editingStudent, name: e.target.value })}
-                                    className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                                    className="w-full px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:border-primary"
                                 />
                             </div>
 
                             <div>
-                                <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                                <label className="block font-semibold text-fg-muted mb-1">
                                     {t("Student Email")}</label>
                                 <input
                                     type="email"
                                     value={editingStudent.email}
                                     onChange={(e) => setEditingStudent({ ...editingStudent, email: e.target.value })}
-                                    className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono focus:outline-hidden focus:border-primary"
+                                    className="w-full px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg font-mono focus:outline-hidden focus:border-primary"
                                 />
                             </div>
                         </div>
 
                         <div className="pt-1">
-                            <label className="flex items-center gap-2 cursor-pointer font-medium text-slate-800 dark:text-slate-200">
+                            <label className="flex items-center gap-2 cursor-pointer font-medium text-fg">
                                 <input
                                     type="checkbox"
                                     checked={Boolean(editingStudent.is_active)}
                                     onChange={(e) => setEditingStudent({ ...editingStudent, is_active: e.target.checked })}
-                                    className="rounded border-slate-300 accent-primary w-4 h-4 cursor-pointer"
+                                    className="rounded border-border accent-primary w-4 h-4 cursor-pointer"
                                 />
                                 <span>{t("Active Student Account")}</span>
                             </label>
                         </div>
 
-                        <div className="flex justify-end gap-2.5 pt-3 border-t border-slate-200 dark:border-slate-800">
+                        <div className="flex justify-end gap-2.5 pt-3 border-t border-border">
                             <button
                                 type="button"
                                 onClick={() => {
                                     setShowEditStudentModal(false);
                                     setEditingStudent(null);
                                 }}
-                                className="px-4 py-2 border border-slate-300 dark:border-slate-700 rounded text-slate-700 dark:text-slate-300 font-semibold cursor-pointer"
+                                className="px-4 py-2 border border-border rounded text-fg-muted font-semibold cursor-pointer"
                             >
                                 {t("Cancel")}</button>
                             <button
                                 type="submit"
                                 disabled={savingStudent}
-                                className="px-5 py-2 bg-primary hover:bg-primary-dark text-white rounded font-semibold shadow-xs cursor-pointer disabled:opacity-50"
+                                className="px-5 py-2 bg-primary hover:bg-primary-dark text-light rounded font-semibold cursor-pointer disabled:opacity-50"
                             >
                                 {savingStudent ? 'Saving...' : 'Save Changes'}
                             </button>

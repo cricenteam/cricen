@@ -55,7 +55,7 @@ function ApplicantsContent() {
     const [rankInput, setRankInput] = useState<any>('');
     const [sortBy, setSortBy] = useState<any>('created_at');
     useEffect(() => {
-        fetch(`${apiBase}/staff/panel/admissions`)
+        fetch(`${apiBase}/staff-panel/admissions`)
             .then(async (res: any) => {
             if (!res.ok)
                 return { success: false };
@@ -86,7 +86,7 @@ function ApplicantsContent() {
             setLoading(true);
         try {
             const activeSearch = searchOverride !== undefined ? searchOverride : appliedSearch;
-            let url = `${apiBase}/staff/panel/admissions/applicants?status=${statusFilter}&sort_by=${sortBy}`;
+            let url = `${apiBase}/staff-panel/admissions/applicants?status=${statusFilter}&sort_by=${sortBy}`;
             if (selectedCircularId) {
                 url += `&admission_id=${selectedCircularId}`;
             }
@@ -150,7 +150,7 @@ function ApplicantsContent() {
     const handleEvaluate = async (applicantId: any, newStatus: any) => {
         setActionLoadingId(applicantId);
         try {
-            const res = await fetch(`${apiBase}/staff/panel/admissions/applicants`, {
+            const res = await fetch(`${apiBase}/staff-panel/admissions/applicants`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -178,7 +178,7 @@ function ApplicantsContent() {
     const handleIssueSingleAdmitCard = async (applicantId: any) => {
         setActionLoadingId(applicantId);
         try {
-            const res = await fetch(`${apiBase}/staff/panel/admissions/applicants`, {
+            const res = await fetch(`${apiBase}/staff-panel/admissions/applicants`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -209,7 +209,7 @@ function ApplicantsContent() {
         }
         setIssuingAdmitCards(true);
         try {
-            const res = await fetch(`${apiBase}/staff/panel/admissions/applicants`, {
+            const res = await fetch(`${apiBase}/staff-panel/admissions/applicants`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -236,7 +236,7 @@ function ApplicantsContent() {
     const handleSaveScore = async (applicantId: any) => {
         setActionLoadingId(applicantId);
         try {
-            const res = await fetch(`${apiBase}/staff/panel/admissions/applicants`, {
+            const res = await fetch(`${apiBase}/staff-panel/admissions/applicants`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -276,7 +276,7 @@ function ApplicantsContent() {
     const handleDeleteApplicant = async (applicantId: any) => {
         setActionLoadingId(applicantId);
         try {
-            const res = await fetch(`${apiBase}/staff/panel/admissions/applicants?id=${applicantId}`, {
+            const res = await fetch(`${apiBase}/staff-panel/admissions/applicants?id=${applicantId}`, {
                 method: 'DELETE'
             });
             const data = await res.json();
@@ -307,7 +307,7 @@ function ApplicantsContent() {
         }
         setPublishing(true);
         try {
-            const res = await fetch(`${apiBase}/staff/panel/admissions/results/publish`, {
+            const res = await fetch(`${apiBase}/staff-panel/admissions/results/publish`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ admission_id: targetCircularId })
@@ -379,7 +379,7 @@ function ApplicantsContent() {
     }, [applicants, statusFilter]);
     return (<div className="w-full space-y-4">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-        <Link href={tenantUrl('/staff-panel/admission-incomplete')} className="flex items-center justify-between p-3 rounded-lg border border-secondary/30 dark:border-secondary/40 bg-secondary/5 dark:bg-secondary/10 text-secondary-dark dark:text-secondary-light hover:bg-secondary/10 transition shadow-2xs group">
+        <Link href={tenantUrl('/staff-panel/admission-incomplete')} className="flex items-center justify-between p-3 rounded-lg border border-secondary/30 dark:border-secondary/40 bg-secondary/5 dark:bg-secondary/10 text-secondary-dark dark:text-secondary-light hover:bg-secondary/10 transition group">
           <div className="flex items-center gap-2.5">
             <span className="w-2 h-2 rounded-full bg-secondary animate-pulse"/>
             <div>
@@ -396,7 +396,7 @@ function ApplicantsContent() {
             {t("Manage")}{" →"}</span>
         </Link>
 
-        <Link href={tenantUrl('/staff-panel/admission-spams')} className="flex items-center justify-between p-3 rounded-lg border border-primary/30 dark:border-primary/40 bg-primary/5 dark:bg-primary/10 text-primary-dark dark:text-primary-light hover:bg-primary/10 transition shadow-2xs group">
+        <Link href={tenantUrl('/staff-panel/admission-spams')} className="flex items-center justify-between p-3 rounded-lg border border-primary/30 dark:border-primary/40 bg-primary/5 dark:bg-primary/10 text-primary-dark dark:text-primary-light hover:bg-primary/10 transition group">
           <div className="flex items-center gap-2.5">
             <span className="w-2 h-2 rounded-full bg-primary animate-pulse"/>
             <div>
@@ -417,42 +417,42 @@ function ApplicantsContent() {
 
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
         <button onClick={() => setStatusFilter('all')} className={`p-2.5 rounded border text-left transition cursor-pointer ${statusFilter === 'all'
-            ? 'bg-slate-100 dark:bg-slate-800 border-slate-400 dark:border-slate-600 ring-1 ring-slate-400'
-            : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:bg-slate-50'}`}>
-          <span className="text-[10px] text-slate-500 uppercase font-bold block">{t("All Completed")}</span>
-          <span className="text-base font-bold text-slate-900 dark:text-white font-mono">{statusCounts.all}</span>
+            ? 'bg-surface-muted bg-surface-hover border-border ring-1 ring-border'
+            : 'bg-surface border-border hover:bg-bg-subtle'}`}>
+          <span className="text-[10px] text-fg-subtle uppercase font-bold block">{t("All Completed")}</span>
+          <span className="text-base font-bold text-fg font-mono">{statusCounts.all}</span>
         </button>
 
         <button onClick={() => setStatusFilter('completed')} className={`p-2.5 rounded border text-left transition cursor-pointer ${statusFilter === 'completed'
             ? 'bg-primary/10 dark:bg-primary/20 border-primary/40 ring-1 ring-primary/40'
-            : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:bg-slate-50'}`}>
+            : 'bg-surface border-border hover:bg-bg-subtle'}`}>
           <span className="text-[10px] text-primary dark:text-primary-light uppercase font-bold block">{t("Completed")}</span>
           <span className="text-base font-bold text-primary dark:text-primary-light font-mono">{statusCounts.completed}</span>
         </button>
 
         <button onClick={() => setStatusFilter('selected')} className={`p-2.5 rounded border text-left transition cursor-pointer ${statusFilter === 'selected'
             ? 'bg-primary/15 dark:bg-primary/25 border-primary/50 ring-1 ring-primary'
-            : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:bg-slate-50'}`}>
+            : 'bg-surface border-border hover:bg-bg-subtle'}`}>
           <span className="text-[10px] text-primary-dark dark:text-primary-light uppercase font-bold block">{t("Selected")}</span>
           <span className="text-base font-bold text-primary-dark dark:text-primary-light font-mono">{statusCounts.selected}</span>
         </button>
 
         <button onClick={() => setStatusFilter('rejected')} className={`p-2.5 rounded border text-left transition cursor-pointer ${statusFilter === 'rejected'
             ? 'bg-secondary/10 dark:bg-secondary/20 border-secondary/40 ring-1 ring-secondary/50'
-            : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:bg-slate-50'}`}>
+            : 'bg-surface border-border hover:bg-bg-subtle'}`}>
           <span className="text-[10px] text-secondary dark:text-secondary-light uppercase font-bold block">{t("Rejected")}</span>
           <span className="text-base font-bold text-secondary dark:text-secondary-light font-mono">{statusCounts.rejected}</span>
         </button>
 
         <button onClick={() => setStatusFilter('enrolled')} className={`p-2.5 rounded border text-left transition cursor-pointer ${statusFilter === 'enrolled'
             ? 'bg-primary/10 dark:bg-primary/20 border-primary/40 ring-1 ring-primary/40'
-            : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:bg-slate-50'}`}>
+            : 'bg-surface border-border hover:bg-bg-subtle'}`}>
           <span className="text-[10px] text-primary dark:text-primary-light uppercase font-bold block">{t("Enrolled")}</span>
           <span className="text-base font-bold text-primary dark:text-primary-light font-mono">{statusCounts.enrolled}</span>
         </button>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs flex flex-col md:flex-row items-center justify-between gap-3">
+      <div className="bg-surface border border-border rounded p-3 flex flex-col md:flex-row items-center justify-between gap-3">
         <form onSubmit={handleSearchSubmit} className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
           <div className="flex items-center gap-1.5 flex-1 sm:w-72">
             <input type="text" placeholder={t("Search name, app no, phone...")} value={searchTerm} onChange={(e: any) => {
@@ -461,19 +461,19 @@ function ApplicantsContent() {
                 if (!val.trim() && appliedSearch) {
                     setAppliedSearch('');
                 }
-            }} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:border-primary"/>
-            <button type="submit" className="px-2.5 py-1.5 rounded text-xs font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+            }} className="w-full text-xs px-3 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-none focus:border-primary"/>
+            <button type="submit" className="px-2.5 py-1.5 rounded text-xs font-semibold border border-border text-fg-muted text-fg hover:bg-surface-muted hover:bg-surface-hover cursor-pointer">
               {t("Search")}</button>
           </div>
 
-          <select value={selectedCircularId} onChange={(e: any) => setSelectedCircularId(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none cursor-pointer">
+          <select value={selectedCircularId} onChange={(e: any) => setSelectedCircularId(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-none cursor-pointer">
             <option value="">{t("All Admission Circulars")}</option>
             {circulars.map((c: any) => (<option key={c.id} value={c.id}>
                 {c.title} ({formatTargetSummary(c)}) {c.selection_method ? `[${c.selection_method.toUpperCase()}]` : ''}
               </option>))}
           </select>
 
-          <select value={sortBy} onChange={(e: any) => setSortBy(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none cursor-pointer font-medium">
+          <select value={sortBy} onChange={(e: any) => setSortBy(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-none cursor-pointer font-medium">
             <option value="created_at">{t("Sort: Applied Date")}</option>
             <option value="merit">Sort: Merit (Past GPA / Score)</option>
             <option value="score">{t("Sort: Highest Exam Score")}</option>
@@ -481,43 +481,43 @@ function ApplicantsContent() {
         </form>
 
         <div className="flex flex-wrap items-center gap-2 w-full md:w-auto justify-end">
-          {permissions.canEdit && selectedCircular?.selection_method === 'exam' && (<button onClick={handleIssueBulkAdmitCards} disabled={issuingAdmitCards} className="px-3 py-1.5 rounded text-xs font-semibold bg-secondary hover:bg-secondary-dark text-white transition shadow-2xs cursor-pointer disabled:opacity-50" title={t("Issue admit cards to all completed applicants")}>
+          {permissions.canEdit && selectedCircular?.selection_method === 'exam' && (<button onClick={handleIssueBulkAdmitCards} disabled={issuingAdmitCards} className="px-3 py-1.5 rounded text-xs font-semibold bg-secondary hover:bg-secondary-dark text-light transition cursor-pointer disabled:opacity-50" title={t("Issue admit cards to all completed applicants")}>
               {issuingAdmitCards ? 'Issuing...' : 'Issue Admit Cards (All Completed)'}
             </button>)}
 
-          <button onClick={() => fetchApplicants(true)} title={t("Refresh list")} className="p-1.5 px-3 rounded border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition cursor-pointer">
+          <button onClick={() => fetchApplicants(true)} title={t("Refresh list")} className="p-1.5 px-3 rounded border border-border text-fg-muted hover:bg-surface-muted hover:bg-surface-hover text-xs font-semibold transition cursor-pointer">
             {t("Refresh")}</button>
 
-          <button onClick={handleDownloadExcel} className="px-3 py-1.5 rounded text-xs font-semibold border border-primary/40 bg-primary/10 text-primary dark:text-primary-light hover:bg-primary/20 transition shadow-2xs cursor-pointer" title={t("Download full applicants data as Excel sheet (.xlsx)")}>
+          <button onClick={handleDownloadExcel} className="px-3 py-1.5 rounded text-xs font-semibold border border-primary/40 bg-primary/10 text-primary dark:text-primary-light hover:bg-primary/20 transition cursor-pointer" title={t("Download full applicants data as Excel sheet (.xlsx)")}>
             {t("Download Excel Sheet")}</button>
 
-          {permissions.canEdit && (<button onClick={handlePublishResults} disabled={publishing} className="px-3.5 py-1.5 rounded text-xs font-bold bg-primary hover:bg-primary-dark text-white transition shadow-2xs cursor-pointer disabled:opacity-50" title={t("Publish results and register selected students into student portal")}>
+          {permissions.canEdit && (<button onClick={handlePublishResults} disabled={publishing} className="px-3.5 py-1.5 rounded text-xs font-bold bg-primary hover:bg-primary-dark text-light transition cursor-pointer disabled:opacity-50" title={t("Publish results and register selected students into student portal")}>
               {publishing ? 'Publishing & Enrolling...' : 'Publish Results'}
             </button>)}
         </div>
       </div>
 
       {selectedCircular?.selection_method === 'exam' && (<div className="p-3 bg-secondary/10 dark:bg-secondary/15 border border-secondary/30 dark:border-secondary/40 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-          <div className="text-slate-800 dark:text-slate-200">
+          <div className="text-fg">
             <strong>{t("Exam-based intake active")}</strong> {t("for")}{" '"}{selectedCircular.title}{"'. "}{t("Class Capacity")}{":"}{' '}<strong>{selectedCircular.capacity}</strong>.
             {selectedCircular.admission_exam_date && (<span className="ml-2 font-mono text-[11px] text-secondary dark:text-secondary-light">
                 {t("Exam Date")}{":"}{' '}{new Date(selectedCircular.admission_exam_date).toLocaleDateString()}
               </span>)}
           </div>
           <div className="flex items-center gap-2">
-            <Link href={tenantUrl(`/staff-panel/admission-exam-marks-upload?admission_id=${selectedCircularId}`)} className="px-2.5 py-1 bg-white dark:bg-slate-800 border border-secondary/40 text-secondary dark:text-secondary-light rounded font-semibold hover:bg-secondary/10 transition">
+            <Link href={tenantUrl(`/staff-panel/admission-exam-marks-upload?admission_id=${selectedCircularId}`)} className="px-2.5 py-1 bg-surface bg-surface-hover border border-secondary/40 text-secondary dark:text-secondary-light rounded font-semibold hover:bg-secondary/10 transition">
               Upload Exam Marks (.xlsx)
             </Link>
-            <Link href={tenantUrl(`/staff-panel/admission-exam-marks-process?admission_id=${selectedCircularId}`)} className="px-2.5 py-1 bg-secondary hover:bg-secondary-dark text-white rounded font-semibold transition">
+            <Link href={tenantUrl(`/staff-panel/admission-exam-marks-process?admission_id=${selectedCircularId}`)} className="px-2.5 py-1 bg-secondary hover:bg-secondary-dark text-light rounded font-semibold transition">
               {t("Process & Auto-Select by Seats")}</Link>
           </div>
         </div>)}
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded shadow-2xs overflow-hidden">
+      <div className="bg-surface border border-border rounded overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs whitespace-nowrap">
             <thead>
-              <tr className="bg-slate-50/75 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold uppercase text-[10px] tracking-wider">
+              <tr className="bg-bg-subtle bg-surface-hover border-b border-border text-fg-subtle font-semibold uppercase text-[10px] tracking-wider">
                 <th className="py-2.5 px-3">{t("Tracking No")}</th>
                 <th className="py-2.5 px-3">{t("Exam Roll")}</th>
                 <th className="py-2.5 px-3">{t("Candidate Name")}</th>
@@ -531,11 +531,11 @@ function ApplicantsContent() {
                 <th className="py-2.5 px-3">{t("Status")}</th>
                 <th className="py-2.5 px-3">{t("Admit Card")}</th>
                 <th className="py-2.5 px-3">{t("Score & Rank")}</th>
-                <th className="py-2.5 px-3 text-right sticky right-0 bg-slate-50 dark:bg-slate-800 border-l border-slate-200 dark:border-slate-700 shadow-xs">
+                <th className="py-2.5 px-3 text-right sticky right-0 bg-bg-subtle bg-surface-hover border-l border-border">
                   {t("Actions")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+            <tbody className="divide-y divide-border">
               {loading ? (<tr>
                   <td colSpan={14} className="py-12 text-center">
                     <div className="flex justify-center items-center">
@@ -543,11 +543,11 @@ function ApplicantsContent() {
                     </div>
                   </td>
                 </tr>) : filteredApplicants.length === 0 ? (<tr>
-                  <td colSpan={14} className="py-12 text-center text-slate-400">
-                    <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
+                  <td colSpan={14} className="py-12 text-center text-fg-subtle">
+                    <span className="text-xs font-medium text-fg-muted text-fg-subtle">
                       {t("No applicant records found in")}{" '"}{statusFilter.toUpperCase()}{"' "}{t("status")}</span>
                   </td>
-                </tr>) : (filteredApplicants.map((app: any) => (<tr key={app.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
+                </tr>) : (filteredApplicants.map((app: any) => (<tr key={app.id} className="hover:bg-bg-subtle hover:bg-surface-hover transition-colors">
                     <td className="py-2.5 px-3 font-mono font-bold text-primary dark:text-primary-light">
                       {app.application_no}
                     </td>
@@ -556,40 +556,40 @@ function ApplicantsContent() {
                       {app.exam_roll || app.roll_no || '-'}
                     </td>
 
-                    <td className="py-2.5 px-3 font-semibold text-slate-900 dark:text-white">
+                    <td className="py-2.5 px-3 font-semibold text-fg">
                       {app.applicant_name}
                     </td>
 
                     <td className="py-2 px-3">
                       {app.photo_url ? (<a href={app.photo_url} target="_blank" rel="noreferrer" title={t("View photo")}>
-                          <Image src={app.photo_url} alt="Photo" width={36} height={36} className="w-9 h-9 rounded object-cover border border-slate-200 dark:border-slate-700 hover:scale-125 transition-transform"/>
-                        </a>) : (<span className="text-[10px] text-slate-400 italic">{t("No Photo")}</span>)}
+                          <Image src={app.photo_url} alt="Photo" width={36} height={36} className="w-9 h-9 rounded object-cover border border-border hover:scale-125 transition-transform"/>
+                        </a>) : (<span className="text-[10px] text-fg-subtle italic">{t("No Photo")}</span>)}
                     </td>
 
                     <td className="py-2 px-3">
                       {app.signature_url ? (<a href={app.signature_url} target="_blank" rel="noreferrer" title={t("View signature")}>
-                          <Image src={app.signature_url} alt="Signature" width={80} height={24} className="h-6 max-w-[80px] object-contain border border-slate-200 dark:border-slate-700 bg-white p-0.5 rounded hover:scale-125 transition-transform"/>
-                        </a>) : (<span className="text-[10px] text-slate-400 italic">{t("No Sig")}</span>)}
+                          <Image src={app.signature_url} alt="Signature" width={80} height={24} className="h-6 max-w-[80px] object-contain border border-border bg-surface p-0.5 rounded hover:scale-125 transition-transform"/>
+                        </a>) : (<span className="text-[10px] text-fg-subtle italic">{t("No Sig")}</span>)}
                     </td>
 
-                    <td className="py-2.5 px-3 font-mono text-[11px] text-slate-600 dark:text-slate-300">
+                    <td className="py-2.5 px-3 font-mono text-[11px] text-fg-muted">
                       {app.email}
                     </td>
 
-                    <td className="py-2.5 px-3 font-mono text-[11px] text-slate-700 dark:text-slate-300">
+                    <td className="py-2.5 px-3 font-mono text-[11px] text-fg-muted">
                       {app.phone}
                     </td>
 
-                    <td className="py-2.5 px-3 text-slate-700 dark:text-slate-300 font-medium">
+                    <td className="py-2.5 px-3 text-fg-muted font-medium">
                       <span>{app.circular_title || 'Circular'}</span>
-                      <span className="text-slate-400 text-[10px] block">{formatTargetSummary(app)}</span>
+                      <span className="text-fg-subtle text-[10px] block">{formatTargetSummary(app)}</span>
                     </td>
 
-                    <td className="py-2.5 px-3 text-slate-700 dark:text-slate-300">
-                      <span className="font-semibold text-slate-900 dark:text-white">
+                    <td className="py-2.5 px-3 text-fg-muted">
+                      <span className="font-semibold text-fg">
                         {app.last_class || 'N/A'}
                       </span>
-                      <span className="text-slate-400 text-[10px] block font-mono">
+                      <span className="text-fg-subtle text-[10px] block font-mono">
                         {t("GPA")}{":"}{' '}{app.last_class_grade !== null && app.last_class_grade !== undefined ? app.last_class_grade : app.previous_gpa || 'N/A'}
                       </span>
                     </td>
@@ -606,31 +606,31 @@ function ApplicantsContent() {
                       <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${app.status === 'completed'
                 ? 'bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary-light border border-primary/30'
                 : app.status === 'selected' || app.status === 'accepted'
-                    ? 'bg-primary text-white border border-primary'
+                    ? 'bg-primary text-light border border-primary'
                     : app.status === 'enrolled'
                         ? 'bg-primary/15 text-primary-dark dark:bg-primary/25 dark:text-primary-light border border-primary/40'
                         : app.status === 'rejected'
                             ? 'bg-secondary/10 text-secondary-dark dark:bg-secondary/20 dark:text-secondary-light border border-secondary/30'
                             : app.status === 'paid'
                                 ? 'bg-secondary/15 text-secondary dark:bg-secondary/25 dark:text-secondary-light border border-secondary/40'
-                                : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700'}`}>
+                                : 'bg-surface-muted text-fg-muted bg-surface-hover border border-border'}`}>
                         {app.status || 'incomplete'}
                       </span>
                     </td>
 
                     <td className="py-2.5 px-3">
                       {app.selection_method === 'exam' ? (app.is_admit_card_issued ? (<span className="px-2 py-0.5 rounded text-[10px] font-bold bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary-light">
-                            {t("Issued")}</span>) : app.status === 'completed' ? (permissions.canEdit ? (<button onClick={() => handleIssueSingleAdmitCard(app.id)} disabled={actionLoadingId === app.id} className="px-2 py-0.5 rounded text-[10px] font-bold bg-secondary hover:bg-secondary-dark text-white cursor-pointer">
-                            {t("Issue Card")}</button>) : (<span className="text-[10px] text-slate-400">{t("Pending Issue")}</span>)) : (<span className="text-[10px] text-slate-400">{t("Needs Completion")}</span>)) : (<span className="text-[10px] text-slate-400">N/A (Non-Exam)</span>)}
+                            {t("Issued")}</span>) : app.status === 'completed' ? (permissions.canEdit ? (<button onClick={() => handleIssueSingleAdmitCard(app.id)} disabled={actionLoadingId === app.id} className="px-2 py-0.5 rounded text-[10px] font-bold bg-secondary hover:bg-secondary-dark text-light cursor-pointer">
+                            {t("Issue Card")}</button>) : (<span className="text-[10px] text-fg-subtle">{t("Pending Issue")}</span>)) : (<span className="text-[10px] text-fg-subtle">{t("Needs Completion")}</span>)) : (<span className="text-[10px] text-fg-subtle">N/A (Non-Exam)</span>)}
                     </td>
 
                     <td className="py-2.5 px-3 font-mono text-[11px]">
                       {editingScoreId === app.id && permissions.canEdit ? (<div className="flex items-center gap-1">
-                          <input type="number" step="0.1" value={scoreInput} onChange={(e: any) => setScoreInput(e.target.value)} className="w-14 px-1 py-0.5 border border-slate-300 dark:border-slate-700 rounded text-xs"/>
-                          <input type="number" value={rankInput} onChange={(e: any) => setRankInput(e.target.value)} className="w-12 px-1 py-0.5 border border-slate-300 dark:border-slate-700 rounded text-xs"/>
+                          <input type="number" step="0.1" value={scoreInput} onChange={(e: any) => setScoreInput(e.target.value)} className="w-14 px-1 py-0.5 border border-border rounded text-xs"/>
+                          <input type="number" value={rankInput} onChange={(e: any) => setRankInput(e.target.value)} className="w-12 px-1 py-0.5 border border-border rounded text-xs"/>
                           <button onClick={() => handleSaveScore(app.id)} className="px-1.5 py-0.5 text-xs text-primary bg-primary/10 hover:bg-primary/20 rounded cursor-pointer font-medium">
                             {t("Save")}</button>
-                          <button onClick={() => setEditingScoreId(null)} className="px-1.5 py-0.5 text-xs text-slate-600 hover:bg-slate-100 rounded cursor-pointer font-medium">
+                          <button onClick={() => setEditingScoreId(null)} className="px-1.5 py-0.5 text-xs text-fg-muted hover:bg-surface-muted rounded cursor-pointer font-medium">
                             X
                           </button>
                         </div>) : (<div onClick={() => {
@@ -639,26 +639,26 @@ function ApplicantsContent() {
                     setEditingScoreId(app.id);
                     setScoreInput(app.score !== null ? String(app.score) : '');
                     setRankInput(app.merit_position !== null ? String(app.merit_position) : '');
-                }} className={`${permissions.canEdit ? 'cursor-pointer hover:underline' : ''} text-slate-700 dark:text-slate-300 flex items-center gap-1.5`} title={permissions.canEdit ? 'Click to edit Score / Rank' : 'Merit score'}>
+                }} className={`${permissions.canEdit ? 'cursor-pointer hover:underline' : ''}text-fg-muted flex items-center gap-1.5`} title={permissions.canEdit ? 'Click to edit Score / Rank' : 'Merit score'}>
                           <span>{app.score !== null ? `${parseFloat(app.score).toFixed(2)} pts` : '-'}</span>
                           {app.merit_position && (<span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-secondary/15 text-secondary dark:bg-secondary/25 dark:text-secondary-light">
                               #{app.merit_position}
                             </span>)}
-                          {permissions.canEdit && <FiEdit2 className="w-3 h-3 text-slate-400"/>}
+                          {permissions.canEdit && <FiEdit2 className="w-3 h-3 text-fg-subtle"/>}
                         </div>)}
                     </td>
 
-                    <td className="py-2.5 px-3 text-right sticky right-0 bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-700 shadow-xs">
+                    <td className="py-2.5 px-3 text-right sticky right-0 bg-surface border-l border-border">
                       <div className="flex items-center justify-end gap-1.5">
                         {permissions.canEdit && (<>
-                            <button onClick={() => handleEvaluate(app.id, 'selected')} disabled={actionLoadingId === app.id || app.status === 'selected' || app.status === 'enrolled'} className="px-2.5 py-1 bg-primary hover:bg-primary-dark text-white rounded text-[11px] font-semibold transition cursor-pointer disabled:opacity-40" title={t("Select candidate")}>
+                            <button onClick={() => handleEvaluate(app.id, 'selected')} disabled={actionLoadingId === app.id || app.status === 'selected' || app.status === 'enrolled'} className="px-2.5 py-1 bg-primary hover:bg-primary-dark text-light rounded text-[11px] font-semibold transition cursor-pointer disabled:opacity-40" title={t("Select candidate")}>
                               {t("Select")}</button>
 
-                            <button onClick={() => handleEvaluate(app.id, 'rejected')} disabled={actionLoadingId === app.id || app.status === 'rejected'} className="px-2.5 py-1 bg-secondary hover:bg-secondary-dark text-white rounded text-[11px] font-semibold transition cursor-pointer disabled:opacity-40" title={t("Reject candidate")}>
+                            <button onClick={() => handleEvaluate(app.id, 'rejected')} disabled={actionLoadingId === app.id || app.status === 'rejected'} className="px-2.5 py-1 bg-secondary hover:bg-secondary-dark text-light rounded text-[11px] font-semibold transition cursor-pointer disabled:opacity-40" title={t("Reject candidate")}>
                               {t("Reject")}</button>
                           </>)}
 
-                        {permissions.canDelete && (<button onClick={() => handleDeleteApplicant(app.id)} disabled={actionLoadingId === app.id} className="p-1 text-slate-400 hover:text-secondary transition cursor-pointer" title={t("Delete applicant record")}>
+                        {permissions.canDelete && (<button onClick={() => handleDeleteApplicant(app.id)} disabled={actionLoadingId === app.id} className="p-1 text-fg-subtle hover:text-secondary transition cursor-pointer" title={t("Delete applicant record")}>
                             <FiTrash2 className="w-3.5 h-3.5"/>
                           </button>)}
                       </div>

@@ -77,50 +77,50 @@ const HistoryForm = ({ initialData, onSuccess, onCancel, onDelete }: any) => {
     };
     return (<form onSubmit={handleSubmit} className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
-        <h2 className="text-base font-bold text-slate-800 flex items-center gap-2">
+        <h2 className="text-base font-bold text-fg flex items-center gap-2">
           {initialData?.id ? (<>
               <FiClock className="text-primary"/> Edit History Milestone
             </>) : (<>
               <FiPlusCircle className="text-primary"/> Add History Milestone
             </>)}
         </h2>
-        <p className="text-xs text-slate-500 font-medium">
+        <p className="text-xs text-fg-subtle font-medium">
           {t("Fill in the details below to record an institutional milestone or historical event.")}</p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="flex flex-col gap-1.5 sm:col-span-1">
-          <label className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
+          <label className="text-xs font-bold text-fg-subtle uppercase tracking-wider flex items-center gap-1">
             <FiCalendar className="text-primary"/> {t("Milestone Date")}{" *"}</label>
-          <input type="date" required value={date} onChange={(e: any) => setDate(e.target.value)} disabled={submitting} className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 outline-none focus:bg-white focus:border-primary font-semibold transition-colors"/>
+          <input type="date" required value={date} onChange={(e: any) => setDate(e.target.value)} disabled={submitting} className="w-full px-3.5 py-2.5 bg-bg-subtle border border-border rounded-xl text-sm text-fg outline-none focus:bg-surface focus:border-primary font-semibold transition-colors"/>
         </div>
 
         <div className="flex flex-col gap-1.5 sm:col-span-2">
-          <label className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
+          <label className="text-xs font-bold text-fg-subtle uppercase tracking-wider flex items-center gap-1">
             <FiBookOpen className="text-primary"/> {t("Milestone Title")}{" *"}</label>
-          <input type="text" required value={title} onChange={(e: any) => setTitle(e.target.value)} disabled={submitting} className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 outline-none focus:bg-white focus:border-primary font-medium transition-colors"/>
+          <input type="text" required value={title} onChange={(e: any) => setTitle(e.target.value)} disabled={submitting} className="w-full px-3.5 py-2.5 bg-bg-subtle border border-border rounded-xl text-sm text-fg outline-none focus:bg-surface focus:border-primary font-medium transition-colors"/>
         </div>
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <label className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
+        <label className="text-xs font-bold text-fg-subtle uppercase tracking-wider flex items-center gap-1">
           <FiBookOpen className="text-primary"/> {t("Description Details")}{" *"}</label>
         <TiptapEditor value={description} onChange={setDescription}/>
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <label className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
+        <label className="text-xs font-bold text-fg-subtle uppercase tracking-wider flex items-center gap-1">
           <FiInfo className="text-primary"/> Additional Info / Highlights (infor)
         </label>
-        <textarea rows={3} value={infor} onChange={(e: any) => setInfor(e.target.value)} disabled={submitting} className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 outline-none focus:bg-white focus:border-primary leading-relaxed font-medium transition-colors resize-none"/>
+        <textarea rows={3} value={infor} onChange={(e: any) => setInfor(e.target.value)} disabled={submitting} className="w-full px-3.5 py-2.5 bg-bg-subtle border border-border rounded-xl text-sm text-fg outline-none focus:bg-surface focus:border-primary leading-relaxed font-medium transition-colors resize-none"/>
       </div>
 
-      <div className="flex justify-end items-center gap-3 pt-3 border-t border-slate-100">
-        {onDelete && initialData?.id && (<button type="button" onClick={onDelete} disabled={submitting} className="mr-auto px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5">
+      <div className="flex justify-end items-center gap-3 pt-3 border-t border-border">
+        {onDelete && initialData?.id && (<button type="button" onClick={onDelete} disabled={submitting} className="mr-auto px-4 py-2.5 bg-primary-soft hover:bg-primary-soft text-primary rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5">
             <FiTrash2 className="text-sm"/> {t("Delete Milestone")}</button>)}
-        {onCancel && (<button type="button" onClick={onCancel} disabled={submitting} className="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-all cursor-pointer">
+        {onCancel && (<button type="button" onClick={onCancel} disabled={submitting} className="px-5 py-2.5 bg-surface-muted hover:bg-surface-muted text-fg-muted text-xs font-bold rounded-xl transition-all cursor-pointer">
             {t("Cancel")}</button>)}
-        <button type="submit" disabled={submitting} className="px-6 py-2.5 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-indigo-200 cursor-pointer disabled:opacity-50 flex items-center gap-1.5">
+        <button type="submit" disabled={submitting} className="px-6 py-2.5 bg-primary hover:bg-primary-dark text-light rounded-xl text-xs font-bold transition-all shadow-indigo-200 cursor-pointer disabled:opacity-50 flex items-center gap-1.5">
           {submitting ? (<div className="loader loader-sm loader-white"/>) : (<>
               <FiSave className="text-sm"/>
               {initialData?.id ? 'Update History' : 'Save History Record'}

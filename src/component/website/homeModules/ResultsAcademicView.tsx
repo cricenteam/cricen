@@ -84,48 +84,48 @@ function AcademicResultsContent() {
             fetchResults(regNo, newExamId);
         }
     };
-    return (<div className="w-full min-h-[calc(100vh-120px)] bg-slate-50 dark:bg-slate-950 py-10 sm:py-16 px-4 sm:px-6 lg:px-8 transition-colors overflow-hidden">
+    return (<div className="w-full min-h-[calc(100vh-120px)] bg-bg-subtle bg-surface py-10 sm:py-16 px-4 sm:px-6 lg:px-8 transition-colors overflow-hidden">
       <div className="w-full max-w-5xl mx-auto space-y-8 sm:space-y-10">
         
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-5">
           <div className="flex items-center gap-2">
-            <Link href="/results" className="text-xs font-semibold text-slate-500 hover:text-primary transition">
+            <Link href="/results" className="text-xs font-semibold text-fg-subtle hover:text-primary transition">
               {t("Results Hub")}</Link>
-            <span className="text-slate-300 dark:text-slate-700">/</span>
+            <span className="text-fg-muted">/</span>
             <span className="text-xs font-semibold text-primary">{t("Academic Results")}</span>
           </div>
 
-          <div className="inline-flex rounded-xl bg-slate-200/60 dark:bg-slate-800/60 p-1 text-xs">
-            <Link href="/results/admission" className="px-3.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition font-medium">
+          <div className="inline-flex rounded-xl bg-surface-muted bg-surface-hover p-1 text-xs">
+            <Link href="/results/admission" className="px-3.5 py-1.5 rounded-lg text-fg-muted text-fg-subtle hover:text-fg transition font-medium">
               {t("Admission Results")}</Link>
-            <span className="px-3.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 font-semibold text-primary shadow-xs">
+            <span className="px-3.5 py-1.5 rounded-lg bg-surface font-semibold text-primary">
               {t("Academic Results")}</span>
           </div>
         </div>
 
-        <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="flex flex-col items-start gap-2 border-b border-slate-200 dark:border-slate-800 pb-8">
+        <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="flex flex-col items-start gap-2 border-b border-border pb-8">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold tracking-widest uppercase bg-primary/10 text-primary border border-primary/20">
             <FiBookOpen className="w-3.5 h-3.5"/> {t("Examination Registry")}</div>
-          <h1 className="font-serif font-normal text-3xl sm:text-4xl lg:text-5xl text-slate-900 dark:text-white tracking-tight">
+          <h1 className="font-serif font-normal text-3xl sm:text-4xl lg:text-5xl text-fg tracking-tight">
             {t("Academic Examination Results")}</h1>
-          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-2xl font-light">
+          <p className="text-sm sm:text-base text-fg-muted text-fg-subtle max-w-2xl font-light">
             {t("Search individual student academic transcripts, subject performance breakdowns, and print official marksheet documentation.")}</p>
         </motion.div>
 
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: 0.1 }} className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xs border border-slate-200/80 dark:border-slate-800/80 p-6 sm:p-8 rounded-3xl shadow-xs">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: 0.1 }} className="bg-surface/80 bg-surface backdrop-blur-xs border border-border p-6 sm:p-8 rounded-3xl">
           <form onSubmit={handleSearchSubmit} className="space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-fg-muted mb-1.5">
                   {t("Student Registration Number")}{" *"}</label>
-                <input type="text" required value={regNo} onChange={(e: any) => setRegNo(e.target.value)} className="input-style w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-mono"/>
+                <input type="text" required value={regNo} onChange={(e: any) => setRegNo(e.target.value)} className="input-style w-full px-4 py-2.5 text-sm rounded-xl border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-mono"/>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-fg-muted mb-1.5">
                   {t("Examination Term")}{" *"}</label>
-                <select value={selectedExamId} onChange={handleExamChange} className="input-style w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all cursor-pointer">
+                <select value={selectedExamId} onChange={handleExamChange} className="input-style w-full px-4 py-2.5 text-sm rounded-xl border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all cursor-pointer">
                   {publishedExams.length === 0 ? (<option value="">{t("No Published Exams Available")}</option>) : (publishedExams.map((ex: any) => (<option key={ex.id} value={ex.id}>
                         {ex.name} {ex.class_name ? `(${ex.class_name})` : ex.term ? `(${ex.term})` : ''}
                       </option>)))}
@@ -134,7 +134,7 @@ function AcademicResultsContent() {
             </div>
 
             <div className="flex justify-end pt-2">
-              <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} type="submit" disabled={loading} className="px-6 py-2.5 bg-primary hover:bg-primary-dark text-white rounded-xl text-sm font-semibold transition-all shadow-xs hover:shadow-md cursor-pointer disabled:opacity-60 flex items-center gap-2">
+              <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} type="submit" disabled={loading} className="px-6 py-2.5 bg-primary hover:bg-primary-dark text-light rounded-xl text-sm font-semibold transition-all cursor-pointer disabled:opacity-60 flex items-center gap-2">
                 <FiSearch className="w-4 h-4"/>
                 <span>{loading ? 'Searching Records...' : 'Query Student Record'}</span>
               </motion.button>
@@ -142,23 +142,23 @@ function AcademicResultsContent() {
           </form>
         </motion.div>
 
-        {loading ? (<div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xs border border-slate-200/80 dark:border-slate-800/80 p-12 rounded-3xl text-center shadow-xs">
-            <span className="text-sm font-medium text-slate-500 dark:text-slate-400 animate-pulse">
+        {loading ? (<div className="bg-surface/80 bg-surface backdrop-blur-xs border border-border p-12 rounded-3xl text-center">
+            <span className="text-sm font-medium text-fg-subtle animate-pulse">
               {t("Compiling individual student evaluation record...")}</span>
           </div>) : data?.student ? (<div className="space-y-6 sm:space-y-8">
             
-            <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xs border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 shadow-xs">
+            <div className="bg-surface/80 bg-surface backdrop-blur-xs border border-border rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
               <div>
                 <span className="text-[10px] font-semibold uppercase tracking-wider text-primary block mb-1">
                   {t("Verified Student Dossier")}</span>
-                <h2 className="font-serif text-2xl sm:text-3xl font-normal text-slate-900 dark:text-white">
+                <h2 className="font-serif text-2xl sm:text-3xl font-normal text-fg">
                   {data.student.name}
                 </h2>
-                <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-2">
-                  <span>{t("Reg")}{":"}{' '}<strong className="text-slate-900 dark:text-white font-mono font-medium">{data.student.registration_number || data.student.registration_no}</strong></span>
-                  <span>{t("Class")}{":"}{' '}<strong className="text-slate-900 dark:text-white font-medium">{data.student.class_name}</strong> {data.student.section_name ? `(${data.student.section_name})` : ''}</span>
-                  <span>{t("Roll")}{":"}{' '}<strong className="text-slate-900 dark:text-white font-mono font-medium">{data.student.roll || data.student.roll_no || 'N/A'}</strong></span>
-                  {data.student.session_name && <span>{t("Session")}{":"}{' '}<strong className="text-slate-900 dark:text-white font-medium">{data.student.session_name}</strong></span>}
+                <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs sm:text-sm text-fg-muted text-fg-subtle mt-2">
+                  <span>{t("Reg")}{":"}{' '}<strong className="text-fg font-mono font-medium">{data.student.registration_number || data.student.registration_no}</strong></span>
+                  <span>{t("Class")}{":"}{' '}<strong className="text-fg font-medium">{data.student.class_name}</strong> {data.student.section_name ? `(${data.student.section_name})` : ''}</span>
+                  <span>{t("Roll")}{":"}{' '}<strong className="text-fg font-mono font-medium">{data.student.roll || data.student.roll_no || 'N/A'}</strong></span>
+                  {data.student.session_name && <span>{t("Session")}{":"}{' '}<strong className="text-fg font-medium">{data.student.session_name}</strong></span>}
                 </div>
               </div>
 
@@ -167,74 +167,74 @@ function AcademicResultsContent() {
                     exam: data.selectedResult.exam,
                     result: data.selectedResult.result,
                     marks: data.selectedResult.marks || []
-                })} className="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-900 rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-xs cursor-pointer shrink-0 flex items-center gap-2">
+                })} className="px-5 py-2.5 bg-primary hover:bg-primary-dark hover:bg-surface text-light text-fg rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer shrink-0 flex items-center gap-2">
                   <FiPrinter className="w-4 h-4"/>
                   <span>{t("Print Official Marksheet")}</span>
                 </button>)}
             </div>
 
             {data.selectedResult?.result && (<div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
-                <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xs border border-slate-200/80 dark:border-slate-800/80 p-4 sm:p-5 rounded-2xl shadow-xs">
-                  <span className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">
+                <div className="bg-surface/80 bg-surface backdrop-blur-xs border border-border p-4 sm:p-5 rounded-2xl">
+                  <span className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider block">
                     {t("Total Marks")}</span>
-                  <span className="font-serif text-2xl font-normal text-slate-900 dark:text-white mt-1 block">
+                  <span className="font-serif text-2xl font-normal text-fg mt-1 block">
                     {data.selectedResult.result.total_marks || data.selectedResult.result.obtained_marks || 0}
                   </span>
                 </div>
 
-                <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xs border border-slate-200/80 dark:border-slate-800/80 p-4 sm:p-5 rounded-2xl shadow-xs">
-                  <span className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">
+                <div className="bg-surface/80 bg-surface backdrop-blur-xs border border-border p-4 sm:p-5 rounded-2xl">
+                  <span className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider block">
                     {t("GPA Score")}</span>
                   <span className="font-serif text-2xl font-normal text-primary mt-1 block">
                     {Number(data.selectedResult.result.gpa || 0).toFixed(2)}
                   </span>
                 </div>
 
-                <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xs border border-slate-200/80 dark:border-slate-800/80 p-4 sm:p-5 rounded-2xl shadow-xs">
-                  <span className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">
+                <div className="bg-surface/80 bg-surface backdrop-blur-xs border border-border p-4 sm:p-5 rounded-2xl">
+                  <span className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider block">
                     {t("Letter Grade")}</span>
-                  <span className="font-serif text-2xl font-normal text-slate-900 dark:text-white mt-1 block">
+                  <span className="font-serif text-2xl font-normal text-fg mt-1 block">
                     {data.selectedResult.result.grade || data.selectedResult.result.grade_name || 'F'}
                   </span>
                 </div>
 
-                <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xs border border-slate-200/80 dark:border-slate-800/80 p-4 sm:p-5 rounded-2xl shadow-xs">
-                  <span className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">
+                <div className="bg-surface/80 bg-surface backdrop-blur-xs border border-border p-4 sm:p-5 rounded-2xl">
+                  <span className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider block">
                     {t("Merit Position")}</span>
-                  <span className="font-serif text-2xl font-normal text-slate-900 dark:text-white mt-1 block">
+                  <span className="font-serif text-2xl font-normal text-fg mt-1 block">
                     {data.selectedResult.result.merit_rank ? `#${data.selectedResult.result.merit_rank}` : '—'}
                   </span>
                 </div>
 
-                <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xs border border-slate-200/80 dark:border-slate-800/80 p-4 sm:p-5 rounded-2xl shadow-xs col-span-2 sm:col-span-1">
-                  <span className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">
+                <div className="bg-surface/80 bg-surface backdrop-blur-xs border border-border p-4 sm:p-5 rounded-2xl col-span-2 sm:col-span-1">
+                  <span className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider block">
                     {t("Result Status")}</span>
                   <span className="mt-1.5 block">
-                    {data.selectedResult.result.status === 'Pass' || data.selectedResult.result.result_status === 'passed' || Number(data.selectedResult.result.gpa) >= 2 ? (<span className="inline-flex items-center text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-full">
-                        {t("PASSED")}</span>) : (<span className="inline-flex items-center text-xs font-semibold text-rose-600 dark:text-rose-400 border border-rose-500/20 bg-rose-500/10 px-2.5 py-0.5 rounded-full">
+                    {data.selectedResult.result.status === 'Pass' || data.selectedResult.result.result_status === 'passed' || Number(data.selectedResult.result.gpa) >= 2 ? (<span className="inline-flex items-center text-xs font-semibold text-secondary bg-secondary border border-secondary-border px-2.5 py-0.5 rounded-full">
+                        {t("PASSED")}</span>) : (<span className="inline-flex items-center text-xs font-semibold text-primary border border-primary-border bg-primary px-2.5 py-0.5 rounded-full">
                         {t("FAILED")}</span>)}
                   </span>
                 </div>
               </div>)}
 
-            <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xs border border-slate-200/80 dark:border-slate-800/80 rounded-3xl shadow-xs overflow-hidden">
-              <div className="p-5 sm:p-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div className="bg-surface/80 bg-surface backdrop-blur-xs border border-border rounded-3xl overflow-hidden">
+              <div className="p-5 sm:p-6 border-b border-border flex items-center justify-between">
                 <div>
-                  <h3 className="font-serif text-lg font-normal text-slate-900 dark:text-white">
+                  <h3 className="font-serif text-lg font-normal text-fg">
                     {t("Individual Subject Performance")}</h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  <p className="text-xs text-fg-subtle mt-0.5">
                     {t("Official score breakdown for")}{' '}{data.selectedResult?.exam?.name || 'Selected Term Exam'}
                   </p>
                 </div>
-                {data.selectedResult?.marks && (<span className="text-xs font-mono text-slate-400">
+                {data.selectedResult?.marks && (<span className="text-xs font-mono text-fg-subtle">
                     {data.selectedResult.marks.length} {t("Subjects Evaluated")}</span>)}
               </div>
 
-              {!data.selectedResult?.marks || data.selectedResult.marks.length === 0 ? (<div className="p-8 text-center text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              {!data.selectedResult?.marks || data.selectedResult.marks.length === 0 ? (<div className="p-8 text-center text-xs sm:text-sm text-fg-subtle">
                   {t("No individual subject scores recorded for this evaluation.")}</div>) : (<div className="overflow-x-auto">
                   <table className="w-full text-left text-xs sm:text-sm">
                     <thead>
-                      <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400">
+                      <tr className="border-b border-border bg-bg-subtle bg-surface-hover text-fg-subtle">
                         <th className="px-5 py-3 font-semibold uppercase tracking-wider text-[11px]">{t("Subject")}</th>
                         <th className="px-5 py-3 font-semibold uppercase tracking-wider text-[11px] text-center">{t("Code")}</th>
                         <th className="px-5 py-3 font-semibold uppercase tracking-wider text-[11px] text-right">{t("Full Marks")}</th>
@@ -242,15 +242,15 @@ function AcademicResultsContent() {
                         <th className="px-5 py-3 font-semibold uppercase tracking-wider text-[11px] text-center">{t("Grade")}</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-800 dark:text-slate-200">
-                      {data.selectedResult.marks.map((m: any) => (<tr key={m.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition-colors">
-                          <td className="px-5 py-3.5 font-medium text-slate-900 dark:text-white">{m.subject_name}</td>
-                          <td className="px-5 py-3.5 text-center text-slate-500 dark:text-slate-400 font-mono">{m.subject_code || '—'}</td>
+                    <tbody className="divide-y divide-border text-fg">
+                      {data.selectedResult.marks.map((m: any) => (<tr key={m.id} className="hover:bg-bg-subtle hover:bg-surface-hover transition-colors">
+                          <td className="px-5 py-3.5 font-medium text-fg">{m.subject_name}</td>
+                          <td className="px-5 py-3.5 text-center text-fg-subtle font-mono">{m.subject_code || '—'}</td>
                           <td className="px-5 py-3.5 text-right font-mono">{parseFloat(m.total_marks || m.full_marks || 100).toFixed(0)}</td>
-                          <td className="px-5 py-3.5 text-right font-mono font-bold text-slate-900 dark:text-white">{parseFloat(m.marks_obtained || 0).toFixed(2)}</td>
+                          <td className="px-5 py-3.5 text-right font-mono font-bold text-fg">{parseFloat(m.marks_obtained || 0).toFixed(2)}</td>
                           <td className="px-5 py-3.5 text-center">
                             <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${(m.letter_grade || m.grade_name) === 'F'
-                        ? 'bg-rose-500/10 text-rose-600 border border-rose-500/20'
+                        ? 'bg-primary text-primary border border-primary-border'
                         : 'bg-primary/10 text-primary border border-primary/20'}`}>
                               {m.letter_grade || m.grade_name || 'F'}
                             </span>
@@ -261,9 +261,9 @@ function AcademicResultsContent() {
                 </div>)}
             </div>
 
-          </div>) : hasSearched ? (<div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xs border border-slate-200/80 dark:border-slate-800/80 p-12 rounded-3xl text-center shadow-xs space-y-2">
-            <h3 className="font-serif text-lg text-slate-900 dark:text-white">{t("No Published Examination Records")}</h3>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto font-light">
+          </div>) : hasSearched ? (<div className="bg-surface/80 bg-surface backdrop-blur-xs border border-border p-12 rounded-3xl text-center space-y-2">
+            <h3 className="font-serif text-lg text-fg">{t("No Published Examination Records")}</h3>
+            <p className="text-xs sm:text-sm text-fg-subtle mt-1 max-w-md mx-auto font-light">
               {t("No examination marks have been published for registration number")}{" \""}{regNo}&quot;.
             </p>
           </div>) : null}
@@ -272,7 +272,7 @@ function AcademicResultsContent() {
     </div>);
 }
 export default function AcademicResultsPage() {
-    return (<Suspense fallback={<div className="p-16 text-center text-xs text-slate-400">Loading Academic Results...</div>}>
+    return (<Suspense fallback={<div className="p-16 text-center text-xs text-fg-subtle">Loading Academic Results...</div>}>
       <AcademicResultsContent />
     </Suspense>);
 }

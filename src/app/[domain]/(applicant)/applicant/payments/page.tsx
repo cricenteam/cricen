@@ -52,7 +52,7 @@ export default function ApplicantPaymentsPage() {
 
     setPayingKey(inv.invoice_no);
     try {
-      const res = await fetch(getApiEndpoint('pay/create'), {
+      const res = await fetch(getApiEndpoint('applicant/pay/create'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -79,7 +79,7 @@ export default function ApplicantPaymentsPage() {
 
   if (loading) {
     return (
-      <div className="py-20 flex flex-col items-center justify-center gap-3 text-slate-500">
+      <div className="py-20 flex flex-col items-center justify-center gap-3 text-fg-muted">
         <div className="loader loader-sm" />
         <p className="text-xs">{t("Loading fee invoices...")}</p>
       </div>
@@ -88,44 +88,44 @@ export default function ApplicantPaymentsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-slate-200 dark:border-slate-800 pb-4">
-        <h1 className="text-xl font-bold text-slate-900 dark:text-white">{t("Applicant Fee Payments")}</h1>
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+      <div className="border-b border-border pb-4">
+        <h1 className="text-xl font-semibold tracking-tight text-fg">{t("Applicant Fee Payments")}</h1>
+        <p className="text-xs text-fg-muted mt-0.5">
           {t("Application form fees and post-selection student admission fees are maintained in separate ledgers.")}</p>
       </div>
 
-      <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 space-y-4">
-        <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
-          <h2 className="text-sm font-bold text-slate-900 dark:text-white">{t("1. Admission Application Form Fees")}</h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+      <section className="magic-card p-5 space-y-4">
+        <div className="border-b border-border pb-3">
+          <h2 className="text-sm font-semibold tracking-tight text-fg">{t("1. Admission Application Form Fees")}</h2>
+          <p className="text-xs text-fg-muted">
             {t("Required per submitted admission circular before admit card generation.")}</p>
         </div>
 
         {appInvoices.length === 0 ? (
-          <p className="text-xs text-slate-500 py-4">{t("No admission application fee invoices found.")}</p>
+          <p className="text-xs text-fg-muted py-4">{t("No admission application fee invoices found.")}</p>
         ) : (
           <div className="space-y-3">
             {appInvoices.map((inv) => {
               const isPaid = ['paid', 'completed'].includes(String(inv.payment_status || '').toLowerCase());
               return (
-                <div key={inv.id} className="p-4 rounded border border-slate-200 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div key={inv.id} className="p-4 rounded-xl border border-border bg-bg-subtle flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-bold text-primary">{inv.invoice_no}</span>
-                      <span className="text-sm font-semibold text-slate-900 dark:text-white">{inv.circular_title}</span>
+                      <span className="font-mono text-xs font-semibold text-primary tabular-nums">{inv.invoice_no}</span>
+                      <span className="text-sm font-semibold text-fg">{inv.circular_title}</span>
                     </div>
-                    <div className="text-xs text-slate-500">
+                    <div className="text-xs text-fg-muted tabular-nums">
                       {t("Application #")}{inv.application_no} {t("&bull; Amount")}{":"}{' '}
-                      <strong className="font-mono text-slate-900 dark:text-white">{inv.currency || 'BDT'} {inv.amount}</strong>
+                      <strong className="font-mono text-fg">{inv.currency || 'BDT'} {inv.amount}</strong>
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     {isPaid ? (
-                      <span className="px-3 py-1 rounded text-xs font-bold uppercase bg-primary/10 text-primary">
+                      <span className="magic-pill-primary uppercase tracking-wider">
                         {t("Paid")}{' '}{inv.paid_date ? `(${new Date(inv.paid_date).toLocaleDateString()})` : ''}
                       </span>
                     ) : gateways.admission_fees.length === 0 ? (
-                      <div className="p-2.5 rounded border border-secondary/30 bg-secondary/10 text-secondary text-xs">
+                      <div className="p-2.5 rounded-lg border border-secondary-border bg-secondary-soft text-secondary text-xs">
                         {t("No online gateway configured. Please")}{' '}
                         <Link href={tenantUrl('/contact')} className="underline font-semibold">
                           {t("contact campus authority")}</Link>
@@ -136,7 +136,7 @@ export default function ApplicantPaymentsPage() {
                         <select
                           value={selectedGatewayId[inv.invoice_no] || String(gateways.admission_fees[0]?.id || '')}
                           onChange={(e) => setSelectedGatewayId({ ...selectedGatewayId, [inv.invoice_no]: e.target.value })}
-                          className="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-xs"
+                          className="input-style text-xs py-1.5"
                         >
                           {gateways.admission_fees.map((g) => (
                             <option key={g.id} value={String(g.id)}>
@@ -148,7 +148,7 @@ export default function ApplicantPaymentsPage() {
                           type="button"
                           disabled={payingKey === inv.invoice_no}
                           onClick={() => handlePayInvoice(inv, 'admission_fees')}
-                          className="px-4 py-1.5 rounded bg-primary hover:bg-primary-dark text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                          className="magic-btn-primary text-xs py-1.5 disabled:opacity-50"
                         >
                           {payingKey === inv.invoice_no ? 'Connecting...' : 'Pay Online'}
                         </button>
@@ -162,40 +162,40 @@ export default function ApplicantPaymentsPage() {
         )}
       </section>
 
-      <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 space-y-4">
-        <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
-          <h2 className="text-sm font-bold text-slate-900 dark:text-white">{t("2. Post-Selection Student Admission Fees")}</h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+      <section className="magic-card p-5 space-y-4">
+        <div className="border-b border-border pb-3">
+          <h2 className="text-sm font-semibold tracking-tight text-fg">{t("2. Post-Selection Student Admission Fees")}</h2>
+          <p className="text-xs text-fg-muted">
             {t("Assigned only if appointed by administration after admission confirmation. Paying unlocks Student Portal setup.")}</p>
         </div>
 
         {admFeeInvoices.length === 0 ? (
-          <p className="text-xs text-slate-500 py-4">{t("No post-selection student admission fee is currently appointed.")}</p>
+          <p className="text-xs text-fg-muted py-4">{t("No post-selection student admission fee is currently appointed.")}</p>
         ) : (
           <div className="space-y-3">
             {admFeeInvoices.map((inv) => {
               const isPaid = ['paid', 'completed'].includes(String(inv.payment_status || '').toLowerCase());
               return (
-                <div key={inv.id} className="p-4 rounded border border-slate-200 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div key={inv.id} className="p-4 rounded-xl border border-border bg-bg-subtle flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-bold text-secondary">{inv.invoice_no}</span>
-                      <span className="text-sm font-semibold text-slate-900 dark:text-white">{inv.title || 'Student Admission Fee'}</span>
+                      <span className="font-mono text-xs font-semibold text-secondary tabular-nums">{inv.invoice_no}</span>
+                      <span className="text-sm font-semibold text-fg">{inv.title || 'Student Admission Fee'}</span>
                     </div>
-                    <div className="text-xs text-slate-500">
+                    <div className="text-xs text-fg-muted tabular-nums">
                       {t("Student Reg")}{":"}{' '}<span className="font-mono">{inv.registration_no}</span> {t("&bull; Amount")}{":"}{' '}
-                      <strong className="font-mono text-slate-900 dark:text-white">{inv.currency || 'BDT'} {inv.amount}</strong>
+                      <strong className="font-mono text-fg">{inv.currency || 'BDT'} {inv.amount}</strong>
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     {isPaid ? (
                       <Link
                         href={tenantUrl('/auth/student/setup')}
-                        className="px-3 py-1.5 rounded bg-primary text-white text-xs font-semibold"
+                        className="magic-btn-primary text-xs py-1.5"
                       >
                         {t("Paid &mdash; Setup Student Account")}{" →"}</Link>
                     ) : gateways.education_fees.length === 0 ? (
-                      <div className="p-2.5 rounded border border-secondary/30 bg-secondary/10 text-secondary text-xs">
+                      <div className="p-2.5 rounded-lg border border-secondary-border bg-secondary-soft text-secondary text-xs">
                         {t("No online gateway configured. Please")}{' '}
                         <Link href={tenantUrl('/contact')} className="underline font-semibold">
                           {t("contact campus authority")}</Link>
@@ -206,7 +206,7 @@ export default function ApplicantPaymentsPage() {
                         <select
                           value={selectedGatewayId[inv.invoice_no] || String(gateways.education_fees[0]?.id || '')}
                           onChange={(e) => setSelectedGatewayId({ ...selectedGatewayId, [inv.invoice_no]: e.target.value })}
-                          className="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-xs"
+                          className="input-style text-xs py-1.5"
                         >
                           {gateways.education_fees.map((g) => (
                             <option key={g.id} value={String(g.id)}>
@@ -218,7 +218,7 @@ export default function ApplicantPaymentsPage() {
                           type="button"
                           disabled={payingKey === inv.invoice_no}
                           onClick={() => handlePayInvoice(inv, 'education_fees')}
-                          className="px-4 py-1.5 rounded bg-secondary hover:bg-secondary-dark text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                          className="magic-btn-secondary text-xs py-1.5 disabled:opacity-50"
                         >
                           {payingKey === inv.invoice_no ? 'Connecting...' : 'Pay Admission Fee'}
                         </button>

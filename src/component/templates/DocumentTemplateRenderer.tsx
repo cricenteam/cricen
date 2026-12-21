@@ -62,7 +62,7 @@ export default function DocumentTemplateRenderer({
 
             return (
                 <div
-                    className={`inline-block bg-white text-slate-900 ${className}`}
+                    className={`inline-block bg-surface text-fg ${className}`}
                     style={{ width: `${pxW}px`, height: `${pxH}px`, ...style }}
                 >
                     <Render
@@ -87,7 +87,7 @@ export default function DocumentTemplateRenderer({
         const { pxW, pxH } = toCardPixels(dimW, dimH, dimUnit);
         const interpolated = interpolatePuckData(parsedPuck, replacements);
         return (
-            <div className={`w-full h-full bg-white text-slate-900 ${className}`} style={style}>
+            <div className={`w-full h-full bg-surface text-fg ${className}`} style={style}>
                 <Render
                     config={DOCUMENT_PUCK_CONFIG}
                     data={interpolated}
@@ -111,7 +111,7 @@ export default function DocumentTemplateRenderer({
     const html = interpolateDocumentText(rawHtml, replacements);
 
     return (
-        <div className={`w-full h-full bg-white text-slate-900 ${className}`} style={style}>
+        <div className={`w-full h-full bg-surface text-fg ${className}`} style={style}>
             {css && <style dangerouslySetInnerHTML={{ __html: css }} />}
             <div style={{ width: '100%', height: '100%' }} dangerouslySetInnerHTML={{ __html: html }} />
         </div>

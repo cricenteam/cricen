@@ -31,86 +31,86 @@ export default function OfficerDashboardPage() {
     const permKeys = Object.keys(permissions);
     const allowedCount = permKeys.filter((k: any) => permissions[k]?.can_view).length;
     return (<div className="w-full space-y-6">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-surface border border-border rounded p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
 
-            <span className="text-[10px] text-slate-400 font-mono">
+            <span className="text-[10px] text-fg-subtle font-mono">
               {officer ? ((officer.isActive ?? officer.is_active) ? 'Status: Verified & Active' : 'Status: Inactive') : 'Checking status...'}
             </span>
           </div>
-          <h1 className="text-lg md:text-xl font-semibold text-slate-900 dark:text-white">
+          <h1 className="text-lg md:text-xl font-semibold text-fg">
             {t("Welcome")}{","}{' '}{officer?.name || 'Officer'}
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-fg-subtle mt-0.5">
             {t("Institutional Operations Portal for")}{' '}{website?.name || 'Campus'}{". "}{t("Manage granted package modules and records below")}{"."}</p>
         </div>
 
         <div className="flex items-center gap-2">
-          <Link href={tenantUrl('/officer/profile')} className="px-3 py-1.5 rounded text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition">
+          <Link href={tenantUrl('/officer/profile')} className="px-3 py-1.5 rounded text-xs font-medium border border-border hover:bg-bg-subtle hover:bg-surface-hover text-fg-muted transition">
             {t("Manage Security")}</Link>
-          <Link href={tenantUrl('/officer/settings')} className="px-3 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-white transition">
+          <Link href={tenantUrl('/officer/settings')} className="px-3 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-light transition">
             {t("Preferences")}</Link>
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">
+        <div className="bg-surface border border-border rounded p-3.5">
+          <p className="text-[10px] uppercase font-semibold text-fg-subtle tracking-wider">
             {t("Assigned Designation")}</p>
           <div className="mt-1">
-            <span className="text-sm font-semibold text-slate-900 dark:text-white truncate block">
+            <span className="text-sm font-semibold text-fg truncate block">
               {officer?.designation || 'Officer'}
             </span>
-            <span className="text-[10px] text-slate-500">{t("Official Campus Title")}</span>
+            <span className="text-[10px] text-fg-subtle">{t("Official Campus Title")}</span>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">
+        <div className="bg-surface border border-border rounded p-3.5">
+          <p className="text-[10px] uppercase font-semibold text-fg-subtle tracking-wider">
             {t("Operational Department")}</p>
           <div className="mt-1">
-            <span className="text-sm font-semibold text-slate-900 dark:text-white truncate block">
+            <span className="text-sm font-semibold text-fg truncate block">
               {officer?.department || 'General'}
             </span>
-            <span className="text-[10px] text-slate-500">{t("Assigned Branch")}</span>
+            <span className="text-[10px] text-fg-subtle">{t("Assigned Branch")}</span>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">
+        <div className="bg-surface border border-border rounded p-3.5">
+          <p className="text-[10px] uppercase font-semibold text-fg-subtle tracking-wider">
             {t("Package Modules")}</p>
           <div className="mt-1">
-            <span className="text-lg font-semibold text-slate-900 dark:text-white font-mono">
+            <span className="text-lg font-semibold text-fg font-mono">
               {allowedCount}
             </span>
             <span className="text-[10px] text-primary ml-2">{t("Access Granted")}</span>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">
+        <div className="bg-surface border border-border rounded p-3.5">
+          <p className="text-[10px] uppercase font-semibold text-fg-subtle tracking-wider">
             {t("Current Session")}</p>
           <div className="mt-1">
-            <span className="text-lg font-semibold text-slate-900 dark:text-white font-mono">
+            <span className="text-lg font-semibold text-fg font-mono">
               {new Date().getFullYear()}
             </span>
-            <span className="text-[10px] text-slate-500 ml-2">{t("Active Cycle")}</span>
+            <span className="text-[10px] text-fg-subtle ml-2">{t("Active Cycle")}</span>
           </div>
         </div>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 shadow-2xs space-y-4">
+      <div className="bg-surface border border-border rounded p-5 space-y-4">
         <div>
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+          <h2 className="text-sm font-semibold text-fg">
             {t("Assigned Operations Modules")}</h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-fg-subtle mt-0.5">
             {t("Module privileges configured for your officer ID by institution staff.")}</p>
         </div>
 
         {loading ? (<div className="py-12 flex justify-center items-center">
             <div className="loader loader-sm"/>
-          </div>) : allowedCount === 0 ? (<div className="p-4 bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 rounded text-xs text-slate-600 dark:text-slate-400">
+          </div>) : allowedCount === 0 ? (<div className="p-4 bg-bg-subtle bg-surface-hover border border-border rounded text-xs text-fg-muted text-fg-subtle">
             {t("No specific operational modules have been granted yet. Please contact campus administration to adjust your package module permissions.")}</div>) : (<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {permKeys
                 .filter((k: any) => permissions[k]?.can_view)
@@ -198,28 +198,28 @@ export default function OfficerDashboardPage() {
                 else if (s === 'courses') {
                     destination = '/officer/fees-courses';
                 }
-                return (<div key={slug} className="p-3.5 border border-slate-200 dark:border-slate-800 rounded bg-slate-50 dark:bg-slate-800/30 flex flex-col justify-between space-y-3">
+                return (<div key={slug} className="p-3.5 border border-border rounded bg-bg-subtle bg-surface-hover flex flex-col justify-between space-y-3">
                     <div>
                       <div className="flex items-center justify-between mb-1">
-                        <span className="text-xs font-semibold text-slate-900 dark:text-white">
+                        <span className="text-xs font-semibold text-fg">
                           {perm.module_name || slug}
                         </span>
-                        <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-slate-200/70 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
+                        <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-surface-muted text-fg-muted">
                           {slug}
                         </span>
                       </div>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      <p className="text-[11px] text-fg-subtle">
                         {t("Institutional package module authorized for operations.")}</p>
                     </div>
 
-                    <div className="flex items-center justify-between pt-2 border-t border-slate-200/60 dark:border-slate-700/60 text-[10px]">
-                      <div className="space-x-1.5 text-slate-500">
+                    <div className="flex items-center justify-between pt-2 border-t border-border text-[10px]">
+                      <div className="space-x-1.5 text-fg-subtle">
                         {perm.can_create && <span className="text-primary font-medium">{"+"}{t("Create")}</span>}
                         {perm.can_edit && <span className="text-secondary font-medium">{t("Edit")}</span>}
                         {perm.can_delete && <span className="text-secondary-dark dark:text-secondary-light font-medium">{t("Delete")}</span>}
                       </div>
 
-                      <Link href={tenantUrl(destination)} className="font-medium text-slate-900 dark:text-white hover:underline">
+                      <Link href={tenantUrl(destination)} className="font-medium text-fg hover:underline">
                         {t("Open Desk")}{" →"}</Link>
                     </div>
                   </div>);
@@ -227,10 +227,10 @@ export default function OfficerDashboardPage() {
           </div>)}
       </div>
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 shadow-2xs space-y-3">
-        <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+      <div className="bg-surface border border-border rounded p-5 space-y-3">
+        <h2 className="text-sm font-semibold text-fg">
           {t("Officer Responsibilities & Policy Notes")}</h2>
-        <div className="text-xs text-slate-600 dark:text-slate-400 space-y-2 leading-relaxed">
+        <div className="text-xs text-fg-muted text-fg-subtle space-y-2 leading-relaxed">
           <p>
             {"• "}{t("All actions logged under your officer credentials are associated with your active multi-device token sessions")}{"."}</p>
           <p>

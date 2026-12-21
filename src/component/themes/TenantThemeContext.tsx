@@ -111,11 +111,11 @@ export function useThemeCardStyle() {
         if (variant === 'bordered') {
             variantClasses = 'border-2 shadow-none';
         } else if (variant === 'glass') {
-            variantClasses = 'bg-white/75 dark:bg-slate-900/70 backdrop-blur-md border border-white/60 dark:border-slate-700/60';
+            variantClasses = 'bg-light/75 bg-surface backdrop-blur-md border border-light/60 border-border';
         } else if (variant === 'minimal') {
-            variantClasses = 'border-transparent bg-transparent dark:bg-transparent shadow-none hover:bg-white dark:hover:bg-slate-900';
+            variantClasses = 'border-transparent bg-transparent dark:bg-transparent shadow-none hover:bg-surface';
         } else if (variant === 'editorial') {
-            variantClasses = 'border-t-2 border-x-0 border-b border-slate-200 dark:border-slate-800 rounded-none shadow-none';
+            variantClasses = 'border-t-2 border-x-0 border-b border-border rounded-none shadow-none';
         } else if (variant === 'accent-top') {
             variantClasses = 'border-t-4 border-t-primary';
         }

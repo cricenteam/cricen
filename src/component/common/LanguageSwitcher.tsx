@@ -47,10 +47,10 @@ export default function LanguageSwitcher({
 
   const selectClass =
     variant === 'navbar-transparent'
-      ? 'bg-white/15 hover:bg-white/25 text-white border border-white/30 rounded-md px-2 py-1 text-xs font-semibold outline-none cursor-pointer transition-colors [&>option]:bg-white [&>option]:text-slate-900'
+      ? 'bg-light/15 hover:bg-light/25 text-light border border-light/30 rounded-md px-2 py-1 text-xs font-semibold outline-none cursor-pointer transition-colors [&>option]:bg-surface [&>option]:text-fg'
       : variant === 'compact'
-        ? 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded px-2 py-1 text-[11px] font-semibold outline-none cursor-pointer transition-colors'
-        : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold outline-none cursor-pointer transition-colors hover:border-primary/50';
+        ? 'bg-surface border border-border text-fg rounded-md px-2 py-1 text-[11px] font-semibold outline-none cursor-pointer transition-colors hover:border-border-hover'
+        : 'bg-surface border border-border text-fg rounded-md px-2.5 py-1.5 text-xs font-semibold outline-none cursor-pointer transition-colors hover:border-border-hover';
 
   return (
     <label

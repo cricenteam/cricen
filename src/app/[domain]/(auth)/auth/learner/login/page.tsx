@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import useTranslation from 'next-translate/useTranslation';
+import { authFetch } from 'src/app/[domain]/(auth)/auth/api';
 
 export default function LearnerLoginPage() {
   const { t } = useTranslation('common');
@@ -43,7 +44,7 @@ export default function LearnerLoginPage() {
     }
     setLoading(true);
     try {
-      const res = await fetch(getApiEndpoint('learner/login'), {
+      const res = await authFetch(getApiEndpoint, 'auth/learner/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ identifier: identifier.trim(), password }),
@@ -70,9 +71,9 @@ export default function LearnerLoginPage() {
   };
 
   return (
-    <div className="w-full min-h-screen flex flex-col items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-      <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-6 sm:p-8 shadow-xs space-y-6">
-        <div className="text-center space-y-1.5 border-b border-slate-100 dark:border-slate-800 pb-5">
+    <div className="w-full min-h-screen flex flex-col items-center justify-center py-12 px-4 sm:px-6 lg:px-8 animate-fade-in">
+      <div className="w-full max-w-md magic-card p-6 sm:p-8 shadow-xs space-y-6 animate-fade-up">
+        <div className="text-center space-y-2 border-b border-border pb-5">
           {website?.logo && (
             <img
               src={website.logo}
@@ -80,47 +81,50 @@ export default function LearnerLoginPage() {
               className="h-10 w-auto mx-auto object-contain mb-2"
             />
           )}
-          {website?.name && (
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-primary">
-              {website.name}
-            </p>
-          )}
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
-            {t("Course Learner Login")}</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            {t("Sign in with your Enrollment ID (CRS-... or LRN-...) or registered email address.")}</p>
+          <span className="magic-pill magic-pill-primary">
+            {website?.name || t("Course Portal")}
+          </span>
+          <h1 className="text-xl sm:text-2xl font-semibold text-fg tracking-tight pt-1">
+            {t("Course Learner Login")}
+          </h1>
+          <p className="text-xs text-fg-muted">
+            {t("Sign in with your Enrollment ID (CRS-... or LRN-...) or registered email address.")}
+          </p>
         </div>
 
         {lockoutState.isLocked && (
-          <div className="p-3 rounded-lg bg-secondary/10 border border-secondary/30 text-xs text-secondary-dark dark:text-secondary-light space-y-1">
+          <div className="p-3.5 rounded-lg bg-primary-soft border border-primary-border text-xs text-primary space-y-1">
             <p className="font-semibold">{lockoutState.message}</p>
-            <p>{t("Retry in")}{":"}{' '}{formatTimer(lockoutState.remainingSeconds)}</p>
+            <p className="font-mono tabular-nums">{t("Retry in")}{":"}{' '}{formatTimer(lockoutState.remainingSeconds)}</p>
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
-              {t("Enrollment ID or Email Address")}</label>
+            <label className="block text-xs font-medium text-fg-muted uppercase tracking-wider">
+              {t("Enrollment ID or Email Address")}
+            </label>
             <input
               type="text"
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
               placeholder={t("CRS-2026-XXXXXX or you@example.com")}
-              className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/40"
+              className="input-style text-xs"
               required
             />
           </div>
 
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
-                {t("Password")}</label>
+              <label className="text-xs font-medium text-fg-muted uppercase tracking-wider block">
+                {t("Password")}
+              </label>
               <Link
                 href={tenantUrl('/auth/learner/recovery')}
-                className="text-xs text-primary hover:underline font-medium"
+                className="text-xs text-primary hover:underline font-medium transition"
               >
-                {t("Forgot password?")}</Link>
+                {t("Forgot password?")}
+              </Link>
             </div>
             <div className="relative">
               <input
@@ -128,13 +132,13 @@ export default function LearnerLoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder={t("Enter password sent to your email")}
-                className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs sm:text-sm text-slate-900 dark:text-white pr-16 focus:outline-none focus:ring-2 focus:ring-primary/40"
+                className="input-style pr-16 text-xs"
                 required
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-fg-subtle hover:text-fg cursor-pointer transition-colors"
               >
                 {showPassword ? 'Hide' : 'Show'}
               </button>
@@ -144,20 +148,23 @@ export default function LearnerLoginPage() {
           <button
             type="submit"
             disabled={loading || lockoutState.isLocked}
-            className="w-full py-2.5 min-h-[38px] flex items-center justify-center rounded-lg bg-primary hover:bg-primary-dark disabled:opacity-50 text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+            className="w-full magic-btn-primary py-2.5 min-h-[38px] text-xs font-semibold cursor-pointer disabled:opacity-50"
           >
-            {loading ? <div className="loader loader-sm loader-white" /> : 'Access My Courses'}
+            {loading ? 'Signing in...' : 'Access My Courses'}
           </button>
         </form>
 
-        <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-2 text-center text-xs">
+        <div className="pt-4 border-t border-border flex flex-col gap-2 text-center text-xs">
           <Link href={tenantUrl('/courses')} className="text-primary hover:underline font-semibold">
-            {t("Browse & Enroll in Courses")}{" →"}</Link>
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
-            <Link href={tenantUrl('/auth/student/login')} className="hover:underline">
-              {t("Institutional Student Login")}</Link>
-            <Link href={tenantUrl('/')} className="hover:underline">
-              {"← "}{t("Homepage")}</Link>
+            {t("Browse & Enroll in Courses")}{" →"}
+          </Link>
+          <div className="flex items-center justify-between text-fg-muted pt-1">
+            <Link href={tenantUrl('/auth/student/login')} className="hover:text-fg hover:underline transition-colors">
+              {t("Institutional Student Login")}
+            </Link>
+            <Link href={tenantUrl('/')} className="hover:text-fg hover:underline transition-colors">
+              {"← "}{t("Homepage")}
+            </Link>
           </div>
         </div>
       </div>

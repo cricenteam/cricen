@@ -60,12 +60,12 @@ const TeacherCreateForm = ({ onSuccess, onCancel }: any) => {
             setSubmitting(false);
         }
     };
-    return (<div className="w-full bg-white border border-slate-200/80 rounded-2xl p-6 md:p-8 shadow-2xs animate-fade-up">
-      <h2 className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-4 flex items-center gap-2 border-b border-slate-100 pb-3">
+    return (<div className="w-full bg-surface border border-border rounded-2xl p-6 md:p-8 animate-fade-up">
+      <h2 className="text-xs font-bold text-fg uppercase tracking-wider mb-4 flex items-center gap-2 border-b border-border pb-3">
         <FiUserPlus className="text-primary"/> {t("Pre-create Teacher Profile")}</h2>
 
       {verificationSentTo && (<div className="mb-5 flex items-start gap-3 p-4 bg-primary-light border border-primary-light rounded-2xl">
-          <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
+          <div className="w-8 h-8 rounded-full bg-surface flex items-center justify-center shrink-0 mt-0.5">
             <FiMail className="text-primary text-sm"/>
           </div>
           <div>
@@ -83,34 +83,34 @@ const TeacherCreateForm = ({ onSuccess, onCancel }: any) => {
 
       <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-5">
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+          <label className="text-xs font-semibold text-fg-subtle uppercase tracking-wider">
             {t("Full Name")}</label>
-          <input type="text" required value={name} onChange={(e: any) => setName(e.target.value)} disabled={submitting} className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all duration-200 focus:bg-white focus:border-primary"/>
+          <input type="text" required value={name} onChange={(e: any) => setName(e.target.value)} disabled={submitting} className="w-full px-3.5 py-2.5 bg-bg-subtle border border-border rounded-xl text-sm text-fg placeholder:text-fg-subtle outline-none transition-all duration-200 focus:bg-surface focus:border-primary"/>
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+          <label className="text-xs font-semibold text-fg-subtle uppercase tracking-wider">
             {t("Email Address")}</label>
-          <input type="email" required value={email} onChange={(e: any) => setEmail(e.target.value)} disabled={submitting} className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all duration-200 focus:bg-white focus:border-primary"/>
+          <input type="email" required value={email} onChange={(e: any) => setEmail(e.target.value)} disabled={submitting} className="w-full px-3.5 py-2.5 bg-bg-subtle border border-border rounded-xl text-sm text-fg placeholder:text-fg-subtle outline-none transition-all duration-200 focus:bg-surface focus:border-primary"/>
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+          <label className="text-xs font-semibold text-fg-subtle uppercase tracking-wider">
             {t("Phone Number")}</label>
-          <input type="text" required value={number} onChange={(e: any) => setNumber(e.target.value)} disabled={submitting} className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all duration-200 focus:bg-white focus:border-primary"/>
+          <input type="text" required value={number} onChange={(e: any) => setNumber(e.target.value)} disabled={submitting} className="w-full px-3.5 py-2.5 bg-bg-subtle border border-border rounded-xl text-sm text-fg placeholder:text-fg-subtle outline-none transition-all duration-200 focus:bg-surface focus:border-primary"/>
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+          <label className="text-xs font-semibold text-fg-subtle uppercase tracking-wider">
             {t("Designation")}</label>
-          <input type="text" required value={designation} onChange={(e: any) => setDesignation(e.target.value)} disabled={submitting} className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all duration-200 focus:bg-white focus:border-primary"/>
+          <input type="text" required value={designation} onChange={(e: any) => setDesignation(e.target.value)} disabled={submitting} className="w-full px-3.5 py-2.5 bg-bg-subtle border border-border rounded-xl text-sm text-fg placeholder:text-fg-subtle outline-none transition-all duration-200 focus:bg-surface focus:border-primary"/>
         </div>
 
         <div className="flex flex-col gap-1.5 md:col-span-2">
-          <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider flex items-center gap-1">
+          <label className="text-xs font-semibold text-fg-subtle uppercase tracking-wider flex items-center gap-1">
             <FiDollarSign className="text-slate-450"/> Assigned Pay Grade Scale (Optional)
           </label>
-          <select value={gradeId} onChange={(e: any) => setGradeId(e.target.value)} disabled={submitting} className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 outline-none transition-all duration-200 focus:bg-white focus:border-primary cursor-pointer">
+          <select value={gradeId} onChange={(e: any) => setGradeId(e.target.value)} disabled={submitting} className="w-full px-3.5 py-2.5 bg-bg-subtle border border-border rounded-xl text-sm text-fg outline-none transition-all duration-200 focus:bg-surface focus:border-primary cursor-pointer">
             <option value="">Unassigned (No Pay Scale Grade)</option>
             {payScales.map((scale: any) => (<option key={scale.id} value={scale.id}>
                 {scale.name} {"("}{t("Basic: ৳")}{parseFloat(scale.basic_salary).toLocaleString()} {"+ "}{t("Allow: ৳")}{parseFloat(scale.allowance).toLocaleString()})
@@ -119,16 +119,16 @@ const TeacherCreateForm = ({ onSuccess, onCancel }: any) => {
         </div>
 
         <div className="flex items-center gap-3 md:col-span-2 py-2">
-          <input type="checkbox" id="isPermanent" checked={isPermanent} onChange={(e: any) => setIsPermanent(e.target.checked)} disabled={submitting} className="w-4 h-4 text-primary border-slate-300 rounded focus:ring-primary cursor-pointer"/>
-          <label htmlFor="isPermanent" className="text-sm font-semibold text-slate-700 cursor-pointer">
+          <input type="checkbox" id="isPermanent" checked={isPermanent} onChange={(e: any) => setIsPermanent(e.target.checked)} disabled={submitting} className="w-4 h-4 text-primary border-border rounded focus:ring-primary cursor-pointer"/>
+          <label htmlFor="isPermanent" className="text-sm font-semibold text-fg-muted cursor-pointer">
             Permanent Position (Indicates if this teacher is a permanent staff member)
           </label>
         </div>
 
-        <div className="flex justify-end gap-3 md:col-span-2 mt-4 pt-3 border-t border-slate-100">
-          {onCancel && (<button type="button" onClick={onCancel} className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold transition-colors duration-150 cursor-pointer">
+        <div className="flex justify-end gap-3 md:col-span-2 mt-4 pt-3 border-t border-border">
+          {onCancel && (<button type="button" onClick={onCancel} className="px-4 py-2.5 bg-surface-muted hover:bg-surface-muted text-fg-muted rounded-xl text-sm font-semibold transition-colors duration-150 cursor-pointer">
               {t("Cancel")}</button>)}
-          <button type="submit" disabled={submitting} className="px-5 py-2.5 bg-primary hover:bg-primary-dark text-secondary rounded-xl text-sm font-semibold transition-all duration-150 flex items-center gap-1.5 disabled:opacity-50 cursor-pointer shadow-xs">
+          <button type="submit" disabled={submitting} className="px-5 py-2.5 bg-primary hover:bg-primary-dark text-secondary rounded-xl text-sm font-semibold transition-all duration-150 flex items-center gap-1.5 disabled:opacity-50 cursor-pointer">
             {submitting ? (<div className="loader loader-sm loader-white"/>) : ('Save Teacher Profile')}
           </button>
         </div>

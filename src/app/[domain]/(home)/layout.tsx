@@ -69,7 +69,7 @@ const HomeLayout = async ({ children, params }: any) => {
       <TenantThemeProvider initialTheme={activeTheme} domainSlug={resolvedParams?.domain || ''}>
         <div
           style={rootTokenStyles}
-          className="cricen-theme-root tenant-home-theme-scope relative min-h-screen w-full flex flex-col justify-between overflow-x-clip bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors"
+          className="cricen-theme-root tenant-home-theme-scope relative min-h-screen w-full flex flex-col justify-between overflow-x-clip bg-bg-subtle text-fg transition-colors"
         >
           {hasModularPages ? (
             <main className="w-full flex-1 flex flex-col">{children}</main>

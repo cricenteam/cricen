@@ -38,7 +38,7 @@ export default function StudentIdCardTemplatesPage() {
     const loadTemplates = async () => {
         setTemplatesLoading(true);
         try {
-            const res = await fetch(getApiEndpoint('staff/panel/templates?category=student_id_card'), { cache: 'no-store' });
+            const res = await fetch(getApiEndpoint('staff-panel/templates?category=student_id_card'), { cache: 'no-store' });
             const data = await res.json();
             if (res.ok && data.success) {
                 const sysList = data.system_templates || [];
@@ -101,7 +101,7 @@ export default function StudentIdCardTemplatesPage() {
                 class_id: c.class_id,
                 system_template_id: c.system_template_id,
             }));
-            const res = await fetch(getApiEndpoint('staff/panel/templates'), {
+            const res = await fetch(getApiEndpoint('staff-panel/templates'), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -127,7 +127,7 @@ export default function StudentIdCardTemplatesPage() {
     const handleSelectSystemTemplate = async (templateId: number) => {
         setActivating(true);
         try {
-            const res = await fetch(getApiEndpoint('staff/panel/templates'), {
+            const res = await fetch(getApiEndpoint('staff-panel/templates'), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -154,7 +154,7 @@ export default function StudentIdCardTemplatesPage() {
     const handleSetWebsiteDefault = async (websiteTemplateId: number) => {
         setActivating(true);
         try {
-            const res = await fetch(getApiEndpoint('staff/panel/templates'), {
+            const res = await fetch(getApiEndpoint('staff-panel/templates'), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -243,24 +243,24 @@ export default function StudentIdCardTemplatesPage() {
 
     return (
         <div className="w-full space-y-6 pb-16 animate-fade-up">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
                 <div>
-                    <h1 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                    <h1 className="text-base font-semibold text-fg flex items-center gap-2">
                         <FiCreditCard className="text-primary dark:text-primary-light" />
                         <span>{__t("Student ID Card Templates")}</span>
                     </h1>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    <p className="text-xs text-fg-subtle mt-0.5">
                         {__t("Preview published identity card designs and select your institutional or class-level defaults.")}</p>
                 </div>
 
                 <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 text-[11px] font-medium text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                        <FiLock className="w-3 h-3 text-slate-400" />
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-muted bg-surface-hover text-[11px] font-medium text-fg-muted border border-border">
+                        <FiLock className="w-3 h-3 text-fg-subtle" />
                         <span>Read-Only (Developer Managed)</span>
                     </span>
                     <Link
                         href={tenantUrl('/staff-panel/student-id-card-download')}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-primary hover:bg-primary-dark text-white font-medium text-xs transition-colors cursor-pointer shadow-xs"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-primary hover:bg-primary-dark text-light font-medium text-xs transition-colors cursor-pointer"
                     >
                         <span>{__t("Issue & Download ID Cards")}</span>
                         <FiArrowRight className="text-xs" />
@@ -268,11 +268,11 @@ export default function StudentIdCardTemplatesPage() {
                 </div>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div className="bg-surface border border-border rounded p-4 space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
                     <div>
                         <div className="flex items-center gap-2 flex-wrap">
-                            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-800 dark:text-slate-200">
+                            <h2 className="text-xs font-semibold uppercase tracking-wider text-fg">
                                 Available Templates ({systemTemplates.length})
                             </h2>
                             {activeTemplate && (
@@ -282,18 +282,18 @@ export default function StudentIdCardTemplatesPage() {
                                 </span>
                             )}
                         </div>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                        <p className="text-[11px] text-fg-subtle mt-0.5">
                             {__t("Click any template card to preview front & back layouts or set as school default.")}</p>
                     </div>
 
-                    <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs">
+                    <div className="flex items-center gap-1.5 bg-surface-muted bg-surface-hover p-1 rounded-lg border border-border text-xs">
                         <button
                             type="button"
                             onClick={() => setOrientationFilter('all')}
                             className={`px-2.5 py-1 rounded font-medium transition cursor-pointer ${
                                 orientationFilter === 'all'
-                                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs font-semibold'
-                                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                                    ? 'bg-surface text-fg font-semibold'
+                                    : 'text-fg-muted text-fg-subtle hover:text-fg'
                             }`}
                         >
                             All ({systemTemplates.length})
@@ -303,8 +303,8 @@ export default function StudentIdCardTemplatesPage() {
                             onClick={() => setOrientationFilter('portrait')}
                             className={`px-2.5 py-1 rounded font-medium transition cursor-pointer ${
                                 orientationFilter === 'portrait'
-                                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs font-semibold'
-                                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                                    ? 'bg-surface text-fg font-semibold'
+                                    : 'text-fg-muted text-fg-subtle hover:text-fg'
                             }`}
                         >
                             Portrait (54×86mm)
@@ -314,8 +314,8 @@ export default function StudentIdCardTemplatesPage() {
                             onClick={() => setOrientationFilter('landscape')}
                             className={`px-2.5 py-1 rounded font-medium transition cursor-pointer ${
                                 orientationFilter === 'landscape'
-                                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs font-semibold'
-                                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                                    ? 'bg-surface text-fg font-semibold'
+                                    : 'text-fg-muted text-fg-subtle hover:text-fg'
                             }`}
                         >
                             Landscape (86×54mm)
@@ -328,7 +328,7 @@ export default function StudentIdCardTemplatesPage() {
                         <div className="loader loader-sm" />
                     </div>
                 ) : filteredTemplates.length === 0 ? (
-                    <div className="p-12 text-center text-xs text-slate-400">
+                    <div className="p-12 text-center text-xs text-fg-subtle">
                         {__t("No student ID card templates found for this filter.")}</div>
                 ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -350,15 +350,15 @@ export default function StudentIdCardTemplatesPage() {
                                         setSelectedSource('system');
                                         setSelectedTemplateId(tpl.id);
                                     }}
-                                    className={`group rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between overflow-hidden bg-white dark:bg-slate-900 ${
+                                    className={`group rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between overflow-hidden bg-surface ${
                                         isInspecting
-                                            ? 'border-primary ring-2 ring-primary/20 shadow-md'
-                                            : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-sm'
+                                            ? 'border-primary ring-2 ring-primary/20'
+                                            : 'border-border hover:border-border-hover'
                                     }`}
                                 >
-                                    <div className="p-3 bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center border-b border-slate-100 dark:border-slate-800">
+                                    <div className="p-3 bg-bg-subtle bg-surface flex flex-col items-center justify-center border-b border-border">
                                         <div
-                                            className={`relative overflow-hidden rounded shadow-xs border border-slate-300 dark:border-slate-700 bg-white transition-transform group-hover:scale-[1.02] ${
+                                            className={`relative overflow-hidden rounded border border-border bg-surface transition-transform group-hover:scale-[1.02] ${
                                                 isLand ? 'w-[180px] h-[114px]' : 'w-[114px] h-[180px]'
                                             }`}
                                         >
@@ -374,7 +374,7 @@ export default function StudentIdCardTemplatesPage() {
                                     <div className="p-3 space-y-2 flex-1 flex flex-col justify-between">
                                         <div>
                                             <div className="flex items-start justify-between gap-2">
-                                                <h3 className="text-xs font-bold text-slate-900 dark:text-white line-clamp-1 group-hover:text-primary transition-colors">
+                                                <h3 className="text-xs font-bold text-fg line-clamp-1 group-hover:text-primary transition-colors">
                                                     {tpl.name}
                                                 </h3>
                                                 {isActive && (
@@ -382,14 +382,14 @@ export default function StudentIdCardTemplatesPage() {
                                                         {__t("Selected")}</span>
                                                 )}
                                             </div>
-                                            <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 mt-1">
+                                            <p className="text-[11px] text-fg-subtle line-clamp-2 mt-1">
                                                 {tpl.description || 'Official student identity card template.'}
                                             </p>
                                         </div>
 
-                                        <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-1.5 text-[10px]">
+                                        <div className="pt-2 border-t border-border space-y-1.5 text-[10px]">
                                             <div className="flex items-center justify-between">
-                                                <span className="font-mono text-slate-400">
+                                                <span className="font-mono text-fg-subtle">
                                                     {tpl.dimension_width} × {tpl.dimension_height} {tpl.dimension_unit} ({isLand ? 'Landscape' : 'Portrait'})
                                                 </span>
                                                 {isInspecting && (
@@ -407,7 +407,7 @@ export default function StudentIdCardTemplatesPage() {
                                                             handleSetWebsiteDefault(matchedWebsiteCopy.id);
                                                         }}
                                                         disabled={activating}
-                                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-primary hover:bg-primary-dark text-white font-semibold cursor-pointer disabled:opacity-50 transition-colors"
+                                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-primary hover:bg-primary-dark text-light font-semibold cursor-pointer disabled:opacity-50 transition-colors"
                                                     >
                                                         <FiCheck /> {__t("Select Template")}</button>
                                                 ) : !isActive ? (
@@ -418,7 +418,7 @@ export default function StudentIdCardTemplatesPage() {
                                                             handleSelectSystemTemplate(tpl.id);
                                                         }}
                                                         disabled={activating}
-                                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-primary hover:bg-primary-dark text-white font-semibold cursor-pointer disabled:opacity-50 transition-colors"
+                                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-primary hover:bg-primary-dark text-light font-semibold cursor-pointer disabled:opacity-50 transition-colors"
                                                     >
                                                         <FiCheck /> {__t("Select Template")}</button>
                                                 ) : (
@@ -436,21 +436,21 @@ export default function StudentIdCardTemplatesPage() {
             </div>
 
             {currentTpl && (
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-6 shadow-2xs flex flex-col items-center space-y-5">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between w-full pb-3 border-b border-slate-100 dark:border-slate-800 gap-3">
+                <div className="bg-surface border border-border rounded p-6 flex flex-col items-center space-y-5">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between w-full pb-3 border-b border-border gap-3">
                         <div>
                             <div className="flex items-center gap-2">
-                                <h3 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                                <h3 className="text-xs font-bold text-fg uppercase tracking-wider">
                                     {__t("Live Template Preview")}{":"}{' '}{currentTpl.name}
                                 </h3>
-                                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-surface-muted bg-surface-hover text-fg-muted">
                                     {currentTpl.dimension_width} × {currentTpl.dimension_height} {currentTpl.dimension_unit} ({isCurrentLandscape ? 'Landscape' : 'Portrait'})
                                 </span>
                             </div>
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2">
-                            <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded border border-slate-200 dark:border-slate-700 text-xs">
+                            <div className="flex items-center bg-surface-muted bg-surface-hover p-0.5 rounded border border-border text-xs">
                                 {(['both', 'front', 'back'] as const).map((sideOption) => (
                                     <button
                                         key={sideOption}
@@ -458,8 +458,8 @@ export default function StudentIdCardTemplatesPage() {
                                         onClick={() => setPreviewSide(sideOption)}
                                         className={`px-2.5 py-1 rounded font-medium capitalize transition cursor-pointer ${
                                             previewSide === sideOption
-                                                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs font-semibold'
-                                                : 'text-slate-600 dark:text-slate-400'
+                                                ? 'bg-surface text-fg font-semibold'
+                                                : 'text-fg-muted text-fg-subtle'
                                         }`}
                                     >
                                         {sideOption}
@@ -467,22 +467,22 @@ export default function StudentIdCardTemplatesPage() {
                                 ))}
                             </div>
 
-                            <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-0.5 rounded border border-slate-200 dark:border-slate-700 text-xs">
+                            <div className="flex items-center gap-1 bg-surface-muted bg-surface-hover p-0.5 rounded border border-border text-xs">
                                 <button
                                     type="button"
                                     onClick={() => setPreviewScale((s) => Math.max(0.85, s - 0.15))}
-                                    className="p-1 text-slate-600 dark:text-slate-400 hover:text-slate-900 cursor-pointer"
+                                    className="p-1 text-fg-muted text-fg-subtle hover:text-fg cursor-pointer"
                                     title={__t("Zoom Out")}
                                 >
                                     <FiZoomOut />
                                 </button>
-                                <span className="text-[10px] font-mono px-1 font-semibold text-slate-600 dark:text-slate-300">
+                                <span className="text-[10px] font-mono px-1 font-semibold text-fg-muted">
                                     {Math.round(previewScale * 100)}%
                                 </span>
                                 <button
                                     type="button"
                                     onClick={() => setPreviewScale((s) => Math.min(1.45, s + 0.15))}
-                                    className="p-1 text-slate-600 dark:text-slate-400 hover:text-slate-900 cursor-pointer"
+                                    className="p-1 text-fg-muted text-fg-subtle hover:text-fg cursor-pointer"
                                     title={__t("Zoom In")}
                                 >
                                     <FiZoomIn />
@@ -491,13 +491,13 @@ export default function StudentIdCardTemplatesPage() {
                         </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-center gap-8 p-6 bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-2xl w-full overflow-x-auto min-h-[320px]">
+                    <div className="flex flex-wrap items-center justify-center gap-8 p-6 bg-bg-subtle bg-surface border border-border rounded-2xl w-full overflow-x-auto min-h-[320px]">
                         {(previewSide === 'both' || previewSide === 'front') && (
                             <div className="flex flex-col items-center gap-2">
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-fg-subtle flex items-center gap-1">
                                     <FiCreditCard className="text-primary" /> {__t("Front Side")}</span>
                                 <div
-                                    className="overflow-hidden rounded-xl border border-slate-300 dark:border-slate-700 shadow-md bg-white transition-all"
+                                    className="overflow-hidden rounded-xl border border-border bg-surface transition-all"
                                     style={{ width: `${previewDims.width}px`, height: `${previewDims.height}px`, maxWidth: '100%' }}
                                 >
                                     <DocumentTemplateRenderer
@@ -512,10 +512,10 @@ export default function StudentIdCardTemplatesPage() {
 
                         {(previewSide === 'both' || previewSide === 'back') && (
                             <div className="flex flex-col items-center gap-2">
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-fg-subtle flex items-center gap-1">
                                     <FiLayers className="text-secondary dark:text-secondary-light" /> {__t("Back Side")}</span>
                                 <div
-                                    className="overflow-hidden rounded-xl border border-slate-300 dark:border-slate-700 shadow-md bg-white transition-all"
+                                    className="overflow-hidden rounded-xl border border-border bg-surface transition-all"
                                     style={{ width: `${previewDims.width}px`, height: `${previewDims.height}px`, maxWidth: '100%' }}
                                 >
                                     <DocumentTemplateRenderer
@@ -532,13 +532,13 @@ export default function StudentIdCardTemplatesPage() {
             )}
 
             {academicConfig?.use_class !== false && (
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-4">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div className="bg-surface border border-border rounded p-4 space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
                         <div>
-                            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                                <FiLayers className="text-slate-600 dark:text-slate-300" />
+                            <h2 className="text-xs font-semibold uppercase tracking-wider text-fg flex items-center gap-1.5">
+                                <FiLayers className="text-fg-muted" />
                                 {__t("Class-Wise Template Selection")}</h2>
-                            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                            <p className="text-[11px] text-fg-subtle mt-0.5">
                                 {__t("Select which published Student ID card template each class uses.")}</p>
                         </div>
 
@@ -546,7 +546,7 @@ export default function StudentIdCardTemplatesPage() {
                             <select
                                 value={bulkClassTemplateId}
                                 onChange={(e) => setBulkClassTemplateId(e.target.value)}
-                                className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none"
+                                className="text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-none"
                             >
                                 <option value="default">Use School Default ({activeTemplate?.name || 'Default'})</option>
                                 {systemTemplates.map((t) => (
@@ -558,14 +558,14 @@ export default function StudentIdCardTemplatesPage() {
                             <button
                                 type="button"
                                 onClick={handleBulkApplyToAll}
-                                className="px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer transition-colors"
+                                className="px-2.5 py-1.5 rounded border border-border hover:bg-bg-subtle hover:bg-surface-hover text-xs font-medium text-fg-muted cursor-pointer transition-colors"
                             >
                                 {__t("Apply to All")}</button>
                             <button
                                 type="button"
                                 onClick={handleSaveClassAssignments}
                                 disabled={savingClasses}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-primary hover:bg-primary-dark text-white font-medium text-xs shadow-xs cursor-pointer disabled:opacity-50 transition-colors"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-primary hover:bg-primary-dark text-light font-medium text-xs cursor-pointer disabled:opacity-50 transition-colors"
                             >
                                 <FiSave className="text-xs" />
                                 {savingClasses ? 'Saving...' : 'Save Class Selections'}
@@ -574,13 +574,13 @@ export default function StudentIdCardTemplatesPage() {
                     </div>
 
                     {classAssignments.length === 0 ? (
-                        <div className="p-6 text-center text-xs text-slate-400">
+                        <div className="p-6 text-center text-xs text-fg-subtle">
                             {__t("No institutional classes configured yet.")}</div>
                     ) : (
                         <div className="overflow-x-auto">
                             <table className="w-full text-left border-collapse text-xs">
                                 <thead>
-                                    <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 text-[11px] font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">
+                                    <tr className="border-b border-border bg-bg-subtle bg-surface-hover text-[11px] font-semibold text-fg-muted uppercase tracking-wider">
                                         <th className="py-2.5 px-3 w-16">#</th>
                                         <th className="py-2.5 px-3">{__t("Class Name")}</th>
                                         <th className="py-2.5 px-3">{__t("Class Code")}</th>
@@ -588,20 +588,20 @@ export default function StudentIdCardTemplatesPage() {
                                         <th className="py-2.5 px-3 text-right">{__t("Status")}</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-800 dark:text-slate-200">
+                                <tbody className="divide-y divide-border text-fg">
                                     {classAssignments.map((cls, idx) => {
                                         const isAssigned = Boolean(cls.system_template_id);
                                         const selectedVal = cls.system_template_id ? String(cls.system_template_id) : 'default';
                                         return (
-                                            <tr key={cls.class_id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
-                                                <td className="py-2.5 px-3 text-slate-400 font-mono">{idx + 1}</td>
+                                            <tr key={cls.class_id} className="hover:bg-bg-subtle hover:bg-surface-hover">
+                                                <td className="py-2.5 px-3 text-fg-subtle font-mono">{idx + 1}</td>
                                                 <td className="py-2.5 px-3 font-semibold">{cls.class_name}</td>
-                                                <td className="py-2.5 px-3 text-slate-500 font-mono">{cls.class_code || '—'}</td>
+                                                <td className="py-2.5 px-3 text-fg-subtle font-mono">{cls.class_code || '—'}</td>
                                                 <td className="py-2.5 px-3">
                                                     <select
                                                         value={selectedVal}
                                                         onChange={(e) => handleClassAssignmentChange(cls.class_id, e.target.value)}
-                                                        className="w-full max-w-sm text-xs px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:border-primary"
+                                                        className="w-full max-w-sm text-xs px-2.5 py-1 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-none focus:border-primary"
                                                     >
                                                         <option value="default">
                                                             School Default ({activeTemplate?.name || 'Institutional Default'})
@@ -618,7 +618,7 @@ export default function StudentIdCardTemplatesPage() {
                                                         <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-primary dark:text-primary-light bg-primary/10 border border-primary/20 px-2 py-0.5 rounded-full">
                                                             {__t("Class Selected")}</span>
                                                     ) : (
-                                                        <span className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full">
+                                                        <span className="inline-flex items-center gap-1 text-[10px] font-medium text-fg-subtle bg-surface-muted bg-surface-hover px-2 py-0.5 rounded-full">
                                                             {__t("Using Default")}</span>
                                                     )}
                                                 </td>

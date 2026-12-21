@@ -89,7 +89,7 @@ export default function AcademicSubjectsPage() {
         if (!domain) return;
         try {
             if (!silent) setLoading(true);
-            const res = await fetch(`/api/${domain}/staff/panel/academic-subject`);
+            const res = await fetch(`/api/${domain}/staff-panel/academic-subject`);
             const data = await res.json();
             if (!data.success) {
                 showToast(data.error || 'Failed to load academic subjects.', true);
@@ -241,7 +241,7 @@ export default function AcademicSubjectsPage() {
                 teacher_id: formData.teacher_id || null,
             };
 
-            const res = await fetch(`/api/${domain}/staff/panel/academic-subject`, {
+            const res = await fetch(`/api/${domain}/staff-panel/academic-subject`, {
                 method: editingItem ? 'PUT' : 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload),
@@ -265,7 +265,7 @@ export default function AcademicSubjectsPage() {
         if (!deleteTarget) return;
         try {
             setDeleting(true);
-            const res = await fetch(`/api/${domain}/staff/panel/academic-subject?id=${deleteTarget.id}`, {
+            const res = await fetch(`/api/${domain}/staff-panel/academic-subject?id=${deleteTarget.id}`, {
                 method: 'DELETE',
             });
             const data = await res.json();
@@ -325,45 +325,45 @@ export default function AcademicSubjectsPage() {
 
             {/* Top Action & Stats Strip */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
-                    <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{__t("Mapped Subjects")}</div>
-                    <div className="mt-1 text-xl font-bold text-slate-900 dark:text-white font-mono">{stats.total}</div>
+                <div className="bg-surface border border-border rounded p-3.5">
+                    <div className="text-[11px] font-medium text-fg-subtle">{__t("Mapped Subjects")}</div>
+                    <div className="mt-1 text-xl font-bold text-fg font-mono">{stats.total}</div>
                 </div>
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
-                    <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{__t("With Assigned Teacher")}</div>
+                <div className="bg-surface border border-border rounded p-3.5">
+                    <div className="text-[11px] font-medium text-fg-subtle">{__t("With Assigned Teacher")}</div>
                     <div className="mt-1 text-xl font-bold text-primary dark:text-primary-light font-mono">{stats.withTeachers}</div>
                 </div>
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
-                    <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{__t("Elective / Optional")}</div>
+                <div className="bg-surface border border-border rounded p-3.5">
+                    <div className="text-[11px] font-medium text-fg-subtle">{__t("Elective / Optional")}</div>
                     <div className="mt-1 text-xl font-bold text-secondary-dark dark:text-secondary-light font-mono">{stats.optionalCount}</div>
                 </div>
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
-                    <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{__t("Scheduled Periods")}</div>
-                    <div className="mt-1 text-xl font-bold text-slate-900 dark:text-white font-mono">{stats.routineTotal}</div>
+                <div className="bg-surface border border-border rounded p-3.5">
+                    <div className="text-[11px] font-medium text-fg-subtle">{__t("Scheduled Periods")}</div>
+                    <div className="mt-1 text-xl font-bold text-fg font-mono">{stats.routineTotal}</div>
                 </div>
             </div>
 
             {/* Filter & Toolbar */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-3">
+            <div className="bg-surface border border-border rounded p-4 space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
                         <FiSliders className="w-4 h-4 text-primary dark:text-primary-light" />
-                        <h2 className="text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider">
+                        <h2 className="text-xs font-semibold text-fg uppercase tracking-wider">
                             {__t("Filter Academic Subjects")}</h2>
-                        <span className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+                        <span className="text-[11px] text-fg-subtle font-mono">
                             ({filteredItems.length} {__t("shown")}{")"}</span>
                     </div>
                     <div className="flex items-center gap-2">
                         <button
                             type="button"
                             onClick={clearFilters}
-                            className="px-2.5 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                            className="px-2.5 py-1.5 text-xs rounded border border-border text-fg-muted hover:bg-bg-subtle hover:bg-surface-hover cursor-pointer"
                         >
                             {__t("Reset Filters")}</button>
                         <button
                             type="button"
                             onClick={() => loadData(false)}
-                            className="p-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                            className="p-1.5 rounded border border-border bg-surface text-fg-muted hover:bg-bg-subtle hover:bg-surface-hover cursor-pointer"
                             aria-label={__t("Refresh academic subjects")}
                         >
                             <FiRefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -372,7 +372,7 @@ export default function AcademicSubjectsPage() {
                             <button
                                 type="button"
                                 onClick={openCreateModal}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded bg-primary hover:bg-primary-dark text-white cursor-pointer"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded bg-primary hover:bg-primary-dark text-light cursor-pointer"
                             >
                                 <FiPlus className="w-3.5 h-3.5" />
                                 <span>{__t("Map Academic Subject")}</span>
@@ -383,14 +383,14 @@ export default function AcademicSubjectsPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
                     <div className="relative lg:col-span-2">
-                        <FiSearch className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                        <FiSearch className="w-3.5 h-3.5 text-fg-subtle absolute left-2.5 top-1/2 -translate-y-1/2" />
                         <input
                             type="text"
                             value={filters.search}
                             onChange={(e) => setFilters({ ...filters, search: e.target.value })}
                             placeholder={__t("Search subject, code, scope, or teacher...")}
                             aria-label={__t("Search academic subjects")}
-                            className="w-full pl-8 pr-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                            className="w-full pl-8 pr-3 py-1.5 text-xs rounded border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:border-primary"
                         />
                     </div>
 
@@ -399,7 +399,7 @@ export default function AcademicSubjectsPage() {
                             value={filters.subject_id}
                             onChange={(e) => setFilters({ ...filters, subject_id: e.target.value })}
                             aria-label={__t("Filter by subject")}
-                            className="w-full px-2.5 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                            className="w-full px-2.5 py-1.5 text-xs rounded border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:border-primary"
                         >
                             <option value="">{__t("All Subjects")}</option>
                             {subjects.map((sub: any) => (
@@ -419,7 +419,7 @@ export default function AcademicSubjectsPage() {
                                     value={filters[key]}
                                     onChange={(e) => setFilters({ ...filters, [key]: e.target.value })}
                                     aria-label={`Filter by ${labels[dim] || dim}`}
-                                    className="w-full px-2.5 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                                    className="w-full px-2.5 py-1.5 text-xs rounded border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:border-primary"
                                 >
                                     <option value="">{__t("All")}{' '}{labels[dim] || dim}s</option>
                                     {options.map((opt: any) => (
@@ -435,21 +435,21 @@ export default function AcademicSubjectsPage() {
             </div>
 
             {/* Table */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded overflow-hidden">
+            <div className="bg-surface border border-border rounded overflow-hidden">
                 {loading ? (
                     <div className="p-10 flex justify-center">
                         <div className="loader loader-sm" />
                     </div>
                 ) : filteredItems.length === 0 ? (
                     <div className="p-10 text-center space-y-3">
-                        <FiBookOpen className="w-8 h-8 text-slate-400 mx-auto" />
-                        <div className="text-xs text-slate-500 dark:text-slate-400">
+                        <FiBookOpen className="w-8 h-8 text-fg-subtle mx-auto" />
+                        <div className="text-xs text-fg-subtle">
                             {__t("No academic subject mappings match the selected filters.")}</div>
                         {permissions.canCreate && subjects.length > 0 && (
                             <button
                                 type="button"
                                 onClick={openCreateModal}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded bg-primary hover:bg-primary-dark text-white cursor-pointer"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded bg-primary hover:bg-primary-dark text-light cursor-pointer"
                             >
                                 <FiPlus className="w-3.5 h-3.5" />
                                 <span>{__t("Create First Academic Subject")}</span>
@@ -460,7 +460,7 @@ export default function AcademicSubjectsPage() {
                     <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse text-xs">
                             <thead>
-                                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                <tr className="border-b border-border bg-bg-subtle bg-surface-hover text-[10px] font-semibold text-fg-subtle uppercase tracking-wider">
                                     <th className="py-2.5 px-3.5">{__t("Subject")}</th>
                                     <th className="py-2.5 px-3.5">{__t("Academic Scope")}</th>
                                     <th className="py-2.5 px-3.5">{__t("Marks & Type")}</th>
@@ -469,14 +469,14 @@ export default function AcademicSubjectsPage() {
                                     <th className="py-2.5 px-3.5 text-right">{__t("Actions")}</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                            <tbody className="divide-y divide-border">
                                 {filteredItems.map((item: any) => {
                                     const assignedList = Array.isArray(item.assigned_teachers) ? item.assigned_teachers : [];
                                     return (
-                                        <tr key={item.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                                        <tr key={item.id} className="hover:bg-bg-subtle hover:bg-surface-hover">
                                             <td className="py-2.5 px-3.5">
-                                                <div className="font-semibold text-slate-900 dark:text-white">{item.subject_name}</div>
-                                                <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                                                <div className="font-semibold text-fg">{item.subject_name}</div>
+                                                <div className="text-[11px] font-mono text-fg-subtle">
                                                     {item.subject_code}
                                                 </div>
                                             </td>
@@ -498,25 +498,25 @@ export default function AcademicSubjectsPage() {
                                                         </span>
                                                     )}
                                                     {item.class_name && (
-                                                        <span className="px-2 py-0.5 rounded text-[11px] bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                                                        <span className="px-2 py-0.5 rounded text-[11px] bg-surface-muted bg-surface-hover text-fg-muted border border-border">
                                                             {labels.class || 'Class'}: {item.class_name}
                                                         </span>
                                                     )}
                                                     {item.section_name && (
-                                                        <span className="px-2 py-0.5 rounded text-[11px] bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                                                        <span className="px-2 py-0.5 rounded text-[11px] bg-surface-muted bg-surface-hover text-fg-muted border border-border">
                                                             {labels.section || 'Section'}: {item.section_name}
                                                         </span>
                                                     )}
                                                 </div>
                                             </td>
                                             <td className="py-2.5 px-3.5">
-                                                <div className="font-mono text-slate-800 dark:text-slate-200">
+                                                <div className="font-mono text-fg">
                                                     {Number(item.full_marks)} {"/ "}{__t("Pass")}{' '}{Number(item.pass_marks)}
                                                 </div>
                                                 <span className={`inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-medium border ${
                                                     item.is_optional
                                                         ? 'bg-secondary/10 border-secondary/30 text-secondary-dark dark:text-secondary-light'
-                                                        : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+                                                        : 'bg-surface-muted bg-surface-hover border-border text-fg-muted'
                                                 }`}>
                                                     {item.is_optional ? 'Optional' : (item.subject_type || 'Core')}
                                                 </span>
@@ -524,7 +524,7 @@ export default function AcademicSubjectsPage() {
                                             <td className="py-2.5 px-3.5">
                                                 {item.primary_teacher_name ? (
                                                     <div className="space-y-1">
-                                                        <div className="font-medium text-slate-900 dark:text-white flex items-center gap-1.5">
+                                                        <div className="font-medium text-fg flex items-center gap-1.5">
                                                             <span>{item.primary_teacher_name}</span>
                                                             {assignedList.length > 1 && (
                                                                 <span className="px-1.5 py-0.5 text-[10px] rounded bg-primary/10 text-primary-dark dark:text-primary-light font-mono">
@@ -542,7 +542,7 @@ export default function AcademicSubjectsPage() {
                                                     </div>
                                                 ) : (
                                                     <div className="space-y-1">
-                                                        <span className="text-[11px] text-slate-400">{__t("Unassigned")}</span>
+                                                        <span className="text-[11px] text-fg-subtle">{__t("Unassigned")}</span>
                                                         <div>
                                                             <Link
                                                                 href={`/${domain}/staff-panel/teacher-assign?academic_subject_id=${item.id}`}
@@ -556,8 +556,8 @@ export default function AcademicSubjectsPage() {
                                                 )}
                                             </td>
                                             <td className="py-2.5 px-3.5">
-                                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-[11px]">
-                                                    <FiCalendar className="w-3 h-3 text-slate-400" />
+                                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-muted bg-surface-hover text-fg-muted font-mono text-[11px]">
+                                                    <FiCalendar className="w-3 h-3 text-fg-subtle" />
                                                     <span>{item.routine_count || 0}</span>
                                                 </span>
                                             </td>
@@ -567,7 +567,7 @@ export default function AcademicSubjectsPage() {
                                                         <button
                                                             type="button"
                                                             onClick={() => openEditModal(item)}
-                                                            className="p-1.5 rounded text-slate-500 hover:text-primary hover:bg-primary/10 cursor-pointer"
+                                                            className="p-1.5 rounded text-fg-subtle hover:text-primary hover:bg-primary/10 cursor-pointer"
                                                             aria-label={__t("Edit academic subject")}
                                                         >
                                                             <FiEdit2 className="w-3.5 h-3.5" />
@@ -577,7 +577,7 @@ export default function AcademicSubjectsPage() {
                                                         <button
                                                             type="button"
                                                             onClick={() => setDeleteTarget(item)}
-                                                            className="p-1.5 rounded text-slate-500 hover:text-primary-dark hover:bg-primary/10 cursor-pointer"
+                                                            className="p-1.5 rounded text-fg-subtle hover:text-primary-dark hover:bg-primary/10 cursor-pointer"
                                                             aria-label={__t("Delete academic subject")}
                                                         >
                                                             <FiTrash2 className="w-3.5 h-3.5" />
@@ -596,16 +596,16 @@ export default function AcademicSubjectsPage() {
 
             {/* Create / Edit Modal */}
             {isModalOpen && (
-                <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-                    <div className="bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 w-full max-w-lg shadow-xl overflow-hidden">
-                        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800">
-                            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+                <div className="fixed inset-0 z-50 bg-dark/60 backdrop-blur-xs flex items-center justify-center p-4">
+                    <div className="bg-surface rounded border border-border w-full max-w-lg overflow-hidden">
+                        <div className="flex items-center justify-between px-4 py-3 border-b border-border">
+                            <h2 className="text-sm font-semibold text-fg">
                                 {editingItem ? 'Edit Academic Subject Mapping' : 'Map Academic Subject'}
                             </h2>
                             <button
                                 type="button"
                                 onClick={() => setIsModalOpen(false)}
-                                className="text-slate-400 hover:text-slate-600 cursor-pointer"
+                                className="text-fg-subtle hover:text-fg-muted cursor-pointer"
                                 aria-label={__t("Close modal")}
                             >
                                 <FiX className="w-4 h-4" />
@@ -614,13 +614,13 @@ export default function AcademicSubjectsPage() {
 
                         <form onSubmit={handleSubmit} className="p-4 space-y-3.5">
                             <div>
-                                <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
+                                <label className="block text-[11px] font-medium text-fg-muted mb-1">
                                     {__t("Subject")}{" *"}</label>
                                 <select
                                     required
                                     value={formData.subject_id}
                                     onChange={(e) => setFormData({ ...formData, subject_id: e.target.value })}
-                                    className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                                    className="w-full px-3 py-1.5 text-xs rounded border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:border-primary"
                                 >
                                     <option value="">{__t("Select Subject")}</option>
                                     {subjects.map((sub: any) => (
@@ -638,14 +638,14 @@ export default function AcademicSubjectsPage() {
                                     const required = isDimensionRequired(dim);
                                     return (
                                         <div key={dim}>
-                                            <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
+                                            <label className="block text-[11px] font-medium text-fg-muted mb-1">
                                                 {labels[dim] || dim} {required ? '*' : '(Optional)'}
                                             </label>
                                             <select
                                                 required={required}
                                                 value={String(formData[key] || '')}
                                                 onChange={(e) => setFormData({ ...formData, [key]: e.target.value })}
-                                                className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                                                className="w-full px-3 py-1.5 text-xs rounded border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:border-primary"
                                             >
                                                 <option value="">{required ? `Select ${labels[dim] || dim}` : 'All / General'}</option>
                                                 {options.map((opt: any) => (
@@ -661,7 +661,7 @@ export default function AcademicSubjectsPage() {
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
-                                    <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
+                                    <label className="block text-[11px] font-medium text-fg-muted mb-1">
                                         {__t("Full Marks")}</label>
                                     <input
                                         type="number"
@@ -669,11 +669,11 @@ export default function AcademicSubjectsPage() {
                                         step="0.5"
                                         value={formData.full_marks}
                                         onChange={(e) => setFormData({ ...formData, full_marks: e.target.value })}
-                                        className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                                        className="w-full px-3 py-1.5 text-xs rounded border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:border-primary"
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
+                                    <label className="block text-[11px] font-medium text-fg-muted mb-1">
                                         {__t("Pass Marks")}</label>
                                     <input
                                         type="number"
@@ -681,19 +681,19 @@ export default function AcademicSubjectsPage() {
                                         step="0.5"
                                         value={formData.pass_marks}
                                         onChange={(e) => setFormData({ ...formData, pass_marks: e.target.value })}
-                                        className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                                        className="w-full px-3 py-1.5 text-xs rounded border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:border-primary"
                                     />
                                 </div>
                             </div>
 
                             <div>
-                                <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
+                                <label className="block text-[11px] font-medium text-fg-muted mb-1">
                                     Assigned Teacher (Primary Instructor)
                                 </label>
                                 <select
                                     value={formData.teacher_id}
                                     onChange={(e) => setFormData({ ...formData, teacher_id: e.target.value })}
-                                    className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                                    className="w-full px-3 py-1.5 text-xs rounded border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:border-primary"
                                 >
                                     <option value="">{__t("Unassigned / Assign Later")}</option>
                                     {teachers.map((t: any) => (
@@ -704,7 +704,7 @@ export default function AcademicSubjectsPage() {
                                 </select>
                             </div>
 
-                            <label className="inline-flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
+                            <label className="inline-flex items-center gap-2 text-xs text-fg-muted cursor-pointer">
                                 <input
                                     type="checkbox"
                                     checked={formData.is_optional}
@@ -718,13 +718,13 @@ export default function AcademicSubjectsPage() {
                                 <button
                                     type="button"
                                     onClick={() => setIsModalOpen(false)}
-                                    className="px-3.5 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer"
+                                    className="px-3.5 py-1.5 text-xs rounded border border-border text-fg-muted cursor-pointer"
                                 >
                                     {__t("Cancel")}</button>
                                 <button
                                     type="submit"
                                     disabled={saving}
-                                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded bg-primary hover:bg-primary-dark text-white disabled:opacity-50 cursor-pointer"
+                                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded bg-primary hover:bg-primary-dark text-light disabled:opacity-50 cursor-pointer"
                                 >
                                     <FiCheck className="w-3.5 h-3.5" />
                                     <span>{saving ? 'Saving...' : 'Save Mapping'}</span>
@@ -737,25 +737,25 @@ export default function AcademicSubjectsPage() {
 
             {/* Delete Confirmation Modal */}
             {deleteTarget && (
-                <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-                    <div className="bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 w-full max-w-sm p-4 space-y-3 shadow-xl">
-                        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                <div className="fixed inset-0 z-50 bg-dark/60 backdrop-blur-xs flex items-center justify-center p-4">
+                    <div className="bg-surface rounded border border-border w-full max-w-sm p-4 space-y-3">
+                        <h3 className="text-sm font-semibold text-fg">
                             {__t("Delete Academic Subject Mapping")}</h3>
-                        <p className="text-xs text-slate-600 dark:text-slate-400">
+                        <p className="text-xs text-fg-muted text-fg-subtle">
                             {__t("Remove")}{' '}{deleteTarget.subject_name} from this academic scope? Linked routine periods and direct teacher allocations will also be removed.
                         </p>
                         <div className="flex justify-end gap-2">
                             <button
                                 type="button"
                                 onClick={() => setDeleteTarget(null)}
-                                className="px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer"
+                                className="px-3 py-1.5 text-xs rounded border border-border text-fg-muted cursor-pointer"
                             >
                                 {__t("Cancel")}</button>
                             <button
                                 type="button"
                                 onClick={handleConfirmDelete}
                                 disabled={deleting}
-                                className="px-3 py-1.5 text-xs font-medium rounded bg-primary hover:bg-primary-dark text-white disabled:opacity-50 cursor-pointer"
+                                className="px-3 py-1.5 text-xs font-medium rounded bg-primary hover:bg-primary-dark text-light disabled:opacity-50 cursor-pointer"
                             >
                                 {deleting ? 'Deleting...' : 'Delete'}
                             </button>

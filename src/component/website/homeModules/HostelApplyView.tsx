@@ -17,7 +17,7 @@ export default function HostelApplyRedirectPage() {
   }, [router, searchParams, tenantUrl]);
 
   return (
-    <div className="min-h-[50vh] flex items-center justify-center text-xs text-slate-500">
+    <div className="min-h-[50vh] flex items-center justify-center text-xs text-fg-subtle">
       {t("Redirecting to Student Residence Application Desk...")}</div>
   );
 }

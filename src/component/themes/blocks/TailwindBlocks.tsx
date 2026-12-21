@@ -518,7 +518,7 @@ export const TailwindHeadingText: ComponentConfig<any> = {
         bgColor: '',
         paddingClass: 'p-1',
         borderRadiusClass: '',
-        tailwindClasses: 'tracking-tight text-slate-900 dark:text-white',
+        tailwindClasses: 'tracking-tight text-fg',
     },
     render: (props: any) => {
         const site = useSafeTenantSiteHelpers();
@@ -583,7 +583,7 @@ export const TailwindTextBlock: ComponentConfig<any> = {
         bgColor: '',
         paddingClass: 'p-1',
         borderRadiusClass: '',
-        tailwindClasses: 'text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line',
+        tailwindClasses: 'text-fg-muted leading-relaxed whitespace-pre-line',
     },
     render: (props: any) => {
         const site = useSafeTenantSiteHelpers();
@@ -672,15 +672,15 @@ export const TailwindBadgePill: ComponentConfig<any> = {
         const variant = props.variant || 'eyebrow';
         const badgeStyleCls =
             variant === 'primary-solid'
-                ? 'px-3 py-1 rounded-full bg-primary text-white text-[11px] font-semibold tracking-wider uppercase'
+                ? 'px-3 py-1 rounded-full bg-primary text-light text-[11px] font-semibold tracking-wider uppercase'
                 : variant === 'secondary-solid'
-                    ? 'px-3 py-1 rounded-full bg-secondary text-white text-[11px] font-semibold tracking-wider uppercase'
+                    ? 'px-3 py-1 rounded-full bg-secondary text-light text-[11px] font-semibold tracking-wider uppercase'
                     : variant === 'primary-tint'
                         ? 'px-3 py-1 rounded-full bg-primary/10 dark:bg-primary/20 text-primary dark:text-primary-light border border-primary/20 text-[11px] font-semibold tracking-wider uppercase'
                         : variant === 'secondary-tint'
                             ? 'px-3 py-1 rounded-full bg-secondary/10 dark:bg-secondary/20 text-secondary dark:text-secondary-light border border-secondary/20 text-[11px] font-semibold tracking-wider uppercase'
                             : variant === 'outline'
-                                ? 'px-3 py-1 rounded-full border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-semibold tracking-wider uppercase'
+                                ? 'px-3 py-1 rounded-full border border-border text-fg-muted text-[11px] font-semibold tracking-wider uppercase'
                                 : 'text-xs uppercase tracking-[0.22em] font-semibold text-primary dark:text-primary-light';
         const inlineStyle: React.CSSProperties = {};
         if (props.textColor) inlineStyle.color = props.textColor;
@@ -776,26 +776,26 @@ export const TailwindButton: ComponentConfig<any> = {
         const extra = String(props.tailwindClasses || '');
         let presetCls =
             v === 'primary-light'
-                ? 'bg-primary-light hover:bg-primary text-white shadow-sm'
+                ? 'bg-primary-light hover:bg-primary text-light shadow-sm'
                 : v === 'primary-dark'
-                    ? 'bg-primary-dark hover:bg-primary text-white shadow-sm'
+                    ? 'bg-primary-dark hover:bg-primary text-light shadow-sm'
                     : v === 'secondary'
-                        ? 'bg-secondary hover:bg-secondary-dark text-white shadow-sm'
+                        ? 'bg-secondary hover:bg-secondary-dark text-light shadow-sm'
                         : v === 'secondary-light'
-                            ? 'bg-secondary-light hover:bg-secondary text-white shadow-sm'
+                            ? 'bg-secondary-light hover:bg-secondary text-light shadow-sm'
                             : v === 'secondary-dark'
-                                ? 'bg-secondary-dark hover:bg-secondary text-white shadow-sm'
+                                ? 'bg-secondary-dark hover:bg-secondary text-light shadow-sm'
                                 : v === 'outline-light'
-                                    ? 'border border-white/30 text-white hover:bg-white/15 bg-transparent'
+                                    ? 'border border-light/30 text-light hover:bg-light/15 bg-transparent'
                                     : v === 'ghost-light'
-                                        ? 'border border-transparent text-white/95 hover:text-white hover:bg-white/15 bg-transparent'
+                                        ? 'border border-transparent text-light/95 hover:text-light hover:bg-light/15 bg-transparent'
                                         : v === 'outline'
-                                            ? 'border border-slate-300 dark:border-slate-700 hover:border-primary text-slate-800 dark:text-slate-100 hover:text-primary dark:hover:text-primary-light bg-transparent'
+                                            ? 'border border-border hover:border-primary text-fg hover:text-primary dark:hover:text-primary-light bg-transparent'
                                             : v === 'white'
-                                                ? 'bg-white text-slate-900 hover:bg-white/90 shadow-xs'
-                                                : 'bg-primary hover:bg-primary-dark text-white shadow-sm';
+                                                ? 'bg-light text-dark hover:bg-light/90 shadow-xs'
+                                                : 'bg-primary hover:bg-primary-dark text-light shadow-sm';
         if (/\b(?:[a-z]+:)*text-(?!xs\b|sm\b|base\b|lg\b|xl\b|left\b|center\b|right\b)/.test(extra)) {
-            presetCls = presetCls.replace(/\b(?:[a-z]+:)*text-(?:white|slate-\d+|primary(?:-light|-dark)?|secondary(?:-light|-dark)?)\b/g, '');
+            presetCls = presetCls.replace(/\b(?:[a-z]+:)*text-(?:light|white|slate-\d+|primary(?:-light|-dark)?|secondary(?:-light|-dark)?)\b/g, '');
         }
         if (/\b(?:[a-z]+:)*bg-/.test(extra)) {
             presetCls = presetCls.replace(/\b(?:[a-z]+:)*bg-(?:primary(?:-light|-dark)?|secondary(?:-light|-dark)?|white|transparent|slate-\d+)\b/g, '');
@@ -906,7 +906,7 @@ export const TailwindChecklistItem: ComponentConfig<any> = {
     },
     render: (props: any) => {
         const site = useSafeTenantSiteHelpers();
-        const wrapCls = resolveItemWrapperClasses(props, `flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300 ${props.tailwindClasses || ''}`);
+        const wrapCls = resolveItemWrapperClasses(props, `flex items-start gap-2.5 text-xs sm:text-sm text-fg-muted ${props.tailwindClasses || ''}`);
         return (
             <div ref={props.puck?.dragRef} className={wrapCls} style={props.textColor ? { color: props.textColor } : undefined}>
                 <span
@@ -1015,7 +1015,7 @@ export const TailwindLiveStatCard: ComponentConfig<any> = {
             <div
                 ref={props.puck?.dragRef}
                 style={style}
-                className={`border rounded-2xl p-5 text-center space-y-1.5 shadow-xs bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 ${cardStyleInfo.cardClassName} ${wrapCls} ${props.tailwindClasses || ''}`}
+                className={`border rounded-2xl p-5 text-center space-y-1.5 shadow-xs bg-surface border-border ${cardStyleInfo.cardClassName} ${wrapCls} ${props.tailwindClasses || ''}`}
             >
                 <span className="text-xs uppercase tracking-[0.2em] font-semibold block text-primary dark:text-primary-light" style={props.accentColor ? { color: props.accentColor } : undefined}>
                     <InlinePuckText
@@ -1025,11 +1025,11 @@ export const TailwindLiveStatCard: ComponentConfig<any> = {
                         isEditing={Boolean(props.puck?.isEditing)}
                     />
                 </span>
-                <p className="font-mono text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white" style={props.textColor ? { color: props.textColor } : undefined}>
+                <p className="font-mono text-2xl sm:text-3xl font-semibold text-fg" style={props.textColor ? { color: props.textColor } : undefined}>
                     {displayVal}
                 </p>
                 {(props.subtitle || props.puck?.isEditing) && (
-                    <span className="text-[11px] block text-slate-500 dark:text-slate-400">
+                    <span className="text-[11px] block text-fg-subtle">
                         <InlinePuckText
                             nodeId={props.id}
                             propKey="subtitle"
@@ -1074,7 +1074,7 @@ export const TailwindContactItem: ComponentConfig<any> = {
             props.customText ||
             (type === 'email' ? site.email : type === 'address' ? site.address : site.phone);
         const Icon = type === 'email' ? FiMail : type === 'address' ? FiMapPin : FiPhone;
-        const wrapCls = resolveItemWrapperClasses(props, `inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400 ${props.tailwindClasses || ''}`);
+        const wrapCls = resolveItemWrapperClasses(props, `inline-flex items-center gap-1.5 text-xs text-fg-muted ${props.tailwindClasses || ''}`);
         return (
             <span ref={props.puck?.dragRef} className={wrapCls}>
                 <Icon className="w-3.5 h-3.5 text-primary dark:text-primary-light shrink-0" />
@@ -1120,7 +1120,7 @@ export const TailwindDividerLine: ComponentConfig<any> = {
             type: 'select',
             label: 'Theme Color Shade',
             options: [
-                { label: 'Neutral Light/Dark Border', value: 'border-slate-200 dark:border-slate-800' },
+                { label: 'Neutral Light/Dark Border', value: 'border-border' },
                 { label: 'Primary', value: 'border-primary' },
                 { label: 'Primary Light', value: 'border-primary-light' },
                 { label: 'Primary Dark', value: 'border-primary-dark' },
@@ -1163,7 +1163,7 @@ export const TailwindDividerLine: ComponentConfig<any> = {
         return (
             <div ref={props.puck?.dragRef} className={wrapCls || 'w-full py-4 flex'}>
                 <hr
-                    className={`${props.lineWidthClass || 'w-full'} ${hrAlign} border-0 ${props.lineThickness || 'border-t-2'} ${props.lineStyle || 'border-solid'} ${props.lineTone || 'border-slate-200 dark:border-slate-800'}`}
+                    className={`${props.lineWidthClass || 'w-full'} ${hrAlign} border-0 ${props.lineThickness || 'border-t-2'} ${props.lineStyle || 'border-solid'} ${props.lineTone || 'border-border'}`}
                     style={props.lineColor ? { borderColor: props.lineColor } : undefined}
                 />
             </div>
@@ -1204,7 +1204,7 @@ export const TailwindCardBox: ComponentConfig<any> = {
                     fontSizeClass: 'text-lg',
                     fontWeightClass: 'font-semibold',
                     paddingClass: 'p-0',
-                    tailwindClasses: 'tracking-tight text-slate-900 dark:text-white',
+                    tailwindClasses: 'tracking-tight text-fg',
                 },
             },
             {
@@ -1244,7 +1244,7 @@ export const TailwindCardBox: ComponentConfig<any> = {
         borderRadiusClass: 'rounded-2xl',
         shadowClass: 'shadow-xs',
         paddingClass: 'p-6',
-        tailwindClasses: 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100',
+        tailwindClasses: 'bg-surface border-border text-fg',
     },
     render: (props: any) => {
         const site = useSafeTenantSiteHelpers();
@@ -1259,7 +1259,7 @@ export const TailwindCardBox: ComponentConfig<any> = {
                     {hasLegacyFields && (
                         <div>
                             {props.imageUrl && (
-                                <div className="w-full aspect-[16/9] mb-4 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800">
+                                <div className="w-full aspect-[16/9] mb-4 rounded-xl overflow-hidden bg-surface-muted">
                                     <img draggable={false} src={props.imageUrl} alt={props.title || 'Card'} className="w-full h-full object-cover" />
                                 </div>
                             )}
@@ -1395,16 +1395,16 @@ export const TailwindButtonRow: ComponentConfig<any> = {
                     .map((btn: any, i: number) => {
                     const presetCls =
                         btn.variant === 'secondary'
-                            ? 'bg-secondary hover:bg-secondary-dark text-white shadow-sm'
+                            ? 'bg-secondary hover:bg-secondary-dark text-light shadow-sm'
                             : btn.variant === 'secondary-dark'
-                                ? 'bg-secondary-dark hover:bg-secondary text-white shadow-sm'
+                                ? 'bg-secondary-dark hover:bg-secondary text-light shadow-sm'
                                 : btn.variant === 'primary-dark'
-                                    ? 'bg-primary-dark hover:bg-primary text-white shadow-sm'
+                                    ? 'bg-primary-dark hover:bg-primary text-light shadow-sm'
                                     : btn.variant === 'outline'
-                                        ? 'border border-slate-300 dark:border-slate-700 hover:border-primary text-slate-800 dark:text-slate-100 hover:text-primary dark:hover:text-primary-light'
+                                        ? 'border border-border hover:border-primary text-fg hover:text-primary dark:hover:text-primary-light'
                                         : btn.variant === 'white'
-                                            ? 'bg-white text-slate-900 hover:bg-slate-100 shadow-xs'
-                                            : 'bg-primary hover:bg-primary-dark text-white shadow-sm';
+                                            ? 'bg-light text-dark hover:bg-light/90 shadow-xs'
+                                            : 'bg-primary hover:bg-primary-dark text-light shadow-sm';
 
                     const customStyle: React.CSSProperties = {};
                     if (btn.bgColor) customStyle.backgroundColor = btn.bgColor;
@@ -1476,7 +1476,7 @@ export const TailwindMediaBox: ComponentConfig<any> = {
         widthSpanClass: 'w-full',
         borderRadiusClass: 'rounded-2xl',
         borderWidthClass: 'border',
-        tailwindClasses: 'overflow-hidden bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-800',
+        tailwindClasses: 'overflow-hidden bg-surface-muted border-border',
     },
     render: (props: any) => {
         const site = useSafeTenantSiteHelpers();
@@ -1492,7 +1492,7 @@ export const TailwindMediaBox: ComponentConfig<any> = {
                     {resolvedImgUrl ? (
                         <img draggable={false} src={resolvedImgUrl} alt={site.interpolate(props.alt) || 'Image'} className={`w-full h-full ${props.objectFitClass || 'object-cover'}`} />
                     ) : (
-                        <div className="w-full h-full min-h-[160px] p-6 flex flex-col items-center justify-center text-center gap-2 text-slate-500 dark:text-slate-400">
+                        <div className="w-full h-full min-h-[160px] p-6 flex flex-col items-center justify-center text-center gap-2 text-fg-subtle">
                             <div className="w-11 h-11 rounded-2xl bg-primary/10 dark:bg-primary/20 text-primary dark:text-primary-light flex items-center justify-center">
                                 <FiBookOpen className="w-5 h-5" />
                             </div>
@@ -1501,7 +1501,7 @@ export const TailwindMediaBox: ComponentConfig<any> = {
                     )}
                 </div>
                 {props.caption && (
-                    <figcaption className={`text-xs text-slate-500 dark:text-slate-400 ${props.textAlignClass || 'text-center'}`}>
+                    <figcaption className={`text-xs text-fg-subtle ${props.textAlignClass || 'text-center'}`}>
                         <InlinePuckText
                             nodeId={props.id}
                             propKey="caption"

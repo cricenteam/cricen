@@ -15,21 +15,21 @@ const TeacherLayout = async ({ children, params }: any) => {
     const resolvedParams = params ? await params : null;
     const website = await resolveWebsiteFromRequest(null, { params: resolvedParams });
     if (website && website.is_available_teacher_panel === false) {
-        return (<div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center p-6 text-center">
-        <div className="max-w-md w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8 shadow-xs space-y-4">
-          <div className="w-16 h-16 mx-auto rounded-full bg-secondary/10 border border-secondary/25 flex items-center justify-center text-secondary">
-            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        return (<div className="min-h-screen bg-bg magic-dot-bg flex flex-col items-center justify-center p-6 text-center">
+        <div className="max-w-md w-full magic-card p-8 space-y-4">
+          <div className="w-14 h-14 mx-auto rounded-full bg-secondary-soft border border-secondary-border flex items-center justify-center text-secondary">
+            <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m0 0v.01M12 9v4m-7 8h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
             </svg>
           </div>
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+          <h2 className="text-xl font-semibold tracking-tight text-fg">
             Teacher Portal Not Available
           </h2>
-          <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+          <p className="text-sm text-fg-muted leading-relaxed">
             Access to the faculty teacher portal is not included in this institution&apos;s current subscription package ({website?.package?.name || 'Current Plan'}). Please contact campus administration to upgrade.
           </p>
           <div className="pt-2">
-            <Link href="/" className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-900 font-medium text-xs transition-colors">
+            <Link href="/" className="magic-btn-primary text-xs">
               Return to Campus Homepage
             </Link>
           </div>
@@ -41,7 +41,7 @@ const TeacherLayout = async ({ children, params }: any) => {
         const domain = resolvedParams?.domain;
         redirect(domain ? `/${domain}/auth/access/teacher` : '/auth/access/teacher');
     }
-    return (<div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col transition-colors">
+    return (<div className="min-h-screen bg-bg text-fg flex flex-col transition-colors">
       <Navbar />
 
       <div className="flex flex-1 relative pt-14">

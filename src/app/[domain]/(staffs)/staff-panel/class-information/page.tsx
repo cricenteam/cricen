@@ -9,7 +9,7 @@ import Loader from 'src/component/common/Loader';
 import useTranslation from 'next-translate/useTranslation';
 const TiptapEditor = dynamic(() => import('src/component/website/ui/TiptapEditor'), {
     ssr: false,
-    loading: () => <div className="h-44 w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 flex items-center justify-center text-xs text-slate-400">
+    loading: () => <div className="h-44 w-full rounded-xl border border-border bg-surface flex items-center justify-center text-xs text-fg-subtle">
       Loading Tiptap Rich Text Editor...
     </div>
 });
@@ -39,7 +39,7 @@ export default function ClassInformationPage() {
     const [deleteConfirmId, setDeleteConfirmId] = useState<any>(null);
     const [deletingId, setDeletingId] = useState<any>(null);
     const editorSectionRef = useRef<any>(null);
-    const apiEndpoint = useMemo(() => getApiEndpoint('staff/panel/class-information'), [getApiEndpoint]);
+    const apiEndpoint = useMemo(() => getApiEndpoint('staff-panel/class-information'), [getApiEndpoint]);
     const fetchData = useCallback(async (silent: any = false) => {
         if (!silent)
             setLoading(true);
@@ -277,44 +277,44 @@ export default function ClassInformationPage() {
     }
 
     if (isLocked) {
-        return <div className="w-full max-w-xl mx-auto my-8 p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded text-center space-y-3 shadow-2xs">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-white">{classLabel} {t("Information Disabled")}</h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+        return <div className="w-full max-w-xl mx-auto my-8 p-6 bg-surface border border-border rounded text-center space-y-3">
+          <h2 className="text-sm font-semibold text-fg">{classLabel} {t("Information Disabled")}</h2>
+          <p className="text-xs text-fg-subtle">
             {t("The")}{' '}{classLabel} dimension is currently turned off in your institution&apos;s Education System settings.
           </p>
-          <Link href={tenantUrl('/staff-panel/system')} className="inline-flex items-center px-3.5 py-1.5 rounded bg-primary hover:bg-primary-dark text-white text-xs font-medium">
+          <Link href={tenantUrl('/staff-panel/system')} className="inline-flex items-center px-3.5 py-1.5 rounded bg-primary hover:bg-primary-dark text-light text-xs font-medium">
             {t("Configure Education System")}</Link>
         </div>;
     }
 
     return <div className="w-full space-y-4">
-      <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+      <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
         <div>
-          <h1 className="text-base font-semibold text-slate-900 dark:text-white">
+          <h1 className="text-base font-semibold text-fg">
             {classLabel} {t("Information & Profiles")}</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 max-w-2xl">
+          <p className="text-xs text-fg-subtle mt-0.5 max-w-2xl">
             {t("Manage")}{' '}{classLabel.toLowerCase()} profiles, motto, executive overview, syllabus descriptions, and expected annual costs.
           </p>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          <button type="button" onClick={() => fetchData(true)} disabled={refreshing || loading} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer disabled:opacity-60" title={t("Refresh record list")}>
+          <button type="button" onClick={() => fetchData(true)} disabled={refreshing || loading} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded border border-border bg-surface hover:bg-surface-muted hover:bg-surface-hover text-fg-muted text-fg transition-colors cursor-pointer disabled:opacity-60" title={t("Refresh record list")}>
             {t("Refresh")}</button>
 
-          <Link href={tenantUrl('/classes')} target="_blank" className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors">
+          <Link href={tenantUrl('/classes')} target="_blank" className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded border border-border bg-surface hover:bg-surface-muted hover:bg-surface-hover text-fg-muted text-fg transition-colors">
             {t("Public")}{' '}{classLabel}{t("es")}</Link>
 
-          {permissions.canCreate && (!isFormOpen ? <button type="button" onClick={openCreateForm} className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded bg-primary hover:bg-primary-dark text-white shadow-2xs transition-colors cursor-pointer">
-              {t("Add")}{' '}{classLabel} {t("Profile")}</button> : <button type="button" onClick={handleCloseForm} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer">
+          {permissions.canCreate && (!isFormOpen ? <button type="button" onClick={openCreateForm} className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded bg-primary hover:bg-primary-dark text-light transition-colors cursor-pointer">
+              {t("Add")}{' '}{classLabel} {t("Profile")}</button> : <button type="button" onClick={handleCloseForm} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded border border-border bg-surface hover:bg-surface-muted hover:bg-surface-hover text-fg-muted text-fg transition-colors cursor-pointer">
               {t("Close Editor")}</button>)}
         </div>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 p-3.5 shadow-2xs">
-          <span className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{classLabel} {t("Profiles")}</span>
+        <div className="bg-surface rounded border border-border p-3.5">
+          <span className="text-[10px] uppercase font-semibold text-fg-subtle tracking-wider">{classLabel} {t("Profiles")}</span>
           <div className="mt-1 flex items-baseline justify-between">
-            <span className="text-xl font-semibold text-slate-900 dark:text-white font-mono">
+            <span className="text-xl font-semibold text-fg font-mono">
               {metrics.totalProfiles}
             </span>
             <span className="text-[10px] text-secondary dark:text-secondary-light font-medium">
@@ -322,57 +322,57 @@ export default function ClassInformationPage() {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 p-3.5 shadow-2xs">
-          <span className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{t("Academic Levels")}</span>
+        <div className="bg-surface rounded border border-border p-3.5">
+          <span className="text-[10px] uppercase font-semibold text-fg-subtle tracking-wider">{t("Academic Levels")}</span>
           <div className="mt-1 flex items-baseline justify-between">
-            <span className="text-xl font-semibold text-slate-900 dark:text-white font-mono">
+            <span className="text-xl font-semibold text-fg font-mono">
               {metrics.totalClasses}
             </span>
-            <span className="text-[10px] text-slate-500">{t("Total Levels")}</span>
+            <span className="text-[10px] text-fg-subtle">{t("Total Levels")}</span>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 p-3.5 shadow-2xs">
-          <span className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{t("Avg. Annual Cost")}</span>
+        <div className="bg-surface rounded border border-border p-3.5">
+          <span className="text-[10px] uppercase font-semibold text-fg-subtle tracking-wider">{t("Avg. Annual Cost")}</span>
           <div className="mt-1 flex items-baseline justify-between">
             <span className="text-xl font-semibold text-secondary dark:text-secondary-light font-mono">
               ৳{metrics.avgCost.toLocaleString()}
             </span>
-            <span className="text-[10px] text-slate-400">{"/ "}{t("yr")}</span>
+            <span className="text-[10px] text-fg-subtle">{"/ "}{t("yr")}</span>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 p-3.5 shadow-2xs">
-          <span className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{t("Pending Profiles")}</span>
+        <div className="bg-surface rounded border border-border p-3.5">
+          <span className="text-[10px] uppercase font-semibold text-fg-subtle tracking-wider">{t("Pending Profiles")}</span>
           <div className="mt-1 flex items-baseline justify-between">
             <span className="text-xl font-semibold text-primary dark:text-primary-light font-mono">
               {metrics.unconfigured}
             </span>
-            <span className="text-[10px] text-slate-500">{t("Pending")}</span>
+            <span className="text-[10px] text-fg-subtle">{t("Pending")}</span>
           </div>
         </div>
       </div>
 
-      {isFormOpen && <div ref={editorSectionRef} className="bg-white dark:bg-slate-900 rounded border border-primary/30 shadow-2xs p-4 space-y-4 transition-all">
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+      {isFormOpen && <div ref={editorSectionRef} className="bg-surface rounded border border-primary/30 p-4 space-y-4 transition-all">
+          <div className="flex items-center justify-between border-b border-border pb-3">
             <div>
               <span className="text-[10px] font-semibold uppercase tracking-wider text-primary dark:text-primary-light">
                 {formMode === 'create' ? `New ${classLabel} Profile` : `Editing: ${editingRecord?.class_name}`}
               </span>
-              <h2 className="text-sm font-semibold text-slate-900 dark:text-white mt-0.5">
+              <h2 className="text-sm font-semibold text-fg mt-0.5">
                 {formMode === 'create' ? `Add Academic ${classLabel} Profile` : `Update Information for ${editingRecord?.class_name}`}
               </h2>
             </div>
-            <button type="button" onClick={handleCloseForm} className="px-2 py-0.5 rounded text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer" title={t("Close editor")}>
+            <button type="button" onClick={handleCloseForm} className="px-2 py-0.5 rounded text-xs text-fg-subtle hover:text-fg-muted hover:text-fg hover:bg-surface-muted hover:bg-surface-hover transition-colors cursor-pointer" title={t("Close editor")}>
               {t("Close")}</button>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-[11px] font-semibold text-fg-muted mb-1">
                 {t("Academic")}{' '}{classLabel} <span className="text-primary">*</span>
               </label>
-              {formMode === 'create' ? <select value={formClassId} onChange={(e: any) => setFormClassId(e.target.value)} required className="w-full px-3 py-2 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-hidden focus:border-primary cursor-pointer">
+              {formMode === 'create' ? <select value={formClassId} onChange={(e: any) => setFormClassId(e.target.value)} required className="w-full px-3 py-2 text-xs rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:border-primary cursor-pointer">
                   <option value="" disabled>{t("Select an academic")}{' '}{classLabel.toLowerCase()}...</option>
                   {availableClasses.map((c: any) => {
                     const isConfigured = configuredClassIds.has(String(c.id));
@@ -380,70 +380,70 @@ export default function ClassInformationPage() {
                         {c.name} {c.code ? `(${c.code})` : ''} {isConfigured ? '— [Profile Exists]' : '— [Ready]'}
                       </option>;
                 })}
-                </select> : <div className="px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-medium text-slate-800 dark:text-slate-200 flex items-center justify-between">
+                </select> : <div className="px-3 py-2 rounded border border-border bg-surface-hover text-xs font-medium text-fg flex items-center justify-between">
                   <span>
                     {editingRecord?.class_name} {editingRecord?.class_code ? `(${editingRecord?.class_code})` : ''}
                   </span>
-                  <span className="text-[10px] font-mono text-slate-400">{t("ID")}{":"}{' '}{formClassId}</span>
+                  <span className="text-[10px] font-mono text-fg-subtle">{t("ID")}{":"}{' '}{formClassId}</span>
                 </div>}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-[11px] font-semibold text-fg-muted mb-1">
                   {classLabel} {t("Motto")}</label>
-                <input type="text" value={formMotto} onChange={(e: any) => setFormMotto(e.target.value)} maxLength={255} className="w-full px-3 py-2 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-hidden focus:border-primary"/>
+                <input type="text" value={formMotto} onChange={(e: any) => setFormMotto(e.target.value)} maxLength={255} className="w-full px-3 py-2 text-xs rounded border border-border bg-surface bg-surface-hover text-fg placeholder:text-fg-subtle focus:outline-hidden focus:border-primary"/>
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-[11px] font-semibold text-fg-muted mb-1">
                   Expected Cost per Academic Year (৳)
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-fg-subtle">
                     ৳
                   </span>
-                  <input type="number" step="0.01" min="0" value={formExpectedCost} onChange={(e: any) => setFormExpectedCost(e.target.value)} className="w-full pl-7 pr-3 py-2 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-hidden focus:border-primary font-mono"/>
+                  <input type="number" step="0.01" min="0" value={formExpectedCost} onChange={(e: any) => setFormExpectedCost(e.target.value)} className="w-full pl-7 pr-3 py-2 text-xs rounded border border-border bg-surface bg-surface-hover text-fg placeholder:text-fg-subtle focus:outline-hidden focus:border-primary font-mono"/>
                 </div>
               </div>
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-[11px] font-semibold text-fg-muted mb-1">
                 {t("Executive Summary / Short Synopsis")}</label>
-              <textarea rows={2} value={formSummary} onChange={(e: any) => setFormSummary(e.target.value)} className="w-full px-3 py-2 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-hidden focus:border-primary"/>
+              <textarea rows={2} value={formSummary} onChange={(e: any) => setFormSummary(e.target.value)} className="w-full px-3 py-2 text-xs rounded border border-border bg-surface bg-surface-hover text-fg placeholder:text-fg-subtle focus:outline-hidden focus:border-primary"/>
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                <label className="block text-[11px] font-semibold text-fg-muted">
                   {t("Comprehensive Description & Syllabus")}</label>
               </div>
-              <div className="rounded border border-slate-300 dark:border-slate-700 overflow-hidden bg-white dark:bg-slate-900">
+              <div className="rounded border border-border overflow-hidden bg-surface">
                 <TiptapEditor value={formDescription} onChange={(val: any) => setFormDescription(val)} minHeight="200px"/>
               </div>
             </div>
 
-            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2">
-              <button type="button" onClick={handleCloseForm} disabled={submitting} className="px-3.5 py-1.5 text-xs font-medium rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition-colors cursor-pointer">
+            <div className="pt-3 border-t border-border flex items-center justify-end gap-2">
+              <button type="button" onClick={handleCloseForm} disabled={submitting} className="px-3.5 py-1.5 text-xs font-medium rounded border border-border hover:bg-surface-muted hover:bg-surface-hover text-fg-muted transition-colors cursor-pointer">
                 {t("Cancel")}</button>
-              <button type="submit" disabled={submitting} className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-medium rounded bg-primary hover:bg-primary-dark text-white shadow-2xs transition-colors cursor-pointer disabled:opacity-60">
+              <button type="submit" disabled={submitting} className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-medium rounded bg-primary hover:bg-primary-dark text-light transition-colors cursor-pointer disabled:opacity-60">
                 {formMode === 'create' ? `Save ${classLabel} Profile` : 'Update Profile'}
               </button>
             </div>
           </form>
         </div>}
 
-      <div className="bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 p-3.5 shadow-2xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+      <div className="bg-surface rounded border border-border p-3.5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         <div className="flex flex-1 items-center gap-2.5">
           <div className="relative flex-1 max-w-md">
-            <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-hidden focus:border-primary transition-all"/>
-            {searchTerm && <button type="button" onClick={() => setSearchTerm('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">
+            <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded border border-border bg-surface bg-surface-hover text-fg placeholder:text-fg-subtle focus:outline-hidden focus:border-primary transition-all"/>
+            {searchTerm && <button type="button" onClick={() => setSearchTerm('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-fg-subtle hover:text-fg-muted hover:text-fg cursor-pointer">
                 {t("Close")}</button>}
           </div>
 
           <div className="w-48">
-            <select value={selectedClassFilter} onChange={(e: any) => setSelectedClassFilter(e.target.value)} className="w-full px-2.5 py-1.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-hidden focus:border-primary cursor-pointer">
+            <select value={selectedClassFilter} onChange={(e: any) => setSelectedClassFilter(e.target.value)} className="w-full px-2.5 py-1.5 text-xs rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:border-primary cursor-pointer">
               <option value="all">{t("All Academic")}{' '}{classLabel}{t("es")}</option>
               {availableClasses.map((c: any) => <option key={c.id} value={c.id}>
                   {c.name} {c.code ? `(${c.code})` : ''}
@@ -452,78 +452,78 @@ export default function ClassInformationPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-1 self-end md:self-auto p-0.5 rounded border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800">
-          <button type="button" onClick={() => setViewMode('cards')} className={`px-2.5 py-1 rounded text-xs cursor-pointer transition-colors ${viewMode === 'cards' ? 'bg-white dark:bg-slate-900 text-primary font-medium shadow-2xs' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`} title={t("Card View")}>
+        <div className="flex items-center gap-1 self-end md:self-auto p-0.5 rounded border border-border bg-surface-muted bg-surface-hover">
+          <button type="button" onClick={() => setViewMode('cards')} className={`px-2.5 py-1 rounded text-xs cursor-pointer transition-colors ${viewMode === 'cards' ? 'bg-surface text-primary font-medium' : 'text-fg-subtle hover:text-fg-muted'}`} title={t("Card View")}>
             {t("Cards")}</button>
-          <button type="button" onClick={() => setViewMode('table')} className={`px-2.5 py-1 rounded text-xs cursor-pointer transition-colors ${viewMode === 'table' ? 'bg-white dark:bg-slate-900 text-primary font-medium shadow-2xs' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`} title={t("Table View")}>
+          <button type="button" onClick={() => setViewMode('table')} className={`px-2.5 py-1 rounded text-xs cursor-pointer transition-colors ${viewMode === 'table' ? 'bg-surface text-primary font-medium' : 'text-fg-subtle hover:text-fg-muted'}`} title={t("Table View")}>
             {t("Table")}</button>
         </div>
       </div>
 
       {loading ? <div className="w-full py-12 flex items-center justify-center">
           <div className="loader loader-sm" />
-        </div> : filteredList.length === 0 ? <div className="bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 p-10 text-center space-y-3 shadow-2xs">
+        </div> : filteredList.length === 0 ? <div className="bg-surface rounded border border-border p-10 text-center space-y-3">
           <div>
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+            <h3 className="text-sm font-semibold text-fg">
               {searchTerm || selectedClassFilter !== 'all' ? 'No Matching Profiles' : `No ${classLabel} Profiles Created Yet`}
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+            <p className="text-xs text-fg-subtle mt-1 leading-relaxed">
               {searchTerm || selectedClassFilter !== 'all' ? 'Try broadening your search term or clearing filters.' : `Establish academic mottos, executive summaries, syllabus overviews, and expected annual cost.`}
             </p>
           </div>
-          {permissions.canCreate && !isFormOpen && <button type="button" onClick={openCreateForm} className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded bg-primary hover:bg-primary-dark text-white shadow-2xs transition-colors cursor-pointer">
+          {permissions.canCreate && !isFormOpen && <button type="button" onClick={openCreateForm} className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded bg-primary hover:bg-primary-dark text-light transition-colors cursor-pointer">
               {t("Add First")}{' '}{classLabel} {t("Profile")}</button>}
         </div> : viewMode === 'cards' ? (<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {filteredList.map((item: any) => <div key={item.id} className={`bg-white dark:bg-slate-900 rounded border ${editingRecord?.id === item.id ? 'border-primary ring-1 ring-primary/20' : 'border-slate-200 dark:border-slate-800'} overflow-hidden shadow-2xs transition-all flex flex-col justify-between group`}>
+          {filteredList.map((item: any) => <div key={item.id} className={`bg-surface rounded border ${editingRecord?.id === item.id ? 'border-primary ring-1 ring-primary/20' : 'border-border'}overflow-hidden transition-all flex flex-col justify-between group`}>
               <div>
-                <div className="p-4 border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-800/30">
+                <div className="p-4 border-b border-border bg-surface-hover">
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface-muted bg-surface-hover text-fg-muted border border-border">
                           {item.class_code || `CLS-${item.class_id}`}
                         </span>
-                        {item.max_seats && <span className="text-[10px] text-slate-400">
+                        {item.max_seats && <span className="text-[10px] text-fg-subtle">
                             {t("Cap")}{":"}{' '}{item.max_seats} {t("seats")}</span>}
                       </div>
-                      <h3 className="text-sm font-semibold text-slate-900 dark:text-white mt-1">
+                      <h3 className="text-sm font-semibold text-fg mt-1">
                         {item.class_name}
                       </h3>
                     </div>
 
                     <div className="text-right">
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-fg-subtle block">
                         {t("Annual Cost")}</span>
                       <span className="text-sm font-semibold text-secondary dark:text-secondary-light font-mono">
                         ৳{parseFloat(item.expected_cost || 0).toLocaleString()}
                       </span>
-                      <span className="text-[10px] text-slate-400 block">{t("per academic year")}</span>
+                      <span className="text-[10px] text-fg-subtle block">{t("per academic year")}</span>
                     </div>
                   </div>
 
                   {item.motto ? <div className="mt-3 px-3 py-1.5 rounded bg-secondary/10 border border-secondary/20 text-secondary-dark dark:text-secondary-light text-xs italic flex items-center gap-2">
                       <span className="line-clamp-2">{t("&ldquo")}{";"}{item.motto}{t("&rdquo")}{";"}</span>
-                    </div> : <div className="mt-3 text-[11px] text-slate-400 italic">
+                    </div> : <div className="mt-3 text-[11px] text-fg-subtle italic">
                       {t("No motto defined yet")}</div>}
                 </div>
 
-                <div className="p-5 space-y-3.5 text-xs text-slate-600 dark:text-slate-300">
+                <div className="p-5 space-y-3.5 text-xs text-fg-muted">
                   {item.summary ? <div>
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-fg-subtle block mb-1">
                         {t("Executive Summary")}</span>
-                      <p className="line-clamp-3 leading-relaxed text-slate-700 dark:text-slate-300">
+                      <p className="line-clamp-3 leading-relaxed text-fg-muted">
                         {item.summary}
                       </p>
                     </div> : null}
 
-                  {item.description ? <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80">
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">
+                  {item.description ? <div className="pt-2 border-t border-border">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-fg-subtle block mb-1">
                         Curriculum Syllabus (Tiptap Content)
                       </span>
-                      <div className="line-clamp-3 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400 prose dark:prose-invert max-w-none" dangerouslySetInnerHTML={{
+                      <div className="line-clamp-3 text-[11px] leading-relaxed text-fg-subtle prose dark:prose-invert max-w-none" dangerouslySetInnerHTML={{
                         __html: item.description
                     }}/>
-                    </div> : <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 text-[11px] text-slate-400 italic flex items-center gap-1.5">
+                    </div> : <div className="pt-2 border-t border-border text-[11px] text-fg-subtle italic flex items-center gap-1.5">
 
                       {t("Detailed syllabus description not configured")}</div>}
                 </div>
@@ -533,21 +533,21 @@ export default function ClassInformationPage() {
                   <div className="text-primary-dark dark:text-primary-light font-medium">
                     {t("Confirm deletion?")}</div>
                   <div className="flex items-center gap-1.5">
-                    <button type="button" onClick={() => setDeleteConfirmId(null)} disabled={deletingId === item.id} className="px-2.5 py-1 rounded text-[11px] border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+                    <button type="button" onClick={() => setDeleteConfirmId(null)} disabled={deletingId === item.id} className="px-2.5 py-1 rounded text-[11px] border border-border bg-surface text-fg-muted hover:bg-surface-muted hover:bg-surface-hover cursor-pointer">
                       {t("Cancel")}</button>
-                    <button type="button" onClick={() => handleInlineDeleteConfirm(item.id)} disabled={deletingId === item.id} className="inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] bg-primary hover:bg-primary-dark text-white font-semibold cursor-pointer disabled:opacity-60">
+                    <button type="button" onClick={() => handleInlineDeleteConfirm(item.id)} disabled={deletingId === item.id} className="inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] bg-primary hover:bg-primary-dark text-light font-semibold cursor-pointer disabled:opacity-60">
                       {t("Confirm")}</button>
                   </div>
-                </div> : <div className="p-3.5 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex items-center justify-between text-xs">
-                  <div className="text-[10px] text-slate-400">
+                </div> : <div className="p-3.5 border-t border-border bg-surface flex items-center justify-between text-xs">
+                  <div className="text-[10px] text-fg-subtle">
                     {item.created_by_staff_name && <span>{t("By")}{":"}{' '}{item.created_by_staff_name}</span>}
                   </div>
 
                   <div className="flex items-center gap-1.5">
-                    <Link href={tenantUrl(`/classes/${item.class_code || item.class_id}`)} target="_blank" className="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="View Public Class Page">
+                    <Link href={tenantUrl(`/classes/${item.class_code || item.class_id}`)} target="_blank" className="px-2 py-1 rounded border border-border text-fg-subtle hover:text-fg hover:bg-surface-muted hover:bg-surface-hover transition-colors" title="View Public Class Page">
                       {t("View")}</Link>
 
-                    {permissions.canEdit && <button type="button" onClick={() => openEditForm(item)} className="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer" title={t("Edit Profile")}>
+                    {permissions.canEdit && <button type="button" onClick={() => openEditForm(item)} className="px-2 py-1 rounded border border-border text-fg-muted hover:bg-surface-muted hover:bg-surface-hover transition-colors cursor-pointer" title={t("Edit Profile")}>
                       {t("Edit")}</button>}
 
                     {permissions.canDelete && <button type="button" onClick={() => setDeleteConfirmId(item.id)} className="px-2 py-1 rounded border border-primary/30 text-primary dark:text-primary-light hover:bg-primary/10 transition-colors cursor-pointer" title={t("Delete Profile")}>
@@ -555,10 +555,10 @@ export default function ClassInformationPage() {
                   </div>
                 </div>}
             </div>)}
-        </div>) : (<div className="bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800 overflow-hidden shadow-2xs">
+        </div>) : (<div className="bg-surface rounded border border-border overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50/75 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-semibold border-b border-slate-200 dark:border-slate-800 uppercase text-[10px] tracking-wider">
+              <thead className="bg-surface-hover text-fg-subtle font-semibold border-b border-border uppercase text-[10px] tracking-wider">
                 <tr>
                   <th className="py-2.5 px-3">{classLabel} {t("Level")}</th>
                   <th className="py-2.5 px-3">{t("Motto")}</th>
@@ -568,50 +568,50 @@ export default function ClassInformationPage() {
                   <th className="py-2.5 px-3 text-right">{t("Actions")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {filteredList.map((item: any) => <tr key={item.id} className={`hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors ${editingRecord?.id === item.id ? 'bg-primary/5' : ''}`}>
-                    <td className="py-3 px-3 font-medium text-slate-900 dark:text-white whitespace-nowrap">
+              <tbody className="divide-y divide-border">
+                {filteredList.map((item: any) => <tr key={item.id} className={`hover:bg-bg-subtle hover:bg-surface-hover transition-colors ${editingRecord?.id === item.id ? 'bg-primary/5' : ''}`}>
+                    <td className="py-3 px-3 font-medium text-fg whitespace-nowrap">
                       <div className="flex items-center gap-2">
                         <span className="font-semibold">{item.class_name}</span>
-                        {item.class_code && <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700">
+                        {item.class_code && <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface-muted bg-surface-hover text-fg-subtle border border-border">
                             {item.class_code}
                           </span>}
                       </div>
                     </td>
 
-                    <td className="py-3 px-3 text-slate-700 dark:text-slate-300 max-w-xs">
+                    <td className="py-3 px-3 text-fg-muted max-w-xs">
                       {item.motto ? <span className="italic text-secondary dark:text-secondary-light line-clamp-1">
-                          {t("&ldquo")}{";"}{item.motto}{t("&rdquo")}{";"}</span> : <span className="text-slate-400 italic">—</span>}
+                          {t("&ldquo")}{";"}{item.motto}{t("&rdquo")}{";"}</span> : <span className="text-fg-subtle italic">—</span>}
                     </td>
 
                     <td className="py-3 px-3 whitespace-nowrap">
                       <span className="font-semibold text-secondary dark:text-secondary-light font-mono">
                         ৳{parseFloat(item.expected_cost || 0).toLocaleString()}
                       </span>
-                      <span className="text-[10px] text-slate-400 block">{"/ "}{t("academic year")}</span>
+                      <span className="text-[10px] text-fg-subtle block">{"/ "}{t("academic year")}</span>
                     </td>
 
-                    <td className="py-3 px-3 max-w-sm text-slate-600 dark:text-slate-300">
+                    <td className="py-3 px-3 max-w-sm text-fg-muted">
                       <p className="line-clamp-2">{item.summary || '—'}</p>
                     </td>
 
-                    <td className="py-3 px-3 max-w-sm text-slate-500 dark:text-slate-400">
+                    <td className="py-3 px-3 max-w-sm text-fg-subtle">
                       {item.description ? <span className="inline-flex items-center gap-1 text-[11px] text-secondary dark:text-secondary-light font-medium">
-                          {t("Formatted")}</span> : <span className="text-slate-400 italic">{t("None")}</span>}
+                          {t("Formatted")}</span> : <span className="text-fg-subtle italic">{t("None")}</span>}
                     </td>
 
                     <td className="py-3 px-3 text-right whitespace-nowrap">
                       {deleteConfirmId === item.id ? <div className="inline-flex items-center gap-1.5">
                           <span className="text-[11px] text-primary font-semibold mr-1">{t("Delete?")}</span>
-                          <button type="button" onClick={() => setDeleteConfirmId(null)} disabled={deletingId === item.id} className="px-2 py-1 text-[10px] rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 cursor-pointer">
+                          <button type="button" onClick={() => setDeleteConfirmId(null)} disabled={deletingId === item.id} className="px-2 py-1 text-[10px] rounded border border-border bg-surface bg-surface-hover text-fg-muted cursor-pointer">
                             {t("Cancel")}</button>
-                          <button type="button" onClick={() => handleInlineDeleteConfirm(item.id)} disabled={deletingId === item.id} className="px-2 py-1 text-[10px] rounded bg-primary text-white font-semibold cursor-pointer disabled:opacity-60">
+                          <button type="button" onClick={() => handleInlineDeleteConfirm(item.id)} disabled={deletingId === item.id} className="px-2 py-1 text-[10px] rounded bg-primary text-light font-semibold cursor-pointer disabled:opacity-60">
                             {deletingId === item.id ? 'Deleting...' : 'Yes'}
                           </button>
                         </div> : <div className="flex items-center justify-end gap-1.5">
-                          <Link href={tenantUrl(`/classes/${item.class_code || item.class_id}`)} target="_blank" className="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors" title="View Public Page">
+                          <Link href={tenantUrl(`/classes/${item.class_code || item.class_id}`)} target="_blank" className="px-2 py-1 rounded border border-border text-fg-subtle hover:text-fg transition-colors" title="View Public Page">
                             {t("View")}</Link>
-                          {permissions.canEdit && <button type="button" onClick={() => openEditForm(item)} className="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer" title={t("Edit Inline")}>
+                          {permissions.canEdit && <button type="button" onClick={() => openEditForm(item)} className="px-2 py-1 rounded border border-border text-fg-muted hover:bg-surface-muted hover:bg-surface-hover transition-colors cursor-pointer" title={t("Edit Inline")}>
                             {t("Edit")}</button>}
                           {permissions.canDelete && <button type="button" onClick={() => setDeleteConfirmId(item.id)} className="px-2 py-1 rounded border border-primary/30 text-primary dark:text-primary-light hover:bg-primary/10 transition-colors cursor-pointer" title={t("Delete")}>
                             {t("Delete")}</button>}

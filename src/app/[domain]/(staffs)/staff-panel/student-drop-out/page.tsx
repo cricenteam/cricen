@@ -65,7 +65,7 @@ export default function StudentDropOutPage() {
       const params = new URLSearchParams();
       if (searchTerm.trim()) params.set('search', searchTerm.trim());
       if (loginFilter !== 'all') params.set('login_status', loginFilter);
-      const res = await fetch(getApiEndpoint(`staff/panel/student-dropouts?${params.toString()}`));
+      const res = await fetch(getApiEndpoint(`staff-panel/student-dropouts?${params.toString()}`));
       const data = await res.json();
       if (res.ok && data.success) {
         setRecords(data.payload?.exits || []);
@@ -101,7 +101,7 @@ export default function StudentDropOutPage() {
       if (semesterId) params.set('semester_id', semesterId);
       if (classId) params.set('class_id', classId);
       if (sectionId) params.set('section_id', sectionId);
-      const res = await fetch(getApiEndpoint(`staff/panel/students?${params.toString()}`));
+      const res = await fetch(getApiEndpoint(`staff-panel/students?${params.toString()}`));
       const data = await res.json();
       if (res.ok && data.success) {
         setCandidates(data.payload?.students || []);
@@ -128,7 +128,7 @@ export default function StudentDropOutPage() {
     }
     setSubmitting(true);
     try {
-      const res = await fetch(getApiEndpoint('staff/panel/student-dropouts'), {
+      const res = await fetch(getApiEndpoint('staff-panel/student-dropouts'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -164,7 +164,7 @@ export default function StudentDropOutPage() {
     }
     setSavingEdit(true);
     try {
-      const res = await fetch(getApiEndpoint('staff/panel/student-dropouts'), {
+      const res = await fetch(getApiEndpoint('staff-panel/student-dropouts'), {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -193,7 +193,7 @@ export default function StudentDropOutPage() {
 
   const handleRestoreStudent = async (id: number) => {
     try {
-      const res = await fetch(getApiEndpoint(`staff/panel/student-dropouts?id=${id}`), { method: 'DELETE' });
+      const res = await fetch(getApiEndpoint(`staff-panel/student-dropouts?id=${id}`), { method: 'DELETE' });
       const data = await res.json();
       if (res.ok && data.success) {
         toast.success(data.message || 'Student restored to active enrollment.');
@@ -211,15 +211,15 @@ export default function StudentDropOutPage() {
 
   return (
     <div className="w-full space-y-4">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-surface border border-border rounded p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
             <FiUserMinus className="w-4 h-4 text-primary" />
-            <h1 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+            <h1 className="text-sm font-bold text-fg uppercase tracking-wider">
               {t('Dropped Out Students & Portal Access')}
             </h1>
           </div>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-[11px] text-fg-subtle mt-0.5">
             {t('Record dropped out students in the unified exits registry and configure how long they can still access their student portal.')}
           </p>
         </div>
@@ -230,8 +230,8 @@ export default function StudentDropOutPage() {
             onClick={() => setActiveTab('registry')}
             className={`px-3 py-1.5 rounded text-xs font-semibold border cursor-pointer transition ${
               activeTab === 'registry'
-                ? 'bg-primary text-white border-primary'
-                : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                ? 'bg-primary text-light border-primary'
+                : 'bg-surface bg-surface-hover text-fg-muted border-border'
             }`}
           >
             {t('Dropout Registry')} ({stats.total_exits || 0})
@@ -242,8 +242,8 @@ export default function StudentDropOutPage() {
               onClick={() => setActiveTab('mark')}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold border cursor-pointer transition ${
                 activeTab === 'mark'
-                  ? 'bg-primary text-white border-primary'
-                  : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                  ? 'bg-primary text-light border-primary'
+                  : 'bg-surface bg-surface-hover text-fg-muted border-border'
               }`}
             >
               <FiUserPlus className="w-3.5 h-3.5" />
@@ -254,38 +254,38 @@ export default function StudentDropOutPage() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{t('Total Dropped Out')}</span>
-          <p className="text-xl font-bold font-mono text-slate-900 dark:text-white mt-0.5">{stats.total_exits || 0}</p>
+        <div className="bg-surface border border-border rounded p-3">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-fg-subtle">{t('Total Dropped Out')}</span>
+          <p className="text-xl font-bold font-mono text-fg mt-0.5">{stats.total_exits || 0}</p>
         </div>
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3">
+        <div className="bg-surface border border-border rounded p-3">
           <span className="text-[10px] font-bold uppercase tracking-wider text-secondary dark:text-secondary-light">{t('Active Login Window')}</span>
           <p className="text-xl font-bold font-mono text-secondary mt-0.5">{stats.active_access_count || 0}</p>
         </div>
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3">
+        <div className="bg-surface border border-border rounded p-3">
           <span className="text-[10px] font-bold uppercase tracking-wider text-primary">{t('Expired / Locked')}</span>
           <p className="text-xl font-bold font-mono text-primary mt-0.5">{stats.locked_access_count || 0}</p>
         </div>
       </div>
 
       {activeTab === 'registry' ? (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-4">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+        <div className="bg-surface border border-border rounded p-4 space-y-4">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 pb-3 border-b border-border">
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative">
-                <FiSearch className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" />
+                <FiSearch className="w-3.5 h-3.5 text-fg-subtle absolute left-2.5 top-2" />
                 <input
                   type="text"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder={t('Search name, reg no, roll...')}
-                  className="pl-8 pr-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-primary"
+                  className="pl-8 pr-3 py-1.5 text-xs rounded border border-border bg-bg-subtle bg-surface text-fg outline-none focus:border-primary"
                 />
               </div>
               <select
                 value={loginFilter}
                 onChange={(e) => setLoginFilter(e.target.value)}
-                className="px-2.5 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white"
+                className="px-2.5 py-1.5 text-xs rounded border border-border bg-bg-subtle bg-surface text-fg"
               >
                 <option value="all">{t('All Login States')}</option>
                 <option value="active">{t('Active Login Window')}</option>
@@ -296,7 +296,7 @@ export default function StudentDropOutPage() {
             <button
               type="button"
               onClick={loadRecords}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium border border-border text-fg-muted text-fg hover:bg-bg-subtle hover:bg-surface-hover cursor-pointer"
             >
               <FiRefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               <span>{t('Refresh')}</span>
@@ -304,13 +304,13 @@ export default function StudentDropOutPage() {
           </div>
 
           {loading ? (
-            <div className="p-8 text-center text-xs text-slate-400">{t('Loading dropped out students...')}</div>
+            <div className="p-8 text-center text-xs text-fg-subtle">{t('Loading dropped out students...')}</div>
           ) : records.length === 0 ? (
-            <div className="p-10 text-center text-xs text-slate-400">{t('No dropped out student records found.')}</div>
+            <div className="p-10 text-center text-xs text-fg-subtle">{t('No dropped out student records found.')}</div>
           ) : (
-            <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded">
-              <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
-                <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 tracking-wider">
+            <div className="overflow-x-auto border border-border rounded">
+              <table className="w-full text-left text-xs text-fg-muted">
+                <thead className="bg-bg-subtle bg-surface-hover text-[10px] uppercase font-semibold text-fg-subtle tracking-wider">
                   <tr>
                     <th className="px-3 py-2.5">{t('Student')}</th>
                     <th className="px-3 py-2.5">{t('Last Academic Scope')}</th>
@@ -319,7 +319,7 @@ export default function StudentDropOutPage() {
                     <th className="px-3 py-2.5 text-right">{t('Actions')}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody className="divide-y divide-border">
                   {records.map((rec: any) => {
                     const isEditing = editingRowId === rec.id;
                     const isConfirming = confirmRestoreId === rec.id;
@@ -332,19 +332,19 @@ export default function StudentDropOutPage() {
 
                     return (
                       <React.Fragment key={rec.id}>
-                        <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                        <tr className="hover:bg-bg-subtle hover:bg-surface-hover">
                           <td className="px-3 py-2.5">
-                            <p className="font-semibold text-slate-900 dark:text-white">{rec.student_name}</p>
-                            <p className="text-[11px] font-mono text-slate-500">
+                            <p className="font-semibold text-fg">{rec.student_name}</p>
+                            <p className="text-[11px] font-mono text-fg-subtle">
                               {rec.registration_no}{rec.roll_no ? ` • Roll ${rec.roll_no}` : ''}
                             </p>
                           </td>
-                          <td className="px-3 py-2.5 text-[11px] text-slate-600 dark:text-slate-400">
+                          <td className="px-3 py-2.5 text-[11px] text-fg-muted text-fg-subtle">
                             {scopeParts.join(' • ') || '—'}
                           </td>
                           <td className="px-3 py-2.5 text-[11px]">
-                            <p className="font-mono text-slate-800 dark:text-slate-200">{String(rec.exit_date || '').slice(0, 10)}</p>
-                            <p className="text-slate-500 line-clamp-1">{rec.reason || '—'}</p>
+                            <p className="font-mono text-fg">{String(rec.exit_date || '').slice(0, 10)}</p>
+                            <p className="text-fg-subtle line-clamp-1">{rec.reason || '—'}</p>
                             {rec.testimonial_no && <span className="inline-block mt-0.5 font-mono text-[10px] px-1.5 py-0.2 rounded bg-secondary/10 text-secondary">Test #{rec.testimonial_no}</span>}
                           </td>
                           <td className="px-3 py-2.5">
@@ -359,7 +359,7 @@ export default function StudentDropOutPage() {
                                 </span>
                               )}
                               {rec.login_allowed_until && rec.is_login_allowed && (
-                                <span className="text-[10px] font-mono text-slate-500 flex items-center gap-1">
+                                <span className="text-[10px] font-mono text-fg-subtle flex items-center gap-1">
                                   <FiClock className="w-2.5 h-2.5" /> {t('Until')}: {new Date(rec.login_allowed_until).toLocaleDateString()}
                                 </span>
                               )}
@@ -368,7 +368,7 @@ export default function StudentDropOutPage() {
                           <td className="px-3 py-2.5 text-right space-x-1.5 whitespace-nowrap">
                             <Link
                               href={tenantUrl('/staff-panel/testimonials')}
-                              className="inline-flex items-center px-2 py-1 rounded text-[11px] font-medium border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                              className="inline-flex items-center px-2 py-1 rounded text-[11px] font-medium border border-border text-fg-muted hover:bg-surface-muted hover:bg-surface-hover"
                             >
                               {t('Testimonial')}
                             </Link>
@@ -395,10 +395,10 @@ export default function StudentDropOutPage() {
                             {permissions.canDelete !== false && (
                               isConfirming ? (
                                 <span className="inline-flex items-center gap-1">
-                                  <button type="button" onClick={() => handleRestoreStudent(rec.id)} className="px-2 py-1 rounded text-[11px] font-semibold bg-primary text-white cursor-pointer">
+                                  <button type="button" onClick={() => handleRestoreStudent(rec.id)} className="px-2 py-1 rounded text-[11px] font-semibold bg-primary text-light cursor-pointer">
                                     {t('Confirm Restore')}
                                   </button>
-                                  <button type="button" onClick={() => setConfirmRestoreId(null)} className="px-2 py-1 rounded text-[11px] border border-slate-200 dark:border-slate-700 cursor-pointer">
+                                  <button type="button" onClick={() => setConfirmRestoreId(null)} className="px-2 py-1 rounded text-[11px] border border-border cursor-pointer">
                                     {t('Cancel')}
                                   </button>
                                 </span>
@@ -416,30 +416,30 @@ export default function StudentDropOutPage() {
                           </td>
                         </tr>
                         {isEditing && (
-                          <tr className="bg-slate-50/90 dark:bg-slate-800/40">
-                            <td colSpan={5} className="p-3 border-t border-slate-200 dark:border-slate-700">
+                          <tr className="bg-bg-subtle bg-surface-hover">
+                            <td colSpan={5} className="p-3 border-t border-border">
                               <div className="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
                                 <div>
-                                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">{t('Dropout Date')}</label>
-                                  <input type="date" value={editExitDate} onChange={(e) => setEditExitDate(e.target.value)} className="w-full px-2.5 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" />
+                                  <label className="block text-[10px] font-bold uppercase text-fg-subtle mb-1">{t('Dropout Date')}</label>
+                                  <input type="date" value={editExitDate} onChange={(e) => setEditExitDate(e.target.value)} className="w-full px-2.5 py-1.5 text-xs rounded border border-border bg-surface" />
                                 </div>
                                 <div>
-                                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">{t('Portal Login Allowance')}</label>
-                                  <select value={editPreset} onChange={(e) => setEditPreset(e.target.value)} className="w-full px-2.5 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
+                                  <label className="block text-[10px] font-bold uppercase text-fg-subtle mb-1">{t('Portal Login Allowance')}</label>
+                                  <select value={editPreset} onChange={(e) => setEditPreset(e.target.value)} className="w-full px-2.5 py-1.5 text-xs rounded border border-border bg-surface">
                                     {LOGIN_PRESETS.map((p) => (<option key={p.value} value={p.value}>{p.label}</option>))}
                                   </select>
                                 </div>
                                 {editPreset === 'custom_date' && (
                                   <div>
-                                    <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">{t('Custom Expiry Date')}</label>
-                                    <input type="date" value={editCustomDate} onChange={(e) => setEditCustomDate(e.target.value)} className="w-full px-2.5 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" />
+                                    <label className="block text-[10px] font-bold uppercase text-fg-subtle mb-1">{t('Custom Expiry Date')}</label>
+                                    <input type="date" value={editCustomDate} onChange={(e) => setEditCustomDate(e.target.value)} className="w-full px-2.5 py-1.5 text-xs rounded border border-border bg-surface" />
                                   </div>
                                 )}
                                 <div className={editPreset === 'custom_date' ? '' : 'md:col-span-2'}>
-                                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">{t('Reason / Remarks')}</label>
+                                  <label className="block text-[10px] font-bold uppercase text-fg-subtle mb-1">{t('Reason / Remarks')}</label>
                                   <div className="flex gap-2">
-                                    <input type="text" value={editReason} onChange={(e) => setEditReason(e.target.value)} className="flex-1 px-2.5 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" />
-                                    <button type="button" disabled={savingEdit} onClick={() => handleSaveInlineEdit(rec)} className="px-3 py-1.5 rounded bg-primary text-white text-xs font-semibold cursor-pointer disabled:opacity-50">
+                                    <input type="text" value={editReason} onChange={(e) => setEditReason(e.target.value)} className="flex-1 px-2.5 py-1.5 text-xs rounded border border-border bg-surface" />
+                                    <button type="button" disabled={savingEdit} onClick={() => handleSaveInlineEdit(rec)} className="px-3 py-1.5 rounded bg-primary text-light text-xs font-semibold cursor-pointer disabled:opacity-50">
                                       {savingEdit ? t('Saving...') : t('Save')}
                                     </button>
                                   </div>
@@ -473,50 +473,50 @@ export default function StudentDropOutPage() {
               description={t('Select academic filters above and click View Data to mark dropped out students.')}
             />
           ) : (
-            <form onSubmit={handleMarkDropout} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-3 bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 rounded p-3">
+            <form onSubmit={handleMarkDropout} className="bg-surface border border-border rounded p-4 space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-3 bg-bg-subtle bg-surface-hover border border-border rounded p-3">
                 <div>
-                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">{t('Dropout Date')}</label>
-                  <input type="date" value={exitDate} onChange={(e) => setExitDate(e.target.value)} required className="w-full px-2.5 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" />
+                  <label className="block text-[10px] font-bold uppercase text-fg-subtle mb-1">{t('Dropout Date')}</label>
+                  <input type="date" value={exitDate} onChange={(e) => setExitDate(e.target.value)} required className="w-full px-2.5 py-1.5 text-xs rounded border border-border bg-surface" />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">{t('Portal Login Allowance')}</label>
-                  <select value={loginPreset} onChange={(e) => setLoginPreset(e.target.value)} className="w-full px-2.5 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
+                  <label className="block text-[10px] font-bold uppercase text-fg-subtle mb-1">{t('Portal Login Allowance')}</label>
+                  <select value={loginPreset} onChange={(e) => setLoginPreset(e.target.value)} className="w-full px-2.5 py-1.5 text-xs rounded border border-border bg-surface">
                     {LOGIN_PRESETS.map((p) => (<option key={p.value} value={p.value}>{p.label}</option>))}
                   </select>
                 </div>
                 {loginPreset === 'custom_date' && (
                   <div>
-                    <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">{t('Custom Expiry Date')}</label>
-                    <input type="date" value={customExpiryDate} onChange={(e) => setCustomExpiryDate(e.target.value)} className="w-full px-2.5 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" />
+                    <label className="block text-[10px] font-bold uppercase text-fg-subtle mb-1">{t('Custom Expiry Date')}</label>
+                    <input type="date" value={customExpiryDate} onChange={(e) => setCustomExpiryDate(e.target.value)} className="w-full px-2.5 py-1.5 text-xs rounded border border-border bg-surface" />
                   </div>
                 )}
                 <div className={loginPreset === 'custom_date' ? '' : 'md:col-span-2'}>
-                  <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">{t('Dropout Reason')}</label>
-                  <input type="text" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Discontinued studies due to relocation" className="w-full px-2.5 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" />
+                  <label className="block text-[10px] font-bold uppercase text-fg-subtle mb-1">{t('Dropout Reason')}</label>
+                  <input type="text" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Discontinued studies due to relocation" className="w-full px-2.5 py-1.5 text-xs rounded border border-border bg-surface" />
                 </div>
               </div>
 
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                <span className="text-xs font-semibold text-fg-muted">
                   {candidates.length} {t('students loaded')} — <span className="text-primary">{selectedIds.length} {t('selected')}</span>
                 </span>
                 <div className="flex items-center gap-2">
-                  <button type="button" onClick={() => setSelectedIds(candidates.map((c) => Number(c.id)))} className="px-2.5 py-1 text-[11px] font-semibold rounded border border-slate-200 dark:border-slate-700 cursor-pointer">
+                  <button type="button" onClick={() => setSelectedIds(candidates.map((c) => Number(c.id)))} className="px-2.5 py-1 text-[11px] font-semibold rounded border border-border cursor-pointer">
                     {t('Select All')}
                   </button>
-                  <button type="button" onClick={() => setSelectedIds([])} className="px-2.5 py-1 text-[11px] font-semibold rounded border border-slate-200 dark:border-slate-700 cursor-pointer">
+                  <button type="button" onClick={() => setSelectedIds([])} className="px-2.5 py-1 text-[11px] font-semibold rounded border border-border cursor-pointer">
                     {t('Clear')}
                   </button>
-                  <button type="submit" disabled={submitting || selectedIds.length === 0} className="px-3.5 py-1.5 text-xs font-semibold rounded bg-primary text-white hover:bg-primary-dark cursor-pointer disabled:opacity-50">
+                  <button type="submit" disabled={submitting || selectedIds.length === 0} className="px-3.5 py-1.5 text-xs font-semibold rounded bg-primary text-light hover:bg-primary-dark cursor-pointer disabled:opacity-50">
                     {submitting ? t('Saving...') : `${t('Mark Dropped Out')} (${selectedIds.length})`}
                   </button>
                 </div>
               </div>
 
-              <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded max-h-96">
+              <div className="overflow-x-auto border border-border rounded max-h-96">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500">
+                  <thead className="bg-bg-subtle bg-surface-hover text-[10px] uppercase font-semibold text-fg-subtle">
                     <tr>
                       <th className="px-3 py-2 w-8"></th>
                       <th className="px-3 py-2">{t('Reg No')}</th>
@@ -525,7 +525,7 @@ export default function StudentDropOutPage() {
                       <th className="px-3 py-2">{t('Cohort')}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <tbody className="divide-y divide-border">
                     {candidates.map((s: any) => {
                       const checked = selectedIds.includes(Number(s.id));
                       return (
@@ -535,13 +535,13 @@ export default function StudentDropOutPage() {
                             const id = Number(s.id);
                             setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
                           }}
-                          className={`cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/40 ${checked ? 'bg-primary/5' : ''}`}
+                          className={`cursor-pointer hover:bg-bg-subtle hover:bg-surface-hover ${checked ? 'bg-primary/5' : ''}`}
                         >
                           <td className="px-3 py-2"><input type="checkbox" checked={checked} onChange={() => {}} /></td>
                           <td className="px-3 py-2 font-mono">{s.registration_no}</td>
                           <td className="px-3 py-2 font-mono">{s.roll_no || '—'}</td>
-                          <td className="px-3 py-2 font-medium text-slate-900 dark:text-white">{s.name || '—'}</td>
-                          <td className="px-3 py-2 text-[11px] text-slate-500">
+                          <td className="px-3 py-2 font-medium text-fg">{s.name || '—'}</td>
+                          <td className="px-3 py-2 text-[11px] text-fg-subtle">
                             {[s.department_name, s.class_name, s.session_name, s.semester_name].filter(Boolean).join(' • ') || '—'}
                           </td>
                         </tr>

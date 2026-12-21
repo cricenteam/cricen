@@ -58,7 +58,7 @@ export default function AlumniListPage() {
             if (selectedYear !== 'all') qs.set('graduation_year', selectedYear);
             if (debouncedSearch) qs.set('search', debouncedSearch);
 
-            const res = await fetch(`/api/${domain}/staff/panel/alumni?${qs.toString()}`);
+            const res = await fetch(`/api/${domain}/staff-panel/alumni?${qs.toString()}`);
             const data = await res.json();
             if (data.success) {
                 setAlumni(data.alumni || []);
@@ -112,7 +112,7 @@ export default function AlumniListPage() {
         }
         setSaving(true);
         try {
-            const res = await fetch(`/api/${domain}/staff/panel/alumni`, {
+            const res = await fetch(`/api/${domain}/staff-panel/alumni`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(editForm),
@@ -137,7 +137,7 @@ export default function AlumniListPage() {
         if (!deleteTarget) return;
         setDeleting(true);
         try {
-            const res = await fetch(`/api/${domain}/staff/panel/alumni?id=${deleteTarget.id}`, {
+            const res = await fetch(`/api/${domain}/staff-panel/alumni?id=${deleteTarget.id}`, {
                 method: 'DELETE',
             });
             const data = await res.json();
@@ -162,43 +162,43 @@ export default function AlumniListPage() {
     return (
         <div className="w-full space-y-4">
             {toastMessage && (
-                <div className="fixed top-5 right-5 z-50 bg-primary text-white px-4 py-2 rounded-md shadow-lg text-xs font-medium">
+                <div className="fixed top-5 right-5 z-50 bg-primary text-light px-4 py-2 rounded-md text-xs font-medium">
                     {toastMessage}
                 </div>
             )}
             {toastError && (
-                <div className="fixed top-5 right-5 z-50 bg-secondary text-white px-4 py-2 rounded-md shadow-lg text-xs font-medium">
+                <div className="fixed top-5 right-5 z-50 bg-secondary text-light px-4 py-2 rounded-md text-xs font-medium">
                     {toastError}
                 </div>
             )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3.5 shadow-xs">
-                    <p className="text-[11px] uppercase font-medium text-slate-400 dark:text-slate-500 tracking-wider">{t("Total Alumni")}</p>
+                <div className="bg-surface border border-border rounded-md p-3.5">
+                    <p className="text-[11px] uppercase font-medium text-fg-subtle tracking-wider">{t("Total Alumni")}</p>
                     <div className="flex items-baseline justify-between mt-1">
-                        <span className="text-2xl font-semibold text-slate-900 dark:text-white font-mono">{pagination.total}</span>
-                        <span className="text-[11px] text-slate-500 dark:text-slate-400">{t("Graduates recorded")}</span>
+                        <span className="text-2xl font-semibold text-fg font-mono">{pagination.total}</span>
+                        <span className="text-[11px] text-fg-subtle">{t("Graduates recorded")}</span>
                     </div>
                 </div>
 
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3.5 shadow-xs">
-                    <p className="text-[11px] uppercase font-medium text-slate-400 dark:text-slate-500 tracking-wider">{t("Cohort Batches")}</p>
+                <div className="bg-surface border border-border rounded-md p-3.5">
+                    <p className="text-[11px] uppercase font-medium text-fg-subtle tracking-wider">{t("Cohort Batches")}</p>
                     <div className="flex items-baseline justify-between mt-1">
                         <span className="text-2xl font-semibold text-primary font-mono">{years.length}</span>
                         <span className="text-[11px] text-primary">{t("Graduation years")}</span>
                     </div>
                 </div>
 
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3.5 shadow-xs">
-                    <p className="text-[11px] uppercase font-medium text-slate-400 dark:text-slate-500 tracking-wider">{t("Career Listed")}</p>
+                <div className="bg-surface border border-border rounded-md p-3.5">
+                    <p className="text-[11px] uppercase font-medium text-fg-subtle tracking-wider">{t("Career Listed")}</p>
                     <div className="flex items-baseline justify-between mt-1">
                         <span className="text-2xl font-semibold text-primary font-mono">{employedCount}</span>
                         <span className="text-[11px] text-primary">{t("Current view")}</span>
                     </div>
                 </div>
 
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3.5 shadow-xs">
-                    <p className="text-[11px] uppercase font-medium text-slate-400 dark:text-slate-500 tracking-wider">{t("Higher Education")}</p>
+                <div className="bg-surface border border-border rounded-md p-3.5">
+                    <p className="text-[11px] uppercase font-medium text-fg-subtle tracking-wider">{t("Higher Education")}</p>
                     <div className="flex items-baseline justify-between mt-1">
                         <span className="text-2xl font-semibold text-secondary font-mono">{higherStudyCount}</span>
                         <span className="text-[11px] text-secondary">{t("Current view")}</span>
@@ -206,12 +206,12 @@ export default function AlumniListPage() {
                 </div>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md shadow-xs overflow-hidden">
-                <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div className="bg-surface border border-border rounded-md overflow-hidden">
+                <div className="p-4 border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-3">
                     <div>
-                        <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+                        <h2 className="text-sm font-semibold text-fg">
                             {t("Alumni Directory")}</h2>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        <p className="text-xs text-fg-subtle mt-0.5">
                             {t("Manage graduate profiles, batch cohorts, higher education placements, and career milestones.")}</p>
                     </div>
 
@@ -221,7 +221,7 @@ export default function AlumniListPage() {
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                             placeholder={t("Search alumni by name, company, or class...")}
-                            className="text-xs px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary transition min-w-[220px]"
+                            className="text-xs px-3 py-1.5 rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg placeholder:text-fg-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary transition min-w-[220px]"
                         />
 
                         <select
@@ -230,7 +230,7 @@ export default function AlumniListPage() {
                                 setSelectedYear(e.target.value);
                                 setPage(1);
                             }}
-                            className="text-xs px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer"
+                            className="text-xs px-3 py-1.5 rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg-muted text-fg focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer"
                         >
                             <option value="all">{t("All Batches")}</option>
                             {years.map((yr) => (
@@ -242,14 +242,14 @@ export default function AlumniListPage() {
 
                         <button
                             onClick={fetchAlumni}
-                            className="px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-medium transition cursor-pointer"
+                            className="px-3 py-1.5 rounded-md border border-border bg-bg-subtle bg-surface-hover hover:bg-surface-muted text-fg-muted text-xs font-medium transition cursor-pointer"
                         >
                             {t("Refresh")}</button>
 
                         {permissions.canCreate && (
                             <Link
                                 href={`/${domain}/staff-panel/alumni-create`}
-                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-medium bg-primary hover:bg-primary-dark text-white shadow-xs transition cursor-pointer"
+                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-medium bg-primary hover:bg-primary-dark text-light transition cursor-pointer"
                             >
                                 <FiPlus className="text-xs" />
                                 <span>{t("Add Alumni")}</span>
@@ -261,7 +261,7 @@ export default function AlumniListPage() {
                 <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs border-collapse">
                         <thead>
-                            <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400">
+                            <tr className="border-b border-border bg-bg-subtle bg-surface-hover text-fg-subtle">
                                 <th className="py-2.5 px-3 font-semibold uppercase text-[10px] tracking-wider">{t("Alumnus")}</th>
                                 <th className="py-2.5 px-3 font-semibold uppercase text-[10px] tracking-wider">{t("Batch / Class")}</th>
                                 <th className="py-2.5 px-3 font-semibold uppercase text-[10px] tracking-wider">{t("Profession / Company")}</th>
@@ -270,7 +270,7 @@ export default function AlumniListPage() {
                                 <th className="py-2.5 px-3 font-semibold uppercase text-[10px] tracking-wider text-right">{t("Actions")}</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                        <tbody className="divide-y divide-border">
                             {loading ? (
                                 <tr>
                                     <td colSpan={6} className="py-12 text-center">
@@ -281,19 +281,19 @@ export default function AlumniListPage() {
                                 </tr>
                             ) : alumni.length === 0 ? (
                                 <tr>
-                                    <td colSpan={6} className="py-12 text-center text-slate-400 dark:text-slate-500">
+                                    <td colSpan={6} className="py-12 text-center text-fg-subtle">
                                         {t("No alumni records match your criteria.")}</td>
                                 </tr>
                             ) : (
                                 alumni.map((item) => (
-                                    <tr key={item.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors">
+                                    <tr key={item.id} className="hover:bg-bg-subtle hover:bg-surface-hover transition-colors">
                                         <td className="py-2.5 px-3">
                                             <div className="flex items-center gap-2.5">
                                                 {item.photo_url ? (
                                                     <img
                                                         src={item.photo_url}
                                                         alt={item.name}
-                                                        className="w-8 h-8 rounded-full object-cover border border-slate-200 dark:border-slate-700 shrink-0"
+                                                        className="w-8 h-8 rounded-full object-cover border border-border shrink-0"
                                                     />
                                                 ) : (
                                                     <div className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-semibold text-xs shrink-0">
@@ -301,9 +301,9 @@ export default function AlumniListPage() {
                                                     </div>
                                                 )}
                                                 <div>
-                                                    <p className="font-medium text-slate-900 dark:text-white">{item.name}</p>
+                                                    <p className="font-medium text-fg">{item.name}</p>
                                                     {item.registration_no && (
-                                                        <p className="text-[10px] text-slate-400 font-mono">{t("Reg")}{":"}{' '}{item.registration_no}</p>
+                                                        <p className="text-[10px] text-fg-subtle font-mono">{t("Reg")}{":"}{' '}{item.registration_no}</p>
                                                     )}
                                                 </div>
                                             </div>
@@ -313,21 +313,21 @@ export default function AlumniListPage() {
                                                 {item.graduation_year || '—'}
                                             </span>
                                             {item.passing_class && (
-                                                <span className="ml-1.5 text-[11px] text-slate-500">{item.passing_class}</span>
+                                                <span className="ml-1.5 text-[11px] text-fg-subtle">{item.passing_class}</span>
                                             )}
                                         </td>
                                         <td className="py-2.5 px-3">
-                                            <p className="text-slate-800 dark:text-slate-200 font-medium">
+                                            <p className="text-fg font-medium">
                                                 {item.current_profession || '—'}
                                             </p>
                                             {item.company_name && (
-                                                <p className="text-[11px] text-slate-500">{item.company_name}</p>
+                                                <p className="text-[11px] text-fg-subtle">{item.company_name}</p>
                                             )}
                                         </td>
-                                        <td className="py-2.5 px-3 text-slate-600 dark:text-slate-300">
-                                            {item.higher_study_institute || <span className="text-slate-400">—</span>}
+                                        <td className="py-2.5 px-3 text-fg-muted">
+                                            {item.higher_study_institute || <span className="text-fg-subtle">—</span>}
                                         </td>
-                                        <td className="py-2.5 px-3 text-[11px] text-slate-600 dark:text-slate-400">
+                                        <td className="py-2.5 px-3 text-[11px] text-fg-muted text-fg-subtle">
                                             <div>{item.email || '—'}</div>
                                             <div className="font-mono">{item.phone || ''}</div>
                                         </td>
@@ -337,7 +337,7 @@ export default function AlumniListPage() {
                                                     <button
                                                         type="button"
                                                         onClick={() => openEditModal(item)}
-                                                        className="p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition cursor-pointer"
+                                                        className="p-1.5 rounded hover:bg-surface-muted hover:bg-surface-hover text-fg-muted transition cursor-pointer"
                                                         title={t("Edit Alumni Profile")}
                                                     >
                                                         <FiEdit2 className="text-xs" />
@@ -363,7 +363,7 @@ export default function AlumniListPage() {
                 </div>
 
                 {pagination.totalPages > 1 && (
-                    <div className="px-4 py-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
+                    <div className="px-4 py-3 border-t border-border flex items-center justify-between text-xs text-fg-subtle">
                         <span>
                             {t("Page")}{' '}{pagination.page} {t("of")}{' '}{pagination.totalPages} ({pagination.total} {t("records")}{")"}</span>
                         <div className="flex items-center gap-1.5">
@@ -371,14 +371,14 @@ export default function AlumniListPage() {
                                 type="button"
                                 disabled={page <= 1}
                                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                                className="px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 cursor-pointer"
+                                className="px-2.5 py-1 rounded border border-border hover:bg-bg-subtle hover:bg-surface-hover disabled:opacity-40 cursor-pointer"
                             >
                                 {t("Previous")}</button>
                             <button
                                 type="button"
                                 disabled={page >= pagination.totalPages}
                                 onClick={() => setPage((p) => Math.min(pagination.totalPages, p + 1))}
-                                className="px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 cursor-pointer"
+                                className="px-2.5 py-1 rounded border border-border hover:bg-bg-subtle hover:bg-surface-hover disabled:opacity-40 cursor-pointer"
                             >
                                 {t("Next")}</button>
                         </div>
@@ -387,14 +387,14 @@ export default function AlumniListPage() {
             </div>
 
             {editingRecord && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md w-full max-w-2xl shadow-2xl overflow-hidden">
-                        <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{t("Edit Alumni Profile")}</h3>
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-dark/60 backdrop-blur-xs">
+                    <div className="bg-surface border border-border rounded-md w-full max-w-2xl shadow-2xl overflow-hidden">
+                        <div className="p-4 border-b border-border flex items-center justify-between">
+                            <h3 className="text-sm font-semibold text-fg">{t("Edit Alumni Profile")}</h3>
                             <button
                                 type="button"
                                 onClick={() => setEditingRecord(null)}
-                                className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                                className="p-1 text-fg-subtle hover:text-fg-muted hover:text-fg cursor-pointer"
                             >
                                 <FiX className="text-base" />
                             </button>
@@ -403,7 +403,7 @@ export default function AlumniListPage() {
                         <form onSubmit={handleSaveEdit} className="p-4 space-y-3 max-h-[80vh] overflow-y-auto">
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div className="space-y-1">
-                                    <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                                    <label className="text-xs font-medium text-fg-muted">
                                         {t("Full Name")}{' '}<span className="text-secondary">*</span>
                                     </label>
                                     <input
@@ -412,111 +412,111 @@ export default function AlumniListPage() {
                                         value={editForm.name || ''}
                                         onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
                                         placeholder={t("Enter full name...")}
-                                        className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                                        className="w-full px-3 py-1.5 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:border-primary"
                                     />
                                 </div>
                                 <div className="space-y-1">
-                                    <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                                    <label className="text-xs font-medium text-fg-muted">
                                         {t("Graduation Year")}</label>
                                     <input
                                         type="number"
                                         value={editForm.graduation_year || ''}
                                         onChange={(e) => setEditForm({ ...editForm, graduation_year: e.target.value })}
                                         placeholder="e.g. 2024"
-                                        className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white font-mono focus:outline-hidden focus:border-primary"
+                                        className="w-full px-3 py-1.5 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg font-mono focus:outline-hidden focus:border-primary"
                                     />
                                 </div>
                                 <div className="space-y-1">
-                                    <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                                    <label className="text-xs font-medium text-fg-muted">
                                         {t("Passing Class / Program")}</label>
                                     <input
                                         type="text"
                                         value={editForm.passing_class || ''}
                                         onChange={(e) => setEditForm({ ...editForm, passing_class: e.target.value })}
                                         placeholder={t("e.g. HSC Science")}
-                                        className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                                        className="w-full px-3 py-1.5 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:border-primary"
                                     />
                                 </div>
                                 <div className="space-y-1">
-                                    <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                                    <label className="text-xs font-medium text-fg-muted">
                                         {t("Current Profession / Role")}</label>
                                     <input
                                         type="text"
                                         value={editForm.current_profession || ''}
                                         onChange={(e) => setEditForm({ ...editForm, current_profession: e.target.value })}
                                         placeholder={t("e.g. Software Engineer")}
-                                        className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                                        className="w-full px-3 py-1.5 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:border-primary"
                                     />
                                 </div>
                                 <div className="space-y-1">
-                                    <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                                    <label className="text-xs font-medium text-fg-muted">
                                         {t("Company / Organization")}</label>
                                     <input
                                         type="text"
                                         value={editForm.company_name || ''}
                                         onChange={(e) => setEditForm({ ...editForm, company_name: e.target.value })}
                                         placeholder={t("e.g. Acme Corp")}
-                                        className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                                        className="w-full px-3 py-1.5 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:border-primary"
                                     />
                                 </div>
                                 <div className="space-y-1">
-                                    <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                                    <label className="text-xs font-medium text-fg-muted">
                                         {t("Higher Study Institute")}</label>
                                     <input
                                         type="text"
                                         value={editForm.higher_study_institute || ''}
                                         onChange={(e) => setEditForm({ ...editForm, higher_study_institute: e.target.value })}
                                         placeholder="e.g. University of Dhaka"
-                                        className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                                        className="w-full px-3 py-1.5 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:border-primary"
                                     />
                                 </div>
                                 <div className="space-y-1">
-                                    <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                                    <label className="text-xs font-medium text-fg-muted">
                                         {t("Email")}</label>
                                     <input
                                         type="email"
                                         value={editForm.email || ''}
                                         onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
                                         placeholder={t("alumni@example.com")}
-                                        className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                                        className="w-full px-3 py-1.5 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:border-primary"
                                     />
                                 </div>
                                 <div className="space-y-1">
-                                    <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                                    <label className="text-xs font-medium text-fg-muted">
                                         {t("Phone")}</label>
                                     <input
                                         type="text"
                                         value={editForm.phone || ''}
                                         onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
                                         placeholder="+880..."
-                                        className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                                        className="w-full px-3 py-1.5 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:border-primary"
                                     />
                                 </div>
                             </div>
 
                             <div className="space-y-1">
-                                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                                <label className="text-xs font-medium text-fg-muted">
                                     {t("Notable Achievements / Bio")}</label>
                                 <textarea
                                     rows={3}
                                     value={editForm.achievements || ''}
                                     onChange={(e) => setEditForm({ ...editForm, achievements: e.target.value })}
                                     placeholder={t("Scholarships, awards, or alumni highlights...")}
-                                    className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"
+                                    className="w-full px-3 py-1.5 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:border-primary"
                                 />
                             </div>
 
-                            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2">
+                            <div className="pt-3 border-t border-border flex items-center justify-end gap-2">
                                 <button
                                     type="button"
                                     onClick={() => setEditingRecord(null)}
-                                    className="px-3.5 py-1.5 rounded-md text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer"
+                                    className="px-3.5 py-1.5 rounded-md text-xs font-medium border border-border hover:bg-surface-muted hover:bg-surface-hover text-fg-muted cursor-pointer"
                                 >
                                     {t("Cancel")}</button>
                                 <button
                                     type="submit"
                                     disabled={saving}
-                                    className="px-4 py-1.5 rounded-md text-xs font-medium bg-primary hover:bg-primary-dark text-white cursor-pointer disabled:opacity-50 flex items-center justify-center min-w-[110px]"
+                                    className="px-4 py-1.5 rounded-md text-xs font-medium bg-primary hover:bg-primary-dark text-light cursor-pointer disabled:opacity-50 flex items-center justify-center min-w-[110px]"
                                 >
                                     {saving ? <Loader size="sm" variant="white" /> : <span>{t("Save Changes")}</span>}
                                 </button>
@@ -527,27 +527,27 @@ export default function AlumniListPage() {
             )}
 
             {deleteTarget && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md w-full max-w-md shadow-2xl p-5 space-y-4">
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-dark/60 backdrop-blur-xs">
+                    <div className="bg-surface border border-border rounded-md w-full max-w-md shadow-2xl p-5 space-y-4">
                         <div className="flex items-center gap-2 text-secondary">
                             <FiTrash2 className="text-lg" />
-                            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{t("Delete Alumni Record")}</h3>
+                            <h3 className="text-sm font-semibold text-fg">{t("Delete Alumni Record")}</h3>
                         </div>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                            {t("Are you sure you want to remove")}{' '}<strong className="text-slate-800 dark:text-slate-200">{t("&ldquo")}{";"}{deleteTarget.name}{t("&rdquo")}{";"}</strong> from the alumni directory?
+                        <p className="text-xs text-fg-subtle leading-relaxed">
+                            {t("Are you sure you want to remove")}{' '}<strong className="text-fg">{t("&ldquo")}{";"}{deleteTarget.name}{t("&rdquo")}{";"}</strong> from the alumni directory?
                         </p>
                         <div className="flex items-center justify-end gap-2 pt-2">
                             <button
                                 type="button"
                                 onClick={() => setDeleteTarget(null)}
-                                className="px-3 py-1.5 rounded-md text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer"
+                                className="px-3 py-1.5 rounded-md text-xs font-medium border border-border hover:bg-surface-muted hover:bg-surface-hover text-fg-muted cursor-pointer"
                             >
                                 {t("Cancel")}</button>
                             <button
                                 type="button"
                                 disabled={deleting}
                                 onClick={handleDelete}
-                                className="px-3.5 py-1.5 rounded-md text-xs font-medium bg-secondary hover:bg-secondary-dark text-white cursor-pointer disabled:opacity-50 flex items-center justify-center min-w-[120px]"
+                                className="px-3.5 py-1.5 rounded-md text-xs font-medium bg-secondary hover:bg-secondary-dark text-light cursor-pointer disabled:opacity-50 flex items-center justify-center min-w-[120px]"
                             >
                                 {deleting ? <Loader size="sm" variant="white" /> : <span>{t("Delete Record")}</span>}
                             </button>

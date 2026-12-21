@@ -182,7 +182,7 @@ export const NavbarBrandElement: ComponentConfig<any> = {
                             <img draggable={false} src={nav.logoUrl} alt={label} className="w-8 h-8 sm:w-9 sm:h-9 object-contain rounded" />
                         ) : (
                             <span
-                                className="w-8 h-8 rounded-lg bg-white/15 border border-white/25 flex items-center justify-center font-bold text-sm shrink-0"
+                                className="w-8 h-8 rounded-lg bg-surface-muted border border-light/25 flex items-center justify-center font-bold text-sm shrink-0"
                                 style={bgColor ? { backgroundColor: bgColor } : undefined}
                             >
                                 {label.charAt(0)}
@@ -262,7 +262,7 @@ function SingleNavbarLinkRenderer({ puck, label = 'Link', href = '/', group = 'n
                     color: textColor || undefined,
                     backgroundColor: bgColor || undefined,
                 }}
-                className="px-2.5 py-1.5 rounded-md text-xs font-semibold inline-flex items-center gap-1 hover:bg-black/10 transition-colors whitespace-nowrap"
+                className="px-2.5 py-1.5 rounded-md text-xs font-semibold inline-flex items-center gap-1 hover:bg-dark/60 transition-colors whitespace-nowrap"
             >
                 <span>
                     <InlinePuckText nodeId={puck?.id} propKey="label" rawValue={label} renderedValue={displayLabel} isEditing={isEditing} placeholder={t("Link")} />
@@ -272,24 +272,24 @@ function SingleNavbarLinkRenderer({ puck, label = 'Link', href = '/', group = 'n
 
             {hasDropdown && open && (
                 <div className={`absolute left-0 top-full pt-1 z-50 ${isAcademicPrimary ? 'w-[min(24rem,calc(100vw-2rem))] sm:w-[440px]' : 'w-52'}`}>
-                    <div className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl overflow-hidden">
+                    <div className="bg-surface text-fg border border-border rounded-xl overflow-hidden">
                         {group === 'about' && (
                             <div className="p-1.5 space-y-0.5">
-                                {(isEditing || nav.isPathAllowed('/about')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Overview")}</Link>}
-                                {(isEditing || nav.isPathAllowed('/about/mission')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/mission')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Mission")}</Link>}
-                                {(isEditing || nav.isPathAllowed('/about/vision')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/vision')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Vision")}</Link>}
-                                {(isEditing || nav.isPathAllowed('/about/history')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/history')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("History")}</Link>}
-                                {(isEditing || nav.isPathAllowed('/about/board')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/board')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Governing Board")}</Link>}
-                                {(isEditing || nav.isPathAllowed('/about/campus')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/campus')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Campus Grounds")}</Link>}
-                                {(isEditing || nav.isPathAllowed('/facilities')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/facilities')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Campus Facilities")}</Link>}
-                                {(isEditing || nav.isPathAllowed('/awards')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/awards')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Awards & Honors")}</Link>}
-                                {(isEditing || nav.isPathAllowed('/alumni')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/alumni')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Alumni Network")}</Link>}
+                                {(isEditing || nav.isPathAllowed('/about')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-surface-muted hover:bg-surface-hover">{t("Overview")}</Link>}
+                                {(isEditing || nav.isPathAllowed('/about/mission')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/mission')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-surface-muted hover:bg-surface-hover">{t("Mission")}</Link>}
+                                {(isEditing || nav.isPathAllowed('/about/vision')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/vision')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-surface-muted hover:bg-surface-hover">{t("Vision")}</Link>}
+                                {(isEditing || nav.isPathAllowed('/about/history')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/history')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-surface-muted hover:bg-surface-hover">{t("History")}</Link>}
+                                {(isEditing || nav.isPathAllowed('/about/board')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/board')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-surface-muted hover:bg-surface-hover">{t("Governing Board")}</Link>}
+                                {(isEditing || nav.isPathAllowed('/about/campus')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/campus')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-surface-muted hover:bg-surface-hover">{t("Campus Grounds")}</Link>}
+                                {(isEditing || nav.isPathAllowed('/facilities')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/facilities')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-surface-muted hover:bg-surface-hover">{t("Campus Facilities")}</Link>}
+                                {(isEditing || nav.isPathAllowed('/awards')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/awards')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-surface-muted hover:bg-surface-hover">{t("Awards & Honors")}</Link>}
+                                {(isEditing || nav.isPathAllowed('/alumni')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/alumni')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-surface-muted hover:bg-surface-hover">{t("Alumni Network")}</Link>}
                             </div>
                         )}
                         {isAcademicPrimary && (
                             <div>
-                                <div className="px-3.5 py-2 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px]">
-                                    <span className="font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                                <div className="px-3.5 py-2 bg-bg-subtle bg-surface-hover border-b border-border flex items-center justify-between text-[11px]">
+                                    <span className="font-bold uppercase tracking-wider text-fg-muted">
                                         {nav.primaryNav.triggerLabel} ({nav.primaryNav.items.length})
                                     </span>
                                     <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref(nav.primaryNav.directoryHref)} className="font-semibold text-primary hover:underline">
@@ -299,22 +299,22 @@ function SingleNavbarLinkRenderer({ puck, label = 'Link', href = '/', group = 'n
                                 <div className="max-h-72 overflow-y-auto">
                                     {nav.primaryNav.items.length > 0 ? (
                                         <table className="w-full text-left border-collapse text-xs">
-                                            <thead className="bg-slate-50/70 dark:bg-slate-900/80 text-[10px] uppercase tracking-wider text-slate-500 border-b border-slate-100 dark:border-slate-800">
+                                            <thead className="bg-bg-subtle bg-surface text-[10px] uppercase tracking-wider text-fg-subtle border-b border-border">
                                                 <tr>
                                                     <th className="py-2 px-3 font-semibold">{nav.primaryNav.triggerLabel}</th>
                                                     <th className="py-2 px-2 font-semibold">{t("Code")}</th>
                                                     <th className="py-2 px-3 text-right font-semibold">{t("Details")}</th>
                                                 </tr>
                                             </thead>
-                                            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                                            <tbody className="divide-y divide-border">
                                                 {nav.primaryNav.items.map((pt: any) => (
-                                                    <tr key={pt.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/80">
+                                                    <tr key={pt.id} className="hover:bg-bg-subtle hover:bg-surface-hover">
                                                         <td className="py-2 px-3">
                                                             <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref(pt.href)} className="block font-semibold truncate max-w-[190px] hover:text-primary">
                                                                 {pt.title}
                                                             </Link>
                                                         </td>
-                                                        <td className="py-2 px-2 whitespace-nowrap font-mono text-[10px] text-slate-500">
+                                                        <td className="py-2 px-2 whitespace-nowrap font-mono text-[10px] text-fg-subtle">
                                                             {pt.code || '—'}
                                                         </td>
                                                         <td className="py-2 px-3 text-right whitespace-nowrap">
@@ -327,7 +327,7 @@ function SingleNavbarLinkRenderer({ puck, label = 'Link', href = '/', group = 'n
                                             </tbody>
                                         </table>
                                     ) : (
-                                        <div className="p-4 text-center text-xs text-slate-500">
+                                        <div className="p-4 text-center text-xs text-fg-subtle">
                                             {nav.primaryNav.emptyText}
                                         </div>
                                     )}
@@ -340,7 +340,7 @@ function SingleNavbarLinkRenderer({ puck, label = 'Link', href = '/', group = 'n
                                     draggable={false}
                                     onClick={guardEditClick}
                                     href={nav.resolveHref('/clubs')}
-                                    className="block px-3 py-1.5 rounded-lg text-xs font-semibold text-primary dark:text-primary-light hover:bg-slate-100 dark:hover:bg-slate-800 border-b border-slate-100 dark:border-slate-800 mb-0.5"
+                                    className="block px-3 py-1.5 rounded-lg text-xs font-semibold text-primary dark:text-primary-light hover:bg-surface-muted hover:bg-surface-hover border-b border-border mb-0.5"
                                 >
                                     {t("All Clubs & Societies")}{" →"}</Link>
                                 {(isEditing || nav.isPathAllowed('/club-news')) && (
@@ -348,7 +348,7 @@ function SingleNavbarLinkRenderer({ puck, label = 'Link', href = '/', group = 'n
                                         draggable={false}
                                         onClick={guardEditClick}
                                         href={nav.resolveHref('/club-news')}
-                                        className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800"
+                                        className="block px-3 py-1.5 rounded-lg text-xs hover:bg-surface-muted hover:bg-surface-hover"
                                     >
                                         {t("Club Announcements")}
                                     </Link>
@@ -360,13 +360,13 @@ function SingleNavbarLinkRenderer({ puck, label = 'Link', href = '/', group = 'n
                                             draggable={false}
                                             onClick={guardEditClick}
                                             href={nav.resolveHref(`/clubs/${c.slug || c.id}`)}
-                                            className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800 truncate"
+                                            className="block px-3 py-1.5 rounded-lg text-xs hover:bg-surface-muted hover:bg-surface-hover truncate"
                                         >
                                             {c.name}
                                         </Link>
                                     ))
                                 ) : (
-                                    <span className="block px-3 py-1.5 text-[11px] text-slate-400 italic">{t("No clubs available")}</span>
+                                    <span className="block px-3 py-1.5 text-[11px] text-fg-subtle italic">{t("No clubs available")}</span>
                                 )}
                             </div>
                         )}
@@ -404,7 +404,7 @@ export const NavbarThemeToggleElement: ComponentConfig<any> = {
                         color: textColor || undefined,
                         borderColor: borderColor || undefined,
                     }}
-                    className="p-2 rounded-lg border border-current/25 hover:bg-black/10 text-xs cursor-pointer transition-colors"
+                    className="p-2 rounded-lg border border-current/25 hover:bg-dark/60 text-xs cursor-pointer transition-colors"
                     aria-label="Toggle Light/Dark Mode"
                 >
                     {nav.isDark ? <FiSun className="w-3.5 h-3.5" /> : <FiMoon className="w-3.5 h-3.5" />}
@@ -454,7 +454,7 @@ export const NavbarMobileMenuButtonElement: ComponentConfig<any> = {
                         color: textColor || undefined,
                         borderColor: borderColor || undefined,
                     }}
-                    className="p-2 rounded-lg border border-current/30 hover:bg-black/10 text-xs cursor-pointer transition-colors"
+                    className="p-2 rounded-lg border border-current/30 hover:bg-dark/60 text-xs cursor-pointer transition-colors"
                     aria-label="Open Menu"
                     aria-expanded={nav.sidebarOpen}
                 >
@@ -546,7 +546,7 @@ function NavbarLinksRenderer({ puck, navItems = [], ...layoutProps }: any) {
                                 }
                             }}
                             href={nav.resolveHref(displayHref)}
-                            className="px-2.5 py-1.5 rounded-md text-xs font-semibold inline-flex items-center gap-1 hover:bg-black/10 transition-colors whitespace-nowrap"
+                            className="px-2.5 py-1.5 rounded-md text-xs font-semibold inline-flex items-center gap-1 hover:bg-dark/60 transition-colors whitespace-nowrap"
                         >
                             <span>{displayLabel}</span>
                             {hasDropdown && <FiChevronDown className="w-3 h-3 opacity-80" />}
@@ -554,24 +554,24 @@ function NavbarLinksRenderer({ puck, navItems = [], ...layoutProps }: any) {
 
                         {hasDropdown && openDropdownIdx === idx && (
                             <div className={`absolute left-0 top-full pt-1 z-50 ${isAcademicPrimary ? 'w-[min(24rem,calc(100vw-2rem))] sm:w-[440px]' : 'w-52'}`}>
-                                <div className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl overflow-hidden">
+                                <div className="bg-surface text-fg border border-border rounded-xl overflow-hidden">
                                     {item.group === 'about' && (
                                         <div className="p-1.5 space-y-0.5">
-                                            {(isEditing || nav.isPathAllowed('/about')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Overview")}</Link>}
-                                            {(isEditing || nav.isPathAllowed('/about/mission')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/mission')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Mission")}</Link>}
-                                            {(isEditing || nav.isPathAllowed('/about/vision')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/vision')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Vision")}</Link>}
-                                            {(isEditing || nav.isPathAllowed('/about/history')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/history')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("History")}</Link>}
-                                            {(isEditing || nav.isPathAllowed('/about/board')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/board')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Governing Board")}</Link>}
-                                            {(isEditing || nav.isPathAllowed('/about/campus')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/campus')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Campus Grounds")}</Link>}
-                                            {(isEditing || nav.isPathAllowed('/facilities')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/facilities')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Campus Facilities")}</Link>}
-                                            {(isEditing || nav.isPathAllowed('/awards')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/awards')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Awards & Honors")}</Link>}
-                                            {(isEditing || nav.isPathAllowed('/alumni')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/alumni')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Alumni Network")}</Link>}
+                                            {(isEditing || nav.isPathAllowed('/about')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-surface-muted hover:bg-surface-hover">{t("Overview")}</Link>}
+                                            {(isEditing || nav.isPathAllowed('/about/mission')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/mission')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-surface-muted hover:bg-surface-hover">{t("Mission")}</Link>}
+                                            {(isEditing || nav.isPathAllowed('/about/vision')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/vision')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-surface-muted hover:bg-surface-hover">{t("Vision")}</Link>}
+                                            {(isEditing || nav.isPathAllowed('/about/history')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/history')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-surface-muted hover:bg-surface-hover">{t("History")}</Link>}
+                                            {(isEditing || nav.isPathAllowed('/about/board')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/board')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-surface-muted hover:bg-surface-hover">{t("Governing Board")}</Link>}
+                                            {(isEditing || nav.isPathAllowed('/about/campus')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about/campus')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-surface-muted hover:bg-surface-hover">{t("Campus Grounds")}</Link>}
+                                            {(isEditing || nav.isPathAllowed('/facilities')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/facilities')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-surface-muted hover:bg-surface-hover">{t("Campus Facilities")}</Link>}
+                                            {(isEditing || nav.isPathAllowed('/awards')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/awards')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-surface-muted hover:bg-surface-hover">{t("Awards & Honors")}</Link>}
+                                            {(isEditing || nav.isPathAllowed('/alumni')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/alumni')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-surface-muted hover:bg-surface-hover">{t("Alumni Network")}</Link>}
                                         </div>
                                     )}
                                     {isAcademicPrimary && (
                                         <div>
-                                            <div className="px-3.5 py-2 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px]">
-                                                <span className="font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                                            <div className="px-3.5 py-2 bg-bg-subtle bg-surface-hover border-b border-border flex items-center justify-between text-[11px]">
+                                                <span className="font-bold uppercase tracking-wider text-fg-muted">
                                                     {nav.primaryNav.triggerLabel} ({nav.primaryNav.items.length})
                                                 </span>
                                                 <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref(nav.primaryNav.directoryHref)} className="font-semibold text-primary hover:underline">
@@ -581,22 +581,22 @@ function NavbarLinksRenderer({ puck, navItems = [], ...layoutProps }: any) {
                                             <div className="max-h-72 overflow-y-auto">
                                                 {nav.primaryNav.items.length > 0 ? (
                                                     <table className="w-full text-left border-collapse text-xs">
-                                                        <thead className="bg-slate-50/70 dark:bg-slate-900/80 text-[10px] uppercase tracking-wider text-slate-500 border-b border-slate-100 dark:border-slate-800">
+                                                        <thead className="bg-bg-subtle bg-surface text-[10px] uppercase tracking-wider text-fg-subtle border-b border-border">
                                                             <tr>
                                                                 <th className="py-2 px-3 font-semibold">{nav.primaryNav.triggerLabel}</th>
                                                                 <th className="py-2 px-2 font-semibold">{t("Code")}</th>
                                                                 <th className="py-2 px-3 text-right font-semibold">{t("Details")}</th>
                                                             </tr>
                                                         </thead>
-                                                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                                                        <tbody className="divide-y divide-border">
                                                             {nav.primaryNav.items.map((pt: any) => (
-                                                                <tr key={pt.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/80">
+                                                                <tr key={pt.id} className="hover:bg-bg-subtle hover:bg-surface-hover">
                                                                     <td className="py-2 px-3">
                                                                         <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref(pt.href)} className="block font-semibold truncate max-w-[190px] hover:text-primary">
                                                                             {pt.title}
                                                                         </Link>
                                                                     </td>
-                                                                    <td className="py-2 px-2 whitespace-nowrap font-mono text-[10px] text-slate-500">
+                                                                    <td className="py-2 px-2 whitespace-nowrap font-mono text-[10px] text-fg-subtle">
                                                                         {pt.code || '—'}
                                                                     </td>
                                                                     <td className="py-2 px-3 text-right whitespace-nowrap">
@@ -609,7 +609,7 @@ function NavbarLinksRenderer({ puck, navItems = [], ...layoutProps }: any) {
                                                         </tbody>
                                                     </table>
                                                 ) : (
-                                                    <div className="p-4 text-center text-xs text-slate-500">
+                                                    <div className="p-4 text-center text-xs text-fg-subtle">
                                                         {nav.primaryNav.emptyText}
                                                     </div>
                                                 )}
@@ -622,7 +622,7 @@ function NavbarLinksRenderer({ puck, navItems = [], ...layoutProps }: any) {
                                                 draggable={false}
                                                 onClick={guardEditClick}
                                                 href={nav.resolveHref('/clubs')}
-                                                className="block px-3 py-1.5 rounded-lg text-xs font-semibold text-primary dark:text-primary-light hover:bg-slate-100 dark:hover:bg-slate-800 border-b border-slate-100 dark:border-slate-800 mb-0.5"
+                                                className="block px-3 py-1.5 rounded-lg text-xs font-semibold text-primary dark:text-primary-light hover:bg-surface-muted hover:bg-surface-hover border-b border-border mb-0.5"
                                             >
                                                 {t("All Clubs & Societies")}{" →"}</Link>
                                             {nav.clubs && nav.clubs.length > 0 ? (
@@ -632,13 +632,13 @@ function NavbarLinksRenderer({ puck, navItems = [], ...layoutProps }: any) {
                                                         draggable={false}
                                                         onClick={guardEditClick}
                                                         href={nav.resolveHref(`/clubs/${c.slug || c.id}`)}
-                                                        className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800 truncate"
+                                                        className="block px-3 py-1.5 rounded-lg text-xs hover:bg-surface-muted hover:bg-surface-hover truncate"
                                                     >
                                                         {c.name}
                                                     </Link>
                                                 ))
                                             ) : (
-                                                <span className="block px-3 py-1.5 text-[11px] text-slate-400 italic">{t("No clubs available")}</span>
+                                                <span className="block px-3 py-1.5 text-[11px] text-fg-subtle italic">{t("No clubs available")}</span>
                                             )}
                                         </div>
                                     )}
@@ -707,7 +707,7 @@ export const NavbarActionsElement: ComponentConfig<any> = {
                     <button
                         type="button"
                         onClick={nav.toggleTheme}
-                        className="p-2 rounded-lg border border-current/25 hover:bg-black/10 text-xs cursor-pointer transition-colors"
+                        className="p-2 rounded-lg border border-current/25 hover:bg-dark/60 text-xs cursor-pointer transition-colors"
                         aria-label="Toggle Light/Dark Mode"
                     >
                         {nav.isDark ? <FiSun className="w-3.5 h-3.5" /> : <FiMoon className="w-3.5 h-3.5" />}
@@ -720,7 +720,7 @@ export const NavbarActionsElement: ComponentConfig<any> = {
                             if (isEditing) e.preventDefault();
                         }}
                         href={nav.resolveHref('/auth/student')}
-                        className="hidden md:inline-flex px-2.5 py-1.5 rounded-lg text-xs font-semibold hover:bg-black/10 transition-colors"
+                        className="hidden md:inline-flex px-2.5 py-1.5 rounded-lg text-xs font-semibold hover:bg-dark/60 transition-colors"
                     >
                         Student Portal
                     </Link>
@@ -736,7 +736,7 @@ export const NavbarActionsElement: ComponentConfig<any> = {
                             backgroundColor: 'var(--nav-login-bg, #ffffff)',
                             color: 'var(--nav-login-text, #0f172a)',
                         }}
-                        className="hidden md:inline-flex px-3 py-1.5 rounded-lg text-xs font-bold shadow-xs hover:opacity-90 transition-opacity"
+                        className="hidden md:inline-flex px-3 py-1.5 rounded-lg text-xs font-bold hover:opacity-90 transition-opacity"
                     >
                         Login
                     </Link>
@@ -977,11 +977,11 @@ function NavbarHeaderRenderer({
         <>
         <header
             ref={setHeaderNode}
-            className={`w-full z-40 transition-colors ${!isEditing && sticky ? 'fixed top-0 left-0 right-0' : 'relative'} ${isMinimal
-                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border-b border-slate-200 dark:border-slate-800 shadow-xs'
+            className={`w-full z-40 transition-colors ${!isEditing && sticky ? 'fixed top-0 left-0 right-0' : 'relative'}${isMinimal
+                    ? 'bg-surface text-fg border-b border-border'
                     : isGlass
-                        ? 'text-white backdrop-blur-md border-b border-white/20 shadow-sm'
-                        : 'text-white border-b border-white/15 shadow-md'
+                        ? 'text-light backdrop-blur-md border-b border-light/20'
+                        : 'text-light border-b border-light/15'
                 }`}
             style={{
                 backgroundColor: isMinimal
@@ -999,7 +999,7 @@ function NavbarHeaderRenderer({
             ) : null}
 
             {showAnnouncementBar && announcementText && (
-                <div className="w-full px-3 sm:px-5 lg:px-8 py-1.5 text-[11px] font-medium border-b border-white/15 bg-black/15 flex items-center justify-between gap-2">
+                <div className="w-full px-3 sm:px-5 lg:px-8 py-1.5 text-[11px] font-medium border-b border-light/15 bg-dark/60 flex items-center justify-between gap-2">
                     <span className="truncate">{announcementText}</span>
                     {announcementLink && (
                         <Link
@@ -1030,7 +1030,7 @@ function NavbarHeaderRenderer({
                                 {safeLogoUrl ? (
                                     <img src={safeLogoUrl} alt={nav.schoolName} className="w-8 h-8 sm:w-9 sm:h-9 object-contain rounded shrink-0" />
                                 ) : (
-                                    <span className="w-8 h-8 rounded-lg bg-white/15 border border-white/25 flex items-center justify-center font-bold text-sm shrink-0">
+                                    <span className="w-8 h-8 rounded-lg bg-surface-muted border border-light/25 flex items-center justify-center font-bold text-sm shrink-0">
                                         {nav.schoolName.charAt(0)}
                                     </span>
                                 )}
@@ -1062,7 +1062,7 @@ function NavbarHeaderRenderer({
                                     <Link
                                         key={`${item.href}-${idx}`}
                                         href={nav.resolveHref(item.group === 'academic_primary' || item.group === 'departments' ? nav.primaryNav.directoryHref : item.href)}
-                                        className="px-2.5 py-1.5 rounded-md text-xs font-semibold hover:bg-black/10 transition-colors whitespace-nowrap"
+                                        className="px-2.5 py-1.5 rounded-md text-xs font-semibold hover:bg-dark/60 transition-colors whitespace-nowrap"
                                     >
                                         {item.label}
                                     </Link>
@@ -1088,8 +1088,8 @@ function NavbarHeaderRenderer({
                                         type="button"
                                         onClick={nav.toggleTheme}
                                         className={`p-2 rounded-lg border text-xs cursor-pointer transition-colors ${isMinimal
-                                                ? 'border-slate-200 hover:bg-slate-100 text-slate-700'
-                                                : 'border-white/25 hover:bg-white/15'
+                                                ? 'border-border hover:bg-surface-muted text-fg-muted'
+                                                : 'border-light/25 hover:bg-surface-muted'
                                             }`}
                                         aria-label={t("Toggle Light/Dark Mode")}
                                     >
@@ -1102,7 +1102,7 @@ function NavbarHeaderRenderer({
                                         {(isEditing || nav.isPathAllowed('/auth/student')) && (
                                             <Link
                                                 href={nav.resolveHref('/auth/student')}
-                                                className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${isMinimal ? 'hover:bg-slate-100' : 'hover:bg-white/15'
+                                                className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${isMinimal ? 'hover:bg-surface-muted' : 'hover:bg-surface-muted'
                                                     }`}
                                             >
                                                 {t("Student Portal")}</Link>
@@ -1110,9 +1110,9 @@ function NavbarHeaderRenderer({
                                         {(isEditing || nav.isPathAllowed('/auth/access')) && (
                                             <Link
                                                 href={nav.resolveHref('/auth/access')}
-                                                className={`px-3 py-1.5 rounded-lg text-xs font-bold shadow-xs transition-colors ${isMinimal
-                                                        ? 'bg-primary text-white hover:opacity-90'
-                                                        : 'bg-white text-slate-900 hover:bg-white/90'
+                                                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${isMinimal
+                                                        ? 'bg-primary text-light hover:opacity-90'
+                                                        : 'bg-surface text-fg hover:bg-surface'
                                                     }`}
                                             >
                                                 {t("Login")}</Link>
@@ -1125,7 +1125,7 @@ function NavbarHeaderRenderer({
                                         draggable={false}
                                         onClick={guardEditClick}
                                         href={nav.resolveHref(primaryCtaHref)}
-                                        className="hidden sm:inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-secondary text-white hover:bg-secondary-dark transition-colors shadow-xs"
+                                        className="hidden sm:inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-secondary text-light hover:bg-secondary-dark transition-colors"
                                     >
                                         {primaryCtaLabel}
                                     </Link>
@@ -1134,7 +1134,7 @@ function NavbarHeaderRenderer({
                                 <button
                                     type="button"
                                     onClick={() => nav.setSidebar(!nav.sidebarOpen)}
-                                    className={`p-2 rounded-lg border text-xs cursor-pointer shrink-0 ${isMinimal ? 'border-slate-200 text-slate-800' : 'border-white/30'
+                                    className={`p-2 rounded-lg border text-xs cursor-pointer shrink-0 ${isMinimal ? 'border-border text-fg' : 'border-light/30'
                                         }`}
                                     aria-label={t("Open Menu")}
                                 >
@@ -1146,7 +1146,7 @@ function NavbarHeaderRenderer({
                 </div>
 
                 {(typeof BottomSlot === 'function' || (variant !== 'compact' && hasLegacyLinks)) && (
-                    <nav className={`hidden md:flex items-center min-h-11 py-1.5 border-t gap-2 relative ${isCentered ? 'justify-center' : ''} ${isMinimal ? 'border-slate-200 dark:border-slate-800' : 'border-white/15'}`}>
+                    <nav className={`hidden md:flex items-center min-h-11 py-1.5 border-t gap-2 relative ${isCentered ? 'justify-center' : ''}${isMinimal ?'border-border':'border-light/15'}`}>
                         {(!hasLegacyLinks || isEditing) && typeof BottomSlot === 'function' ? (
                             <BottomSlot
                                 minEmptyHeight={isEditing ? 28 : 0}
@@ -1187,7 +1187,7 @@ function NavbarHeaderRenderer({
                                                         }
                                                     }}
                                                     href={nav.resolveHref(displayHref)}
-                                                    className={`px-2.5 py-1.5 rounded-md text-xs font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap ${isMinimal ? 'hover:bg-slate-100 dark:hover:bg-slate-800' : 'hover:bg-white/15'
+                                                    className={`px-2.5 py-1.5 rounded-md text-xs font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap ${isMinimal ? 'hover:bg-surface-muted hover:bg-surface-hover' : 'hover:bg-surface-muted'
                                                         }`}
                                                 >
                                                     <span>{displayLabel}</span>
@@ -1196,24 +1196,24 @@ function NavbarHeaderRenderer({
 
                                                 {hasDropdown && openDropdownIdx === idx && (
                                                     <div className={`absolute left-0 top-full pt-1 z-50 ${isAcademicPrimary ? 'w-[min(24rem,calc(100vw-2rem))] sm:w-[440px]' : 'w-52'}`}>
-                                                        <div className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl overflow-hidden">
+                                                        <div className="bg-surface text-fg border border-border rounded-xl overflow-hidden">
                                                             {item.group === 'about' && (
                                                                 <div className="p-1.5 space-y-0.5">
-                                                                    {(isEditing || nav.isPathAllowed('/about')) && <Link href={nav.resolveHref('/about')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Overview")}</Link>}
-                                                                    {(isEditing || nav.isPathAllowed('/about/mission')) && <Link href={nav.resolveHref('/about/mission')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Mission")}</Link>}
-                                                                    {(isEditing || nav.isPathAllowed('/about/vision')) && <Link href={nav.resolveHref('/about/vision')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Vision")}</Link>}
-                                                                    {(isEditing || nav.isPathAllowed('/about/history')) && <Link href={nav.resolveHref('/about/history')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("History")}</Link>}
-                                                                    {(isEditing || nav.isPathAllowed('/about/board')) && <Link href={nav.resolveHref('/about/board')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Governing Board")}</Link>}
-                                                                    {(isEditing || nav.isPathAllowed('/about/campus')) && <Link href={nav.resolveHref('/about/campus')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Campus Grounds")}</Link>}
-                                                                    {(isEditing || nav.isPathAllowed('/facilities')) && <Link href={nav.resolveHref('/facilities')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Campus Facilities")}</Link>}
-                                                                    {(isEditing || nav.isPathAllowed('/awards')) && <Link href={nav.resolveHref('/awards')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Awards & Honors")}</Link>}
-                                                                    {(isEditing || nav.isPathAllowed('/alumni')) && <Link href={nav.resolveHref('/alumni')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800">{t("Alumni Network")}</Link>}
+                                                                    {(isEditing || nav.isPathAllowed('/about')) && <Link href={nav.resolveHref('/about')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-surface-muted hover:bg-surface-hover">{t("Overview")}</Link>}
+                                                                    {(isEditing || nav.isPathAllowed('/about/mission')) && <Link href={nav.resolveHref('/about/mission')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-surface-muted hover:bg-surface-hover">{t("Mission")}</Link>}
+                                                                    {(isEditing || nav.isPathAllowed('/about/vision')) && <Link href={nav.resolveHref('/about/vision')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-surface-muted hover:bg-surface-hover">{t("Vision")}</Link>}
+                                                                    {(isEditing || nav.isPathAllowed('/about/history')) && <Link href={nav.resolveHref('/about/history')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-surface-muted hover:bg-surface-hover">{t("History")}</Link>}
+                                                                    {(isEditing || nav.isPathAllowed('/about/board')) && <Link href={nav.resolveHref('/about/board')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-surface-muted hover:bg-surface-hover">{t("Governing Board")}</Link>}
+                                                                    {(isEditing || nav.isPathAllowed('/about/campus')) && <Link href={nav.resolveHref('/about/campus')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-surface-muted hover:bg-surface-hover">{t("Campus Grounds")}</Link>}
+                                                                    {(isEditing || nav.isPathAllowed('/facilities')) && <Link href={nav.resolveHref('/facilities')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-surface-muted hover:bg-surface-hover">{t("Campus Facilities")}</Link>}
+                                                                    {(isEditing || nav.isPathAllowed('/awards')) && <Link href={nav.resolveHref('/awards')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-surface-muted hover:bg-surface-hover">{t("Awards & Honors")}</Link>}
+                                                                    {(isEditing || nav.isPathAllowed('/alumni')) && <Link href={nav.resolveHref('/alumni')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-surface-muted hover:bg-surface-hover">{t("Alumni Network")}</Link>}
                                                                 </div>
                                                             )}
                                                             {isAcademicPrimary && (
                                                                 <div>
-                                                                    <div className="px-3.5 py-2 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px]">
-                                                                        <span className="font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                                                                    <div className="px-3.5 py-2 bg-bg-subtle bg-surface-hover border-b border-border flex items-center justify-between text-[11px]">
+                                                                        <span className="font-bold uppercase tracking-wider text-fg-muted">
                                                                             {nav.primaryNav.triggerLabel} ({nav.primaryNav.items.length})
                                                                         </span>
                                                                         <Link href={nav.resolveHref(nav.primaryNav.directoryHref)} className="font-semibold text-primary hover:underline">
@@ -1223,22 +1223,22 @@ function NavbarHeaderRenderer({
                                                                     <div className="max-h-72 overflow-y-auto">
                                                                         {nav.primaryNav.items.length > 0 ? (
                                                                             <table className="w-full text-left border-collapse text-xs">
-                                                                                <thead className="bg-slate-50/70 dark:bg-slate-900/80 text-[10px] uppercase tracking-wider text-slate-500 border-b border-slate-100 dark:border-slate-800">
+                                                                                <thead className="bg-bg-subtle bg-surface text-[10px] uppercase tracking-wider text-fg-subtle border-b border-border">
                                                                                     <tr>
                                                                                         <th className="py-2 px-3 font-semibold">{nav.primaryNav.triggerLabel}</th>
                                                                                         <th className="py-2 px-2 font-semibold">{t("Code")}</th>
                                                                                         <th className="py-2 px-3 text-right font-semibold">{t("Details")}</th>
                                                                                     </tr>
                                                                                 </thead>
-                                                                                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                                                                                <tbody className="divide-y divide-border">
                                                                                     {nav.primaryNav.items.map((pt: any) => (
-                                                                                        <tr key={pt.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/80">
+                                                                                        <tr key={pt.id} className="hover:bg-bg-subtle hover:bg-surface-hover">
                                                                                             <td className="py-2 px-3">
                                                                                                 <Link href={nav.resolveHref(pt.href)} className="block font-semibold truncate max-w-[190px] hover:text-primary">
                                                                                                     {pt.title}
                                                                                                 </Link>
                                                                                             </td>
-                                                                                            <td className="py-2 px-2 whitespace-nowrap font-mono text-[10px] text-slate-500">
+                                                                                            <td className="py-2 px-2 whitespace-nowrap font-mono text-[10px] text-fg-subtle">
                                                                                                 {pt.code || '—'}
                                                                                             </td>
                                                                                             <td className="py-2 px-3 text-right whitespace-nowrap">
@@ -1251,7 +1251,7 @@ function NavbarHeaderRenderer({
                                                                                 </tbody>
                                                                             </table>
                                                                         ) : (
-                                                                            <div className="p-4 text-center text-xs text-slate-500">
+                                                                            <div className="p-4 text-center text-xs text-fg-subtle">
                                                                                 {nav.primaryNav.emptyText}
                                                                             </div>
                                                                         )}
@@ -1264,7 +1264,7 @@ function NavbarHeaderRenderer({
                                                                         draggable={false}
                                                                         onClick={guardEditClick}
                                                                         href={nav.resolveHref('/clubs')}
-                                                                        className="block px-3 py-1.5 rounded-lg text-xs font-semibold text-primary dark:text-primary-light hover:bg-slate-100 dark:hover:bg-slate-800 border-b border-slate-100 dark:border-slate-800 mb-0.5"
+                                                                        className="block px-3 py-1.5 rounded-lg text-xs font-semibold text-primary dark:text-primary-light hover:bg-surface-muted hover:bg-surface-hover border-b border-border mb-0.5"
                                                                     >
                                                                         {t("All Clubs & Societies")}{" →"}</Link>
                                                                     {nav.clubs && nav.clubs.length > 0 ? (
@@ -1274,13 +1274,13 @@ function NavbarHeaderRenderer({
                                                                                 draggable={false}
                                                                                 onClick={guardEditClick}
                                                                                 href={nav.resolveHref(`/clubs/${c.slug || c.id}`)}
-                                                                                className="block px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 dark:hover:bg-slate-800 truncate"
+                                                                                className="block px-3 py-1.5 rounded-lg text-xs hover:bg-surface-muted hover:bg-surface-hover truncate"
                                                                             >
                                                                                 {c.name}
                                                                             </Link>
                                                                         ))
                                                                     ) : (
-                                                                        <span className="block px-3 py-1.5 text-[11px] text-slate-400 italic">{t("No clubs available")}</span>
+                                                                        <span className="block px-3 py-1.5 text-[11px] text-fg-subtle italic">{t("No clubs available")}</span>
                                                                     )}
                                                                 </div>
                                                             )}
@@ -1294,7 +1294,7 @@ function NavbarHeaderRenderer({
                                 {nav.isPathAllowed('/pay') && (
                                     <Link
                                         href={nav.resolveHref('/pay')}
-                                        className="text-xs font-semibold px-2.5 py-1 rounded-md border border-white/25 hover:bg-white/15 transition-colors"
+                                        className="text-xs font-semibold px-2.5 py-1 rounded-md border border-light/25 hover:bg-surface-muted transition-colors"
                                     >
                                         {t("Pay Fees")}</Link>
                                 )}
@@ -1625,13 +1625,13 @@ export const FooterLayoutBlock: ComponentConfig<any> = {
         const isMinimalFooter = variant === 'minimal';
 
         return (
-            <footer ref={puck?.dragRef} className="w-full border-t border-white/10 transition-colors" style={{ backgroundColor: resolvedBg, color: textColor }}>
+            <footer ref={puck?.dragRef} className="w-full border-t border-light/10 transition-colors" style={{ backgroundColor: resolvedBg, color: textColor }}>
                 {!isMinimalFooter && (!showSocialBar || isEditing) && typeof TopSlot === 'function' ? (
                     <TopSlot minEmptyHeight={isEditing ? 20 : 0} collisionAxis="y" className="chrome-slot-row w-full" style={{ width: '100%', height: 'auto' }} />
                 ) : null}
 
                 {!isMinimalFooter && showSocialBar && (
-                    <div className="w-full border-b border-white/10 bg-black/15">
+                    <div className="w-full border-b border-light/10 bg-dark/60">
                         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
                             <span className="uppercase tracking-wider font-semibold opacity-90">{nav.schoolName} &bull; Official Campus Portal</span>
                             <div className="flex items-center gap-3 text-xs opacity-85">
@@ -1683,7 +1683,7 @@ export const FooterLayoutBlock: ComponentConfig<any> = {
                                 if (visibleLinks.length === 0 && !isEditing) return null;
                                 return (
                                     <div key={`${col.heading}-${idx}`} className="space-y-3">
-                                        <h4 className="text-xs font-bold uppercase tracking-wider border-b border-white/15 pb-1.5">
+                                        <h4 className="text-xs font-bold uppercase tracking-wider border-b border-light/15 pb-1.5">
                                             {col.heading}
                                         </h4>
                                         <div className="flex flex-col space-y-2 text-xs opacity-85">
@@ -1708,7 +1708,7 @@ export const FooterLayoutBlock: ComponentConfig<any> = {
                         />
                     ) : null}
 
-                    <div className={`${isMinimalFooter ? '' : 'pt-6 border-t border-white/15'} flex flex-col sm:flex-row items-center justify-between gap-3 text-xs opacity-85`}>
+                    <div className={`${isMinimalFooter ? '':'pt-6 border-t border-light/15'}flex flex-col sm:flex-row items-center justify-between gap-3 text-xs opacity-85`}>
                         {copyrightSuffix ? <p>&copy; {new Date().getFullYear()} {nav.schoolName}. {copyrightSuffix}</p> : null}
                         <div className="flex items-center justify-between gap-3 flex-wrap w-full">
                             <div className="flex items-center gap-3 flex-wrap">
@@ -1727,7 +1727,7 @@ export const FooterLayoutBlock: ComponentConfig<any> = {
                                 <button
                                     type="button"
                                     onClick={nav.toggleTheme}
-                                    className="p-1.5 rounded-lg border border-white/25 hover:bg-white/15 text-xs cursor-pointer transition-colors inline-flex items-center gap-1"
+                                    className="p-1.5 rounded-lg border border-light/25 hover:bg-surface-muted text-xs cursor-pointer transition-colors inline-flex items-center gap-1"
                                     aria-label={t("Toggle Light/Dark Mode")}
                                 >
                                     {nav.isDark ? <FiSun className="w-3.5 h-3.5" /> : <FiMoon className="w-3.5 h-3.5" />}
@@ -1764,7 +1764,7 @@ export const SidebarHeaderElement: ComponentConfig<any> = {
         return (
             <div
                 ref={puck?.dragRef}
-                className="px-5 py-4 text-white flex items-center justify-between"
+                className="px-5 py-4 text-light flex items-center justify-between"
                 style={{ backgroundColor: bgColor || nav.primaryColor, color: textColor || '#ffffff' }}
             >
                 <div className="min-w-0 pr-2">
@@ -1780,7 +1780,7 @@ export const SidebarHeaderElement: ComponentConfig<any> = {
                 <button
                     type="button"
                     onClick={closeFn}
-                    className="w-8 h-8 rounded-lg bg-white/20 hover:bg-white/30 flex items-center justify-center cursor-pointer shrink-0"
+                    className="w-8 h-8 rounded-lg bg-light/20 hover:bg-light/30 flex items-center justify-center cursor-pointer shrink-0"
                     aria-label={t("Close")}
                 >
                     <FiX className="w-4 h-4" />
@@ -1841,7 +1841,7 @@ export const SidebarLinkGroupElement: ComponentConfig<any> = {
                                 className={`block px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
                                     isActive
                                         ? 'bg-primary/10 text-primary dark:text-primary-light font-semibold border-l-2 border-primary'
-                                        : 'text-inherit opacity-85 hover:opacity-100 hover:bg-black/5 dark:hover:bg-white/10'
+                                        : 'text-inherit opacity-85 hover:opacity-100 hover:bg-dark/60 hover:bg-surface-muted'
                                 }`}
                             >
                                 {t(item.label)}
@@ -1873,7 +1873,7 @@ export const SidebarPortalFooterElement: ComponentConfig<any> = {
         const allowStaff = isEditing || nav.isPathAllowed('/auth/access');
         if (!allowStudent && !allowStaff) return <></>;
         return (
-            <div ref={puck?.dragRef} className="p-3 border-t grid grid-cols-2 gap-2 border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40">
+            <div ref={puck?.dragRef} className="p-3 border-t grid grid-cols-2 gap-2 border-border bg-bg-subtle bg-surface-hover">
                 {allowStudent && (
                     <Link
                         draggable={false}
@@ -1882,7 +1882,7 @@ export const SidebarPortalFooterElement: ComponentConfig<any> = {
                             else nav.setSidebar(false);
                         }}
                         href={nav.resolveHref('/auth/student')}
-                        className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-semibold text-center"
+                        className="px-3 py-2 rounded-xl border border-border bg-surface bg-surface-hover text-fg text-xs font-semibold text-center"
                     >
                         {t(studentLabel)}
                     </Link>
@@ -1895,7 +1895,7 @@ export const SidebarPortalFooterElement: ComponentConfig<any> = {
                             else nav.setSidebar(false);
                         }}
                         href={nav.resolveHref('/auth/access')}
-                        className="px-3 py-2 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold text-center"
+                        className="px-3 py-2 rounded-xl bg-primary text-light text-fg text-xs font-semibold text-center"
                     >
                         {t(staffLabel)}
                     </Link>
@@ -1971,7 +1971,7 @@ export const SidebarDrawerBlock: ComponentConfig<any> = {
                 props: {
                     alignment: 'justify-center',
                     gapClass: 'gap-2',
-                    tailwindClasses: 'p-3 border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40',
+                    tailwindClasses: 'p-3 border-b border-border bg-bg-subtle bg-surface-hover',
                     content: [
                         { type: 'TailwindButton', props: { label: 'Pay Fees', href: '/pay', variant: 'outline', size: 'sm' } },
                         { type: 'TailwindButton', props: { label: 'Apply Online', href: '/admission/apply', variant: 'primary', size: 'sm' } },
@@ -1989,7 +1989,7 @@ export const SidebarDrawerBlock: ComponentConfig<any> = {
                 props: {
                     alignment: 'justify-center',
                     gapClass: 'gap-2',
-                    tailwindClasses: 'p-3 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40',
+                    tailwindClasses: 'p-3 border-t border-border bg-bg-subtle bg-surface-hover',
                     content: [
                         { type: 'TailwindButton', props: { label: 'Student', href: '/auth/student', variant: 'outline', size: 'sm' } },
                         { type: 'TailwindButton', props: { label: 'Staff', href: '/auth/access', variant: 'primary', size: 'sm' } },
@@ -2044,20 +2044,20 @@ export const SidebarDrawerBlock: ComponentConfig<any> = {
             <aside
                 ref={puck?.dragRef}
                 style={drawerBox.style}
-                className={`${isEditing ? 'w-full max-w-xs mx-auto min-h-[520px] border shadow-xl' : 'w-full h-full flex-1'} flex flex-col justify-between overflow-hidden ${
+                className={`${isEditing ? 'w-full max-w-xs mx-auto min-h-[520px] border' : 'w-full h-full flex-1'}flex flex-col justify-between overflow-hidden ${
                     isDarkSurface
-                        ? 'dark bg-slate-900 text-slate-100 border-slate-800'
+                        ? 'dark bg-primary text-fg-muted border-border'
                         : isTintedSurface
-                            ? 'bg-primary/[0.03] dark:bg-slate-900 text-slate-800 dark:text-slate-100 border-primary/20 dark:border-slate-800'
-                            : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border-slate-200 dark:border-slate-800'
-                } ${drawerBox.className}`}
+                            ? 'bg-primary/[0.03] bg-surface text-fg border-primary/20 border-border'
+                            : 'bg-surface text-fg border-border'
+                }${drawerBox.className}`}
             >
                 <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
                     {(!hasLegacySections || isEditing) && typeof HeaderSlot === 'function' ? (
                         <HeaderSlot minEmptyHeight={isEditing ? 40 : 0} collisionAxis="y" className="w-full shrink-0" />
                     ) : (
                         <div
-                            className="px-5 py-4 text-white flex items-center justify-between shrink-0"
+                            className="px-5 py-4 text-light flex items-center justify-between shrink-0"
                             style={{ backgroundColor: nav.primaryColor }}
                         >
                             <div className="min-w-0 pr-2">
@@ -2067,7 +2067,7 @@ export const SidebarDrawerBlock: ComponentConfig<any> = {
                             <button
                                 type="button"
                                 onClick={closeFn}
-                                className="w-8 h-8 rounded-lg bg-white/20 hover:bg-white/30 flex items-center justify-center cursor-pointer shrink-0"
+                                className="w-8 h-8 rounded-lg bg-light/20 hover:bg-light/30 flex items-center justify-center cursor-pointer shrink-0"
                                 aria-label={t('Close')}
                             >
                                 <FiX className="w-4 h-4" />
@@ -2076,12 +2076,12 @@ export const SidebarDrawerBlock: ComponentConfig<any> = {
                     )}
 
                     {showQuickActions && (isEditing || nav.isPathAllowed(quickSecondaryHref) || nav.isPathAllowed(quickPrimaryHref)) && (
-                        <div className={`p-3 grid grid-cols-2 gap-2 border-b shrink-0 ${isDarkSurface ? 'border-slate-800 bg-slate-950/50' : 'border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40'}`}>
+                        <div className={`p-3 grid grid-cols-2 gap-2 border-b shrink-0 ${isDarkSurface ? 'border-border bg-dark/60' : 'border-border bg-bg-subtle bg-surface-hover'}`}>
                             {quickSecondaryLabel && (isEditing || nav.isPathAllowed(quickSecondaryHref)) && (
                                 <Link
                                     href={nav.resolveHref(quickSecondaryHref)}
                                     onClick={closeFn}
-                                    className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs font-semibold text-center"
+                                    className="px-3 py-2 rounded-xl border border-border bg-surface bg-surface-hover text-fg text-xs font-semibold text-center"
                                 >
                                     {quickSecondaryLabel}
                                 </Link>
@@ -2090,7 +2090,7 @@ export const SidebarDrawerBlock: ComponentConfig<any> = {
                                 <Link
                                     href={nav.resolveHref(quickPrimaryHref)}
                                     onClick={closeFn}
-                                    className="px-3 py-2 rounded-xl bg-primary text-white text-xs font-semibold text-center"
+                                    className="px-3 py-2 rounded-xl bg-primary text-light text-xs font-semibold text-center"
                                 >
                                     {quickPrimaryLabel}
                                 </Link>
@@ -2134,8 +2134,8 @@ export const SidebarDrawerBlock: ComponentConfig<any> = {
                                                                 isActive
                                                                     ? 'bg-primary/10 text-primary dark:text-primary-light font-semibold border-l-2 border-primary'
                                                                     : isDarkSurface
-                                                                        ? 'text-slate-200 hover:bg-slate-800'
-                                                                        : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+                                                                        ? 'text-fg-muted hover:bg-primary-dark'
+                                                                        : 'text-fg-muted text-fg hover:bg-surface-muted hover:bg-surface-hover'
                                                             }`}
                                                         >
                                                             {t(item.label)}
@@ -2156,14 +2156,14 @@ export const SidebarDrawerBlock: ComponentConfig<any> = {
                         <FooterSlot minEmptyHeight={isEditing ? 40 : 0} collisionAxis="y" className="w-full" />
                     ) : null}
 
-                    <div className={`px-3 py-2 border-t flex items-center justify-between gap-2 ${isDarkSurface ? 'border-slate-800 bg-slate-950/60' : 'border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/30'}`}>
+                    <div className={`px-3 py-2 border-t flex items-center justify-between gap-2 ${isDarkSurface ? 'border-border bg-dark/60' : 'border-border bg-bg-subtle bg-surface-hover'}`}>
                         <LanguageSwitcher scope="website" variant="compact" />
                         <button
                             type="button"
                             onClick={nav.toggleTheme}
                             className={`px-2 py-1 rounded border text-[11px] font-medium cursor-pointer inline-flex items-center gap-1 transition-colors ${isDarkSurface
-                                    ? 'border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700'
-                                    : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700'
+                                    ? 'border-border bg-primary text-fg-muted hover:bg-primary-dark'
+                                    : 'border-border bg-surface bg-surface-hover text-fg-muted text-fg hover:bg-surface-muted'
                                 }`}
                             aria-label={t("Toggle Light/Dark Mode")}
                         >
@@ -2173,18 +2173,18 @@ export const SidebarDrawerBlock: ComponentConfig<any> = {
                     </div>
 
                     {showPortalFooter && (
-                        <div className={`p-3 border-t grid grid-cols-2 gap-2 ${isDarkSurface ? 'border-slate-800 bg-slate-950/50' : 'border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40'}`}>
+                        <div className={`p-3 border-t grid grid-cols-2 gap-2 ${isDarkSurface ? 'border-border bg-dark/60' : 'border-border bg-bg-subtle bg-surface-hover'}`}>
                             <Link
                                 href={nav.resolveHref('/auth/student')}
                                 onClick={closeFn}
-                                className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-semibold text-center"
+                                className="px-3 py-2 rounded-xl border border-border bg-surface bg-surface-hover text-fg text-xs font-semibold text-center"
                             >
                                 Student
                             </Link>
                             <Link
                                 href={nav.resolveHref('/auth/access')}
                                 onClick={closeFn}
-                                className="px-3 py-2 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold text-center"
+                                className="px-3 py-2 rounded-xl bg-primary text-light text-fg text-xs font-semibold text-center"
                             >
                                 Staff
                             </Link>
@@ -2290,7 +2290,7 @@ export const CardShowcaseBlock: ComponentConfig<any> = {
                     fontSizeClass: 'text-lg',
                     fontWeightClass: 'font-semibold',
                     paddingClass: 'p-0',
-                    tailwindClasses: 'text-slate-900 dark:text-white',
+                    tailwindClasses: 'text-fg',
                 },
             },
         ],
@@ -2313,16 +2313,16 @@ export const CardShowcaseBlock: ComponentConfig<any> = {
                     <HeaderSlot minEmptyHeight={28} collisionAxis="y" className="flex flex-col gap-2" />
                 ) : null}
                 {heading && (
-                    <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-                        <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
+                    <div className="flex items-center justify-between border-b border-border pb-3">
+                        <h3 className="text-lg font-semibold text-fg">
                             <InlinePuckText nodeId={puck?.id} propKey="heading" rawValue={heading} isEditing={isEditing} placeholder="Section Heading" />
                         </h3>
-                        <span className="text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                        <span className="text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-surface-muted bg-surface-hover text-fg-muted">
                             Variant: {cardStyleInfo.cardStyles.variant || 'elevated'}
                         </span>
                     </div>
                 )}
-                <div className={`grid ${colsClass} gap-5`}>
+                <div className={`grid ${colsClass}gap-5`}>
                     {cardType === 'notice' && <NoticeCard notice={SAMPLE_NOTICE} />}
                     {cardType === 'news' && <NewsCard news={SAMPLE_NEWS} />}
                     {cardType === 'event' && <EventCard event={SAMPLE_EVENT} />}

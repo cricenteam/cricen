@@ -29,7 +29,7 @@ import useTranslation from 'next-translate/useTranslation';
 const TiptapEditor = dynamic(() => import('src/component/website/ui/TiptapEditor'), {
   ssr: false,
   loading: () => (
-    <div className="h-44 w-full bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-center">
+    <div className="h-44 w-full bg-surface-muted rounded-xl border border-border flex items-center justify-center">
       <div className="loader loader-sm" />
     </div>
   ),
@@ -280,54 +280,54 @@ export default function TeacherClassroomWorkstationPage() {
 
   return (
     <div className="space-y-6 pb-16">
-      <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+      <div className="flex items-center gap-2 text-xs text-fg-muted">
         <Link href="/teacher/classrooms" className="hover:text-primary flex items-center gap-1 font-semibold">
           <FiArrowLeft /> {t("Back to Classrooms")}</Link>
         <span>/</span>
-        <span className="text-slate-800 dark:text-slate-200 font-bold">{classroom?.name || 'Classroom'}</span>
+        <span className="text-fg font-semibold">{classroom?.name || 'Classroom'}</span>
       </div>
 
-      <div className="bg-gradient-to-r from-primary-dark via-primary to-secondary-dark rounded-2xl p-6 sm:p-8 text-white shadow-sm relative overflow-hidden">
+      <div className="magic-card border-primary-border bg-primary-soft/40 p-6 sm:p-8 relative overflow-hidden">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2 mb-2">
               {classroom?.subject_name && (
-                <span className="px-2.5 py-0.5 rounded-lg bg-white/15 border border-white/25 text-white text-xs font-bold">
+                <span className="magic-pill-primary text-xs font-semibold">
                   {classroom.subject_name} {classroom.subject_code ? `(${classroom.subject_code})` : ''}
                 </span>
               )}
               {classroom?.department_name && (
-                <span className="px-2.5 py-0.5 rounded-lg bg-white/10 text-white text-xs font-medium">
+                <span className="magic-pill text-xs font-medium">
                   {classroom.department_name}
                 </span>
               )}
               {classroom?.class_name && (
-                <span className="px-2.5 py-0.5 rounded-lg bg-white/10 text-white text-xs font-medium">
+                <span className="magic-pill text-xs font-medium">
                   {classroom.class_name}
                 </span>
               )}
               {classroom?.section_name && (
-                <span className="px-2.5 py-0.5 rounded-lg bg-white/10 text-white text-xs font-medium">
+                <span className="magic-pill text-xs font-medium">
                   {classroom.section_name}
                 </span>
               )}
               {classroom?.session_name && (
-                <span className="px-2.5 py-0.5 rounded-lg bg-white/10 text-white text-xs font-medium">
+                <span className="magic-pill text-xs font-medium">
                   {classroom.session_name}
                 </span>
               )}
               {classroom?.room_number && (
-                <span className="px-2.5 py-0.5 rounded-lg bg-secondary/40 text-white border border-white/20 text-xs font-semibold">
+                <span className="magic-pill-secondary text-xs font-semibold">
                   {t("Room")}{' '}{classroom.room_number}
                 </span>
               )}
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-fg">
               {classroom?.name || 'Academic Subject Classroom'}
             </h1>
             {classroom?.description && (
               <div
-                className="text-white/85 text-xs sm:text-sm mt-2 max-w-2xl prose prose-invert"
+                className="text-fg-muted text-xs sm:text-sm mt-2 max-w-2xl prose dark:prose-invert"
                 dangerouslySetInnerHTML={{ __html: classroom.description }}
               />
             )}
@@ -336,13 +336,13 @@ export default function TeacherClassroomWorkstationPage() {
           <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
             <Link
               href={tenantUrl('/teacher/live-classes')}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-secondary hover:bg-secondary-dark text-white font-bold text-xs transition-all shadow-md"
+              className="magic-btn-secondary text-xs"
             >
-              <FiVideo className="text-sm" /> {t("Schedule Zoom Live Class")}</Link>
+              <FiVideo className="text-sm text-secondary" /> {t("Schedule Zoom Live Class")}</Link>
             <button
               type="button"
               onClick={openCreateModal}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white text-primary-dark hover:bg-slate-100 font-bold text-xs transition-all shadow-md cursor-pointer"
+              className="magic-btn-primary text-xs cursor-pointer"
             >
               <FiPlus className="text-base" /> {t("Add")}{' '}{singularLabel[activeTab] || 'Item'}
             </button>
@@ -351,20 +351,20 @@ export default function TeacherClassroomWorkstationPage() {
       </div>
 
       {statusMessage && (
-        <div className="bg-secondary/10 border border-secondary/30 text-secondary-dark dark:text-secondary-light px-4 py-3 rounded-xl text-xs flex items-center gap-2 shadow-xs">
+        <div className="bg-secondary-soft border border-secondary-border text-secondary px-4 py-3 rounded-xl text-xs flex items-center gap-2">
           <FiCheck className="text-secondary shrink-0 text-base" />
           <span>{statusMessage}</span>
         </div>
       )}
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-1.5 flex flex-wrap gap-1 shadow-2xs">
+      <div className="magic-card p-1.5 flex flex-wrap gap-1">
         <button
           type="button"
           onClick={() => setActiveTab('topics')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer tabular-nums ${
             activeTab === 'topics'
-              ? 'bg-primary text-white shadow-xs'
-              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60'
+              ? 'bg-primary text-light'
+              : 'text-fg-muted hover:text-fg hover:bg-surface-hover'
           }`}
         >
           <FiList className="text-sm" /> Topics &amp; Links ({topicsList.length})
@@ -373,10 +373,10 @@ export default function TeacherClassroomWorkstationPage() {
         <button
           type="button"
           onClick={() => setActiveTab('syllabus')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer tabular-nums ${
             activeTab === 'syllabus'
-              ? 'bg-primary text-white shadow-xs'
-              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60'
+              ? 'bg-primary text-light'
+              : 'text-fg-muted hover:text-fg hover:bg-surface-hover'
           }`}
         >
           <FiFileText className="text-sm" /> Syllabus ({syllabusList.length})
@@ -385,10 +385,10 @@ export default function TeacherClassroomWorkstationPage() {
         <button
           type="button"
           onClick={() => setActiveTab('assignments')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer tabular-nums ${
             activeTab === 'assignments'
-              ? 'bg-primary text-white shadow-xs'
-              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60'
+              ? 'bg-primary text-light'
+              : 'text-fg-muted hover:text-fg hover:bg-surface-hover'
           }`}
         >
           <FiLayers className="text-sm" /> Assignments &amp; Tasks ({assignmentsList.length})
@@ -397,10 +397,10 @@ export default function TeacherClassroomWorkstationPage() {
         <button
           type="button"
           onClick={() => setActiveTab('lectures')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer tabular-nums ${
             activeTab === 'lectures'
-              ? 'bg-primary text-white shadow-xs'
-              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60'
+              ? 'bg-primary text-light'
+              : 'text-fg-muted hover:text-fg hover:bg-surface-hover'
           }`}
         >
           <FiVideo className="text-sm" /> Lectures &amp; Slides ({lecturesList.length})
@@ -409,10 +409,10 @@ export default function TeacherClassroomWorkstationPage() {
         <button
           type="button"
           onClick={() => setActiveTab('notes')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer tabular-nums ${
             activeTab === 'notes'
-              ? 'bg-primary text-white shadow-xs'
-              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60'
+              ? 'bg-primary text-light'
+              : 'text-fg-muted hover:text-fg hover:bg-surface-hover'
           }`}
         >
           <FiFolder className="text-sm" /> Study Notes ({notesList.length})
@@ -420,27 +420,27 @@ export default function TeacherClassroomWorkstationPage() {
       </div>
 
       {loading ? (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-12 flex items-center justify-center">
+        <div className="magic-card p-12 flex items-center justify-center">
           <div className="loader loader-md" />
         </div>
       ) : tabItemsList.length === 0 ? (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-12 text-center flex flex-col items-center justify-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary dark:text-primary-light flex items-center justify-center text-2xl">
+        <div className="magic-card p-12 text-center flex flex-col items-center justify-center space-y-3">
+          <div className="w-12 h-12 rounded-2xl bg-primary-soft border border-primary-border text-primary flex items-center justify-center text-2xl">
             {activeTab === 'topics' && <FiList />}
             {activeTab === 'syllabus' && <FiFileText />}
             {activeTab === 'assignments' && <FiLayers />}
             {activeTab === 'lectures' && <FiVideo />}
             {activeTab === 'notes' && <FiFolder />}
           </div>
-          <h3 className="text-base font-bold text-slate-800 dark:text-slate-100">
+          <h3 className="text-base font-semibold tracking-tight text-fg">
             {t("No")}{' '}{singularLabel[activeTab]} {t("Published Yet")}</h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm">
+          <p className="text-xs text-fg-muted max-w-sm">
             {t("Add your first")}{' '}{singularLabel[activeTab]?.toLowerCase()} with content, reference links, or files for students in this subject classroom.
           </p>
           <button
             type="button"
             onClick={openCreateModal}
-            className="mt-2 px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="magic-btn-primary mt-2 text-xs cursor-pointer"
           >
             <FiPlus /> {t("Add")}{' '}{singularLabel[activeTab]}
           </button>
@@ -453,22 +453,22 @@ export default function TeacherClassroomWorkstationPage() {
             return (
               <div
                 key={item.id}
-                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-2xs hover:shadow-sm transition-all"
+                className="magic-card p-5 transition-all"
               >
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                   <div className="space-y-2 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       {activeTab === 'topics' && (
-                        <span className="px-2 py-0.5 rounded-md bg-primary/10 text-primary-dark dark:text-primary-light text-[10px] font-bold border border-primary/20">
+                        <span className="magic-pill-primary text-[10px] font-semibold tabular-nums">
                           {t("Topic #")}{item.topic_order || 1}
                         </span>
                       )}
                       {activeTab === 'topics' && !item.is_published && (
-                        <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 text-[10px] font-bold">
+                        <span className="magic-pill text-[10px] font-semibold">
                           {t("Draft")}</span>
                       )}
                       {(item.subject_name || classroom?.subject_name) && (
-                        <span className="px-2 py-0.5 rounded-md bg-secondary/10 text-secondary-dark dark:text-secondary-light text-[10px] font-bold border border-secondary/20">
+                        <span className="magic-pill-secondary text-[10px] font-semibold">
                           {item.subject_name || classroom?.subject_name}{' '}
                           {item.subject_code || classroom?.subject_code
                             ? `(${item.subject_code || classroom?.subject_code})`
@@ -476,28 +476,28 @@ export default function TeacherClassroomWorkstationPage() {
                         </span>
                       )}
                       {activeTab === 'assignments' && item.submission_date && (
-                        <span className="px-2 py-0.5 rounded-md bg-primary/10 text-primary-dark dark:text-primary-light text-[10px] font-bold border border-primary/20 flex items-center gap-1">
+                        <span className="magic-pill-primary text-[10px] font-semibold flex items-center gap-1 tabular-nums">
                           <FiCalendar className="text-[10px]" /> {t("Due")}{":"}{' '}
                           {new Date(item.submission_date).toLocaleDateString()}
                         </span>
                       )}
                       {item.teacher_name && (
-                        <span className="text-[10px] text-slate-400 flex items-center gap-1">
+                        <span className="text-[10px] text-fg-subtle flex items-center gap-1">
                           <FiUser className="text-[10px]" /> {item.teacher_name}
                         </span>
                       )}
-                      <span className="text-[10px] text-slate-400">
+                      <span className="text-[10px] text-fg-subtle tabular-nums">
                         • {new Date(item.created_at).toLocaleDateString()}
                       </span>
                     </div>
 
-                    <h3 className="text-base font-bold text-slate-900 dark:text-white pt-0.5">
+                    <h3 className="text-base font-semibold tracking-tight text-fg pt-0.5">
                       {activeTab === 'assignments' ? item.topic_name : item.title}
                     </h3>
 
                     {bodyHtml && (
                       <div
-                        className="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 prose prose-slate dark:prose-invert max-w-none leading-relaxed bg-slate-50/70 dark:bg-slate-800/30 p-3.5 rounded-xl border border-slate-100 dark:border-slate-800"
+                        className="mt-2 text-xs sm:text-sm text-fg-muted prose dark:prose-invert max-w-none leading-relaxed bg-surface-muted p-3.5 rounded-xl border border-border"
                         dangerouslySetInnerHTML={{ __html: bodyHtml }}
                       />
                     )}
@@ -510,7 +510,7 @@ export default function TeacherClassroomWorkstationPage() {
                             href={lk.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-secondary/10 hover:bg-secondary/20 text-secondary-dark dark:text-secondary-light border border-secondary/25 text-xs font-semibold transition-colors"
+                            className="magic-pill-secondary text-xs font-semibold transition-colors"
                           >
                             <FiExternalLink className="text-xs shrink-0" />
                             <span>{lk.label || lk.url}</span>
@@ -520,13 +520,13 @@ export default function TeacherClassroomWorkstationPage() {
                     )}
                   </div>
 
-                  <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-start gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-800">
+                  <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-start gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-border">
                     {item.pdf_url && (
                       <a
                         href={item.pdf_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary/10 hover:bg-primary/20 text-primary-dark dark:text-primary-light border border-primary/25 rounded-xl text-xs font-bold transition-colors"
+                        className="magic-pill-primary text-xs font-semibold py-1.5 px-3"
                       >
                         <FiDownload className="text-xs" /> {t("Attachment")}</a>
                     )}
@@ -535,7 +535,7 @@ export default function TeacherClassroomWorkstationPage() {
                       <button
                         type="button"
                         onClick={() => openEditModal(item)}
-                        className="p-1.5 rounded-lg text-slate-500 hover:text-primary hover:bg-primary/10 transition-colors cursor-pointer"
+                        className="p-1.5 rounded-lg text-fg-muted hover:text-primary hover:bg-primary-soft transition-colors cursor-pointer"
                         title={t("Edit")}
                       >
                         <FiEdit className="text-sm" />
@@ -543,7 +543,7 @@ export default function TeacherClassroomWorkstationPage() {
                       <button
                         type="button"
                         onClick={() => setDeleteTarget(item)}
-                        className="p-1.5 rounded-lg text-slate-500 hover:text-primary-dark hover:bg-primary/10 transition-colors cursor-pointer"
+                        className="p-1.5 rounded-lg text-fg-muted hover:text-primary hover:bg-primary-soft transition-colors cursor-pointer"
                         title={t("Delete")}
                       >
                         <FiTrash2 className="text-sm" />
@@ -558,13 +558,13 @@ export default function TeacherClassroomWorkstationPage() {
       )}
 
       {isModalOpen && (
-        <div className="bg-white dark:bg-slate-900 border border-primary/30 rounded-2xl w-full shadow-xs overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/40">
+        <div className="magic-card border-primary-border w-full overflow-hidden">
+          <div className="px-6 py-4 border-b border-border flex items-center justify-between bg-surface-muted">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary dark:text-primary-light flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center">
                   <FiBook className="text-base" />
                 </div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                <h3 className="text-sm font-semibold tracking-tight text-fg">
                   {modalMode === 'create'
                     ? `Add ${singularLabel[activeTab]}`
                     : `Edit ${singularLabel[activeTab]}`}
@@ -573,7 +573,7 @@ export default function TeacherClassroomWorkstationPage() {
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg transition-colors cursor-pointer"
+                className="text-fg-subtle hover:text-fg p-1 rounded-lg transition-colors cursor-pointer"
               >
                 <FiX className="text-lg" />
               </button>
@@ -581,7 +581,7 @@ export default function TeacherClassroomWorkstationPage() {
 
             <form onSubmit={handleSave} className="p-6 space-y-4">
               {formError && (
-                <div className="p-3 bg-primary/10 border border-primary/25 rounded-xl text-xs text-primary-dark dark:text-primary-light flex items-center gap-2">
+                <div className="p-3 bg-primary-soft border border-primary-border rounded-xl text-xs text-primary flex items-center gap-2">
                   <FiAlertTriangle className="shrink-0 text-sm" />
                   <span>{formError}</span>
                 </div>
@@ -589,14 +589,14 @@ export default function TeacherClassroomWorkstationPage() {
 
               {subjects.length > 1 && (
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-fg-muted mb-1">
                     {t("Subject")}{' '}<span className="text-primary">*</span>
                   </label>
                   <select
                     value={formData.subject_id}
                     onChange={(e) => setFormData({ ...formData, subject_id: e.target.value })}
                     required={activeTab !== 'topics'}
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-slate-200 focus:outline-hidden focus:border-primary cursor-pointer"
+                    className="input-style text-xs cursor-pointer"
                   >
                     <option value="">{t("Select Subject")}</option>
                     {subjects.map((sub: any) => (
@@ -611,7 +611,7 @@ export default function TeacherClassroomWorkstationPage() {
               {activeTab === 'assignments' ? (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    <label className="block text-xs font-semibold text-fg-muted mb-1">
                       {t("Assignment Topic")}{' '}<span className="text-primary">*</span>
                     </label>
                     <input
@@ -619,11 +619,11 @@ export default function TeacherClassroomWorkstationPage() {
                       value={formData.topic_name}
                       onChange={(e) => setFormData({ ...formData, topic_name: e.target.value })}
                       required
-                      className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-slate-200 focus:outline-hidden focus:border-primary"
+                      className="input-style text-xs"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    <label className="block text-xs font-semibold text-fg-muted mb-1">
                       {t("Submission Deadline")}{' '}<span className="text-primary">*</span>
                     </label>
                     <input
@@ -631,14 +631,14 @@ export default function TeacherClassroomWorkstationPage() {
                       value={formData.submission_date}
                       onChange={(e) => setFormData({ ...formData, submission_date: e.target.value })}
                       required
-                      className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-slate-200 focus:outline-hidden focus:border-primary"
+                      className="input-style text-xs"
                     />
                   </div>
                 </div>
               ) : activeTab === 'topics' ? (
                 <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
                   <div className="sm:col-span-3">
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    <label className="block text-xs font-semibold text-fg-muted mb-1">
                       {t("Topic Title")}{' '}<span className="text-primary">*</span>
                     </label>
                     <input
@@ -647,24 +647,24 @@ export default function TeacherClassroomWorkstationPage() {
                       onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                       required
                       placeholder="e.g. Chapter 1: Introduction & Core Concepts"
-                      className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-slate-200 focus:outline-hidden focus:border-primary"
+                      className="input-style text-xs"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    <label className="block text-xs font-semibold text-fg-muted mb-1">
                       {t("Order #")}</label>
                     <input
                       type="number"
                       min={1}
                       value={formData.topic_order}
                       onChange={(e) => setFormData({ ...formData, topic_order: e.target.value })}
-                      className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-slate-200 focus:outline-hidden focus:border-primary"
+                      className="input-style text-xs tabular-nums"
                     />
                   </div>
                 </div>
               ) : (
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-fg-muted mb-1">
                     {t("Title")}{' '}<span className="text-primary">*</span>
                   </label>
                   <input
@@ -672,13 +672,13 @@ export default function TeacherClassroomWorkstationPage() {
                     value={formData.title}
                     onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                     required
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-slate-200 focus:outline-hidden focus:border-primary"
+                    className="input-style text-xs"
                   />
                 </div>
               )}
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-fg-muted mb-1">
                   PDF / Document Attachment URL (Optional)
                 </label>
                 <input
@@ -686,19 +686,19 @@ export default function TeacherClassroomWorkstationPage() {
                   value={formData.pdf_url}
                   onChange={(e) => setFormData({ ...formData, pdf_url: e.target.value })}
                   placeholder={t("https://...")}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-slate-200 focus:outline-hidden focus:border-primary"
+                  className="input-style text-xs"
                 />
               </div>
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                  <label className="text-xs font-semibold text-fg-muted flex items-center gap-1.5">
                     <FiLink className="text-secondary" /> External &amp; Resource Links (Optional)
                   </label>
                   <button
                     type="button"
                     onClick={addLinkRow}
-                    className="px-2.5 py-1 rounded-lg bg-secondary/10 hover:bg-secondary/20 text-secondary-dark dark:text-secondary-light text-[11px] font-semibold cursor-pointer"
+                    className="magic-pill-secondary text-[11px] font-semibold cursor-pointer"
                   >
                     {"+ "}{t("Add Link")}</button>
                 </div>
@@ -710,19 +710,19 @@ export default function TeacherClassroomWorkstationPage() {
                       value={lk.label}
                       onChange={(e) => updateLinkRow(idx, 'label', e.target.value)}
                       placeholder={t("Link label (e.g. Video Lecture)")}
-                      className="sm:col-span-5 px-2.5 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-800 dark:text-slate-200"
+                      className="sm:col-span-5 input-style py-1.5 px-2.5 text-xs"
                     />
                     <input
                       type="url"
                       value={lk.url}
                       onChange={(e) => updateLinkRow(idx, 'url', e.target.value)}
                       placeholder={t("https://...")}
-                      className="sm:col-span-6 px-2.5 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-800 dark:text-slate-200"
+                      className="sm:col-span-6 input-style py-1.5 px-2.5 text-xs"
                     />
                     <button
                       type="button"
                       onClick={() => removeLinkRow(idx)}
-                      className="sm:col-span-1 p-1.5 text-slate-400 hover:text-primary cursor-pointer flex justify-center"
+                      className="sm:col-span-1 p-1.5 text-fg-subtle hover:text-primary cursor-pointer flex justify-center"
                       title={t("Remove Link")}
                     >
                       <FiTrash2 className="text-xs" />
@@ -732,7 +732,7 @@ export default function TeacherClassroomWorkstationPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-fg-muted mb-1">
                   {activeTab === 'topics' ? 'Topic Content & Study Material' : 'Description & Guidelines'}
                 </label>
                 <TiptapEditor
@@ -755,24 +755,24 @@ export default function TeacherClassroomWorkstationPage() {
                     type="checkbox"
                     checked={formData.is_published}
                     onChange={(e) => setFormData({ ...formData, is_published: e.target.checked })}
-                    className="rounded border-slate-300 text-secondary focus:ring-secondary cursor-pointer"
+                    className="rounded border-border text-secondary focus:ring-secondary cursor-pointer"
                   />
-                  <label htmlFor="topic-pub-check" className="text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
+                  <label htmlFor="topic-pub-check" className="text-xs font-medium text-fg-muted cursor-pointer">
                     {t("Visible to enrolled students immediately")}</label>
                 </div>
               )}
 
-              <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-2">
+              <div className="pt-4 border-t border-border flex items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                  className="magic-btn-secondary text-xs cursor-pointer"
                 >
                   {t("Cancel")}</button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-5 py-2 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs font-semibold transition-all shadow-sm disabled:opacity-60 cursor-pointer flex items-center gap-1.5"
+                  className="magic-btn-primary text-xs disabled:opacity-60 cursor-pointer"
                 >
                   {saving ? 'Saving...' : modalMode === 'create' ? 'Publish' : 'Save Changes'}
                 </button>
@@ -782,16 +782,16 @@ export default function TeacherClassroomWorkstationPage() {
       )}
 
       {deleteTarget && (
-        <div className="bg-white dark:bg-slate-900 border border-primary/30 rounded-2xl p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="magic-card border-primary-border p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary dark:text-primary-light flex items-center justify-center text-lg shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-primary-soft text-primary flex items-center justify-center text-lg shrink-0">
                 <FiTrash2 />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">{t("Delete Item")}</h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                <h3 className="text-sm font-semibold tracking-tight text-fg">{t("Delete Item")}</h3>
+                <p className="text-xs text-fg-muted mt-0.5">
                   {t("Are you sure you want to permanently remove")}{' '}
-                  <strong className="text-slate-800 dark:text-slate-200">
+                  <strong className="text-fg">
                     {deleteTarget.title || deleteTarget.topic_name}
                   </strong>
                   ?
@@ -802,14 +802,14 @@ export default function TeacherClassroomWorkstationPage() {
               <button
                 type="button"
                 onClick={() => setDeleteTarget(null)}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                className="magic-btn-secondary text-xs cursor-pointer"
               >
                 {t("Cancel")}</button>
               <button
                 type="button"
                 onClick={handleDelete}
                 disabled={deleting}
-                className="px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs font-semibold transition-all shadow-sm disabled:opacity-60 cursor-pointer"
+                className="magic-btn-primary text-xs disabled:opacity-60 cursor-pointer"
               >
                 {deleting ? 'Deleting...' : 'Delete Permanently'}
               </button>

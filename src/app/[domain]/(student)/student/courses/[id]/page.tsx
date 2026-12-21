@@ -13,6 +13,7 @@ export default function StudentCourseDetailPage() {
       courseId={courseId}
       backHref="/student/courses"
       chatHref="/student/course-chat"
+      apiEndpoint="student/courses"
     />
   );
 }

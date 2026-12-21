@@ -40,79 +40,79 @@ const RoutinePage = () => {
     const activeDays = daysOfWeek.filter((day: any) => routine.some((r: any) => (r.day_of_week || '').toLowerCase() === day.toLowerCase()));
     const displayDays = activeDays.length > 0 ? activeDays : ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'];
     return (<div className="w-full space-y-4 pb-8">
-      <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800 gap-2">
+      <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between pb-2 border-b border-border gap-2">
         <div>
-          <h1 className="text-base font-semibold text-slate-900 dark:text-white">
+          <h1 className="text-base font-semibold text-fg tracking-tight">
             {t("Class Routine & Timetable")}</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-fg-muted mt-0.5">
             {t("Weekly academic schedule, room allocations, and assigned subject teachers.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1 border border-slate-200 dark:border-slate-700 rounded-md p-0.5 bg-slate-50 dark:bg-slate-800">
+          <div className="flex items-center gap-1 border border-border rounded-md p-0.5 bg-surface-muted">
             <button type="button" onClick={() => setViewMode('table')} className={`px-2.5 py-1 text-xs font-medium rounded transition cursor-pointer ${viewMode === 'table'
-            ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
-            : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'}`}>
+            ? 'bg-surface text-fg shadow-xs'
+            : 'text-fg-muted hover:text-fg'}`}>
               {t("Weekly Schedule")}</button>
             <button type="button" onClick={() => setViewMode('day')} className={`px-2.5 py-1 text-xs font-medium rounded transition cursor-pointer ${viewMode === 'day'
-            ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
-            : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'}`}>
+            ? 'bg-surface text-fg shadow-xs'
+            : 'text-fg-muted hover:text-fg'}`}>
               {t("Day View")}</button>
           </div>
 
-          <span className="px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-mono">
+          <span className="magic-pill text-xs font-mono tabular-nums">
             {t("Today")}{":"}{' '}{new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
           </span>
         </div>
       </div>
 
-      {routine.length === 0 ? (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-8 text-center space-y-1">
-          <p className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("No Timetable Published")}</p>
-          <p className="text-xs text-slate-400">
+      {routine.length === 0 ? (<div className="w-full magic-card p-8 text-center space-y-1">
+          <p className="text-xs font-medium text-fg">{t("No Timetable Published")}</p>
+          <p className="text-xs text-fg-subtle">
             {t("Academic administration has not released the timetable for your class section yet.")}</p>
-        </div>) : viewMode === 'table' ? (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 sm:p-5 space-y-3">
-          <div className="pb-1 border-b border-slate-100 dark:border-slate-800">
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+        </div>) : viewMode === 'table' ? (<div className="w-full magic-card p-4 sm:p-5 space-y-3">
+          <div className="pb-1 border-b border-border">
+            <h2 className="text-sm font-semibold text-fg">
               {t("Weekly Master Class Schedule")}</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-xs text-fg-muted mt-0.5">
               {t("Comprehensive timetable across all operating school days.")}</p>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50">
+                <tr className="border-b border-border text-fg-muted bg-surface-muted">
                   <th className="py-2.5 px-3 font-medium w-32">{t("Day")}</th>
                   <th className="py-2.5 px-3 font-medium">{t("Scheduled Periods")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-border">
                 {displayDays.map((day: any) => {
                 const daySlots = routine
                     .filter((r: any) => (r.day_of_week || '').toLowerCase() === day.toLowerCase())
                     .sort((a: any, b: any) => (a.start_time || '').localeCompare(b.start_time || ''));
                 const isToday = day.toLowerCase() === new Date().toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase();
-                return (<tr key={day} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                      <td className="py-3 px-3 align-top font-medium text-slate-900 dark:text-white">
+                return (<tr key={day} className="hover:bg-surface-hover">
+                      <td className="py-3 px-3 align-top font-medium text-fg">
                         <div className="flex items-center gap-1.5">
                           <span>{day}</span>
-                          {isToday && (<span className="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-primary/10 text-primary border border-primary/20">
+                          {isToday && (<span className="magic-pill-primary text-[9px] font-semibold">
                               {t("Today")}</span>)}
                         </div>
                       </td>
                       <td className="py-3 px-3">
-                        {daySlots.length === 0 ? (<span className="text-slate-400 italic">{t("No classes scheduled")}</span>) : (<div className="flex flex-wrap gap-2">
-                            {daySlots.map((slot: any) => (<div key={slot.id} className="p-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 min-w-[180px] space-y-0.5">
+                        {daySlots.length === 0 ? (<span className="text-fg-subtle italic">{t("No classes scheduled")}</span>) : (<div className="flex flex-wrap gap-2">
+                            {daySlots.map((slot: any) => (<div key={slot.id} className="p-2 rounded border border-border bg-surface-muted min-w-[180px] space-y-0.5">
                                 <div className="flex items-center justify-between text-[11px]">
-                                  <span className="font-semibold text-slate-900 dark:text-white">
+                                  <span className="font-semibold text-fg">
                                     {slot.subject_name}
                                   </span>
-                                  {slot.subject_code && (<span className="font-mono text-slate-400">({slot.subject_code})</span>)}
+                                  {slot.subject_code && (<span className="font-mono text-fg-subtle">({slot.subject_code})</span>)}
                                 </div>
-                                <div className="text-[10px] text-slate-600 dark:text-slate-300">
+                                <div className="text-[10px] text-fg-muted">
                                   {slot.teacher_name || 'Faculty Member'}
                                 </div>
-                                <div className="text-[10px] font-mono text-primary flex items-center justify-between pt-0.5 border-t border-slate-200 dark:border-slate-700">
+                                <div className="text-[10px] font-mono tabular-nums text-primary flex items-center justify-between pt-0.5 border-t border-border">
                                   <span>{slot.start_time} - {slot.end_time}</span>
                                   <span>{slot.room_number || 'Hall'}</span>
                                 </div>
@@ -124,21 +124,21 @@ const RoutinePage = () => {
               </tbody>
             </table>
           </div>
-        </div>) : (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 sm:p-5 space-y-4">
-          <div className="flex flex-wrap items-center gap-1.5 pb-2 border-b border-slate-100 dark:border-slate-800">
+        </div>) : (<div className="w-full magic-card p-4 sm:p-5 space-y-4">
+          <div className="flex flex-wrap items-center gap-1.5 pb-2 border-b border-border">
             {displayDays.map((day: any) => (<button key={day} type="button" onClick={() => setActiveDay(day)} className={`px-3 py-1.5 rounded-md text-xs font-medium transition cursor-pointer ${activeDay.toLowerCase() === day.toLowerCase()
-                    ? 'bg-primary text-white shadow-xs'
-                    : 'border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'}`}>
+                    ? 'bg-primary text-light shadow-xs'
+                    : 'border border-border text-fg-muted hover:bg-surface-hover hover:text-fg'}`}>
                 {day}
               </button>))}
           </div>
 
-          {dailyClasses.length === 0 ? (<div className="py-8 text-center text-xs text-slate-400 border border-dashed border-slate-200 dark:border-slate-800 rounded">
+          {dailyClasses.length === 0 ? (<div className="py-8 text-center text-xs text-fg-subtle border border-dashed border-border rounded">
               {t("No classes scheduled for")}{' '}{activeDay}.
             </div>) : (<div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50">
+                  <tr className="border-b border-border text-fg-muted bg-surface-muted">
                     <th className="py-2.5 px-3 font-medium">{t("Time Slot")}</th>
                     <th className="py-2.5 px-3 font-medium">{t("Period")}</th>
                     <th className="py-2.5 px-3 font-medium">{t("Subject")}</th>
@@ -146,24 +146,24 @@ const RoutinePage = () => {
                     <th className="py-2.5 px-3 font-medium">{t("Room Location")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody className="divide-y divide-border">
                   {dailyClasses
                     .sort((a: any, b: any) => (a.start_time || '').localeCompare(b.start_time || ''))
-                    .map((slot: any) => (<tr key={slot.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                        <td className="py-2.5 px-3 font-mono font-medium text-slate-900 dark:text-white whitespace-nowrap">
+                    .map((slot: any) => (<tr key={slot.id} className="hover:bg-surface-hover">
+                        <td className="py-2.5 px-3 font-mono tabular-nums font-medium text-fg whitespace-nowrap">
                           {slot.start_time} - {slot.end_time}
                         </td>
-                        <td className="py-2.5 px-3 text-slate-600 dark:text-slate-400">
+                        <td className="py-2.5 px-3 text-fg-muted">
                           {slot.period_name || 'Period'}
                         </td>
-                        <td className="py-2.5 px-3 font-medium text-slate-900 dark:text-white">
+                        <td className="py-2.5 px-3 font-medium text-fg">
                           {slot.subject_name}
-                          {slot.subject_code && (<span className="block text-[10px] text-slate-400 font-mono">({slot.subject_code})</span>)}
+                          {slot.subject_code && (<span className="block text-[10px] text-fg-subtle font-mono">({slot.subject_code})</span>)}
                         </td>
-                        <td className="py-2.5 px-3 text-slate-600 dark:text-slate-400">
+                        <td className="py-2.5 px-3 text-fg-muted">
                           {slot.teacher_name || 'Faculty Member'}
                         </td>
-                        <td className="py-2.5 px-3 font-mono text-slate-700 dark:text-slate-300">
+                        <td className="py-2.5 px-3 font-mono tabular-nums text-fg">
                           {slot.room_number || 'Campus Room'}
                         </td>
                       </tr>))}

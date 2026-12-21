@@ -33,7 +33,7 @@ function ResultsContent() {
         total_selected_available: 0
     });
     useEffect(() => {
-        fetch(`${apiBase}/staff/panel/admissions`).then(async (res: any) => {
+        fetch(`${apiBase}/staff-panel/admissions`).then(async (res: any) => {
             if (!res.ok)
                 return {
                     success: false
@@ -63,7 +63,7 @@ function ResultsContent() {
     const fetchResults = async () => {
         setLoading(true);
         try {
-            const url = `${apiBase}/staff/panel/admissions/results/publish${selectedCircularId ? `?circular_id=${selectedCircularId}` : ''}`;
+            const url = `${apiBase}/staff-panel/admissions/results/publish${selectedCircularId ? `?circular_id=${selectedCircularId}` : ''}`;
             const res = await fetch(url);
             if (!res.ok) {
                 throw new Error(`Server error (${res.status})`);
@@ -112,7 +112,7 @@ function ResultsContent() {
         }
         setPublishing(true);
         try {
-            const res = await fetch(`${apiBase}/staff/panel/admissions/results/publish`, {
+            const res = await fetch(`${apiBase}/staff-panel/admissions/results/publish`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -139,55 +139,55 @@ function ResultsContent() {
         }
     };
     return <div className="w-full space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-border">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <h1 className="text-xl font-bold text-fg flex items-center gap-2">
             
             {t("Merit Results Publication Workstation")}</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-xs text-fg-subtle mt-1">
             {t("Automatically rank and publish merit lists strictly for")}{' '}<strong>{t("Selected")}</strong> {t("candidates.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
-          <button onClick={fetchResults} className="px-3 py-2 border border-slate-200 dark:border-slate-800 rounded text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer" title={t("Refresh List")}>
+          <button onClick={fetchResults} className="px-3 py-2 border border-border rounded text-xs font-medium text-fg-muted hover:bg-bg-subtle hover:bg-surface-hover transition cursor-pointer" title={t("Refresh List")}>
             {t("Refresh")}</button>
 
-          <Link href={tenantUrl('/admission/results')} target="_blank" className="flex items-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded transition">
+          <Link href={tenantUrl('/admission/results')} target="_blank" className="flex items-center gap-1.5 px-3 py-2 bg-surface-muted hover:bg-surface-muted bg-surface-hover text-fg-muted text-fg text-xs font-semibold rounded transition">
             {t("Public View ↗")}</Link>
 
-          {permissions.canEdit && (<button onClick={handleAutoPublish} disabled={publishing || loading} className="flex items-center gap-1.5 px-3.5 py-2 bg-primary hover:bg-primary-dark text-white text-xs font-semibold rounded shadow-sm transition disabled:opacity-50 cursor-pointer">
+          {permissions.canEdit && (<button onClick={handleAutoPublish} disabled={publishing || loading} className="flex items-center gap-1.5 px-3.5 py-2 bg-primary hover:bg-primary-dark text-light text-xs font-semibold rounded transition disabled:opacity-50 cursor-pointer">
             {publishing ? 'Publishing...' : 'Auto-Publish Selected Results'}
           </button>)}
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs">
-          <div className="flex items-center justify-between text-slate-400 mb-1">
+        <div className="bg-surface border border-border rounded p-4">
+          <div className="flex items-center justify-between text-fg-subtle mb-1">
             <span className="text-[10px] uppercase font-bold tracking-wider">{t("Published Merit Records")}</span>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-slate-900 dark:text-white font-mono">
+            <span className="text-2xl font-bold text-fg font-mono">
               {meta.total_published}
             </span>
             <span className="text-xs text-primary dark:text-primary-light">{t("Strictly Selected")}</span>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs">
-          <div className="flex items-center justify-between text-slate-400 mb-1">
+        <div className="bg-surface border border-border rounded p-4">
+          <div className="flex items-center justify-between text-fg-subtle mb-1">
             <span className="text-[10px] uppercase font-bold tracking-wider">{t("Eligible Selected Pool")}</span>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-slate-900 dark:text-white font-mono">
+            <span className="text-2xl font-bold text-fg font-mono">
               {meta.total_selected_available}
             </span>
             <span className="text-xs text-secondary dark:text-secondary-light">{t("Approved by staff")}</span>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs">
-          <div className="flex items-center justify-between text-slate-400 mb-1">
+        <div className="bg-surface border border-border rounded p-4">
+          <div className="flex items-center justify-between text-fg-subtle mb-1">
             <span className="text-[10px] uppercase font-bold tracking-wider">{t("Next Operational Step")}</span>
           </div>
           <Link href={tenantUrl('/staff-panel/admission-enrollment')} className="inline-flex items-center gap-1 text-xs font-semibold text-primary dark:text-primary-light hover:underline mt-1">
@@ -195,10 +195,10 @@ function ResultsContent() {
         </div>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-surface border border-border rounded p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2 flex-1 max-w-md">
-          <span className="text-xs font-medium text-slate-500">{t("Target Intake")}{":"}</span>
-          <select value={selectedCircularId} onChange={(e: any) => setSelectedCircularId(e.target.value)} className="flex-1 text-xs px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-medium focus:outline-hidden">
+          <span className="text-xs font-medium text-fg-subtle">{t("Target Intake")}{":"}</span>
+          <select value={selectedCircularId} onChange={(e: any) => setSelectedCircularId(e.target.value)} className="flex-1 text-xs px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg font-medium focus:outline-hidden">
             <option value="">{t("All Admission Circulars")}</option>
             {circulars.map((c: any) => <option key={c.id} value={c.id}>
                 {c.title} ({[academicConfig.use_department ? c.department_name : '', academicConfig.use_class ? c.class_name : '', academicConfig.use_session ? c.session_name : ''].filter(Boolean).join(' • ') || 'Circular'})
@@ -206,14 +206,14 @@ function ResultsContent() {
           </select>
         </div>
 
-        <div className="text-xs text-slate-500 italic">
+        <div className="text-xs text-fg-subtle italic">
           {"* "}{t("Unselected or rejected applicants are automatically excluded from public publication")}{"."}</div>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded overflow-hidden shadow-2xs">
+      <div className="bg-surface border border-border rounded overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-500 uppercase text-[10px] font-semibold tracking-wider">
+            <thead className="bg-bg-subtle bg-surface-hover border-b border-border text-fg-subtle uppercase text-[10px] font-semibold tracking-wider">
               <tr>
                 <th className="py-3 px-4">{t("Merit Rank")}</th>
                 <th className="py-3 px-4">{t("Candidate Name")}</th>
@@ -224,7 +224,7 @@ function ResultsContent() {
                 <th className="py-3 px-4 text-right">{t("Published Status")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+            <tbody className="divide-y divide-border text-fg-muted">
               {loading ? <tr>
                   <td colSpan={7} className="text-center py-12">
                     <div className="flex justify-center items-center py-2">
@@ -232,34 +232,34 @@ function ResultsContent() {
                     </div>
                   </td>
                 </tr> : results.length === 0 ? <tr>
-                  <td colSpan={7} className="text-center py-10 text-slate-400">
+                  <td colSpan={7} className="text-center py-10 text-fg-subtle">
                     {t("No results published yet for this circular. Click \"Auto-Publish Selected Results\" above to publish all approved candidates.")}</td>
-                </tr> : results.map((resItem: any, idx: any) => <tr key={resItem.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+                </tr> : results.map((resItem: any, idx: any) => <tr key={resItem.id} className="hover:bg-bg-subtle hover:bg-surface-hover transition">
                     <td className="py-3 px-4 font-mono font-bold text-secondary dark:text-secondary-light text-sm">
                       #{resItem.merit_position || resItem.merit_rank || idx + 1}
                     </td>
                     <td className="py-3 px-4">
-                      <div className="font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-                        {resItem.photo_url && <img src={resItem.photo_url} alt={resItem.applicant_name} className="w-6 h-6 rounded-full object-cover border border-slate-200 dark:border-slate-700"/>}
+                      <div className="font-semibold text-fg flex items-center gap-2">
+                        {resItem.photo_url && <img src={resItem.photo_url} alt={resItem.applicant_name} className="w-6 h-6 rounded-full object-cover border border-border"/>}
                         {resItem.applicant_name}
                       </div>
-                      <div className="text-[11px] text-slate-400">
+                      <div className="text-[11px] text-fg-subtle">
                         {resItem.phone} {resItem.email ? `• ${resItem.email}` : ''}
                       </div>
                     </td>
                     <td className="py-3 px-4 font-mono">
-                      <div className="font-semibold text-slate-800 dark:text-slate-200">
+                      <div className="font-semibold text-fg">
                         {resItem.roll_no || 'Pending Roll'}
                       </div>
-                      <div className="text-[10px] text-slate-400">
+                      <div className="text-[10px] text-fg-subtle">
                         {t("App")}{":"}{' '}{resItem.application_no}
                       </div>
                     </td>
                     <td className="py-3 px-4">
-                      {academicConfig.use_department && resItem.department_name && <div className="font-medium text-slate-800 dark:text-slate-200">{deptLabel}: {resItem.department_name}</div>}
-                      {academicConfig.use_class && resItem.class_name && <div className="font-medium text-slate-800 dark:text-slate-200">{classLabel}: {resItem.class_name}</div>}
-                      {academicConfig.use_session && resItem.session_name && <div className="text-[10px] text-slate-400">{sessionLabel}: {resItem.session_name}</div>}
-                      {(!academicConfig.use_department || !resItem.department_name) && (!academicConfig.use_class || !resItem.class_name) && (!academicConfig.use_session || !resItem.session_name) && <span className="text-slate-400">—</span>}
+                      {academicConfig.use_department && resItem.department_name && <div className="font-medium text-fg">{deptLabel}: {resItem.department_name}</div>}
+                      {academicConfig.use_class && resItem.class_name && <div className="font-medium text-fg">{classLabel}: {resItem.class_name}</div>}
+                      {academicConfig.use_session && resItem.session_name && <div className="text-[10px] text-fg-subtle">{sessionLabel}: {resItem.session_name}</div>}
+                      {(!academicConfig.use_department || !resItem.department_name) && (!academicConfig.use_class || !resItem.class_name) && (!academicConfig.use_session || !resItem.session_name) && <span className="text-fg-subtle">—</span>}
                     </td>
                     <td className="py-3 px-4 font-mono font-bold text-primary dark:text-primary-light">
                       {resItem.score !== null && resItem.score !== undefined ? `${resItem.score} pts` : (resItem.merit_score !== null && resItem.merit_score !== undefined ? `${resItem.merit_score} pts` : 'Qualified')}

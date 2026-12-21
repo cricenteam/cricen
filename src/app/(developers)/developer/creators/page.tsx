@@ -102,86 +102,86 @@ export default function AdminCreatorsPage() {
     const totalWebsites = creators.reduce((acc: any, c: any) => acc + Number(c.websites_count || 0), 0);
     if (!isAuthorized && user) {
         return (<div className="w-full min-h-[60vh] flex items-center justify-center p-4">
-        <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-secondary/25 dark:border-secondary rounded p-6 text-center space-y-3">
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white">{t("Access Restricted")}</h2>
-          <p className="text-xs text-slate-600 dark:text-slate-400">
-            {t("Viewing the Creator Directory requires the")}{' '}<span className="font-mono text-slate-800 dark:text-slate-200">{t("creators")}</span> {t("permission.")}</p>
+        <div className="magic-card w-full max-w-md border-secondary-border p-6 text-center space-y-3">
+          <h2 className="text-base font-semibold tracking-tight text-fg">{t("Access Restricted")}</h2>
+          <p className="text-xs text-fg-muted">
+            {t("Viewing the Creator Directory requires the")}{' '}<span className="font-mono text-fg">{t("creators")}</span> {t("permission.")}</p>
           <div className="pt-2">
-            <Link href="/developer" className="inline-block px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-xs font-medium transition-colors">
+            <Link href="/developer" className="magic-btn-primary px-3 py-1.5 text-xs">
               {t("Back to Developer Overview")}</Link>
           </div>
         </div>
       </div>);
     }
     return (<div className="w-full space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4">
+      <div className="magic-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-1.5 mb-1 text-xs text-slate-500">
-            <Link href="/developer" className="hover:underline">{t("Developer Overview")}</Link>
+          <div className="flex items-center gap-1.5 mb-1 text-xs text-fg-subtle">
+            <Link href="/developer" className="hover:underline hover:text-fg">{t("Developer Overview")}</Link>
             <span>/</span>
-            <span className="text-slate-800 dark:text-slate-200 font-medium">{t("Creators Directory")}</span>
+            <span className="text-fg font-medium">{t("Creators Directory")}</span>
           </div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-base font-semibold text-slate-900 dark:text-white">{t("Registered Creators")}</h1>
-            <span className="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
+          <div className="flex items-center gap-2 flex-wrap">
+            <h1 className="text-base font-semibold tracking-tight text-fg">{t("Registered Creators")}</h1>
+            <span className="magic-pill text-[10px] font-semibold uppercase tracking-wider tabular-nums">
               {totalCount} {t("Total")}</span>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-fg-muted mt-0.5">
             {t("Supervise registered portfolio creators, verify account statuses, inspect active packages, and audit provisioned websites.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => fetchCreators(true)} disabled={loading} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors cursor-pointer disabled:opacity-50">
+          <button type="button" onClick={() => fetchCreators(true)} disabled={loading} className="magic-btn-secondary px-3 py-1.5 text-xs cursor-pointer disabled:opacity-50">
             {t("Refresh")}</button>
         </div>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
-          <div className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">{t("Total Creators")}</div>
-          <div className="text-base font-semibold text-slate-900 dark:text-white mt-1">{totalCount}</div>
-          <div className="text-[11px] text-slate-400 mt-0.5">{t("Registered accounts")}</div>
+        <div className="magic-card p-3.5">
+          <div className="text-[10px] uppercase font-semibold text-fg-subtle">{t("Total Creators")}</div>
+          <div className="text-lg font-semibold text-fg mt-1 tabular-nums">{totalCount}</div>
+          <div className="text-[11px] text-fg-subtle mt-0.5">{t("Registered accounts")}</div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
-          <div className="text-[10px] uppercase font-semibold text-primary dark:text-primary">{t("Active Creators")}</div>
-          <div className="text-base font-semibold text-primary dark:text-primary mt-1">{activeCount}</div>
-          <div className="text-[11px] text-slate-400 mt-0.5">{t("In good standing")}</div>
+        <div className="magic-card p-3.5">
+          <div className="text-[10px] uppercase font-semibold text-secondary">{t("Active Creators")}</div>
+          <div className="text-lg font-semibold text-secondary mt-1 tabular-nums">{activeCount}</div>
+          <div className="text-[11px] text-fg-subtle mt-0.5">{t("In good standing")}</div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
-          <div className="text-[10px] uppercase font-semibold text-secondary dark:text-secondary">{t("Suspended")}</div>
-          <div className="text-base font-semibold text-secondary dark:text-secondary mt-1">{suspendedCount}</div>
-          <div className="text-[11px] text-slate-400 mt-0.5">{t("Access disabled")}</div>
+        <div className="magic-card p-3.5">
+          <div className="text-[10px] uppercase font-semibold text-primary">{t("Suspended")}</div>
+          <div className="text-lg font-semibold text-primary mt-1 tabular-nums">{suspendedCount}</div>
+          <div className="text-[11px] text-fg-subtle mt-0.5">{t("Access disabled")}</div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
-          <div className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">{t("Hosted Portfolios")}</div>
-          <div className="text-base font-semibold text-slate-900 dark:text-white mt-1">{totalWebsites}</div>
-          <div className="text-[11px] text-slate-400 mt-0.5">{t("Across all creators")}</div>
+        <div className="magic-card p-3.5">
+          <div className="text-[10px] uppercase font-semibold text-fg-subtle">{t("Hosted Portfolios")}</div>
+          <div className="text-lg font-semibold text-fg mt-1 tabular-nums">{totalWebsites}</div>
+          <div className="text-[11px] text-fg-subtle mt-0.5">{t("Across all creators")}</div>
         </div>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
+      <div className="magic-card overflow-hidden">
+        <div className="p-3 border-b border-border bg-bg-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="w-full sm:w-80">
-            <input type="text" aria-label={t("Search creator by name, email, package or ID")} value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-800 font-normal"/>
+            <input type="text" aria-label={t("Search creator by name, email, package or ID")} value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="input-style px-3 py-1.5 text-xs"/>
           </div>
 
-          <div className="inline-flex rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-0.5 text-xs">
-            <button type="button" onClick={() => setStatusFilter('all')} className={`px-2.5 py-1 rounded text-xs transition-colors cursor-pointer ${statusFilter === 'all'
-            ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 font-medium'
-            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-normal'}`}>
+          <div className="inline-flex rounded-md border border-border bg-surface p-0.5 text-xs">
+            <button type="button" onClick={() => setStatusFilter('all')} className={`px-2.5 py-1 rounded text-xs transition-colors cursor-pointer tabular-nums ${statusFilter === 'all'
+            ? 'bg-primary text-light font-medium'
+            : 'text-fg-muted hover:text-fg font-normal'}`}>
               All ({totalCount})
             </button>
-            <button type="button" onClick={() => setStatusFilter('active')} className={`px-2.5 py-1 rounded text-xs transition-colors cursor-pointer ${statusFilter === 'active'
-            ? 'bg-primary text-white font-medium'
-            : 'text-slate-600 dark:text-slate-400 hover:text-primary font-normal'}`}>
+            <button type="button" onClick={() => setStatusFilter('active')} className={`px-2.5 py-1 rounded text-xs transition-colors cursor-pointer tabular-nums ${statusFilter === 'active'
+            ? 'bg-secondary text-light font-medium'
+            : 'text-fg-muted hover:text-secondary font-normal'}`}>
               Active ({activeCount})
             </button>
-            <button type="button" onClick={() => setStatusFilter('suspended')} className={`px-2.5 py-1 rounded text-xs transition-colors cursor-pointer ${statusFilter === 'suspended'
-            ? 'bg-secondary text-white font-medium'
-            : 'text-slate-600 dark:text-slate-400 hover:text-secondary font-normal'}`}>
+            <button type="button" onClick={() => setStatusFilter('suspended')} className={`px-2.5 py-1 rounded text-xs transition-colors cursor-pointer tabular-nums ${statusFilter === 'suspended'
+            ? 'bg-primary text-light font-medium'
+            : 'text-fg-muted hover:text-primary font-normal'}`}>
               Suspended ({suspendedCount})
             </button>
           </div>
@@ -190,60 +190,60 @@ export default function AdminCreatorsPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 text-[10px] uppercase font-semibold">
-                <th className="pb-2 whitespace-nowrap">{t("Creator Name")}</th>
-                <th className="pb-2 whitespace-nowrap">{t("Email Address")}</th>
-                <th className="pb-2 whitespace-nowrap">{t("Status")}</th>
-                <th className="pb-2 whitespace-nowrap">{t("Current Package")}</th>
-                <th className="pb-2 text-center whitespace-nowrap">{t("Websites")}</th>
-                <th className="pb-2 whitespace-nowrap">{t("Registered Date")}</th>
-                <th className="pb-2 text-right whitespace-nowrap">{t("Actions")}</th>
+              <tr className="border-b border-border text-fg-subtle text-[10px] uppercase font-semibold">
+                <th className="px-4 py-2.5 whitespace-nowrap">{t("Creator Name")}</th>
+                <th className="px-4 py-2.5 whitespace-nowrap">{t("Email Address")}</th>
+                <th className="px-4 py-2.5 whitespace-nowrap">{t("Status")}</th>
+                <th className="px-4 py-2.5 whitespace-nowrap">{t("Current Package")}</th>
+                <th className="px-4 py-2.5 text-center whitespace-nowrap">{t("Websites")}</th>
+                <th className="px-4 py-2.5 whitespace-nowrap">{t("Registered Date")}</th>
+                <th className="px-4 py-2.5 text-right whitespace-nowrap">{t("Actions")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+            <tbody className="divide-y divide-border text-fg-muted">
               {loading ? (<tr>
                   <td colSpan={7} className="py-12 text-center">
                     <LoadingScreen fullScreen={false} size="sm" label="Loading registered creators..."/>
                   </td>
                 </tr>) : filteredCreators.length === 0 ? (<tr>
-                  <td colSpan={7} className="py-12 text-center text-slate-500 text-xs font-normal">
+                  <td colSpan={7} className="py-12 text-center text-fg-subtle text-xs font-normal">
                     {t("No creators found matching your criteria.")}</td>
                 </tr>) : (filteredCreators.map((creator: any) => {
-            return (<tr key={creator.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
-                      <td className="py-2.5">
-                        <div className="font-medium text-slate-900 dark:text-white">
+            return (<tr key={creator.id} className="hover:bg-surface-hover transition-colors">
+                      <td className="px-4 py-2.5">
+                        <div className="font-medium text-fg">
                           {creator.name}
                         </div>
-                        <span className="text-[11px] text-slate-400 font-mono">
+                        <span className="text-[11px] text-fg-subtle font-mono tabular-nums">
                           {t("ID: #")}{creator.id}
                         </span>
                       </td>
 
-                      <td className="py-2.5">
+                      <td className="px-4 py-2.5">
                         <div className="flex items-center gap-1.5">
-                          <span className="font-mono text-slate-700 dark:text-slate-300 text-xs">
+                          <span className="font-mono text-fg text-xs">
                             {creator.email}
                           </span>
-                          <button type="button" onClick={() => handleCopyEmail(creator.email)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-[11px] font-normal cursor-pointer" title={t("Copy email address")}>
+                          <button type="button" onClick={() => handleCopyEmail(creator.email)} className="text-fg-subtle hover:text-fg text-[11px] font-normal cursor-pointer" title={t("Copy email address")}>
                             {copiedEmail === creator.email ? 'Copied' : 'Copy'}
                           </button>
                         </div>
-                        {creator.phone && (<div className="text-[11px] text-slate-400 font-mono">
+                        {creator.phone && (<div className="text-[11px] text-fg-subtle font-mono tabular-nums">
                             {creator.phone}
                           </div>)}
                       </td>
 
-                      <td className="py-2.5">
+                      <td className="px-4 py-2.5">
                         <div className="flex items-center gap-2">
-                          <span className={`inline-flex items-center px-1.5 py-0.2 rounded border text-[9px] font-medium uppercase ${creator.is_active
-                    ? 'bg-primary/10 text-primary border-primary/25'
-                    : 'bg-secondary/10 text-secondary border-secondary/25'}`}>
+                          <span className={`magic-pill text-[9px] uppercase ${creator.is_active
+                    ? 'magic-pill-secondary'
+                    : 'magic-pill-primary'}`}>
                             {creator.is_active ? 'Active' : 'Suspended'}
                           </span>
 
                           <button type="button" onClick={() => handleToggleActive(creator.id)} disabled={actionLoadingId === creator.id} className={`text-[10px] font-medium px-2 py-0.5 rounded border transition-colors cursor-pointer ${creator.is_active
-                    ? 'border-secondary/25 text-secondary hover:bg-secondary/10'
-                    : 'border-primary/25 text-primary hover:bg-primary/10'} disabled:opacity-50`}>
+                    ? 'border-primary-border text-primary hover:bg-primary-soft'
+                    : 'border-secondary-border text-secondary hover:bg-secondary-soft'} disabled:opacity-50`}>
                             {actionLoadingId === creator.id
                     ? 'Updating...'
                     : creator.is_active
@@ -253,22 +253,22 @@ export default function AdminCreatorsPage() {
                         </div>
                       </td>
 
-                      <td className="py-2.5">
-                        <div className="text-xs text-slate-800 dark:text-slate-200 font-medium">
+                      <td className="px-4 py-2.5">
+                        <div className="text-xs text-fg font-medium">
                           {creator.current_package || 'No Plan'}
                         </div>
-                        {creator.subscription_status && (<span className="text-[10px] text-slate-400 uppercase font-mono">
+                        {creator.subscription_status && (<span className="text-[10px] text-fg-subtle uppercase font-mono">
                             {creator.subscription_status}
                           </span>)}
                       </td>
 
-                      <td className="py-2.5 text-center">
-                        <span className="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-medium font-mono bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                      <td className="px-4 py-2.5 text-center">
+                        <span className="magic-pill text-[10px] font-medium font-mono tabular-nums">
                           {creator.websites_count || 0}
                         </span>
                       </td>
 
-                      <td className="py-2.5 text-slate-500 text-[11px] font-mono whitespace-nowrap">
+                      <td className="px-4 py-2.5 text-fg-subtle text-[11px] font-mono whitespace-nowrap tabular-nums">
                         {creator.created_at
                     ? new Date(creator.created_at).toLocaleDateString('en-US', {
                         year: 'numeric',
@@ -278,12 +278,12 @@ export default function AdminCreatorsPage() {
                     : '—'}
                       </td>
 
-                      <td className="py-2.5 text-right whitespace-nowrap">
+                      <td className="px-4 py-2.5 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-1.5">
-                          <Link href={`/developer/creators/${creator.id}`} className="px-2 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-xs font-medium transition-colors">
+                          <Link href={`/developer/creators/${creator.id}`} className="magic-btn-primary px-2.5 py-1 text-xs">
                             {t("Full View")}</Link>
 
-                          <Link href={`/creator/${creator.id}`} target="_blank" rel="noopener noreferrer" className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors">
+                          <Link href={`/creator/${creator.id}`} target="_blank" rel="noopener noreferrer" className="magic-btn-secondary px-2.5 py-1 text-xs">
                             {t("Open Portal")}</Link>
                         </div>
                       </td>
@@ -293,7 +293,7 @@ export default function AdminCreatorsPage() {
           </table>
         </div>
 
-        <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between text-xs text-slate-500 gap-2">
+        <div className="px-4 py-2.5 border-t border-border bg-bg-subtle flex flex-col sm:flex-row sm:items-center justify-between text-xs text-fg-muted gap-2 tabular-nums">
           <div>
             {t("Showing")}{' '}{filteredCreators.length} {t("of")}{' '}{creators.length} {t("creators")}</div>
           <div className="flex items-center gap-3 text-[11px]">

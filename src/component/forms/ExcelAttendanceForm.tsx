@@ -238,16 +238,16 @@ const ExcelAttendanceForm = () => {
         }
     };
     return (<div className="flex flex-col gap-5 w-full">
-      <div className="bg-white border border-slate-200 rounded-xl p-3.5 shadow-2xs flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div className="bg-surface border border-border rounded-xl p-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 w-full">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-slate-600 shrink-0">{t("Date")}{":"}</span>
-            <input type="date" value={date} onChange={(e: any) => setDate(e.target.value)} className="w-full px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-primary cursor-pointer"/>
+            <span className="text-xs font-semibold text-fg-muted shrink-0">{t("Date")}{":"}</span>
+            <input type="date" value={date} onChange={(e: any) => setDate(e.target.value)} className="w-full px-2.5 py-1 bg-bg-subtle border border-border rounded-lg text-xs font-medium text-fg outline-none focus:border-primary cursor-pointer"/>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-slate-600 shrink-0">{t("Class")}{":"}</span>
-            <select value={selectedClassKey} onChange={(e: any) => setSelectedClassKey(e.target.value)} disabled={loadingDropdowns || classOptions.length === 0} className="w-full px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-primary disabled:opacity-60">
+            <span className="text-xs font-semibold text-fg-muted shrink-0">{t("Class")}{":"}</span>
+            <select value={selectedClassKey} onChange={(e: any) => setSelectedClassKey(e.target.value)} disabled={loadingDropdowns || classOptions.length === 0} className="w-full px-2.5 py-1 bg-bg-subtle border border-border rounded-lg text-xs font-medium text-fg outline-none focus:border-primary disabled:opacity-60">
               <option value="">
                 {loadingDropdowns ? 'Loading...' : classOptions.length === 0 ? '— No classes —' : '— Select Class —'}
               </option>
@@ -258,8 +258,8 @@ const ExcelAttendanceForm = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-slate-600 shrink-0">{t("Period")}{":"}</span>
-            <select value={selectedPeriodId} onChange={(e: any) => setSelectedPeriodId(e.target.value)} disabled={loadingDropdowns || periods.length === 0} className="w-full px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-primary disabled:opacity-60">
+            <span className="text-xs font-semibold text-fg-muted shrink-0">{t("Period")}{":"}</span>
+            <select value={selectedPeriodId} onChange={(e: any) => setSelectedPeriodId(e.target.value)} disabled={loadingDropdowns || periods.length === 0} className="w-full px-2.5 py-1 bg-bg-subtle border border-border rounded-lg text-xs font-medium text-fg outline-none focus:border-primary disabled:opacity-60">
               <option value="">
                 {loadingDropdowns ? 'Loading...' : periods.length === 0 ? '— No periods —' : '— Select Period —'}
               </option>
@@ -271,34 +271,34 @@ const ExcelAttendanceForm = () => {
         </div>
       </div>
 
-      {dropdownError && (<p className="text-xs text-rose-500 font-medium px-1">{dropdownError}</p>)}
+      {dropdownError && (<p className="text-xs text-primary font-medium px-1">{dropdownError}</p>)}
 
-      <div className="bg-white border border-slate-200 rounded-xl p-3.5 shadow-2xs flex flex-wrap items-center justify-between gap-3">
-        <button onClick={handleDownloadStudentList} disabled={!canProceed || downloadingList} className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white border border-slate-200 text-slate-700 rounded-lg text-xs font-medium hover:bg-slate-50 disabled:opacity-50">
+      <div className="bg-surface border border-border rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <button onClick={handleDownloadStudentList} disabled={!canProceed || downloadingList} className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-surface border border-border text-fg-muted rounded-lg text-xs font-medium hover:bg-bg-subtle disabled:opacity-50">
           <FiDownload className="text-xs text-primary"/>
           <span>{downloadingList ? 'Downloading...' : 'Sample Template (.xlsx)'}</span>
         </button>
 
         <div className="flex items-center gap-2">
-          <label className="px-3.5 py-1.5 bg-primary hover:bg-primary-dark text-white rounded-lg text-xs font-medium transition-colors cursor-pointer inline-flex items-center gap-1.5">
+          <label className="px-3.5 py-1.5 bg-primary hover:bg-primary-dark text-light rounded-lg text-xs font-medium transition-colors cursor-pointer inline-flex items-center gap-1.5">
             <FiUploadCloud className="text-xs"/>
             <span>{t("Upload XLSX Sheet")}</span>
             <input type="file" ref={fileInputRef} onChange={(e: any) => e.target.files?.[0] && processFile(e.target.files[0])} accept=".xlsx,.xls,.csv" className="hidden"/>
           </label>
 
-          <button onClick={handleSaveAttendance} disabled={saving || !canProceed || parsedRecords.length === 0} className="inline-flex items-center gap-1 px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-medium disabled:opacity-50">
+          <button onClick={handleSaveAttendance} disabled={saving || !canProceed || parsedRecords.length === 0} className="inline-flex items-center gap-1 px-3.5 py-1.5 bg-secondary hover:bg-secondary-dark text-light rounded-lg text-xs font-medium disabled:opacity-50">
             <FiSave className="text-xs"/>
             <span>{saving ? 'Saving...' : 'Save Records'}</span>
           </button>
         </div>
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
-        {parsedRecords.length === 0 ? (<div className="w-full py-12 text-center text-xs text-slate-400">
+      <div className="bg-surface border border-border rounded-xl overflow-hidden">
+        {parsedRecords.length === 0 ? (<div className="w-full py-12 text-center text-xs text-fg-subtle">
             {t("Select Class & Period → Download Template → Upload filled XLSX file.")}</div>) : (<div className="w-full overflow-x-auto">
             <table className="w-full border-collapse text-left text-xs">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-[10px] font-semibold text-slate-500 uppercase">
+                <tr className="bg-bg-subtle border-b border-border text-[10px] font-semibold text-fg-subtle uppercase">
                   <th className="px-4 py-2.5 w-10 text-center">#</th>
                   <th className="px-4 py-2.5">{t("Reg. Number")}</th>
                   <th className="px-4 py-2.5">{t("Student Name")}</th>
@@ -306,16 +306,16 @@ const ExcelAttendanceForm = () => {
                   <th className="px-4 py-2.5 text-right">{t("Change Status")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
-                {parsedRecords.map((item: any, idx: any) => (<tr key={idx} className="hover:bg-slate-50/50">
-                    <td className="px-4 py-2.5 text-center text-slate-400 font-medium">{idx + 1}</td>
-                    <td className="px-4 py-2.5 font-mono text-[11px] text-slate-600">{item.registration_number}</td>
-                    <td className="px-4 py-2.5 font-medium text-slate-800">{item.student_name}</td>
+              <tbody className="divide-y divide-border">
+                {parsedRecords.map((item: any, idx: any) => (<tr key={idx} className="hover:bg-bg-subtle">
+                    <td className="px-4 py-2.5 text-center text-fg-subtle font-medium">{idx + 1}</td>
+                    <td className="px-4 py-2.5 font-mono text-[11px] text-fg-muted">{item.registration_number}</td>
+                    <td className="px-4 py-2.5 font-medium text-fg">{item.student_name}</td>
                     <td className="px-4 py-2.5 whitespace-nowrap">
-                      <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-semibold ${item.status === 'Present' ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' :
-                    item.status === 'Late' ? 'bg-amber-50 text-amber-700 border border-amber-100' :
-                        item.status === 'On Leave' ? 'bg-blue-50 text-blue-700 border border-blue-100' :
-                            'bg-rose-50 text-rose-700 border border-rose-100'}`}>
+                      <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-semibold ${item.status === 'Present' ? 'bg-secondary-soft text-secondary border border-secondary-border' :
+                    item.status === 'Late' ? 'bg-secondary-soft text-secondary border border-secondary-border' :
+                        item.status === 'On Leave' ? 'bg-primary-soft text-primary border border-primary-border' :
+                            'bg-primary-soft text-primary border border-primary-border'}`}>
                         {item.status}
                       </span>
                     </td>
@@ -326,8 +326,8 @@ const ExcelAttendanceForm = () => {
                         updated[idx].status = st;
                         setParsedRecords(updated);
                     }} className={`px-2 py-0.5 text-[10px] font-semibold rounded transition-colors border ${item.status === st
-                        ? 'bg-slate-800 text-white border-slate-800'
-                        : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50'}`}>
+                        ? 'bg-primary text-light border-border'
+                        : 'bg-surface text-fg-subtle border-border hover:bg-bg-subtle'}`}>
                             {st === 'Present' ? 'P' : st === 'Absent' ? 'A' : st === 'Late' ? 'L' : 'V'}
                           </button>))}
                       </div>

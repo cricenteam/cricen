@@ -25,7 +25,7 @@ export default function OfficerFeesAdmissionsPage() {
   const loadData = useCallback(async () => {
     try {
       setLoading(true);
-      const res = await fetch(getApiEndpoint('admissions/fees'));
+      const res = await fetch(getApiEndpoint('officer/admissions/fees'));
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to load admission fees');
       setCirculars(data.circulars || []);
@@ -54,7 +54,7 @@ export default function OfficerFeesAdmissionsPage() {
     try {
       const method = editingId ? 'PUT' : 'POST';
       const payload = editingId ? { id: editingId, ...form } : { action: 'create_fee', ...form };
-      const res = await fetch(getApiEndpoint('admissions/fees'), {
+      const res = await fetch(getApiEndpoint('officer/admissions/fees'), {
         method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -74,7 +74,7 @@ export default function OfficerFeesAdmissionsPage() {
 
   const handleDelete = async (id: number) => {
     try {
-      const res = await fetch(getApiEndpoint(`admissions/fees?id=${id}`), { method: 'DELETE' });
+      const res = await fetch(getApiEndpoint(`officer/admissions/fees?id=${id}`), { method: 'DELETE' });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Delete failed');
       toast.success('Admission fee rule deleted.');
@@ -86,16 +86,16 @@ export default function OfficerFeesAdmissionsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-slate-200 dark:border-slate-800 pb-4">
+      <div className="border-b border-border pb-4">
         <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">{t("Finance")} {'•'} {t("Fee Adjustments")}</span>
-        <h1 className="text-xl font-bold text-slate-900 dark:text-white mt-0.5">{t("Admission Fee Configuration")}</h1>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
+        <h1 className="text-xl font-bold text-fg mt-0.5">{t("Admission Fee Configuration")}</h1>
+        <p className="text-xs text-fg-subtle">
           {t("Set admission application form fees, late charges, and status per admission circular.")}</p>
       </div>
 
-      <form onSubmit={handleSubmit} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
+      <form onSubmit={handleSubmit} className="bg-surface border border-border rounded-xl p-5 space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-bold text-slate-900 dark:text-white">{editingId ? 'Edit Admission Fee Rule' : 'Add Admission Fee Rule'}</h2>
+          <h2 className="text-sm font-bold text-fg">{editingId ? 'Edit Admission Fee Rule' : 'Add Admission Fee Rule'}</h2>
           {editingId && (
             <button type="button" onClick={() => setEditingId(null)} className="text-xs font-semibold text-secondary hover:underline cursor-pointer">
               {t("Cancel Edit")}</button>
@@ -105,52 +105,52 @@ export default function OfficerFeesAdmissionsPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {!editingId && (
             <div>
-              <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">{t("Admission Circular")}{" *"}</label>
-              <select value={form.admission_id} onChange={(e) => setForm({ ...form, admission_id: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white" required>
+              <label className="block text-[11px] font-semibold text-fg-muted mb-1">{t("Admission Circular")}{" *"}</label>
+              <select value={form.admission_id} onChange={(e) => setForm({ ...form, admission_id: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-border bg-surface text-xs text-fg" required>
                 <option value="">{t("Select Circular")}</option>
                 {circulars.map((c) => (<option key={c.id} value={c.id}>{c.title}</option>))}
               </select>
             </div>
           )}
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">{t("Fee Title")}{" *"}</label>
-            <input type="text" value={form.fee_title} onChange={(e) => setForm({ ...form, fee_title: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white" required />
+            <label className="block text-[11px] font-semibold text-fg-muted mb-1">{t("Fee Title")}{" *"}</label>
+            <input type="text" value={form.fee_title} onChange={(e) => setForm({ ...form, fee_title: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-border bg-surface text-xs text-fg" required />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">{t("Amount")}{" *"}</label>
-            <input type="number" min="0" step="0.01" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white" required />
+            <label className="block text-[11px] font-semibold text-fg-muted mb-1">{t("Amount")}{" *"}</label>
+            <input type="number" min="0" step="0.01" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-border bg-surface text-xs text-fg" required />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">{t("Late Fee")}</label>
-            <input type="number" min="0" step="0.01" value={form.late_fee} onChange={(e) => setForm({ ...form, late_fee: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white" />
+            <label className="block text-[11px] font-semibold text-fg-muted mb-1">{t("Late Fee")}</label>
+            <input type="number" min="0" step="0.01" value={form.late_fee} onChange={(e) => setForm({ ...form, late_fee: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-border bg-surface text-xs text-fg" />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">{t("Currency")}</label>
-            <input type="text" value={form.currency} onChange={(e) => setForm({ ...form, currency: e.target.value.toUpperCase() })} className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white" />
+            <label className="block text-[11px] font-semibold text-fg-muted mb-1">{t("Currency")}</label>
+            <input type="text" value={form.currency} onChange={(e) => setForm({ ...form, currency: e.target.value.toUpperCase() })} className="w-full px-3 py-2 rounded-lg border border-border bg-surface text-xs text-fg" />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">{t("Status")}</label>
-            <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white">
+            <label className="block text-[11px] font-semibold text-fg-muted mb-1">{t("Status")}</label>
+            <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-border bg-surface text-xs text-fg">
               <option value="active">{t("Active")}</option>
               <option value="inactive">{t("Inactive")}</option>
             </select>
           </div>
         </div>
 
-        <button type="submit" disabled={saving} className="px-4 py-2 min-w-[130px] flex items-center justify-center rounded-lg bg-primary hover:bg-primary-dark disabled:opacity-50 text-white text-xs font-semibold cursor-pointer">
+        <button type="submit" disabled={saving} className="px-4 py-2 min-w-[130px] flex items-center justify-center rounded-lg bg-primary hover:bg-primary-dark disabled:opacity-50 text-light text-xs font-semibold cursor-pointer">
           {saving ? <div className="loader loader-sm loader-white" /> : editingId ? 'Update Fee' : 'Save Admission Fee'}
         </button>
       </form>
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 overflow-x-auto">
+      <div className="bg-surface border border-border rounded-xl p-4 overflow-x-auto">
         {loading ? (
           <div className="py-10 flex justify-center"><div className="loader loader-md" /></div>
         ) : fees.length === 0 ? (
-          <p className="py-8 text-center text-xs text-slate-500">{t("No admission fee rules configured yet.")}</p>
+          <p className="py-8 text-center text-xs text-fg-subtle">{t("No admission fee rules configured yet.")}</p>
         ) : (
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
+              <tr className="border-b border-border text-fg-subtle">
                 <th className="py-2 pr-3">{t("Circular")}</th>
                 <th className="py-2 pr-3">{t("Fee Title")}</th>
                 <th className="py-2 pr-3">{t("Amount")}</th>
@@ -160,16 +160,16 @@ export default function OfficerFeesAdmissionsPage() {
                 <th className="py-2">{t("Actions")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            <tbody className="divide-y divide-border">
               {fees.map((f) => (
                 <tr key={f.id}>
-                  <td className="py-2.5 pr-3 font-semibold text-slate-900 dark:text-white">{f.circular_title}</td>
+                  <td className="py-2.5 pr-3 font-semibold text-fg">{f.circular_title}</td>
                   <td className="py-2.5 pr-3">{f.fee_title}</td>
                   <td className="py-2.5 pr-3 font-mono font-semibold">{f.currency} {Number(f.amount || 0).toFixed(2)}</td>
                   <td className="py-2.5 pr-3 font-mono">{f.currency} {Number(f.late_fee || 0).toFixed(2)}</td>
                   <td className="py-2.5 pr-3">{f.paid_count || 0} paid ({f.currency} {Number(f.collected_amount || 0).toFixed(2)})</td>
                   <td className="py-2.5 pr-3">
-                    <span className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${f.status === 'active' ? 'bg-primary/15 text-primary' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'}`}>
+                    <span className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${f.status === 'active' ? 'bg-primary/15 text-primary' : 'bg-surface-muted bg-surface-hover text-fg-muted text-fg-subtle'}`}>
                       {f.status}
                     </span>
                   </td>

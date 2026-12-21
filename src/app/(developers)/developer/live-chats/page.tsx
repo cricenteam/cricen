@@ -240,37 +240,37 @@ export default function AdminLiveChatsPage() {
 
   return (
     <div className="w-full space-y-4">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+      <div className="magic-card p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-base font-semibold text-slate-900 dark:text-white">
+            <h1 className="text-base font-semibold tracking-tight text-fg">
               {t("Visitor Live Chats")}</h1>
-            <span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700">
+            <span className="magic-pill text-[9px] font-medium">
               {t("Support & Comms")}</span>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-fg-muted mt-0.5">
             {t("Real-time chat messaging with website visitors, prospects, and prospective institutional clients.")}</p>
         </div>
 
         <div className="flex flex-wrap items-end gap-2.5">
           <div className="w-full sm:w-56">
-            <label className="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">
+            <label className="block text-[10px] font-semibold text-fg-muted mb-0.5">
               {t("Search Live Chats")}</label>
             <input
               type="text"
               value={searchTerm}
               onChange={(e: any) => setSearchTerm(e.target.value)}
-              className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-slate-800"
+              className="input-style px-2.5 py-1 text-xs"
             />
           </div>
 
           <div>
-            <label className="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">
+            <label className="block text-[10px] font-semibold text-fg-muted mb-0.5">
               {t("Status Filter")}</label>
             <select
               value={statusFilter}
               onChange={(e: any) => setStatusFilter(e.target.value)}
-              className="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1 text-xs text-slate-700 dark:text-slate-300 focus:outline-none focus:border-slate-800 cursor-pointer"
+              className="input-style px-2.5 py-1 text-xs cursor-pointer"
             >
               <option value="ALL">{t("All Statuses")}</option>
               <option value="OPEN">{t("Open Only")}</option>
@@ -283,12 +283,12 @@ export default function AdminLiveChatsPage() {
             <button
               type="button"
               onClick={() => fetchChats(true)}
-              className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors cursor-pointer"
+              className="magic-btn-secondary px-2.5 py-1 text-xs cursor-pointer"
             >
               {t("Refresh")}</button>
             <Link
               href="/developer/live-chats/details"
-              className="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-xs font-medium transition-colors cursor-pointer"
+              className="magic-btn-primary px-2.5 py-1 text-xs cursor-pointer"
             >
               {t("Table View")}</Link>
           </div>
@@ -297,10 +297,10 @@ export default function AdminLiveChatsPage() {
 
       {actionNotice.text && (
         <div
-          className={`p-3 rounded text-xs font-medium border ${
+          className={`p-3 rounded-lg text-xs font-medium border ${
             actionNotice.type === 'error'
-              ? 'bg-secondary/10 border-secondary/25 text-secondary dark:bg-secondary/90 dark:border-secondary dark:text-secondary/80'
-              : 'bg-primary/10 border-primary/25 text-primary dark:bg-primary/90 dark:border-primary dark:text-primary/80'
+              ? 'bg-primary-soft border-primary-border text-primary'
+              : 'bg-secondary-soft border-secondary-border text-secondary'
           }`}
         >
           {actionNotice.text}
@@ -323,10 +323,10 @@ export default function AdminLiveChatsPage() {
       {loading && chats.length === 0 ? (
         <LoadingScreen fullScreen={false} label="Loading live chats..." />
       ) : filteredChats.length === 0 ? (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-12 text-center">
-          <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 mb-1">
+        <div className="magic-card p-12 text-center">
+          <h3 className="text-base font-semibold text-fg mb-1">
             {t("No live chats found")}</h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
+          <p className="text-xs text-fg-muted mb-4">
             {searchTerm || statusFilter !== 'ALL'
               ? 'No chat sessions match your search keyword or status filter criteria.'
               : 'There are currently no active visitor chat sessions.'}
@@ -338,36 +338,36 @@ export default function AdminLiveChatsPage() {
                 setSearchTerm('');
                 setStatusFilter('ALL');
               }}
-              className="inline-block px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition-colors cursor-pointer"
+              className="magic-btn-primary px-3 py-1.5 text-xs cursor-pointer"
             >
               {t("Clear Filters")}</button>
           )}
         </div>
       ) : activeChat ? (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded overflow-hidden flex flex-col h-[650px]">
-          <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 bg-slate-50/50 dark:bg-slate-900/50">
+        <div className="magic-card overflow-hidden flex flex-col h-[650px]">
+          <div className="px-4 py-3 border-b border-border flex items-center justify-between gap-3 bg-bg-subtle">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 flex items-center justify-center font-semibold text-xs shrink-0">
+              <div className="w-8 h-8 rounded-md bg-surface-muted text-fg border border-border flex items-center justify-center font-semibold text-xs shrink-0">
                 {activeChat.visitor_name?.charAt(0)?.toUpperCase() || 'V'}
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+                  <h2 className="text-sm font-semibold text-fg truncate">
                     {activeChat.visitor_name}
                   </h2>
                   <span
-                    className={`text-[9px] font-medium px-1.5 py-0.5 rounded border uppercase ${
+                    className={`magic-pill text-[9px] font-medium uppercase ${
                       String(activeChat.status).toUpperCase() === 'ACTIVE'
-                        ? 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary/80 dark:border-primary'
+                        ? 'magic-pill-secondary'
                         : String(activeChat.status).toUpperCase() === 'OPEN'
-                        ? 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary/80 dark:border-primary'
-                        : 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary/80 dark:border-secondary'
+                        ? 'magic-pill-primary'
+                        : ''
                     }`}
                   >
                     {activeChat.status || 'OPEN'}
                   </span>
                 </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                <p className="text-xs text-fg-muted truncate">
                   {activeChat.visitor_email || 'Guest visitor'}
                 </p>
               </div>
@@ -378,27 +378,27 @@ export default function AdminLiveChatsPage() {
                 <button
                   type="button"
                   onClick={() => handleToggleStatus('RESOLVED')}
-                  className="px-2.5 py-1 text-xs font-medium rounded border border-primary/25 text-primary bg-primary/10 hover:bg-primary/10 dark:bg-primary/90 dark:text-primary/80 dark:border-primary transition-colors cursor-pointer"
+                  className="px-2.5 py-1 text-xs font-medium rounded-md border border-secondary-border text-secondary bg-secondary-soft hover:opacity-90 transition-colors cursor-pointer"
                 >
                   {t("Resolve")}</button>
               ) : (
                 <button
                   type="button"
                   onClick={() => handleToggleStatus('ACTIVE')}
-                  className="px-2.5 py-1 text-xs font-medium rounded border border-primary/25 text-primary bg-primary/10 hover:bg-primary/10 dark:bg-primary/90 dark:text-primary/80 dark:border-primary transition-colors cursor-pointer"
+                  className="px-2.5 py-1 text-xs font-medium rounded-md border border-primary-border text-primary bg-primary-soft hover:opacity-90 transition-colors cursor-pointer"
                 >
                   {t("Re-open")}</button>
               )}
 
               <Link
                 href="/developer/live-chats/details"
-                className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors"
+                className="magic-btn-secondary px-2.5 py-1 text-xs"
               >
                 {t("Details")}</Link>
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/30 dark:bg-slate-900/30">
+          <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-bg-subtle">
             {loadingMessages && messages.length === 0 ? (
               <div className="h-40 flex items-center justify-center">
                 <LoadingScreen fullScreen={false} size="sm" label="Loading conversation thread..." />
@@ -415,15 +415,15 @@ export default function AdminLiveChatsPage() {
                     className={`flex items-end gap-2 ${isStaff ? 'justify-end' : 'justify-start'}`}
                   >
                     {!isStaff && (
-                      <div className="w-7 h-7 rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center font-semibold text-[10px] shrink-0 mb-1">
+                      <div className="w-7 h-7 rounded-md bg-surface-muted border border-border text-fg flex items-center justify-center font-semibold text-[10px] shrink-0 mb-1">
                         {(m.sender_name || 'V').charAt(0).toUpperCase()}
                       </div>
                     )}
                     <div
-                      className={`max-w-[75%] sm:max-w-md rounded p-3 text-xs leading-relaxed ${
+                      className={`max-w-[75%] sm:max-w-md rounded-lg p-3 text-xs leading-relaxed ${
                         isStaff
-                          ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
-                          : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100'
+                          ? 'bg-primary text-light'
+                          : 'bg-surface border border-border text-fg'
                       }`}
                     >
                       <div className="flex items-center gap-1.5 mb-1 text-[10px] opacity-75">
@@ -431,7 +431,7 @@ export default function AdminLiveChatsPage() {
                           {m.sender_name || (isStaff ? 'Support Staff' : 'Visitor')}
                         </span>
                         <span>•</span>
-                        <span>
+                        <span className="tabular-nums">
                           {m.created_at
                             ? new Date(m.created_at).toLocaleTimeString([], {
                                 hour: '2-digit',
@@ -451,19 +451,19 @@ export default function AdminLiveChatsPage() {
 
           <form
             onSubmit={handleSendReply}
-            className="p-3 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center gap-2"
+            className="p-3 border-t border-border bg-surface flex items-center gap-2"
           >
             <input
               type="text"
               value={replyMessage}
               onChange={(e: any) => setReplyMessage(e.target.value)}
               disabled={sendingReply}
-              className="flex-1 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-slate-800"
+              className="input-style flex-1 px-3 py-1.5 text-xs"
             />
             <button
               type="submit"
               disabled={!replyMessage.trim() || sendingReply}
-              className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-xs font-medium transition-colors cursor-pointer shrink-0"
+              className="magic-btn-primary px-3 py-1.5 disabled:opacity-50 text-xs cursor-pointer shrink-0"
             >
               {t("Send")}</button>
           </form>

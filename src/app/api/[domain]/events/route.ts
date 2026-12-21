@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/websiteResolver';
 import { getStudentSession } from 'src/lib/middleware/students';
+import { notifyStaffAllowed } from 'src/lib/notifications/service';
 import { fetchEventsCache, invalidateEventsCache } from 'src/lib/redis/redisClient';
 import { PaginatedQuerySchema } from 'src/lib/themes/validation';
 export async function GET(request: any, context: any) {
@@ -114,16 +115,64 @@ export async function POST(request: any, context: any) {
             return NextResponse.json({ success: false, error: 'Forbidden: Access denied to foreign institution resources.' }, { status: 403 });
         }
         const body = await request.json().catch(() => ({}));
-        const { event_id, action = 'toggle' } = body;
+        const { event_id, action = 'toggle', notes } = body;
         const parsedEventId = parseInt(event_id, 10);
         if (!parsedEventId || isNaN(parsedEventId)) {
             return NextResponse.json({ success: false, error: 'Valid Event ID is required.' }, { status: 400 });
         }
-        const eventCheck = await queryDb(`SELECT id, title, is_active FROM website_events WHERE id = $1 AND website_id = $2 LIMIT 1`, [parsedEventId, website.id]);
+        const eventCheck = await queryDb(`SELECT id, title, is_active, is_applicable FROM website_events WHERE id = $1 AND website_id = $2 LIMIT 1`, [parsedEventId, website.id]);
         if (eventCheck.rowCount === 0 || !eventCheck.rows[0].is_active) {
             return NextResponse.json({ success: false, error: 'Event not found or inactive.' }, { status: 404 });
         }
+        const event = eventCheck.rows[0];
         const studentId = session.id;
+        if (action === 'leave' || action === 'cancel') {
+            await queryDb(`DELETE FROM website_events_applicants WHERE event_id = $1 AND student_id = $2 AND website_id = $3`, [parsedEventId, studentId, website.id]);
+            await invalidateEventsCache(website.id);
+            const msg = 'Your registration for this event has been cancelled.';
+            return NextResponse.json({
+                success: true,
+                message: msg,
+                payload: { message: msg },
+            });
+        }
+        if (action === 'join') {
+            if (!event.is_applicable) {
+                return NextResponse.json({
+                    success: false,
+                    error: 'Registration is not applicable for this event (Information only).',
+                    message: 'Registration is not applicable for this event (Information only).',
+                }, { status: 400 });
+            }
+            const existingApp = await queryDb(`SELECT id FROM website_events_applicants WHERE event_id = $1 AND student_id = $2 LIMIT 1`, [parsedEventId, studentId]);
+            if (existingApp.rows.length > 0) {
+                return NextResponse.json({
+                    success: true,
+                    message: 'You are already registered for this event.',
+                    payload: { message: 'You are already registered for this event.' },
+                });
+            }
+            const insertRes = await queryDb(`INSERT INTO website_events_applicants (website_id, event_id, student_id, status, notes)
+       VALUES ($1, $2, $3, 'registered', $4)
+       RETURNING *`, [website.id, parsedEventId, studentId, notes || null]);
+            await invalidateEventsCache(website.id);
+            await notifyStaffAllowed({
+                websiteId: website.id,
+                moduleSlugs: ['events', 'website-builder'],
+                type: 'event_participation',
+                title: `New Event Participant: ${event.title}`,
+                message: `${session.name || 'Student'} registered to participate in "${event.title}".`,
+                link: '/staff-panel/events',
+                referenceType: 'event_applicant',
+                referenceId: insertRes.rows[0]?.id || parsedEventId,
+            });
+            return NextResponse.json({
+                success: true,
+                message: 'Registration successful! You are now enrolled as an applicant for this event.',
+                applicant: insertRes.rows[0],
+                payload: { message: 'Registration successful!' },
+            });
+        }
         const interestCheck = await queryDb(`SELECT id FROM website_events_interested WHERE event_id = $1 AND student_id = $2 LIMIT 1`, [parsedEventId, studentId]);
         let isInterestedNow = false;
         if (interestCheck.rows.length > 0 && (action === 'toggle' || action === 'uninterest' || action === 'remove')) {

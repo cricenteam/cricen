@@ -20,9 +20,9 @@ export default function ManagementHallPage() {
     setError(null);
     try {
       const [repRes, appRes, feeRes] = await Promise.all([
-        fetch(getApiEndpoint('/staff/panel/residence/reports')).then((r) => r.json()),
-        fetch(getApiEndpoint('/staff/panel/residence/applications')).then((r) => r.json()),
-        fetch(getApiEndpoint('/staff/panel/residence/fees')).then((r) => r.json()),
+        fetch(getApiEndpoint('staff-panel/residence/reports')).then((r) => r.json()),
+        fetch(getApiEndpoint('staff-panel/residence/applications')).then((r) => r.json()),
+        fetch(getApiEndpoint('staff-panel/residence/fees')).then((r) => r.json()),
       ]);
       if (repRes.success) setReport(repRes.payload || {});
       else setError(repRes.error || 'Failed to load residence metrics.');
@@ -51,17 +51,17 @@ export default function ManagementHallPage() {
 
   return (
     <div className="w-full space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+          <h1 className="text-xl font-bold text-fg tracking-tight">
             {t("Residence & Hall Executive Hub")}</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-fg-subtle">
             {t("Central command for residence halls, rooms, seat allocations, student applications, and hall fee collections.")}</p>
         </div>
         <button
           onClick={loadHub}
           disabled={loading}
-          className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium cursor-pointer self-start sm:self-auto"
+          className="px-3 py-1.5 rounded border border-border hover:bg-bg-subtle hover:bg-surface-hover text-fg-muted text-xs font-medium cursor-pointer self-start sm:self-auto"
         >
           {loading ? 'Refreshing...' : 'Refresh Hub'}
         </button>
@@ -74,45 +74,45 @@ export default function ManagementHallPage() {
       )}
 
       <div className="grid grid-cols-2 lg:grid-cols-6 gap-3">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">{t("Active Halls")}</p>
-          <div className="text-lg font-bold font-mono text-slate-900 dark:text-white mt-1">{kpi.total_halls ?? 0}</div>
-          <span className="text-[10px] text-slate-500">{kpi.total_rooms ?? 0} {t("rooms")}</span>
+        <div className="bg-surface border border-border rounded-lg p-3.5">
+          <p className="text-[10px] uppercase font-semibold text-fg-subtle tracking-wider">{t("Active Halls")}</p>
+          <div className="text-lg font-bold font-mono text-fg mt-1">{kpi.total_halls ?? 0}</div>
+          <span className="text-[10px] text-fg-subtle">{kpi.total_rooms ?? 0} {t("rooms")}</span>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
+        <div className="bg-surface border border-border rounded-lg p-3.5">
           <p className="text-[10px] uppercase font-semibold text-secondary dark:text-secondary-light tracking-wider">{t("Occupied Seats")}</p>
           <div className="text-lg font-bold font-mono text-secondary dark:text-secondary-light mt-1">{kpi.occupied_seats ?? 0}</div>
-          <span className="text-[10px] text-slate-500">{t("of")}{' '}{kpi.total_capacity ?? 0} {t("capacity")}</span>
+          <span className="text-[10px] text-fg-subtle">{t("of")}{' '}{kpi.total_capacity ?? 0} {t("capacity")}</span>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
+        <div className="bg-surface border border-border rounded-lg p-3.5">
           <p className="text-[10px] uppercase font-semibold text-primary dark:text-primary-light tracking-wider">{t("Vacant Seats")}</p>
           <div className="text-lg font-bold font-mono text-primary dark:text-primary-light mt-1">{kpi.vacant_seats ?? 0}</div>
           <span className="text-[10px] text-primary dark:text-primary-light">{t("Ready to assign")}</span>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
+        <div className="bg-surface border border-border rounded-lg p-3.5">
           <p className="text-[10px] uppercase font-semibold text-secondary dark:text-secondary-light tracking-wider">{t("Pending Requests")}</p>
           <div className="text-lg font-bold font-mono text-secondary dark:text-secondary-light mt-1">{appStats.pending ?? 0}</div>
-          <span className="text-[10px] text-slate-500">{appStats.approved ?? 0} {t("approved")}</span>
+          <span className="text-[10px] text-fg-subtle">{appStats.approved ?? 0} {t("approved")}</span>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
+        <div className="bg-surface border border-border rounded-lg p-3.5">
           <p className="text-[10px] uppercase font-semibold text-primary dark:text-primary-light tracking-wider">{t("Fees Collected")}</p>
           <div className="text-lg font-bold font-mono text-primary dark:text-primary-light mt-1">{currency} {Number(feeMetrics.total_collected ?? 0).toLocaleString()}</div>
-          <span className="text-[10px] text-slate-500">{feeMetrics.paid_count ?? 0} {t("invoices paid")}</span>
+          <span className="text-[10px] text-fg-subtle">{feeMetrics.paid_count ?? 0} {t("invoices paid")}</span>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 shadow-2xs">
+        <div className="bg-surface border border-border rounded-lg p-3.5">
           <p className="text-[10px] uppercase font-semibold text-secondary dark:text-secondary-light tracking-wider">{t("Pending Dues")}</p>
           <div className="text-lg font-bold font-mono text-secondary dark:text-secondary-light mt-1">{currency} {Number(feeMetrics.total_due ?? 0).toLocaleString()}</div>
-          <span className="text-[10px] text-slate-500">{feeMetrics.unpaid_count ?? 0} {t("unpaid bills")}</span>
+          <span className="text-[10px] text-fg-subtle">{feeMetrics.unpaid_count ?? 0} {t("unpaid bills")}</span>
         </div>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 shadow-2xs space-y-3">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+      <div className="bg-surface border border-border rounded-lg p-4 space-y-3">
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
           {t("Residence Workstations & Fee Desks")}</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
           {[
@@ -128,25 +128,25 @@ export default function ManagementHallPage() {
             <Link
               key={item.href}
               href={tenantUrl(item.href)}
-              className="p-3 rounded border border-slate-200 dark:border-slate-700 hover:border-slate-400 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-slate-50 dark:hover:bg-slate-800 transition block"
+              className="p-3 rounded border border-border hover:border-border-hover bg-bg-subtle bg-surface-hover hover:bg-bg-subtle hover:bg-surface-hover transition block"
             >
-              <div className="font-semibold text-slate-900 dark:text-white">{item.title}</div>
-              <p className="text-[11px] text-slate-500 mt-0.5">{item.desc}</p>
+              <div className="font-semibold text-fg">{item.title}</div>
+              <p className="text-[11px] text-fg-subtle mt-0.5">{item.desc}</p>
             </Link>
           ))}
         </div>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 shadow-2xs space-y-3">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+      <div className="bg-surface border border-border rounded-lg p-4 space-y-3">
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
           {t("Hall Breakdown & Live Occupancy")}</h2>
         {halls.length === 0 ? (
-          <div className="text-center py-8 text-xs text-slate-400">
+          <div className="text-center py-8 text-xs text-fg-subtle">
             {t("No residence halls registered yet. Visit Halls & Dormitories to configure one.")}</div>
         ) : (
-          <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded">
-            <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">
-              <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500">
+          <div className="overflow-x-auto border border-border rounded">
+            <table className="w-full text-left text-xs text-fg-muted divide-y divide-border">
+              <thead className="bg-bg-subtle bg-surface-hover text-[10px] uppercase font-semibold text-fg-subtle">
                 <tr>
                   <th className="px-3 py-2">{t("Hall Name & Provost")}</th>
                   <th className="px-3 py-2">{t("Category")}</th>
@@ -155,12 +155,12 @@ export default function ManagementHallPage() {
                   <th className="px-3 py-2 text-right">{t("Occupancy")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-border">
                 {halls.map((h: any) => (
-                  <tr key={h.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
+                  <tr key={h.id} className="hover:bg-bg-subtle hover:bg-surface-hover">
                     <td className="px-3 py-2">
-                      <div className="font-semibold text-slate-900 dark:text-white">{h.name}</div>
-                      <div className="text-[10px] text-slate-400">{h.provost_name || 'No provost assigned'}</div>
+                      <div className="font-semibold text-fg">{h.name}</div>
+                      <div className="text-[10px] text-fg-subtle">{h.provost_name || 'No provost assigned'}</div>
                     </td>
                     <td className="px-3 py-2 capitalize">{h.gender || 'male'}</td>
                     <td className="px-3 py-2 text-center font-mono">{h.total_rooms ?? 0}</td>

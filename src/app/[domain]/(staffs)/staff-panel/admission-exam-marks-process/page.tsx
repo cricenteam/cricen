@@ -38,7 +38,7 @@ function ExamMarksProcessContent() {
         const fetchCirculars = async () => {
             try {
                 setLoadingCirculars(true);
-                const res = await fetch(`${apiBase}/staff/panel/admissions/exam-marks`);
+                const res = await fetch(`${apiBase}/staff-panel/admissions/exam-marks`);
                 if (!res.ok)
                     throw new Error(`Server returned ${res.status}`);
                 const data = await res.json();
@@ -75,7 +75,7 @@ function ExamMarksProcessContent() {
         if (!silent)
             setLoadingData(true);
         try {
-            const res = await fetch(`${apiBase}/staff/panel/admissions/exam-marks?admission_id=${selectedAdmissionId}`);
+            const res = await fetch(`${apiBase}/staff-panel/admissions/exam-marks?admission_id=${selectedAdmissionId}`);
             if (!res.ok)
                 throw new Error(`Server returned ${res.status}`);
             const data = await res.json();
@@ -116,7 +116,7 @@ function ExamMarksProcessContent() {
         }
         setProcessing(true);
         try {
-            const res = await fetch(`${apiBase}/staff/panel/admissions/exam-marks/process`, {
+            const res = await fetch(`${apiBase}/staff-panel/admissions/exam-marks/process`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -147,7 +147,7 @@ function ExamMarksProcessContent() {
             return;
         setPublishing(true);
         try {
-            const res = await fetch(`${apiBase}/staff/panel/admissions/results/publish`, {
+            const res = await fetch(`${apiBase}/staff-panel/admissions/results/publish`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -175,7 +175,7 @@ function ExamMarksProcessContent() {
     };
     const handleManualStatus = async (applicantId: any, newStatus: any) => {
         try {
-            const res = await fetch(`${apiBase}/staff/panel/admissions/applicants`, {
+            const res = await fetch(`${apiBase}/staff-panel/admissions/applicants`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json'
@@ -236,24 +236,24 @@ function ExamMarksProcessContent() {
         </div>;
     }
     return <div className="w-full space-y-4">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 shadow-2xs space-y-3">
+      <div className="bg-surface border border-border rounded-lg p-5 space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
               <span className="text-[10px] font-bold text-primary dark:text-primary-light bg-primary/10 dark:bg-primary/20 px-2.5 py-0.5 rounded uppercase tracking-wider">
                 {t("Exam Workstation &bull; Step 2")}</span>
-              <Link href={tenantUrl(`/staff-panel/admission-exam-marks-upload${selectedAdmissionId ? `?admission_id=${selectedAdmissionId}` : ''}`)} className="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 flex items-center gap-1">
+              <Link href={tenantUrl(`/staff-panel/admission-exam-marks-upload${selectedAdmissionId ? `?admission_id=${selectedAdmissionId}` : ''}`)} className="text-xs text-fg-subtle hover:text-fg flex items-center gap-1">
                 {t("Back to Marks Upload")}</Link>
             </div>
-            <h1 className="text-xl font-bold text-slate-900 dark:text-white mt-1">
+            <h1 className="text-xl font-bold text-fg mt-1">
               {t("Process Exam Calculations & Auto-Select by Seats")}</h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-fg-subtle">
               Rank candidates by total exam score, verify breakdown against class seat capacity ({seatCapacity} seats), and publish results.
             </p>
           </div>
 
           {permissions.canEdit && (<div className="flex flex-wrap items-center gap-2">
-              <button onClick={handleAutoSelect} disabled={processing || !examData} className="px-4 py-2 bg-secondary hover:bg-secondary-dark text-white rounded text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition disabled:opacity-50 cursor-pointer">
+              <button onClick={handleAutoSelect} disabled={processing || !examData} className="px-4 py-2 bg-secondary hover:bg-secondary-dark text-light rounded text-xs font-semibold flex items-center gap-1.5 transition disabled:opacity-50 cursor-pointer">
                 {processing ? <>
                     <div className="loader loader-xs loader-white"/>
                     <span>{t("Calculating & Selecting...")}</span>
@@ -262,7 +262,7 @@ function ExamMarksProcessContent() {
                   </>}
               </button>
 
-              <button onClick={handlePublishResults} disabled={publishing || selectedCount === 0} className="px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition disabled:opacity-50 cursor-pointer" title={t("Publishes accepted candidates to results and deletes rejected applicants")}>
+              <button onClick={handlePublishResults} disabled={publishing || selectedCount === 0} className="px-4 py-2 bg-primary hover:bg-primary-dark text-light rounded text-xs font-semibold flex items-center gap-1.5 transition disabled:opacity-50 cursor-pointer" title={t("Publishes accepted candidates to results and deletes rejected applicants")}>
                 {publishing ? <>
                     <div className="loader loader-xs loader-white"/>
                     <span>{t("Publishing Results...")}</span>
@@ -273,11 +273,11 @@ function ExamMarksProcessContent() {
             </div>)}
         </div>
 
-        <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="pt-3 border-t border-border flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 shrink-0">
+            <label className="text-xs font-semibold text-fg-muted shrink-0">
               {t("Select Circular")}{":"}</label>
-            <select value={selectedAdmissionId} onChange={(e: any) => setSelectedAdmissionId(e.target.value)} className="text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium cursor-pointer">
+            <select value={selectedAdmissionId} onChange={(e: any) => setSelectedAdmissionId(e.target.value)} className="text-xs px-3 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg font-medium cursor-pointer">
               {circulars.length === 0 && <option value="">{t("No Exam Circulars Found")}</option>}
               {circulars.map((c: any) => <option key={c.id} value={c.id}>
                   {c.title} ({formatTargetSummary(c)}) &bull; Seats: {c.capacity}
@@ -286,8 +286,8 @@ function ExamMarksProcessContent() {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-[11px] text-slate-500">{t("Unselected Policy")}{":"}</span>
-            <select disabled={!permissions.canEdit} value={unselectedPolicy} onChange={(e: any) => setUnselectedPolicy(e.target.value)} className="text-xs px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white cursor-pointer disabled:opacity-60">
+            <span className="text-[11px] text-fg-subtle">{t("Unselected Policy")}{":"}</span>
+            <select disabled={!permissions.canEdit} value={unselectedPolicy} onChange={(e: any) => setUnselectedPolicy(e.target.value)} className="text-xs px-2.5 py-1 rounded border border-border bg-surface bg-surface-hover text-fg cursor-pointer disabled:opacity-60">
               <option value="rejected">Mark as Rejected (will be deleted on publish)</option>
               <option value="waiting">Mark as Waiting List (pending)</option>
             </select>
@@ -296,16 +296,16 @@ function ExamMarksProcessContent() {
       </div>
 
       {examData && <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-            <span className="text-[10px] uppercase font-semibold text-slate-400">{t("Class Seat Limit")}</span>
+          <div className="bg-surface border border-border rounded p-3.5">
+            <span className="text-[10px] uppercase font-semibold text-fg-subtle">{t("Class Seat Limit")}</span>
             <div className="flex items-baseline justify-between mt-1">
-              <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">{seatCapacity}</span>
-              <span className="text-[10px] text-slate-500">{t("Max Capacity")}</span>
+              <span className="text-xl font-bold text-fg font-mono">{seatCapacity}</span>
+              <span className="text-[10px] text-fg-subtle">{t("Max Capacity")}</span>
             </div>
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-            <span className="text-[10px] uppercase font-semibold text-slate-400">{t("Total Exam Candidates")}</span>
+          <div className="bg-surface border border-border rounded p-3.5">
+            <span className="text-[10px] uppercase font-semibold text-fg-subtle">{t("Total Exam Candidates")}</span>
             <div className="flex items-baseline justify-between mt-1">
               <span className="text-xl font-bold text-primary dark:text-primary-light font-mono">
                 {examData.applicants?.length || 0}
@@ -314,8 +314,8 @@ function ExamMarksProcessContent() {
             </div>
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-            <span className="text-[10px] uppercase font-semibold text-slate-400">{t("Currently Selected")}</span>
+          <div className="bg-surface border border-border rounded p-3.5">
+            <span className="text-[10px] uppercase font-semibold text-fg-subtle">{t("Currently Selected")}</span>
             <div className="flex items-baseline justify-between mt-1">
               <span className="text-xl font-bold text-primary dark:text-primary-light font-mono">
                 {selectedCount}
@@ -324,8 +324,8 @@ function ExamMarksProcessContent() {
             </div>
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-            <span className="text-[10px] uppercase font-semibold text-slate-400">{t("Predicted Cut-off Score")}</span>
+          <div className="bg-surface border border-border rounded p-3.5">
+            <span className="text-[10px] uppercase font-semibold text-fg-subtle">{t("Predicted Cut-off Score")}</span>
             <div className="flex items-baseline justify-between mt-1">
               <span className="text-xl font-bold text-secondary dark:text-secondary-light font-mono">
                 {sortedApplicants[seatCapacity - 1]?.score !== undefined ? `${parseFloat(sortedApplicants[seatCapacity - 1].score).toFixed(1)} pts` : 'N/A'}
@@ -335,20 +335,20 @@ function ExamMarksProcessContent() {
           </div>
         </div>}
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-2.5 shadow-2xs flex items-center justify-between gap-3">
+      <div className="bg-surface border border-border rounded p-2.5 flex items-center justify-between gap-3">
         <div className="relative w-full max-w-sm">
-          <input type="text" placeholder={t("Search candidate name, app no, roll...")} value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
+          <input type="text" placeholder={t("Search candidate name, app no, roll...")} value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:border-primary"/>
         </div>
 
-        <button onClick={() => fetchExamData(false)} title={t("Refresh merit list")} className="p-1.5 px-3 rounded border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+        <button onClick={() => fetchExamData(false)} title={t("Refresh merit list")} className="p-1.5 px-3 rounded border border-border text-xs font-medium text-fg-muted hover:bg-surface-muted hover:bg-surface-hover transition cursor-pointer">
           {t("Refresh")}</button>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded shadow-2xs overflow-hidden">
+      <div className="bg-surface border border-border rounded overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs whitespace-nowrap">
             <thead>
-              <tr className="bg-slate-50/75 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold uppercase text-[10px] tracking-wider">
+              <tr className="bg-bg-subtle bg-surface-hover border-b border-border text-fg-subtle font-semibold uppercase text-[10px] tracking-wider">
                 <th className="py-2.5 px-3">{t("Merit Rank")}</th>
                 <th className="py-2.5 px-3">{t("App No & Roll")}</th>
                 <th className="py-2.5 px-3">{t("Candidate Name")}</th>
@@ -361,7 +361,7 @@ function ExamMarksProcessContent() {
                 {permissions.canEdit && <th className="py-2.5 px-3 text-right">{t("Manual Override")}</th>}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+            <tbody className="divide-y divide-border">
               {loadingData ? <tr>
                   <td colSpan={4 + (examData?.subjects?.length || 0) + (permissions.canEdit ? 3 : 2)} className="py-12 text-center">
                     <div className="flex justify-center items-center">
@@ -369,18 +369,18 @@ function ExamMarksProcessContent() {
                     </div>
                   </td>
                 </tr> : filteredApplicants.length === 0 ? <tr>
-                  <td colSpan={4 + (examData?.subjects?.length || 0) + (permissions.canEdit ? 3 : 2)} className="py-12 text-center text-slate-400">
+                  <td colSpan={4 + (examData?.subjects?.length || 0) + (permissions.canEdit ? 3 : 2)} className="py-12 text-center text-fg-subtle">
                     <div className="flex flex-col items-center justify-center gap-1">
-                      <span className="text-xs font-medium text-slate-600 dark:text-slate-400">{t("No applicants found")}</span>
+                      <span className="text-xs font-medium text-fg-muted text-fg-subtle">{t("No applicants found")}</span>
                     </div>
                   </td>
                 </tr> : filteredApplicants.map((app: any, index: any) => {
             const rankNumber = index + 1;
             const isWithinSeats = rankNumber <= seatCapacity;
             const subjects = examData?.subjects || [];
-            return <tr key={app.id} className={`transition-colors ${isWithinSeats ? 'bg-primary/5 dark:bg-primary/10 hover:bg-primary/10' : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/40'}`}>
+            return <tr key={app.id} className={`transition-colors ${isWithinSeats ? 'bg-primary/5 dark:bg-primary/10 hover:bg-primary/10' : 'hover:bg-bg-subtle hover:bg-surface-hover'}`}>
                       <td className="py-2.5 px-3 font-mono font-bold">
-                        <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] ${rankNumber === 1 ? 'bg-secondary text-white font-extrabold' : rankNumber <= 3 ? 'bg-secondary/15 text-secondary-dark dark:text-secondary-light border border-secondary/30 font-bold' : isWithinSeats ? 'bg-primary/15 text-primary dark:bg-primary/25 dark:text-primary-light' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'}`}>
+                        <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] ${rankNumber === 1 ? 'bg-secondary text-light font-extrabold' : rankNumber <= 3 ? 'bg-secondary/15 text-secondary-dark dark:text-secondary-light border border-secondary/30 font-bold' : isWithinSeats ? 'bg-primary/15 text-primary dark:bg-primary/25 dark:text-primary-light' : 'bg-surface-muted text-fg-subtle bg-surface-hover'}`}>
                           #{rankNumber}
                         </span>
                       </td>
@@ -390,16 +390,16 @@ function ExamMarksProcessContent() {
                           <span className="font-mono font-bold text-primary dark:text-primary-light text-xs">
                             {app.application_no}
                           </span>
-                          <span className="text-[10px] text-slate-400 font-mono">{app.roll_no || 'No Roll'}</span>
+                          <span className="text-[10px] text-fg-subtle font-mono">{app.roll_no || 'No Roll'}</span>
                         </div>
                       </td>
 
-                      <td className="py-2.5 px-3 font-semibold text-slate-900 dark:text-white">
+                      <td className="py-2.5 px-3 font-semibold text-fg">
                         {app.applicant_name}
                       </td>
 
                       <td className="py-2 px-3">
-                        {app.photo_url ? <img src={app.photo_url} alt="Photo" className="w-7 h-7 rounded object-cover border border-slate-200 dark:border-slate-700"/> : <div className="w-7 h-7 rounded bg-slate-100 dark:bg-slate-800 text-[10px] flex items-center justify-center text-slate-400">
+                        {app.photo_url ? <img src={app.photo_url} alt="Photo" className="w-7 h-7 rounded object-cover border border-border"/> : <div className="w-7 h-7 rounded bg-surface-muted bg-surface-hover text-[10px] flex items-center justify-center text-fg-subtle">
                             N/A
                           </div>}
                       </td>
@@ -408,29 +408,29 @@ function ExamMarksProcessContent() {
                     const breakdown = app.marks_breakdown?.find((b: any) => b.subject_id === sub.id);
                     const markVal = breakdown?.marks_obtained;
                     return <td key={sub.id} className="py-2 px-3 font-mono text-[11px] bg-primary/5 dark:bg-primary/5">
-                            {markVal !== null && markVal !== undefined ? <span className="font-semibold text-slate-800 dark:text-slate-200">
+                            {markVal !== null && markVal !== undefined ? <span className="font-semibold text-fg">
                                 {parseFloat(markVal).toFixed(1)}
-                              </span> : <span className="text-slate-400 italic">0.0</span>}
+                              </span> : <span className="text-fg-subtle italic">0.0</span>}
                           </td>;
                 })}
 
-                      <td className="py-2.5 px-3 font-mono font-bold text-sm text-slate-900 dark:text-white">
+                      <td className="py-2.5 px-3 font-mono font-bold text-sm text-fg">
                         {parseFloat(app.score || 0).toFixed(2)} {t("pts")}</td>
 
                       <td className="py-2.5 px-3">
-                        {app.status === 'selected' || app.status === 'accepted' ? <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-primary text-white border border-primary">
+                        {app.status === 'selected' || app.status === 'accepted' ? <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-primary text-light border border-primary">
                             Selected (Seat #{rankNumber})
                           </span> : isWithinSeats ? <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary-light border border-primary/30">
                             Eligible (Within Cutoff)
-                          </span> : <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold uppercase bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                          </span> : <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold uppercase bg-surface-muted text-fg-subtle bg-surface-hover">
                             {t("Outside Cutoff")}</span>}
                       </td>
 
                       {permissions.canEdit && (<td className="py-2.5 px-3 text-right">
                           <div className="flex items-center justify-end gap-1.5">
-                            <button onClick={() => handleManualStatus(app.id, 'selected')} disabled={app.status === 'selected'} className="px-2 py-1 rounded text-[10px] font-semibold bg-primary hover:bg-primary-dark text-white disabled:opacity-40 transition cursor-pointer" title={t("Force Accept Candidate")}>
+                            <button onClick={() => handleManualStatus(app.id, 'selected')} disabled={app.status === 'selected'} className="px-2 py-1 rounded text-[10px] font-semibold bg-primary hover:bg-primary-dark text-light disabled:opacity-40 transition cursor-pointer" title={t("Force Accept Candidate")}>
                               {t("Accept")}</button>
-                            <button onClick={() => handleManualStatus(app.id, 'rejected')} disabled={app.status === 'rejected'} className="px-2 py-1 rounded text-[10px] font-semibold bg-secondary hover:bg-secondary-dark text-white disabled:opacity-40 transition cursor-pointer" title={t("Reject Candidate")}>
+                            <button onClick={() => handleManualStatus(app.id, 'rejected')} disabled={app.status === 'rejected'} className="px-2 py-1 rounded text-[10px] font-semibold bg-secondary hover:bg-secondary-dark text-light disabled:opacity-40 transition cursor-pointer" title={t("Reject Candidate")}>
                               {t("Reject")}</button>
                           </div>
                         </td>)}

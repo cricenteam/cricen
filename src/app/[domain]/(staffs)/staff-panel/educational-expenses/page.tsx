@@ -81,7 +81,7 @@ export default function EducationalExpensesPage() {
     if (!domain) return;
     try {
       if (!silent) setLoading(true);
-      const res = await fetch(`/api/${domain}/staff/panel/educational-expenses`, { cache: 'no-store' });
+      const res = await fetch(`/api/${domain}/staff-panel/educational-expenses`, { cache: 'no-store' });
       const data = await res.json();
       if (data.success) {
         setExpenses(data.expenses || []);
@@ -226,7 +226,7 @@ export default function EducationalExpensesPage() {
       setSubmitting(true);
       setErrorMsg('');
       const payload = editingExpense ? { ...formData, id: editingExpense.id } : formData;
-      const res = await fetch(`/api/${domain}/staff/panel/educational-expenses`, {
+      const res = await fetch(`/api/${domain}/staff-panel/educational-expenses`, {
         method: editingExpense ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -251,7 +251,7 @@ export default function EducationalExpensesPage() {
     try {
       setDeletingId(id);
       setErrorMsg('');
-      const res = await fetch(`/api/${domain}/staff/panel/educational-expenses?id=${id}`, {
+      const res = await fetch(`/api/${domain}/staff-panel/educational-expenses?id=${id}`, {
         method: 'DELETE',
       });
       const data = await res.json();
@@ -280,12 +280,12 @@ export default function EducationalExpensesPage() {
 
   return (
     <div className="w-full space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-3">
         <div>
-          <h1 className="text-lg font-bold text-slate-900 dark:text-white">
+          <h1 className="text-lg font-bold text-fg">
             {t('Educational Expenses')}
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-fg-subtle">
             {t('Publish tuition, admission, lab, and recurring academic fee schedules for public display across the website.')}
           </p>
         </div>
@@ -293,7 +293,7 @@ export default function EducationalExpensesPage() {
           <button
             type="button"
             onClick={openCreateForm}
-            className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-white transition cursor-pointer shadow-2xs self-start sm:self-center"
+            className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-light transition cursor-pointer self-start sm:self-center"
           >
             {t('Add Educational Expense')}
           </button>
@@ -301,18 +301,18 @@ export default function EducationalExpensesPage() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">
+        <div className="bg-surface border border-border rounded-xl p-3.5">
+          <p className="text-[10px] uppercase font-bold text-fg-subtle tracking-wider">
             {t('Published Entries')}
           </p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">{expenses.length}</span>
-            <span className="text-[11px] font-medium text-slate-500">{t('Fee Breakdowns')}</span>
+            <span className="text-xl font-bold text-fg font-mono">{expenses.length}</span>
+            <span className="text-[11px] font-medium text-fg-subtle">{t('Fee Breakdowns')}</span>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">
+        <div className="bg-surface border border-border rounded-xl p-3.5">
+          <p className="text-[10px] uppercase font-bold text-fg-subtle tracking-wider">
             {t('Active on Frontend')}
           </p>
           <div className="flex items-baseline justify-between mt-1">
@@ -321,13 +321,13 @@ export default function EducationalExpensesPage() {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">
+        <div className="bg-surface border border-border rounded-xl p-3.5">
+          <p className="text-[10px] uppercase font-bold text-fg-subtle tracking-wider">
             {t('Featured Highlights')}
           </p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-secondary font-mono">{featuredCount}</span>
-            <span className="text-[11px] font-medium text-slate-500">{t('Prioritized')}</span>
+            <span className="text-[11px] font-medium text-fg-subtle">{t('Prioritized')}</span>
           </div>
         </div>
       </div>
@@ -350,12 +350,12 @@ export default function EducationalExpensesPage() {
       )}
 
       {deleteConfirmId !== null && (
-        <div className="p-4 rounded-xl bg-secondary/10 border border-secondary/30 text-slate-900 dark:text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="p-4 rounded-xl bg-secondary/10 border border-secondary/30 text-fg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <p className="text-xs font-bold text-secondary">
               {t('Confirm Deleting Expense')}: {expenses.find((x: any) => x.id === deleteConfirmId)?.title || `#${deleteConfirmId}`}?
             </p>
-            <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">
+            <p className="text-[11px] text-fg-muted mt-0.5">
               {t('This removes the entry from the public fee breakdown shown on the website.')}
             </p>
           </div>
@@ -363,7 +363,7 @@ export default function EducationalExpensesPage() {
             <button
               type="button"
               onClick={() => setDeleteConfirmId(null)}
-              className="px-3 py-1.5 rounded-lg text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 cursor-pointer"
+              className="px-3 py-1.5 rounded-lg text-xs border border-border text-fg-muted hover:bg-surface hover:bg-surface-hover cursor-pointer"
             >
               {t('Cancel')}
             </button>
@@ -371,7 +371,7 @@ export default function EducationalExpensesPage() {
               type="button"
               onClick={() => handleDelete(deleteConfirmId)}
               disabled={deletingId === deleteConfirmId}
-              className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-secondary hover:bg-secondary-dark text-white cursor-pointer disabled:opacity-50 min-w-[100px] flex items-center justify-center"
+              className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-secondary hover:bg-secondary-dark text-light cursor-pointer disabled:opacity-50 min-w-[100px] flex items-center justify-center"
             >
               {deletingId === deleteConfirmId ? <div className="loader loader-xs loader-white" /> : t('Confirm Delete')}
             </button>
@@ -380,15 +380,15 @@ export default function EducationalExpensesPage() {
       )}
 
       {isFormOpen && (
-        <div ref={formSectionRef} className="bg-white dark:bg-slate-900 border border-primary/30 rounded-xl p-4 shadow-2xs space-y-4">
-          <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-slate-800">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+        <div ref={formSectionRef} className="bg-surface border border-primary/30 rounded-xl p-4 space-y-4">
+          <div className="flex items-center justify-between pb-2.5 border-b border-border">
+            <h3 className="text-sm font-semibold text-fg">
               {editingExpense ? `${t('Edit Expense')}: ${editingExpense.title}` : t('Add Educational Expense Schedule')}
             </h3>
             <button
               type="button"
               onClick={closeForm}
-              className="text-xs text-slate-400 hover:text-slate-700 dark:hover:text-white px-2 py-0.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              className="text-xs text-fg-subtle hover:text-fg-muted hover:text-fg px-2 py-0.5 rounded hover:bg-surface-muted hover:bg-surface-hover cursor-pointer"
             >
               {t('Close')}
             </button>
@@ -397,7 +397,7 @@ export default function EducationalExpensesPage() {
           <form onSubmit={handleFormSubmit} className="space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-fg-subtle mb-1">
                   {t('Expense Title')} <span className="text-secondary">*</span>
                 </label>
                 <input
@@ -405,20 +405,20 @@ export default function EducationalExpensesPage() {
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                   placeholder="e.g. Monthly Tuition Fee"
-                  className="w-full text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
+                  className="w-full text-xs px-3 py-1.5 rounded-lg border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary"
                   required
                   autoFocus
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-fg-subtle mb-1">
                   {t('Category / Type')}
                 </label>
                 <select
                   value={formData.expense_type}
                   onChange={(e) => setFormData({ ...formData, expense_type: e.target.value })}
-                  className="w-full text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
+                  className="w-full text-xs px-3 py-1.5 rounded-lg border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary"
                 >
                   {EXPENSE_TYPE_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>{t(opt.label)}</option>
@@ -427,13 +427,13 @@ export default function EducationalExpensesPage() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-fg-subtle mb-1">
                   {t('Frequency')}
                 </label>
                 <select
                   value={formData.frequency}
                   onChange={(e) => setFormData({ ...formData, frequency: e.target.value })}
-                  className="w-full text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
+                  className="w-full text-xs px-3 py-1.5 rounded-lg border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary"
                 >
                   {FREQUENCY_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>{t(opt.label)}</option>
@@ -443,7 +443,7 @@ export default function EducationalExpensesPage() {
 
               <div className="grid grid-cols-3 gap-2">
                 <div className="col-span-2">
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-fg-subtle mb-1">
                     {t('Amount')} <span className="text-secondary">*</span>
                   </label>
                   <input
@@ -453,12 +453,12 @@ export default function EducationalExpensesPage() {
                     value={formData.amount}
                     onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
                     placeholder="0.00"
-                    className="w-full text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono focus:outline-hidden focus:ring-1 focus:ring-primary"
+                    className="w-full text-xs px-3 py-1.5 rounded-lg border border-border bg-surface bg-surface-hover text-fg font-mono focus:outline-hidden focus:ring-1 focus:ring-primary"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-fg-subtle mb-1">
                     {t('Currency')}
                   </label>
                   <input
@@ -467,7 +467,7 @@ export default function EducationalExpensesPage() {
                     onChange={(e) => setFormData({ ...formData, currency: e.target.value.toUpperCase() })}
                     placeholder="BDT"
                     maxLength={10}
-                    className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono focus:outline-hidden focus:ring-1 focus:ring-primary"
+                    className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-border bg-surface bg-surface-hover text-fg font-mono focus:outline-hidden focus:ring-1 focus:ring-primary"
                   />
                 </div>
               </div>
@@ -476,13 +476,13 @@ export default function EducationalExpensesPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
               {showDepartment && (
                 <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-fg-subtle mb-1">
                     {dimLabels.department} ({t('Optional')})
                   </label>
                   <select
                     value={formData.department_id}
                     onChange={(e) => setFormData({ ...formData, department_id: e.target.value })}
-                    className="w-full text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
+                    className="w-full text-xs px-3 py-1.5 rounded-lg border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary"
                   >
                     <option value="">{t('All / General')}</option>
                     {departments.map((d: any) => (
@@ -494,13 +494,13 @@ export default function EducationalExpensesPage() {
 
               {showClass && (
                 <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-fg-subtle mb-1">
                     {dimLabels.class} ({t('Optional')})
                   </label>
                   <select
                     value={formData.class_id}
                     onChange={(e) => setFormData({ ...formData, class_id: e.target.value })}
-                    className="w-full text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
+                    className="w-full text-xs px-3 py-1.5 rounded-lg border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary"
                   >
                     <option value="">{t('All / General')}</option>
                     {classes.map((c: any) => (
@@ -512,13 +512,13 @@ export default function EducationalExpensesPage() {
 
               {showSection && (
                 <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-fg-subtle mb-1">
                     {dimLabels.section} ({t('Optional')})
                   </label>
                   <select
                     value={formData.section_id}
                     onChange={(e) => setFormData({ ...formData, section_id: e.target.value })}
-                    className="w-full text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
+                    className="w-full text-xs px-3 py-1.5 rounded-lg border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary"
                   >
                     <option value="">{t('All / General')}</option>
                     {sections.map((s: any) => (
@@ -530,13 +530,13 @@ export default function EducationalExpensesPage() {
 
               {showSession && (
                 <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-fg-subtle mb-1">
                     {dimLabels.session} ({t('Optional')})
                   </label>
                   <select
                     value={formData.session_id}
                     onChange={(e) => setFormData({ ...formData, session_id: e.target.value })}
-                    className="w-full text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
+                    className="w-full text-xs px-3 py-1.5 rounded-lg border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary"
                   >
                     <option value="">{t('All / General')}</option>
                     {sessions.map((s: any) => (
@@ -548,13 +548,13 @@ export default function EducationalExpensesPage() {
 
               {showSemester && (
                 <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-fg-subtle mb-1">
                     {dimLabels.semester} ({t('Optional')})
                   </label>
                   <select
                     value={formData.semester_id}
                     onChange={(e) => setFormData({ ...formData, semester_id: e.target.value })}
-                    className="w-full text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
+                    className="w-full text-xs px-3 py-1.5 rounded-lg border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary"
                   >
                     <option value="">{t('All / General')}</option>
                     {semesters.map((s: any) => (
@@ -567,7 +567,7 @@ export default function EducationalExpensesPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div className="lg:col-span-2">
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-fg-subtle mb-1">
                   {t('Description / Notes')}
                 </label>
                 <input
@@ -575,41 +575,41 @@ export default function EducationalExpensesPage() {
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   placeholder="Optional details visible on the public fee overview"
-                  className="w-full text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
+                  className="w-full text-xs px-3 py-1.5 rounded-lg border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-fg-subtle mb-1">
                   {t('Display Order')}
                 </label>
                 <input
                   type="number"
                   value={formData.display_order}
                   onChange={(e) => setFormData({ ...formData, display_order: e.target.value })}
-                  className="w-full text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono focus:outline-hidden focus:ring-1 focus:ring-primary"
+                  className="w-full text-xs px-3 py-1.5 rounded-lg border border-border bg-surface bg-surface-hover text-fg font-mono focus:outline-hidden focus:ring-1 focus:ring-primary"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-fg-subtle mb-1">
                   {t('Status & Visibility')}
                 </label>
                 <div className="flex items-center gap-2">
                   <select
                     value={formData.status}
                     onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                    className="flex-1 text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
+                    className="flex-1 text-xs px-2.5 py-1.5 rounded-lg border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary"
                   >
                     <option value="active">{t('Active')}</option>
                     <option value="inactive">{t('Inactive')}</option>
                   </select>
-                  <label className="inline-flex items-center gap-1.5 text-xs text-slate-700 dark:text-slate-300 cursor-pointer shrink-0">
+                  <label className="inline-flex items-center gap-1.5 text-xs text-fg-muted cursor-pointer shrink-0">
                     <input
                       type="checkbox"
                       checked={Boolean(formData.is_featured)}
                       onChange={(e) => setFormData({ ...formData, is_featured: e.target.checked })}
-                      className="rounded border-slate-300 text-primary focus:ring-primary"
+                      className="rounded border-border text-primary focus:ring-primary"
                     />
                     <span>{t('Featured')}</span>
                   </label>
@@ -617,18 +617,18 @@ export default function EducationalExpensesPage() {
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <div className="flex justify-end gap-2 pt-2 border-t border-border">
               <button
                 type="button"
                 onClick={closeForm}
-                className="px-3.5 py-1.5 rounded-lg text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                className="px-3.5 py-1.5 rounded-lg text-xs border border-border text-fg-muted hover:bg-bg-subtle hover:bg-surface-hover cursor-pointer"
               >
                 {t('Cancel')}
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-white cursor-pointer disabled:opacity-50"
+                className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-light cursor-pointer disabled:opacity-50"
               >
                 {submitting ? t('Saving...') : editingExpense ? t('Update Expense') : t('Save Expense')}
               </button>
@@ -638,20 +638,20 @@ export default function EducationalExpensesPage() {
       )}
 
       {/* Search & Filter Toolbar */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3 flex flex-wrap items-center gap-2.5 shadow-2xs">
+      <div className="bg-surface border border-border rounded-xl p-3 flex flex-wrap items-center gap-2.5">
         <input
           type="text"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           placeholder={t('Search expense title, class, department...')}
-          className="flex-1 min-w-[200px] text-xs px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
+          className="flex-1 min-w-[200px] text-xs px-3 py-1.5 rounded-lg border border-border bg-bg-subtle bg-surface text-fg focus:outline-hidden focus:ring-1 focus:ring-primary"
         />
 
         {showDepartment && (
           <select
             value={dimFilters.department_id}
             onChange={(e) => setDimFilters({ ...dimFilters, department_id: e.target.value })}
-            className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200"
+            className="text-xs px-2.5 py-1.5 rounded-lg border border-border bg-bg-subtle bg-surface text-fg"
           >
             <option value="">{t('All')} {dimLabels.department}s</option>
             {departments.map((d: any) => (
@@ -664,7 +664,7 @@ export default function EducationalExpensesPage() {
           <select
             value={dimFilters.class_id}
             onChange={(e) => setDimFilters({ ...dimFilters, class_id: e.target.value })}
-            className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200"
+            className="text-xs px-2.5 py-1.5 rounded-lg border border-border bg-bg-subtle bg-surface text-fg"
           >
             <option value="">{t('All')} {dimLabels.class}es</option>
             {classes.map((c: any) => (
@@ -677,7 +677,7 @@ export default function EducationalExpensesPage() {
           <select
             value={dimFilters.section_id}
             onChange={(e) => setDimFilters({ ...dimFilters, section_id: e.target.value })}
-            className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200"
+            className="text-xs px-2.5 py-1.5 rounded-lg border border-border bg-bg-subtle bg-surface text-fg"
           >
             <option value="">{t('All')} {dimLabels.section}s</option>
             {sections.map((s: any) => (
@@ -690,7 +690,7 @@ export default function EducationalExpensesPage() {
           <select
             value={dimFilters.session_id}
             onChange={(e) => setDimFilters({ ...dimFilters, session_id: e.target.value })}
-            className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200"
+            className="text-xs px-2.5 py-1.5 rounded-lg border border-border bg-bg-subtle bg-surface text-fg"
           >
             <option value="">{t('All')} {dimLabels.session}s</option>
             {sessions.map((s: any) => (
@@ -703,7 +703,7 @@ export default function EducationalExpensesPage() {
           <select
             value={dimFilters.semester_id}
             onChange={(e) => setDimFilters({ ...dimFilters, semester_id: e.target.value })}
-            className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200"
+            className="text-xs px-2.5 py-1.5 rounded-lg border border-border bg-bg-subtle bg-surface text-fg"
           >
             <option value="">{t('All')} {dimLabels.semester}s</option>
             {semesters.map((s: any) => (
@@ -715,7 +715,7 @@ export default function EducationalExpensesPage() {
         <select
           value={typeFilter}
           onChange={(e) => setTypeFilter(e.target.value)}
-          className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200"
+          className="text-xs px-2.5 py-1.5 rounded-lg border border-border bg-bg-subtle bg-surface text-fg"
         >
           <option value="all">{t('All Categories')}</option>
           {EXPENSE_TYPE_OPTIONS.map((opt) => (
@@ -726,7 +726,7 @@ export default function EducationalExpensesPage() {
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200"
+          className="text-xs px-2.5 py-1.5 rounded-lg border border-border bg-bg-subtle bg-surface text-fg"
         >
           <option value="all">{t('All Statuses')}</option>
           <option value="active">{t('Active')}</option>
@@ -735,15 +735,15 @@ export default function EducationalExpensesPage() {
       </div>
 
       {/* Table */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-2xs">
+      <div className="bg-surface border border-border rounded-xl overflow-hidden">
         {filteredExpenses.length === 0 ? (
           <div className="p-10 text-center space-y-2">
-            <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+            <p className="text-xs font-semibold text-fg-muted">
               {expenses.length === 0
                 ? t('No educational expense schedules added yet.')
                 : t('No educational expenses match the current filters.')}
             </p>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] text-fg-subtle">
               {t('Create entries to showcase department, class, section, session, or semester fee breakdowns on the website.')}
             </p>
           </div>
@@ -751,7 +751,7 @@ export default function EducationalExpensesPage() {
           <div className="w-full overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 text-[10px] uppercase tracking-wider font-semibold text-slate-500">
+                <tr className="border-b border-border bg-bg-subtle bg-surface text-[10px] uppercase tracking-wider font-semibold text-fg-subtle">
                   <th className="px-4 py-3">{t('Expense Title')}</th>
                   <th className="px-4 py-3">{t('Academic Scope')}</th>
                   <th className="px-4 py-3">{t('Amount & Cycle')}</th>
@@ -759,7 +759,7 @@ export default function EducationalExpensesPage() {
                   <th className="px-4 py-3 text-right">{t('Actions')}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-border">
                 {filteredExpenses.map((item: any) => {
                   const scopeTags = [
                     item.department_name ? `${dimLabels.department}: ${item.department_name}` : null,
@@ -770,21 +770,21 @@ export default function EducationalExpensesPage() {
                   ].filter(Boolean) as string[];
 
                   return (
-                    <tr key={item.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
+                    <tr key={item.id} className="hover:bg-bg-subtle hover:bg-surface-hover transition-colors">
                       <td className="px-4 py-3 align-top">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-semibold text-slate-900 dark:text-white">{item.title}</span>
+                          <span className="font-semibold text-fg">{item.title}</span>
                           {item.is_featured && (
                             <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-secondary/15 text-secondary">
                               {t('Featured')}
                             </span>
                           )}
                         </div>
-                        <div className="text-[11px] text-slate-500 mt-0.5 capitalize">
+                        <div className="text-[11px] text-fg-subtle mt-0.5 capitalize">
                           {t(EXPENSE_TYPE_OPTIONS.find((x) => x.value === item.expense_type)?.label || item.expense_type)}
                         </div>
                         {item.description && (
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2 max-w-md">
+                          <p className="text-[11px] text-fg-subtle mt-1 line-clamp-2 max-w-md">
                             {item.description}
                           </p>
                         )}
@@ -795,22 +795,22 @@ export default function EducationalExpensesPage() {
                             {scopeTags.map((tag, idx) => (
                               <span
                                 key={idx}
-                                className="inline-block px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-medium text-slate-700 dark:text-slate-300"
+                                className="inline-block px-2 py-0.5 rounded-md bg-surface-muted bg-surface-hover border border-border text-[10px] font-medium text-fg-muted"
                               >
                                 {tag}
                               </span>
                             ))}
                           </div>
                         ) : (
-                          <span className="text-[11px] text-slate-400 italic">{t('All Programs / General')}</span>
+                          <span className="text-[11px] text-fg-subtle italic">{t('All Programs / General')}</span>
                         )}
                       </td>
                       <td className="px-4 py-3 align-top whitespace-nowrap">
-                        <div className="font-mono font-bold text-slate-900 dark:text-white">
+                        <div className="font-mono font-bold text-fg">
                           {Number(item.amount || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}{' '}
                           <span className="text-[10px] font-semibold text-primary">{item.currency || 'BDT'}</span>
                         </div>
-                        <div className="text-[10px] text-slate-500 capitalize mt-0.5">
+                        <div className="text-[10px] text-fg-subtle capitalize mt-0.5">
                           {t(FREQUENCY_OPTIONS.find((f) => f.value === item.frequency)?.label || item.frequency)}
                         </div>
                       </td>
@@ -819,7 +819,7 @@ export default function EducationalExpensesPage() {
                           className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
                             item.status === 'active'
                               ? 'bg-primary/10 text-primary border border-primary/20'
-                              : 'bg-slate-100 dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700'
+                              : 'bg-surface-muted bg-surface-hover text-fg-subtle border border-border'
                           }`}
                         >
                           {t(item.status === 'active' ? 'Active' : 'Inactive')}
@@ -830,7 +830,7 @@ export default function EducationalExpensesPage() {
                           <button
                             type="button"
                             onClick={() => openEditForm(item)}
-                            className="px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 hover:border-primary text-slate-700 dark:text-slate-200 hover:text-primary font-medium cursor-pointer"
+                            className="px-2.5 py-1 rounded-md border border-border hover:border-primary text-fg-muted text-fg hover:text-primary font-medium cursor-pointer"
                           >
                             {t('Edit')}
                           </button>
@@ -839,7 +839,7 @@ export default function EducationalExpensesPage() {
                           <button
                             type="button"
                             onClick={() => setDeleteConfirmId(item.id)}
-                            className="px-2.5 py-1 rounded-md border border-secondary/30 hover:bg-secondary hover:text-white text-secondary font-medium cursor-pointer transition-colors"
+                            className="px-2.5 py-1 rounded-md border border-secondary/30 hover:bg-secondary hover:text-light text-secondary font-medium cursor-pointer transition-colors"
                           >
                             {t('Delete')}
                           </button>

@@ -273,8 +273,8 @@ export default function SystemManagementPage() {
     setLoadError(null);
     try {
       const [res, themesRes] = await Promise.all([
-        fetch(`${apiBase}/staff/panel/system`),
-        fetch('/api/marketing/themes').catch(() => null),
+        fetch(`${apiBase}/staff-panel/system`),
+        fetch(`${apiBase}/staff-panel/themes`).catch(() => null),
       ]);
       const data = await res.json().catch(() => ({}));
       const themesJson = themesRes ? await themesRes.json().catch(() => ({})) : {};
@@ -390,7 +390,7 @@ export default function SystemManagementPage() {
     }
     try {
       setSavingHierarchy(true);
-      const res = await fetch(`${apiBase}/staff/panel/academic-config`, {
+      const res = await fetch(`${apiBase}/staff-panel/academic-config`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(hierarchyConfig),
@@ -435,7 +435,7 @@ export default function SystemManagementPage() {
     }
     try {
       setSavingGeneral(true);
-      const res = await fetch(`${apiBase}/staff/panel/system`, {
+      const res = await fetch(`${apiBase}/staff-panel/system`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(profileForm),
@@ -476,23 +476,23 @@ export default function SystemManagementPage() {
 
   if (loadError && !systemData) {
     return (
-      <div className="w-full max-w-xl mx-auto my-10 bg-white dark:bg-slate-900 border border-secondary/30 rounded-xl p-6 text-center space-y-4 shadow-xs">
+      <div className="w-full max-w-xl mx-auto my-10 bg-surface border border-secondary/30 rounded-xl p-6 text-center space-y-4">
         <div className="inline-flex px-2.5 py-0.5 rounded text-[11px] font-semibold bg-secondary/10 text-secondary border border-secondary/25">
           {loadError.status === 403 ? 'Access Restricted' : 'System Load Error'}
         </div>
-        <h2 className="text-base font-bold text-slate-900 dark:text-white">
+        <h2 className="text-base font-bold text-fg">
           {__t("Unable to Load System & Architecture Studio")}</h2>
-        <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{loadError.message}</p>
+        <p className="text-xs text-fg-muted text-fg-subtle leading-relaxed">{loadError.message}</p>
         <div className="flex items-center justify-center gap-2 pt-2">
           <button
             type="button"
             onClick={loadSystemData}
-            className="px-4 py-2 rounded text-xs font-semibold bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 cursor-pointer"
+            className="px-4 py-2 rounded text-xs font-semibold bg-primary bg-surface text-light text-fg hover:opacity-90 cursor-pointer"
           >
             {__t("Retry")}</button>
           <Link
             href={domain ? `/${domain}/staff-panel` : '/staff-panel'}
-            className="px-4 py-2 rounded text-xs font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+            className="px-4 py-2 rounded text-xs font-semibold border border-border text-fg-muted hover:bg-bg-subtle hover:bg-surface-hover"
           >
             {__t("Back to Dashboard")}</Link>
         </div>
@@ -508,7 +508,7 @@ export default function SystemManagementPage() {
   return (
     <div className="w-full space-y-4">
       {toastMessage && (
-        <div className="p-3.5 rounded text-xs bg-primary/10 border border-primary/25 text-primary flex items-center justify-between shadow-xs">
+        <div className="p-3.5 rounded text-xs bg-primary/10 border border-primary/25 text-primary flex items-center justify-between">
           <span className="font-medium">{toastMessage}</span>
           <button onClick={() => setToastMessage(null)} className="text-[10px] font-mono cursor-pointer hover:underline">
             {__t("DISMISS")}</button>
@@ -516,22 +516,22 @@ export default function SystemManagementPage() {
       )}
 
       {toastError && (
-        <div className="p-3.5 rounded text-xs bg-secondary/10 border border-secondary/25 text-secondary flex items-center justify-between shadow-xs">
+        <div className="p-3.5 rounded text-xs bg-secondary/10 border border-secondary/25 text-secondary flex items-center justify-between">
           <span className="font-medium">{toastError}</span>
           <button onClick={() => setToastError(null)} className="text-[10px] font-mono cursor-pointer hover:underline">
             {__t("DISMISS")}</button>
         </div>
       )}
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs">
+      <div className="bg-surface border border-border rounded p-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-lg bg-slate-900 dark:bg-slate-800 text-white flex items-center justify-center font-bold text-lg font-mono">
+            <div className="w-12 h-12 rounded-lg bg-primary bg-surface-hover text-light flex items-center justify-center font-bold text-lg font-mono">
               {website.name ? website.name.substring(0, 2).toUpperCase() : 'SI'}
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                <h2 className="text-base font-bold text-fg">
                   {website.name || 'Institution Portal'}
                 </h2>
                 <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/25">
@@ -542,10 +542,10 @@ export default function SystemManagementPage() {
                     {__t("Maintenance Mode")}</span>
                 )}
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                {__t("Slug")}{":"}{' '}<span className="font-mono text-slate-700 dark:text-slate-300">{website.slug}</span> {"| "}{__t("Subdomain")}{":"}{' '}
-                <span className="font-mono text-slate-700 dark:text-slate-300">{website.subdomain || website.slug}</span> {"| "}{__t("Plan")}{":"}{' '}
-                <span className="font-semibold text-slate-700 dark:text-slate-300">{website.package_name || 'Standard'}</span>
+              <p className="text-xs text-fg-subtle mt-0.5">
+                {__t("Slug")}{":"}{' '}<span className="font-mono text-fg-muted">{website.slug}</span> {"| "}{__t("Subdomain")}{":"}{' '}
+                <span className="font-mono text-fg-muted">{website.subdomain || website.slug}</span> {"| "}{__t("Plan")}{":"}{' '}
+                <span className="font-semibold text-fg-muted">{website.package_name || 'Standard'}</span>
               </p>
             </div>
           </div>
@@ -554,14 +554,14 @@ export default function SystemManagementPage() {
             <button
               type="button"
               onClick={loadSystemData}
-              className="px-3 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer"
+              className="px-3 py-1.5 rounded text-xs border border-border text-fg-muted hover:bg-bg-subtle hover:bg-surface-hover transition cursor-pointer"
             >
               {__t("Refresh Data")}</button>
           </div>
         </div>
       </div>
 
-      <div className="flex items-center gap-1 border-b border-slate-200 dark:border-slate-800 overflow-x-auto pb-px">
+      <div className="flex items-center gap-1 border-b border-border overflow-x-auto pb-px">
         {[
           { id: 'hierarchy', label: 'Academic Hierarchy' },
           { id: 'general', label: 'Institutional Profile' },
@@ -576,8 +576,8 @@ export default function SystemManagementPage() {
             onClick={() => setActiveTab(tab.id)}
             className={`px-3.5 py-2 font-medium text-xs border-b-2 whitespace-nowrap transition-colors cursor-pointer ${
               activeTab === tab.id
-                ? 'border-slate-900 dark:border-white text-slate-900 dark:text-white bg-white dark:bg-slate-900 font-semibold'
-                : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700'
+                ? 'border-border border-fg text-fg bg-surface font-semibold'
+                : 'border-transparent text-fg-subtle hover:text-fg hover:border-border-hover'
             }`}
           >
             {tab.label}
@@ -592,19 +592,19 @@ export default function SystemManagementPage() {
               {__t("View-only mode: Your staff permissions do not allow modifying Academic Hierarchy settings.")}</div>
           )}
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 shadow-2xs space-y-4">
-            <div className="border-b border-slate-100 dark:border-slate-800 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="bg-surface border border-border rounded p-5 space-y-4">
+            <div className="border-b border-border pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                <h3 className="text-sm font-bold text-fg">
                   {__t("Modular Student Management Architecture")}</h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-xs text-fg-subtle mt-0.5">
                   {__t("Choose the academic hierarchy model that matches your institution's workflow. Forms, admissions, and student rosters automatically adapt to your chosen model.")}</p>
               </div>
               <button
                 type="button"
                 onClick={handleSaveHierarchy}
                 disabled={savingHierarchy || !canEditAcademic}
-                className="px-4 py-2 rounded text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer self-start sm:self-center shrink-0"
+                className="px-4 py-2 rounded text-xs font-semibold bg-primary hover:bg-primary-dark text-light transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer self-start sm:self-center shrink-0"
               >
                 {savingHierarchy ? 'Saving Architecture...' : !canEditAcademic ? 'View Only Access' : 'Save Architecture Preset'}
               </button>
@@ -619,39 +619,39 @@ export default function SystemManagementPage() {
                     onClick={() => handleSelectPreset(preset)}
                     className={`p-4 rounded-lg border-2 transition-all flex flex-col justify-between ${
                       canEditAcademic ? 'cursor-pointer' : 'cursor-not-allowed opacity-80'
-                    } ${
+                    }${
                       isSelected
-                        ? 'border-blue-600 bg-blue-50/30 dark:bg-blue-950/20 shadow-xs'
-                        : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900'
+                        ? 'border-primary bg-primary-soft'
+                        : 'border-border hover:border-border-hover bg-surface'
                     }`}
                   >
                     <div>
                       <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-fg-subtle">
                           {preset.subtitle}
                         </span>
                         {isSelected && (
-                          <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-600 text-white">
+                          <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-primary text-light">
                             {__t("ACTIVE")}</span>
                         )}
                       </div>
-                      <h4 className="text-sm font-bold text-slate-900 dark:text-white">{preset.title}</h4>
-                      <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
+                      <h4 className="text-sm font-bold text-fg">{preset.title}</h4>
+                      <p className="text-xs text-fg-muted text-fg-subtle mt-1 leading-relaxed">
                         {preset.description}
                       </p>
                     </div>
 
-                    <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
-                      <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">
+                    <div className="mt-4 pt-3 border-t border-border">
+                      <p className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider mb-1.5">
                         {__t("Data Flow Hierarchy")}</p>
                       <div className="flex items-center gap-1.5 flex-wrap">
                         {preset.path.map((node, nIdx) => (
                           <React.Fragment key={nIdx}>
-                            <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[11px] font-medium font-mono">
+                            <span className="px-2 py-0.5 rounded bg-surface-muted bg-surface-hover text-fg-muted text-[11px] font-medium font-mono">
                               {node}
                             </span>
                             {nIdx < preset.path.length - 1 && (
-                              <span className="text-slate-400 text-xs font-bold">&gt;</span>
+                              <span className="text-fg-subtle text-xs font-bold">&gt;</span>
                             )}
                           </React.Fragment>
                         ))}
@@ -667,37 +667,37 @@ export default function SystemManagementPage() {
                 onClick={() => handleSelectPreset(HIERARCHY_PRESETS.find((p) => p.type === 'CUSTOM'))}
                 className={`p-4 rounded-lg border-2 transition-all ${
                   canEditAcademic ? 'cursor-pointer' : 'cursor-not-allowed opacity-80'
-                } ${
+                }${
                   hierarchyConfig.hierarchy_type === 'CUSTOM'
-                    ? 'border-blue-600 bg-blue-50/20 dark:bg-blue-950/20'
-                    : 'border-dashed border-slate-300 dark:border-slate-700 hover:border-slate-400 bg-slate-50/50 dark:bg-slate-800/40'
+                    ? 'border-primary bg-primary-soft'
+                    : 'border-dashed border-border hover:border-border-hover bg-surface-hover'
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <div>
                     <div className="flex items-center gap-2">
-                      <h4 className="text-xs font-bold text-slate-900 dark:text-white">{__t("Custom Toggle Mode")}</h4>
+                      <h4 className="text-xs font-bold text-fg">{__t("Custom Toggle Mode")}</h4>
                       {hierarchyConfig.hierarchy_type === 'CUSTOM' && (
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-600 text-white">
+                        <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-primary text-light">
                           {__t("ACTIVE")}</span>
                       )}
                     </div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    <p className="text-xs text-fg-subtle mt-0.5">
                       {__t("Enable or disable individual academic dimensions and designate which are mandatory during registrations.")}</p>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-4">
+            <div className="pt-4 border-t border-border space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <h4 className="text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider">
+                  <h4 className="text-xs font-semibold text-fg uppercase tracking-wider">
                     {__t("Hierarchy Dimensions, Primary Point & Mandatory Rules")}</h4>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  <p className="text-[11px] text-fg-subtle mt-0.5">
                     {__t("Select active academic dimensions and designate one enabled dimension as the institution's Primary Point.")}</p>
                 </div>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-[11px] font-medium shrink-0">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-primary-soft border border-primary-border text-primary text-[11px] font-medium shrink-0">
                   <span>{__t("Primary Point")}{":"}</span>
                   <span className="font-semibold">
                     {hierarchyConfig.labels?.[hierarchyConfig.primary_col] || hierarchyConfig.primary_col || 'Class'}
@@ -716,17 +716,17 @@ export default function SystemManagementPage() {
                       key={dim.key}
                       className={`p-3 rounded border transition-colors space-y-2.5 ${
                         isPrimary
-                          ? 'border-blue-500 bg-blue-50/30 dark:bg-blue-950/20 ring-1 ring-blue-500/20'
+                          ? 'border-primary-border bg-primary-soft ring-1 ring-primary'
                           : isUsed
-                          ? 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900'
-                          : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 opacity-75'
+                          ? 'border-border bg-surface'
+                          : 'border-border bg-surface-hover opacity-75'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-1.5 min-w-0">
-                          <span className="text-xs font-semibold text-slate-800 dark:text-white truncate">{customLabel}</span>
+                          <span className="text-xs font-semibold text-fg truncate">{customLabel}</span>
                           {isPrimary && (
-                            <span className="px-1.5 py-0.5 rounded bg-blue-600 text-white text-[9px] font-medium uppercase shrink-0">
+                            <span className="px-1.5 py-0.5 rounded bg-primary text-light text-[9px] font-medium uppercase shrink-0">
                               {__t("Primary")}</span>
                           )}
                         </div>
@@ -736,12 +736,12 @@ export default function SystemManagementPage() {
                           disabled={!canEditAcademic}
                           checked={isUsed}
                           onChange={() => handleToggleHierarchyField(dim.useKey)}
-                          className="rounded text-blue-600 w-4 h-4 cursor-pointer disabled:opacity-40"
+                          className="rounded text-primary w-4 h-4 cursor-pointer disabled:opacity-40"
                         />
                       </div>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400">{dim.desc}</p>
-                      <div className="pt-1 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
-                        <label className="flex items-center gap-2 text-[11px] text-slate-700 dark:text-slate-300 cursor-pointer">
+                      <p className="text-[11px] text-fg-subtle">{dim.desc}</p>
+                      <div className="pt-1 border-t border-border space-y-1.5">
+                        <label className="flex items-center gap-2 text-[11px] text-fg-muted cursor-pointer">
                           <input
                             type="radio"
                             name="primary_col"
@@ -749,19 +749,19 @@ export default function SystemManagementPage() {
                             disabled={!canEditAcademic}
                             checked={isPrimary}
                             onChange={() => handleSetPrimaryDimension(dim.key)}
-                            className="text-blue-600 w-3.5 h-3.5 cursor-pointer disabled:opacity-40"
+                            className="text-primary w-3.5 h-3.5 cursor-pointer disabled:opacity-40"
                           />
-                          <span className={isPrimary ? 'text-blue-700 dark:text-blue-300 font-medium' : ''}>
+                          <span className={isPrimary ? 'text-primary font-medium' : ''}>
                             {__t("Primary Point")}</span>
                         </label>
-                        <label className="flex items-center gap-2 text-[11px] text-slate-600 dark:text-slate-400 cursor-pointer">
+                        <label className="flex items-center gap-2 text-[11px] text-fg-muted text-fg-subtle cursor-pointer">
                           <input
                             type="checkbox"
                             aria-label={`Require ${dim.title}`}
                             disabled={!canEditAcademic || !isUsed || isPrimary}
                             checked={isRequired || isPrimary}
                             onChange={() => handleToggleHierarchyField(dim.reqKey)}
-                            className="rounded text-blue-600 w-3.5 h-3.5 cursor-pointer disabled:opacity-40"
+                            className="rounded text-primary w-3.5 h-3.5 cursor-pointer disabled:opacity-40"
                           />
                           <span>{isPrimary ? 'Required (Primary)' : 'Required Field'}</span>
                         </label>
@@ -772,25 +772,25 @@ export default function SystemManagementPage() {
               </div>
             </div>
 
-            <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
+            <div className="pt-4 border-t border-border space-y-3">
               <div>
-                <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                <h4 className="text-xs font-bold text-fg uppercase tracking-wider">
                   {__t("Custom Academic Terminology")}</h4>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-xs text-fg-subtle mt-0.5">
                   {__t("Customize the labels displayed across the staff panel, student portal, and admission forms.")}</p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                 {(['department', 'session', 'semester', 'class', 'section'] as const).map((fieldKey) => (
                   <div key={fieldKey}>
-                    <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1 capitalize">
+                    <label className="block text-[11px] font-semibold text-fg-muted mb-1 capitalize">
                       {fieldKey} {__t("Label")}</label>
                     <input
                       type="text"
                       disabled={!canEditAcademic}
                       value={hierarchyConfig.labels[fieldKey]}
                       onChange={(e) => handleLabelChange(fieldKey, e.target.value)}
-                      className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden disabled:opacity-60"
+                      className="w-full text-xs px-3 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden disabled:opacity-60"
                     />
                   </div>
                 ))}
@@ -801,7 +801,7 @@ export default function SystemManagementPage() {
                   type="button"
                   onClick={handleSaveHierarchy}
                   disabled={savingHierarchy || !canEditAcademic}
-                  className="px-5 py-2 rounded text-xs font-semibold bg-slate-900 dark:bg-white dark:text-slate-900 hover:opacity-90 text-white transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                  className="px-5 py-2 rounded text-xs font-semibold bg-primary bg-surface text-fg hover:opacity-90 text-light transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                 >
                   {savingHierarchy ? 'Saving Changes...' : !canEditAcademic ? 'View Only Access' : 'Save Hierarchy & Labels'}
                 </button>
@@ -818,18 +818,18 @@ export default function SystemManagementPage() {
               {__t("View-only mode: Your staff permissions do not allow modifying Institutional Profile settings.")}</div>
           )}
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 shadow-2xs space-y-4">
-            <div className="border-b border-slate-100 dark:border-slate-800 pb-3 flex items-center justify-between gap-2">
+          <div className="bg-surface border border-border rounded p-5 space-y-4">
+            <div className="border-b border-border pb-3 flex items-center justify-between gap-2">
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">{__t("Institutional Identity & Contact")}</h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                <h3 className="text-sm font-bold text-fg">{__t("Institutional Identity & Contact")}</h3>
+                <p className="text-xs text-fg-subtle mt-0.5">
                   {__t("Official accreditation, address, and profile data displayed on the institutional site and receipts.")}</p>
               </div>
               <button
                 type="button"
                 onClick={handleSaveProfile}
                 disabled={savingGeneral || !canEditSystem}
-                className="px-4 py-2 rounded text-xs font-semibold bg-primary hover:bg-primary-dark text-white transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shrink-0"
+                className="px-4 py-2 rounded text-xs font-semibold bg-primary hover:bg-primary-dark text-light transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shrink-0"
               >
                 {savingGeneral ? 'Saving Profile...' : !canEditSystem ? 'View Only Access' : 'Save Profile Changes'}
               </button>
@@ -837,7 +837,7 @@ export default function SystemManagementPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-[11px] font-semibold text-fg-muted mb-1">
                   {__t("Institution Name")}{' '}<span className="text-secondary">*</span>
                 </label>
                 <input
@@ -846,19 +846,19 @@ export default function SystemManagementPage() {
                   disabled={!canEditSystem}
                   value={profileForm.name}
                   onChange={handleProfileChange}
-                  className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden disabled:opacity-60"
+                  className="w-full text-xs px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden disabled:opacity-60"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-[11px] font-semibold text-fg-muted mb-1">
                   {__t("Institution Category")}</label>
                 <select
                   name="institution_type"
                   disabled={!canEditSystem}
                   value={profileForm.institution_type}
                   onChange={handleProfileChange}
-                  className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden cursor-pointer disabled:opacity-60"
+                  className="w-full text-xs px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden cursor-pointer disabled:opacity-60"
                 >
                   {INSTITUTION_TYPES.map((t) => (
                     <option key={t.value} value={t.value}>
@@ -869,7 +869,7 @@ export default function SystemManagementPage() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-[11px] font-semibold text-fg-muted mb-1">
                   {__t("EIIN / Accreditation Code")}</label>
                 <input
                   type="text"
@@ -877,19 +877,19 @@ export default function SystemManagementPage() {
                   disabled={!canEditSystem}
                   value={profileForm.eiin_number}
                   onChange={handleProfileChange}
-                  className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden disabled:opacity-60"
+                  className="w-full text-xs px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden disabled:opacity-60"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-[11px] font-semibold text-fg-muted mb-1">
                   {__t("Accounting & Fees Currency")}</label>
                 <select
                   name="currency"
                   disabled={!canEditSystem}
                   value={profileForm.currency}
                   onChange={handleProfileChange}
-                  className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden cursor-pointer disabled:opacity-60"
+                  className="w-full text-xs px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden cursor-pointer disabled:opacity-60"
                 >
                   {CURRENCIES.map((c) => (
                     <option key={c.code} value={c.code}>
@@ -900,7 +900,7 @@ export default function SystemManagementPage() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-[11px] font-semibold text-fg-muted mb-1">
                   {__t("Contact Email")}</label>
                 <input
                   type="email"
@@ -908,12 +908,12 @@ export default function SystemManagementPage() {
                   disabled={!canEditSystem}
                   value={profileForm.contact_email}
                   onChange={handleProfileChange}
-                  className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden disabled:opacity-60"
+                  className="w-full text-xs px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden disabled:opacity-60"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-[11px] font-semibold text-fg-muted mb-1">
                   {__t("Contact Phone")}</label>
                 <input
                   type="text"
@@ -921,13 +921,13 @@ export default function SystemManagementPage() {
                   disabled={!canEditSystem}
                   value={profileForm.contact_phone}
                   onChange={handleProfileChange}
-                  className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden disabled:opacity-60"
+                  className="w-full text-xs px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden disabled:opacity-60"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-[11px] font-semibold text-fg-muted mb-1">
                 {__t("Campus Physical Address")}</label>
               <textarea
                 name="address"
@@ -935,12 +935,12 @@ export default function SystemManagementPage() {
                 disabled={!canEditSystem}
                 value={profileForm.address}
                 onChange={handleProfileChange}
-                className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden disabled:opacity-60"
+                className="w-full text-xs px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden disabled:opacity-60"
               />
             </div>
 
-            <div className="pt-3 border-t border-slate-100 dark:border-slate-800">
-              <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider mb-2">
+            <div className="pt-3 border-t border-border">
+              <h4 className="text-xs font-bold text-fg uppercase tracking-wider mb-2">
                 {__t("Social Media Channels")}</h4>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
                 {[
@@ -951,14 +951,14 @@ export default function SystemManagementPage() {
                   { name: 'linkedin_url', label: 'LinkedIn URL' },
                 ].map((social) => (
                   <div key={social.name}>
-                    <label className="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">{social.label}</label>
+                    <label className="block text-[11px] text-fg-muted text-fg-subtle mb-1">{social.label}</label>
                     <input
                       type="text"
                       name={social.name}
                       disabled={!canEditSystem}
                       value={profileForm[social.name]}
                       onChange={handleProfileChange}
-                      className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden disabled:opacity-60"
+                      className="w-full text-xs px-3 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden disabled:opacity-60"
                     />
                   </div>
                 ))}
@@ -970,7 +970,7 @@ export default function SystemManagementPage() {
                 type="button"
                 onClick={handleSaveProfile}
                 disabled={savingGeneral || !canEditSystem}
-                className="px-5 py-2 rounded text-xs font-semibold bg-slate-900 dark:bg-white dark:text-slate-900 hover:opacity-90 text-white transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                className="px-5 py-2 rounded text-xs font-semibold bg-primary bg-surface text-fg hover:opacity-90 text-light transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
                 {savingGeneral ? 'Saving Changes...' : !canEditSystem ? 'View Only Access' : 'Save Profile'}
               </button>
@@ -981,56 +981,56 @@ export default function SystemManagementPage() {
 
       {activeTab === 'domains' && (
         <div className="space-y-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 shadow-2xs space-y-4">
-            <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">{__t("Institutional Domains & Routing")}</h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <div className="bg-surface border border-border rounded p-5 space-y-4">
+            <div className="border-b border-border pb-3">
+              <h3 className="text-sm font-bold text-fg">{__t("Institutional Domains & Routing")}</h3>
+              <p className="text-xs text-fg-subtle mt-0.5">
                 {__t("The primary hostnames assigned to your institutional campus.")}</p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 space-y-2">
+              <div className="p-4 rounded-lg border border-border bg-surface-hover space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase text-slate-400">{__t("Default Subdomain")}</span>
+                  <span className="text-[10px] font-bold uppercase text-fg-subtle">{__t("Default Subdomain")}</span>
                   <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-primary/15 text-primary">
                     {__t("ROUTING ACTIVE")}</span>
                 </div>
-                <p className="text-sm font-mono font-bold text-slate-900 dark:text-white">
+                <p className="text-sm font-mono font-bold text-fg">
                   {website.subdomain || website.slug}
                 </p>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-fg-subtle">
                   {__t("Built-in institutional root access for this campus.")}</p>
               </div>
 
-              <div className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 space-y-2">
+              <div className="p-4 rounded-lg border border-border bg-surface-hover space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase text-slate-400">{__t("Custom Domain")}</span>
+                  <span className="text-[10px] font-bold uppercase text-fg-subtle">{__t("Custom Domain")}</span>
                   <span
                     className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                       website.custom_domain
-                        ? 'bg-blue-100 dark:bg-blue-950/50 text-blue-800 dark:text-blue-300'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                        ? 'bg-primary-soft text-primary'
+                        : 'bg-surface-muted bg-surface-hover text-fg-muted text-fg-subtle'
                     }`}
                   >
                     {website.custom_domain ? 'CONFIGURED' : 'UNASSIGNED'}
                   </span>
                 </div>
-                <p className="text-sm font-mono font-bold text-slate-900 dark:text-white">
+                <p className="text-sm font-mono font-bold text-fg">
                   {website.custom_domain || 'None (Using Subdomain)'}
                 </p>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-fg-subtle">
                   {__t("CNAME pointer configured at institutional DNS registrar.")}</p>
               </div>
             </div>
 
             {domains.length > 0 && (
               <div className="pt-2">
-                <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider mb-2">
+                <h4 className="text-xs font-bold text-fg uppercase tracking-wider mb-2">
                   Registered Domain Records ({domains.length})
                 </h4>
-                <div className="border border-slate-200 dark:border-slate-800 rounded overflow-hidden">
+                <div className="border border-border rounded overflow-hidden">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-500 font-semibold uppercase text-[10px]">
+                    <thead className="bg-surface-hover border-b border-border text-fg-subtle font-semibold uppercase text-[10px]">
                       <tr>
                         <th className="py-2.5 px-3">{__t("Domain")}</th>
                         <th className="py-2.5 px-3">{__t("Type")}</th>
@@ -1038,14 +1038,14 @@ export default function SystemManagementPage() {
                         <th className="py-2.5 px-3">{__t("Verified")}</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    <tbody className="divide-y divide-border">
                       {domains.map((d: any) => (
-                        <tr key={d.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
-                          <td className="py-2.5 px-3 font-mono font-semibold text-slate-800 dark:text-white">
+                        <tr key={d.id} className="hover:bg-bg-subtle hover:bg-surface-hover">
+                          <td className="py-2.5 px-3 font-mono font-semibold text-fg">
                             {d.domain}
                           </td>
-                          <td className="py-2.5 px-3 text-slate-600 dark:text-slate-400">{d.domain_type}</td>
-                          <td className="py-2.5 px-3 text-slate-600 dark:text-slate-300">{d.is_primary ? 'Yes' : 'No'}</td>
+                          <td className="py-2.5 px-3 text-fg-muted text-fg-subtle">{d.domain_type}</td>
+                          <td className="py-2.5 px-3 text-fg-muted">{d.is_primary ? 'Yes' : 'No'}</td>
                           <td className="py-2.5 px-3">
                             <span
                               className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
@@ -1075,26 +1075,26 @@ export default function SystemManagementPage() {
               {__t("View-only mode: Your staff permissions do not allow modifying Appearance or Maintenance settings.")}</div>
           )}
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 shadow-2xs space-y-4">
-            <div className="border-b border-slate-100 dark:border-slate-800 pb-3 flex items-center justify-between gap-2">
+          <div className="bg-surface border border-border rounded p-5 space-y-4">
+            <div className="border-b border-border pb-3 flex items-center justify-between gap-2">
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                <h3 className="text-sm font-bold text-fg">
                   {__t("Appearance, Colors & Maintenance")}</h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-xs text-fg-subtle mt-0.5">
                   {__t("Customize institution brand identity, color themes, logo/favicon, and public availability mode.")}</p>
               </div>
               <button
                 type="button"
                 onClick={handleSaveProfile}
                 disabled={savingGeneral || !canEditSystem}
-                className="px-4 py-2 rounded text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shrink-0"
+                className="px-4 py-2 rounded text-xs font-semibold bg-primary hover:bg-primary-dark text-light transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shrink-0"
               >
                 {savingGeneral ? 'Saving...' : !canEditSystem ? 'View Only Access' : 'Save Appearance'}
               </button>
             </div>
 
             <div className="space-y-3">
-              <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+              <label className="block text-[11px] font-semibold text-fg-muted">
                 {__t("Primary Brand Accent Color")}</label>
               <div className="flex flex-wrap items-center gap-2">
                 {PRESET_COLORS.map((color) => (
@@ -1105,8 +1105,8 @@ export default function SystemManagementPage() {
                     onClick={() => setProfileForm((prev: any) => ({ ...prev, primary_color: color.hex }))}
                     className={`flex items-center gap-2 px-3 py-1.5 rounded border text-xs cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${
                       profileForm.primary_color === color.hex
-                        ? 'border-slate-900 dark:border-white font-bold bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white'
-                        : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 text-slate-700 dark:text-slate-300'
+                        ? 'border-border border-fg font-bold bg-surface-hover text-fg'
+                        : 'border-border hover:border-border-hover text-fg-muted'
                     }`}
                   >
                     <span className="w-3.5 h-3.5 rounded-full" style={{ backgroundColor: color.hex }} />
@@ -1117,7 +1117,7 @@ export default function SystemManagementPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-[11px] font-semibold text-fg-muted mb-1">
                     {__t("Primary Color Hex")}</label>
                   <div className="flex items-center gap-2">
                     <input
@@ -1125,7 +1125,7 @@ export default function SystemManagementPage() {
                       disabled={!canEditSystem}
                       value={/^#[0-9a-fA-F]{6}$/.test(profileForm.primary_color) ? profileForm.primary_color : '#1e40af'}
                       onChange={(e) => setProfileForm((prev: any) => ({ ...prev, primary_color: e.target.value }))}
-                      className="h-8 w-9 rounded border border-slate-300 dark:border-slate-700 bg-transparent cursor-pointer disabled:opacity-60"
+                      className="h-8 w-9 rounded border border-border bg-transparent cursor-pointer disabled:opacity-60"
                     />
                     <input
                       type="text"
@@ -1133,13 +1133,13 @@ export default function SystemManagementPage() {
                       disabled={!canEditSystem}
                       value={profileForm.primary_color}
                       onChange={handleProfileChange}
-                      className="w-full font-mono text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden disabled:opacity-60"
+                      className="w-full font-mono text-xs px-3 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden disabled:opacity-60"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-[11px] font-semibold text-fg-muted mb-1">
                     {__t("Secondary Color Hex")}</label>
                   <div className="flex items-center gap-2">
                     <input
@@ -1147,7 +1147,7 @@ export default function SystemManagementPage() {
                       disabled={!canEditSystem}
                       value={/^#[0-9a-fA-F]{6}$/.test(profileForm.secondary_color) ? profileForm.secondary_color : '#0ea5e9'}
                       onChange={(e) => setProfileForm((prev: any) => ({ ...prev, secondary_color: e.target.value }))}
-                      className="h-8 w-9 rounded border border-slate-300 dark:border-slate-700 bg-transparent cursor-pointer disabled:opacity-60"
+                      className="h-8 w-9 rounded border border-border bg-transparent cursor-pointer disabled:opacity-60"
                     />
                     <input
                       type="text"
@@ -1155,20 +1155,20 @@ export default function SystemManagementPage() {
                       disabled={!canEditSystem}
                       value={profileForm.secondary_color}
                       onChange={handleProfileChange}
-                      className="w-full font-mono text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden disabled:opacity-60"
+                      className="w-full font-mono text-xs px-3 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden disabled:opacity-60"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-[11px] font-semibold text-fg-muted mb-1">
                     {__t("Website Theme")}</label>
                   <select
                     name="theme_id"
                     disabled={!canEditSystem}
                     value={profileForm.theme_id || ''}
                     onChange={handleProfileChange}
-                    className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden cursor-pointer disabled:opacity-60"
+                    className="w-full text-xs px-3 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden cursor-pointer disabled:opacity-60"
                   >
                     <option value="">{__t("Select Website Theme")}</option>
                     {availableThemes.map((thm: any) => (
@@ -1182,14 +1182,14 @@ export default function SystemManagementPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-[11px] font-semibold text-fg-muted mb-1">
                     {__t("Default Website Language")}</label>
                   <select
                     name="default_language"
                     disabled={!canEditSystem}
                     value={profileForm.default_language || 'en'}
                     onChange={handleProfileChange}
-                    className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden cursor-pointer disabled:opacity-60"
+                    className="w-full text-xs px-3 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden cursor-pointer disabled:opacity-60"
                   >
                     {SUPPORTED_LANGUAGES.map((lang) => (
                       <option key={lang.code} value={lang.code}>
@@ -1200,14 +1200,14 @@ export default function SystemManagementPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-[11px] font-semibold text-fg-muted mb-1">
                     {__t("Body Font Family")}</label>
                   <select
                     name="font_family"
                     disabled={!canEditSystem}
                     value={profileForm.font_family || 'Inter'}
                     onChange={handleProfileChange}
-                    className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden cursor-pointer disabled:opacity-60"
+                    className="w-full text-xs px-3 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden cursor-pointer disabled:opacity-60"
                   >
                     {WEBSITE_FONT_OPTIONS.map((f) => (
                       <option key={f.value} value={f.value}>
@@ -1218,14 +1218,14 @@ export default function SystemManagementPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-[11px] font-semibold text-fg-muted mb-1">
                     {__t("Heading Font Family")}</label>
                   <select
                     name="heading_font"
                     disabled={!canEditSystem}
                     value={profileForm.heading_font || 'Inter'}
                     onChange={handleProfileChange}
-                    className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden cursor-pointer disabled:opacity-60"
+                    className="w-full text-xs px-3 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden cursor-pointer disabled:opacity-60"
                   >
                     {WEBSITE_FONT_OPTIONS.map((f) => (
                       <option key={f.value} value={f.value}>
@@ -1238,7 +1238,7 @@ export default function SystemManagementPage() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-[11px] font-semibold text-fg-muted mb-1">
                     {__t("Logo URL")}</label>
                   <input
                     type="text"
@@ -1247,12 +1247,12 @@ export default function SystemManagementPage() {
                     placeholder={__t("https://...")}
                     value={profileForm.logo}
                     onChange={handleProfileChange}
-                    className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden disabled:opacity-60"
+                    className="w-full text-xs px-3 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden disabled:opacity-60"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-[11px] font-semibold text-fg-muted mb-1">
                     {__t("Favicon URL")}</label>
                   <input
                     type="text"
@@ -1261,16 +1261,16 @@ export default function SystemManagementPage() {
                     placeholder={__t("https://...")}
                     value={profileForm.favicon}
                     onChange={handleProfileChange}
-                    className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden disabled:opacity-60"
+                    className="w-full text-xs px-3 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden disabled:opacity-60"
                   />
                 </div>
               </div>
             </div>
 
-            <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
-              <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+            <div className="pt-4 border-t border-border space-y-3">
+              <h4 className="text-xs font-bold text-fg uppercase tracking-wider">
                 {__t("Platform Maintenance Mode")}</h4>
-              <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-slate-800 dark:text-slate-200">
+              <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-fg">
                 <input
                   type="checkbox"
                   name="is_maintenance_mode"
@@ -1283,7 +1283,7 @@ export default function SystemManagementPage() {
               </label>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-[11px] font-semibold text-fg-muted mb-1">
                   {__t("Maintenance Notice for Visitors")}</label>
                 <textarea
                   name="maintenance_message"
@@ -1291,7 +1291,7 @@ export default function SystemManagementPage() {
                   disabled={!canEditSystem}
                   value={profileForm.maintenance_message}
                   onChange={handleProfileChange}
-                  className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden disabled:opacity-60"
+                  className="w-full text-xs px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden disabled:opacity-60"
                 />
               </div>
             </div>
@@ -1301,7 +1301,7 @@ export default function SystemManagementPage() {
                 type="button"
                 onClick={handleSaveProfile}
                 disabled={savingGeneral || !canEditSystem}
-                className="px-5 py-2 rounded text-xs font-semibold bg-slate-900 dark:bg-white dark:text-slate-900 hover:opacity-90 text-white transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                className="px-5 py-2 rounded text-xs font-semibold bg-primary bg-surface text-fg hover:opacity-90 text-light transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
                 {savingGeneral ? 'Saving Changes...' : !canEditSystem ? 'View Only Access' : 'Save Appearance & Mode'}
               </button>
@@ -1312,12 +1312,12 @@ export default function SystemManagementPage() {
 
       {activeTab === 'modules' && (
         <div className="space-y-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 shadow-2xs space-y-4">
-            <div className="border-b border-slate-100 dark:border-slate-800 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="bg-surface border border-border rounded p-5 space-y-4">
+            <div className="border-b border-border pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                <h3 className="text-sm font-bold text-fg">
                   {__t("Subscribed Package & Enabled Modules")}</h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-xs text-fg-subtle mt-0.5">
                   {__t("Plan boundaries and accessible feature scopes available to your institution.")}</p>
               </div>
               <div className="flex items-center gap-2 self-start sm:self-auto">
@@ -1334,55 +1334,55 @@ export default function SystemManagementPage() {
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-              <div className="p-3 rounded border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
-                <span className="text-[10px] font-bold text-slate-400 uppercase">{__t("Active Students")}</span>
-                <p className="text-base font-bold font-mono text-slate-900 dark:text-white mt-0.5">
+              <div className="p-3 rounded border border-border bg-surface-hover">
+                <span className="text-[10px] font-bold text-fg-subtle uppercase">{__t("Active Students")}</span>
+                <p className="text-base font-bold font-mono text-fg mt-0.5">
                   {website.headcount ? `${website.headcount.activeStudents} / ${website.headcount.maxStudents}` : (website.package_max_students ?? 'Unlimited')}
                 </p>
               </div>
 
-              <div className="p-3 rounded border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
-                <span className="text-[10px] font-bold text-slate-400 uppercase">{__t("Teachers")}</span>
-                <p className="text-base font-bold font-mono text-slate-900 dark:text-white mt-0.5">
+              <div className="p-3 rounded border border-border bg-surface-hover">
+                <span className="text-[10px] font-bold text-fg-subtle uppercase">{__t("Teachers")}</span>
+                <p className="text-base font-bold font-mono text-fg mt-0.5">
                   {website.headcount ? `${website.headcount.activeTeachers} / ${website.headcount.maxTeachers}` : (website.package_max_teachers ?? 'Unlimited')}
                 </p>
               </div>
 
-              <div className="p-3 rounded border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
-                <span className="text-[10px] font-bold text-slate-400 uppercase">{__t("Staff")}</span>
-                <p className="text-base font-bold font-mono text-slate-900 dark:text-white mt-0.5">
+              <div className="p-3 rounded border border-border bg-surface-hover">
+                <span className="text-[10px] font-bold text-fg-subtle uppercase">{__t("Staff")}</span>
+                <p className="text-base font-bold font-mono text-fg mt-0.5">
                   {website.headcount ? `${website.headcount.activeStaff} / ${website.headcount.maxStaff}` : (website.package_max_staff ?? 'Unlimited')}
                 </p>
               </div>
 
-              <div className="p-3 rounded border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
-                <span className="text-[10px] font-bold text-slate-400 uppercase">{__t("Officers")}</span>
-                <p className="text-base font-bold font-mono text-slate-900 dark:text-white mt-0.5">
+              <div className="p-3 rounded border border-border bg-surface-hover">
+                <span className="text-[10px] font-bold text-fg-subtle uppercase">{__t("Officers")}</span>
+                <p className="text-base font-bold font-mono text-fg mt-0.5">
                   {website.headcount ? `${website.headcount.activeOfficers} / ${website.headcount.maxOfficers}` : (website.package_max_officers ?? '10')}
                 </p>
               </div>
 
-              <div className="p-3 rounded border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
-                <span className="text-[10px] font-bold text-slate-400 uppercase">{__t("Storage Limit")}</span>
-                <p className="text-base font-bold font-mono text-slate-900 dark:text-white mt-0.5">
+              <div className="p-3 rounded border border-border bg-surface-hover">
+                <span className="text-[10px] font-bold text-fg-subtle uppercase">{__t("Storage Limit")}</span>
+                <p className="text-base font-bold font-mono text-fg mt-0.5">
                   {website.package_max_storage_mb ? `${website.package_max_storage_mb} MB` : 'Unlimited'}
                 </p>
               </div>
             </div>
 
             <div className="pt-2">
-              <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider mb-2">
+              <h4 className="text-xs font-bold text-fg uppercase tracking-wider mb-2">
                 Operational Control Modules ({modules.length})
               </h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
                 {modules.map((m: any) => (
                   <div
                     key={m.id || m.slug}
-                    className="p-3 rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between"
+                    className="p-3 rounded border border-border bg-surface flex items-center justify-between"
                   >
                     <div className="min-w-0 pr-2">
-                      <p className="text-xs font-bold text-slate-900 dark:text-white truncate">{m.name}</p>
-                      <span className="text-[10px] font-mono text-slate-400 truncate block">{m.path || m.category}</span>
+                      <p className="text-xs font-bold text-fg truncate">{m.name}</p>
+                      <span className="text-[10px] font-mono text-fg-subtle truncate block">{m.path || m.category}</span>
                     </div>
                     <span className="w-2 h-2 rounded-full bg-primary shrink-0" />
                   </div>
@@ -1395,10 +1395,10 @@ export default function SystemManagementPage() {
 
       {activeTab === 'portals' && (
         <div className="space-y-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 shadow-2xs space-y-4">
-            <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">{__t("Direct Institutional Portals")}</h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <div className="bg-surface border border-border rounded p-5 space-y-4">
+            <div className="border-b border-border pb-3">
+              <h3 className="text-sm font-bold text-fg">{__t("Direct Institutional Portals")}</h3>
+              <p className="text-xs text-fg-subtle mt-0.5">
                 {__t("Quick entry points for students, applicants, faculty, staff, and officers on this campus domain.")}</p>
             </div>
 
@@ -1435,22 +1435,22 @@ export default function SystemManagementPage() {
               ].map((portal) => (
                 <div
                   key={portal.key}
-                  className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-3"
+                  className="p-4 rounded-lg border border-border bg-surface space-y-3"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-900 dark:text-white">{portal.title}</span>
+                    <span className="text-xs font-bold text-fg">{portal.title}</span>
                     <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${portal.badgeClass}`}>
                       {portal.badge}
                     </span>
                   </div>
-                  <p className="text-xs font-mono text-slate-600 dark:text-slate-300 break-all bg-slate-50 dark:bg-slate-800 p-2 rounded border border-slate-100 dark:border-slate-700">
+                  <p className="text-xs font-mono text-fg-muted break-all bg-surface-hover p-2 rounded border border-border">
                     {portal.url}
                   </p>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => handleCopy(portal.url, portal.key)}
-                      className="px-3 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                      className="px-3 py-1.5 rounded text-xs border border-border text-fg-muted hover:bg-bg-subtle hover:bg-surface-hover cursor-pointer"
                     >
                       {copiedKey === portal.key ? 'Copied!' : 'Copy URL'}
                     </button>
@@ -1458,7 +1458,7 @@ export default function SystemManagementPage() {
                       href={portal.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-3 py-1.5 rounded text-xs bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 font-medium"
+                      className="px-3 py-1.5 rounded text-xs bg-primary bg-surface text-light text-fg hover:opacity-90 font-medium"
                     >
                       {__t("Open Portal")}</a>
                   </div>

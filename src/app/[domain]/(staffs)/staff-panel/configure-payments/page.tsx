@@ -150,7 +150,7 @@ export default function ConfigurePaymentsPage() {
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch(`/api/${domain}/staff/panel/configure/payments`);
+      const res = await fetch(`/api/${domain}/staff-panel/configure/payments`);
       const data = await res.json();
       if (data.success) {
         setGatewayLockedError(null);
@@ -279,7 +279,7 @@ export default function ConfigurePaymentsPage() {
             environment: formData.environment,
             credentials: formData.credentials,
           };
-      const res = await fetch(`/api/${domain}/staff/panel/configure/payments`, {
+      const res = await fetch(`/api/${domain}/staff-panel/configure/payments`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -322,7 +322,7 @@ export default function ConfigurePaymentsPage() {
         isDefault: formData.is_default,
         notes: formData.notes,
       };
-      const res = await fetch(`/api/${domain}/staff/panel/configure/payments`, {
+      const res = await fetch(`/api/${domain}/staff-panel/configure/payments`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -347,7 +347,7 @@ export default function ConfigurePaymentsPage() {
 
   const handleToggleAccountActive = async (acc: any) => {
     try {
-      const res = await fetch(`/api/${domain}/staff/panel/configure/payments`, {
+      const res = await fetch(`/api/${domain}/staff-panel/configure/payments`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -374,7 +374,7 @@ export default function ConfigurePaymentsPage() {
   const executeDeleteAccount = async (accountId: number) => {
     setActionLoading(true);
     try {
-      const res = await fetch(`/api/${domain}/staff/panel/configure/payments`, {
+      const res = await fetch(`/api/${domain}/staff-panel/configure/payments`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'DELETE_MERCHANT_ACCOUNT', accountId }),
@@ -403,7 +403,7 @@ export default function ConfigurePaymentsPage() {
     setSavingRoute(purposeCode);
     try {
       const existingForPurpose = assignments.filter((a: any) => a.purpose === purposeCode && !a.hostel_id);
-      const res = await fetch(`/api/${domain}/staff/panel/configure/payments`, {
+      const res = await fetch(`/api/${domain}/staff-panel/configure/payments`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -432,7 +432,7 @@ export default function ConfigurePaymentsPage() {
   const handleRemovePurposeRoute = async (assignmentId: number, purposeCode: string) => {
     setSavingRoute(purposeCode);
     try {
-      const res = await fetch(`/api/${domain}/staff/panel/configure/payments`, {
+      const res = await fetch(`/api/${domain}/staff-panel/configure/payments`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'REMOVE_PURPOSE_ASSIGNMENT', assignmentId }),
@@ -454,7 +454,7 @@ export default function ConfigurePaymentsPage() {
   const handleSetPrimaryRoute = async (assignmentId: number, purposeCode: string) => {
     setSavingRoute(purposeCode);
     try {
-      const res = await fetch(`/api/${domain}/staff/panel/configure/payments`, {
+      const res = await fetch(`/api/${domain}/staff-panel/configure/payments`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'SET_PRIMARY_ROUTE', assignmentId }),
@@ -480,7 +480,7 @@ export default function ConfigurePaymentsPage() {
     }
     setSavingRoute('all_fees');
     try {
-      const res = await fetch(`/api/${domain}/staff/panel/configure/payments`, {
+      const res = await fetch(`/api/${domain}/staff-panel/configure/payments`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -522,7 +522,7 @@ export default function ConfigurePaymentsPage() {
     setSimCheckResult(null);
     setSimVerifyResult(null);
     try {
-      const res = await fetch(`/api/${domain}/pay/create`, {
+      const res = await fetch(`/api/${domain}/staff-panel/pay/create`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -552,7 +552,7 @@ export default function ConfigurePaymentsPage() {
   const handleSimCheck = async () => {
     if (!simResult?.transactionRecordId) return;
     try {
-      const res = await fetch(`/api/${domain}/pay/check?tx=${simResult.transactionRecordId}&live=true`);
+      const res = await fetch(`/api/${domain}/staff-panel/pay/check?tx=${simResult.transactionRecordId}&live=true`);
       const data = await res.json().catch(() => ({}));
       setSimCheckResult(data);
       if (!data.success) {
@@ -566,7 +566,7 @@ export default function ConfigurePaymentsPage() {
   const handleSimVerify = async () => {
     if (!simResult?.transactionRecordId) return;
     try {
-      const res = await fetch(`/api/${domain}/pay/verify`, {
+      const res = await fetch(`/api/${domain}/staff-panel/pay/verify`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -596,7 +596,7 @@ export default function ConfigurePaymentsPage() {
   const handleSetBaseCurrency = async (cur: any) => {
     setActionLoading(true);
     try {
-      const res = await fetch(`/api/${domain}/staff/panel/configure/payments`, {
+      const res = await fetch(`/api/${domain}/staff-panel/configure/payments`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -631,15 +631,15 @@ export default function ConfigurePaymentsPage() {
 
   if (gatewayLockedError) {
     return (
-      <div className="w-full max-w-2xl mx-auto my-8 bg-white dark:bg-slate-900 border border-secondary/30 rounded p-6 text-center space-y-3">
+      <div className="w-full max-w-2xl mx-auto my-8 bg-surface border border-secondary/30 rounded p-6 text-center space-y-3">
         <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-secondary/10 text-secondary border border-secondary/25 text-[11px] font-semibold">
           <FiShield className="w-3.5 h-3.5" />
           <span>{__t("Package Restriction")}</span>
         </div>
-        <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+        <h2 className="text-sm font-bold text-fg">
           {__t("Payment Gateways Locked by Subscription Plan")}
         </h2>
-        <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+        <p className="text-xs text-fg-muted text-fg-subtle leading-relaxed">
           {gatewayLockedError}
         </p>
       </div>
@@ -650,8 +650,8 @@ export default function ConfigurePaymentsPage() {
     <div className="space-y-6">
       {toast && (
         <div
-          className={`fixed top-16 right-6 z-50 flex items-center gap-2.5 px-4 py-2.5 rounded-lg shadow-lg text-xs font-semibold ${
-            toast.type === 'success' ? 'bg-primary text-white' : 'bg-secondary text-white'
+          className={`fixed top-16 right-6 z-50 flex items-center gap-2.5 px-4 py-2.5 rounded-lg text-xs font-semibold ${
+            toast.type === 'success' ? 'bg-primary text-light' : 'bg-secondary text-light'
           }`}
         >
           {toast.type === 'success' ? <FiCheckCircle className="text-sm" /> : <FiAlertCircle className="text-sm" />}
@@ -659,46 +659,46 @@ export default function ConfigurePaymentsPage() {
         </div>
       )}
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white">{__t("Payment Gateways & Purpose Routing")}</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <h1 className="text-xl font-bold text-fg">{__t("Payment Gateways & Purpose Routing")}</h1>
+          <p className="text-xs text-fg-subtle">
             {__t("Connect merchant accounts (AES-256-GCM) and assign single or multiple gateways across institutional fee purposes.")}</p>
         </div>
 
         <button
           type="button"
           onClick={() => (isAccountFormOpen ? setIsAccountFormOpen(false) : handleOpenCreateAccount('bkash'))}
-          className="px-4 py-2 bg-primary hover:bg-primary-dark text-white font-semibold rounded-lg text-xs flex items-center gap-2 transition-colors cursor-pointer"
+          className="px-4 py-2 bg-primary hover:bg-primary-dark text-light font-semibold rounded-lg text-xs flex items-center gap-2 transition-colors cursor-pointer"
         >
           <span>{isAccountFormOpen ? 'Hide Account Form' : '+ Add Gateway Account'}</span>
         </button>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium block">{__t("Total Accounts")}</span>
-          <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">{metrics.totalAccounts || accounts.length}</span>
+        <div className="bg-surface p-4 rounded-xl border border-border">
+          <span className="text-[11px] text-fg-subtle font-medium block">{__t("Total Accounts")}</span>
+          <span className="text-xl font-bold text-fg font-mono">{metrics.totalAccounts || accounts.length}</span>
         </div>
-        <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium block">{__t("Active")}</span>
+        <div className="bg-surface p-4 rounded-xl border border-border">
+          <span className="text-[11px] text-fg-subtle font-medium block">{__t("Active")}</span>
           <span className="text-xl font-bold text-primary font-mono">{metrics.activeAccounts || 0}</span>
         </div>
-        <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium block">{__t("Live Mode")}</span>
+        <div className="bg-surface p-4 rounded-xl border border-border">
+          <span className="text-[11px] text-fg-subtle font-medium block">{__t("Live Mode")}</span>
           <span className="text-xl font-bold text-primary font-mono">{metrics.liveAccounts || 0}</span>
         </div>
-        <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium block">{__t("Sandbox")}</span>
+        <div className="bg-surface p-4 rounded-xl border border-border">
+          <span className="text-[11px] text-fg-subtle font-medium block">{__t("Sandbox")}</span>
           <span className="text-xl font-bold text-secondary font-mono">{metrics.sandboxAccounts || 0}</span>
         </div>
-        <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium block">{__t("Covered Purposes")}</span>
-          <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">{metrics.assignedRoutes || 0}</span>
+        <div className="bg-surface p-4 rounded-xl border border-border">
+          <span className="text-[11px] text-fg-subtle font-medium block">{__t("Covered Purposes")}</span>
+          <span className="text-xl font-bold text-fg font-mono">{metrics.assignedRoutes || 0}</span>
         </div>
-        <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium block">{__t("Base Currency")}</span>
-          <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">{websiteCurrency}</span>
+        <div className="bg-surface p-4 rounded-xl border border-border">
+          <span className="text-[11px] text-fg-subtle font-medium block">{__t("Base Currency")}</span>
+          <span className="text-xl font-bold text-fg font-mono">{websiteCurrency}</span>
         </div>
       </div>
 
@@ -719,8 +719,8 @@ export default function ConfigurePaymentsPage() {
               onClick={() => setActiveTab(t.id)}
               className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                 isActive
-                  ? 'bg-primary text-white'
-                  : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                  ? 'bg-primary text-light'
+                  : 'bg-surface border border-border text-fg-muted hover:bg-bg-subtle hover:bg-surface-hover'
               }`}
             >
               <Icon />
@@ -733,19 +733,19 @@ export default function ConfigurePaymentsPage() {
       {activeTab === 'accounts' && (
         <div className="space-y-6">
           {isAccountFormOpen && (
-            <div className="bg-white dark:bg-slate-900 rounded-xl border border-primary/30 dark:border-primary/40 overflow-hidden">
-              <div className="px-5 py-3.5 bg-slate-900 dark:bg-slate-950 text-white flex justify-between items-center border-b border-slate-800">
+            <div className="bg-surface rounded-xl border border-primary/30 dark:border-primary/40 overflow-hidden">
+              <div className="px-5 py-3.5 bg-primary bg-surface text-light flex justify-between items-center border-b border-border">
                 <div>
                   <h3 className="font-bold text-sm">
                     {formMode === 'create' ? 'Connect Merchant Gateway Account' : 'Edit Gateway Account & Purposes'}
                   </h3>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-fg-subtle">
                     {__t("Credentials encrypted via AES-256-GCM. Assign this account to one or multiple institutional fee purposes below.")}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsAccountFormOpen(false)}
-                  className="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 cursor-pointer"
+                  className="px-3 py-1 rounded-lg bg-primary hover:bg-primary-dark text-xs font-semibold text-fg-muted cursor-pointer"
                 >
                   {__t("Cancel")}</button>
               </div>
@@ -753,7 +753,7 @@ export default function ConfigurePaymentsPage() {
               <form onSubmit={handleSaveAccount} className="p-5 space-y-4 text-xs">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1" htmlFor="gwCodeSelect">
+                    <label className="block text-xs font-bold text-fg-muted mb-1" htmlFor="gwCodeSelect">
                       {__t("Gateway Provider")}</label>
                     <select
                       id="gwCodeSelect"
@@ -766,7 +766,7 @@ export default function ConfigurePaymentsPage() {
                         handleFormChange('currency', supported.includes(websiteCurrency) ? websiteCurrency : supported[0]);
                       }}
                       disabled={formMode === 'edit'}
-                      className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 disabled:bg-slate-100 dark:disabled:bg-slate-800/70"
+                      className="w-full px-3 py-2 text-sm border border-border rounded-lg bg-surface text-fg disabled:bg-surface-muted disabled:bg-surface-hover"
                     >
                       {gateways.map((g) => (
                         <option key={g.code} value={g.code}>
@@ -777,7 +777,7 @@ export default function ConfigurePaymentsPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1" htmlFor="accNameInput">
+                    <label className="block text-xs font-bold text-fg-muted mb-1" htmlFor="accNameInput">
                       {__t("Account Label / Nickname")}{" *"}</label>
                     <input
                       id="accNameInput"
@@ -786,44 +786,44 @@ export default function ConfigurePaymentsPage() {
                       value={formData.account_name}
                       onChange={(e) => handleFormChange('account_name', e.target.value)}
                       placeholder="e.g. Main Tuition bKash / Course Stripe"
-                      className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+                      className="w-full px-3 py-2 text-sm border border-border rounded-lg bg-surface text-fg"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1" htmlFor="accNumberInput">
+                    <label className="block text-xs font-bold text-fg-muted mb-1" htmlFor="accNumberInput">
                       {__t("Account / Wallet / Store ID")}</label>
                     <input
                       id="accNumberInput"
                       type="text"
                       value={formData.account_number}
                       onChange={(e) => handleFormChange('account_number', e.target.value)}
-                      className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+                      className="w-full px-3 py-2 text-sm border border-border rounded-lg bg-surface text-fg"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1" htmlFor="envSelect">
+                    <label className="block text-xs font-bold text-fg-muted mb-1" htmlFor="envSelect">
                       {__t("Mode / Environment")}</label>
                     <select
                       id="envSelect"
                       value={formData.environment}
                       onChange={(e) => handleFormChange('environment', e.target.value)}
-                      className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+                      className="w-full px-3 py-2 text-sm border border-border rounded-lg bg-surface text-fg"
                     >
                       <option value="sandbox">{__t("Sandbox / Test")}</option>
                       <option value="live">{__t("Live Production")}</option>
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1" htmlFor="currSelect">
+                    <label className="block text-xs font-bold text-fg-muted mb-1" htmlFor="currSelect">
                       {__t("Settlement Currency")}</label>
                     <select
                       id="currSelect"
                       value={formData.currency}
                       onChange={(e) => handleFormChange('currency', e.target.value)}
-                      className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+                      className="w-full px-3 py-2 text-sm border border-border rounded-lg bg-surface text-fg"
                     >
                       {(activeGatewayObj?.supported_currencies || ['BDT']).map((c: string) => (
                         <option key={c} value={c}>
@@ -834,12 +834,12 @@ export default function ConfigurePaymentsPage() {
                   </div>
                 </div>
 
-                <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
+                <div className="p-4 rounded-xl bg-bg-subtle bg-surface border border-border space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                    <span className="text-xs font-bold uppercase tracking-wider text-fg-muted text-fg">
                       Assign Fee Purposes (Single or Multiple)
                     </span>
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <span className="text-[11px] text-fg-subtle">
                       {__t("Selected")}{":"}{' '}{(formData.purposes || []).length}
                     </span>
                   </div>
@@ -852,7 +852,7 @@ export default function ConfigurePaymentsPage() {
                           className={`flex items-start gap-2 p-2.5 rounded-lg border text-xs cursor-pointer transition ${
                             checked
                               ? 'bg-primary/10 border-primary text-primary font-semibold'
-                              : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+                              : 'bg-surface border-border text-fg-muted'
                           }`}
                         >
                           <input
@@ -863,7 +863,7 @@ export default function ConfigurePaymentsPage() {
                           />
                           <span>
                             <span className="block">{fp.label}</span>
-                            <span className="text-[10px] font-mono text-slate-400">{fp.code}</span>
+                            <span className="text-[10px] font-mono text-fg-subtle">{fp.code}</span>
                           </span>
                         </label>
                       );
@@ -871,9 +871,9 @@ export default function ConfigurePaymentsPage() {
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-3">
+                <div className="pt-3 border-t border-border space-y-3">
                   <div className="flex items-center justify-between">
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">{__t("Merchant API Credentials")}</h4>
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-fg-muted text-fg">{__t("Merchant API Credentials")}</h4>
                     <span className="text-[11px] font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded-full">
                       {__t("AES-256-GCM")}</span>
                   </div>
@@ -886,14 +886,14 @@ export default function ConfigurePaymentsPage() {
                         return (
                           <div key={field.key}>
                             <div className="flex justify-between items-center mb-1">
-                              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300" htmlFor={`field_${field.key}`}>
+                              <label className="block text-xs font-semibold text-fg-muted" htmlFor={`field_${field.key}`}>
                                 {field.label} {field.required && <span className="text-secondary">*</span>}
                               </label>
                               {isSecret && (
                                 <button
                                   type="button"
                                   onClick={() => toggleSecretVisibility(field.key)}
-                                  className="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 flex items-center gap-1 cursor-pointer"
+                                  className="text-xs text-fg-subtle hover:text-fg flex items-center gap-1 cursor-pointer"
                                 >
                                   {isVisible ? <FiEyeOff /> : <FiEye />}
                                   <span>{isVisible ? 'Mask' : 'Reveal'}</span>
@@ -906,7 +906,7 @@ export default function ConfigurePaymentsPage() {
                               required={field.required && formMode === 'create'}
                               value={currentVal}
                               onChange={(e) => handleCredentialChange(field.key, e.target.value)}
-                              className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-mono"
+                              className="w-full px-3 py-2 text-sm border border-border rounded-lg bg-surface text-fg font-mono"
                             />
                           </div>
                         );
@@ -914,7 +914,7 @@ export default function ConfigurePaymentsPage() {
                   </div>
                 </div>
 
-                <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
+                <label className="inline-flex items-center gap-2 text-xs font-semibold text-fg-muted cursor-pointer">
                   <input
                     type="checkbox"
                     checked={Boolean(formData.is_default)}
@@ -936,12 +936,12 @@ export default function ConfigurePaymentsPage() {
                   </div>
                 )}
 
-                <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+                <div className="pt-4 border-t border-border flex items-center justify-between gap-3">
                   <button
                     type="button"
                     onClick={() => handleTestConnection(null)}
                     disabled={testingAccountId === 'form'}
-                    className="px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold rounded-lg text-xs cursor-pointer"
+                    className="px-4 py-2 bg-surface-muted bg-surface-hover hover:bg-surface-muted text-fg font-bold rounded-lg text-xs cursor-pointer"
                   >
                     {testingAccountId === 'form' ? 'Testing Handshake...' : 'Test Connection'}
                   </button>
@@ -949,13 +949,13 @@ export default function ConfigurePaymentsPage() {
                     <button
                       type="button"
                       onClick={() => setIsAccountFormOpen(false)}
-                      className="px-4 py-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium rounded-lg text-xs cursor-pointer"
+                      className="px-4 py-2 text-fg-muted hover:bg-surface-muted hover:bg-surface-hover font-medium rounded-lg text-xs cursor-pointer"
                     >
                       {__t("Cancel")}</button>
                     <button
                       type="submit"
                       disabled={actionLoading}
-                      className="px-5 py-2 bg-primary hover:bg-primary-dark text-white font-bold rounded-lg text-xs shadow-md disabled:opacity-50 cursor-pointer"
+                      className="px-5 py-2 bg-primary hover:bg-primary-dark text-light font-bold rounded-lg text-xs disabled:opacity-50 cursor-pointer"
                     >
                       {actionLoading ? 'Saving Account...' : 'Save Account'}
                     </button>
@@ -965,21 +965,21 @@ export default function ConfigurePaymentsPage() {
             </div>
           )}
 
-          <div className="flex flex-col sm:flex-row justify-between items-center gap-3 bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+          <div className="flex flex-col sm:flex-row justify-between items-center gap-3 bg-surface p-4 rounded-xl border border-border">
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={__t("Search accounts or store IDs...")}
               aria-label={__t("Search gateway accounts")}
-              className="px-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 w-full sm:w-72"
+              className="px-3 py-2 text-xs border border-border rounded-lg bg-surface text-fg w-full sm:w-72"
             />
             <div className="flex items-center gap-3 w-full sm:w-auto">
               <select
                 value={filterGateway}
                 onChange={(e) => setFilterGateway(e.target.value)}
                 aria-label={__t("Filter by gateway")}
-                className="px-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+                className="px-3 py-2 text-xs border border-border rounded-lg bg-surface text-fg"
               >
                 <option value="all">{__t("All Gateways")}</option>
                 {gateways.map((g) => (
@@ -992,7 +992,7 @@ export default function ConfigurePaymentsPage() {
                 value={filterEnv}
                 onChange={(e) => setFilterEnv(e.target.value)}
                 aria-label={__t("Filter by environment")}
-                className="px-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+                className="px-3 py-2 text-xs border border-border rounded-lg bg-surface text-fg"
               >
                 <option value="all">{__t("All Modes")}</option>
                 <option value="live">{__t("Live Production")}</option>
@@ -1002,28 +1002,28 @@ export default function ConfigurePaymentsPage() {
           </div>
 
           {filteredAccounts.length === 0 ? (
-            <div className="bg-white dark:bg-slate-900 rounded-xl p-10 text-center border border-dashed border-slate-300 dark:border-slate-700 space-y-3">
-              <h3 className="text-sm font-bold text-slate-800 dark:text-white">{__t("No Merchant Gateway Accounts Configured")}</h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+            <div className="bg-surface rounded-xl p-10 text-center border border-dashed border-border space-y-3">
+              <h3 className="text-sm font-bold text-fg">{__t("No Merchant Gateway Accounts Configured")}</h3>
+              <p className="text-xs text-fg-subtle max-w-md mx-auto">
                 {__t("Connect your institutional merchant accounts for PayStation, bKash, Nagad, EPS, shurjoPay, Sonali Bank, Pubali Bank, Stripe, PayPal, or Paddle.")}</p>
               <button
                 type="button"
                 onClick={() => handleOpenCreateAccount('bkash')}
-                className="px-4 py-2 bg-primary hover:bg-primary-dark text-white font-semibold rounded-lg text-xs cursor-pointer"
+                className="px-4 py-2 bg-primary hover:bg-primary-dark text-light font-semibold rounded-lg text-xs cursor-pointer"
               >
                 {"+ "}{__t("Connect Your First Gateway")}</button>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {filteredAccounts.map((acc) => {
-                const badgeStyle = GATEWAY_BADGES[acc.gateway_code] || 'bg-slate-100 text-slate-700 border-slate-200';
+                const badgeStyle = GATEWAY_BADGES[acc.gateway_code] || 'bg-surface-muted text-fg-muted border-border';
                 const isTestingThis = testingAccountId === acc.id;
                 const isExpanded = expandedDetailsId === acc.id;
                 const isConfirmDelete = confirmDeleteId === acc.id;
                 return (
                   <div
                     key={acc.id}
-                    className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col justify-between space-y-3"
+                    className="bg-surface rounded-xl border border-border p-4 flex flex-col justify-between space-y-3"
                   >
                     <div>
                       <div className="flex justify-between items-start gap-2">
@@ -1041,8 +1041,8 @@ export default function ConfigurePaymentsPage() {
                         </span>
                       </div>
 
-                      <h4 className="font-bold text-sm text-slate-900 dark:text-white mt-3">{acc.account_name}</h4>
-                      {acc.account_number && <p className="text-[11px] text-slate-500 dark:text-slate-400 font-mono mt-0.5">{__t("ID")}{":"}{' '}{acc.account_number}</p>}
+                      <h4 className="font-bold text-sm text-fg mt-3">{acc.account_name}</h4>
+                      {acc.account_number && <p className="text-[11px] text-fg-subtle font-mono mt-0.5">{__t("ID")}{":"}{' '}{acc.account_number}</p>}
 
                       <div className="mt-2.5 flex flex-wrap gap-1.5">
                         {Array.isArray(acc.purposes) && acc.purposes.length > 0 ? (
@@ -1055,30 +1055,30 @@ export default function ConfigurePaymentsPage() {
                             </span>
                           ))
                         ) : (
-                          <span className="text-[11px] text-slate-400">{__t("No purposes assigned yet")}</span>
+                          <span className="text-[11px] text-fg-subtle">{__t("No purposes assigned yet")}</span>
                         )}
                       </div>
 
-                      <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 gap-2 text-xs">
+                      <div className="mt-3 pt-3 border-t border-border grid grid-cols-2 gap-2 text-xs">
                         <div>
-                          <span className="text-slate-400 block">{__t("Currency")}</span>
-                          <span className="font-bold text-slate-700 dark:text-slate-200">{acc.currency}</span>
+                          <span className="text-fg-subtle block">{__t("Currency")}</span>
+                          <span className="font-bold text-fg-muted text-fg">{acc.currency}</span>
                         </div>
                         <div>
-                          <span className="text-slate-400 block">{__t("Status")}</span>
-                          <span className={`font-bold ${acc.is_active ? 'text-primary' : 'text-slate-400'}`}>
+                          <span className="text-fg-subtle block">{__t("Status")}</span>
+                          <span className={`font-bold ${acc.is_active ? 'text-primary' : 'text-fg-subtle'}`}>
                             {acc.is_active ? 'Enabled' : 'Disabled'}
                           </span>
                         </div>
                       </div>
 
                       {isExpanded && (
-                        <div className="mt-3 p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1.5">
-                          <div className="text-[10px] font-bold uppercase text-slate-500">{__t("Masked Credentials")}</div>
+                        <div className="mt-3 p-3 rounded-lg bg-bg-subtle bg-surface border border-border space-y-1.5">
+                          <div className="text-[10px] font-bold uppercase text-fg-subtle">{__t("Masked Credentials")}</div>
                           {Object.entries(acc.credentials || {}).map(([k, v]: any) => (
-                            <div key={k} className="flex justify-between text-[11px] border-b border-slate-200/70 dark:border-slate-800 pb-1 last:border-none">
-                              <span className="text-slate-600 dark:text-slate-400">{k.replace(/_/g, ' ')}</span>
-                              <span className="font-mono text-slate-900 dark:text-slate-100">{String(v)}</span>
+                            <div key={k} className="flex justify-between text-[11px] border-b border-border pb-1 last:border-none">
+                              <span className="text-fg-muted text-fg-subtle">{k.replace(/_/g, ' ')}</span>
+                              <span className="font-mono text-fg">{String(v)}</span>
                             </div>
                           ))}
                         </div>
@@ -1092,13 +1092,13 @@ export default function ConfigurePaymentsPage() {
                               type="button"
                               onClick={() => executeDeleteAccount(acc.id)}
                               disabled={actionLoading}
-                              className="px-3 py-1 bg-secondary text-white text-xs font-bold rounded-lg"
+                              className="px-3 py-1 bg-secondary text-light text-xs font-bold rounded-lg"
                             >
                               {__t("Confirm Delete")}</button>
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteId(null)}
-                              className="px-3 py-1 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-lg"
+                              className="px-3 py-1 bg-surface bg-surface-hover border border-border text-fg-muted text-fg text-xs font-semibold rounded-lg"
                             >
                               {__t("Cancel")}</button>
                           </div>
@@ -1106,20 +1106,20 @@ export default function ConfigurePaymentsPage() {
                       )}
                     </div>
 
-                    <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                    <div className="space-y-2 pt-2 border-t border-border">
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
                           onClick={() => handleTestConnection(acc.id)}
                           disabled={isTestingThis}
-                          className="flex-1 py-1.5 px-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg text-xs font-semibold disabled:opacity-50"
+                          className="flex-1 py-1.5 px-3 bg-surface-muted bg-surface-hover hover:bg-surface-muted text-fg-muted text-fg rounded-lg text-xs font-semibold disabled:opacity-50"
                         >
                           {isTestingThis ? 'Pinging...' : 'Test Connection'}
                         </button>
                         <button
                           type="button"
                           onClick={() => setExpandedDetailsId(isExpanded ? null : acc.id)}
-                          className="py-1.5 px-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg text-xs font-semibold"
+                          className="py-1.5 px-3 bg-surface-muted bg-surface-hover hover:bg-surface-muted text-fg-muted text-fg rounded-lg text-xs font-semibold"
                         >
                           {isExpanded ? 'Hide Details' : 'Details'}
                         </button>
@@ -1137,7 +1137,7 @@ export default function ConfigurePaymentsPage() {
                           <button
                             type="button"
                             onClick={() => handleOpenEditAccount(acc)}
-                            className="p-1.5 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
+                            className="p-1.5 text-fg-subtle hover:text-fg rounded-lg hover:bg-surface-muted hover:bg-surface-hover"
                             aria-label={__t("Edit Account")}
                           >
                             <FiEdit2 />
@@ -1163,19 +1163,19 @@ export default function ConfigurePaymentsPage() {
 
       {activeTab === 'routing' && (
         <div className="space-y-5">
-          <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 space-y-4">
+          <div className="bg-surface p-5 rounded-xl border border-border space-y-4">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">{__t("Multi-Gateway Purpose Routing Matrix")}</h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <h3 className="text-sm font-bold text-fg">{__t("Multi-Gateway Purpose Routing Matrix")}</h3>
+                <p className="text-xs text-fg-subtle">
                   {__t("Assign one or multiple active gateway accounts per institutional fee purpose, or establish a universal default.")}</p>
               </div>
-              <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
+              <div className="flex items-center bg-surface-muted bg-surface-hover p-1 rounded-lg">
                 <button
                   type="button"
                   onClick={() => setRoutingMode('universal')}
                   className={`px-3 py-1.5 rounded-md text-xs font-semibold ${
-                    routingMode === 'universal' ? 'bg-white dark:bg-slate-900 text-primary shadow-2xs' : 'text-slate-600 dark:text-slate-400'
+                    routingMode === 'universal' ? 'bg-surface text-primary' : 'text-fg-muted text-fg-subtle'
                   }`}
                 >
                   Universal (All Fees)
@@ -1184,7 +1184,7 @@ export default function ConfigurePaymentsPage() {
                   type="button"
                   onClick={() => setRoutingMode('modular')}
                   className={`px-3 py-1.5 rounded-md text-xs font-semibold ${
-                    routingMode === 'modular' ? 'bg-white dark:bg-slate-900 text-primary shadow-2xs' : 'text-slate-600 dark:text-slate-400'
+                    routingMode === 'modular' ? 'bg-surface text-primary' : 'text-fg-muted text-fg-subtle'
                   }`}
                 >
                   {__t("Modular Per-Purpose")}</button>
@@ -1195,13 +1195,13 @@ export default function ConfigurePaymentsPage() {
               <div className="bg-primary/5 border border-primary/25 rounded-xl p-4 space-y-3">
                 <div className="flex items-center gap-2">
                   <FiShield className="text-primary text-base" />
-                  <h4 className="font-bold text-slate-900 dark:text-white text-xs">Universal Gateway Route (all_fees)</h4>
+                  <h4 className="font-bold text-fg text-xs">Universal Gateway Route (all_fees)</h4>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <select
                     value={universalGatewayId}
                     onChange={(e) => setUniversalGatewayId(e.target.value)}
-                    className="px-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+                    className="px-3 py-2 text-xs border border-border rounded-lg bg-surface text-fg"
                   >
                     <option value="">{__t("Select Primary Universal Account")}</option>
                     {accounts.filter((a) => a.is_active).map((a) => (
@@ -1213,7 +1213,7 @@ export default function ConfigurePaymentsPage() {
                   <select
                     value={universalFallbackId}
                     onChange={(e) => setUniversalFallbackId(e.target.value)}
-                    className="px-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+                    className="px-3 py-2 text-xs border border-border rounded-lg bg-surface text-fg"
                   >
                     <option value="">{__t("No Fallback Account")}</option>
                     {accounts.filter((a) => a.is_active).map((a) => (
@@ -1244,7 +1244,7 @@ export default function ConfigurePaymentsPage() {
                     type="button"
                     onClick={handleSaveAllUniversal}
                     disabled={savingRoute === 'all_fees'}
-                    className="px-4 py-1.5 bg-primary hover:bg-primary-dark text-white font-semibold text-xs rounded-lg cursor-pointer"
+                    className="px-4 py-1.5 bg-primary hover:bg-primary-dark text-light font-semibold text-xs rounded-lg cursor-pointer"
                   >
                     {savingRoute === 'all_fees' ? 'Saving...' : 'Apply Universal Route'}
                   </button>
@@ -1263,36 +1263,36 @@ export default function ConfigurePaymentsPage() {
                 const isSaving = savingRoute === fp.code;
 
                 return (
-                  <div key={fp.code} className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+                  <div key={fp.code} className="bg-surface rounded-xl border border-border p-4 space-y-3">
                     <div className="flex justify-between items-start gap-3">
                       <div>
-                        <h4 className="font-bold text-sm text-slate-900 dark:text-white">{fp.label}</h4>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{fp.description}</p>
+                        <h4 className="font-bold text-sm text-fg">{fp.label}</h4>
+                        <p className="text-[11px] text-fg-subtle mt-0.5">{fp.description}</p>
                       </div>
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono">
+                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-surface-muted bg-surface-hover text-fg-muted font-mono">
                         {fp.code}
                       </span>
                     </div>
 
                     <div className="space-y-2">
                       {purposeRoutes.length === 0 ? (
-                        <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-dashed border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
+                        <div className="p-3 rounded-lg bg-bg-subtle bg-surface border border-dashed border-border text-xs text-fg-subtle">
                           {__t("No dedicated gateways assigned. Uses Universal (all_fees) or Institution Default if configured.")}</div>
                       ) : (
                         purposeRoutes.map((route) => (
                           <div
                             key={route.id}
-                            className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs"
+                            className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-bg-subtle bg-surface border border-border text-xs"
                           >
                             <div>
-                              <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
+                              <div className="flex items-center gap-2 font-bold text-fg">
                                 <span>{route.primary_account_name || `Account #${route.gateway_account_id}`}</span>
                                 {route.is_primary && (
                                   <span className="px-2 py-0.5 rounded-full text-[10px] bg-primary/15 text-primary">
                                     {__t("Primary")}</span>
                                 )}
                               </div>
-                              <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 uppercase">
+                              <span className="text-[11px] font-mono text-fg-subtle uppercase">
                                 {route.primary_gateway_code} • {route.primary_environment || 'sandbox'} • {route.primary_currency || websiteCurrency}
                               </span>
                             </div>
@@ -1302,7 +1302,7 @@ export default function ConfigurePaymentsPage() {
                                   type="button"
                                   disabled={isSaving}
                                   onClick={() => handleSetPrimaryRoute(route.id, fp.code)}
-                                  className="px-2.5 py-1 rounded bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 font-semibold text-slate-700 dark:text-slate-200"
+                                  className="px-2.5 py-1 rounded bg-surface bg-surface-hover border border-border hover:bg-surface-muted font-semibold text-fg-muted text-fg"
                                 >
                                   {__t("Set Primary")}</button>
                               )}
@@ -1319,14 +1319,14 @@ export default function ConfigurePaymentsPage() {
                       )}
                     </div>
 
-                    <div className="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                    <div className="flex items-center gap-2 pt-2 border-t border-border">
                       <select
                         value={pendingRouteAccountByPurpose[fp.code] || ''}
                         onChange={(e) =>
                           setPendingRouteAccountByPurpose((prev) => ({ ...prev, [fp.code]: e.target.value }))
                         }
                         aria-label={`Assign Gateway for ${fp.label}`}
-                        className="flex-1 px-3 py-1.5 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+                        className="flex-1 px-3 py-1.5 text-xs border border-border rounded-lg bg-surface text-fg"
                       >
                         <option value="">
                           {availableToAdd.length > 0 ? '+ Add Gateway Account...' : 'All active accounts assigned'}
@@ -1341,7 +1341,7 @@ export default function ConfigurePaymentsPage() {
                         type="button"
                         disabled={isSaving || !pendingRouteAccountByPurpose[fp.code]}
                         onClick={() => handleAddPurposeRoute(fp.code)}
-                        className="px-4 py-1.5 bg-primary hover:bg-primary-dark text-white font-semibold rounded-lg text-xs disabled:opacity-50"
+                        className="px-4 py-1.5 bg-primary hover:bg-primary-dark text-light font-semibold rounded-lg text-xs disabled:opacity-50"
                       >
                         {isSaving ? 'Adding...' : 'Assign'}
                       </button>
@@ -1354,23 +1354,23 @@ export default function ConfigurePaymentsPage() {
       )}
 
       {activeTab === 'simulator' && (
-        <div className="max-w-2xl bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 space-y-5">
+        <div className="max-w-2xl bg-surface rounded-xl border border-border p-5 space-y-5">
           <div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">{__t("Payment Create, Check & Verify Tester")}</h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <h3 className="text-sm font-bold text-fg">{__t("Payment Create, Check & Verify Tester")}</h3>
+            <p className="text-xs text-fg-subtle">
               {__t("Exercises /pay/create, /pay/check, and /pay/verify against your real assigned merchant gateways.")}</p>
           </div>
 
           <form onSubmit={handleRunSimulation} className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" htmlFor="simTaskSelect">
+                <label className="block text-xs font-semibold text-fg-muted mb-1" htmlFor="simTaskSelect">
                   {__t("Fee Purpose Category")}</label>
                 <select
                   id="simTaskSelect"
                   value={simTask}
                   onChange={(e) => setSimTask(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+                  className="w-full px-3 py-2 text-xs border border-border rounded-lg bg-surface text-fg"
                 >
                   {feePurposes.map((fp) => (
                     <option key={fp.code} value={fp.code}>
@@ -1380,14 +1380,14 @@ export default function ConfigurePaymentsPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" htmlFor="simGwSelect">
+                <label className="block text-xs font-semibold text-fg-muted mb-1" htmlFor="simGwSelect">
                   Explicit Gateway Account (Optional)
                 </label>
                 <select
                   id="simGwSelect"
                   value={simGatewayAccountId}
                   onChange={(e) => setSimGatewayAccountId(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+                  className="w-full px-3 py-2 text-xs border border-border rounded-lg bg-surface text-fg"
                 >
                   <option value="">{__t("Auto-resolve from Purpose Routing")}</option>
                   {accounts.filter((a) => a.is_active).map((a) => (
@@ -1401,7 +1401,7 @@ export default function ConfigurePaymentsPage() {
 
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" htmlFor="simAmountInput">
+                <label className="block text-xs font-semibold text-fg-muted mb-1" htmlFor="simAmountInput">
                   Amount ({websiteCurrency})
                 </label>
                 <input
@@ -1409,29 +1409,29 @@ export default function ConfigurePaymentsPage() {
                   type="number"
                   value={simAmount}
                   onChange={(e) => setSimAmount(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+                  className="w-full px-3 py-2 text-xs border border-border rounded-lg bg-surface text-fg"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" htmlFor="simPayerNameInput">
+                <label className="block text-xs font-semibold text-fg-muted mb-1" htmlFor="simPayerNameInput">
                   {__t("Payer Name")}</label>
                 <input
                   id="simPayerNameInput"
                   type="text"
                   value={simPayerName}
                   onChange={(e) => setSimPayerName(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+                  className="w-full px-3 py-2 text-xs border border-border rounded-lg bg-surface text-fg"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" htmlFor="simPayerPhoneInput">
+                <label className="block text-xs font-semibold text-fg-muted mb-1" htmlFor="simPayerPhoneInput">
                   {__t("Payer Phone")}</label>
                 <input
                   id="simPayerPhoneInput"
                   type="tel"
                   value={simPayerPhone}
                   onChange={(e) => setSimPayerPhone(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+                  className="w-full px-3 py-2 text-xs border border-border rounded-lg bg-surface text-fg"
                 />
               </div>
             </div>
@@ -1439,7 +1439,7 @@ export default function ConfigurePaymentsPage() {
             <button
               type="submit"
               disabled={simulating}
-              className="w-full py-2.5 bg-primary hover:bg-primary-dark text-white font-semibold rounded-lg text-xs disabled:opacity-50 cursor-pointer"
+              className="w-full py-2.5 bg-primary hover:bg-primary-dark text-light font-semibold rounded-lg text-xs disabled:opacity-50 cursor-pointer"
             >
               {simulating ? 'Creating Payment Session...' : '1. Create Payment Session (/pay/create)'}
             </button>
@@ -1456,14 +1456,14 @@ export default function ConfigurePaymentsPage() {
                   {simResult.success ? `Session Created (#${simResult.transactionRecordId})` : `Failed: ${simResult.error}`}
                 </span>
                 {simResult.gateway && (
-                  <span className="px-2 py-0.5 rounded font-bold uppercase bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                  <span className="px-2 py-0.5 rounded font-bold uppercase bg-surface border border-border">
                     {simResult.gateway} ({simResult.environment})
                   </span>
                 )}
               </div>
               {simResult.success && (
                 <>
-                  <div className="font-mono text-slate-700 dark:text-slate-300">
+                  <div className="font-mono text-fg-muted">
                     {__t("Invoice")}{":"}{' '}{simResult.invoiceRef} {"• "}{__t("Ref")}{":"}{' '}{simResult.gatewayReference || 'N/A'}
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -1472,21 +1472,21 @@ export default function ConfigurePaymentsPage() {
                         href={simResult.checkoutUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="px-3 py-1.5 bg-slate-900 text-white font-semibold rounded-lg"
+                        className="px-3 py-1.5 bg-primary text-light font-semibold rounded-lg"
                       >
                         {__t("Open Checkout URL ↗")}</a>
                     )}
                     <button
                       type="button"
                       onClick={handleSimCheck}
-                      className="px-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-semibold rounded-lg text-slate-800 dark:text-slate-200"
+                      className="px-3 py-1.5 bg-surface bg-surface-hover border border-border font-semibold rounded-lg text-fg"
                     >
                       2. Check Live Status (/pay/check)
                     </button>
                     <button
                       type="button"
                       onClick={handleSimVerify}
-                      className="px-3 py-1.5 bg-primary text-white font-semibold rounded-lg"
+                      className="px-3 py-1.5 bg-primary text-light font-semibold rounded-lg"
                     >
                       3. Verify &amp; Settle (/pay/verify)
                     </button>
@@ -1494,12 +1494,12 @@ export default function ConfigurePaymentsPage() {
                 </>
               )}
               {simCheckResult && (
-                <pre className="p-2.5 bg-white dark:bg-slate-950 rounded border border-slate-200 dark:border-slate-800 text-[11px] overflow-x-auto">
+                <pre className="p-2.5 bg-surface rounded border border-border text-[11px] overflow-x-auto">
                   {JSON.stringify(simCheckResult.liveCheck || simCheckResult, null, 2)}
                 </pre>
               )}
               {simVerifyResult && (
-                <pre className="p-2.5 bg-white dark:bg-slate-950 rounded border border-slate-200 dark:border-slate-800 text-[11px] overflow-x-auto">
+                <pre className="p-2.5 bg-surface rounded border border-border text-[11px] overflow-x-auto">
                   {JSON.stringify(simVerifyResult, null, 2)}
                 </pre>
               )}
@@ -1511,22 +1511,22 @@ export default function ConfigurePaymentsPage() {
       {activeTab === 'catalog' && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {gateways.map((gw) => (
-            <div key={gw.code} className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 space-y-3 flex flex-col justify-between">
+            <div key={gw.code} className="bg-surface rounded-xl border border-border p-4 space-y-3 flex flex-col justify-between">
               <div>
                 <div className="flex justify-between items-start">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 font-mono">{gw.code}</span>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle font-mono">{gw.code}</span>
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary/15 text-primary">
                     {__t("Active Driver")}</span>
                 </div>
-                <h4 className="font-bold text-sm text-slate-900 dark:text-white mt-2">{gw.name}</h4>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{gw.description}</p>
+                <h4 className="font-bold text-sm text-fg mt-2">{gw.name}</h4>
+                <p className="text-xs text-fg-subtle mt-1">{gw.description}</p>
               </div>
-              <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-between items-center">
-                <span className="text-[11px] text-slate-400 font-mono">{(gw.supported_currencies || []).join(', ')}</span>
+              <div className="pt-3 border-t border-border flex justify-between items-center">
+                <span className="text-[11px] text-fg-subtle font-mono">{(gw.supported_currencies || []).join(', ')}</span>
                 <button
                   type="button"
                   onClick={() => handleOpenCreateAccount(gw.code)}
-                  className="px-3 py-1 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold rounded-lg text-xs"
+                  className="px-3 py-1 bg-surface-muted bg-surface-hover hover:bg-surface-muted text-fg font-semibold rounded-lg text-xs"
                 >
                   {__t("Configure")}</button>
               </div>
@@ -1536,10 +1536,10 @@ export default function ConfigurePaymentsPage() {
       )}
 
       {activeTab === 'currencies' && (
-        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+        <div className="bg-surface rounded-xl border border-border p-5 space-y-4">
           <div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">{__t("Supported Currencies & Base Denomination")}</h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <h3 className="text-sm font-bold text-fg">{__t("Supported Currencies & Base Denomination")}</h3>
+            <p className="text-xs text-fg-subtle">
               {__t("The primary base currency governs student tuition ledger records and merchant settlement defaults.")}</p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
@@ -1551,45 +1551,45 @@ export default function ConfigurePaymentsPage() {
                   className={`p-4 rounded-xl border flex flex-col justify-between gap-3 ${
                     c.is_base_currency
                       ? 'border-primary/40 bg-primary/5'
-                      : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950'
+                      : 'border-border bg-surface'
                   }`}
                 >
                   <div className="flex justify-between items-center">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-sm text-slate-900 dark:text-white">{c.code}</span>
-                        <span className="text-xs font-bold text-slate-400">({c.symbol})</span>
+                        <span className="font-bold text-sm text-fg">{c.code}</span>
+                        <span className="text-xs font-bold text-fg-subtle">({c.symbol})</span>
                         {c.is_base_currency && (
                           <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary/15 text-primary">
                             {__t("Primary Base")}</span>
                         )}
                       </div>
-                      <span className="text-xs text-slate-500 dark:text-slate-400 block mt-0.5">{c.name}</span>
+                      <span className="text-xs text-fg-subtle block mt-0.5">{c.name}</span>
                     </div>
                     {!c.is_base_currency && !isConfirming && (
                       <button
                         type="button"
                         onClick={() => setConfirmBaseCurrencyCode(c.code)}
-                        className="px-3 py-1 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-lg"
+                        className="px-3 py-1 bg-surface-muted bg-surface-hover hover:bg-surface-muted text-fg-muted text-fg font-semibold text-xs rounded-lg"
                       >
                         {__t("Set Base")}</button>
                     )}
                   </div>
                   {isConfirming && (
-                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200 dark:border-slate-800 text-xs">
-                      <span className="text-slate-600 dark:text-slate-300 font-medium">{__t("Confirm")}{' '}{c.code} {__t("base?")}</span>
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-border text-xs">
+                      <span className="text-fg-muted font-medium">{__t("Confirm")}{' '}{c.code} {__t("base?")}</span>
                       <div className="flex gap-1.5">
                         <button
                           type="button"
                           disabled={actionLoading}
                           onClick={() => handleSetBaseCurrency(c)}
-                          className="px-2.5 py-1 bg-primary text-white font-bold rounded"
+                          className="px-2.5 py-1 bg-primary text-light font-bold rounded"
                         >
                           {__t("Yes")}</button>
                         <button
                           type="button"
                           onClick={() => setConfirmBaseCurrencyCode(null)}
-                          className="px-2.5 py-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold rounded"
+                          className="px-2.5 py-1 bg-surface-muted bg-surface-hover text-fg-muted text-fg font-semibold rounded"
                         >
                           {__t("Cancel")}</button>
                       </div>

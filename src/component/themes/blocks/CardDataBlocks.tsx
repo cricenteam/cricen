@@ -108,7 +108,7 @@ export const CardContainerBlock: ComponentConfig<any> = {
         shadowClass: 'shadow-xs',
         paddingClass: 'p-4 sm:p-5',
         minHeightClass: 'h-full',
-        tailwindClasses: 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 overflow-hidden',
+        tailwindClasses: 'bg-surface border-border overflow-hidden',
     },
     render: (props: any) => {
         const ContentSlot = props.content;
@@ -132,7 +132,7 @@ export const CardContainerBlock: ComponentConfig<any> = {
                     <ContentSlot
                         minEmptyHeight={56}
                         collisionAxis="y"
-                        className={`w-full h-full ${props.layoutDirection || 'flex flex-col justify-between'} ${props.gapClass || 'gap-3.5'}`}
+                        className={`w-full h-full ${props.layoutDirection || 'flex flex-col justify-between'}${props.gapClass || 'gap-3.5'}`}
                     />
                 ) : null}
             </div>
@@ -218,7 +218,7 @@ export const CardDataTextBlock: ComponentConfig<any> = {
         fontSizeClass: 'text-sm sm:text-base',
         fontWeightClass: 'font-semibold',
         textAlignClass: 'text-left',
-        tailwindClasses: 'text-slate-900 dark:text-white group-hover:text-primary transition-colors',
+        tailwindClasses: 'text-fg group-hover:text-primary transition-colors',
     },
     render: (props: any) => {
         const { record } = useCardRecord();
@@ -322,19 +322,19 @@ export const CardDataBadgeBlock: ComponentConfig<any> = {
 
         const toneCls =
             props.tone === 'primary-solid'
-                ? 'bg-primary text-white border-primary'
+                ? 'bg-primary text-light border-primary'
                 : props.tone === 'secondary-solid'
-                    ? 'bg-secondary text-white border-secondary'
+                    ? 'bg-secondary text-light border-secondary'
                     : props.tone === 'secondary-tint'
                         ? 'bg-secondary/10 dark:bg-secondary/20 text-secondary dark:text-secondary-light border-secondary/25'
                         : props.tone === 'neutral'
-                            ? 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                            ? 'bg-surface-muted bg-surface-hover text-fg-muted border-border'
                             : 'bg-primary/10 dark:bg-primary/20 text-primary dark:text-primary-light border-primary/25';
 
         const wrapCls = resolveItemWrapperClasses(props, 'inline-flex');
         return (
             <div ref={props.puck?.dragRef} className={wrapCls}>
-                <span className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2.5 py-0.5 rounded-full border uppercase tracking-wider ${toneCls} ${props.tailwindClasses || ''}`}>
+                <span className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2.5 py-0.5 rounded-full border uppercase tracking-wider ${toneCls}${props.tailwindClasses || ''}`}>
                     {props.formatType === 'date' && <FiCalendar className="w-3 h-3" />}
                     <InlinePuckText
                         nodeId={props.id}
@@ -428,13 +428,13 @@ export const CardDataImageBlock: ComponentConfig<any> = {
 
         return (
             <div ref={props.puck?.dragRef} className={wrapCls}>
-                <div className={`w-full ${props.aspectClass || 'aspect-[16/9]'} ${props.borderRadiusClass || 'rounded-xl'} bg-slate-100 dark:bg-slate-800 relative overflow-hidden flex items-center justify-center`}>
+                <div className={`w-full ${props.aspectClass || 'aspect-[16/9]'}${props.borderRadiusClass || 'rounded-xl'}bg-surface-muted bg-surface-hover relative overflow-hidden flex items-center justify-center`}>
                     {imgUrl ? (
                         <img
                             draggable={false}
                             src={imgUrl}
                             alt={alt}
-                            className={`w-full h-full ${props.objectFitClass || 'object-cover'} group-hover:scale-105 transition-transform duration-500`}
+                            className={`w-full h-full ${props.objectFitClass || 'object-cover'}group-hover:scale-105 transition-transform duration-500`}
                         />
                     ) : (
                         <div className="flex flex-col items-center justify-center gap-1.5 text-primary/60 dark:text-primary-light/70 p-4">
@@ -445,7 +445,7 @@ export const CardDataImageBlock: ComponentConfig<any> = {
                             ) : (
                                 <Icon className="w-7 h-7" />
                             )}
-                            <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                            <span className="text-[10px] font-medium text-fg-subtle">
                                 {props.imageField || 'image'}
                             </span>
                         </div>
@@ -512,14 +512,14 @@ export const CardDataActionLinkBlock: ComponentConfig<any> = {
         const variant = props.variant || 'link';
         const btnCls =
             variant === 'primary-full'
-                ? 'w-full justify-center py-2.5 px-4 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs font-semibold shadow-xs'
+                ? 'w-full justify-center py-2.5 px-4 bg-primary hover:bg-primary-dark text-light rounded-xl text-xs font-semibold shadow-xs'
                 : variant === 'primary-sm'
-                    ? 'px-3.5 py-2 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs font-semibold shadow-xs'
+                    ? 'px-3.5 py-2 bg-primary hover:bg-primary-dark text-light rounded-xl text-xs font-semibold shadow-xs'
                     : variant === 'secondary-sm'
-                        ? 'px-3.5 py-2 bg-secondary hover:bg-secondary-dark text-white rounded-xl text-xs font-semibold shadow-xs'
+                        ? 'px-3.5 py-2 bg-secondary hover:bg-secondary-dark text-light rounded-xl text-xs font-semibold shadow-xs'
                         : variant === 'outline-sm'
-                            ? 'px-3.5 py-2 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-primary hover:text-primary rounded-xl text-xs font-semibold'
-                            : 'text-xs font-semibold text-primary dark:text-primary-light justify-between w-full pt-2 border-t border-slate-100 dark:border-slate-800';
+                            ? 'px-3.5 py-2 border border-border bg-bg-subtle bg-surface-hover text-fg-muted text-fg hover:border-primary hover:text-primary rounded-xl text-xs font-semibold'
+                            : 'text-xs font-semibold text-primary dark:text-primary-light justify-between w-full pt-2 border-t border-border';
 
         const wrapCls = resolveItemWrapperClasses(props, variant === 'primary-full' || variant === 'link' ? 'w-full' : 'inline-flex');
         const Icon = props.actionType === 'download' ? FiDownload : FiArrowRight;

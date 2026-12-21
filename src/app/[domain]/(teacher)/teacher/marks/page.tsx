@@ -349,61 +349,61 @@ const MarksEntryPage = () => {
     const filteredSections = classId ? sections.filter((s: any) => !s.class_id || String(s.class_id) === String(classId)) : sections;
     const filteredSubjects = availableSubjects;
     return (<div className="w-full space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-slate-200">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-border">
         <div>
-          <h1 className="text-lg font-bold text-slate-800 flex items-center gap-2">
+          <h1 className="text-lg font-semibold tracking-tight text-fg flex items-center gap-2">
             <FiAward className="text-primary"/> {t("Student Marks Evaluation")}</h1>
-          <p className="text-xs text-slate-500 mt-0.5">{t("Record and update student marks strictly for your assigned Academic Subjects.")}</p>
+          <p className="text-xs text-fg-muted mt-0.5">{t("Record and update student marks strictly for your assigned Academic Subjects.")}</p>
         </div>
 
-        <div className="flex gap-1 bg-slate-100 p-1 rounded-lg w-fit">
-          <button onClick={() => setActiveMode('manual')} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${activeMode === 'manual' ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>
+        <div className="flex gap-1 bg-surface-muted border border-border p-1 rounded-lg w-fit">
+          <button onClick={() => setActiveMode('manual')} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${activeMode === 'manual' ? 'bg-surface text-fg border border-border' : 'text-fg-muted hover:text-fg'}`}>
             <FiEdit3 className="text-xs"/> {t("Manual")}</button>
-          <button onClick={() => setActiveMode('spreadsheet')} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${activeMode === 'spreadsheet' ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>
+          <button onClick={() => setActiveMode('spreadsheet')} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${activeMode === 'spreadsheet' ? 'bg-surface text-fg border border-border' : 'text-fg-muted hover:text-fg'}`}>
             <FiUploadCloud className="text-xs"/> {t("Sheet Upload")}</button>
         </div>
       </div>
 
       {!loadingDropdowns && subjects.length === 0 && (
-        <div className="p-3.5 rounded-xl border border-primary/25 bg-primary/5 text-xs text-primary-dark">
+        <div className="p-3.5 rounded-xl border border-primary-border bg-primary-soft text-xs text-primary">
           {t("You currently have no Academic Subject assigned in")}{' '}<strong>{t("Teacher Academics")}</strong>{". "}{t("Ask staff administration to allocate an Academic Subject to your profile before entering exam marks")}{"."}</div>
       )}
 
-      <div className="bg-white border border-slate-200 rounded-xl p-3.5 shadow-2xs flex flex-wrap items-center gap-2">
-        <select value={examId} onChange={(e: any) => { setExamId(e.target.value); setAcademicSubjectId(''); setStudents([]); }} disabled={loadingDropdowns} className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-primary">
+      <div className="magic-card p-3.5 flex flex-wrap items-center gap-2">
+        <select value={examId} onChange={(e: any) => { setExamId(e.target.value); setAcademicSubjectId(''); setStudents([]); }} disabled={loadingDropdowns} className="input-style w-auto py-1.5 px-2.5 text-xs font-medium">
           <option value="">{"— "}{t("Select Exam")}{" —"}</option>
           {exams.map((e: any) => (<option key={e.id} value={e.id}>{e.name} ({e.term || 'General'} • {e.exam_category || 'offline'})</option>))}
         </select>
 
         {academicConfig.use_department && (
-          <select value={departmentId} onChange={(e: any) => setDepartmentId(e.target.value)} disabled={loadingDropdowns} className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-primary">
+          <select value={departmentId} onChange={(e: any) => setDepartmentId(e.target.value)} disabled={loadingDropdowns} className="input-style w-auto py-1.5 px-2.5 text-xs font-medium">
             <option value="">{"— "}{t("All Departments")}{" —"}</option>
             {departments.map((d: any) => (<option key={d.id} value={d.id}>{d.name}</option>))}
           </select>
         )}
 
         {academicConfig.use_session && (
-          <select value={sessionId} onChange={(e: any) => setSessionId(e.target.value)} disabled={loadingDropdowns} className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-primary">
+          <select value={sessionId} onChange={(e: any) => setSessionId(e.target.value)} disabled={loadingDropdowns} className="input-style w-auto py-1.5 px-2.5 text-xs font-medium">
             <option value="">{"— "}{t("All Sessions")}{" —"}</option>
             {sessions.map((s: any) => (<option key={s.id} value={s.id}>{s.name}</option>))}
           </select>
         )}
 
         {academicConfig.use_class && (
-          <select value={classId} onChange={(e: any) => setClassId(e.target.value)} disabled={loadingDropdowns} className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-primary">
+          <select value={classId} onChange={(e: any) => setClassId(e.target.value)} disabled={loadingDropdowns} className="input-style w-auto py-1.5 px-2.5 text-xs font-medium">
             <option value="">{"— "}{t("All Classes")}{" —"}</option>
             {classes.map((c: any) => (<option key={c.id} value={c.id}>{c.name}</option>))}
           </select>
         )}
 
         {academicConfig.use_section && (
-          <select value={sectionId} onChange={(e: any) => setSectionId(e.target.value)} className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-primary">
+          <select value={sectionId} onChange={(e: any) => setSectionId(e.target.value)} className="input-style w-auto py-1.5 px-2.5 text-xs font-medium">
             <option value="">{"— "}{t("All Sections")}{" —"}</option>
             {filteredSections.map((s: any) => (<option key={s.id} value={s.id}>{s.name}</option>))}
           </select>
         )}
 
-        <select value={academicSubjectId} onChange={(e: any) => { setAcademicSubjectId(e.target.value); setStudents([]); }} className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-primary">
+        <select value={academicSubjectId} onChange={(e: any) => { setAcademicSubjectId(e.target.value); setStudents([]); }} className="input-style w-auto py-1.5 px-2.5 text-xs font-medium">
           <option value="">{"— "}{t("Select Assigned Subject")}{" —"}</option>
           {filteredSubjects.map((s: any) => {
             const scope = [s.department_name, s.class_name, s.section_name, s.session_name].filter(Boolean).join(' • ');
@@ -415,21 +415,21 @@ const MarksEntryPage = () => {
           })}
         </select>
 
-        {activeMode === 'manual' ? (<button onClick={handleLoadStudents} disabled={!examId || !academicSubjectId || loadingStudents} className="px-3 py-1.5 bg-primary hover:bg-primary-dark disabled:bg-slate-100 text-white disabled:text-slate-400 rounded-lg text-xs font-medium transition-colors cursor-pointer">
+        {activeMode === 'manual' ? (<button onClick={handleLoadStudents} disabled={!examId || !academicSubjectId || loadingStudents} className="magic-btn-primary py-1.5 px-3 text-xs disabled:opacity-50 cursor-pointer">
             {loadingStudents ? 'Loading...' : 'Load Students'}
-          </button>) : (<button onClick={handleDownloadTemplate} disabled={!examId || !academicSubjectId || downloadingTemplate} className="px-3 py-1.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 rounded-lg text-xs font-medium transition-colors disabled:opacity-50 inline-flex items-center gap-1 justify-center cursor-pointer">
+          </button>) : (<button onClick={handleDownloadTemplate} disabled={!examId || !academicSubjectId || downloadingTemplate} className="magic-btn-secondary py-1.5 px-3 text-xs disabled:opacity-50 cursor-pointer">
             <FiDownload className="text-xs text-primary"/>
             {downloadingTemplate ? 'Downloading...' : 'Get Template'}
           </button>)}
       </div>
 
-      {activeMode === 'manual' && (<div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-          {students.length === 0 ? (<div className="py-12 text-center text-xs text-slate-400">
+      {activeMode === 'manual' && (<div className="magic-card overflow-hidden">
+          {students.length === 0 ? (<div className="py-12 text-center text-xs text-fg-muted">
               Select exam, class, and subject above, then click &quot;Load Students&quot;.
             </div>) : (<>
-              <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 bg-slate-50">
-                <span className="text-xs font-semibold text-slate-600">{students.length} {t("Students Loaded")}</span>
-                <button onClick={handleSaveMarks} disabled={saving} className="inline-flex items-center gap-1 px-3 py-1.5 bg-primary hover:bg-primary-dark text-white disabled:opacity-50 rounded-lg text-xs font-medium transition-colors cursor-pointer">
+              <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-surface-muted">
+                <span className="text-xs font-semibold text-fg-muted tabular-nums">{students.length} {t("Students Loaded")}</span>
+                <button onClick={handleSaveMarks} disabled={saving} className="magic-btn-primary py-1.5 px-3 text-xs disabled:opacity-50 cursor-pointer">
                   <FiSave className="text-xs"/>
                   {saving ? 'Saving...' : 'Save Marks'}
                 </button>
@@ -437,27 +437,27 @@ const MarksEntryPage = () => {
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-left text-xs">
                   <thead>
-                    <tr className="text-[10px] font-semibold text-slate-500 uppercase border-b border-slate-200">
+                    <tr className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider border-b border-border">
                       <th className="px-4 py-2.5">{t("Student")}</th>
                       <th className="px-4 py-2.5 text-center w-28">{t("Marks Obtained")}</th>
                       <th className="px-4 py-2.5 text-center w-28">{t("Total Marks")}</th>
                       <th className="px-4 py-2.5">{t("Remarks")}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {students.map((s: any) => (<tr key={s.student_id} className="hover:bg-slate-50/50">
+                  <tbody className="divide-y divide-border">
+                    {students.map((s: any) => (<tr key={s.student_id} className="hover:bg-surface-hover transition-colors">
                         <td className="px-4 py-2.5">
-                          <p className="font-semibold text-slate-800">{s.name}</p>
-                          <span className="text-[10px] font-mono text-slate-400">{s.registration_number}</span>
+                          <p className="font-semibold text-fg">{s.name}</p>
+                          <span className="text-[10px] font-mono text-fg-subtle tabular-nums">{s.registration_number}</span>
                         </td>
                         <td className="px-4 py-2.5 text-center">
-                          <input type="number" min="0" step="0.01" value={s.marks_obtained !== null && s.marks_obtained !== undefined ? s.marks_obtained : ''} onChange={(e: any) => handleMarkChange(s.student_id, e.target.value)} className="w-20 px-2 py-1 bg-slate-50 border border-slate-200 rounded-lg text-center text-xs font-bold text-slate-700 outline-none focus:border-primary"/>
+                          <input type="number" min="0" step="0.01" value={s.marks_obtained !== null && s.marks_obtained !== undefined ? s.marks_obtained : ''} onChange={(e: any) => handleMarkChange(s.student_id, e.target.value)} className="input-style w-20 py-1 px-2 text-center text-xs font-bold tabular-nums"/>
                         </td>
                         <td className="px-4 py-2.5 text-center">
-                          <input type="number" min="1" step="0.01" value={s.total_marks !== null && s.total_marks !== undefined ? s.total_marks : 100} onChange={(e: any) => handleTotalMarkChange(s.student_id, e.target.value)} className="w-20 px-2 py-1 bg-slate-50 border border-slate-200 rounded-lg text-center text-xs font-bold text-slate-400 outline-none focus:border-primary"/>
+                          <input type="number" min="1" step="0.01" value={s.total_marks !== null && s.total_marks !== undefined ? s.total_marks : 100} onChange={(e: any) => handleTotalMarkChange(s.student_id, e.target.value)} className="input-style w-20 py-1 px-2 text-center text-xs font-bold text-fg-muted tabular-nums"/>
                         </td>
                         <td className="px-4 py-2.5">
-                          <input type="text" value={s.remarks || ''} onChange={(e: any) => handleRemarksChange(s.student_id, e.target.value)} className="w-full px-2 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-700 outline-none focus:border-primary"/>
+                          <input type="text" value={s.remarks || ''} onChange={(e: any) => handleRemarksChange(s.student_id, e.target.value)} className="input-style py-1 px-2 text-xs"/>
                         </td>
                       </tr>))}
                   </tbody>
@@ -467,10 +467,10 @@ const MarksEntryPage = () => {
         </div>)}
 
       {activeMode === 'spreadsheet' && (<div className="flex flex-col gap-4">
-          <div className="bg-white border border-slate-200 rounded-xl p-3.5 shadow-2xs flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs text-slate-500">{t("Required columns")}{":"}{' '}<strong>{t("Subject Code")}</strong>, <strong>{t("Student Registration Number")}</strong>, <strong>{t("Mark")}</strong>, <strong>{t("Exam ID")}</strong></p>
+          <div className="magic-card p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs text-fg-muted">{t("Required columns")}{":"}{' '}<strong className="text-fg">{t("Subject Code")}</strong>, <strong className="text-fg">{t("Student Registration Number")}</strong>, <strong className="text-fg">{t("Mark")}</strong>, <strong className="text-fg">{t("Exam ID")}</strong></p>
             <div className="flex items-center gap-2">
-              <label className="px-3.5 py-1.5 bg-primary hover:bg-primary-dark text-white rounded-lg text-xs font-medium transition-colors cursor-pointer inline-flex items-center gap-1.5">
+              <label className="magic-btn-primary py-1.5 px-3.5 text-xs cursor-pointer">
                 <FiUploadCloud className="text-xs"/>
                 {fileName ? fileName.slice(0, 20) + (fileName.length > 20 ? '...' : '') : 'Upload Sheet'}
                 <input type="file" ref={fileInputRef} onChange={handleFileChange} onDragEnter={handleDrag} onDragOver={handleDrag} onDragLeave={handleDrag} onDrop={handleDrop} accept=".xlsx,.xls,.csv" className="hidden"/>
@@ -479,11 +479,11 @@ const MarksEntryPage = () => {
           </div>
 
           <div className="flex flex-col gap-4">
-            {parsedRecords.length === 0 && !uploadSummary ? (<div className="bg-white border border-slate-200 rounded-xl py-12 text-center text-xs text-slate-400">
-                {t("Upload a marks sheet above to preview and submit.")}</div>) : parsedRecords.length > 0 ? (<div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-                <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 bg-slate-50">
-                  <span className="text-xs font-semibold text-slate-600">{parsedRecords.length} {t("records parsed")}</span>
-                  <button onClick={handleSaveSpreadsheetMarks} disabled={saving} className="inline-flex items-center gap-1 px-3 py-1.5 bg-primary hover:bg-primary-dark text-white disabled:opacity-50 rounded-lg text-xs font-medium cursor-pointer">
+            {parsedRecords.length === 0 && !uploadSummary ? (<div className="magic-card py-12 text-center text-xs text-fg-muted">
+                {t("Upload a marks sheet above to preview and submit.")}</div>) : parsedRecords.length > 0 ? (<div className="magic-card overflow-hidden">
+                <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-surface-muted">
+                  <span className="text-xs font-semibold text-fg-muted tabular-nums">{parsedRecords.length} {t("records parsed")}</span>
+                  <button onClick={handleSaveSpreadsheetMarks} disabled={saving} className="magic-btn-primary py-1.5 px-3 text-xs disabled:opacity-50 cursor-pointer">
                     <FiCheck className="text-xs"/>
                     {saving ? 'Uploading...' : 'Submit Marks'}
                   </button>
@@ -491,7 +491,7 @@ const MarksEntryPage = () => {
                 <div className="overflow-x-auto">
                   <table className="w-full border-collapse text-left text-xs">
                     <thead>
-                      <tr className="text-[10px] font-semibold text-slate-500 uppercase border-b border-slate-200">
+                      <tr className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider border-b border-border">
                         <th className="px-4 py-2">#</th>
                         <th className="px-4 py-2">{t("Sub Code")}</th>
                         <th className="px-4 py-2">{t("Registration No.")}</th>
@@ -499,31 +499,31 @@ const MarksEntryPage = () => {
                         <th className="px-4 py-2 text-center">{t("Exam ID")}</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {parsedRecords.map((row: any, idx: any) => (<tr key={idx} className="hover:bg-slate-50/50">
-                          <td className="px-4 py-2 text-slate-400">{idx + 1}</td>
-                          <td className="px-4 py-2 font-mono text-[11px] text-slate-600">{row.subject_code}</td>
-                          <td className="px-4 py-2 font-semibold text-slate-800">{row.registration_number}</td>
-                          <td className="px-4 py-2 font-bold text-primary text-center">{row.mark}</td>
-                          <td className="px-4 py-2 text-slate-500 text-center">{row.exam_id}</td>
+                    <tbody className="divide-y divide-border">
+                      {parsedRecords.map((row: any, idx: any) => (<tr key={idx} className="hover:bg-surface-hover transition-colors">
+                          <td className="px-4 py-2 text-fg-subtle tabular-nums">{idx + 1}</td>
+                          <td className="px-4 py-2 font-mono text-[11px] text-fg-muted">{row.subject_code}</td>
+                          <td className="px-4 py-2 font-semibold text-fg tabular-nums">{row.registration_number}</td>
+                          <td className="px-4 py-2 font-bold text-primary text-center tabular-nums">{row.mark}</td>
+                          <td className="px-4 py-2 text-fg-muted text-center tabular-nums">{row.exam_id}</td>
                         </tr>))}
                     </tbody>
                   </table>
                 </div>
-              </div>) : uploadSummary && (<div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col gap-3">
-                <h3 className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                  <FiCheck className="text-secondary-dark"/> {t("Upload Summary")}</h3>
+              </div>) : uploadSummary && (<div className="magic-card p-4 flex flex-col gap-3">
+                <h3 className="text-xs font-semibold text-fg flex items-center gap-1.5">
+                  <FiCheck className="text-secondary"/> {t("Upload Summary")}</h3>
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="p-3 bg-secondary/10 rounded-lg border border-secondary/30 text-center">
-                    <span className="text-[10px] font-semibold text-secondary-dark uppercase block mb-1">{t("Saved")}</span>
-                    <span className="text-xl font-bold text-secondary-dark">{uploadSummary.successCount}</span>
+                  <div className="p-3 bg-secondary-soft rounded-lg border border-secondary-border text-center">
+                    <span className="text-[10px] font-semibold text-secondary uppercase block mb-1">{t("Saved")}</span>
+                    <span className="text-xl font-semibold text-secondary tabular-nums">{uploadSummary.successCount}</span>
                   </div>
-                  <div className="p-3 bg-slate-50 rounded-lg border border-slate-100 text-center">
-                    <span className="text-[10px] font-semibold text-slate-500 uppercase block mb-1">{t("Warnings")}</span>
-                    <span className={`text-xl font-bold ${uploadSummary.warningCount > 0 ? 'text-primary' : 'text-slate-400'}`}>{uploadSummary.warningCount}</span>
+                  <div className="p-3 bg-surface-muted rounded-lg border border-border text-center">
+                    <span className="text-[10px] font-semibold text-fg-muted uppercase block mb-1">{t("Warnings")}</span>
+                    <span className={`text-xl font-semibold tabular-nums ${uploadSummary.warningCount > 0 ? 'text-primary' : 'text-fg-subtle'}`}>{uploadSummary.warningCount}</span>
                   </div>
                 </div>
-                {uploadSummary.warnings?.length > 0 && (<div className="p-3 bg-primary/5 border border-primary/20 rounded-lg text-xs text-primary-dark space-y-1 max-h-32 overflow-y-auto">
+                {uploadSummary.warnings?.length > 0 && (<div className="p-3 bg-primary-soft border border-primary-border rounded-lg text-xs text-primary space-y-1 max-h-32 overflow-y-auto">
                     {uploadSummary.warnings.map((w: any, i: any) => <p key={i}>• {w}</p>)}
                   </div>)}
               </div>)}

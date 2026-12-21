@@ -5,24 +5,24 @@ export const metadata: any = {
 };
 export default function Layout({ children }: any) {
     return (<div className="w-full space-y-4 animate-in fade-in duration-150">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-border">
         <div>
-          <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 font-medium">
+          <div className="flex items-center gap-1.5 text-[11px] text-fg-subtle font-medium">
             <span>Staff Portal</span>
-            <span className="text-slate-300 dark:text-slate-600">/</span>
+            <span className="text-fg-muted">/</span>
             <span>Configuration</span>
-            <span className="text-slate-300 dark:text-slate-600">/</span>
-            <span className="text-slate-900 dark:text-slate-200 font-semibold">Payment Gateways</span>
+            <span className="text-fg-muted">/</span>
+            <span className="text-fg font-semibold">Payment Gateways</span>
           </div>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white mt-0.5 tracking-tight flex items-center gap-2">
+          <h1 className="text-xl font-bold text-fg mt-0.5 tracking-tight flex items-center gap-2">
             Multi-Gateway & Task Routing Engine
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-fg-subtle mt-0.5">
             Configure merchant accounts for bKash, Nagad, Stripe, SSLCommerz, Paddle, Sonali Gateway, and SurjoPay with sandbox/live switching and fee task routing.
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+          <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-surface-muted bg-surface-hover text-fg-muted border border-border">
             Configuration
           </span>
           <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-primary/10 text-primary border border-primary/25">

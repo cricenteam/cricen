@@ -258,14 +258,14 @@ function ThemeRootCanvas({
             ? 'tenant-sidebar-root bg-transparent text-inherit w-full h-full flex flex-col min-h-0'
             : 'bg-transparent text-inherit w-full')
         : surface === 'navbar'
-            ? 'min-h-[380px] pb-44 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 w-full min-h-full'
+            ? 'min-h-[380px] pb-44 bg-bg-subtle bg-surface text-fg w-full min-h-full'
             : surface === 'footer'
-                ? 'min-h-[420px] flex flex-col justify-end pt-12 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 w-full min-h-full'
-                : 'bg-transparent text-slate-900 dark:text-slate-100 w-full min-h-full';
+                ? 'min-h-[420px] flex flex-col justify-end pt-12 bg-bg-subtle bg-surface text-fg w-full min-h-full'
+                : 'bg-transparent text-fg w-full min-h-full';
 
     return (
         <div
-            className={`tenant-home-theme-scope ${previewDarkMode ? 'dark' : ''} ${surfaceFrameCls} transition-colors`}
+            className={`tenant-home-theme-scope ${previewDarkMode ? 'dark' : ''}${surfaceFrameCls}transition-colors`}
             style={{
                 ['--primary' as any]: primaryShades.base,
                 ['--primary-light' as any]: primaryShades.light,
@@ -385,7 +385,7 @@ export function getPuckConfigForSurface(
                 render: ({ children }: any) => (
                     <ThemeRootCanvas surface="sidebar" editorPreview={editorPreview}>
                         {editorPreview ? (
-                            <div className="w-full min-h-[520px] p-4 flex justify-center bg-slate-100 dark:bg-slate-950">
+                            <div className="w-full min-h-[520px] p-4 flex justify-center bg-surface-muted bg-surface">
                                 {children}
                             </div>
                         ) : (
@@ -429,7 +429,7 @@ export function getPuckConfigForSurface(
             root: {
                 render: ({ children }: any) => (
                     <ThemeRootCanvas>
-                        <div className="w-full min-h-[420px] p-6 sm:p-10 flex items-center justify-center bg-slate-100 dark:bg-slate-950">
+                        <div className="w-full min-h-[420px] p-6 sm:p-10 flex items-center justify-center bg-surface-muted bg-surface">
                             <div className="w-full max-w-md mx-auto">
                                 {children}
                             </div>

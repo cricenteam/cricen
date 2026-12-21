@@ -52,7 +52,7 @@ export default function NewsListPage() {
     const fetchNews = useCallback(async () => {
         setLoading(true);
         try {
-            let url = `/api/${domain}/staff/panel/news?`;
+            let url = `/api/${domain}/staff-panel/news?`;
             if (selectedStatus !== 'all') url += `status=${encodeURIComponent(selectedStatus)}&`;
             if (selectedCategory !== 'all') url += `category=${encodeURIComponent(selectedCategory)}&`;
             if (debouncedSearch) url += `search=${encodeURIComponent(debouncedSearch)}&`;
@@ -89,7 +89,7 @@ export default function NewsListPage() {
         if (!newsToDelete) return;
         setDeleting(true);
         try {
-            const res = await fetch(`/api/${domain}/staff/panel/news?id=${newsToDelete.id}`, {
+            const res = await fetch(`/api/${domain}/staff-panel/news?id=${newsToDelete.id}`, {
                 method: 'DELETE',
             });
             const data = await res.json();
@@ -111,7 +111,7 @@ export default function NewsListPage() {
 
     const togglePublishStatus = async (article: any) => {
         try {
-            const res = await fetch(`/api/${domain}/staff/panel/news`, {
+            const res = await fetch(`/api/${domain}/staff-panel/news`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -135,43 +135,43 @@ export default function NewsListPage() {
     return (
         <div className="w-full space-y-4">
             {toastMessage && (
-                <div className="fixed top-5 right-5 z-50 flex items-center gap-2 bg-primary text-white px-4 py-2 rounded-md shadow-lg text-xs font-medium animate-fade-in">
+                <div className="fixed top-5 right-5 z-50 flex items-center gap-2 bg-primary text-light px-4 py-2 rounded-md text-xs font-medium animate-fade-in">
                     <span>{toastMessage}</span>
                 </div>
             )}
             {toastError && (
-                <div className="fixed top-5 right-5 z-50 flex items-center gap-2 bg-secondary text-white px-4 py-2 rounded-md shadow-lg text-xs font-medium animate-fade-in">
+                <div className="fixed top-5 right-5 z-50 flex items-center gap-2 bg-secondary text-light px-4 py-2 rounded-md text-xs font-medium animate-fade-in">
                     <span>{toastError}</span>
                 </div>
             )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3.5 shadow-xs">
-                    <p className="text-[11px] uppercase font-medium text-slate-400 dark:text-slate-500 tracking-wider">{t("Total Articles")}</p>
+                <div className="bg-surface border border-border rounded-md p-3.5">
+                    <p className="text-[11px] uppercase font-medium text-fg-subtle tracking-wider">{t("Total Articles")}</p>
                     <div className="flex items-baseline justify-between mt-1">
-                        <span className="text-2xl font-semibold text-slate-900 dark:text-white font-mono">{summaryStats.total}</span>
-                        <span className="text-[11px] text-slate-500 dark:text-slate-400">{t("Stories posted")}</span>
+                        <span className="text-2xl font-semibold text-fg font-mono">{summaryStats.total}</span>
+                        <span className="text-[11px] text-fg-subtle">{t("Stories posted")}</span>
                     </div>
                 </div>
 
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3.5 shadow-xs">
-                    <p className="text-[11px] uppercase font-medium text-slate-400 dark:text-slate-500 tracking-wider">{t("Live Feed")}</p>
+                <div className="bg-surface border border-border rounded-md p-3.5">
+                    <p className="text-[11px] uppercase font-medium text-fg-subtle tracking-wider">{t("Live Feed")}</p>
                     <div className="flex items-baseline justify-between mt-1">
                         <span className="text-2xl font-semibold text-primary font-mono">{summaryStats.published}</span>
                         <span className="text-[11px] text-primary">{t("Active online")}</span>
                     </div>
                 </div>
 
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3.5 shadow-xs">
-                    <p className="text-[11px] uppercase font-medium text-slate-400 dark:text-slate-500 tracking-wider">{t("Pending Drafts")}</p>
+                <div className="bg-surface border border-border rounded-md p-3.5">
+                    <p className="text-[11px] uppercase font-medium text-fg-subtle tracking-wider">{t("Pending Drafts")}</p>
                     <div className="flex items-baseline justify-between mt-1">
                         <span className="text-2xl font-semibold text-secondary font-mono">{summaryStats.drafts}</span>
                         <span className="text-[11px] text-secondary">{t("In review")}</span>
                     </div>
                 </div>
 
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3.5 shadow-xs">
-                    <p className="text-[11px] uppercase font-medium text-slate-400 dark:text-slate-500 tracking-wider">{t("Media Gallery")}</p>
+                <div className="bg-surface border border-border rounded-md p-3.5">
+                    <p className="text-[11px] uppercase font-medium text-fg-subtle tracking-wider">{t("Media Gallery")}</p>
                     <div className="flex items-baseline justify-between mt-1">
                         <span className="text-2xl font-semibold text-primary font-mono">{summaryStats.images}</span>
                         <span className="text-[11px] text-primary">{t("Photos attached")}</span>
@@ -179,12 +179,12 @@ export default function NewsListPage() {
                 </div>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md shadow-xs overflow-hidden">
-                <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div className="bg-surface border border-border rounded-md overflow-hidden">
+                <div className="p-4 border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-3">
                     <div>
-                        <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+                        <h2 className="text-sm font-semibold text-fg">
                             {t("Campus News & Announcements")}</h2>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        <p className="text-xs text-fg-subtle mt-0.5">
                             {t("Comprehensive list of academic events, bulletin posts, and institutional achievements.")}</p>
                     </div>
 
@@ -194,13 +194,13 @@ export default function NewsListPage() {
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                             placeholder={t("Search articles by title or content...")}
-                            className="text-xs px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary transition min-w-[210px]"
+                            className="text-xs px-3 py-1.5 rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg placeholder:text-fg-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary transition min-w-[210px]"
                         />
 
                         <select
                             value={selectedCategory}
                             onChange={(e) => setSelectedCategory(e.target.value)}
-                            className="text-xs px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary cursor-pointer"
+                            className="text-xs px-3 py-1.5 rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg-muted text-fg focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary cursor-pointer"
                         >
                             <option value="all">{t("All Categories")}</option>
                             {DEFAULT_CATEGORIES.map((cat) => (
@@ -213,7 +213,7 @@ export default function NewsListPage() {
                         <select
                             value={selectedStatus}
                             onChange={(e) => setSelectedStatus(e.target.value)}
-                            className="text-xs px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary cursor-pointer"
+                            className="text-xs px-3 py-1.5 rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg-muted text-fg focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary cursor-pointer"
                         >
                             <option value="all">{t("All Status")}</option>
                             <option value="published">{t("Published Only")}</option>
@@ -222,13 +222,13 @@ export default function NewsListPage() {
 
                         <button
                             onClick={fetchNews}
-                            className="px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-medium transition cursor-pointer"
+                            className="px-3 py-1.5 rounded-md border border-border bg-bg-subtle bg-surface-hover hover:bg-surface-muted text-fg-muted text-xs font-medium transition cursor-pointer"
                         >
                             {t("Refresh")}</button>
 
                         <button
                             onClick={() => router.push(`/${domain}/staff-panel/news-create`)}
-                            className="px-3.5 py-1.5 rounded-md text-xs font-medium bg-primary hover:bg-primary-dark text-white shadow-xs transition cursor-pointer"
+                            className="px-3.5 py-1.5 rounded-md text-xs font-medium bg-primary hover:bg-primary-dark text-light transition cursor-pointer"
                         >
                             {t("Create News")}</button>
                     </div>
@@ -237,7 +237,7 @@ export default function NewsListPage() {
                 <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs border-collapse">
                         <thead>
-                            <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400">
+                            <tr className="border-b border-border bg-bg-subtle bg-surface-hover text-fg-subtle">
                                 <th className="py-2.5 px-3 font-semibold uppercase text-[10px] tracking-wider">{t("Cover")}</th>
                                 <th className="py-2.5 px-3 font-semibold uppercase text-[10px] tracking-wider">{t("Headline")}</th>
                                 <th className="py-2.5 px-3 font-semibold uppercase text-[10px] tracking-wider">{t("Category")}</th>
@@ -247,7 +247,7 @@ export default function NewsListPage() {
                                 <th className="py-2.5 px-3 font-semibold uppercase text-[10px] tracking-wider text-right">{t("Actions")}</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                        <tbody className="divide-y divide-border">
                             {loading ? (
                                 <tr>
                                     <td colSpan={7} className="py-12 text-center">
@@ -258,7 +258,7 @@ export default function NewsListPage() {
                                 </tr>
                             ) : newsList.length === 0 ? (
                                 <tr>
-                                    <td colSpan={7} className="py-12 text-center text-slate-400 dark:text-slate-500">
+                                    <td colSpan={7} className="py-12 text-center text-fg-subtle">
                                         {t("No news articles found. Click \"Create News\" to publish your first story.")}</td>
                                 </tr>
                             ) : (
@@ -268,20 +268,20 @@ export default function NewsListPage() {
                                         : null;
                                     const photosCount = Array.isArray(article.images) ? article.images.length : 0;
                                     return (
-                                        <tr key={article.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors">
+                                        <tr key={article.id} className="hover:bg-bg-subtle hover:bg-surface-hover transition-colors">
                                             <td className="py-2.5 px-3 whitespace-nowrap">
                                                 {coverImage?.image_url ? (
-                                                    <div className="w-10 h-10 rounded overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
+                                                    <div className="w-10 h-10 rounded overflow-hidden border border-border bg-surface-muted bg-surface-hover">
                                                         <img src={coverImage.image_url} alt={article.title} className="w-full h-full object-cover" />
                                                     </div>
                                                 ) : (
-                                                    <div className="w-10 h-10 rounded border border-dashed border-slate-300 dark:border-slate-700 flex items-center justify-center text-slate-400 text-[10px] bg-slate-50 dark:bg-slate-800/40">
+                                                    <div className="w-10 h-10 rounded border border-dashed border-border flex items-center justify-center text-fg-subtle text-[10px] bg-bg-subtle bg-surface-hover">
                                                         {t("No Pic")}</div>
                                                 )}
                                             </td>
 
                                             <td className="py-2.5 px-3 max-w-sm">
-                                                <p className="font-medium text-slate-900 dark:text-white line-clamp-1">
+                                                <p className="font-medium text-fg line-clamp-1">
                                                     {article.title}
                                                 </p>
                                             </td>
@@ -293,12 +293,12 @@ export default function NewsListPage() {
                                             </td>
 
                                             <td className="py-2.5 px-3 whitespace-nowrap">
-                                                <span className="inline-block px-2 py-0.5 rounded text-[10px] font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                                                <span className="inline-block px-2 py-0.5 rounded text-[10px] font-mono font-medium bg-surface-muted bg-surface-hover text-fg-muted">
                                                     {photosCount} {t("photo")}{photosCount !== 1 ? 's' : ''}
                                                 </span>
                                             </td>
 
-                                            <td className="py-2.5 px-3 whitespace-nowrap text-slate-600 dark:text-slate-300">
+                                            <td className="py-2.5 px-3 whitespace-nowrap text-fg-muted">
                                                 {article.published_date ? new Date(article.published_date).toLocaleDateString() : '—'}
                                             </td>
 
@@ -319,7 +319,7 @@ export default function NewsListPage() {
                                                 <div className="inline-flex items-center gap-1">
                                                     <Link
                                                         href={`/${domain}/staff-panel/news-list/${article.slug}`}
-                                                        className="p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition cursor-pointer"
+                                                        className="p-1.5 rounded hover:bg-surface-muted hover:bg-surface-hover text-fg-muted transition cursor-pointer"
                                                         title="Edit News Article"
                                                     >
                                                         <FiEdit2 className="text-xs" />
@@ -346,14 +346,14 @@ export default function NewsListPage() {
             </div>
 
             {deleteModalOpen && newsToDelete && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md w-full max-w-md shadow-2xl p-5 space-y-4 animate-scale-up">
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-dark/60 backdrop-blur-xs">
+                    <div className="bg-surface border border-border rounded-md w-full max-w-md shadow-2xl p-5 space-y-4 animate-scale-up">
                         <div className="flex items-center gap-2 text-secondary">
                             <FiTrash2 className="text-lg" />
-                            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{t("Delete News Article")}</h3>
+                            <h3 className="text-sm font-semibold text-fg">{t("Delete News Article")}</h3>
                         </div>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                            {t("Are you sure you want to delete")}{' '}<strong className="text-slate-800 dark:text-slate-200">{t("&ldquo")}{";"}{newsToDelete.title}{t("&rdquo")}{";"}</strong>{t("? This will permanently remove the article and all attached gallery photos.")}</p>
+                        <p className="text-xs text-fg-subtle leading-relaxed">
+                            {t("Are you sure you want to delete")}{' '}<strong className="text-fg">{t("&ldquo")}{";"}{newsToDelete.title}{t("&rdquo")}{";"}</strong>{t("? This will permanently remove the article and all attached gallery photos.")}</p>
                         <div className="flex items-center justify-end gap-2 pt-2">
                             <button
                                 type="button"
@@ -361,14 +361,14 @@ export default function NewsListPage() {
                                     setDeleteModalOpen(false);
                                     setNewsToDelete(null);
                                 }}
-                                className="px-3 py-1.5 rounded-md text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer"
+                                className="px-3 py-1.5 rounded-md text-xs font-medium border border-border hover:bg-surface-muted hover:bg-surface-hover text-fg-muted cursor-pointer"
                             >
                                 {t("Cancel")}</button>
                             <button
                                 type="button"
                                 disabled={deleting}
                                 onClick={handleDeleteNews}
-                                className="px-3.5 py-1.5 rounded-md text-xs font-medium bg-secondary hover:bg-secondary-dark text-white shadow-xs transition cursor-pointer disabled:opacity-50 flex items-center justify-center min-w-[130px]"
+                                className="px-3.5 py-1.5 rounded-md text-xs font-medium bg-secondary hover:bg-secondary-dark text-light transition cursor-pointer disabled:opacity-50 flex items-center justify-center min-w-[130px]"
                             >
                                 {deleting ? <Loader size="sm" variant="white" /> : <span>{t("Delete Permanently")}</span>}
                             </button>

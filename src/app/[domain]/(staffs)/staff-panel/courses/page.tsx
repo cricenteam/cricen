@@ -73,7 +73,7 @@ export default function StaffCoursesPage() {
   const loadAll = async () => {
     try {
       setLoading(true);
-      const res = await fetch(getApiEndpoint('staff/panel/courses'));
+      const res = await fetch(getApiEndpoint('staff-panel/courses'));
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to load courses');
       setOptions(
@@ -163,7 +163,7 @@ export default function StaffCoursesPage() {
     setSaving(true);
     try {
       const isEdit = Boolean(courseForm.id);
-      const res = await fetch(getApiEndpoint('staff/panel/courses'), {
+      const res = await fetch(getApiEndpoint('staff-panel/courses'), {
         method: isEdit ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -194,7 +194,7 @@ export default function StaffCoursesPage() {
   const handleDeleteCourse = async (id: number) => {
     setBusyId(`del-crs-${id}`);
     try {
-      const res = await fetch(getApiEndpoint(`staff/panel/courses?type=course&id=${id}`), { method: 'DELETE' });
+      const res = await fetch(getApiEndpoint(`staff-panel/courses?type=course&id=${id}`), { method: 'DELETE' });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Delete failed');
       toast.success('Course deleted.');
@@ -211,7 +211,7 @@ export default function StaffCoursesPage() {
     e.preventDefault();
     setSaving(true);
     try {
-      const res = await fetch(getApiEndpoint('staff/panel/courses'), {
+      const res = await fetch(getApiEndpoint('staff-panel/courses'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -239,7 +239,7 @@ export default function StaffCoursesPage() {
   const handleToggleDiscount = async (id: number, currentActive: boolean) => {
     setBusyId(`tgl-disc-${id}`);
     try {
-      const res = await fetch(getApiEndpoint('staff/panel/courses'), {
+      const res = await fetch(getApiEndpoint('staff-panel/courses'), {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'toggle_discount', id, is_active: !currentActive }),
@@ -256,7 +256,7 @@ export default function StaffCoursesPage() {
   const handleDeleteDiscount = async (id: number) => {
     setBusyId(`del-disc-${id}`);
     try {
-      const res = await fetch(getApiEndpoint(`staff/panel/courses?type=discount&id=${id}`), { method: 'DELETE' });
+      const res = await fetch(getApiEndpoint(`staff-panel/courses?type=discount&id=${id}`), { method: 'DELETE' });
       if (!res.ok) throw new Error('Delete failed');
       toast.success('Discount removed.');
       setConfirmDeleteDiscountId(null);
@@ -271,7 +271,7 @@ export default function StaffCoursesPage() {
   const handleCollectPayment = async (coursePaymentId: number) => {
     setBusyId(`collect-${coursePaymentId}`);
     try {
-      const res = await fetch(getApiEndpoint('staff/panel/courses'), {
+      const res = await fetch(getApiEndpoint('staff-panel/courses'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -296,7 +296,7 @@ export default function StaffCoursesPage() {
   const handleEnrollmentStatus = async (enrollmentId: number, status: string) => {
     setBusyId(`enr-stat-${enrollmentId}`);
     try {
-      const res = await fetch(getApiEndpoint('staff/panel/courses'), {
+      const res = await fetch(getApiEndpoint('staff-panel/courses'), {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'update_enrollment_status', enrollment_id: enrollmentId, status }),
@@ -313,36 +313,36 @@ export default function StaffCoursesPage() {
   };
 
   const inputCls =
-    'w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary';
-  const labelCls = 'font-semibold block mb-1 text-slate-700 dark:text-slate-300';
+    'w-full px-3 py-2 rounded-lg border border-border bg-bg-subtle bg-surface text-fg placeholder:text-fg-subtle focus:outline-hidden focus:ring-1 focus:ring-primary';
+  const labelCls = 'font-semibold block mb-1 text-fg-muted';
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-border pb-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white">{__t("Courses & LMS Administration")}</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <h1 className="text-xl font-bold text-fg">{__t("Courses & LMS Administration")}</h1>
+          <p className="text-xs text-fg-subtle">
             {__t("Configure courses by subject, allocate seat limits, assign teachers, set fees & payment gateways, and manage enrollments.")}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href={tenantUrl('/staff-panel/course-contents')}
-            className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-primary/40"
+            className="px-3 py-2 rounded-lg border border-border bg-surface text-xs font-semibold text-fg-muted text-fg hover:border-primary/40"
           >
             {__t("Contents & Playlists")}</Link>
           <Link
             href={tenantUrl('/staff-panel/course-payments')}
-            className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-primary/40"
+            className="px-3 py-2 rounded-lg border border-border bg-surface text-xs font-semibold text-fg-muted text-fg hover:border-primary/40"
           >
             {__t("Payments")}</Link>
           <Link
             href={tenantUrl('/staff-panel/course-transactions')}
-            className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-primary/40"
+            className="px-3 py-2 rounded-lg border border-border bg-surface text-xs font-semibold text-fg-muted text-fg hover:border-primary/40"
           >
             {__t("Transactions")}</Link>
           <Link
             href={tenantUrl('/staff-panel/course-chat')}
-            className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-primary/40"
+            className="px-3 py-2 rounded-lg border border-border bg-surface text-xs font-semibold text-fg-muted text-fg hover:border-primary/40"
           >
             {__t("Discussions")}</Link>
           <Link
@@ -353,7 +353,7 @@ export default function StaffCoursesPage() {
           <button
             type="button"
             onClick={() => (showCourseEditor ? setShowCourseEditor(false) : openCreateEditor())}
-            className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold cursor-pointer"
+            className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-light text-xs font-semibold cursor-pointer"
           >
             {showCourseEditor ? 'Hide Editor' : '+ Create Course'}
           </button>
@@ -374,8 +374,8 @@ export default function StaffCoursesPage() {
             onClick={() => setActiveTab(t.key as any)}
             className={`px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer ${
               activeTab === t.key
-                ? 'bg-primary text-white'
-                : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+                ? 'bg-primary text-light'
+                : 'bg-surface border border-border text-fg-muted'
             }`}
           >
             {t.label}
@@ -390,15 +390,15 @@ export default function StaffCoursesPage() {
       ) : activeTab === 'courses' ? (
         <div className="space-y-5">
           {showCourseEditor && (
-            <div className="bg-white dark:bg-slate-900 border border-primary/30 rounded-xl p-6 space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-                <h2 className="text-base font-bold text-slate-900 dark:text-white">
+            <div className="bg-surface border border-primary/30 rounded-xl p-6 space-y-4">
+              <div className="flex items-center justify-between border-b border-border pb-3">
+                <h2 className="text-base font-bold text-fg">
                   {courseForm.id ? 'Edit Course Configuration' : 'Create New Course'}
                 </h2>
                 <button
                   type="button"
                   onClick={() => setShowCourseEditor(false)}
-                  className="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer"
+                  className="text-xs font-semibold text-fg-subtle hover:text-fg cursor-pointer"
                 >
                   {__t("Close ✕")}</button>
               </div>
@@ -561,7 +561,7 @@ export default function StaffCoursesPage() {
                       </select>
                     )}
                   </div>
-                  <label className="flex items-center gap-2 py-2 cursor-pointer text-slate-800 dark:text-slate-200">
+                  <label className="flex items-center gap-2 py-2 cursor-pointer text-fg">
                     <input
                       type="checkbox"
                       checked={courseForm.is_free}
@@ -633,15 +633,15 @@ export default function StaffCoursesPage() {
                 <div>
                   <label className={labelCls}>Assign Course Instructors (Teachers)</label>
                   {(!options.teachers || options.teachers.length === 0) ? (
-                    <div className="p-3 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 text-slate-500">
+                    <div className="p-3 rounded-lg border border-dashed border-border text-fg-subtle">
                       {__t("No teachers available in the directory yet.")}</div>
                   ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-40 overflow-y-auto p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-40 overflow-y-auto p-2 rounded-lg border border-border bg-bg-subtle bg-surface">
                       {options.teachers.map((t: any) => {
                         const checked = courseForm.instructor_ids.includes(Number(t.id));
                         return (
-                          <div key={t.id} className="flex items-center justify-between gap-2 p-1.5 rounded bg-white dark:bg-slate-900">
-                            <label className="flex items-center gap-2 cursor-pointer truncate text-slate-800 dark:text-slate-200">
+                          <div key={t.id} className="flex items-center justify-between gap-2 p-1.5 rounded bg-surface">
+                            <label className="flex items-center gap-2 cursor-pointer truncate text-fg">
                               <input
                                 type="checkbox"
                                 checked={checked}
@@ -656,8 +656,8 @@ export default function StaffCoursesPage() {
                                 onClick={() => setCourseForm({ ...courseForm, primary_teacher_id: String(t.id) })}
                                 className={`text-[10px] px-1.5 py-0.5 rounded cursor-pointer ${
                                   courseForm.primary_teacher_id === String(t.id)
-                                    ? 'bg-primary text-white font-bold'
-                                    : 'bg-slate-100 dark:bg-slate-800 text-slate-500'
+                                    ? 'bg-primary text-light font-bold'
+                                    : 'bg-surface-muted bg-surface-hover text-fg-subtle'
                                 }`}
                               >
                                 {courseForm.primary_teacher_id === String(t.id) ? 'Lead' : 'Set Lead'}
@@ -670,7 +670,7 @@ export default function StaffCoursesPage() {
                   )}
                 </div>
 
-                <label className="flex items-center gap-2 cursor-pointer text-slate-800 dark:text-slate-200">
+                <label className="flex items-center gap-2 cursor-pointer text-fg">
                   <input
                     type="checkbox"
                     checked={courseForm.is_published}
@@ -680,17 +680,17 @@ export default function StaffCoursesPage() {
                   <span className="font-semibold">{__t("Publish Course Immediately")}</span>
                 </label>
 
-                <div className="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+                <div className="flex justify-end gap-2 pt-2 border-t border-border">
                   <button
                     type="button"
                     onClick={() => setShowCourseEditor(false)}
-                    className="px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 font-semibold text-slate-700 dark:text-slate-300 cursor-pointer"
+                    className="px-4 py-2 rounded-lg border border-border font-semibold text-fg-muted cursor-pointer"
                   >
                     {__t("Cancel")}</button>
                   <button
                     type="submit"
                     disabled={saving}
-                    className="px-5 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white font-semibold cursor-pointer disabled:opacity-50 min-w-[130px] flex items-center justify-center"
+                    className="px-5 py-2 rounded-lg bg-primary hover:bg-primary-dark text-light font-semibold cursor-pointer disabled:opacity-50 min-w-[130px] flex items-center justify-center"
                   >
                     {saving ? <div className="loader loader-sm loader-white" /> : courseForm.id ? 'Update Course' : 'Create Course'}
                   </button>
@@ -703,11 +703,11 @@ export default function StaffCoursesPage() {
             {courses.map((c) => (
               <div
                 key={c.id}
-                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-col justify-between space-y-3"
+                className="bg-surface border border-border rounded-xl p-4 flex flex-col justify-between space-y-3"
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase">
-                    <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                    <span className="px-2 py-0.5 rounded bg-surface-muted bg-surface-hover text-fg-muted">
                       {c.audience}
                     </span>
                     <span
@@ -720,13 +720,13 @@ export default function StaffCoursesPage() {
                       {c.is_published ? 'Published' : 'Draft'}
                     </span>
                   </div>
-                  <h2 className="text-sm font-bold text-slate-900 dark:text-white">{c.title}</h2>
+                  <h2 className="text-sm font-bold text-fg">{c.title}</h2>
                   <p className="text-xs font-semibold text-primary">
                     {c.is_free || Number(c.price || 0) <= 0
                       ? 'Free'
                       : `${c.currency_symbol || c.currency_code} ${Number(c.price).toFixed(2)}`}
                   </p>
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400 space-y-0.5">
+                  <div className="text-[11px] text-fg-subtle space-y-0.5">
                     {c.subject_name && <p>{__t("Subject")}{":"}{' '}{c.subject_name}</p>}
                     <p>
                       {__t("Instructors")}{":"}{' '}
@@ -748,18 +748,18 @@ export default function StaffCoursesPage() {
                     )}
                   </div>
                 </div>
-                <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-border">
                   <button
                     type="button"
                     onClick={() => openEditEditor(c)}
-                    className="flex-1 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                    className="flex-1 py-1.5 rounded-lg border border-border text-xs font-semibold text-fg-muted text-fg hover:bg-bg-subtle hover:bg-surface-hover cursor-pointer"
                   >
                     {__t("Edit & Assign")}</button>
                   {c.is_published && (
                     <Link
                       href={tenantUrl(`/courses/${c.slug}`)}
                       target="_blank"
-                      className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-primary hover:border-primary/40"
+                      className="px-3 py-1.5 rounded-lg border border-border text-xs font-semibold text-primary hover:border-primary/40"
                     >
                       {__t("Preview ↗")}</Link>
                   )}
@@ -769,14 +769,14 @@ export default function StaffCoursesPage() {
                         type="button"
                         disabled={busyId === `del-crs-${c.id}`}
                         onClick={() => handleDeleteCourse(c.id)}
-                        className="px-2.5 py-1.5 rounded-lg bg-secondary hover:bg-secondary-dark text-white text-xs font-semibold cursor-pointer disabled:opacity-50 min-w-[68px] flex items-center justify-center"
+                        className="px-2.5 py-1.5 rounded-lg bg-secondary hover:bg-secondary-dark text-light text-xs font-semibold cursor-pointer disabled:opacity-50 min-w-[68px] flex items-center justify-center"
                       >
                         {busyId === `del-crs-${c.id}` ? <div className="loader loader-sm loader-white" /> : 'Confirm'}
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteCourseId(null)}
-                        className="px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs cursor-pointer"
+                        className="px-2 py-1.5 rounded-lg border border-border text-xs cursor-pointer"
                       >
                         ✕
                       </button>
@@ -793,7 +793,7 @@ export default function StaffCoursesPage() {
               </div>
             ))}
             {courses.length === 0 && (
-              <div className="col-span-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8 text-center text-xs text-slate-500">
+              <div className="col-span-full bg-surface border border-border rounded-xl p-8 text-center text-xs text-fg-subtle">
                 {__t("No courses created yet. Click &ldquo;+ Create Course&rdquo; to publish your first course.")}</div>
             )}
           </div>
@@ -802,15 +802,15 @@ export default function StaffCoursesPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <form
             onSubmit={handleCreateDiscount}
-            className="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3 h-fit text-xs"
+            className="lg:col-span-4 bg-surface border border-border rounded-xl p-4 space-y-3 h-fit text-xs"
           >
-            <h2 className="text-sm font-bold text-slate-900 dark:text-white">{__t("Create Discount Code")}</h2>
+            <h2 className="text-sm font-bold text-fg">{__t("Create Discount Code")}</h2>
             <input
               type="text"
               placeholder={__t("PROMO CODE (e.g. WELCOME25)")}
               value={discountForm.code}
               onChange={(e) => setDiscountForm({ ...discountForm, code: e.target.value.toUpperCase() })}
-              className={`${inputCls} font-mono`}
+              className={`${inputCls}font-mono`}
               required
             />
             <input
@@ -873,7 +873,7 @@ export default function StaffCoursesPage() {
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">{__t("Valid From")}</label>
+                <label className="text-[10px] font-semibold text-fg-subtle block mb-0.5">{__t("Valid From")}</label>
                 <input
                   type="date"
                   value={discountForm.valid_from}
@@ -882,7 +882,7 @@ export default function StaffCoursesPage() {
                 />
               </div>
               <div>
-                <label className="text-[10px] font-semibold text-slate-500 block mb-0.5">{__t("Valid Until")}</label>
+                <label className="text-[10px] font-semibold text-fg-subtle block mb-0.5">{__t("Valid Until")}</label>
                 <input
                   type="date"
                   value={discountForm.valid_until}
@@ -903,16 +903,16 @@ export default function StaffCoursesPage() {
             <button
               type="submit"
               disabled={saving}
-              className="w-full py-2.5 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold cursor-pointer disabled:opacity-50 flex items-center justify-center"
+              className="w-full py-2.5 rounded-lg bg-primary hover:bg-primary-dark text-light text-xs font-semibold cursor-pointer disabled:opacity-50 flex items-center justify-center"
             >
               {saving ? <div className="loader loader-sm loader-white" /> : 'Create Discount'}
             </button>
           </form>
 
-          <div className="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 overflow-x-auto">
+          <div className="lg:col-span-8 bg-surface border border-border rounded-xl p-4 overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
+                <tr className="border-b border-border text-fg-subtle">
                   <th className="py-2 pr-3">{__t("Code")}</th>
                   <th className="py-2 pr-3">{__t("Course")}</th>
                   <th className="py-2 pr-3">{__t("Discount")}</th>
@@ -922,10 +922,10 @@ export default function StaffCoursesPage() {
                   <th className="py-2">{__t("Actions")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-border">
                 {discounts.map((d) => (
                   <tr key={d.id}>
-                    <td className="py-2.5 pr-3 font-mono font-bold text-slate-900 dark:text-white">{d.code}</td>
+                    <td className="py-2.5 pr-3 font-mono font-bold text-fg">{d.code}</td>
                     <td className="py-2.5 pr-3">{d.course_title || 'All Courses'}</td>
                     <td className="py-2.5 pr-3">
                       {d.discount_type === 'percentage' ? `${d.discount_value}%` : d.discount_value}
@@ -958,13 +958,13 @@ export default function StaffCoursesPage() {
                             type="button"
                             disabled={busyId === `del-disc-${d.id}`}
                             onClick={() => handleDeleteDiscount(d.id)}
-                            className="px-2 py-0.5 rounded bg-secondary text-white text-[10px] font-semibold cursor-pointer disabled:opacity-50"
+                            className="px-2 py-0.5 rounded bg-secondary text-light text-[10px] font-semibold cursor-pointer disabled:opacity-50"
                           >
                             {__t("Confirm")}</button>
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteDiscountId(null)}
-                            className="text-[10px] text-slate-500 cursor-pointer"
+                            className="text-[10px] text-fg-subtle cursor-pointer"
                           >
                             ✕
                           </button>
@@ -985,10 +985,10 @@ export default function StaffCoursesPage() {
           </div>
         </div>
       ) : activeTab === 'enrollments' ? (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 overflow-x-auto">
+        <div className="bg-surface border border-border rounded-xl p-4 overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
+              <tr className="border-b border-border text-fg-subtle">
                 <th className="py-2 pr-3">{__t("Enrollment ID")}</th>
                 <th className="py-2 pr-3">{__t("Learner / Student")}</th>
                 <th className="py-2 pr-3">{__t("Course")}</th>
@@ -998,16 +998,16 @@ export default function StaffCoursesPage() {
                 <th className="py-2">{__t("Actions")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            <tbody className="divide-y divide-border">
               {enrollments.map((e) => (
                 <tr key={e.id}>
                   <td className="py-2.5 pr-3">
-                    <p className="font-mono font-bold text-slate-900 dark:text-white">{e.enrollment_code}</p>
-                    <p className="text-[10px] text-slate-400 font-mono">{e.enrollment_uid}</p>
+                    <p className="font-mono font-bold text-fg">{e.enrollment_code}</p>
+                    <p className="text-[10px] text-fg-subtle font-mono">{e.enrollment_uid}</p>
                   </td>
                   <td className="py-2.5 pr-3">
-                    <p className="font-semibold text-slate-900 dark:text-white">{e.learner_name}</p>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="font-semibold text-fg">{e.learner_name}</p>
+                    <p className="text-[11px] text-fg-subtle">
                       {e.learner_email} {e.student_code ? `• Student (${e.student_code})` : '• External Learner'}
                     </p>
                   </td>
@@ -1028,13 +1028,13 @@ export default function StaffCoursesPage() {
                             type="button"
                             disabled={busyId === `collect-${e.course_payment_id}`}
                             onClick={() => handleCollectPayment(e.course_payment_id)}
-                            className="px-2 py-1 rounded bg-primary text-white text-[11px] font-semibold cursor-pointer disabled:opacity-50"
+                            className="px-2 py-1 rounded bg-primary text-light text-[11px] font-semibold cursor-pointer disabled:opacity-50"
                           >
                             {__t("Confirm Cash")}</button>
                           <button
                             type="button"
                             onClick={() => setConfirmCollectId(null)}
-                            className="px-1.5 py-1 rounded border border-slate-200 dark:border-slate-700 text-[11px] cursor-pointer"
+                            className="px-1.5 py-1 rounded border border-border text-[11px] cursor-pointer"
                           >
                             ✕
                           </button>
@@ -1043,7 +1043,7 @@ export default function StaffCoursesPage() {
                         <button
                           type="button"
                           onClick={() => setConfirmCollectId(e.course_payment_id)}
-                          className="px-2 py-1 rounded bg-primary text-white text-[11px] font-semibold cursor-pointer"
+                          className="px-2 py-1 rounded bg-primary text-light text-[11px] font-semibold cursor-pointer"
                         >
                           {__t("Collect Fee")}</button>
                       )
@@ -1072,10 +1072,10 @@ export default function StaffCoursesPage() {
           </table>
         </div>
       ) : (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 overflow-x-auto">
+        <div className="bg-surface border border-border rounded-xl p-4 overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
+              <tr className="border-b border-border text-fg-subtle">
                 <th className="py-2 pr-3">{__t("Txn ID")}</th>
                 <th className="py-2 pr-3">{__t("Invoice")}</th>
                 <th className="py-2 pr-3">{__t("Course")}</th>
@@ -1085,7 +1085,7 @@ export default function StaffCoursesPage() {
                 <th className="py-2">{__t("Paid At")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            <tbody className="divide-y divide-border">
               {transactions.map((t) => (
                 <tr key={t.id}>
                   <td className="py-2.5 pr-3 font-mono">{t.transaction_id}</td>

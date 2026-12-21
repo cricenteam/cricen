@@ -22,7 +22,7 @@ export default function StaffPaymentOtherListPage() {
       const qs = new URLSearchParams({ status: 'all' });
       if (feeFilter !== 'all') qs.set('fee_id', feeFilter);
       if (search.trim()) qs.set('search', search.trim());
-      const res = await fetch(getApiEndpoint(`fees/others?${qs.toString()}`));
+      const res = await fetch(getApiEndpoint(`staff-panel/fees/others?${qs.toString()}`));
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to load other fee payments');
       setFees(data.fees || []);
@@ -42,7 +42,7 @@ export default function StaffPaymentOtherListPage() {
   const handleCollect = async (paymentId: number) => {
     setBusyId(paymentId);
     try {
-      const res = await fetch(getApiEndpoint('fees/others'), {
+      const res = await fetch(getApiEndpoint('staff-panel/fees/others'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'collect_payment', payment_id: paymentId, payment_method: 'cash' }),
@@ -60,49 +60,49 @@ export default function StaffPaymentOtherListPage() {
 
   return (
     <div className="space-y-5">
-      <div className="border-b border-slate-200 dark:border-slate-800 pb-4">
+      <div className="border-b border-border pb-4">
         <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">{t("Finance &bull; View Payments")}</span>
-        <h1 className="text-xl font-bold text-slate-900 dark:text-white mt-0.5">{t("Other Fee Payments &mdash; All Invoices")}</h1>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
+        <h1 className="text-xl font-bold text-fg mt-0.5">{t("Other Fee Payments &mdash; All Invoices")}</h1>
+        <p className="text-xs text-fg-subtle">
           {t("Track library fines, document/ID reprint fees, transport dues, and miscellaneous invoices.")}</p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-          <p className="text-[11px] uppercase font-semibold text-slate-400">{t("Invoices")}</p>
-          <p className="text-xl font-bold text-slate-900 dark:text-white mt-1">{stats.total_records || 0}</p>
+        <div className="bg-surface border border-border rounded-xl p-4">
+          <p className="text-[11px] uppercase font-semibold text-fg-subtle">{t("Invoices")}</p>
+          <p className="text-xl font-bold text-fg mt-1">{stats.total_records || 0}</p>
         </div>
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-          <p className="text-[11px] uppercase font-semibold text-slate-400">{t("Paid Count")}</p>
+        <div className="bg-surface border border-border rounded-xl p-4">
+          <p className="text-[11px] uppercase font-semibold text-fg-subtle">{t("Paid Count")}</p>
           <p className="text-xl font-bold text-primary mt-1">{stats.paid_count || 0}</p>
         </div>
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-          <p className="text-[11px] uppercase font-semibold text-slate-400">{t("Collected")}</p>
+        <div className="bg-surface border border-border rounded-xl p-4">
+          <p className="text-[11px] uppercase font-semibold text-fg-subtle">{t("Collected")}</p>
           <p className="text-xl font-bold text-primary mt-1">{Number(stats.total_collected || 0).toFixed(2)}</p>
         </div>
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-          <p className="text-[11px] uppercase font-semibold text-slate-400">{t("Pending Dues")}</p>
+        <div className="bg-surface border border-border rounded-xl p-4">
+          <p className="text-[11px] uppercase font-semibold text-fg-subtle">{t("Pending Dues")}</p>
           <p className="text-xl font-bold text-secondary mt-1">{Number(stats.total_pending || 0).toFixed(2)}</p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("Search invoice no, student, payer, phone...")} className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white" />
-        <select value={feeFilter} onChange={(e) => setFeeFilter(e.target.value)} className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white">
+        <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("Search invoice no, student, payer, phone...")} className="px-3.5 py-2 rounded-lg border border-border bg-surface text-xs text-fg" />
+        <select value={feeFilter} onChange={(e) => setFeeFilter(e.target.value)} className="px-3.5 py-2 rounded-lg border border-border bg-surface text-xs text-fg">
           <option value="all">{t("All Fee Rules")}</option>
           {fees.map((f) => (<option key={f.id} value={f.id}>{f.title}</option>))}
         </select>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 overflow-x-auto">
+      <div className="bg-surface border border-border rounded-xl p-4 overflow-x-auto">
         {loading ? (
           <div className="py-10 flex justify-center"><div className="loader loader-md" /></div>
         ) : payments.length === 0 ? (
-          <p className="py-8 text-center text-xs text-slate-500">{t("No matching other-fee payment records.")}</p>
+          <p className="py-8 text-center text-xs text-fg-subtle">{t("No matching other-fee payment records.")}</p>
         ) : (
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
+              <tr className="border-b border-border text-fg-subtle">
                 <th className="py-2 pr-3">{t("Invoice")}</th>
                 <th className="py-2 pr-3">{t("Payer / Student")}</th>
                 <th className="py-2 pr-3">{t("Fee Title")}</th>
@@ -112,16 +112,16 @@ export default function StaffPaymentOtherListPage() {
                 <th className="py-2">{t("Action")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            <tbody className="divide-y divide-border">
               {payments.map((p) => {
                 const isPaid = p.payment_status === 'paid';
                 const total = Number(p.amount || 0) + Number(p.fine_amount || 0);
                 return (
                   <tr key={p.id}>
-                    <td className="py-2.5 pr-3 font-mono font-semibold text-slate-900 dark:text-white">{p.invoice_no}</td>
+                    <td className="py-2.5 pr-3 font-mono font-semibold text-fg">{p.invoice_no}</td>
                     <td className="py-2.5 pr-3">
-                      <p className="font-semibold text-slate-900 dark:text-white">{p.display_name}</p>
-                      <p className="text-[11px] text-slate-500">{p.registration_no || p.display_phone || p.display_email || ''}</p>
+                      <p className="font-semibold text-fg">{p.display_name}</p>
+                      <p className="text-[11px] text-fg-subtle">{p.registration_no || p.display_phone || p.display_email || ''}</p>
                     </td>
                     <td className="py-2.5 pr-3">{p.title}</td>
                     <td className="py-2.5 pr-3 font-mono font-semibold">{p.currency} {total.toFixed(2)}</td>
@@ -131,11 +131,11 @@ export default function StaffPaymentOtherListPage() {
                     <td className="py-2.5 pr-3 text-[11px]">{p.collected_by_name ? `${p.collected_by_name} (${p.collected_by_type})` : p.gateway_code || p.payment_method || '—'}</td>
                     <td className="py-2.5">
                       {!isPaid && p.payment_status !== 'waived' ? (
-                        <button type="button" disabled={busyId === p.id} onClick={() => handleCollect(p.id)} className="px-3 py-1.5 min-w-[92px] flex items-center justify-center rounded bg-primary hover:bg-primary-dark disabled:opacity-50 text-white text-[11px] font-semibold cursor-pointer">
+                        <button type="button" disabled={busyId === p.id} onClick={() => handleCollect(p.id)} className="px-3 py-1.5 min-w-[92px] flex items-center justify-center rounded bg-primary hover:bg-primary-dark disabled:opacity-50 text-light text-[11px] font-semibold cursor-pointer">
                           {busyId === p.id ? <div className="loader loader-sm loader-white" /> : 'Collect Cash'}
                         </button>
                       ) : (
-                        <span className="font-mono text-[11px] text-slate-400">{p.counter_receipt_no || p.transaction_id || 'Settled'}</span>
+                        <span className="font-mono text-[11px] text-fg-subtle">{p.counter_receipt_no || p.transaction_id || 'Settled'}</span>
                       )}
                     </td>
                   </tr>

@@ -505,7 +505,7 @@ export default function PuckThemeStudio({
                         formatType: colType === 'date' ? 'date' : colType === 'number' ? 'number' : 'strip_html',
                         tag: colKey === 'title' || colKey === 'name' ? 'h3' : colType === 'longtext' ? 'p' : 'span',
                         fontSizeClass: colType === 'longtext' ? 'text-xs' : 'text-xs font-medium',
-                        tailwindClasses: 'text-slate-700 dark:text-slate-300',
+                        tailwindClasses: 'text-fg-muted',
                     },
                 };
 

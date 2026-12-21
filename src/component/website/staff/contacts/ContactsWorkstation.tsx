@@ -7,8 +7,8 @@ export default function ContactsWorkstation() {
   const { t } = useTranslation('common');
     const params = useParams();
     const domain = params?.domain || '';
-    const baseApi = domain ? `/api/${domain}/staff/panel/contacts` : '/api/staff/panel/contacts';
-    const replyApi = domain ? `/api/${domain}/staff/panel/contacts/reply` : '/api/staff/panel/contacts/reply';
+    const baseApi = domain ? `/api/${domain}/staff-panel/contacts` : '/api/staff-panel/contacts';
+    const replyApi = domain ? `/api/${domain}/staff-panel/contacts/reply` : '/api/staff-panel/contacts/reply';
     const [contacts, setContacts] = useState<any>([]);
     const [stats, setStats] = useState<any>({});
     const [loading, setLoading] = useState<any>(true);
@@ -227,69 +227,69 @@ export default function ContactsWorkstation() {
         }
     };
     return (<div className="w-full space-y-4">
-      <div className="w-full flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+      <div className="w-full flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-border">
         <div>
-          <h1 className="text-base font-semibold text-slate-900 dark:text-white">
+          <h1 className="text-base font-semibold text-fg">
             {t("Website Contacts & Inquiries")}</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-fg-subtle mt-0.5">
             {t("Incoming messages from portal visitors, send replies via official mailer, and maintain full communication logs.")}</p>
         </div>
-        {selectedContact && (<button type="button" onClick={() => setSelectedContact(null)} className="self-start sm:self-auto px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium transition cursor-pointer">
+        {selectedContact && (<button type="button" onClick={() => setSelectedContact(null)} className="self-start sm:self-auto px-3 py-1.5 rounded-md border border-border hover:bg-surface-muted hover:bg-surface-hover text-fg-muted text-xs font-medium transition cursor-pointer">
             {"← "}{t("View All Inquiries")}</button>)}
       </div>
 
       {feedback && (<div className={`p-3 text-xs rounded-md border transition-all ${feedback.type === 'success'
-                ? 'bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-950/30 dark:border-emerald-800 dark:text-emerald-300'
-                : 'bg-rose-50 border-rose-200 text-rose-800 dark:bg-rose-950/30 dark:border-rose-800 dark:text-rose-300'}`}>
+                ? 'bg-secondary-soft border-secondary-border text-secondary'
+                : 'bg-primary-soft border-primary-border text-primary'}`}>
           <div className="flex justify-between items-center">
             <span className="font-medium">{feedback.message}</span>
-            <button onClick={() => setFeedback(null)} className="font-semibold text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 ml-2 leading-none">
+            <button onClick={() => setFeedback(null)} className="font-semibold text-fg-subtle hover:text-fg-muted ml-2 leading-none">
               ×
             </button>
           </div>
         </div>)}
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">{t("Total Inquiries")}</p>
-          <p className="text-lg font-semibold font-mono text-slate-900 dark:text-white mt-1">{stats.total_count || 0}</p>
+        <div className="bg-surface border border-border rounded-md p-3">
+          <p className="text-[10px] uppercase font-semibold text-fg-subtle tracking-wider">{t("Total Inquiries")}</p>
+          <p className="text-lg font-semibold font-mono text-fg mt-1">{stats.total_count || 0}</p>
         </div>
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">{t("New / Unread")}</p>
-          <p className="text-lg font-semibold font-mono text-blue-600 dark:text-blue-400 mt-1">{stats.new_count || 0}</p>
+        <div className="bg-surface border border-border rounded-md p-3">
+          <p className="text-[10px] uppercase font-semibold text-fg-subtle tracking-wider">{t("New / Unread")}</p>
+          <p className="text-lg font-semibold font-mono text-primary mt-1">{stats.new_count || 0}</p>
         </div>
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">{t("Replied")}</p>
-          <p className="text-lg font-semibold font-mono text-emerald-600 dark:text-emerald-400 mt-1">{stats.replied_count || 0}</p>
+        <div className="bg-surface border border-border rounded-md p-3">
+          <p className="text-[10px] uppercase font-semibold text-fg-subtle tracking-wider">{t("Replied")}</p>
+          <p className="text-lg font-semibold font-mono text-secondary mt-1">{stats.replied_count || 0}</p>
         </div>
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">{t("Starred Priority")}</p>
-          <p className="text-lg font-semibold font-mono text-amber-600 dark:text-amber-400 mt-1">{stats.starred_count || 0}</p>
+        <div className="bg-surface border border-border rounded-md p-3">
+          <p className="text-[10px] uppercase font-semibold text-fg-subtle tracking-wider">{t("Starred Priority")}</p>
+          <p className="text-lg font-semibold font-mono text-secondary mt-1">{stats.starred_count || 0}</p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full items-start">
         <div className={`space-y-3 ${selectedContact ? 'lg:col-span-5' : 'lg:col-span-12'}`}>
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-2.5">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 bg-surface border border-border rounded-md p-2.5">
             <div className="flex flex-wrap items-center gap-1.5">
               {['all', 'new', 'read', 'replied', 'closed', 'starred'].map((tab: any) => (<button key={tab} onClick={() => setStatusFilter(tab)} className={`px-2.5 py-1 text-xs rounded-md font-medium capitalize transition-colors cursor-pointer ${statusFilter === tab
-                ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`}>
+                ? 'bg-primary text-light bg-surface text-fg'
+                : 'bg-surface-muted bg-surface-hover text-fg-muted hover:bg-surface-muted'}`}>
                   {tab === 'all' ? 'All' : tab}
                 </button>))}
             </div>
             <div className="flex items-center gap-2">
-              <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full sm:w-44 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md px-2.5 py-1 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"/>
-              <span className="text-[11px] text-slate-500 font-mono whitespace-nowrap">
+              <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full sm:w-44 text-xs bg-surface-hover border border-border rounded-md px-2.5 py-1 text-fg focus:outline-hidden focus:ring-1 focus:ring-primary"/>
+              <span className="text-[11px] text-fg-subtle font-mono whitespace-nowrap">
                 {contacts.length}
               </span>
             </div>
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md overflow-x-auto shadow-2xs">
+          <div className="bg-surface border border-border rounded-md overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 font-semibold text-[11px]">
+                <tr className="border-b border-border bg-surface-hover text-fg-subtle font-semibold text-[11px]">
                   <th className="py-2.5 px-3 w-8 text-center">★</th>
                   <th className="py-2.5 px-3">{t("Sender")}</th>
                   {!selectedContact && <th className="py-2.5 px-3">{t("Subject & Inquiry")}</th>}
@@ -299,15 +299,15 @@ export default function ContactsWorkstation() {
                   <th className="py-2.5 px-3 text-right">{t("Action")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+              <tbody className="divide-y divide-border text-fg-muted">
                 {loading ? (<tr>
                     <td colSpan={selectedContact ? 4 : 7} className="py-12 text-center">
                       <div className="flex justify-center items-center py-2">
-                        <div className="w-6 h-6 border-2 border-slate-300 border-t-slate-800 rounded-full animate-spin"/>
+                        <div className="w-6 h-6 border-2 border-border border-t-primary rounded-full animate-spin"/>
                       </div>
                     </td>
                   </tr>) : contacts.length === 0 ? (<tr>
-                    <td colSpan={selectedContact ? 4 : 7} className="py-8 text-center text-slate-400">
+                    <td colSpan={selectedContact ? 4 : 7} className="py-8 text-center text-fg-subtle">
                       {t("No contact inquiries found matching filters.")}</td>
                   </tr>) : (contacts.map((c: any) => {
             const isNew = c.status === 'new';
@@ -315,49 +315,49 @@ export default function ContactsWorkstation() {
             return (<tr key={c.id} onClick={() => openContactDetails(c)} className={`cursor-pointer transition-colors ${isSelected
                     ? 'bg-primary/10 border-l-2 border-primary'
                     : isNew
-                        ? 'bg-blue-50/20 dark:bg-blue-950/10 hover:bg-slate-50 dark:hover:bg-slate-800/40'
-                        : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'}`}>
+                        ? 'bg-primary-soft hover:bg-bg-subtle hover:bg-surface-hover'
+                        : 'hover:bg-bg-subtle hover:bg-surface-hover'}`}>
                         <td className="py-2.5 px-3 text-center">
-                          <button type="button" onClick={(e: any) => handleToggleStar(c, e)} className={`text-base leading-none transition-colors cursor-pointer ${c.is_starred ? 'text-amber-500 hover:text-amber-600' : 'text-slate-300 hover:text-slate-400'}`} title={c.is_starred ? 'Starred Priority' : 'Bookmark'}>
+                          <button type="button" onClick={(e: any) => handleToggleStar(c, e)} className={`text-base leading-none transition-colors cursor-pointer ${c.is_starred ? 'text-secondary hover:text-secondary' : 'text-fg-muted hover:text-fg-subtle'}`} title={c.is_starred ? 'Starred Priority' : 'Bookmark'}>
                             ★
                           </button>
                         </td>
                         <td className="py-2.5 px-3">
-                          <div className="font-semibold text-slate-900 dark:text-white flex items-center gap-1.5 truncate">
+                          <div className="font-semibold text-fg flex items-center gap-1.5 truncate">
                             <span className="truncate">{c.name}</span>
-                            {isNew && (<span className="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0" title={t("Unread")}/>)}
+                            {isNew && (<span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" title={t("Unread")}/>)}
                           </div>
-                          <div className="text-[10px] text-slate-400 font-mono truncate">
+                          <div className="text-[10px] text-fg-subtle font-mono truncate">
                             {c.email}
                           </div>
                         </td>
                         {!selectedContact && (<td className="py-2.5 px-3 max-w-xs sm:max-w-md">
-                            <div className="font-medium text-slate-900 dark:text-white truncate">
+                            <div className="font-medium text-fg truncate">
                               {c.subject || 'General Inquiry'}
                             </div>
-                            <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                            <div className="text-[11px] text-fg-subtle truncate">
                               {c.message}
                             </div>
                           </td>)}
                         <td className="py-2.5 px-3 text-center">
                           <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-medium capitalize ${c.status === 'new'
-                    ? 'bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/40 dark:text-blue-300'
+                    ? 'bg-primary-soft text-primary border border-primary-border'
                     : c.status === 'replied'
-                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300'
-                        : 'bg-slate-100 text-slate-600 border border-slate-200 dark:bg-slate-800 dark:text-slate-400'}`}>
+                        ? 'bg-secondary-soft text-secondary border border-secondary-border'
+                        : 'bg-surface-muted text-fg-muted border border-border bg-surface-hover text-fg-subtle'}`}>
                             {c.status}
                           </span>
                         </td>
                         {!selectedContact && (<td className="py-2.5 px-3 text-center">
-                            <span className="inline-block px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                            <span className="inline-block px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-surface-muted bg-surface-hover text-fg-muted">
                               {c.replies_count || 0}
                             </span>
                           </td>)}
-                        {!selectedContact && (<td className="py-2.5 px-3 font-mono text-[11px] text-slate-500 whitespace-nowrap">
+                        {!selectedContact && (<td className="py-2.5 px-3 font-mono text-[11px] text-fg-subtle whitespace-nowrap">
                             {String(c.created_at).slice(0, 10)}
                           </td>)}
                         <td className="py-2.5 px-3 text-right whitespace-nowrap" onClick={(e: any) => e.stopPropagation()}>
-                          <button onClick={() => openContactDetails(c)} className="px-2.5 py-1 text-[11px] font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded transition-colors cursor-pointer">
+                          <button onClick={() => openContactDetails(c)} className="px-2.5 py-1 text-[11px] font-medium text-fg-muted text-fg bg-surface-muted bg-surface-hover hover:bg-surface-muted rounded transition-colors cursor-pointer">
                             {isSelected ? 'Viewing' : permissions.canReply ? 'Open' : 'View'}
                           </button>
                         </td>
@@ -368,28 +368,28 @@ export default function ContactsWorkstation() {
           </div>
         </div>
 
-        {selectedContact && (<div className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 space-y-4 shadow-2xs">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-800">
+        {selectedContact && (<div className="lg:col-span-7 bg-surface border border-border rounded-md p-4 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-border">
               <div>
                 <div className="flex items-center gap-2">
-                  <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+                  <h2 className="text-sm font-semibold text-fg">
                     {selectedContact.subject || 'General Inquiry'}
                   </h2>
                   <span className={`text-[10px] font-medium px-2 py-0.5 rounded capitalize ${selectedContact.status === 'replied'
-                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300'
+                ? 'bg-secondary-soft text-secondary border border-secondary-border'
                 : selectedContact.status === 'new'
-                    ? 'bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/40 dark:text-blue-300'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'}`}>
+                    ? 'bg-primary-soft text-primary border border-primary-border'
+                    : 'bg-surface-muted bg-surface-hover text-fg-muted'}`}>
                     {selectedContact.status}
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-500 font-mono mt-0.5">
+                <p className="text-[11px] text-fg-subtle font-mono mt-0.5">
                   {t("Sender")}{":"}{' '}{selectedContact.name} {t("&lt")}{";"}{selectedContact.email}{t("&gt")}{";"}{' '}{selectedContact.phone ? `• Tel: ${selectedContact.phone}` : ''}
                 </p>
               </div>
 
               <div className="flex items-center gap-2 self-start sm:self-auto">
-                {permissions.canEdit && (<select value={selectedContact.status} onChange={(e: any) => handleUpdateStatus(selectedContact.id, e.target.value)} className="text-[11px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-2 py-1 text-slate-800 dark:text-slate-200">
+                {permissions.canEdit && (<select value={selectedContact.status} onChange={(e: any) => handleUpdateStatus(selectedContact.id, e.target.value)} className="text-[11px] bg-surface-hover border border-border rounded px-2 py-1 text-fg">
                     <option value="new">{t("New")}</option>
                     <option value="read">{t("Read")}</option>
                     <option value="replied">{t("Replied")}</option>
@@ -397,80 +397,80 @@ export default function ContactsWorkstation() {
                     <option value="spam">{t("Spam")}</option>
                   </select>)}
 
-                {permissions.canDelete && (<button type="button" onClick={(e: any) => handleDeleteContact(selectedContact.id, selectedContact.name, e)} className="p-1.5 rounded border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition cursor-pointer" title={t("Delete Inquiry")}>
+                {permissions.canDelete && (<button type="button" onClick={(e: any) => handleDeleteContact(selectedContact.id, selectedContact.name, e)} className="p-1.5 rounded border border-primary-border text-primary hover:bg-primary-soft transition cursor-pointer" title={t("Delete Inquiry")}>
                     <BiTrash className="text-sm"/>
                   </button>)}
 
-                <button type="button" onClick={() => setSelectedContact(null)} className="px-2.5 py-1 text-xs rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition cursor-pointer" title={t("Close Detail")}>
+                <button type="button" onClick={() => setSelectedContact(null)} className="px-2.5 py-1 text-xs rounded border border-border hover:bg-surface-muted hover:bg-surface-hover text-fg-muted transition cursor-pointer" title={t("Close Detail")}>
                   {t("Close")}</button>
               </div>
             </div>
 
-            <div className="p-3 bg-slate-50 dark:bg-slate-800/50 rounded-md border border-slate-200 dark:border-slate-700 space-y-2">
-              <div className="flex justify-between items-center text-[11px] text-slate-500 font-mono">
+            <div className="p-3 bg-surface-hover rounded-md border border-border space-y-2">
+              <div className="flex justify-between items-center text-[11px] text-fg-subtle font-mono">
                 <span>{t("Received")}{":"}{' '}{new Date(selectedContact.created_at).toLocaleString()}</span>
-                <button type="button" onClick={(e: any) => handleToggleStar(selectedContact, e)} className="hover:text-amber-500 transition-colors cursor-pointer">
+                <button type="button" onClick={(e: any) => handleToggleStar(selectedContact, e)} className="hover:text-secondary transition-colors cursor-pointer">
                   {selectedContact.is_starred ? '★ Starred' : '☆ Bookmark'}
                 </button>
               </div>
-              <div className="text-xs text-slate-800 dark:text-slate-200 whitespace-pre-wrap leading-relaxed">
+              <div className="text-xs text-fg whitespace-pre-wrap leading-relaxed">
                 {selectedContact.message}
               </div>
             </div>
 
-            {historyLoading ? (<div className="py-4 text-center text-slate-400 text-xs">{t("Loading previous replies...")}</div>) : replyHistory.length > 0 ? (<div className="space-y-2">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            {historyLoading ? (<div className="py-4 text-center text-fg-subtle text-xs">{t("Loading previous replies...")}</div>) : replyHistory.length > 0 ? (<div className="space-y-2">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-fg-subtle">
                   Staff Communication Thread ({replyHistory.length})
                 </p>
                 <div className="space-y-2.5">
-                  {replyHistory.map((rep: any) => (<div key={rep.id} className="p-3 bg-emerald-50/40 dark:bg-emerald-950/20 border border-emerald-200/80 dark:border-emerald-800/40 rounded-md space-y-1.5">
-                      <div className="flex flex-wrap justify-between items-center gap-1 text-[10px] text-slate-500 font-mono">
+                  {replyHistory.map((rep: any) => (<div key={rep.id} className="p-3 bg-secondary-soft border border-secondary-border rounded-md space-y-1.5">
+                      <div className="flex flex-wrap justify-between items-center gap-1 text-[10px] text-fg-subtle font-mono">
                         <div className="flex items-center gap-1.5">
-                          <span className="font-semibold text-emerald-700 dark:text-emerald-300">
+                          <span className="font-semibold text-secondary">
                             {rep.staff_name || 'Staff Desk'}
                           </span>
                           <span className={`px-1.5 py-0.5 rounded text-[9px] font-medium uppercase tracking-wider ${rep.delivery_status === 'SENT'
-                        ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300'
-                        : 'bg-rose-100 dark:bg-rose-900/40 text-rose-800 dark:text-rose-300'}`}>
+                        ? 'bg-secondary-soft text-secondary'
+                        : 'bg-primary-soft text-primary'}`}>
                             {rep.delivery_status || 'SENT'}
                           </span>
                         </div>
                         <span>{new Date(rep.created_at).toLocaleString()}</span>
                       </div>
-                      <div className="text-xs text-slate-800 dark:text-slate-200 whitespace-pre-wrap leading-relaxed">
+                      <div className="text-xs text-fg whitespace-pre-wrap leading-relaxed">
                         {rep.reply_body}
                       </div>
                     </div>))}
                 </div>
               </div>) : null}
 
-            {permissions.canReply ? (<form onSubmit={handleSendReply} className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-3">
+            {permissions.canReply ? (<form onSubmit={handleSendReply} className="pt-2 border-t border-border space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-fg-muted">
                     {t("Send Email Reply")}</p>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-[11px] font-medium text-fg-muted mb-1">
                     {t("Subject Line")}</label>
-                  <input type="text" required value={replySubject} onChange={(e: any) => setReplySubject(e.target.value)} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md px-2.5 py-1.5 text-slate-900 dark:text-white text-xs focus:outline-hidden focus:ring-1 focus:ring-primary"/>
+                  <input type="text" required value={replySubject} onChange={(e: any) => setReplySubject(e.target.value)} className="w-full bg-surface-hover border border-border rounded-md px-2.5 py-1.5 text-fg text-xs focus:outline-hidden focus:ring-1 focus:ring-primary"/>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-[11px] font-medium text-fg-muted mb-1">
                     Response Message (Formatted email sent to {selectedContact.email}) *
                   </label>
-                  <textarea rows={4} required value={replyBody} onChange={(e: any) => setReplyBody(e.target.value)} className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md px-2.5 py-1.5 text-slate-900 dark:text-white text-xs focus:outline-hidden focus:ring-1 focus:ring-primary"/>
+                  <textarea rows={4} required value={replyBody} onChange={(e: any) => setReplyBody(e.target.value)} className="w-full bg-surface-hover border border-border rounded-md px-2.5 py-1.5 text-fg text-xs focus:outline-hidden focus:ring-1 focus:ring-primary"/>
                 </div>
 
                 <div className="flex justify-end items-center gap-2 pt-1">
-                  <button type="button" onClick={() => setReplyBody('')} className="px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition cursor-pointer">
+                  <button type="button" onClick={() => setReplyBody('')} className="px-3 py-1.5 text-xs font-medium text-fg-muted text-fg-subtle hover:bg-surface-muted hover:bg-surface-hover rounded-md transition cursor-pointer">
                     {t("Clear Draft")}</button>
-                  <button type="submit" disabled={sendingReply || !replyBody.trim()} className="px-4 py-1.5 text-xs font-medium text-white bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 rounded-md transition-colors disabled:opacity-50 min-w-[130px] flex items-center justify-center cursor-pointer shadow-xs">
-                    {sendingReply ? (<div className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin"/>) : ('Send Email Reply')}
+                  <button type="submit" disabled={sendingReply || !replyBody.trim()} className="px-4 py-1.5 text-xs font-medium text-light bg-primary hover:bg-primary-dark bg-surface text-fg hover:bg-primary rounded-md transition-colors disabled:opacity-50 min-w-[130px] flex items-center justify-center cursor-pointer">
+                    {sendingReply ? (<div className="w-4 h-4 border-2 border-light/40 border-t-light rounded-full animate-spin"/>) : ('Send Email Reply')}
                   </button>
                 </div>
-              </form>) : (<div className="p-3 rounded-md bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs">
+              </form>) : (<div className="p-3 rounded-md bg-secondary-soft border border-secondary-border text-secondary text-xs">
                 <p className="font-semibold">{t("View-Only Access")}</p>
                 <p className="mt-0.5 text-[11px]">
                   {t("Your staff account does not have permission to reply to contact messages. Communications module access is required.")}</p>

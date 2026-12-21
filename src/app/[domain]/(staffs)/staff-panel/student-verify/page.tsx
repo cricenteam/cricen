@@ -56,7 +56,7 @@ export default function StudentVerifyPage() {
             if (filterParams.classId) params.set('class_id', filterParams.classId);
             if (filterParams.sectionId) params.set('section_id', filterParams.sectionId);
 
-            const res = await fetch(getApiEndpoint(`staff/panel/students/verify?${params.toString()}`));
+            const res = await fetch(getApiEndpoint(`staff-panel/students/verify?${params.toString()}`));
             const data = await res.json();
             if (res.ok && data.success) {
                 setStudents(data.payload?.students || []);
@@ -91,7 +91,7 @@ export default function StudentVerifyPage() {
         }
         setActionLoading(true);
         try {
-            const res = await fetch(getApiEndpoint('staff/panel/students/verify'), {
+            const res = await fetch(getApiEndpoint('staff-panel/students/verify'), {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -132,11 +132,11 @@ export default function StudentVerifyPage() {
 
     return (
         <div className="w-full space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
                 <div>
-                    <h1 className="text-base font-semibold text-slate-900 dark:text-white tracking-tight">
+                    <h1 className="text-base font-semibold text-fg tracking-tight">
                         {t("Verify Student Profiles")}</h1>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                    <p className="text-xs text-fg-subtle">
                         {t("Review student setup submissions, verify identity details, or return feedback for revision.")}</p>
                 </div>
 
@@ -145,7 +145,7 @@ export default function StudentVerifyPage() {
                         type="button"
                         onClick={fetchVerifications}
                         disabled={loading}
-                        className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium cursor-pointer transition self-start sm:self-auto"
+                        className="px-3 py-1.5 rounded border border-border hover:bg-bg-subtle hover:bg-surface-hover text-fg-muted text-xs font-medium cursor-pointer transition self-start sm:self-auto"
                     >
                         {t("Refresh Roster")}</button>
                 )}
@@ -170,16 +170,16 @@ export default function StudentVerifyPage() {
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                         <div
                             onClick={() => setActiveTab('submitted')}
-                            className={`cursor-pointer border rounded p-3.5 shadow-2xs transition ${
+                            className={`cursor-pointer border rounded p-3.5 transition ${
                                 activeTab === 'submitted'
                                     ? 'border-primary bg-primary/5'
-                                    : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'
+                                    : 'border-border bg-surface'
                             }`}
                         >
                             <p className="text-[10px] uppercase font-semibold text-primary dark:text-primary-light tracking-wider">
                                 {t("Pending Review")}</p>
                             <div className="flex items-baseline justify-between mt-1">
-                                <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">
+                                <span className="text-xl font-bold text-fg font-mono">
                                     {stats.submitted_count || 0}
                                 </span>
                                 <span className="text-[10px] text-primary dark:text-primary-light font-medium">{t("Needs Action")}</span>
@@ -188,10 +188,10 @@ export default function StudentVerifyPage() {
 
                         <div
                             onClick={() => setActiveTab('verified')}
-                            className={`cursor-pointer border rounded p-3.5 shadow-2xs transition ${
+                            className={`cursor-pointer border rounded p-3.5 transition ${
                                 activeTab === 'verified'
                                     ? 'border-secondary bg-secondary/5'
-                                    : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'
+                                    : 'border-border bg-surface'
                             }`}
                         >
                             <p className="text-[10px] uppercase font-semibold text-secondary dark:text-secondary-light tracking-wider">
@@ -206,10 +206,10 @@ export default function StudentVerifyPage() {
 
                         <div
                             onClick={() => setActiveTab('rejected')}
-                            className={`cursor-pointer border rounded p-3.5 shadow-2xs transition ${
+                            className={`cursor-pointer border rounded p-3.5 transition ${
                                 activeTab === 'rejected'
                                     ? 'border-primary bg-primary/5'
-                                    : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'
+                                    : 'border-border bg-surface'
                             }`}
                         >
                             <p className="text-[10px] uppercase font-semibold text-primary-dark dark:text-primary-light tracking-wider">
@@ -218,31 +218,31 @@ export default function StudentVerifyPage() {
                                 <span className="text-xl font-bold text-primary font-mono">
                                     {stats.rejected_count || 0}
                                 </span>
-                                <span className="text-[10px] text-slate-500 font-medium">{t("Returned")}</span>
+                                <span className="text-[10px] text-fg-subtle font-medium">{t("Returned")}</span>
                             </div>
                         </div>
 
                         <div
                             onClick={() => setActiveTab('pending_setup')}
-                            className={`cursor-pointer border rounded p-3.5 shadow-2xs transition ${
+                            className={`cursor-pointer border rounded p-3.5 transition ${
                                 activeTab === 'pending_setup'
-                                    ? 'border-slate-500 bg-slate-100/60 dark:bg-slate-800/60'
-                                    : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'
+                                    ? 'border-border bg-surface-muted bg-surface-hover'
+                                    : 'border-border bg-surface'
                             }`}
                         >
-                            <p className="text-[10px] uppercase font-semibold text-slate-500 tracking-wider">
+                            <p className="text-[10px] uppercase font-semibold text-fg-subtle tracking-wider">
                                 {t("Awaiting Student Setup")}</p>
                             <div className="flex items-baseline justify-between mt-1">
-                                <span className="text-xl font-bold text-slate-700 dark:text-slate-200 font-mono">
+                                <span className="text-xl font-bold text-fg-muted text-fg font-mono">
                                     {stats.pending_setup_count || 0}
                                 </span>
-                                <span className="text-[10px] text-slate-500 font-medium">{t("Not Submitted")}</span>
+                                <span className="text-[10px] text-fg-subtle font-medium">{t("Not Submitted")}</span>
                             </div>
                         </div>
                     </div>
 
-                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-4">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+                    <div className="bg-surface border border-border rounded p-4 space-y-4">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
                             <div className="flex flex-wrap items-center gap-1 text-xs">
                                 {[
                                     { id: 'submitted', label: `Pending Review (${stats.submitted_count || 0})` },
@@ -257,8 +257,8 @@ export default function StudentVerifyPage() {
                                         onClick={() => setActiveTab(tab.id)}
                                         className={`px-3 py-1 rounded font-medium transition cursor-pointer text-[11px] ${
                                             activeTab === tab.id
-                                                ? 'bg-primary text-white'
-                                                : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                                                ? 'bg-primary text-light'
+                                                : 'text-fg-muted hover:bg-surface-muted hover:bg-surface-hover'
                                         }`}
                                     >
                                         {tab.label}
@@ -277,12 +277,12 @@ export default function StudentVerifyPage() {
                                             setAppliedSearch(searchTerm);
                                         }
                                     }}
-                                    className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary"
+                                    className="w-full text-xs px-3 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg outline-none focus:border-primary"
                                 />
                                 <button
                                     type="button"
                                     onClick={() => setAppliedSearch(searchTerm)}
-                                    className="px-3 py-1.5 bg-primary hover:bg-primary-dark text-white rounded text-xs font-medium cursor-pointer"
+                                    className="px-3 py-1.5 bg-primary hover:bg-primary-dark text-light rounded text-xs font-medium cursor-pointer"
                                 >
                                     {t("Filter")}</button>
                             </div>
@@ -293,13 +293,13 @@ export default function StudentVerifyPage() {
                                 <div className="loader loader-sm" />
                             </div>
                         ) : students.length === 0 ? (
-                            <div className="text-center py-12 text-xs text-slate-400">
+                            <div className="text-center py-12 text-xs text-fg-subtle">
                                 {t("No student records found under status")}{":"}{' '}<strong>{activeTab}</strong>.
                             </div>
                         ) : (
-                            <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded">
-                                <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">
-                                    <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 dark:text-slate-400">
+                            <div className="overflow-x-auto border border-border rounded">
+                                <table className="w-full text-left text-xs text-fg-muted divide-y divide-border">
+                                    <thead className="bg-bg-subtle bg-surface-hover text-[10px] uppercase font-semibold text-fg-subtle">
                                         <tr>
                                             <th className="px-3 py-2.5">{t("Student / Photo")}</th>
                                             <th className="px-3 py-2.5">{t("Reg & Roll")}</th>
@@ -310,46 +310,46 @@ export default function StudentVerifyPage() {
                                             <th className="px-3 py-2.5 text-right">{t("Review Action")}</th>
                                         </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                                    <tbody className="divide-y divide-border">
                                         {students.map((st) => (
-                                            <tr key={st.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
+                                            <tr key={st.id} className="hover:bg-bg-subtle hover:bg-surface-hover">
                                                 <td className="px-3 py-2.5">
                                                     <div className="flex items-center gap-2.5">
-                                                        <div className="w-9 h-9 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden flex items-center justify-center shrink-0 border border-slate-300 dark:border-slate-700">
+                                                        <div className="w-9 h-9 rounded-full bg-surface-muted bg-surface-hover overflow-hidden flex items-center justify-center shrink-0 border border-border">
                                                             {st.photo_url ? (
                                                                 <img src={st.photo_url} alt={st.name} className="w-full h-full object-cover" />
                                                             ) : (
-                                                                <span className="text-xs font-bold text-slate-600 dark:text-slate-400">
+                                                                <span className="text-xs font-bold text-fg-muted text-fg-subtle">
                                                                     {(st.name || 'S').substring(0, 2).toUpperCase()}
                                                                 </span>
                                                             )}
                                                         </div>
                                                         <div>
-                                                            <div className="font-semibold text-slate-900 dark:text-white">{st.name || 'Unnamed'}</div>
-                                                            <div className="text-[11px] text-slate-500 font-mono">{st.email || '—'}</div>
+                                                            <div className="font-semibold text-fg">{st.name || 'Unnamed'}</div>
+                                                            <div className="text-[11px] text-fg-subtle font-mono">{st.email || '—'}</div>
                                                         </div>
                                                     </div>
                                                 </td>
 
                                                 <td className="px-3 py-2.5 font-mono text-[11px]">
-                                                    <div className="font-semibold text-slate-800 dark:text-slate-200">{st.registration_no}</div>
-                                                    <div className="text-[10px] text-slate-400">{t("Roll")}{":"}{' '}{st.roll_no || 'N/A'}</div>
+                                                    <div className="font-semibold text-fg">{st.registration_no}</div>
+                                                    <div className="text-[10px] text-fg-subtle">{t("Roll")}{":"}{' '}{st.roll_no || 'N/A'}</div>
                                                 </td>
 
                                                 <td className="px-3 py-2.5">
-                                                    <div className="font-medium text-slate-800 dark:text-slate-200">
+                                                    <div className="font-medium text-fg">
                                                         {formatScopeText(st)}
                                                     </div>
                                                     {academicConfig?.use_session && (
-                                                        <div className="text-[10px] text-slate-400">{st.session_name || `${labels.session} —`}</div>
+                                                        <div className="text-[10px] text-fg-subtle">{st.session_name || `${labels.session} —`}</div>
                                                     )}
                                                 </td>
 
                                                 <td className="px-3 py-2.5">
-                                                    <div className="text-slate-800 dark:text-slate-200">
+                                                    <div className="text-fg">
                                                         {st.guardian_name || st.father_name || st.mother_name || '—'}
                                                     </div>
-                                                    <div className="text-[10px] text-slate-400 font-mono">
+                                                    <div className="text-[10px] text-fg-subtle font-mono">
                                                         {st.guardian_phone || st.father_phone || st.number || 'No phone'}
                                                     </div>
                                                 </td>
@@ -369,12 +369,12 @@ export default function StudentVerifyPage() {
                                                             {t("Rejected")}</span>
                                                     )}
                                                     {st.verification_status === 'pending_setup' && (
-                                                        <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                                                        <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-surface-muted bg-surface-hover text-fg-muted border border-border">
                                                             {t("Pending Setup")}</span>
                                                     )}
                                                 </td>
 
-                                                <td className="px-3 py-2.5 text-[11px] text-slate-500 font-mono">
+                                                <td className="px-3 py-2.5 text-[11px] text-fg-subtle font-mono">
                                                     {st.updated_at ? new Date(st.updated_at).toLocaleDateString() : '—'}
                                                 </td>
 
@@ -389,10 +389,10 @@ export default function StudentVerifyPage() {
                                                                 setReviewNotes(st.verification_notes || '');
                                                             }
                                                         }}
-                                                        className={`px-3 py-1 rounded text-xs font-semibold cursor-pointer transition shadow-2xs ${
+                                                        className={`px-3 py-1 rounded text-xs font-semibold cursor-pointer transition ${
                                                             selectedStudent?.id === st.id
-                                                                ? 'bg-primary text-white'
-                                                                : 'bg-secondary hover:bg-secondary-dark text-white'
+                                                                ? 'bg-primary text-light'
+                                                                : 'bg-secondary hover:bg-secondary-dark text-light'
                                                         }`}
                                                     >
                                                         {selectedStudent?.id === st.id ? 'Close' : 'Inspect & Verify'}
@@ -409,43 +409,43 @@ export default function StudentVerifyPage() {
             )}
 
             {selectedStudent && (
-                <div className="bg-white dark:bg-slate-900 rounded border border-primary/30 shadow-sm overflow-hidden space-y-4 p-5">
-                    <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                <div className="bg-surface rounded border border-primary/30 overflow-hidden space-y-4 p-5">
+                    <div className="flex items-center justify-between border-b border-border pb-3">
                         <div>
                             <span className="text-[10px] uppercase font-bold text-primary dark:text-primary-light tracking-wider">
                                 {t("Verification Inspection Desk")}</span>
-                            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                            <h2 className="text-base font-bold text-fg">
                                 {selectedStudent.name || 'Unnamed'} {"("}{t("Reg")}{":"}{' '}{selectedStudent.registration_no})
                             </h2>
                         </div>
                         <button
                             type="button"
                             onClick={() => setSelectedStudent(null)}
-                            className="text-xs px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 cursor-pointer font-medium"
+                            className="text-xs px-2.5 py-1 rounded bg-surface-muted bg-surface-hover text-fg-muted hover:bg-surface-muted cursor-pointer font-medium"
                         >
                             {t("Close Review")}</button>
                     </div>
 
                     <div className="space-y-4 max-h-[65vh] overflow-y-auto pr-1 text-xs">
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 dark:bg-slate-950 p-3.5 rounded border border-slate-200 dark:border-slate-800">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-bg-subtle bg-surface p-3.5 rounded border border-border">
                             <div className="flex flex-col items-center justify-center p-2 text-center">
-                                <p className="text-[10px] uppercase font-semibold text-slate-400 mb-1">{t("Student Photo")}</p>
-                                <div className="w-24 h-28 rounded border border-slate-300 dark:border-slate-700 overflow-hidden bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+                                <p className="text-[10px] uppercase font-semibold text-fg-subtle mb-1">{t("Student Photo")}</p>
+                                <div className="w-24 h-28 rounded border border-border overflow-hidden bg-surface-muted bg-surface-hover flex items-center justify-center">
                                     {selectedStudent.photo_url ? (
                                         <img src={selectedStudent.photo_url} alt="Photo" className="w-full h-full object-cover" />
                                     ) : (
-                                        <span className="text-[10px] text-slate-400">{t("No Photo")}</span>
+                                        <span className="text-[10px] text-fg-subtle">{t("No Photo")}</span>
                                     )}
                                 </div>
                             </div>
 
                             <div className="flex flex-col items-center justify-center p-2 text-center">
-                                <p className="text-[10px] uppercase font-semibold text-slate-400 mb-1">{t("Digital Signature")}</p>
-                                <div className="w-36 h-20 rounded border border-slate-300 dark:border-slate-700 overflow-hidden bg-white flex items-center justify-center p-1">
+                                <p className="text-[10px] uppercase font-semibold text-fg-subtle mb-1">{t("Digital Signature")}</p>
+                                <div className="w-36 h-20 rounded border border-border overflow-hidden bg-surface flex items-center justify-center p-1">
                                     {selectedStudent.signature_url ? (
                                         <img src={selectedStudent.signature_url} alt="Signature" className="max-h-full object-contain" />
                                     ) : (
-                                        <span className="text-[10px] text-slate-400">{t("No Signature")}</span>
+                                        <span className="text-[10px] text-fg-subtle">{t("No Signature")}</span>
                                     )}
                                 </div>
                             </div>
@@ -453,86 +453,86 @@ export default function StudentVerifyPage() {
                             <div className="space-y-1 text-[11px] justify-center flex flex-col">
                                 {academicConfig?.use_department && (
                                     <div>
-                                        <span className="text-slate-400">{labels.department}:</span>{' '}
-                                        <span className="font-semibold text-slate-900 dark:text-white">{selectedStudent.department_name || 'N/A'}</span>
+                                        <span className="text-fg-subtle">{labels.department}:</span>{' '}
+                                        <span className="font-semibold text-fg">{selectedStudent.department_name || 'N/A'}</span>
                                     </div>
                                 )}
                                 {academicConfig?.use_session && (
                                     <div>
-                                        <span className="text-slate-400">{labels.session}:</span>{' '}
-                                        <span className="font-semibold text-slate-900 dark:text-white">{selectedStudent.session_name || 'N/A'}</span>
+                                        <span className="text-fg-subtle">{labels.session}:</span>{' '}
+                                        <span className="font-semibold text-fg">{selectedStudent.session_name || 'N/A'}</span>
                                     </div>
                                 )}
                                 {academicConfig?.use_class && (
                                     <div>
-                                        <span className="text-slate-400">{labels.class}:</span>{' '}
-                                        <span className="font-semibold text-slate-900 dark:text-white">{selectedStudent.class_name || 'N/A'}</span>
+                                        <span className="text-fg-subtle">{labels.class}:</span>{' '}
+                                        <span className="font-semibold text-fg">{selectedStudent.class_name || 'N/A'}</span>
                                     </div>
                                 )}
                                 {academicConfig?.use_section && (
                                     <div>
-                                        <span className="text-slate-400">{labels.section}:</span>{' '}
-                                        <span className="font-semibold text-slate-900 dark:text-white">{selectedStudent.section_name || 'N/A'}</span>
+                                        <span className="text-fg-subtle">{labels.section}:</span>{' '}
+                                        <span className="font-semibold text-fg">{selectedStudent.section_name || 'N/A'}</span>
                                     </div>
                                 )}
                                 <div>
-                                    <span className="text-slate-400">{t("Roll No")}{":"}</span>{' '}
-                                    <span className="font-semibold text-slate-900 dark:text-white">{selectedStudent.roll_no || 'N/A'}</span>
+                                    <span className="text-fg-subtle">{t("Roll No")}{":"}</span>{' '}
+                                    <span className="font-semibold text-fg">{selectedStudent.roll_no || 'N/A'}</span>
                                 </div>
                                 <div>
-                                    <span className="text-slate-400">{t("Unique ID")}{":"}</span>{' '}
-                                    <span className="font-mono text-slate-900 dark:text-white">{selectedStudent.student_unique_id || '—'}</span>
+                                    <span className="text-fg-subtle">{t("Unique ID")}{":"}</span>{' '}
+                                    <span className="font-mono text-fg">{selectedStudent.student_unique_id || '—'}</span>
                                 </div>
                             </div>
                         </div>
 
-                        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 space-y-2">
-                            <p className="text-[11px] font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider">
+                        <div className="bg-surface border border-border rounded p-3 space-y-2">
+                            <p className="text-[11px] font-bold text-fg uppercase tracking-wider">
                                 {t("Personal Information")}</p>
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
-                                <div><span className="text-slate-400">{t("Phone")}{":"}</span> {selectedStudent.number || '—'}</div>
-                                <div><span className="text-slate-400">{t("Gender")}{":"}</span> {selectedStudent.gender || '—'}</div>
-                                <div><span className="text-slate-400">{t("Blood Group")}{":"}</span> {selectedStudent.blood_group || '—'}</div>
-                                <div><span className="text-slate-400">{t("DOB")}{":"}</span> {selectedStudent.date_of_birth ? new Date(selectedStudent.date_of_birth).toLocaleDateString() : '—'}</div>
-                                <div><span className="text-slate-400">{t("Religion")}{":"}</span> {selectedStudent.religion || '—'}</div>
-                                <div><span className="text-slate-400">{t("Admission Date")}{":"}</span> {selectedStudent.admission_date ? new Date(selectedStudent.admission_date).toLocaleDateString() : '—'}</div>
+                                <div><span className="text-fg-subtle">{t("Phone")}{":"}</span> {selectedStudent.number || '—'}</div>
+                                <div><span className="text-fg-subtle">{t("Gender")}{":"}</span> {selectedStudent.gender || '—'}</div>
+                                <div><span className="text-fg-subtle">{t("Blood Group")}{":"}</span> {selectedStudent.blood_group || '—'}</div>
+                                <div><span className="text-fg-subtle">{t("DOB")}{":"}</span> {selectedStudent.date_of_birth ? new Date(selectedStudent.date_of_birth).toLocaleDateString() : '—'}</div>
+                                <div><span className="text-fg-subtle">{t("Religion")}{":"}</span> {selectedStudent.religion || '—'}</div>
+                                <div><span className="text-fg-subtle">{t("Admission Date")}{":"}</span> {selectedStudent.admission_date ? new Date(selectedStudent.admission_date).toLocaleDateString() : '—'}</div>
                             </div>
                         </div>
 
-                        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 space-y-2">
-                            <p className="text-[11px] font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider">
+                        <div className="bg-surface border border-border rounded p-3 space-y-2">
+                            <p className="text-[11px] font-bold text-fg uppercase tracking-wider">
                                 {t("Addresses")}</p>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px]">
                                 <div>
-                                    <span className="text-slate-400 block mb-0.5">{t("Present Address")}{":"}</span>
-                                    <p className="font-medium text-slate-800 dark:text-slate-200">{selectedStudent.present_address || 'Not filled'}</p>
-                                    <p className="text-[10px] text-slate-400 mt-0.5">
+                                    <span className="text-fg-subtle block mb-0.5">{t("Present Address")}{":"}</span>
+                                    <p className="font-medium text-fg">{selectedStudent.present_address || 'Not filled'}</p>
+                                    <p className="text-[10px] text-fg-subtle mt-0.5">
                                         {[selectedStudent.city, selectedStudent.district, selectedStudent.postal_code].filter(Boolean).join(', ')}
                                     </p>
                                 </div>
                                 <div>
-                                    <span className="text-slate-400 block mb-0.5">{t("Permanent Address")}{":"}</span>
-                                    <p className="font-medium text-slate-800 dark:text-slate-200">{selectedStudent.permanent_address || 'Not filled'}</p>
+                                    <span className="text-fg-subtle block mb-0.5">{t("Permanent Address")}{":"}</span>
+                                    <p className="font-medium text-fg">{selectedStudent.permanent_address || 'Not filled'}</p>
                                 </div>
                             </div>
                         </div>
 
-                        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 space-y-2">
-                            <p className="text-[11px] font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider">
+                        <div className="bg-surface border border-border rounded p-3 space-y-2">
+                            <p className="text-[11px] font-bold text-fg uppercase tracking-wider">
                                 {t("Parents & Guardians")}</p>
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[11px]">
                                 <div className="space-y-0.5">
-                                    <span className="font-semibold text-slate-700 dark:text-slate-300">{t("Father")}</span>
+                                    <span className="font-semibold text-fg-muted">{t("Father")}</span>
                                     <div>{t("Name")}{":"}{' '}{selectedStudent.father_name || '—'}</div>
                                     <div>{t("Phone")}{":"}{' '}{selectedStudent.father_phone || '—'}</div>
                                 </div>
                                 <div className="space-y-0.5">
-                                    <span className="font-semibold text-slate-700 dark:text-slate-300">{t("Mother")}</span>
+                                    <span className="font-semibold text-fg-muted">{t("Mother")}</span>
                                     <div>{t("Name")}{":"}{' '}{selectedStudent.mother_name || '—'}</div>
                                     <div>{t("Phone")}{":"}{' '}{selectedStudent.mother_phone || '—'}</div>
                                 </div>
                                 <div className="space-y-0.5">
-                                    <span className="font-semibold text-slate-700 dark:text-slate-300">{t("Local Guardian")}</span>
+                                    <span className="font-semibold text-fg-muted">{t("Local Guardian")}</span>
                                     <div>{t("Name")}{":"}{' '}{selectedStudent.guardian_name || '—'}</div>
                                     <div>{t("Phone")}{":"}{' '}{selectedStudent.guardian_phone || '—'}</div>
                                 </div>
@@ -540,23 +540,23 @@ export default function StudentVerifyPage() {
                         </div>
 
                         <div>
-                            <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                            <label className="block text-[11px] font-semibold text-fg-muted uppercase tracking-wider mb-1">
                                 Staff Verification Notes (Sent to student if rejected or saved with approval)
                             </label>
                             <textarea
                                 rows={2}
                                 value={reviewNotes}
                                 onChange={(e) => setReviewNotes(e.target.value)}
-                                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded text-xs text-slate-900 dark:text-white outline-none focus:border-primary"
+                                className="w-full px-3 py-2 bg-bg-subtle bg-surface border border-border rounded text-xs text-fg outline-none focus:border-primary"
                             />
                         </div>
                     </div>
 
-                    <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                    <div className="pt-3 border-t border-border flex items-center justify-between">
                         <button
                             type="button"
                             onClick={() => setSelectedStudent(null)}
-                            className="px-4 py-2 border border-slate-200 dark:border-slate-800 rounded text-xs font-medium cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800"
+                            className="px-4 py-2 border border-border rounded text-xs font-medium cursor-pointer hover:bg-bg-subtle hover:bg-surface-hover"
                         >
                             {t("Cancel")}</button>
 
@@ -566,7 +566,7 @@ export default function StudentVerifyPage() {
                                     type="button"
                                     disabled={actionLoading}
                                     onClick={() => handleAction('reject')}
-                                    className="px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded text-xs font-semibold cursor-pointer disabled:opacity-60 transition"
+                                    className="px-4 py-2 bg-primary hover:bg-primary-dark text-light rounded text-xs font-semibold cursor-pointer disabled:opacity-60 transition"
                                 >
                                     {actionLoading ? 'Processing...' : 'Reject Profile'}
                                 </button>
@@ -575,7 +575,7 @@ export default function StudentVerifyPage() {
                                     type="button"
                                     disabled={actionLoading}
                                     onClick={() => handleAction('approve')}
-                                    className="px-5 py-2 bg-secondary hover:bg-secondary-dark text-white rounded text-xs font-semibold cursor-pointer disabled:opacity-60 transition shadow-xs"
+                                    className="px-5 py-2 bg-secondary hover:bg-secondary-dark text-light rounded text-xs font-semibold cursor-pointer disabled:opacity-60 transition"
                                 >
                                     {actionLoading ? 'Verifying...' : 'Approve & Verify Student'}
                                 </button>

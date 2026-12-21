@@ -26,9 +26,9 @@ export default async function OfficerEventsLayout({ children, params }: any) {
 
     if (!moduleEnabled || !officerAllowed) {
         return (
-            <div className="bg-white dark:bg-slate-900 border border-secondary/30 rounded-2xl p-6 text-center space-y-2 max-w-lg mx-auto my-8">
-                <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Access Restricted</h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+            <div className="bg-surface border border-secondary/30 rounded-2xl p-6 text-center space-y-2 max-w-lg mx-auto my-8">
+                <h2 className="text-sm font-semibold text-fg">Access Restricted</h2>
+                <p className="text-xs text-fg-subtle">
                     {!moduleEnabled
                         ? 'The Events module is not enabled in your institution package.'
                         : 'Your officer account does not have permission to coordinate campus events.'}

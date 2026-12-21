@@ -77,28 +77,28 @@ const EventCard = ({ event, href, className = '', onInterestChange }: any) => {
             setInterestLoading(false);
         }
     };
-    return (<motion.div whileHover={{ y: -5, transition: { duration: 0.25 } }} style={themeCard.cardStyle} className={`group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs hover:shadow-xl hover:shadow-primary/5 hover:border-primary/40 transition-colors duration-200 flex flex-col overflow-hidden h-full ${themeCard.cardClassName} ${className}`}>
-      <Link href={targetHref} className="relative w-full aspect-[16/9] bg-gradient-to-br from-slate-100 via-slate-50 to-primary/5 dark:from-slate-800 dark:via-slate-850 dark:to-slate-900 overflow-hidden block">
-        {image ? (<Image src={image} alt={title} width={600} height={340} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" unoptimized={image.startsWith('http')}/>) : (<div className="w-full h-full flex flex-col items-center justify-center text-slate-400 bg-slate-100 dark:bg-slate-800/80">
+    return (<motion.div whileHover={{ y: -5, transition: { duration: 0.25 } }} style={themeCard.cardStyle} className={`group bg-surface rounded-2xl border border-border hover:shadow-primary/5 hover:border-primary/40 transition-colors duration-200 flex flex-col overflow-hidden h-full ${themeCard.cardClassName}${className}`}>
+      <Link href={targetHref} className="relative w-full aspect-[16/9] bg-gradient-to-br from-primary via-secondary to-primary overflow-hidden block">
+        {image ? (<Image src={image} alt={title} width={600} height={340} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" unoptimized={image.startsWith('http')}/>) : (<div className="w-full h-full flex flex-col items-center justify-center text-fg-subtle bg-surface-muted bg-surface-hover">
             <FiCalendar className="text-4xl text-primary/40 mb-1"/>
-            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">{t("Campus Event")}</span>
+            <span className="text-[11px] font-semibold text-fg-subtle">{t("Campus Event")}</span>
           </div>)}
 
-        {dateObj && (<div className="absolute top-3 left-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-xl p-2 shadow-md border border-slate-200/60 dark:border-slate-700/60 flex flex-col items-center justify-center min-w-[50px] leading-tight">
+        {dateObj && (<div className="absolute top-3 left-3 bg-surface/95 bg-surface backdrop-blur-md rounded-xl p-2 border border-border flex flex-col items-center justify-center min-w-[50px] leading-tight">
             <span className="text-[10px] font-bold tracking-wider text-primary">{month}</span>
-            <span className="text-lg font-bold text-slate-900 dark:text-white">{day}</span>
+            <span className="text-lg font-bold text-fg">{day}</span>
           </div>)}
 
         <div className="absolute top-3 right-3 flex items-center gap-1.5">
-          {is_applicable ? (<span className="bg-primary/90 backdrop-blur-xs text-white text-[10px] font-bold px-2.5 py-1 rounded-full shadow-xs">
-              {t("Open for RSVP")}</span>) : (<span className="bg-slate-900/80 backdrop-blur-xs text-slate-200 text-[10px] font-medium px-2 py-0.5 rounded-full border border-white/20">
+          {is_applicable ? (<span className="bg-primary/90 backdrop-blur-xs text-light text-[10px] font-bold px-2.5 py-1 rounded-full">
+              {t("Open for RSVP")}</span>) : (<span className="bg-dark/60 backdrop-blur-xs text-fg-muted text-[10px] font-medium px-2 py-0.5 rounded-full border border-light/20">
               {t("Info Only")}</span>)}
         </div>
       </Link>
 
       <div className="p-4 sm:p-5 flex flex-col justify-between flex-1 gap-3">
         <div className="space-y-2">
-          <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 font-medium">
+          <div className="flex flex-wrap items-center gap-2 text-[11px] text-fg-subtle font-medium">
             {time && (<span className="flex items-center gap-1">
                 <FiClock className="text-primary text-xs"/>
                 <span>{time}</span>
@@ -110,35 +110,35 @@ const EventCard = ({ event, href, className = '', onInterestChange }: any) => {
           </div>
 
           <Link href={targetHref} className="block group-hover:text-primary transition-colors">
-            <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug line-clamp-2">
+            <h3 className="text-sm sm:text-base font-bold text-fg leading-snug line-clamp-2">
               {title}
             </h3>
           </Link>
 
-          {description && (<p className="text-xs text-slate-600 dark:text-slate-400 font-normal line-clamp-2 leading-relaxed">
+          {description && (<p className="text-xs text-fg-muted text-fg-subtle font-normal line-clamp-2 leading-relaxed">
               {description}
             </p>)}
         </div>
 
-        <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2 mt-auto">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
+        <div className="pt-3 border-t border-border flex items-center justify-between gap-2 mt-auto">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-fg-muted">
             <span className="flex items-center justify-center w-6 h-6 rounded-full bg-secondary/10 text-secondary text-xs">
               <FiStar className={isInterested ? 'fill-current' : ''}/>
             </span>
-            <span className="text-[11px] sm:text-xs font-bold text-slate-800 dark:text-slate-200">
-              {interestedCount} <span className="font-normal text-slate-500 dark:text-slate-400">{t("interested")}</span>
+            <span className="text-[11px] sm:text-xs font-bold text-fg">
+              {interestedCount} <span className="font-normal text-fg-subtle">{t("interested")}</span>
             </span>
           </div>
 
           <div className="flex items-center gap-2">
             <button type="button" onClick={handleInterestToggle} disabled={interestLoading} title={isInterested ? 'Remove from interested' : 'Click to show student interest'} className={`flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold transition-all duration-200 cursor-pointer ${isInterested
-            ? 'bg-secondary/15 text-secondary border border-secondary/30 shadow-xs'
-            : 'bg-slate-100 dark:bg-slate-800 hover:bg-primary/10 hover:text-primary text-slate-600 dark:text-slate-300 border border-transparent'} disabled:opacity-50`}>
+            ? 'bg-secondary/15 text-secondary border border-secondary/30'
+            : 'bg-surface-muted bg-surface-hover hover:bg-primary/10 hover:text-primary text-fg-muted border border-transparent'}disabled:opacity-50`}>
               <FiStar className={`text-xs ${isInterested ? 'fill-current' : ''}`}/>
               <span>{isInterested ? 'Interested' : 'Interest'}</span>
             </button>
 
-            <Link href={targetHref} className="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-primary hover:text-white dark:hover:bg-primary dark:hover:text-white text-slate-500 dark:text-slate-400 transition-colors" title="View full event details">
+            <Link href={targetHref} className="p-1.5 rounded-xl bg-surface-muted bg-surface-hover hover:bg-primary hover:text-light dark:hover:bg-primary hover:text-fg text-fg-subtle transition-colors" title="View full event details">
               <FiArrowRight className="text-xs"/>
             </Link>
           </div>

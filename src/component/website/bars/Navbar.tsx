@@ -84,12 +84,12 @@ const Navbar = () => {
     const navLinkClass = (path: any) => {
         const isActive = pathname === path || pathname === tenantUrl(path);
         return `text-xs font-semibold px-2.5 py-1.5 rounded-md transition-all duration-150 whitespace-nowrap flex items-center gap-1 ${isActive
-            ? 'bg-white/25 text-white shadow-xs'
-            : 'text-white/90 hover:text-white hover:bg-white/15'}`;
+            ? 'bg-light/25 text-light'
+            : 'text-light/90 hover:text-light hover:bg-surface-muted'}`;
     };
     const dropdownTriggerClass = (isOpen: any) => `text-xs font-semibold px-2.5 py-1.5 rounded-md transition-all duration-150 whitespace-nowrap flex items-center gap-1 cursor-pointer ${isOpen
-        ? 'bg-white/25 text-white shadow-xs'
-        : 'text-white/90 hover:text-white hover:bg-white/15'}`;
+        ? 'bg-light/25 text-light'
+        : 'text-light/90 hover:text-light hover:bg-surface-muted'}`;
     const headerRef = useRef<HTMLElement | null>(null);
     const [headerHeight, setHeaderHeight] = useState(0);
     useEffect(() => {
@@ -106,15 +106,15 @@ const Navbar = () => {
     if (hasCustomTheme && activeTheme) {
         return <ThemedNavbarRenderer data={activeTheme.navbar_data} />;
     }
-    return (<><header ref={headerRef} className="w-full text-white fixed top-0 left-0 right-0 z-40 transition-colors shadow-md select-none" style={{ backgroundColor: navBg }}>
-      <div className="w-full px-3 sm:px-5 lg:px-8 border-b border-white/15">
+    return (<><header ref={headerRef} className="w-full text-light fixed top-0 left-0 right-0 z-40 transition-colors select-none" style={{ backgroundColor: navBg }}>
+      <div className="w-full px-3 sm:px-5 lg:px-8 border-b border-light/15">
         <div className="flex items-center justify-between min-h-14 sm:min-h-16 py-2 gap-2 sm:gap-3">
           <Link href={tenantUrl('/')} className="flex items-center gap-2.5 flex-1 min-w-0 group">
-            {logoUrl && !logoError && (<div className="relative w-8 h-8 sm:w-9 sm:h-9  overflow-hidden shrink-0 flex items-center justify-center">
+            {logoUrl && !logoError && (<div className="relative w-8 h-8 sm:w-9 sm:h-9 overflow-hidden shrink-0 flex items-center justify-center">
                 <img src={logoUrl} alt={schoolName} className="w-full h-full object-contain p-0.5" onError={() => setLogoError(true)}/>
               </div>)}
             <div className="flex flex-col min-w-0">
-              <span className="text-sm sm:text-base font-bold text-white tracking-tight truncate group-hover:text-white/90 transition-colors">
+              <span className="text-sm sm:text-base font-bold text-light tracking-tight truncate group-hover:text-light/90 transition-colors">
                 {schoolName}
               </span>
             </div>
@@ -122,20 +122,20 @@ const Navbar = () => {
 
           <div className="flex items-center gap-2 shrink-0">
             <LanguageSwitcher scope="website" variant="navbar-transparent" />
-            <button type="button" onClick={toggleTheme} className="px-2.5 py-1 text-xs font-semibold rounded-md border border-white/30 text-white/95 hover:bg-white/15 hover:text-white transition-all cursor-pointer flex items-center gap-1.5" title={`Switch to ${isDark ? 'Light' : 'Dark'} mode`} aria-label={`Switch to ${isDark ? 'Light' : 'Dark'} mode`}>
+            <button type="button" onClick={toggleTheme} className="px-2.5 py-1 text-xs font-semibold rounded-md border border-light/30 text-light/95 hover:bg-surface-muted hover:text-light transition-all cursor-pointer flex items-center gap-1.5" title={`Switch to ${isDark ? 'Light' : 'Dark'} mode`} aria-label={`Switch to ${isDark ? 'Light' : 'Dark'} mode`}>
               <span>{isDark ? `☀ ${t('controls.light')}` : `☾ ${t('controls.dark')}`}</span>
             </button>
 
             <div className="hidden md:flex items-center gap-2 pl-1">
-              {checkAllowed('/auth/student') && (<Link href={tenantUrl('/auth/student')} className="px-2.5 py-1 rounded-md text-xs font-semibold text-white/90 hover:text-white hover:bg-white/15 transition-all">
+              {checkAllowed('/auth/student') && (<Link href={tenantUrl('/auth/student')} className="px-2.5 py-1 rounded-md text-xs font-semibold text-light/90 hover:text-light hover:bg-surface-muted transition-all">
                   {t('nav.studentPortal')}
                 </Link>)}
-              {checkAllowed('/auth/access') && (<Link href={tenantUrl('/auth/access')} className="px-3 py-1 rounded-md bg-white hover:bg-white/90 text-slate-900 font-bold text-xs transition-all shadow-xs">
+              {checkAllowed('/auth/access') && (<Link href={tenantUrl('/auth/access')} className="px-3 py-1 rounded-md bg-surface hover:bg-surface text-fg font-bold text-xs transition-all">
                   {t('nav.login')}
                 </Link>)}
             </div>
 
-            <button type="button" onClick={() => setSidebar(!sidebar)} className="px-2.5 sm:px-3 py-1 rounded-md border border-white/30 text-xs font-bold text-white hover:bg-white/15 transition-all cursor-pointer flex items-center gap-1 shrink-0" aria-label={t("Toggle Navigation Menu")}>
+            <button type="button" onClick={() => setSidebar(!sidebar)} className="px-2.5 sm:px-3 py-1 rounded-md border border-light/30 text-xs font-bold text-light hover:bg-surface-muted transition-all cursor-pointer flex items-center gap-1 shrink-0" aria-label={t("Toggle Navigation Menu")}>
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16"/>
               </svg>
@@ -159,10 +159,10 @@ const Navbar = () => {
                 </button>
 
                 {aboutOpen && (<div className="absolute top-full left-0 z-50 pt-1">
-                    <div className="flex flex-col min-w-48 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xl py-1.5 overflow-hidden">
-                      {aboutDropdownLinks.map((item) => (<Link key={item.href} href={tenantUrl(item.href)} className="px-3.5 py-2 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center justify-between">
+                    <div className="flex flex-col min-w-48 bg-surface text-fg rounded-xl border border-border py-1.5 overflow-hidden">
+                      {aboutDropdownLinks.map((item) => (<Link key={item.href} href={tenantUrl(item.href)} className="px-3.5 py-2 text-xs font-medium hover:bg-surface-muted hover:bg-surface-hover transition-colors flex items-center justify-between">
                           <span>{item.label}</span>
-                          {item.hasArrow && <span className="text-[10px] text-slate-400">&rarr;</span>}
+                          {item.hasArrow && <span className="text-[10px] text-fg-subtle">&rarr;</span>}
                         </Link>))}
                     </div>
                   </div>)}
@@ -177,9 +177,9 @@ const Navbar = () => {
               </button>
 
               {deptOpen && (<div className="absolute top-full left-0 z-50 pt-1">
-                  <div id="primary-academic-box" className="w-[min(24rem,calc(100vw-2rem))] sm:w-[460px] bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
-                    <div className="px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                  <div id="primary-academic-box" className="w-[min(24rem,calc(100vw-2rem))] sm:w-[460px] bg-surface text-fg rounded-2xl border border-border shadow-2xl overflow-hidden">
+                    <div className="px-3.5 py-2.5 bg-bg-subtle bg-surface-hover border-b border-border flex items-center justify-between">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-fg-muted">
                         {primaryNav.triggerLabel} List ({primaryNav.items.length})
                       </span>
                       <Link href={tenantUrl(primaryNav.directoryHref)} className="text-[11px] font-semibold text-primary hover:underline">
@@ -189,29 +189,29 @@ const Navbar = () => {
 
                     <div className="max-h-72 overflow-y-auto">
                       {primaryNav.items && primaryNav.items.length > 0 ? (<table className="w-full text-left border-collapse text-xs">
-                          <thead className="bg-slate-50/70 dark:bg-slate-900/80 text-[10px] uppercase tracking-wider text-slate-500 border-b border-slate-100 dark:border-slate-800 sticky top-0">
+                          <thead className="bg-bg-subtle bg-surface text-[10px] uppercase tracking-wider text-fg-subtle border-b border-border sticky top-0">
                             <tr>
                               <th className="py-2 px-3 font-semibold">{primaryNav.triggerLabel}</th>
                               <th className="py-2 px-2 font-semibold">{t("Code")}</th>
                               <th className="py-2 px-3 text-right font-semibold">{t("Details")}</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                            {primaryNav.items.map((item: any) => (<tr key={item.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-colors">
+                          <tbody className="divide-y divide-border">
+                            {primaryNav.items.map((item: any) => (<tr key={item.id} className="hover:bg-bg-subtle hover:bg-surface-hover transition-colors">
                                 <td className="py-2 px-3">
                                   <Link href={tenantUrl(item.href)} className="block group">
-                                    <span className="font-semibold text-xs text-slate-900 dark:text-white group-hover:text-primary dark:group-hover:text-primary-light transition-colors block truncate max-w-[200px]">
+                                    <span className="font-semibold text-xs text-fg group-hover:text-primary dark:group-hover:text-primary-light transition-colors block truncate max-w-[200px]">
                                       {item.title}
                                     </span>
-                                    {item.summary && (<span className="text-[10.5px] text-slate-500 dark:text-slate-400 truncate block max-w-[200px]">
+                                    {item.summary && (<span className="text-[10.5px] text-fg-subtle truncate block max-w-[200px]">
                                         {item.summary}
                                       </span>)}
                                   </Link>
                                 </td>
                                 <td className="py-2 px-2 whitespace-nowrap">
-                                  {item.code ? (<span className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                                  {item.code ? (<span className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-surface-muted bg-surface-hover text-fg-muted border border-border">
                                       {item.code}
-                                    </span>) : (<span className="text-[10px] text-slate-400">—</span>)}
+                                    </span>) : (<span className="text-[10px] text-fg-subtle">—</span>)}
                                 </td>
                                 <td className="py-2 px-3 text-right whitespace-nowrap">
                                   <Link href={tenantUrl(item.href)} className="text-[11px] font-medium text-primary dark:text-primary-light hover:underline">
@@ -220,7 +220,7 @@ const Navbar = () => {
                                 </td>
                               </tr>))}
                           </tbody>
-                        </table>) : (<div className="p-4 text-center text-xs text-slate-500 dark:text-slate-400">
+                        </table>) : (<div className="p-4 text-center text-xs text-fg-subtle">
                           <p>{primaryNav.emptyText}</p>
                           <Link href={tenantUrl(primaryNav.directoryHref)} className="mt-1.5 inline-block text-primary dark:text-primary-light font-semibold underline">
                             {primaryNav.directoryLabel}
@@ -241,15 +241,15 @@ const Navbar = () => {
                 </button>
 
                 {clubsOpen && (<div className="absolute top-full left-0 z-50 pt-1">
-                    <div className="flex flex-col min-w-48 max-h-60 overflow-y-auto bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xl py-1.5">
-                      <Link href={tenantUrl('/clubs')} className="px-3.5 py-1.5 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors border-b border-slate-100 dark:border-slate-800">
+                    <div className="flex flex-col min-w-48 max-h-60 overflow-y-auto bg-surface text-fg rounded-xl border border-border py-1.5">
+                      <Link href={tenantUrl('/clubs')} className="px-3.5 py-1.5 text-xs font-semibold hover:bg-surface-muted hover:bg-surface-hover transition-colors border-b border-border">
                         {t("All Clubs & Societies")}{" →"}</Link>
-                      {checkAllowed('/club-news') && (<Link href={tenantUrl('/club-news')} className="px-3.5 py-1.5 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors border-b border-slate-100 dark:border-slate-800">
+                      {checkAllowed('/club-news') && (<Link href={tenantUrl('/club-news')} className="px-3.5 py-1.5 text-xs font-medium hover:bg-surface-muted hover:bg-surface-hover transition-colors border-b border-border">
                         {t("Club Announcements")}
                       </Link>)}
-                      {clubs && clubs.length > 0 ? (clubs.map((cl: any) => (<Link key={cl.id || cl} href={tenantUrl(`/clubs/${cl.slug || cl.id || cl}`)} className="px-3.5 py-1.5 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                      {clubs && clubs.length > 0 ? (clubs.map((cl: any) => (<Link key={cl.id || cl} href={tenantUrl(`/clubs/${cl.slug || cl.id || cl}`)} className="px-3.5 py-1.5 text-xs font-medium hover:bg-surface-muted hover:bg-surface-hover transition-colors">
                             {cl.name || cl}
-                          </Link>))) : (<span className="px-3.5 py-1.5 text-slate-400 text-xs italic">
+                          </Link>))) : (<span className="px-3.5 py-1.5 text-fg-subtle text-xs italic">
                           {t("No clubs found")}</span>)}
                     </div>
                   </div>)}
@@ -289,10 +289,10 @@ const Navbar = () => {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            {checkAllowed('/pay') && (<Link href={tenantUrl('/pay')} className="px-3 py-1 rounded-md border border-secondary/60 bg-secondary/20 hover:bg-secondary text-white font-bold text-xs transition-all shadow-xs">
+            {checkAllowed('/pay') && (<Link href={tenantUrl('/pay')} className="px-3 py-1 rounded-md border border-secondary/60 bg-secondary/20 hover:bg-secondary text-light font-bold text-xs transition-all">
                 {t('nav.payOnline')}
               </Link>)}
-            {checkAllowed('/admission/apply') && (<Link href={tenantUrl('/admission/apply')} className="px-3 py-1 rounded-md border border-white/40 bg-white/15 hover:bg-white text-white hover:text-slate-900 font-bold text-xs transition-all shadow-xs">
+            {checkAllowed('/admission/apply') && (<Link href={tenantUrl('/admission/apply')} className="px-3 py-1 rounded-md border border-light/40 bg-surface-muted hover:bg-surface text-light hover:text-fg font-bold text-xs transition-all">
                 {t('nav.applyOnline')}
               </Link>)}
           </div>

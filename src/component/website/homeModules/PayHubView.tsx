@@ -161,7 +161,7 @@ export default function PayHomePage() {
             ...(lookupResult.dues?.residential || [])
         ]
         : [];
-    return (<div className="w-full min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 py-10 sm:py-16 px-4 sm:px-6 lg:px-8 transition-colors overflow-hidden">
+    return (<div className="w-full min-h-screen bg-bg-subtle bg-surface text-fg py-10 sm:py-16 px-4 sm:px-6 lg:px-8 transition-colors overflow-hidden">
       <div className="max-w-7xl mx-auto space-y-8 sm:space-y-10">
         {bannerNotice && (
           <div className={`p-4 rounded-xl border text-xs font-semibold flex items-center justify-between ${
@@ -175,35 +175,35 @@ export default function PayHomePage() {
           </div>
         )}
 
-        <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="flex flex-col items-start gap-2 border-b border-slate-200 dark:border-slate-800 pb-8">
+        <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="flex flex-col items-start gap-2 border-b border-border pb-8">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold tracking-widest uppercase bg-primary/10 text-primary border border-primary/20">
             {t("Institutional Portal &bull; Fee Clearance")}</div>
-          <h1 className="font-serif font-normal text-3xl sm:text-4xl lg:text-5xl text-slate-900 dark:text-white tracking-tight">
+          <h1 className="font-serif font-normal text-3xl sm:text-4xl lg:text-5xl text-fg tracking-tight">
             {t("Student & Applicant Online Payment Portal")}</h1>
-          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-2xl font-light">
+          <p className="text-sm sm:text-base text-fg-muted text-fg-subtle max-w-2xl font-light">
             {t("Check outstanding dues, verify invoices, and clear payments through integrated digital gateways.")}</p>
         </motion.div>
 
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: 0.1 }} className="w-full bg-white/80 dark:bg-slate-900/80 backdrop-blur-xs border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-6 sm:p-8 space-y-6 shadow-xs">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: 0.1 }} className="w-full bg-surface/80 bg-surface backdrop-blur-xs border border-border rounded-3xl p-6 sm:p-8 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-4">
             <div>
               <span className="text-[10px] font-semibold uppercase tracking-wider text-primary block mb-1">
                 {t("Direct Inquiries")}</span>
-              <h2 className="font-serif text-xl sm:text-2xl font-normal text-slate-900 dark:text-white">
+              <h2 className="font-serif text-xl sm:text-2xl font-normal text-fg">
                 {t("Account & Invoice Lookup")}</h2>
             </div>
             <div className="text-left sm:text-right">
-              <div className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">{t("Supported Currencies")}</div>
-              <div className="font-mono text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300">
+              <div className="text-[10px] uppercase font-semibold text-fg-subtle">{t("Supported Currencies")}</div>
+              <div className="font-mono text-xs sm:text-sm font-medium text-fg-muted">
                 ৳ BDT / $ USD (Isolated)
               </div>
             </div>
           </div>
 
           <form onSubmit={handleSearch} className="flex flex-col sm:flex-row items-center gap-3">
-            <input type="text" value={identifier} onChange={(e: any) => setIdentifier(e.target.value)} aria-label={t("Student ID, Roll No, Reg No, or Application Tracking Number")} className="input-style w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"/>
+            <input type="text" value={identifier} onChange={(e: any) => setIdentifier(e.target.value)} aria-label={t("Student ID, Roll No, Reg No, or Application Tracking Number")} className="input-style w-full bg-surface bg-surface-hover border border-border rounded-xl px-4 py-2.5 text-sm text-fg focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"/>
 
-            <select value={selectedCategory} onChange={(e: any) => setSelectedCategory(e.target.value)} className="input-style w-full sm:w-56 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all cursor-pointer shrink-0">
+            <select value={selectedCategory} onChange={(e: any) => setSelectedCategory(e.target.value)} className="input-style w-full sm:w-56 bg-surface bg-surface-hover border border-border rounded-xl px-4 py-2.5 text-sm text-fg focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all cursor-pointer shrink-0">
               <option value="all">{t("All Fee Categories")}</option>
               <option value="education">{t("Education & Tuition")}</option>
               <option value="exam">{t("Examination Fees")}</option>
@@ -211,35 +211,35 @@ export default function PayHomePage() {
               <option value="residential">{t("Hall & Residential")}</option>
             </select>
 
-            <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} type="submit" disabled={searching} className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white font-medium text-sm transition-all shadow-xs hover:shadow-md cursor-pointer disabled:opacity-50 shrink-0">
+            <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} type="submit" disabled={searching} className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-light font-medium text-sm transition-all cursor-pointer disabled:opacity-50 shrink-0">
               {searching ? 'Searching...' : 'Lookup Dues'}
             </motion.button>
           </form>
 
-          <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-slate-400 dark:text-slate-500 font-light">
-            <span className="font-semibold uppercase tracking-wider text-[10px] text-slate-600 dark:text-slate-400">{t("Supported Identifiers")}{":"}</span>
-            <span className="font-mono text-slate-600 dark:text-slate-300">{t("Student Roll / Reg")}</span>
+          <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-fg-subtle font-light">
+            <span className="font-semibold uppercase tracking-wider text-[10px] text-fg-muted text-fg-subtle">{t("Supported Identifiers")}{":"}</span>
+            <span className="font-mono text-fg-muted">{t("Student Roll / Reg")}</span>
             <span>{t("&bull")}{";"}</span>
-            <span className="font-mono text-slate-600 dark:text-slate-300">{t("Student ID")}</span>
+            <span className="font-mono text-fg-muted">{t("Student ID")}</span>
             <span>{t("&bull")}{";"}</span>
-            <span className="font-mono text-slate-600 dark:text-slate-300">{t("Application Tracking #")}</span>
+            <span className="font-mono text-fg-muted">{t("Application Tracking #")}</span>
             <span>{t("&bull")}{";"}</span>
-            <span className="font-mono text-slate-600 dark:text-slate-300">{t("Registered Phone")}</span>
+            <span className="font-mono text-fg-muted">{t("Registered Phone")}</span>
           </div>
         </motion.div>
 
         {hasSearched && (<div className="w-full space-y-6">
             {lookupResult ? (<>
-                <div className="w-full bg-white/80 dark:bg-slate-900/80 backdrop-blur-xs border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-6 sm:p-8 space-y-6 shadow-xs">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
+                <div className="w-full bg-surface/80 bg-surface backdrop-blur-xs border border-border rounded-3xl p-6 sm:p-8 space-y-6">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-4">
                     <div>
                       <div className="text-[10px] uppercase font-semibold text-primary block mb-1">{t("Verified Profile")}</div>
-                      <h2 className="font-serif text-2xl sm:text-3xl font-normal text-slate-900 dark:text-white">
+                      <h2 className="font-serif text-2xl sm:text-3xl font-normal text-fg">
                         {lookupResult.student?.name || lookupResult.applicant?.applicant_name}
                       </h2>
-                      <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1.5 font-light">
+                      <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-fg-muted text-fg-subtle mt-1.5 font-light">
                         {lookupResult.student && (<>
-                            <span>{t("ID")}{":"}{' '}<strong className="font-mono font-medium text-slate-900 dark:text-white">{lookupResult.student.student_unique_id}</strong></span>
+                            <span>{t("ID")}{":"}{' '}<strong className="font-mono font-medium text-fg">{lookupResult.student.student_unique_id}</strong></span>
                             <span>{t("&bull")}{";"}</span>
                             <span>{t("Class/Dept")}{":"}{' '}{lookupResult.student.class_name}</span>
                             <span>{t("&bull")}{";"}</span>
@@ -255,25 +255,25 @@ export default function PayHomePage() {
 
                     <div className="flex items-center gap-5 text-right">
                       <div>
-                        <div className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">{t("Pending Invoices")}</div>
-                        <div className="font-mono text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-200 mt-0.5">
+                        <div className="text-[10px] uppercase font-semibold text-fg-subtle">{t("Pending Invoices")}</div>
+                        <div className="font-mono text-xs sm:text-sm font-medium text-fg mt-0.5">
                           {lookupResult.summary?.total_unpaid_items || 0} {t("items")}</div>
                       </div>
-                      <div className="border-l border-slate-200 dark:border-slate-700 pl-5">
-                        <div className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">{t("Total Outstanding")}</div>
+                      <div className="border-l border-border pl-5">
+                        <div className="text-[10px] uppercase font-semibold text-fg-subtle">{t("Total Outstanding")}</div>
                         <div className="font-mono text-base sm:text-lg font-semibold text-secondary mt-0.5">
                           ৳{parseFloat(lookupResult.summary?.total_due_amount || 0).toFixed(2)} {t("BDT")}</div>
                       </div>
                     </div>
                   </div>
 
-                  {allDues.length === 0 ? (<div className="py-8 text-center text-sm text-slate-500 dark:text-slate-400 space-y-1 font-light">
-                      <div className="font-serif text-lg text-slate-900 dark:text-white font-normal">{t("All Dues Cleared")}</div>
+                  {allDues.length === 0 ? (<div className="py-8 text-center text-sm text-fg-subtle space-y-1 font-light">
+                      <div className="font-serif text-lg text-fg font-normal">{t("All Dues Cleared")}</div>
                       <p>{t("No unpaid invoices found for this record. Your account is in good standing.")}</p>
                     </div>) : (<div className="overflow-x-auto">
                       <table className="w-full text-left text-xs sm:text-sm">
                         <thead>
-                          <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 text-[11px] uppercase font-semibold tracking-wider">
+                          <tr className="border-b border-border text-fg-subtle text-[11px] uppercase font-semibold tracking-wider">
                             <th className="pb-3 px-2">{t("Invoice No")}</th>
                             <th className="pb-3 px-2">{t("Category")}</th>
                             <th className="pb-3 px-2">{t("Title / Description")}</th>
@@ -283,24 +283,24 @@ export default function PayHomePage() {
                             <th className="pb-3 px-2 text-right">{t("Action")}</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-normal text-slate-700 dark:text-slate-300">
-                          {allDues.map((inv: any) => (<tr key={inv.invoice_no || inv.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition-colors">
-                              <td className="py-3.5 px-2 font-mono text-slate-900 dark:text-white font-medium">
+                        <tbody className="divide-y divide-border font-normal text-fg-muted">
+                          {allDues.map((inv: any) => (<tr key={inv.invoice_no || inv.id} className="hover:bg-bg-subtle hover:bg-surface-hover transition-colors">
+                              <td className="py-3.5 px-2 font-mono text-fg font-medium">
                                 #{inv.invoice_no}
                               </td>
                               <td className="py-3.5 px-2">
-                                <span className="inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-full border bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700">
+                                <span className="inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-full border bg-surface-muted bg-surface-hover text-fg-muted text-fg-subtle border-border">
                                   {inv.category_label || inv.category}
                                 </span>
                               </td>
-                              <td className="py-3.5 px-2 font-medium text-slate-800 dark:text-slate-200">
+                              <td className="py-3.5 px-2 font-medium text-fg">
                                 {inv.title}
                               </td>
-                              <td className="py-3.5 px-2 text-slate-500 dark:text-slate-400 text-xs">
+                              <td className="py-3.5 px-2 text-fg-subtle text-xs">
                                 {inv.month_name || (inv.due_date ? new Date(inv.due_date).toLocaleDateString() : 'Immediate')}
                                 {inv.fine_amount > 0 && <span className="text-secondary ml-1 font-medium">(+৳{inv.fine_amount} {t("fine")}{")"}</span>}
                               </td>
-                              <td className="py-3.5 px-2 font-mono font-medium text-slate-900 dark:text-white">
+                              <td className="py-3.5 px-2 font-mono font-medium text-fg">
                                 ৳{parseFloat(inv.net_due || inv.amount).toFixed(2)} {inv.currency || 'BDT'}
                               </td>
                               <td className="py-3.5 px-2">
@@ -308,7 +308,7 @@ export default function PayHomePage() {
                                   {t("Pending")}</span>
                               </td>
                               <td className="py-3.5 px-2 text-right">
-                                <button type="button" onClick={() => openPaymentModal(inv)} className="px-4 py-1.5 rounded-xl bg-primary hover:bg-primary-dark text-white font-medium text-xs transition-all shadow-xs hover:shadow-md cursor-pointer">
+                                <button type="button" onClick={() => openPaymentModal(inv)} className="px-4 py-1.5 rounded-xl bg-primary hover:bg-primary-dark text-light font-medium text-xs transition-all cursor-pointer">
                                   {t("Pay Now")}</button>
                               </td>
                             </tr>))}
@@ -316,41 +316,41 @@ export default function PayHomePage() {
                       </table>
                     </div>)}
                 </div>
-              </>) : !searching ? (<div className="w-full bg-white/80 dark:bg-slate-900/80 backdrop-blur-xs border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-10 text-center space-y-2 shadow-xs">
+              </>) : !searching ? (<div className="w-full bg-surface/80 bg-surface backdrop-blur-xs border border-border rounded-3xl p-10 text-center space-y-2">
 
-                <h3 className="font-serif text-lg text-slate-900 dark:text-white mt-2">
+                <h3 className="font-serif text-lg text-fg mt-2">
                   {t("No Record Matching")}{" \""}{identifier}&quot;
                 </h3>
-                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto font-light">
+                <p className="text-xs sm:text-sm text-fg-subtle max-w-md mx-auto font-light">
                   {t("Please verify your Student ID, Roll Number, or Application Tracking Number and ensure the correct fee category is selected.")}</p>
               </div>) : null}
           </div>)}
 
-        <div className="w-full bg-white/80 dark:bg-slate-900/80 backdrop-blur-xs border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-6 sm:p-8 space-y-6 shadow-xs">
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
+        <div className="w-full bg-surface/80 bg-surface backdrop-blur-xs border border-border rounded-3xl p-6 sm:p-8 space-y-6">
+          <div className="flex items-center justify-between border-b border-border pb-4">
             <div>
-              <h2 className="font-serif text-xl sm:text-2xl font-normal text-slate-900 dark:text-white">
+              <h2 className="font-serif text-xl sm:text-2xl font-normal text-fg">
                 {t("Fee Categories & Direct Portals")}</h2>
-              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 font-light">
+              <p className="text-xs sm:text-sm text-fg-subtle mt-1 font-light">
                 {t("Access dedicated fee payment portals directly by category.")}</p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {categories.map((cat: any) => (<Link key={cat.path} href={cat.path} className="p-5 sm:p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 hover:border-primary/40 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-white dark:hover:bg-slate-800 transition-all hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/5 flex flex-col justify-between space-y-4 shadow-xs group">
+            {categories.map((cat: any) => (<Link key={cat.path} href={cat.path} className="p-5 sm:p-6 rounded-2xl border border-border hover:border-primary/40 bg-bg-subtle bg-surface-hover hover:bg-surface hover:bg-surface-hover transition-all hover:-translate-y-0.5 hover:shadow-primary/5 flex flex-col justify-between space-y-4 group">
                 <div className="space-y-2">
                   <span className="inline-flex items-center text-xs font-semibold px-2.5 py-0.5 rounded-full border bg-primary/10 text-primary border-primary/20">
                     {cat.badge}
                   </span>
-                  <h3 className="font-serif text-base sm:text-lg font-normal text-slate-900 dark:text-white group-hover:text-primary transition-colors">
+                  <h3 className="font-serif text-base sm:text-lg font-normal text-fg group-hover:text-primary transition-colors">
                     {cat.title}
                   </h3>
-                  <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-light leading-relaxed">
+                  <p className="text-xs sm:text-sm text-fg-subtle font-light leading-relaxed">
                     {cat.description}
                   </p>
                 </div>
 
-                <div className="text-xs sm:text-sm font-medium text-primary flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
+                <div className="text-xs sm:text-sm font-medium text-primary flex items-center justify-between pt-2 border-t border-border">
                   <span>{t("Access Portal")}</span>
                   <span className="font-mono transition-transform group-hover:translate-x-1">&rarr;</span>
                 </div>
@@ -358,12 +358,12 @@ export default function PayHomePage() {
           </div>
         </div>
 
-        <div className="w-full bg-white/80 dark:bg-slate-900/80 backdrop-blur-xs border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-6 sm:p-8 space-y-4 shadow-xs">
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <div className="w-full bg-surface/80 bg-surface backdrop-blur-xs border border-border rounded-3xl p-6 sm:p-8 space-y-4">
+          <div className="flex items-center justify-between border-b border-border pb-3">
             <div>
-              <h2 className="font-serif text-xl sm:text-2xl font-normal text-slate-900 dark:text-white">
+              <h2 className="font-serif text-xl sm:text-2xl font-normal text-fg">
                 {t("Supported Payment Gateways")}</h2>
-              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 font-light">
+              <p className="text-xs sm:text-sm text-fg-subtle mt-1 font-light">
                 {t("Integrated national mobile financial services, banking portals, and international card networks.")}</p>
             </div>
           </div>
@@ -371,7 +371,7 @@ export default function PayHomePage() {
           <div className="flex flex-wrap items-center gap-2.5 pt-2">
             {availableGateways.length > 0 ? (
               availableGateways.map((gw: any, idx: number) => (
-                <span key={`${gw.id || gw.code}-${idx}`} className="text-xs font-medium text-slate-700 dark:text-slate-300 px-3.5 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-800/80 bg-slate-50/80 dark:bg-slate-800/60 shadow-xs">
+                <span key={`${gw.id || gw.code}-${idx}`} className="text-xs font-medium text-fg-muted px-3.5 py-1.5 rounded-xl border border-border bg-bg-subtle bg-surface-hover">
                   {gw.label || gw.name || gw.account_name || gw.code}
                 </span>
               ))
@@ -379,58 +379,58 @@ export default function PayHomePage() {
               <div className="w-full p-3.5 rounded-xl border border-secondary/30 bg-secondary/10 text-secondary-dark dark:text-secondary-light text-xs font-semibold">
                 {t("No online payment gateway is configured. Please contact campus authority or visit the accounts counter.")}</div>
             ) : (
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-fg-subtle">
                 {t("Search for a student or applicant invoice above to view the active gateways assigned by institution staff.")}</p>
             )}
           </div>
         </div>
         {checkoutOpen && activeInvoice && (() => {
           const invGateways = activeInvoice?.assigned_gateways || lookupResult?.gateways_by_purpose?.[activeInvoice?.category] || availableGateways || [];
-          return (<div className="w-full bg-white/95 dark:bg-slate-900/95 border border-primary/30 rounded-3xl p-6 sm:p-8 space-y-5 shadow-xs">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+          return (<div className="w-full bg-surface/95 bg-surface border border-primary/30 rounded-3xl p-6 sm:p-8 space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-4">
                 <div>
                   <span className="text-[10px] font-semibold uppercase tracking-wider text-primary block mb-1">{t("Inline Payment Checkout")}</span>
-                  <h3 className="font-serif text-xl sm:text-2xl font-normal text-slate-900 dark:text-white">
+                  <h3 className="font-serif text-xl sm:text-2xl font-normal text-fg">
                     {activeInvoice.title} (#{activeInvoice.invoice_no})
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  <p className="text-xs text-fg-subtle mt-0.5">
                     {t("Payable Amount")}{":"}{' '}<strong className="font-mono text-secondary">৳{parseFloat(activeInvoice.net_due || activeInvoice.amount || 0).toFixed(2)} {activeInvoice.currency || 'BDT'}</strong>
                   </p>
                 </div>
-                <button type="button" onClick={() => setCheckoutOpen(false)} className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer self-start sm:self-auto">
+                <button type="button" onClick={() => setCheckoutOpen(false)} className="px-3 py-1.5 rounded-xl border border-border text-xs font-semibold text-fg-muted hover:bg-bg-subtle hover:bg-surface-hover cursor-pointer self-start sm:self-auto">
                   {t("Close Checkout")}</button>
               </div>
               {checkoutError && (<div className="p-3 rounded-xl bg-secondary/10 border border-secondary/30 text-secondary text-xs font-medium">{checkoutError}</div>)}
               {invGateways.length === 0 ? (<div className="p-5 rounded-2xl border border-secondary/30 bg-secondary/5 text-center space-y-1">
                   <div className="text-sm font-semibold text-secondary">{t("No gateway found. Please contact campus authority.")}</div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">{t("Online payment is not configured for this fee category. Visit the accounts office or")}{' '}<Link href="/contact" className="underline text-primary font-semibold">{t("contact campus authority")}</Link>.</p>
+                  <p className="text-xs text-fg-subtle">{t("Online payment is not configured for this fee category. Visit the accounts office or")}{' '}<Link href="/contact" className="underline text-primary font-semibold">{t("contact campus authority")}</Link>.</p>
                 </div>) : (<form onSubmit={handleInitiatePayment} className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                      <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">{t("Payer Name")}</label>
-                      <input type="text" value={payerName} onChange={(e) => setPayerName(e.target.value)} required className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white" />
+                      <label className="block text-[11px] font-semibold text-fg-muted text-fg-subtle mb-1">{t("Payer Name")}</label>
+                      <input type="text" value={payerName} onChange={(e) => setPayerName(e.target.value)} required className="w-full bg-surface bg-surface-hover border border-border rounded-xl px-3 py-2 text-xs text-fg" />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">{t("Phone Number")}</label>
-                      <input type="text" value={payerPhone} onChange={(e) => setPayerPhone(e.target.value)} className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white" />
+                      <label className="block text-[11px] font-semibold text-fg-muted text-fg-subtle mb-1">{t("Phone Number")}</label>
+                      <input type="text" value={payerPhone} onChange={(e) => setPayerPhone(e.target.value)} className="w-full bg-surface bg-surface-hover border border-border rounded-xl px-3 py-2 text-xs text-fg" />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Email (Optional)</label>
-                      <input type="email" value={payerEmail} onChange={(e) => setPayerEmail(e.target.value)} className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white" />
+                      <label className="block text-[11px] font-semibold text-fg-muted text-fg-subtle mb-1">Email (Optional)</label>
+                      <input type="email" value={payerEmail} onChange={(e) => setPayerEmail(e.target.value)} className="w-full bg-surface bg-surface-hover border border-border rounded-xl px-3 py-2 text-xs text-fg" />
                     </div>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     {invGateways.map((gw: any) => {
                       const key = `${gw.gateway_type || gw.code}::${gw.id || ''}`;
                       const active = selectedGatewayKey === key;
-                      return (<button key={key} type="button" onClick={() => setSelectedGatewayKey(key)} className={`p-3 rounded-xl border text-left transition cursor-pointer ${active ? 'border-primary bg-primary/10 text-primary' : 'border-slate-200 dark:border-slate-700 hover:border-primary/40 text-slate-700 dark:text-slate-300'}`}>
+                      return (<button key={key} type="button" onClick={() => setSelectedGatewayKey(key)} className={`p-3 rounded-xl border text-left transition cursor-pointer ${active ? 'border-primary bg-primary/10 text-primary' : 'border-border hover:border-primary/40 text-fg-muted'}`}>
                           <div className="text-xs font-bold uppercase">{gw.label || gw.account_name || gw.gateway_type || gw.code}</div>
-                          <div className="text-[10px] text-slate-500 mt-0.5">{gw.environment || 'sandbox'} {t("&bull")}{";"}{' '}{gw.currency || 'BDT'}</div>
+                          <div className="text-[10px] text-fg-subtle mt-0.5">{gw.environment || 'sandbox'} {t("&bull")}{";"}{' '}{gw.currency || 'BDT'}</div>
                         </button>);
                     })}
                   </div>
                   <div className="flex justify-end pt-2">
-                    <button type="submit" disabled={paying} className="px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-50 inline-flex items-center justify-center min-w-[160px]">
+                    <button type="submit" disabled={paying} className="px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-light text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-50 inline-flex items-center justify-center min-w-[160px]">
                       {paying ? <div className="loader loader-sm loader-white" /> : `Proceed to Pay ৳${parseFloat(activeInvoice.net_due || activeInvoice.amount || 0).toFixed(2)}`}
                     </button>
                   </div>

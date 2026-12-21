@@ -52,10 +52,14 @@ export async function GET(request: any, context: any) {
         if (!event) {
             return NextResponse.json({ success: false, error: 'Event not found' }, { status: 404 });
         }
+        const enrichedEvent = {
+            ...event,
+            is_student_session: Boolean(studentId),
+        };
         return NextResponse.json({
             success: true,
-            event,
-            payload: { event },
+            event: enrichedEvent,
+            payload: { event: enrichedEvent },
         });
     }
     catch (error: any) {

@@ -103,12 +103,12 @@ export default function CampusMaintenanceScreen() {
   };
 
   return (
-    <div className="min-h-screen w-full flex flex-col justify-between bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased transition-colors relative overflow-x-hidden">
+    <div className="min-h-screen w-full flex flex-col justify-between bg-bg-subtle bg-surface text-fg antialiased transition-colors relative overflow-x-hidden">
       {/* Sticky glass top navigation matching main (home) layout */}
-      <nav className="sticky top-0 left-0 right-0 h-16 w-full flex items-center justify-between bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-4 sm:px-6 lg:px-8 z-50 transition-colors shadow-xs">
+      <nav className="sticky top-0 left-0 right-0 h-16 w-full flex items-center justify-between bg-light/95 bg-surface backdrop-blur-md border-b border-border px-4 sm:px-6 lg:px-8 z-50 transition-colors">
         <div className="flex items-center gap-3 min-w-0">
           {logoUrl && !logoError ? (
-            <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 overflow-hidden shrink-0 flex items-center justify-center p-1">
+            <div className="w-9 h-9 rounded-xl bg-surface-muted bg-surface-hover border border-border overflow-hidden shrink-0 flex items-center justify-center p-1">
               <img
                 src={logoUrl}
                 alt={name}
@@ -118,17 +118,17 @@ export default function CampusMaintenanceScreen() {
             </div>
           ) : (
             <div
-              className="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm text-white shrink-0 shadow-xs"
+              className="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm text-light shrink-0"
               style={{ backgroundColor: primaryColor || '#1e40af' }}
             >
               {name.charAt(0).toUpperCase()}
             </div>
           )}
           <div className="min-w-0">
-            <h1 className="text-sm sm:text-base font-semibold tracking-tight text-slate-900 dark:text-white truncate">
+            <h1 className="text-sm sm:text-base font-semibold tracking-tight text-fg truncate">
               {name}
             </h1>
-            <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
+            <p className="text-[11px] font-medium text-fg-subtle truncate">
               {institutionType}
               {eiin ? ` • EIIN: ${eiin}` : ''}
             </p>
@@ -139,17 +139,17 @@ export default function CampusMaintenanceScreen() {
           <button
             type="button"
             onClick={toggleTheme}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-surface bg-surface-hover text-fg-muted text-fg hover:bg-surface-muted hover:bg-surface-hover text-xs font-semibold transition-colors cursor-pointer"
             title={`Switch to ${isDark ? 'Light' : 'Dark'} mode`}
             aria-label={`Switch to ${isDark ? 'Light' : 'Dark'} mode`}
           >
-            {isDark ? <FiSun className="w-3.5 h-3.5 text-amber-400" /> : <FiMoon className="w-3.5 h-3.5 text-slate-600" />}
+            {isDark ? <FiSun className="w-3.5 h-3.5 text-secondary" /> : <FiMoon className="w-3.5 h-3.5 text-fg-muted" />}
             <span className="hidden sm:inline">{isDark ? 'Light' : 'Dark'}</span>
           </button>
 
           <Link
             href={tenantUrl('/auth/access')}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-secondary hover:bg-secondary-dark text-white font-bold text-xs shadow-md shadow-secondary/20 transition-all duration-200"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-secondary hover:bg-secondary-dark text-light font-bold text-xs shadow-secondary/20 transition-all duration-200"
             style={{ backgroundColor: secondaryColor || undefined }}
           >
             <FiLock className="w-3.5 h-3.5" />
@@ -171,29 +171,29 @@ export default function CampusMaintenanceScreen() {
       {/* Main Content Area styled like main (home) editorial sections */}
       <main className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20 space-y-12 relative z-10 flex-1 flex flex-col justify-center">
         <section className="text-center space-y-6 max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200/90 dark:border-amber-800/80 text-amber-700 dark:text-amber-300 text-xs font-semibold tracking-wide uppercase">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-secondary-soft border border-secondary-border text-secondary text-xs font-semibold tracking-wide uppercase">
             <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500" />
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary-soft opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-secondary" />
             </span>
             <span>{t("Scheduled Maintenance Mode")}</span>
           </div>
 
-          <h2 className="text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tight leading-[1.08] text-slate-900 dark:text-white">
+          <h2 className="text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tight leading-[1.08] text-fg">
             {t("Upgrading Our")}{' '}
-            <span className="text-transparent bg-clip-text bg-linear-to-r from-slate-900 via-primary to-secondary dark:from-white dark:via-primary-light dark:to-secondary-light">
+            <span className="text-transparent bg-clip-text bg-linear-to-r from-primary via-secondary to-primary">
               {t("Digital Campus")}</span>
           </h2>
 
-          <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-5">
-            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+          <div className="p-6 sm:p-8 rounded-3xl bg-surface border border-border space-y-5">
+            <p className="text-sm sm:text-base text-fg-muted leading-relaxed">
               {maintenanceMessage}
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
               <Link
                 href={tenantUrl('/auth/access')}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-primary hover:bg-primary-dark text-white font-bold text-xs sm:text-sm shadow-md transition-all duration-200"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-primary hover:bg-primary-dark text-light font-bold text-xs sm:text-sm transition-all duration-200"
               >
                 <span>{t("Staff & Admin Portal")}</span>
                 <FiArrowRight className="w-4 h-4" />
@@ -201,7 +201,7 @@ export default function CampusMaintenanceScreen() {
 
               <Link
                 href={tenantUrl('/auth/student')}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs sm:text-sm transition-all duration-200"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-bg-subtle bg-surface-hover hover:bg-surface-muted hover:bg-surface-hover border border-border text-fg-muted text-fg font-bold text-xs sm:text-sm transition-all duration-200"
               >
                 <FiBookOpen className="w-4 h-4 text-secondary" />
                 <span>{t("Student Portal")}</span>
@@ -211,7 +211,7 @@ export default function CampusMaintenanceScreen() {
                 type="button"
                 onClick={handleRefreshStatus}
                 disabled={checking}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/80 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs sm:text-sm transition-all duration-200 shadow-xs cursor-pointer disabled:opacity-60"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-surface hover:bg-bg-subtle hover:bg-surface-hover border border-border text-fg-muted font-semibold text-xs sm:text-sm transition-all duration-200 cursor-pointer disabled:opacity-60"
               >
                 <FiRefreshCw className={`w-4 h-4 ${checking ? 'animate-spin' : ''}`} />
                 <span>{checking ? 'Checking...' : 'Check Live Status'}</span>
@@ -219,7 +219,7 @@ export default function CampusMaintenanceScreen() {
             </div>
 
             {statusFeedback && (
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400 pt-1">
+              <p className="text-xs font-medium text-fg-subtle pt-1">
                 {statusFeedback}
               </p>
             )}
@@ -228,45 +228,45 @@ export default function CampusMaintenanceScreen() {
 
         {/* Feature / Reassurance Cards matching LearnMore grid styling */}
         <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md transition-all space-y-3">
-            <div className="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800 text-primary flex items-center justify-center">
+          <div className="p-6 rounded-3xl bg-surface border border-border transition-all space-y-3">
+            <div className="w-11 h-11 rounded-2xl bg-surface-muted bg-surface-hover text-primary flex items-center justify-center">
               <FiShield className="w-5 h-5" />
             </div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+            <h3 className="text-base font-bold text-fg">
               {t("Academic Data Protected")}</h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+            <p className="text-xs text-fg-muted text-fg-subtle leading-relaxed">
               {t("Student records, attendance logs, fee receipts, and exam results remain safely isolated and intact during maintenance.")}</p>
           </div>
 
-          <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md transition-all space-y-3">
-            <div className="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800 text-secondary flex items-center justify-center">
+          <div className="p-6 rounded-3xl bg-surface border border-border transition-all space-y-3">
+            <div className="w-11 h-11 rounded-2xl bg-surface-muted bg-surface-hover text-secondary flex items-center justify-center">
               <FiLayers className="w-5 h-5" />
             </div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+            <h3 className="text-base font-bold text-fg">
               {t("Portal Access Available")}</h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+            <p className="text-xs text-fg-muted text-fg-subtle leading-relaxed">
               {t("Authorized teachers, administrators, and enrolled students can continue signing in via the dedicated portal links above.")}</p>
           </div>
 
-          <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md transition-all space-y-3">
-            <div className="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800 text-primary flex items-center justify-center">
+          <div className="p-6 rounded-3xl bg-surface border border-border transition-all space-y-3">
+            <div className="w-11 h-11 rounded-2xl bg-surface-muted bg-surface-hover text-primary flex items-center justify-center">
               <FiClock className="w-5 h-5" />
             </div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+            <h3 className="text-base font-bold text-fg">
               {t("Back Online Shortly")}</h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+            <p className="text-xs text-fg-muted text-fg-subtle leading-relaxed">
               {t("Public notices, admission portals, and campus pages automatically resume as soon as maintenance finishes.")}</p>
           </div>
         </section>
       </main>
 
       {/* Structured Footer matching main (home) Footer.tsx */}
-      <footer className="w-full bg-slate-900 dark:bg-slate-950 px-4 sm:px-6 lg:px-8 py-10 text-slate-100 transition-colors border-t border-slate-800 relative z-10">
+      <footer className="w-full bg-primary bg-surface px-4 sm:px-6 lg:px-8 py-10 text-fg-muted transition-colors border-t border-border relative z-10">
         <div className="max-w-6xl mx-auto space-y-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pb-8 border-b border-slate-800">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pb-8 border-b border-border">
             <div className="space-y-2">
-              <p className="text-sm font-bold text-white tracking-tight">{name}</p>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-sm font-bold text-light tracking-tight">{name}</p>
+              <p className="text-xs text-fg-subtle leading-relaxed">
                 {t("Official campus portal and digital academic registry.")}{eiin ? ` Institutional EIIN: ${eiin}.` : ''}
               </p>
               {socialLinks.length > 0 && (
@@ -281,7 +281,7 @@ export default function CampusMaintenanceScreen() {
                         rel="noopener noreferrer"
                         aria-label={item.name}
                         title={item.name}
-                        className="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition-colors border border-slate-700"
+                        className="w-8 h-8 rounded-full bg-primary hover:bg-primary-dark text-fg-muted hover:text-light flex items-center justify-center transition-colors border border-border"
                       >
                         <Icon className="w-3.5 h-3.5" />
                       </Link>
@@ -291,44 +291,44 @@ export default function CampusMaintenanceScreen() {
               )}
             </div>
 
-            <div className="space-y-2.5 text-xs text-slate-400">
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+            <div className="space-y-2.5 text-xs text-fg-subtle">
+              <p className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
                 {t("Contact Desk")}</p>
               {phone ? (
                 <div className="flex items-center gap-2">
-                  <FiPhone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                  <a href={`tel:${phone}`} className="hover:text-white transition-colors">
+                  <FiPhone className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
+                  <a href={`tel:${phone}`} className="hover:text-light transition-colors">
                     {phone}
                   </a>
                 </div>
               ) : (
-                <p className="text-slate-500">{t("Helpline unavailable during update")}</p>
+                <p className="text-fg-subtle">{t("Helpline unavailable during update")}</p>
               )}
               {email && (
                 <div className="flex items-center gap-2">
-                  <FiMail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                  <a href={`mailto:${email}`} className="hover:text-white transition-colors truncate">
+                  <FiMail className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
+                  <a href={`mailto:${email}`} className="hover:text-light transition-colors truncate">
                     {email}
                   </a>
                 </div>
               )}
             </div>
 
-            <div className="space-y-2.5 text-xs text-slate-400">
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+            <div className="space-y-2.5 text-xs text-fg-subtle">
+              <p className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
                 {t("Campus Location")}</p>
               {address ? (
                 <div className="flex items-start gap-2">
-                  <FiMapPin className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
+                  <FiMapPin className="w-3.5 h-3.5 text-fg-subtle shrink-0 mt-0.5" />
                   <span className="leading-relaxed">{address}</span>
                 </div>
               ) : (
-                <p className="text-slate-500">{institutionType} {t("Campus")}</p>
+                <p className="text-fg-subtle">{institutionType} {t("Campus")}</p>
               )}
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-fg-subtle">
             <span>
               {t("&copy")}{";"}{' '}{new Date().getFullYear()} {name}{". "}{t("All rights reserved")}{"."}</span>
             <span>{t("System Status: Scheduled Maintenance")}</span>

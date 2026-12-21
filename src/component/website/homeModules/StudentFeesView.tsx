@@ -54,21 +54,21 @@ const PublicMonthlyFeesPage = () => {
   }, [expenses, selectedType]);
 
   return (
-    <div className="w-full min-h-screen bg-slate-50 dark:bg-slate-950 py-10 sm:py-16 px-4 sm:px-6 lg:px-8 transition-colors overflow-hidden">
+    <div className="w-full min-h-screen bg-bg-subtle bg-surface py-10 sm:py-16 px-4 sm:px-6 lg:px-8 transition-colors overflow-hidden">
       <div className="max-w-7xl mx-auto space-y-10 sm:space-y-12">
         <motion.div
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
-          className="flex flex-col items-start gap-2 border-b border-slate-200 dark:border-slate-800 pb-8"
+          className="flex flex-col items-start gap-2 border-b border-border pb-8"
         >
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold tracking-widest uppercase bg-primary/10 text-primary border border-primary/20">
             {t('Financial Transparency')}
           </div>
-          <h1 className="font-serif font-normal text-3xl sm:text-4xl lg:text-5xl text-slate-900 dark:text-white tracking-tight">
+          <h1 className="font-serif font-normal text-3xl sm:text-4xl lg:text-5xl text-fg tracking-tight">
             {t('Educational Expenses & Fee Schedule')}
           </h1>
-          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-2xl font-light">
+          <p className="text-sm sm:text-base text-fg-muted text-fg-subtle max-w-2xl font-light">
             {t('Official institutional breakdown of tuition, admission, laboratory, and academic fee structures.')}
           </p>
         </motion.div>
@@ -77,10 +77,10 @@ const PublicMonthlyFeesPage = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.1 }}
-          className="bg-white/85 dark:bg-slate-900/85 backdrop-blur-xs border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-6 sm:p-8 space-y-6 shadow-xs"
+          className="bg-surface/85 bg-surface backdrop-blur-xs border border-border rounded-3xl p-6 sm:p-8 space-y-6"
         >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
-            <h2 className="font-serif text-xl sm:text-2xl font-normal text-slate-900 dark:text-white">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-4">
+            <h2 className="font-serif text-xl sm:text-2xl font-normal text-fg">
               {t('Published Fee Breakdown')}
             </h2>
 
@@ -93,8 +93,8 @@ const PublicMonthlyFeesPage = () => {
                     onClick={() => setSelectedType(typeKey)}
                     className={`px-3 py-1 rounded-full text-xs font-semibold capitalize cursor-pointer transition-colors ${
                       selectedType === typeKey
-                        ? 'bg-primary text-white'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                        ? 'bg-primary text-light'
+                        : 'bg-surface-muted bg-surface-hover text-fg-muted hover:bg-surface-muted'
                     }`}
                   >
                     {typeKey === 'all' ? t('All') : t(typeKey)}
@@ -109,21 +109,21 @@ const PublicMonthlyFeesPage = () => {
               <div className="loader loader-sm" />
             </div>
           ) : filteredExpenses.length === 0 ? (
-            <div className="py-12 text-center text-sm text-slate-400 font-light">
+            <div className="py-12 text-center text-sm text-fg-subtle font-light">
               {t('No public educational expense schedules published currently.')}
             </div>
           ) : (
             <div className="w-full overflow-x-auto">
               <table className="w-full text-left text-xs sm:text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 text-xs uppercase font-semibold tracking-wider">
+                  <tr className="border-b border-border bg-bg-subtle bg-surface-hover text-fg-subtle text-xs uppercase font-semibold tracking-wider">
                     <th className="px-5 py-3.5">{t('Fee / Expense')}</th>
                     <th className="px-5 py-3.5">{t('Academic Scope')}</th>
                     <th className="px-5 py-3.5">{t('Amount')}</th>
                     <th className="px-5 py-3.5">{t('Cycle')}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-normal text-slate-700 dark:text-slate-300">
+                <tbody className="divide-y divide-border font-normal text-fg-muted">
                   {filteredExpenses.map((fee: any) => {
                     const tags = [
                       (enabledDimensions.includes('department') || academicConfig?.use_department) && fee.department_name
@@ -138,10 +138,10 @@ const PublicMonthlyFeesPage = () => {
                     ].filter(Boolean) as string[];
 
                     return (
-                      <tr key={fee.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition-colors">
+                      <tr key={fee.id} className="hover:bg-bg-subtle hover:bg-surface-hover transition-colors">
                         <td className="px-5 py-4 align-top">
                           <div className="flex items-center gap-2">
-                            <span className="font-semibold text-slate-900 dark:text-white">{fee.title}</span>
+                            <span className="font-semibold text-fg">{fee.title}</span>
                             {fee.is_featured && (
                               <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-secondary/10 text-secondary border border-secondary/20">
                                 {t('Featured')}
@@ -149,7 +149,7 @@ const PublicMonthlyFeesPage = () => {
                             )}
                           </div>
                           {fee.description && (
-                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-md">{fee.description}</p>
+                            <p className="text-xs text-fg-subtle mt-1 max-w-md">{fee.description}</p>
                           )}
                         </td>
                         <td className="px-5 py-4 align-top">
@@ -158,17 +158,17 @@ const PublicMonthlyFeesPage = () => {
                               {tags.map((tag, i) => (
                                 <span
                                   key={i}
-                                  className="px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300"
+                                  className="px-2.5 py-0.5 rounded-md bg-surface-muted bg-surface-hover border border-border text-xs text-fg-muted"
                                 >
                                   {tag}
                                 </span>
                               ))}
                             </div>
                           ) : (
-                            <span className="text-xs text-slate-400 italic">{t('All Programs')}</span>
+                            <span className="text-xs text-fg-subtle italic">{t('All Programs')}</span>
                           )}
                         </td>
-                        <td className="px-5 py-4 align-top font-mono font-semibold text-slate-900 dark:text-white whitespace-nowrap">
+                        <td className="px-5 py-4 align-top font-mono font-semibold text-fg whitespace-nowrap">
                           {Number(fee.amount || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}{' '}
                           <span className="text-xs text-primary">{fee.currency || 'BDT'}</span>
                         </td>

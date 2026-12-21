@@ -6,7 +6,7 @@ import CourseContentStudio from 'src/component/website/courses/CourseContentStud
 export default function StaffCourseContentsPage() {
   return (
     <CourseContentStudio
-      apiBasePath="staff/panel/courses"
+      apiBasePath="staff-panel/courses"
       portalLabel="Staff Administration"
       backHref="/staff-panel/courses"
       chatHref="/staff-panel/course-chat"

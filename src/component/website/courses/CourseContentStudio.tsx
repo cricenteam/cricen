@@ -7,7 +7,7 @@ import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import useTranslation from 'next-translate/useTranslation';
 
 interface CourseContentStudioProps {
-  apiBasePath: 'teacher/courses' | 'staff/panel/courses';
+  apiBasePath: 'teacher/courses' | 'staff-panel/courses';
   portalLabel: string;
   fixedCourseId?: string;
   backHref: string;
@@ -136,7 +136,7 @@ export default function CourseContentStudio({
     if (!cid) return;
     try {
       setLoadingBundle(true);
-      const extra = apiBasePath === 'staff/panel/courses' ? '&include=contents' : '';
+      const extra = apiBasePath === 'staff-panel/courses' ? '&include=contents' : '';
       const res = await fetch(getApiEndpoint(`${apiBasePath}?courseId=${cid}${extra}`));
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to load course contents');
@@ -396,22 +396,22 @@ export default function CourseContentStudio({
   };
 
   const inputCls =
-    'w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary';
+    'w-full px-3 py-2 rounded-lg border border-border bg-bg-subtle bg-surface text-fg placeholder:text-fg-subtle focus:outline-hidden focus:ring-1 focus:ring-primary';
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-border pb-4">
         <div>
           <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">{portalLabel}</span>
           <div className="flex items-center gap-3 mt-0.5">
             <Link href={tenantUrl(backHref)} className="text-xs font-semibold text-primary hover:underline">
               {"← "}{__t("Courses")}</Link>
-            <h1 className="text-xl font-bold text-slate-900 dark:text-white">
+            <h1 className="text-xl font-bold text-fg">
               {course ? `Course Contents: ${course.title}` : 'Course Contents Studio'}
             </h1>
           </div>
           {course && (
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-fg-subtle mt-0.5">
               {contents.length} {__t("Lessons")}{" •"}{' '}{playlists.length} {__t("Playlists")}{" •"}{' '}{videos.length} {__t("Videos")}{" •"}{' '}{files.length} {__t("Files")}{" •"}{' '}{enrollments.length} {__t("Learners")}</p>
           )}
         </div>
@@ -421,7 +421,7 @@ export default function CourseContentStudio({
             <select
               value={selectedCourseId}
               onChange={(e) => setSelectedCourseId(e.target.value)}
-              className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-900 dark:text-white"
+              className="px-3 py-2 rounded-lg border border-border bg-surface text-xs font-semibold text-fg"
             >
               {courseList.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -432,7 +432,7 @@ export default function CourseContentStudio({
           )}
           <Link
             href={tenantUrl(`${chatHref}${selectedCourseId ? `?courseId=${selectedCourseId}` : ''}`)}
-            className="px-3.5 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold"
+            className="px-3.5 py-2 rounded-lg bg-primary hover:bg-primary-dark text-light text-xs font-semibold"
           >
             {__t("Course Chat")}</Link>
         </div>
@@ -443,7 +443,7 @@ export default function CourseContentStudio({
           <div className="loader loader-md" />
         </div>
       ) : !selectedCourseId || !course ? (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8 text-center text-xs text-slate-500">
+        <div className="bg-surface border border-border rounded-xl p-8 text-center text-xs text-fg-subtle">
           {__t("No courses available yet. Create or assign a course first to upload lessons, video playlists, and study materials.")}</div>
       ) : (
         <>
@@ -461,8 +461,8 @@ export default function CourseContentStudio({
                 onClick={() => setTab(t.key as any)}
                 className={`px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer ${
                   tab === t.key
-                    ? 'bg-primary text-white'
-                    : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+                    ? 'bg-primary text-light'
+                    : 'bg-surface border border-border text-fg-muted'
                 }`}
               >
                 {t.label}
@@ -474,9 +474,9 @@ export default function CourseContentStudio({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
               <form
                 onSubmit={handleSaveContent}
-                className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3 h-fit text-xs"
+                className="lg:col-span-5 bg-surface border border-border rounded-xl p-4 space-y-3 h-fit text-xs"
               >
-                <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+                <h2 className="text-sm font-bold text-fg">
                   {contentForm.id ? 'Edit Lesson' : 'Add Lesson / Module'}
                 </h2>
                 <input
@@ -528,7 +528,7 @@ export default function CourseContentStudio({
                   onChange={(e) => setContentForm({ ...contentForm, body: e.target.value })}
                   className={inputCls}
                 />
-                <div className="flex gap-4 text-slate-700 dark:text-slate-300">
+                <div className="flex gap-4 text-fg-muted">
                   <label className="flex items-center gap-1.5 cursor-pointer">
                     <input
                       type="checkbox"
@@ -552,7 +552,7 @@ export default function CourseContentStudio({
                   <button
                     type="submit"
                     disabled={saving}
-                    className="flex-1 py-2.5 rounded-lg bg-primary hover:bg-primary-dark text-white font-semibold cursor-pointer disabled:opacity-50 flex items-center justify-center"
+                    className="flex-1 py-2.5 rounded-lg bg-primary hover:bg-primary-dark text-light font-semibold cursor-pointer disabled:opacity-50 flex items-center justify-center"
                   >
                     {saving ? <div className="loader loader-sm loader-white" /> : contentForm.id ? 'Update Lesson' : 'Create Lesson'}
                   </button>
@@ -572,7 +572,7 @@ export default function CourseContentStudio({
                           is_published: true,
                         })
                       }
-                      className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer"
+                      className="px-3 py-2 rounded-lg border border-border cursor-pointer"
                     >
                       {__t("Cancel")}</button>
                   )}
@@ -583,14 +583,14 @@ export default function CourseContentStudio({
                 {contents.map((c, idx) => (
                   <div
                     key={c.id}
-                    className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex items-start justify-between gap-3"
+                    className="bg-surface border border-border rounded-xl p-4 flex items-start justify-between gap-3"
                   >
                     <div className="space-y-1">
-                      <p className="text-xs font-bold text-slate-900 dark:text-white">
+                      <p className="text-xs font-bold text-fg">
                         #{c.order_no ?? idx + 1} • {c.title}
                       </p>
                       {c.syllabus_topic && <p className="text-[11px] text-primary">{c.syllabus_topic}</p>}
-                      {c.description && <p className="text-xs text-slate-500">{c.description}</p>}
+                      {c.description && <p className="text-xs text-fg-subtle">{c.description}</p>}
                     </div>
                     <div className="flex gap-2 text-xs shrink-0">
                       <button
@@ -617,13 +617,13 @@ export default function CourseContentStudio({
                             type="button"
                             disabled={deletingKey === `content:${c.id}`}
                             onClick={() => handleDeleteItem('content', c.id)}
-                            className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-semibold cursor-pointer disabled:opacity-50"
+                            className="px-2 py-0.5 rounded bg-secondary text-light text-[11px] font-semibold cursor-pointer disabled:opacity-50"
                           >
                             {__t("Confirm")}</button>
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteKey(null)}
-                            className="text-slate-500 cursor-pointer"
+                            className="text-fg-subtle cursor-pointer"
                           >
                             ✕
                           </button>
@@ -640,7 +640,7 @@ export default function CourseContentStudio({
                   </div>
                 ))}
                 {contents.length === 0 && (
-                  <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8 text-center text-xs text-slate-500">
+                  <div className="bg-surface border border-border rounded-xl p-8 text-center text-xs text-fg-subtle">
                     {__t("No lessons added yet.")}</div>
                 )}
               </div>
@@ -653,12 +653,12 @@ export default function CourseContentStudio({
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
                 <form
                   onSubmit={handleSavePlaylist}
-                  className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3 h-fit text-xs"
+                  className="lg:col-span-5 bg-surface border border-border rounded-xl p-4 space-y-3 h-fit text-xs"
                 >
-                  <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+                  <h2 className="text-sm font-bold text-fg">
                     {playlistForm.id ? 'Edit Video Playlist' : 'Create Video Playlist'}
                   </h2>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <p className="text-[11px] text-fg-subtle">
                     {__t("Group private YouTube lectures and course recordings into structured playlists for enrolled learners.")}</p>
                   <div className="grid grid-cols-3 gap-2">
                     <input
@@ -666,7 +666,7 @@ export default function CourseContentStudio({
                       placeholder={__t("Playlist Title *")}
                       value={playlistForm.title}
                       onChange={(e) => setPlaylistForm({ ...playlistForm, title: e.target.value })}
-                      className={`${inputCls} col-span-2`}
+                      className={`${inputCls}col-span-2`}
                       required
                     />
                     <input
@@ -689,7 +689,7 @@ export default function CourseContentStudio({
                     <button
                       type="submit"
                       disabled={saving}
-                      className="flex-1 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white font-semibold cursor-pointer disabled:opacity-50 flex items-center justify-center"
+                      className="flex-1 py-2 rounded-lg bg-primary hover:bg-primary-dark text-light font-semibold cursor-pointer disabled:opacity-50 flex items-center justify-center"
                     >
                       {saving ? <div className="loader loader-sm loader-white" /> : playlistForm.id ? 'Update Playlist' : 'Create Playlist'}
                     </button>
@@ -697,24 +697,24 @@ export default function CourseContentStudio({
                       <button
                         type="button"
                         onClick={() => setPlaylistForm({ id: null, title: '', description: '', order_no: String(playlists.length + 1), is_published: true })}
-                        className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer"
+                        className="px-3 py-2 rounded-lg border border-border cursor-pointer"
                       >
                         {__t("Cancel")}</button>
                     )}
                   </div>
                 </form>
 
-                <div className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">Course Video Playlists ({playlists.length})</h3>
+                <div className="lg:col-span-7 bg-surface border border-border rounded-xl p-4 space-y-2">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-fg-subtle">Course Video Playlists ({playlists.length})</h3>
                   {playlists.length === 0 ? (
-                    <p className="text-xs text-slate-500 py-4 text-center">{__t("No playlists created yet. Create a playlist on the left to organize videos.")}</p>
+                    <p className="text-xs text-fg-subtle py-4 text-center">{__t("No playlists created yet. Create a playlist on the left to organize videos.")}</p>
                   ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {playlists.map((pl) => (
-                        <div key={pl.id} className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 flex items-start justify-between gap-2 text-xs">
+                        <div key={pl.id} className="p-3 rounded-lg border border-border bg-bg-subtle bg-surface flex items-start justify-between gap-2 text-xs">
                           <div className="min-w-0">
-                            <p className="font-bold text-slate-900 dark:text-white truncate">#{pl.order_no ?? 1} • {pl.title}</p>
-                            {pl.description && <p className="text-[11px] text-slate-500 truncate">{pl.description}</p>}
+                            <p className="font-bold text-fg truncate">#{pl.order_no ?? 1} • {pl.title}</p>
+                            {pl.description && <p className="text-[11px] text-fg-subtle truncate">{pl.description}</p>}
                           </div>
                           <div className="flex gap-2 shrink-0">
                             <button
@@ -729,10 +729,10 @@ export default function CourseContentStudio({
                                   type="button"
                                   disabled={deletingKey === `playlist:${pl.id}`}
                                   onClick={() => handleDeleteItem('playlist', pl.id)}
-                                  className="px-1.5 py-0.5 rounded bg-secondary text-white text-[10px] font-semibold cursor-pointer"
+                                  className="px-1.5 py-0.5 rounded bg-secondary text-light text-[10px] font-semibold cursor-pointer"
                                 >
                                   {__t("Confirm")}</button>
-                                <button type="button" onClick={() => setConfirmDeleteKey(null)} className="text-slate-500 cursor-pointer">✕</button>
+                                <button type="button" onClick={() => setConfirmDeleteKey(null)} className="text-fg-subtle cursor-pointer">✕</button>
                               </div>
                             ) : (
                               <button type="button" onClick={() => setConfirmDeleteKey(`playlist:${pl.id}`)} className="text-secondary hover:underline cursor-pointer">{__t("Delete")}</button>
@@ -749,9 +749,9 @@ export default function CourseContentStudio({
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
                 <form
                   onSubmit={handleSaveVideo}
-                  className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3 h-fit text-xs"
+                  className="lg:col-span-5 bg-surface border border-border rounded-xl p-4 space-y-3 h-fit text-xs"
                 >
-                  <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+                  <h2 className="text-sm font-bold text-fg">
                     {videoForm.id ? 'Edit Course Video' : 'Add Private YouTube / Upload Video'}
                   </h2>
                   {!videoForm.id && (
@@ -760,7 +760,7 @@ export default function CourseContentStudio({
                         type="button"
                         onClick={() => setVideoMode('url')}
                         className={`flex-1 py-1.5 rounded-lg font-semibold cursor-pointer ${
-                          videoMode === 'url' ? 'bg-primary text-white' : 'border border-slate-200 dark:border-slate-700'
+                          videoMode === 'url' ? 'bg-primary text-light' : 'border border-border'
                         }`}
                       >
                         {__t("Private YouTube / URL")}</button>
@@ -768,7 +768,7 @@ export default function CourseContentStudio({
                         type="button"
                         onClick={() => setVideoMode('upload')}
                         className={`flex-1 py-1.5 rounded-lg font-semibold cursor-pointer ${
-                          videoMode === 'upload' ? 'bg-primary text-white' : 'border border-slate-200 dark:border-slate-700'
+                          videoMode === 'upload' ? 'bg-primary text-light' : 'border border-border'
                         }`}
                       >
                         {__t("Upload Video File")}</button>
@@ -780,7 +780,7 @@ export default function CourseContentStudio({
                       placeholder={__t("Video Title *")}
                       value={videoForm.title}
                       onChange={(e) => setVideoForm({ ...videoForm, title: e.target.value })}
-                      className={`${inputCls} col-span-2`}
+                      className={`${inputCls}col-span-2`}
                       required
                     />
                     <input
@@ -843,12 +843,12 @@ export default function CourseContentStudio({
                       type="file"
                       accept="video/*"
                       onChange={(e) => setVideoFile(e.target.files?.[0] || null)}
-                      className="w-full text-xs text-slate-700 dark:text-slate-300"
+                      className="w-full text-xs text-fg-muted"
                       required
                     />
                   )}
 
-                  <label className="flex items-center gap-2 cursor-pointer text-slate-700 dark:text-slate-300">
+                  <label className="flex items-center gap-2 cursor-pointer text-fg-muted">
                     <input
                       type="checkbox"
                       checked={videoForm.is_private}
@@ -862,7 +862,7 @@ export default function CourseContentStudio({
                     <button
                       type="submit"
                       disabled={saving}
-                      className="flex-1 py-2.5 rounded-lg bg-primary hover:bg-primary-dark text-white font-semibold cursor-pointer disabled:opacity-50 flex items-center justify-center"
+                      className="flex-1 py-2.5 rounded-lg bg-primary hover:bg-primary-dark text-light font-semibold cursor-pointer disabled:opacity-50 flex items-center justify-center"
                     >
                       {saving ? <div className="loader loader-sm loader-white" /> : videoForm.id ? 'Update Video' : 'Save Video'}
                     </button>
@@ -870,7 +870,7 @@ export default function CourseContentStudio({
                       <button
                         type="button"
                         onClick={() => setVideoForm({ id: null, title: '', content_id: '', playlist_id: '', video_provider: 'youtube', video_url: '', is_private: true, order_no: '1' })}
-                        className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer"
+                        className="px-3 py-2 rounded-lg border border-border cursor-pointer"
                       >
                         {__t("Cancel")}</button>
                     )}
@@ -881,11 +881,11 @@ export default function CourseContentStudio({
                   {videos.map((v) => (
                     <div
                       key={v.id}
-                      className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex items-center justify-between gap-3"
+                      className="bg-surface border border-border rounded-xl p-4 flex items-center justify-between gap-3"
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <p className="text-xs font-bold text-slate-900 dark:text-white truncate">#{v.order_no ?? 1} • {v.title}</p>
+                          <p className="text-xs font-bold text-fg truncate">#{v.order_no ?? 1} • {v.title}</p>
                           {v.playlist_title && (
                             <span className="px-1.5 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-semibold">
                               {v.playlist_title}
@@ -896,7 +896,7 @@ export default function CourseContentStudio({
                               {__t("Secured")}</span>
                           )}
                         </div>
-                        <p className="text-[11px] text-slate-500 truncate mt-0.5">
+                        <p className="text-[11px] text-fg-subtle truncate mt-0.5">
                           {v.video_provider.toUpperCase()} • {v.video_url}
                         </p>
                       </div>
@@ -924,13 +924,13 @@ export default function CourseContentStudio({
                               type="button"
                               disabled={deletingKey === `video:${v.id}`}
                               onClick={() => handleDeleteItem('video', v.id)}
-                              className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-semibold cursor-pointer disabled:opacity-50"
+                              className="px-2 py-0.5 rounded bg-secondary text-light text-[11px] font-semibold cursor-pointer disabled:opacity-50"
                             >
                               {__t("Confirm")}</button>
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteKey(null)}
-                              className="text-xs text-slate-500 cursor-pointer"
+                              className="text-xs text-fg-subtle cursor-pointer"
                             >
                               ✕
                             </button>
@@ -947,7 +947,7 @@ export default function CourseContentStudio({
                     </div>
                   ))}
                   {videos.length === 0 && (
-                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8 text-center text-xs text-slate-500">
+                    <div className="bg-surface border border-border rounded-xl p-8 text-center text-xs text-fg-subtle">
                       {__t("No videos uploaded yet.")}</div>
                   )}
                 </div>
@@ -959,9 +959,9 @@ export default function CourseContentStudio({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
               <form
                 onSubmit={handleSaveFile}
-                className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3 h-fit text-xs"
+                className="lg:col-span-5 bg-surface border border-border rounded-xl p-4 space-y-3 h-fit text-xs"
               >
-                <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+                <h2 className="text-sm font-bold text-fg">
                   {fileForm.id ? 'Edit Study Material' : 'Upload / Attach Study Material'}
                 </h2>
                 {!fileForm.id && (
@@ -970,7 +970,7 @@ export default function CourseContentStudio({
                       type="button"
                       onClick={() => setFileMode('upload')}
                       className={`flex-1 py-1.5 rounded-lg font-semibold cursor-pointer ${
-                        fileMode === 'upload' ? 'bg-primary text-white' : 'border border-slate-200 dark:border-slate-700'
+                        fileMode === 'upload' ? 'bg-primary text-light' : 'border border-border'
                       }`}
                     >
                       {__t("Upload File")}</button>
@@ -978,7 +978,7 @@ export default function CourseContentStudio({
                       type="button"
                       onClick={() => setFileMode('url')}
                       className={`flex-1 py-1.5 rounded-lg font-semibold cursor-pointer ${
-                        fileMode === 'url' ? 'bg-primary text-white' : 'border border-slate-200 dark:border-slate-700'
+                        fileMode === 'url' ? 'bg-primary text-light' : 'border border-border'
                       }`}
                     >
                       {__t("External File URL")}</button>
@@ -990,7 +990,7 @@ export default function CourseContentStudio({
                     placeholder={__t("Document / Slide Title *")}
                     value={fileForm.title}
                     onChange={(e) => setFileForm({ ...fileForm, title: e.target.value })}
-                    className={`${inputCls} col-span-2`}
+                    className={`${inputCls}col-span-2`}
                     required
                   />
                   <input
@@ -1018,7 +1018,7 @@ export default function CourseContentStudio({
                   <input
                     type="file"
                     onChange={(e) => setDocFile(e.target.files?.[0] || null)}
-                    className="w-full text-xs text-slate-700 dark:text-slate-300"
+                    className="w-full text-xs text-fg-muted"
                     required
                   />
                 ) : (
@@ -1035,7 +1035,7 @@ export default function CourseContentStudio({
                   <button
                     type="submit"
                     disabled={saving}
-                    className="flex-1 py-2.5 rounded-lg bg-primary hover:bg-primary-dark text-white font-semibold cursor-pointer disabled:opacity-50 flex items-center justify-center"
+                    className="flex-1 py-2.5 rounded-lg bg-primary hover:bg-primary-dark text-light font-semibold cursor-pointer disabled:opacity-50 flex items-center justify-center"
                   >
                     {saving ? <div className="loader loader-sm loader-white" /> : fileForm.id ? 'Update File' : 'Save File'}
                   </button>
@@ -1043,7 +1043,7 @@ export default function CourseContentStudio({
                     <button
                       type="button"
                       onClick={() => setFileForm({ id: null, title: '', content_id: '', file_url: '', order_no: '1' })}
-                      className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer"
+                      className="px-3 py-2 rounded-lg border border-border cursor-pointer"
                     >
                       {__t("Cancel")}</button>
                   )}
@@ -1054,7 +1054,7 @@ export default function CourseContentStudio({
                 {files.map((f) => (
                   <div
                     key={f.id}
-                    className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex items-center justify-between gap-3"
+                    className="bg-surface border border-border rounded-xl p-4 flex items-center justify-between gap-3"
                   >
                     <div className="min-w-0">
                       <a
@@ -1065,7 +1065,7 @@ export default function CourseContentStudio({
                       >
                         {f.title} ↗
                       </a>
-                      <p className="text-[11px] text-slate-500 truncate">
+                      <p className="text-[11px] text-fg-subtle truncate">
                         {f.file_name} ({f.file_type})
                       </p>
                     </div>
@@ -1082,13 +1082,13 @@ export default function CourseContentStudio({
                             type="button"
                             disabled={deletingKey === `file:${f.id}`}
                             onClick={() => handleDeleteItem('file', f.id)}
-                            className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-semibold cursor-pointer disabled:opacity-50"
+                            className="px-2 py-0.5 rounded bg-secondary text-light text-[11px] font-semibold cursor-pointer disabled:opacity-50"
                           >
                             {__t("Confirm")}</button>
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteKey(null)}
-                            className="text-xs text-slate-500 cursor-pointer"
+                            className="text-xs text-fg-subtle cursor-pointer"
                           >
                             ✕
                           </button>
@@ -1111,10 +1111,10 @@ export default function CourseContentStudio({
           {tab === 'syllabus' && (
             <form
               onSubmit={handleSaveSyllabus}
-              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4 max-w-3xl text-xs"
+              className="bg-surface border border-border rounded-xl p-5 space-y-4 max-w-3xl text-xs"
             >
               <div>
-                <label className="font-bold block mb-1 text-slate-700 dark:text-slate-300">{__t("Course Description")}</label>
+                <label className="font-bold block mb-1 text-fg-muted">{__t("Course Description")}</label>
                 <textarea
                   rows={3}
                   placeholder={__t("Write a clear course overview for prospective learners...")}
@@ -1124,7 +1124,7 @@ export default function CourseContentStudio({
                 />
               </div>
               <div>
-                <label className="font-bold block mb-1 text-slate-700 dark:text-slate-300">{__t("Course Syllabus")}</label>
+                <label className="font-bold block mb-1 text-fg-muted">{__t("Course Syllabus")}</label>
                 <textarea
                   rows={8}
                   placeholder={__t("Outline weekly modules, objectives, and expected projects...")}
@@ -1136,7 +1136,7 @@ export default function CourseContentStudio({
               <button
                 type="submit"
                 disabled={saving}
-                className="px-5 py-2.5 rounded-lg bg-primary hover:bg-primary-dark text-white font-semibold cursor-pointer disabled:opacity-50 min-w-[160px] flex items-center justify-center"
+                className="px-5 py-2.5 rounded-lg bg-primary hover:bg-primary-dark text-light font-semibold cursor-pointer disabled:opacity-50 min-w-[160px] flex items-center justify-center"
               >
                 {saving ? <div className="loader loader-sm loader-white" /> : 'Update Syllabus & Overview'}
               </button>
@@ -1144,10 +1144,10 @@ export default function CourseContentStudio({
           )}
 
           {tab === 'learners' && (
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 overflow-x-auto">
+            <div className="bg-surface border border-border rounded-xl p-4 overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
+                  <tr className="border-b border-border text-fg-subtle">
                     <th className="py-2 pr-3">{__t("Enrollment ID")}</th>
                     <th className="py-2 pr-3">{__t("Name")}</th>
                     <th className="py-2 pr-3">{__t("Type")}</th>
@@ -1155,12 +1155,12 @@ export default function CourseContentStudio({
                     <th className="py-2">{__t("Progress")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody className="divide-y divide-border">
                   {enrollments.map((e) => (
                     <tr key={e.id}>
                       <td className="py-2 pr-3 font-mono">{e.enrollment_code}</td>
                       <td className="py-2 pr-3 font-medium">
-                        {e.name} {e.email ? <span className="text-slate-400">({e.email})</span> : null}
+                        {e.name} {e.email ? <span className="text-fg-subtle">({e.email})</span> : null}
                       </td>
                       <td className="py-2 pr-3">{e.student_code ? `Student (${e.student_code})` : 'External Learner'}</td>
                       <td className="py-2 pr-3 capitalize">{e.status}</td>

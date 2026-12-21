@@ -53,9 +53,9 @@ const NoticeCard = ({ notice, className = '' }: any) => {
             triggerDriveDownload(effectiveDriveUrl, `${effectiveSlug}.pdf`);
         }
     };
-    return (<motion.div whileHover={{ y: -2, transition: { duration: 0.2 } }} style={themeCard.cardStyle} className={`group relative bg-white/90 dark:bg-slate-900/90 backdrop-blur-xs rounded-2xl border transition-all duration-200 p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4 shadow-xs hover:shadow-md hover:border-primary/40 ${is_pinned
+    return (<motion.div whileHover={{ y: -2, transition: { duration: 0.2 } }} style={themeCard.cardStyle} className={`group relative bg-surface backdrop-blur-xs rounded-2xl border transition-all duration-200 p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4 hover:border-primary/40 ${is_pinned
             ? 'border-primary/40 bg-primary/5 dark:bg-primary/10'
-            : 'border-slate-200/80 dark:border-slate-800/80'} ${themeCard.cardClassName} ${themeCard.paddingClassName} ${className}`}>
+            : 'border-border'}${themeCard.cardClassName}${themeCard.paddingClassName}${className}`}>
       <div className="flex items-start gap-3.5 min-w-0 flex-1">
         <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0 mt-0.5 group-hover:scale-105 transition-transform">
           {isCloudinaryPdf ? <FiPaperclip className="w-5 h-5"/> : <FiFileText className="w-5 h-5"/>}
@@ -68,15 +68,15 @@ const NoticeCard = ({ notice, className = '' }: any) => {
             {target_audience && target_audience !== 'All' && (<span className="text-[10px] font-medium px-2 py-0.5 rounded-full border bg-secondary/10 text-secondary-dark dark:text-secondary-light border-secondary/25 shrink-0">
                 {t("For")}{' '}{target_audience}
               </span>)}
-            {isCloudinaryPdf && (<span className="text-[10px] font-semibold px-2 py-0.5 rounded-full border bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 shrink-0 flex items-center gap-1">
+            {isCloudinaryPdf && (<span className="text-[10px] font-semibold px-2 py-0.5 rounded-full border bg-surface-muted text-fg-muted border-border bg-surface-hover shrink-0 flex items-center gap-1">
                 <span>{t("PDF")}</span>
                 {file_size > 0 && <span className="opacity-80">({formatBytes(file_size)})</span>}
               </span>)}
-            {expiry_date && (<span className="text-[10px] text-slate-400 shrink-0">
+            {expiry_date && (<span className="text-[10px] text-fg-subtle shrink-0">
                 {t("Valid until")}{' '}{new Date(expiry_date).toLocaleDateString()}
               </span>)}
-            {noticeDate && (<span className="inline-flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400 font-medium">
-                <FiCalendar className="w-3 h-3 text-slate-400"/>
+            {noticeDate && (<span className="inline-flex items-center gap-1 text-[11px] text-fg-subtle font-medium">
+                <FiCalendar className="w-3 h-3 text-fg-subtle"/>
                 {noticeDate.toLocaleDateString(undefined, {
                 year: 'numeric',
                 month: 'short',
@@ -86,27 +86,27 @@ const NoticeCard = ({ notice, className = '' }: any) => {
           </div>
 
           <Link href={noticeUrl} className="block group/link">
-            <h3 className="font-semibold text-slate-900 dark:text-white text-sm sm:text-base leading-snug group-hover/link:text-primary transition-colors">
+            <h3 className="font-semibold text-fg text-sm sm:text-base leading-snug group-hover/link:text-primary transition-colors">
               {title}
             </h3>
           </Link>
 
-          {cleanSnippet && (<p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1 leading-relaxed font-light mt-0.5">
+          {cleanSnippet && (<p className="text-xs text-fg-subtle line-clamp-1 leading-relaxed font-light mt-0.5">
               {cleanSnippet}
             </p>)}
         </div>
       </div>
 
-      <div className="flex items-center gap-2 self-start md:self-center shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-slate-100 dark:border-slate-800/80 w-full md:w-auto justify-end">
-        <Link href={noticeUrl} className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-primary hover:border-primary/40 hover:bg-primary/5 dark:hover:bg-primary/10 transition-all duration-200 shadow-2xs" title="View notice briefing & document">
+      <div className="flex items-center gap-2 self-start md:self-center shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-border w-full md:w-auto justify-end">
+        <Link href={noticeUrl} className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-border bg-bg-subtle bg-surface-hover text-fg-muted text-fg hover:text-primary hover:border-primary/40 hover:bg-primary/5 dark:hover:bg-primary/10 transition-all duration-200" title="View notice briefing & document">
           <FiEye className="w-3.5 h-3.5"/>
           <span>{t("View")}</span>
         </Link>
 
-        {hasFile ? (<a href={downloadUrl} download={notice.file_name || `${effectiveSlug}.pdf`} target="_blank" rel="noopener noreferrer" onClick={handleDownloadClick} className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-primary hover:bg-primary-dark text-white transition-all duration-200 shadow-xs hover:shadow-md hover:shadow-primary/20 shrink-0 cursor-pointer" title={isCloudinaryPdf ? 'Download Cloudinary PDF document' : 'Download document'}>
+        {hasFile ? (<a href={downloadUrl} download={notice.file_name || `${effectiveSlug}.pdf`} target="_blank" rel="noopener noreferrer" onClick={handleDownloadClick} className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-primary hover:bg-primary-dark text-light transition-all duration-200 hover:shadow-primary/20 shrink-0 cursor-pointer" title={isCloudinaryPdf ? 'Download Cloudinary PDF document' : 'Download document'}>
             <FiDownload className="w-3.5 h-3.5"/>
             <span>{t("Download")}</span>
-          </a>) : (<button type="button" disabled className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 cursor-not-allowed opacity-60" title={t("Text only — no document attached")}>
+          </a>) : (<button type="button" disabled className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-surface-muted bg-surface-hover text-fg-subtle cursor-not-allowed opacity-60" title={t("Text only — no document attached")}>
             <FiDownload className="w-3.5 h-3.5"/>
             <span>{t("Download")}</span>
           </button>)}

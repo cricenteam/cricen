@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
-import { autoPublishDueResults } from 'src/app/api/[domain]/staff/panel/admissions/results/publish/route';
+import { autoPublishDueResults } from 'src/lib/admissions/autoPublishResults';
 export async function GET(request: any, context: any) {
     try {
         const website = await resolveWebsiteFromRequest(request, context);

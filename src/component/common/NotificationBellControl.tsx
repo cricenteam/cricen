@@ -91,7 +91,7 @@ export default function NotificationBellControl({
           onClick={() => setOpen((p) => !p)}
           className={
             buttonClassName ||
-            'relative inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-normal cursor-pointer'
+            'relative inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-md border border-border text-fg-muted hover:bg-surface-hover text-xs font-normal cursor-pointer'
           }
           title={t("Notifications")}
           aria-label={t("Notifications")}
@@ -99,29 +99,29 @@ export default function NotificationBellControl({
           <FiBell className="w-3.5 h-3.5" />
           <span className="hidden lg:inline">{t("Alerts")}</span>
           {unreadCount > 0 && (
-            <span className="px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[10px] font-semibold leading-tight">
+            <span className="px-1.5 py-0.2 rounded-full bg-primary text-light text-[10px] font-semibold leading-tight tabular-nums">
               {unreadCount > 99 ? '99+' : unreadCount}
             </span>
           )}
         </button>
 
         {open && (
-          <div className="absolute right-0 mt-1.5 w-80 sm:w-96 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-lg z-50 overflow-hidden text-xs">
-            <div className="px-3 py-2 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+          <div className="absolute right-0 mt-1.5 w-80 sm:w-96 rounded-xl border border-border bg-surface z-50 overflow-hidden text-xs">
+            <div className="px-3 py-2 border-b border-border flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="font-semibold text-slate-900 dark:text-white">{t("Notifications")}</span>
+                <span className="font-semibold tracking-tight text-fg">{t("Notifications")}</span>
                 <span
-                  className={`inline-flex items-center gap-1 px-1.5 py-0.2 rounded text-[10px] font-medium ${
+                  className={`inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full text-[10px] font-medium border ${
                     socketConnected
-                      ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700'
+                      ? 'bg-secondary-soft text-secondary-dark border-secondary-border'
+                      : 'bg-surface-muted text-fg-subtle border-border'
                   }`}
                 >
-                  <span className={`w-1.5 h-1.5 rounded-full ${socketConnected ? 'bg-emerald-500' : 'bg-slate-400'}`} />
+                  <span className={`w-1.5 h-1.5 rounded-full ${socketConnected ? 'bg-secondary' : 'bg-fg-subtle'}`} />
                   <span>{socketConnected ? 'Live' : 'Sync'}</span>
                 </span>
                 {unreadCount > 0 && (
-                  <span className="px-1.5 py-0.2 rounded bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-900 text-[10px] font-medium">
+                  <span className="px-1.5 py-0.2 rounded-full bg-primary-soft text-primary-dark border border-primary-border text-[10px] font-medium tabular-nums">
                     {unreadCount} {t("unread")}</span>
                 )}
               </div>
@@ -130,7 +130,7 @@ export default function NotificationBellControl({
                   <button
                     type="button"
                     onClick={() => markAllRead()}
-                    className="inline-flex items-center gap-1 text-[11px] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+                    className="inline-flex items-center gap-1 text-[11px] text-fg-muted hover:text-fg cursor-pointer"
                   >
                     <FiCheckCircle className="w-3 h-3" />
                     <span>{t("Mark all")}</span>
@@ -140,21 +140,21 @@ export default function NotificationBellControl({
             </div>
 
             {permissionState === 'default' && (
-              <div className="px-3 py-2 bg-amber-50 dark:bg-amber-950/30 border-b border-amber-100 dark:border-amber-900/60 flex items-center justify-between gap-2">
-                <span className="text-[11px] text-amber-800 dark:text-amber-200">
+              <div className="px-3 py-2 bg-secondary-soft border-b border-secondary-border flex items-center justify-between gap-2">
+                <span className="text-[11px] text-secondary-dark">
                   {t("Allow device popup notifications?")}</span>
                 <button
                   type="button"
                   onClick={() => requestDevicePermission()}
-                  className="px-2 py-0.5 rounded bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 text-[10px] font-medium cursor-pointer shrink-0"
+                  className="magic-btn-primary px-2 py-0.5 text-[10px] font-medium cursor-pointer shrink-0"
                 >
                   {t("Allow")}</button>
               </div>
             )}
 
-            <div className="max-h-80 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+            <div className="max-h-80 overflow-y-auto divide-y divide-border">
               {recentItems.length === 0 ? (
-                <div className="px-4 py-6 text-center text-slate-400">{t("No notifications yet.")}</div>
+                <div className="px-4 py-6 text-center text-fg-subtle">{t("No notifications yet.")}</div>
               ) : (
                 recentItems.map((item) => {
                   const resolved = resolveLink ? resolveLink(item.link) : item.link;
@@ -162,7 +162,7 @@ export default function NotificationBellControl({
                     <div
                       key={item.id}
                       className={`px-3 py-2.5 flex items-start justify-between gap-2 transition-colors ${
-                        !item.is_read ? 'bg-slate-50/80 dark:bg-slate-800/40' : ''
+                        !item.is_read ? 'bg-bg-subtle' : ''
                       }`}
                     >
                       <button
@@ -175,13 +175,13 @@ export default function NotificationBellControl({
                         className="flex-1 text-left min-w-0 cursor-pointer"
                       >
                         <div className="flex items-center gap-1.5">
-                          {!item.is_read && <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />}
-                          <p className="font-medium text-slate-900 dark:text-white truncate">{item.title}</p>
+                          {!item.is_read && <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />}
+                          <p className="font-medium text-fg truncate">{item.title}</p>
                         </div>
-                        <p className="text-[11px] text-slate-600 dark:text-slate-400 line-clamp-2 mt-0.5">
+                        <p className="text-[11px] text-fg-muted line-clamp-2 mt-0.5">
                           {item.message}
                         </p>
-                        <p className="text-[10px] text-slate-400 mt-1 font-mono">
+                        <p className="text-[10px] text-fg-subtle mt-1 font-mono tabular-nums">
                           {item.created_at ? new Date(item.created_at).toLocaleString() : ''}
                         </p>
                       </button>
@@ -190,7 +190,7 @@ export default function NotificationBellControl({
                           type="button"
                           onClick={() => markAsRead(item.id)}
                           title={t("Mark read")}
-                          className="p-1 rounded border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-slate-800 dark:hover:text-white cursor-pointer shrink-0"
+                          className="p-1 rounded-md border border-border text-fg-subtle hover:text-fg cursor-pointer shrink-0"
                         >
                           <FiCheck className="w-3 h-3" />
                         </button>
@@ -201,11 +201,11 @@ export default function NotificationBellControl({
               )}
             </div>
 
-            <div className="px-3 py-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80">
+            <div className="px-3 py-2 border-t border-border bg-bg-subtle">
               <Link
                 href={pageHref}
                 onClick={() => setOpen(false)}
-                className="w-full inline-flex items-center justify-center gap-1.5 py-1 rounded text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white"
+                className="w-full inline-flex items-center justify-center gap-1.5 py-1 rounded-md text-xs font-medium text-fg-muted hover:text-fg"
               >
                 <span>{t("Open All Notifications")}</span>
                 <FiExternalLink className="w-3 h-3" />
@@ -216,14 +216,14 @@ export default function NotificationBellControl({
       </div>
 
       {!bannerDismissed && permissionState === 'default' && (
-        <div className="fixed bottom-4 right-4 z-50 max-w-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg p-3 text-xs space-y-2">
+        <div className="fixed bottom-4 right-4 z-50 max-w-sm bg-surface border border-border rounded-xl p-3 text-xs space-y-2">
           <div className="flex items-start gap-2.5">
-            <span className="p-1.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 shrink-0">
+            <span className="p-1.5 rounded-md bg-surface-muted text-fg shrink-0">
               <FiBell className="w-4 h-4" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="font-semibold text-slate-900 dark:text-white">{t("Enable Device Notifications")}</p>
-              <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
+              <p className="font-semibold text-fg">{t("Enable Device Notifications")}</p>
+              <p className="text-[11px] text-fg-muted mt-0.5">
                 {t("Allow popup alerts on this device to receive real-time notifications as events happen.")}</p>
             </div>
           </div>
@@ -231,7 +231,7 @@ export default function NotificationBellControl({
             <button
               type="button"
               onClick={dismissPrompt}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-[11px] cursor-pointer"
+              className="magic-btn-secondary px-2.5 py-1 text-[11px] cursor-pointer"
             >
               <FiBellOff className="w-3 h-3" />
               <span>{t("Later")}</span>
@@ -242,7 +242,7 @@ export default function NotificationBellControl({
                 await requestDevicePermission();
                 dismissPrompt();
               }}
-              className="inline-flex items-center gap-1 px-3 py-1 rounded bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 hover:opacity-90 text-[11px] font-medium cursor-pointer"
+              className="magic-btn-primary px-3 py-1 text-[11px] font-medium cursor-pointer"
             >
               <FiBell className="w-3 h-3" />
               <span>{t("Allow Popups")}</span>

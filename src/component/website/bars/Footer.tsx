@@ -66,61 +66,61 @@ const Footer = () => {
         return (<iframe src={safeSrc} width="100%" height="100%" style={{ border: 0 }} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" title="Campus Map"/>);
     };
     const linkColClass = 'flex flex-col space-y-2 text-xs';
-    const navLinkClass = 'text-white/80 hover:text-white transition-colors duration-150 py-0.5 inline-flex items-center gap-1.5';
+    const navLinkClass = 'text-light/80 hover:text-light transition-colors duration-150 py-0.5 inline-flex items-center gap-1.5';
     if (hasCustomTheme && activeTheme) {
         return <ThemedFooterRenderer data={activeTheme.footer_data} />;
     }
-    return (<footer className="w-full text-white/90 border-t border-white/10 transition-colors" style={{ backgroundColor: footerBg }}>
-      <div className="w-full border-b border-white/10 bg-black/15">
+    return (<footer className="w-full text-light/90 border-t border-light/10 transition-colors" style={{ backgroundColor: footerBg }}>
+      <div className="w-full border-b border-light/10 bg-dark/60">
         <div className="w-full px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs sm:text-sm font-semibold tracking-wider uppercase text-white/90">
+            <span className="text-xs sm:text-sm font-semibold tracking-wider uppercase text-light/90">
               {t("Follow us on")}{" :"}</span>
           </div>
 
           <div className="flex items-center gap-2.5">
             {socialLinks.map((item: any) => {
             const Icon = item.icon;
-            return (<Link key={item.name} href={item.url || '#'} target={item.url ? '_blank' : undefined} rel={item.url ? 'noopener noreferrer' : undefined} aria-label={item.name} className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/25 text-white/90 hover:text-white flex items-center justify-center transition-all duration-150 border border-white/15 hover:scale-105" title={item.name}>
+            return (<Link key={item.name} href={item.url || '#'} target={item.url ? '_blank' : undefined} rel={item.url ? 'noopener noreferrer' : undefined} aria-label={item.name} className="w-8 h-8 rounded-full bg-surface-muted hover:bg-light/25 text-light/90 hover:text-light flex items-center justify-center transition-all duration-150 border border-light/15 hover:scale-105" title={item.name}>
                   <Icon className="w-3.5 h-3.5"/>
                 </Link>);
         })}
           </div>
         </div>
       </div>
-      <div className="px-4 sm:px-6 lg:px-8 py-12 bg-black/5 w-full flex flex-col items-start space-y-4">
+      <div className="px-4 sm:px-6 lg:px-8 py-12 bg-dark/60 w-full flex flex-col items-start space-y-4">
         <div className="space-y-1.5">
-          <span className="text-lg font-bold text-white tracking-tight">
+          <span className="text-lg font-bold text-light tracking-tight">
             {schoolName}
           </span>
         </div>
 
-        <p className="text-xs text-white/75 leading-relaxed max-w-sm">
+        <p className="text-xs text-light/75 leading-relaxed max-w-sm">
           {t("Committed to academic excellence, innovative pedagogy, and developing future-ready leaders. Official institutional management portal and digital registry.")}</p>
 
-        <div className="space-y-1.5 text-xs text-white/75 pt-1">
+        <div className="space-y-1.5 text-xs text-light/75 pt-1">
           {address && (<p className="flex items-start gap-1.5">
-              <span className="font-semibold text-white">{t("Address")}{":"}</span>
+              <span className="font-semibold text-light">{t("Address")}{":"}</span>
               <span>{address}</span>
             </p>)}
           {phone && (<p className="flex items-center gap-1.5">
-              <span className="font-semibold text-white">{t("Telephone")}{":"}</span>
+              <span className="font-semibold text-light">{t("Telephone")}{":"}</span>
               <span>{phone}</span>
             </p>)}
           {email && (<p className="flex items-center gap-1.5">
-              <span className="font-semibold text-white">{t("Email")}{":"}</span>
+              <span className="font-semibold text-light">{t("Email")}{":"}</span>
               <span>{email}</span>
             </p>)}
         </div>
 
         <div className="flex flex-wrap items-center gap-2 pt-2">
           <LanguageSwitcher scope="website" variant="navbar-transparent" />
-          <button type="button" onClick={toggleTheme} className="px-3 py-1.5 text-xs font-semibold rounded-md border border-white/20 text-white/90 hover:bg-white/10 hover:text-white transition-all cursor-pointer flex items-center gap-1.5" title={`Switch to ${isDark ? 'Light' : 'Dark'} mode`}>
+          <button type="button" onClick={toggleTheme} className="px-3 py-1.5 text-xs font-semibold rounded-md border border-light/20 text-light/90 hover:bg-surface-muted hover:text-light transition-all cursor-pointer flex items-center gap-1.5" title={`Switch to ${isDark ? 'Light' : 'Dark'} mode`}>
             <span>{isDark ? '☀' : '☾'}</span>
           </button>
         </div>
       </div>
-      <div className="w-full px-4 sm:px-6 lg:px-8 py-12 space-y-10 bg-black/20">
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-12 space-y-10 bg-dark/60">
         {(() => {
           const aboutLinks = [
             { label: t('Read'), href: '/about' },
@@ -187,7 +187,7 @@ const Footer = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
               {columns.map((col) => (
                 <div key={col.title} className="space-y-3">
-                  <h3 className="text-xs font-bold text-white uppercase tracking-wider border-b border-white/15 pb-1.5">
+                  <h3 className="text-xs font-bold text-light uppercase tracking-wider border-b border-light/15 pb-1.5">
                     {col.title}
                   </h3>
                   <div className={linkColClass}>
@@ -195,7 +195,7 @@ const Footer = () => {
                       <Link
                         key={`${item.href}-${idx}`}
                         href={tenantUrl(item.href)}
-                        className={item.highlight ? `${navLinkClass} font-semibold text-white` : navLinkClass}
+                        className={item.highlight ? `${navLinkClass} font-semibold text-light` : navLinkClass}
                       >
                         {item.label}
                       </Link>
@@ -207,26 +207,26 @@ const Footer = () => {
           );
         })()}
 
-        {mapUrl && (<div className="w-full aspect-[21/9] max-h-52 rounded-xl border border-white/15 overflow-hidden bg-black/20 shadow-md">
+        {mapUrl && (<div className="w-full aspect-[21/9] max-h-52 rounded-xl border border-light/15 overflow-hidden bg-dark/60">
             {renderFooterMap()}
           </div>)}
 
-        <div className="pt-6 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/70">
+        <div className="pt-6 border-t border-light/15 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-light/70">
           <p>
             {t("Copyright &copy")}{";"}{' '}{new Date().getFullYear()} {schoolName}{". "}{t("All rights reserved")}{"."}</p>
           <div className="flex flex-wrap items-center gap-4">
             {checkAllowed('/policies') && (
-              <Link href={tenantUrl('/policies')} className="hover:text-white transition-colors">
+              <Link href={tenantUrl('/policies')} className="hover:text-light transition-colors">
                 {t("Campus Policies")}
               </Link>
             )}
             {checkAllowed('/faqs') && (
-              <Link href={tenantUrl('/faqs')} className="hover:text-white transition-colors">
+              <Link href={tenantUrl('/faqs')} className="hover:text-light transition-colors">
                 {t("FAQs")}
               </Link>
             )}
             {checkAllowed('/contact') && (
-              <Link href={tenantUrl('/contact')} className="hover:text-white transition-colors">
+              <Link href={tenantUrl('/contact')} className="hover:text-light transition-colors">
                 {t("Contact Office")}
               </Link>
             )}

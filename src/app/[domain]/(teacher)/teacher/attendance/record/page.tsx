@@ -7,22 +7,22 @@ import * as XLSX from 'xlsx';
 import useTranslation from 'next-translate/useTranslation';
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const STATUS_CONFIG: any = {
-    Present: { label: 'P', bg: 'bg-emerald-50 text-emerald-700 border-emerald-100' },
-    Absent: { label: 'A', bg: 'bg-rose-50 text-rose-700 border-rose-100' },
-    Late: { label: 'L', bg: 'bg-amber-50 text-amber-700 border-amber-100' },
-    'On Leave': { label: 'V', bg: 'bg-blue-50 text-blue-700 border-blue-100' },
+    Present: { label: 'P', bg: 'bg-secondary-soft text-secondary border-secondary-border' },
+    Absent: { label: 'A', bg: 'bg-primary-soft text-primary border-primary-border' },
+    Late: { label: 'L', bg: 'bg-surface-muted text-fg border-border' },
+    'On Leave': { label: 'V', bg: 'bg-surface-muted text-fg-muted border-border' },
 };
 const ALL_STATUSES = ['Present', 'Absent', 'Late', 'On Leave'];
 const StatusBadge = ({ status }: any) => {
     const cfg = STATUS_CONFIG[status] || STATUS_CONFIG.Present;
-    return (<span className={`inline-block px-2 py-0.5 rounded text-[10px] font-semibold border ${cfg.bg}`}>
+    return (<span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border ${cfg.bg}`}>
       {status}
     </span>);
 };
 const StatusToggle = ({ value, onChange }: any) => (<div className="flex gap-1">
     {ALL_STATUSES.map((st: any) => (<button key={st} type="button" onClick={() => onChange(st)} className={`px-2 py-0.5 text-[10px] font-semibold rounded transition-colors border ${value === st
-            ? 'bg-slate-800 text-white border-slate-800'
-            : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50'}`}>
+            ? 'bg-primary text-light border-primary'
+            : 'bg-surface text-fg-muted border-border hover:bg-surface-hover'}`}>
         {STATUS_CONFIG[st].label}
       </button>))}
   </div>);
@@ -167,7 +167,7 @@ const AttendanceRecordPage = () => {
         }
         setSaving(true);
         try {
-            const res = await fetch('/api/students/attendance/upload', {
+            const res = await fetch('/api/teacher/attendance', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -306,7 +306,7 @@ const AttendanceRecordPage = () => {
         }
         setSheetSaving(true);
         try {
-            const res = await fetch('/api/students/attendance/upload', {
+            const res = await fetch('/api/teacher/attendance', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -336,35 +336,35 @@ const AttendanceRecordPage = () => {
     };
     return (<div className="w-full space-y-5">
 
-      <div className="flex flex-col gap-2 pb-3 border-b border-slate-200">
-        <Link href="/teacher/attendance" className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-primary">
+      <div className="flex flex-col gap-2 pb-3 border-b border-border">
+        <Link href="/teacher/attendance" className="inline-flex items-center gap-1 text-xs font-medium text-fg-muted hover:text-primary">
           <FiArrowLeft className="text-xs"/> {__t("Back to Attendance Sheet")}</Link>
         <div>
-          <h1 className="text-lg font-bold text-slate-800 tracking-tight">{__t("Record Student Attendance")}</h1>
-          <p className="text-xs text-slate-500">
+          <h1 className="text-lg font-semibold text-fg tracking-tight">{__t("Record Student Attendance")}</h1>
+          <p className="text-xs text-fg-muted">
             {__t("Choose Manual to mark attendance row-by-row, or Sheet to upload a filled XLSX file.")}</p>
         </div>
       </div>
 
-      <div className="flex gap-1 bg-slate-100 p-1 rounded-lg w-fit">
-        {[{ id: 'manual', label: 'Manual Entry' }, { id: 'sheet', label: 'Sheet Upload' }].map((t: any) => (<button key={t.id} onClick={() => setTab(t.id)} className={`px-4 py-1.5 rounded-md text-xs font-semibold transition-colors ${tab === t.id ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>
+      <div className="flex gap-1 bg-surface-muted border border-border p-1 rounded-lg w-fit">
+        {[{ id: 'manual', label: 'Manual Entry' }, { id: 'sheet', label: 'Sheet Upload' }].map((t: any) => (<button key={t.id} onClick={() => setTab(t.id)} className={`px-4 py-1.5 rounded-md text-xs font-semibold transition-colors ${tab === t.id ? 'bg-surface text-fg border border-border' : 'text-fg-muted hover:text-fg'}`}>
             {t.label}
           </button>))}
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-xl p-3.5 shadow-2xs flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div className="magic-card p-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 w-full">
 
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-slate-600 shrink-0 flex items-center gap-1">
+            <span className="text-xs font-semibold text-fg-muted shrink-0 flex items-center gap-1">
               <FiCalendar className="text-primary text-xs"/> {__t("Date")}{":"}</span>
-            <input type="date" value={date} onChange={(e: any) => setDate(e.target.value)} className="w-full px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-primary cursor-pointer"/>
+            <input type="date" value={date} onChange={(e: any) => setDate(e.target.value)} className="input-style py-1.5 px-2.5 text-xs font-medium cursor-pointer"/>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-slate-600 shrink-0 flex items-center gap-1">
+            <span className="text-xs font-semibold text-fg-muted shrink-0 flex items-center gap-1">
               <FiBook className="text-primary text-xs"/> {__t("Class")}{":"}</span>
-            <select value={selectedClassKey} onChange={(e: any) => { setSelectedClassKey(e.target.value); setSelectedPeriodId(''); setParsedRecords([]); }} disabled={loadingDropdowns || classOptions.length === 0} className="w-full px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-primary disabled:opacity-60">
+            <select value={selectedClassKey} onChange={(e: any) => { setSelectedClassKey(e.target.value); setSelectedPeriodId(''); setParsedRecords([]); }} disabled={loadingDropdowns || classOptions.length === 0} className="input-style py-1.5 px-2.5 text-xs font-medium disabled:opacity-60">
               <option value="">
                 {loadingDropdowns ? 'Loading...' : classOptions.length === 0 ? '— No classes —' : '— Select Class —'}
               </option>
@@ -375,9 +375,9 @@ const AttendanceRecordPage = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-slate-600 shrink-0 flex items-center gap-1">
+            <span className="text-xs font-semibold text-fg-muted shrink-0 flex items-center gap-1">
               <FiClock className="text-primary text-xs"/> {__t("Period")}{":"}</span>
-            <select value={selectedPeriodId} onChange={(e: any) => setSelectedPeriodId(e.target.value)} disabled={loadingDropdowns || periods.length === 0} className="w-full px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-primary disabled:opacity-60">
+            <select value={selectedPeriodId} onChange={(e: any) => setSelectedPeriodId(e.target.value)} disabled={loadingDropdowns || periods.length === 0} className="input-style py-1.5 px-2.5 text-xs font-medium disabled:opacity-60">
               <option value="">
                 {loadingDropdowns ? 'Loading...' : periods.length === 0 ? '— No periods —' : '— Select Period —'}
               </option>
@@ -389,31 +389,31 @@ const AttendanceRecordPage = () => {
         </div>
       </div>
 
-      {dropdownError && <p className="text-xs text-rose-500 font-medium px-1">{dropdownError}</p>}
+      {dropdownError && <p className="text-xs text-primary font-medium px-1">{dropdownError}</p>}
 
       {tab === 'manual' && (<>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="text-xs text-slate-500 font-medium">{__t("Set all")}{":"}</span>
+              <span className="text-xs text-fg-muted font-medium">{__t("Set all")}{":"}</span>
               {ALL_STATUSES.map((st: any) => (<button key={st} type="button" onClick={() => setAllStatuses(st)} disabled={studentRows.length === 0} className={`px-2.5 py-1 text-[10px] font-semibold rounded border transition-colors disabled:opacity-40 ${STATUS_CONFIG[st].bg}`}>
                   {__t("All")}{' '}{STATUS_CONFIG[st].label}
                 </button>))}
             </div>
 
-            <button onClick={handleSaveManual} disabled={saving || !canProceed || studentRows.length === 0} className="inline-flex items-center gap-1 px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-medium disabled:opacity-50 transition-colors">
+            <button onClick={handleSaveManual} disabled={saving || !canProceed || studentRows.length === 0} className="magic-btn-primary text-xs disabled:opacity-50">
               <FiSave className="text-xs"/>
               <span>{saving ? 'Saving...' : 'Save Attendance'}</span>
             </button>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
-            {!selectedClassObj ? (<div className="w-full py-12 text-center text-xs text-slate-400">
+          <div className="magic-card overflow-hidden">
+            {!selectedClassObj ? (<div className="w-full py-12 text-center text-xs text-fg-muted">
                 {__t("Select date, class and period above to load students.")}</div>) : loadingStudents ? (<div className="w-full py-16 flex justify-center items-center">
                 <div className="loader loader-md"/>
-              </div>) : studentRows.length === 0 ? (<div className="w-full py-12 text-center text-xs text-slate-400">{__t("No students found for this class.")}</div>) : (<div className="w-full overflow-x-auto">
+              </div>) : studentRows.length === 0 ? (<div className="w-full py-12 text-center text-xs text-fg-muted">{__t("No students found for this class.")}</div>) : (<div className="w-full overflow-x-auto">
                 <table className="w-full border-collapse text-left text-xs">
                   <thead>
-                    <tr className="bg-slate-50 border-b border-slate-200 text-[10px] font-semibold text-slate-500 uppercase">
+                    <tr className="bg-surface-muted border-b border-border text-[10px] font-semibold text-fg-subtle uppercase tracking-wider">
                       <th className="px-4 py-2.5 w-10 text-center">#</th>
                       <th className="px-4 py-2.5">{__t("Reg. Number")}</th>
                       <th className="px-4 py-2.5">{__t("Student Name")}</th>
@@ -421,11 +421,11 @@ const AttendanceRecordPage = () => {
                       <th className="px-4 py-2.5 text-right">{__t("Mark")}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {studentRows.map((s: any, idx: any) => (<tr key={idx} className={`hover:bg-slate-50/50 ${s.status !== 'Present' ? 'bg-rose-50/20' : ''}`}>
-                        <td className="px-4 py-2 text-center text-slate-400 font-medium">{idx + 1}</td>
-                        <td className="px-4 py-2 font-mono text-[11px] text-slate-600">{s.registration_number}</td>
-                        <td className="px-4 py-2 font-medium text-slate-800">{s.student_name}</td>
+                  <tbody className="divide-y divide-border">
+                    {studentRows.map((s: any, idx: any) => (<tr key={idx} className={`hover:bg-surface-hover transition-colors ${s.status !== 'Present' ? 'bg-primary-soft/40' : ''}`}>
+                        <td className="px-4 py-2 text-center text-fg-subtle font-medium tabular-nums">{idx + 1}</td>
+                        <td className="px-4 py-2 font-mono text-[11px] text-fg-muted tabular-nums">{s.registration_number}</td>
+                        <td className="px-4 py-2 font-medium text-fg">{s.student_name}</td>
                         <td className="px-4 py-2"><StatusBadge status={s.status}/></td>
                         <td className="px-4 py-2 text-right">
                           <StatusToggle value={s.status} onChange={(st: any) => updateStatus(idx, st)}/>
@@ -438,32 +438,32 @@ const AttendanceRecordPage = () => {
         </>)}
 
       {tab === 'sheet' && (<>
-          <div className="bg-white border border-slate-200 rounded-xl p-3.5 shadow-2xs flex flex-wrap items-center justify-between gap-3">
-            <button onClick={handleDownloadTemplate} disabled={!canProceed} className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white border border-slate-200 text-slate-700 rounded-lg text-xs font-medium hover:bg-slate-50 disabled:opacity-50">
+          <div className="magic-card p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <button onClick={handleDownloadTemplate} disabled={!canProceed} className="magic-btn-secondary text-xs disabled:opacity-50">
               <FiDownload className="text-xs text-primary"/>
               <span>Sample Template (.xlsx)</span>
             </button>
 
             <div className="flex items-center gap-2">
-              <label className="px-3.5 py-1.5 bg-primary hover:bg-primary-dark text-white rounded-lg text-xs font-medium transition-colors cursor-pointer inline-flex items-center gap-1.5">
-                <FiUploadCloud className="text-xs"/>
+              <label className="magic-btn-secondary text-xs cursor-pointer">
+                <FiUploadCloud className="text-xs text-primary"/>
                 <span>{uploading ? 'Parsing...' : 'Upload XLSX Sheet'}</span>
                 <input type="file" ref={fileInputRef} onChange={(e: any) => e.target.files?.[0] && processFile(e.target.files[0])} accept=".xlsx,.xls,.csv" className="hidden"/>
               </label>
 
-              <button onClick={handleSaveSheet} disabled={sheetSaving || !canProceed || parsedRecords.length === 0} className="inline-flex items-center gap-1 px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-medium disabled:opacity-50 transition-colors">
+              <button onClick={handleSaveSheet} disabled={sheetSaving || !canProceed || parsedRecords.length === 0} className="magic-btn-primary text-xs disabled:opacity-50">
                 <FiSave className="text-xs"/>
                 <span>{sheetSaving ? 'Saving...' : 'Save Records'}</span>
               </button>
             </div>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
-            {parsedRecords.length === 0 ? (<div className="w-full py-12 text-center text-xs text-slate-400">
+          <div className="magic-card overflow-hidden">
+            {parsedRecords.length === 0 ? (<div className="w-full py-12 text-center text-xs text-fg-muted">
                 {__t("Select class & period → Download template → Fill statuses → Upload here.")}</div>) : (<div className="w-full overflow-x-auto">
                 <table className="w-full border-collapse text-left text-xs">
                   <thead>
-                    <tr className="bg-slate-50 border-b border-slate-200 text-[10px] font-semibold text-slate-500 uppercase">
+                    <tr className="bg-surface-muted border-b border-border text-[10px] font-semibold text-fg-subtle uppercase tracking-wider">
                       <th className="px-4 py-2.5 w-10 text-center">#</th>
                       <th className="px-4 py-2.5">{__t("Reg. Number")}</th>
                       <th className="px-4 py-2.5">{__t("Student Name")}</th>
@@ -471,11 +471,11 @@ const AttendanceRecordPage = () => {
                       <th className="px-4 py-2.5 text-right">{__t("Change")}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {parsedRecords.map((item: any, idx: any) => (<tr key={idx} className="hover:bg-slate-50/50">
-                        <td className="px-4 py-2 text-center text-slate-400 font-medium">{idx + 1}</td>
-                        <td className="px-4 py-2 font-mono text-[11px] text-slate-600">{item.registration_number}</td>
-                        <td className="px-4 py-2 font-medium text-slate-800">{item.student_name}</td>
+                  <tbody className="divide-y divide-border">
+                    {parsedRecords.map((item: any, idx: any) => (<tr key={idx} className="hover:bg-surface-hover transition-colors">
+                        <td className="px-4 py-2 text-center text-fg-subtle font-medium tabular-nums">{idx + 1}</td>
+                        <td className="px-4 py-2 font-mono text-[11px] text-fg-muted tabular-nums">{item.registration_number}</td>
+                        <td className="px-4 py-2 font-medium text-fg">{item.student_name}</td>
                         <td className="px-4 py-2"><StatusBadge status={item.status}/></td>
                         <td className="px-4 py-2 text-right">
                           <StatusToggle value={item.status} onChange={(st: any) => {

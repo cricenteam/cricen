@@ -69,7 +69,7 @@ export default async function TenantWebsiteMasterLayout({ children, params }: an
             }
           `,
         }}/>
-      <div className="tenant-institute-scope min-h-screen w-full flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased transition-colors">
+      <div className="tenant-institute-scope min-h-screen w-full flex flex-col bg-bg-subtle text-fg antialiased transition-colors">
         {children}
       </div>
     </TenantWebsiteProvider>);

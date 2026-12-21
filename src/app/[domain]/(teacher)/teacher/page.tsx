@@ -64,42 +64,42 @@ const TeacherHomePage = () => {
         { label: 'Evaluate Marks', sub: 'Record exam marks', icon: FiAward, href: '/teacher/marks' },
     ];
     return (<div className="w-full space-y-5">
-      <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="magic-card p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-base font-bold text-slate-800">
+          <h1 className="text-base font-semibold tracking-tight text-fg">
             {welcomeMessage()}, {profile?.name || 'Teacher'}!
           </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-fg-muted mt-0.5">
             {profile?.designation || 'Teacher'} · {profile?.email}
           </p>
         </div>
-        <span className="text-xs text-slate-400">{profile?.number}</span>
+        <span className="text-xs text-fg-subtle tabular-nums">{profile?.number}</span>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {statCards.map((card: any, idx: any) => {
             const Icon = card.icon;
-            return (<Link key={idx} href={card.link} className="bg-white border border-slate-200 rounded-xl p-4 hover:border-primary/40 transition-colors flex flex-col gap-2">
+            return (<Link key={idx} href={card.link} className="magic-card p-4 flex flex-col gap-2">
               <Icon className="text-primary text-sm"/>
-              <span className="text-xl font-bold text-slate-800">{card.value}</span>
-              <span className="text-xs text-slate-500 font-medium">{card.title}</span>
+              <span className="text-xl font-semibold tracking-tight text-fg tabular-nums">{card.value}</span>
+              <span className="text-xs text-fg-muted font-medium">{card.title}</span>
             </Link>);
         })}
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-xl p-4">
-        <h2 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+      <div className="magic-card p-4">
+        <h2 className="text-xs font-semibold text-fg-subtle uppercase tracking-wider mb-3 flex items-center gap-1.5">
           <FiActivity className="text-primary"/> {__t("Quick Access")}</h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           {shortcuts.map((s: any, idx: any) => {
             const Icon = s.icon;
-            return (<Link key={idx} href={s.href} className="flex items-center gap-3 p-3 border border-slate-200 rounded-lg hover:border-primary/40 hover:bg-slate-50 transition-colors">
-                <div className="p-2 bg-primary/5 rounded-lg text-primary">
+            return (<Link key={idx} href={s.href} className="flex items-center gap-3 p-3 border border-border rounded-lg hover:border-primary-border hover:bg-surface-hover transition-colors">
+                <div className="p-2 bg-primary-soft rounded-lg text-primary">
                   <Icon className="text-sm"/>
                 </div>
                 <div>
-                  <p className="text-xs font-semibold text-slate-800">{s.label}</p>
-                  <p className="text-[10px] text-slate-400">{s.sub}</p>
+                  <p className="text-xs font-semibold text-fg">{s.label}</p>
+                  <p className="text-[10px] text-fg-subtle">{s.sub}</p>
                 </div>
               </Link>);
         })}

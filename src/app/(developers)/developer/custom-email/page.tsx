@@ -177,16 +177,16 @@ export default function CustomEmailPage() {
   }, [emails, searchQuery]);
 
   return (
-    <div className="w-full space-y-4 text-xs text-slate-800 dark:text-slate-200">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs">
+    <div className="w-full space-y-4 text-xs text-fg">
+      <div className="magic-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+          <div className="p-2 rounded-lg bg-surface-muted border border-border text-fg">
             <FiMail className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-xl sm:text-2xl font-medium text-slate-900 dark:text-white tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-medium text-fg tracking-tight">
               {t("Custom Email")}</h1>
-            <p className="text-xs font-normal text-slate-500 dark:text-slate-400">
+            <p className="text-xs font-normal text-fg-muted">
               {t("Send direct emails to any recipient via Brevo mailer with attachments and store sent history in database.")}</p>
           </div>
         </div>
@@ -195,23 +195,23 @@ export default function CustomEmailPage() {
           type="button"
           onClick={fetchCustomEmails}
           disabled={loading}
-          className="px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-normal cursor-pointer flex items-center gap-1.5 self-start sm:self-auto"
+          className="magic-btn-secondary px-3 py-1.5 text-xs cursor-pointer flex items-center gap-1.5 self-start sm:self-auto"
         >
           <FiRefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           {t("Refresh")}</button>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5 border-b border-slate-200 dark:border-slate-800 pb-2">
+      <div className="flex flex-wrap items-center gap-1.5 border-b border-border pb-2">
         {EMAIL_MODULE_TABS.map((tab) => {
           const isActive = tab.key === 'custom-email';
           return (
             <Link
               key={tab.href}
               href={tab.href}
-              className={`px-3 py-1.5 rounded text-xs font-medium transition-colors ${
+              className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
                 isActive
-                  ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                  : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  ? 'bg-primary text-light'
+                  : 'text-fg-muted hover:bg-surface-hover hover:text-fg'
               }`}
             >
               {tab.label}
@@ -222,10 +222,10 @@ export default function CustomEmailPage() {
 
       {notice && (
         <div
-          className={`flex items-center justify-between gap-2 px-4 py-2.5 rounded border text-xs font-normal ${
+          className={`flex items-center justify-between gap-2 px-4 py-2.5 rounded-lg border text-xs font-normal ${
             notice.type === 'success'
-              ? 'bg-primary/10 border-primary/25 text-primary dark:bg-primary/90 dark:border-primary dark:text-primary/80'
-              : 'bg-secondary/10 border-secondary/25 text-secondary dark:bg-secondary/90 dark:border-secondary dark:text-secondary/80'
+              ? 'bg-secondary-soft border-secondary-border text-secondary'
+              : 'bg-primary-soft border-primary-border text-primary'
           }`}
         >
           <div className="flex items-center gap-2">
@@ -239,7 +239,7 @@ export default function CustomEmailPage() {
           <button
             type="button"
             onClick={() => setNotice(null)}
-            className="text-slate-500 hover:text-slate-700 dark:text-slate-400 cursor-pointer"
+            className="text-fg-muted hover:text-fg cursor-pointer"
           >
             <FiX className="w-3.5 h-3.5" />
           </button>
@@ -249,60 +249,60 @@ export default function CustomEmailPage() {
       {canCreate && (
         <form
           onSubmit={handleSend}
-          className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-xs space-y-4"
+          className="magic-card p-4 space-y-4"
         >
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
-            <h2 className="text-sm font-medium text-slate-900 dark:text-white">
+          <div className="flex items-center justify-between border-b border-border pb-2.5">
+            <h2 className="text-sm font-medium text-fg">
               Compose Custom Email (Brevo Mailer)
             </h2>
-            <span className="text-[11px] text-slate-500 dark:text-slate-400">
+            <span className="text-[11px] text-fg-muted">
               {t("Separate multiple recipient emails with commas")}</span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+              <label className="block text-xs font-medium text-fg-muted">
                 {t("To")}{" *"}</label>
               <input
                 type="text"
                 required
                 value={toEmail}
                 onChange={(e) => setToEmail(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"
+                className="input-style px-3 py-2 text-xs"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+              <label className="block text-xs font-medium text-fg-muted">
                 {t("Subject")}{" *"}</label>
               <input
                 type="text"
                 required
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
-                className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"
+                className="input-style px-3 py-2 text-xs"
               />
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+            <label className="block text-xs font-medium text-fg-muted">
               {t("Description")}{" *"}</label>
             <textarea
               rows={6}
               required
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full px-3 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800 resize-y"
+              className="input-style px-3 py-2 text-xs resize-y"
             />
           </div>
 
           <div className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+              <label className="block text-xs font-medium text-fg-muted">
                 Attachments (Optional, max 5 files / 10 MB total)
               </label>
-              <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 cursor-pointer">
+              <label className="magic-btn-secondary px-3 py-1.5 text-xs cursor-pointer">
                 <FiPaperclip className="w-3.5 h-3.5" />
                 <span>{t("Select Files")}</span>
                 <input
@@ -320,19 +320,19 @@ export default function CustomEmailPage() {
                 {attachments.map((file, idx) => (
                   <div
                     key={`${file.name}-${idx}`}
-                    className="inline-flex items-center gap-2 px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-xs"
+                    className="magic-pill text-xs text-fg"
                   >
-                    <FiPaperclip className="w-3 h-3 text-slate-400 shrink-0" />
-                    <span className="truncate max-w-[200px] text-slate-800 dark:text-slate-200">
+                    <FiPaperclip className="w-3 h-3 text-fg-subtle shrink-0" />
+                    <span className="truncate max-w-[200px] text-fg">
                       {file.name}
                     </span>
-                    <span className="text-[10px] text-slate-400">
+                    <span className="text-[10px] text-fg-subtle tabular-nums">
                       ({formatBytes(file.size)})
                     </span>
                     <button
                       type="button"
                       onClick={() => handleRemoveAttachment(idx)}
-                      className="text-slate-400 hover:text-secondary cursor-pointer"
+                      className="text-fg-subtle hover:text-primary cursor-pointer"
                     >
                       <FiX className="w-3.5 h-3.5" />
                     </button>
@@ -342,11 +342,11 @@ export default function CustomEmailPage() {
             )}
           </div>
 
-          <div className="flex items-center justify-end pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center justify-end pt-2 border-t border-border">
             <button
               type="submit"
               disabled={sending || !toEmail.trim() || !subject.trim() || !description.trim()}
-              className="px-4 py-2 rounded bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 text-xs font-medium cursor-pointer flex items-center gap-1.5"
+              className="magic-btn-primary px-4 py-2 text-xs cursor-pointer disabled:opacity-50"
             >
               <FiSend className="w-3.5 h-3.5" />
               <span>{sending ? 'Sending...' : 'Send Email'}</span>
@@ -355,19 +355,19 @@ export default function CustomEmailPage() {
         </form>
       )}
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded shadow-xs overflow-hidden">
-        <div className="p-3 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50 dark:bg-slate-800/20">
-          <div className="font-medium text-slate-900 dark:text-white">
+      <div className="magic-card overflow-hidden">
+        <div className="p-3 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-bg-subtle">
+          <div className="font-medium text-fg tabular-nums">
             Sent Custom Emails ({filteredEmails.length})
           </div>
           <div className="relative w-full sm:w-72">
-            <FiSearch className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <FiSearch className="w-3.5 h-3.5 text-fg-subtle absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               aria-label={t("Search sent custom emails")}
-              className="w-full pl-8 pr-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800"
+              className="input-style pl-8 pr-3 py-1.5 text-xs"
             />
           </div>
         </div>
@@ -375,7 +375,7 @@ export default function CustomEmailPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase font-medium text-[10px]">
+              <tr className="border-b border-border text-fg-subtle uppercase font-medium text-[10px]">
                 <th className="px-4 py-2.5 whitespace-nowrap">{t("To")}</th>
                 <th className="px-4 py-2.5">{t("Subject & Description")}</th>
                 <th className="px-4 py-2.5 whitespace-nowrap">{t("Attachments")}</th>
@@ -384,7 +384,7 @@ export default function CustomEmailPage() {
                 <th className="px-4 py-2.5 text-right whitespace-nowrap">{t("Actions")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            <tbody className="divide-y divide-border">
               {loading ? (
                 <tr>
                   <td colSpan={6}>
@@ -393,7 +393,7 @@ export default function CustomEmailPage() {
                 </tr>
               ) : filteredEmails.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-10 text-center text-slate-400">
+                  <td colSpan={6} className="py-10 text-center text-fg-subtle">
                     {t("No custom emails sent yet.")}</td>
                 </tr>
               ) : (
@@ -403,28 +403,28 @@ export default function CustomEmailPage() {
                   const isSim = statusLower === 'simulated';
                   const attList = Array.isArray(item.attachments) ? item.attachments : [];
                   return (
-                    <tr key={item.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/30">
-                      <td className="px-4 py-2.5 font-mono text-slate-800 dark:text-slate-200 whitespace-nowrap">
+                    <tr key={item.id} className="hover:bg-surface-hover transition-colors">
+                      <td className="px-4 py-2.5 font-mono text-fg whitespace-nowrap">
                         {item.to_email}
                       </td>
                       <td className="px-4 py-2.5 max-w-md">
-                        <div className="font-medium text-slate-900 dark:text-white truncate">
+                        <div className="font-medium text-fg truncate">
                           {item.subject}
                         </div>
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                        <div className="text-[11px] text-fg-muted truncate">
                           {item.description}
                         </div>
                       </td>
                       <td className="px-4 py-2.5">
                         {attList.length === 0 ? (
-                          <span className="text-slate-400">—</span>
+                          <span className="text-fg-subtle">—</span>
                         ) : (
                           <div className="flex flex-wrap gap-1.5">
                             {attList.map((att: any) => (
                               <a
                                 key={att.index}
                                 href={`/api/developer/custom-email?downloadAttachment=1&emailId=${item.id}&index=${att.index}`}
-                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[11px] text-slate-700 dark:text-slate-300 hover:underline"
+                                className="magic-pill text-[11px] text-fg hover:underline"
                               >
                                 <FiDownload className="w-3 h-3 shrink-0" />
                                 <span className="truncate max-w-[120px]">{att.name}</span>
@@ -435,18 +435,18 @@ export default function CustomEmailPage() {
                       </td>
                       <td className="px-4 py-2.5 whitespace-nowrap">
                         <span
-                          className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium border ${
+                          className={`magic-pill text-[10px] font-medium ${
                             isSuccess
-                              ? 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/90 dark:text-primary/80 dark:border-primary'
+                              ? 'magic-pill-secondary'
                               : isSim
-                              ? 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary/80 dark:border-secondary'
-                              : 'bg-secondary/10 text-secondary border-secondary/25 dark:bg-secondary/90 dark:text-secondary/80 dark:border-secondary'
+                              ? ''
+                              : 'magic-pill-primary'
                           }`}
                         >
                           {item.status}
                         </span>
                       </td>
-                      <td className="px-4 py-2.5 whitespace-nowrap text-[11px] text-slate-500 dark:text-slate-400">
+                      <td className="px-4 py-2.5 whitespace-nowrap text-[11px] text-fg-muted tabular-nums">
                         {item.created_at ? new Date(item.created_at).toLocaleString() : '—'}
                       </td>
                       <td className="px-4 py-2.5 text-right whitespace-nowrap">
@@ -454,7 +454,7 @@ export default function CustomEmailPage() {
                           <button
                             type="button"
                             onClick={() => setSelectedEmail(item)}
-                            className="inline-flex items-center gap-1 text-slate-700 dark:text-slate-300 hover:underline cursor-pointer"
+                            className="inline-flex items-center gap-1 text-fg-muted hover:text-fg hover:underline cursor-pointer"
                           >
                             <FiEye className="w-3.5 h-3.5" />
                             <span>{t("View")}</span>
@@ -464,7 +464,7 @@ export default function CustomEmailPage() {
                               type="button"
                               disabled={deletingId === item.id}
                               onClick={() => handleDelete(item.id)}
-                              className="inline-flex items-center gap-1 text-secondary hover:text-secondary cursor-pointer disabled:opacity-50"
+                              className="inline-flex items-center gap-1 text-primary hover:underline cursor-pointer disabled:opacity-50"
                             >
                               <FiTrash2 className="w-3.5 h-3.5" />
                               <span>{t("Delete")}</span>
@@ -482,43 +482,43 @@ export default function CustomEmailPage() {
       </div>
 
       {selectedEmail && (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded w-full p-5 space-y-4 shadow-xs">
-            <div className="flex items-start justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
+        <div className="magic-card w-full p-5 space-y-4">
+            <div className="flex items-start justify-between gap-3 border-b border-border pb-3">
               <div className="space-y-1">
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                <h3 className="text-sm font-semibold text-fg">
                   {selectedEmail.subject}
                 </h3>
-                <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                <p className="text-[11px] font-mono text-fg-muted">
                   {t("To")}{":"}{' '}{selectedEmail.to_email}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedEmail(null)}
-                className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                className="text-fg-subtle hover:text-fg cursor-pointer"
               >
                 <FiX className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-3 rounded bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200 whitespace-pre-wrap max-h-64 overflow-y-auto">
+            <div className="p-3 rounded-md bg-bg-subtle border border-border text-xs text-fg whitespace-pre-wrap max-h-64 overflow-y-auto">
               {selectedEmail.description}
             </div>
 
             {Array.isArray(selectedEmail.attachments) && selectedEmail.attachments.length > 0 && (
               <div className="space-y-1.5">
-                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block">
+                <span className="text-[11px] font-medium text-fg-muted block">
                   {t("Attachments")}</span>
                 <div className="flex flex-wrap gap-2">
                   {selectedEmail.attachments.map((att: any) => (
                     <a
                       key={att.index}
                       href={`/api/developer/custom-email?downloadAttachment=1&emailId=${selectedEmail.id}&index=${att.index}`}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-700 dark:text-slate-200 hover:underline"
+                      className="magic-pill text-xs text-fg hover:underline"
                     >
                       <FiDownload className="w-3.5 h-3.5" />
                       <span>{att.name}</span>
-                      <span className="text-[10px] text-slate-400">
+                      <span className="text-[10px] text-fg-subtle tabular-nums">
                         ({formatBytes(Number(att.size || 0))})
                       </span>
                     </a>
@@ -528,12 +528,12 @@ export default function CustomEmailPage() {
             )}
 
             {selectedEmail.failure_reason && (
-              <div className="p-2.5 rounded bg-secondary/10 dark:bg-secondary/90 border border-secondary/25 dark:border-secondary text-secondary dark:text-secondary/80 text-[11px]">
+              <div className="p-2.5 rounded-md bg-primary-soft border border-primary-border text-primary text-[11px]">
                 {t("Error")}{":"}{' '}{selectedEmail.failure_reason}
               </div>
             )}
 
-            <div className="flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <div className="flex items-center justify-between text-[11px] text-fg-subtle pt-2 border-t border-border tabular-nums">
               <span>{t("Status")}{":"}{' '}{selectedEmail.status}</span>
               <span>
                 {selectedEmail.created_at

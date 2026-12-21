@@ -27,7 +27,7 @@ const DEFAULT_ACADEMIC_CONFIG = {
 };
 const TiptapEditor = dynamic(() => import('src/component/website/ui/TiptapEditor'), {
     ssr: false,
-    loading: () => (<div className="w-full h-44 border border-slate-200 dark:border-slate-700 rounded-lg flex items-center justify-center bg-slate-50 dark:bg-slate-800 text-xs text-slate-400">
+    loading: () => (<div className="w-full h-44 border border-border rounded-lg flex items-center justify-center bg-bg-subtle bg-surface-hover text-xs text-fg-subtle">
       Loading Tiptap Rich Text Editor...
     </div>)
 });
@@ -122,7 +122,7 @@ function CircularUpdateContent() {
         if (showLoader)
             setLoading(true);
         try {
-            const res = await fetch(`${apiBase}/staff/panel/admissions`);
+            const res = await fetch(`${apiBase}/staff-panel/admissions`);
             if (!res.ok) {
                 throw new Error(`Server returned ${res.status}`);
             }
@@ -164,7 +164,7 @@ function CircularUpdateContent() {
         let isMounted = true;
         (async () => {
             try {
-                const res = await fetch(`${apiBase}/staff/panel/admissions`);
+                const res = await fetch(`${apiBase}/staff-panel/admissions`);
                 if (!res.ok)
                     return;
                 const data = await res.json();
@@ -326,7 +326,7 @@ function CircularUpdateContent() {
                 description: form.description ? form.description.trim() : null,
                 exam_subjects: form.selection_method === 'exam' ? form.exam_subjects.filter((s: any) => s.title && s.title.trim()) : []
             };
-            const res = await fetch(`${apiBase}/staff/panel/admissions`, {
+            const res = await fetch(`${apiBase}/staff-panel/admissions`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json'
@@ -363,11 +363,11 @@ function CircularUpdateContent() {
       </div>;
     }
     return <div className="w-full space-y-5">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-surface border border-border rounded p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex-1 max-w-lg space-y-1">
-          <label className="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400 tracking-wider">
+          <label className="text-[11px] font-bold uppercase text-fg-subtle tracking-wider">
             {t("Select Circular to Update")}</label>
-          <select value={selectedId} onChange={(e: any) => handleSelectCircular(e.target.value)} className="w-full text-xs font-medium px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer">
+          <select value={selectedId} onChange={(e: any) => handleSelectCircular(e.target.value)} className="w-full text-xs font-medium px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:border-primary cursor-pointer">
             {circulars.length === 0 ? <option value="">{t("No circulars found")}</option> : circulars.map((c: any) => <option key={c.id} value={c.id}>
                   {c.title} {"("}{t("ID: #")}{c.id}) — {c.status?.toUpperCase()}
                 </option>)}
@@ -375,7 +375,7 @@ function CircularUpdateContent() {
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          <Link href={tenantUrl('/staff-panel/admission-circulars')} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+          <Link href={tenantUrl('/staff-panel/admission-circulars')} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium border border-border text-fg-muted hover:bg-bg-subtle hover:bg-surface-hover transition">
             {t("Circulars List")}</Link>
 
           {selectedId && <>
@@ -389,49 +389,49 @@ function CircularUpdateContent() {
       </div>
 
       {selectedCircular && <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
-            <span className="text-[10px] uppercase font-bold text-slate-400">{t("Total Applicants")}</span>
-            <div className="text-xl font-bold text-slate-900 dark:text-white mt-0.5">
+          <div className="bg-surface border border-border rounded p-3">
+            <span className="text-[10px] uppercase font-bold text-fg-subtle">{t("Total Applicants")}</span>
+            <div className="text-xl font-bold text-fg mt-0.5">
               {selectedCircular.total_applicants || 0}
             </div>
-            <span className="text-[10px] text-slate-500">{t("Capacity")}{":"}{' '}{selectedCircular.capacity || 100} {t("seats")}</span>
+            <span className="text-[10px] text-fg-subtle">{t("Capacity")}{":"}{' '}{selectedCircular.capacity || 100} {t("seats")}</span>
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
+          <div className="bg-surface border border-border rounded p-3">
             <span className="text-[10px] uppercase font-bold text-primary dark:text-primary-light">{t("Pending Review")}</span>
             <div className="text-xl font-bold text-primary dark:text-primary-light mt-0.5">
               {selectedCircular.pending_applicants || 0}
             </div>
-            <span className="text-[10px] text-slate-500">{t("Awaiting evaluation")}</span>
+            <span className="text-[10px] text-fg-subtle">{t("Awaiting evaluation")}</span>
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
+          <div className="bg-surface border border-border rounded p-3">
             <span className="text-[10px] uppercase font-bold text-secondary dark:text-secondary-light">{t("Selected / Merit")}</span>
             <div className="text-xl font-bold text-secondary dark:text-secondary-light mt-0.5">
               {selectedCircular.selected_applicants || 0}
             </div>
-            <span className="text-[10px] text-slate-500">{t("Eligible for admission")}</span>
+            <span className="text-[10px] text-fg-subtle">{t("Eligible for admission")}</span>
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 shadow-2xs">
+          <div className="bg-surface border border-border rounded p-3">
             <span className="text-[10px] uppercase font-bold text-primary">{t("Enrolled Students")}</span>
             <div className="text-xl font-bold text-primary mt-0.5">
               {selectedCircular.enrolled_applicants || 0}
             </div>
-            <span className="text-[10px] text-slate-500">{t("Completed admission")}</span>
+            <span className="text-[10px] text-fg-subtle">{t("Completed admission")}</span>
           </div>
         </div>}
 
-      <form onSubmit={handleSubmit} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 shadow-2xs space-y-6">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+      <form onSubmit={handleSubmit} className="bg-surface border border-border rounded p-5 space-y-6">
+        <div className="flex items-center justify-between pb-3 border-b border-border">
           <div>
-            <h2 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <h2 className="text-sm font-bold text-fg flex items-center gap-2">
               {t("Circular Configuration & Criteria")}</h2>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-[11px] text-fg-subtle mt-0.5">
               {t("Update intake circular details, application deadline, fees, and age requirements.")}</p>
           </div>
 
-          {permissions?.canEdit !== false && (<button type="submit" disabled={saving || !selectedId} className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded text-xs font-semibold bg-primary hover:bg-primary-dark text-white transition shadow-2xs disabled:opacity-50 cursor-pointer min-w-[140px]">
+          {permissions?.canEdit !== false && (<button type="submit" disabled={saving || !selectedId} className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded text-xs font-semibold bg-primary hover:bg-primary-dark text-light transition disabled:opacity-50 cursor-pointer min-w-[140px]">
             {saving ? <div className="loader loader-sm loader-white"/> : <>
                 <span>{t("Save Circular Updates")}</span>
               </>}
@@ -439,19 +439,19 @@ function CircularUpdateContent() {
         </div>
 
         <div className="space-y-4">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">{t("1. Core Information")}</h3>
+          <h3 className="text-xs font-bold uppercase tracking-wider text-fg-subtle">{t("1. Core Information")}</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <div className="md:col-span-2 space-y-1">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              <label className="text-xs font-medium text-fg-muted">
                 {t("Circular Title")}{' '}<span className="text-primary">*</span>
               </label>
-              <input type="text" name="title" value={form.title} onChange={handleChange} required className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
+              <input type="text" name="title" value={form.title} onChange={handleChange} required className="w-full text-xs px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:border-primary"/>
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              <label className="text-xs font-medium text-fg-muted">
                 {t("Selection Method")}</label>
-              <select name="selection_method" value={form.selection_method} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer">
+              <select name="selection_method" value={form.selection_method} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:border-primary cursor-pointer">
                 <option value="exam">{t("Exam Based Admission")}</option>
                 <option value="merit">Merit Based (Past Grade / GPA)</option>
                 <option value="manual">{t("Manual Selection")}</option>
@@ -459,10 +459,10 @@ function CircularUpdateContent() {
             </div>
 
             {academicConfig.use_department && (<div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              <label className="text-xs font-medium text-fg-muted">
                 {t("Target")}{' '}{deptLabel} {academicConfig.require_department ? <span className="text-primary">*</span> : ''}
               </label>
-              <select name="department_id" value={form.department_id} required={Boolean(academicConfig.require_department)} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer">
+              <select name="department_id" value={form.department_id} required={Boolean(academicConfig.require_department)} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:border-primary cursor-pointer">
                 <option value="">{t("Select")}{' '}{deptLabel}</option>
                 {departments.map((d: any) => <option key={d.id} value={d.id}>
                     {d.name} {d.code ? `(${d.code})` : ''}
@@ -471,10 +471,10 @@ function CircularUpdateContent() {
             </div>)}
 
             {academicConfig.use_class && (<div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              <label className="text-xs font-medium text-fg-muted">
                 {t("Target")}{' '}{classLabel} {academicConfig.require_class ? <span className="text-primary">*</span> : ''}
               </label>
-              <select name="class_id" value={form.class_id} required={Boolean(academicConfig.require_class)} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer">
+              <select name="class_id" value={form.class_id} required={Boolean(academicConfig.require_class)} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:border-primary cursor-pointer">
                 <option value="">{t("General / All")}{' '}{classLabel}s</option>
                 {classes.map((cls: any) => <option key={cls.id} value={cls.id}>
                     {cls.name}
@@ -483,10 +483,10 @@ function CircularUpdateContent() {
             </div>)}
 
             {academicConfig.use_session && (<div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              <label className="text-xs font-medium text-fg-muted">
                 {sessionLabel} {academicConfig.require_session ? <span className="text-primary">*</span> : ''}
               </label>
-              <select name="session_id" value={form.session_id} required={Boolean(academicConfig.require_session)} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer">
+              <select name="session_id" value={form.session_id} required={Boolean(academicConfig.require_session)} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:border-primary cursor-pointer">
                 <option value="">{t("Current")}{' '}{sessionLabel}</option>
                 {sessions.map((sess: any) => <option key={sess.id} value={sess.id}>
                     {sess.name}
@@ -495,10 +495,10 @@ function CircularUpdateContent() {
             </div>)}
 
             {academicConfig.use_semester && (<div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              <label className="text-xs font-medium text-fg-muted">
                 {semesterLabel} {academicConfig.require_semester ? <span className="text-primary">*</span> : ''}
               </label>
-              <select name="semester_id" value={form.semester_id} required={Boolean(academicConfig.require_semester)} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-primary cursor-pointer">
+              <select name="semester_id" value={form.semester_id} required={Boolean(academicConfig.require_semester)} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-primary cursor-pointer">
                 <option value="">{t("All / Select")}{' '}{semesterLabel}</option>
                 {semesters.map((sem: any) => <option key={sem.id} value={sem.id}>
                     {sem.name}
@@ -507,29 +507,29 @@ function CircularUpdateContent() {
             </div>)}
 
             <div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              <label className="text-xs font-medium text-fg-muted">
                 Intake Capacity (Seats)
               </label>
-              <input type="number" name="capacity" value={form.capacity} onChange={handleChange} min="1" className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
+              <input type="number" name="capacity" value={form.capacity} onChange={handleChange} min="1" className="w-full text-xs px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:border-primary"/>
             </div>
           </div>
         </div>
 
-        <div className="space-y-4 pt-2 border-t border-slate-100 dark:border-slate-800">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">{t("2. Timeline & Dates")}</h3>
+        <div className="space-y-4 pt-2 border-t border-border">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-fg-subtle">{t("2. Timeline & Dates")}</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              <label className="text-xs font-medium text-fg-muted">
                 {t("Application Start Date")}{' '}<span className="text-primary">*</span>
               </label>
-              <input type="date" name="start_date" value={form.start_date} onChange={handleChange} required className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
+              <input type="date" name="start_date" value={form.start_date} onChange={handleChange} required className="w-full text-xs px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:border-primary"/>
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              <label className="text-xs font-medium text-fg-muted">
                 {t("Application End Date")}{' '}<span className="text-primary">*</span>
               </label>
-              <input type="date" name="end_date" value={form.end_date} onChange={handleChange} required className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
+              <input type="date" name="end_date" value={form.end_date} onChange={handleChange} required className="w-full text-xs px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:border-primary"/>
             </div>
           </div>
         </div>
@@ -544,21 +544,21 @@ function CircularUpdateContent() {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
-                <label className="block text-[10px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-[10px] font-semibold text-fg-muted mb-1">
                   {t("Previous Class Required")}{' '}<span className="text-primary">*</span>
                 </label>
-                <input type="text" name="last_class" value={form.last_class} onChange={handleChange} required={form.selection_method === 'merit'} className="w-full text-xs px-2.5 py-1.5 rounded border border-secondary/30 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
+                <input type="text" name="last_class" value={form.last_class} onChange={handleChange} required={form.selection_method === 'merit'} className="w-full text-xs px-2.5 py-1.5 rounded border border-secondary/30 bg-surface bg-surface-hover text-fg"/>
               </div>
               <div>
-                <label className="block text-[10px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-[10px] font-semibold text-fg-muted mb-1">
                   {t("Minimum GPA / Grade Required")}</label>
-                <input type="number" step="0.01" name="last_class_grade" value={form.last_class_grade} onChange={handleChange} className="w-full text-xs px-2.5 py-1.5 rounded border border-secondary/30 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
+                <input type="number" step="0.01" name="last_class_grade" value={form.last_class_grade} onChange={handleChange} className="w-full text-xs px-2.5 py-1.5 rounded border border-secondary/30 bg-surface bg-surface-hover text-fg font-mono"/>
               </div>
               <div>
-                <label className="block text-[10px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-[10px] font-semibold text-fg-muted mb-1">
                   Previous Institution (or N/A)
                 </label>
-                <input type="text" name="last_institution" value={form.last_institution} onChange={handleChange} className="w-full text-xs px-2.5 py-1.5 rounded border border-secondary/30 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
+                <input type="text" name="last_institution" value={form.last_institution} onChange={handleChange} className="w-full text-xs px-2.5 py-1.5 rounded border border-secondary/30 bg-surface bg-surface-hover text-fg"/>
               </div>
             </div>
           </div>)}
@@ -573,28 +573,28 @@ function CircularUpdateContent() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
-                <label className="block text-[10px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-[10px] font-semibold text-fg-muted mb-1">
                   {t("Exam Date & Time")}{' '}<span className="text-primary">*</span>
                 </label>
-                <input type="date" name="exam_date" value={form.exam_date} onChange={handleChange} required={form.selection_method === 'exam'} className="w-full text-xs px-2.5 py-1.5 rounded border border-primary/30 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
+                <input type="date" name="exam_date" value={form.exam_date} onChange={handleChange} required={form.selection_method === 'exam'} className="w-full text-xs px-2.5 py-1.5 rounded border border-primary/30 bg-surface bg-surface-hover text-fg font-mono"/>
               </div>
 
               <div>
-                <label className="block text-[10px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-[10px] font-semibold text-fg-muted mb-1">
                   {t("Admit Card Publish Date")}</label>
-                <input type="date" name="admit_publish_date" value={form.admit_publish_date} onChange={handleChange} className="w-full text-xs px-2.5 py-1.5 rounded border border-primary/30 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
+                <input type="date" name="admit_publish_date" value={form.admit_publish_date} onChange={handleChange} className="w-full text-xs px-2.5 py-1.5 rounded border border-primary/30 bg-surface bg-surface-hover text-fg font-mono"/>
               </div>
 
               <div>
-                <label className="block text-[10px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-[10px] font-semibold text-fg-muted mb-1">
                   {t("Exam Venue")}</label>
-                <input type="text" name="exam_venue" value={form.exam_venue} onChange={handleChange} className="w-full text-xs px-2.5 py-1.5 rounded border border-primary/30 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
+                <input type="text" name="exam_venue" value={form.exam_venue} onChange={handleChange} className="w-full text-xs px-2.5 py-1.5 rounded border border-primary/30 bg-surface bg-surface-hover text-fg"/>
               </div>
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                <span className="text-[11px] font-semibold text-fg-muted">
                   Exam Subjects (Title, Mark, Time)
                 </span>
                 <button type="button" onClick={addSubjectRow} className="text-[11px] font-medium text-primary hover:underline cursor-pointer">
@@ -603,62 +603,62 @@ function CircularUpdateContent() {
 
               <div className="space-y-2">
                 {form.exam_subjects.map((sub: any, idx: any) => (<div key={idx} className="flex items-center gap-2">
-                    <input type="text" value={sub.title} onChange={(e: any) => updateSubjectRow(idx, 'title', e.target.value)} className="flex-2 text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium"/>
-                    <input type="number" value={sub.mark} onChange={(e: any) => updateSubjectRow(idx, 'mark', e.target.value)} className="w-24 text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
-                    <input type="text" value={sub.time} onChange={(e: any) => updateSubjectRow(idx, 'time', e.target.value)} className="w-28 text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
-                    {form.exam_subjects.length > 1 && (<button type="button" onClick={() => removeSubjectRow(idx)} className="px-2 py-1 text-slate-400 hover:text-primary rounded text-xs transition cursor-pointer" title={t("Remove subject")}>
+                    <input type="text" value={sub.title} onChange={(e: any) => updateSubjectRow(idx, 'title', e.target.value)} className="flex-2 text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg font-medium"/>
+                    <input type="number" value={sub.mark} onChange={(e: any) => updateSubjectRow(idx, 'mark', e.target.value)} className="w-24 text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg font-mono"/>
+                    <input type="text" value={sub.time} onChange={(e: any) => updateSubjectRow(idx, 'time', e.target.value)} className="w-28 text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg"/>
+                    {form.exam_subjects.length > 1 && (<button type="button" onClick={() => removeSubjectRow(idx)} className="px-2 py-1 text-fg-subtle hover:text-primary rounded text-xs transition cursor-pointer" title={t("Remove subject")}>
                         {t("Remove")}</button>)}
                   </div>))}
               </div>
             </div>
           </div>)}
 
-        {form.selection_method === 'manual' && (<div className="p-3 bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/60 rounded-md">
-            <p className="text-xs text-slate-600 dark:text-slate-400">
-              <span className="font-semibold text-slate-800 dark:text-slate-200">{t("Manual Selection Mode")}{":"}</span> {t("No entrance exam or prior academic grade minimums required. Staff will manually review and select applicants from the applicant workstation.")}</p>
+        {form.selection_method === 'manual' && (<div className="p-3 bg-bg-subtle bg-surface-hover border border-border rounded-md">
+            <p className="text-xs text-fg-muted text-fg-subtle">
+              <span className="font-semibold text-fg">{t("Manual Selection Mode")}{":"}</span> {t("No entrance exam or prior academic grade minimums required. Staff will manually review and select applicants from the applicant workstation.")}</p>
           </div>)}
 
-        <div className="space-y-4 pt-2 border-t border-slate-100 dark:border-slate-800">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">{t("3. Age Eligibility Criteria")}</h3>
+        <div className="space-y-4 pt-2 border-t border-border">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-fg-subtle">{t("3. Age Eligibility Criteria")}</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              <label className="text-xs font-medium text-fg-muted">
                 Minimum Age (Years)
               </label>
-              <input type="number" name="min_age" value={form.min_age} onChange={handleChange} min="3" max="30" className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
-              <p className="text-[10px] text-slate-400">{t("Leave blank if no minimum age restriction.")}</p>
+              <input type="number" name="min_age" value={form.min_age} onChange={handleChange} min="3" max="30" className="w-full text-xs px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:border-primary"/>
+              <p className="text-[10px] text-fg-subtle">{t("Leave blank if no minimum age restriction.")}</p>
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              <label className="text-xs font-medium text-fg-muted">
                 Maximum Age (Years)
               </label>
-              <input type="number" name="max_age" value={form.max_age} onChange={handleChange} min="3" max="35" className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
-              <p className="text-[10px] text-slate-400">{t("Leave blank if no maximum age ceiling.")}</p>
+              <input type="number" name="max_age" value={form.max_age} onChange={handleChange} min="3" max="35" className="w-full text-xs px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:border-primary"/>
+              <p className="text-[10px] text-fg-subtle">{t("Leave blank if no maximum age ceiling.")}</p>
             </div>
           </div>
         </div>
 
-        <div className="space-y-4 pt-2 border-t border-slate-100 dark:border-slate-800">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">{t("4. Application Fee Structure")}</h3>
+        <div className="space-y-4 pt-2 border-t border-border">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-fg-subtle">{t("4. Application Fee Structure")}</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              <label className="text-xs font-medium text-fg-muted">
                 {t("Fee Title")}</label>
-              <input type="text" name="fee_title" value={form.fee_title} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary"/>
+              <input type="text" name="fee_title" value={form.fee_title} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:border-primary"/>
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              <label className="text-xs font-medium text-fg-muted">
                 {t("Fee Amount")}{' '}<span className="text-primary">*</span>
               </label>
-              <input type="number" name="fee_amount" value={form.fee_amount} onChange={handleChange} min="0" step="0.01" required className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary font-mono"/>
+              <input type="number" name="fee_amount" value={form.fee_amount} onChange={handleChange} min="0" step="0.01" required className="w-full text-xs px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:border-primary font-mono"/>
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              <label className="text-xs font-medium text-fg-muted">
                 {t("Currency")}</label>
-              <select name="fee_currency" value={form.fee_currency} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer font-mono">
+              <select name="fee_currency" value={form.fee_currency} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:border-primary cursor-pointer font-mono">
                 <option value="BDT">BDT (৳)</option>
                 <option value="USD">USD ($)</option>
                 <option value="EUR">EUR (€)</option>
@@ -667,20 +667,20 @@ function CircularUpdateContent() {
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              <label className="text-xs font-medium text-fg-muted">
                 {t("Late Submission Fee")}</label>
-              <input type="number" name="late_fee" value={form.late_fee} onChange={handleChange} min="0" step="0.01" className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary font-mono"/>
+              <input type="number" name="late_fee" value={form.late_fee} onChange={handleChange} min="0" step="0.01" className="w-full text-xs px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:border-primary font-mono"/>
             </div>
           </div>
         </div>
 
-        <div className="space-y-4 pt-2 border-t border-slate-100 dark:border-slate-800">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">{t("5. Status & Visibility")}</h3>
+        <div className="space-y-4 pt-2 border-t border-border">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-fg-subtle">{t("5. Status & Visibility")}</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              <label className="text-xs font-medium text-fg-muted">
                 {t("Intake Status")}</label>
-              <select name="status" value={form.status} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-primary cursor-pointer">
+              <select name="status" value={form.status} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:border-primary cursor-pointer">
                 <option value="open">Open (Accepting Applications)</option>
                 <option value="upcoming">{t("Upcoming")}</option>
                 <option value="closed">Closed (Intake Ended)</option>
@@ -689,29 +689,29 @@ function CircularUpdateContent() {
             </div>
 
             <div className="flex items-center space-x-2 pt-6">
-              <input type="checkbox" id="is_published" name="is_published" checked={form.is_published} onChange={handleChange} className="w-4 h-4 rounded accent-primary border-slate-300 dark:border-slate-700 cursor-pointer"/>
-              <label htmlFor="is_published" className="text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
+              <input type="checkbox" id="is_published" name="is_published" checked={form.is_published} onChange={handleChange} className="w-4 h-4 rounded accent-primary border-border cursor-pointer"/>
+              <label htmlFor="is_published" className="text-xs font-medium text-fg-muted cursor-pointer">
                 Publish on Public Website (Visible to applicants)
               </label>
             </div>
           </div>
         </div>
 
-        <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+        <div className="space-y-2 pt-2 border-t border-border">
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-fg-subtle">
               6. Guidelines, Instructions &amp; Syllabus (Tiptap Rich Text Editor)
             </h3>
-            <span className="text-[10px] text-slate-400 font-medium">{t("Powered by Tiptap Editor")}</span>
+            <span className="text-[10px] text-fg-subtle font-medium">{t("Powered by Tiptap Editor")}</span>
           </div>
           <TiptapEditor value={form.description} onChange={(val: any) => setForm((prev: any) => ({ ...prev, description: val }))} minHeight="220px"/>
         </div>
 
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
-          <Link href={tenantUrl('/staff-panel/admission-circulars')} className="px-4 py-2 rounded text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+        <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
+          <Link href={tenantUrl('/staff-panel/admission-circulars')} className="px-4 py-2 rounded text-xs font-medium border border-border text-fg-muted hover:bg-bg-subtle hover:bg-surface-hover transition">
             {t("Cancel")}</Link>
 
-          {permissions?.canEdit !== false && (<button type="submit" disabled={saving || !selectedId} className="inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded text-xs font-bold bg-primary hover:bg-primary-dark text-white transition shadow-sm disabled:opacity-50 cursor-pointer min-w-[140px]">
+          {permissions?.canEdit !== false && (<button type="submit" disabled={saving || !selectedId} className="inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded text-xs font-bold bg-primary hover:bg-primary-dark text-light transition disabled:opacity-50 cursor-pointer min-w-[140px]">
             {saving ? <div className="loader loader-sm loader-white"/> : <>
                 <span>{t("Save Circular Updates")}</span>
               </>}

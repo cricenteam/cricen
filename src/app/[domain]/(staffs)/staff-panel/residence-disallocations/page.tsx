@@ -25,7 +25,7 @@ export default function ResidenceDisallocationsPage() {
 
   const fetchHalls = useCallback(async () => {
     try {
-      const res = await fetch(getApiEndpoint('/staff/panel/residence/halls'));
+      const res = await fetch(getApiEndpoint('staff-panel/residence/halls'));
       const data = await res.json();
       if (res.ok && data.success) {
         setHalls(data.payload?.halls || []);
@@ -42,7 +42,7 @@ export default function ResidenceDisallocationsPage() {
       params.set('status', activeTab === 'active' ? 'active' : 'vacated');
       if (selectedHall) params.set('hall_id', selectedHall);
       if (appliedSearch.trim()) params.set('search', appliedSearch.trim());
-      const res = await fetch(getApiEndpoint(`/staff/panel/residence/allocations?${params.toString()}`));
+      const res = await fetch(getApiEndpoint(`staff-panel/residence/allocations?${params.toString()}`));
       const data = await res.json();
       if (!res.ok || !data.success) {
         throw new Error(data.error || 'Failed to fetch records.');
@@ -71,7 +71,7 @@ export default function ResidenceDisallocationsPage() {
     if (!selectedAlloc) return;
     try {
       setIsSubmitting(true);
-      const res = await fetch(getApiEndpoint('/staff/panel/residence/allocations'), {
+      const res = await fetch(getApiEndpoint('staff-panel/residence/allocations'), {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -97,31 +97,31 @@ export default function ResidenceDisallocationsPage() {
 
   return (
     <div className="w-full space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+          <h1 className="text-xl font-bold text-fg tracking-tight">
             {t("Hall Clearance & Disallocation Desk")}</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-fg-subtle">
             {t("Process student checkout, vacate assigned hall beds, release room seats, and audit historical disallocations.")}</p>
         </div>
 
         <button
           onClick={fetchRecords}
           disabled={loading}
-          className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium cursor-pointer transition flex items-center gap-1.5 self-start sm:self-auto"
+          className="px-3 py-1.5 rounded border border-border hover:bg-bg-subtle hover:bg-surface-hover text-fg-muted text-xs font-medium cursor-pointer transition flex items-center gap-1.5 self-start sm:self-auto"
         >
           <FiRefreshCw className="w-3.5 h-3.5" /> {t("Refresh")}</button>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 shadow-2xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+      <div className="bg-surface border border-border rounded-lg p-4 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
           <div className="flex items-center gap-1.5 text-xs">
             <button
               onClick={() => setActiveTab('active')}
               className={`px-3 py-1.5 rounded-full font-medium transition cursor-pointer text-xs ${
                 activeTab === 'active'
-                  ? 'bg-primary text-white font-bold'
-                  : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                  ? 'bg-primary text-light font-bold'
+                  : 'text-fg-muted hover:bg-surface-muted hover:bg-surface-hover'
               }`}
             >
               Active Residents (Ready for Clearance)
@@ -130,8 +130,8 @@ export default function ResidenceDisallocationsPage() {
               onClick={() => setActiveTab('history')}
               className={`px-3 py-1.5 rounded-full font-medium transition cursor-pointer text-xs ${
                 activeTab === 'history'
-                  ? 'bg-primary text-white font-bold'
-                  : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                  ? 'bg-primary text-light font-bold'
+                  : 'text-fg-muted hover:bg-surface-muted hover:bg-surface-hover'
               }`}
             >
               {t("Vacated / Disallocated Archive")}</button>
@@ -147,7 +147,7 @@ export default function ResidenceDisallocationsPage() {
             <select
               value={selectedHall}
               onChange={(e) => setSelectedHall(e.target.value)}
-              className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer outline-none"
+              className="text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg-muted text-fg cursor-pointer outline-none"
             >
               <option value="">{t("All Halls")}</option>
               {halls.map((h: any) => (
@@ -164,11 +164,11 @@ export default function ResidenceDisallocationsPage() {
                   setSearchTerm(e.target.value);
                   if (!e.target.value.trim() && appliedSearch) setAppliedSearch('');
                 }}
-                className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary"
+                className="w-full text-xs px-3 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg outline-none focus:border-primary"
               />
               <button
                 type="submit"
-                className="px-3 py-1.5 bg-primary hover:bg-primary-dark text-white rounded text-xs font-medium cursor-pointer"
+                className="px-3 py-1.5 bg-primary hover:bg-primary-dark text-light rounded text-xs font-medium cursor-pointer"
               >
                 {t("Filter")}</button>
             </div>
@@ -176,37 +176,37 @@ export default function ResidenceDisallocationsPage() {
         </div>
 
         {selectedAlloc && (
-          <div className="bg-white dark:bg-slate-900 border-2 border-secondary/40 rounded-lg p-4 shadow-sm space-y-3">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
+          <div className="bg-surface border-2 border-secondary/40 rounded-lg p-4 space-y-3">
+            <div className="flex items-center justify-between border-b border-border pb-2.5">
               <div>
                 <span className="text-[10px] uppercase font-bold text-secondary dark:text-secondary-light tracking-wider">
                   {t("Check-out & Disallocate Desk")}</span>
-                <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+                <h2 className="text-sm font-bold text-fg">
                   {t("Vacate Student from Seat")}{":"}{' '}{selectedAlloc.student_name}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedAlloc(null)}
-                className="text-xs px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 cursor-pointer flex items-center gap-1 font-medium"
+                className="text-xs px-2 py-0.5 rounded bg-surface-muted bg-surface-hover text-fg-muted hover:bg-surface-muted cursor-pointer flex items-center gap-1 font-medium"
               >
                 <FiX className="w-3.5 h-3.5" /> {t("Close")}</button>
             </div>
 
             <form onSubmit={handleVacateSubmit} className="space-y-3 text-xs">
-              <div className="p-3 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-                <div className="font-semibold text-slate-900 dark:text-white text-sm">{selectedAlloc.student_name}</div>
-                <div className="text-[11px] text-slate-500 font-mono mt-0.5">
+              <div className="p-3 rounded bg-bg-subtle bg-surface border border-border">
+                <div className="font-semibold text-fg text-sm">{selectedAlloc.student_name}</div>
+                <div className="text-[11px] text-fg-subtle font-mono mt-0.5">
                   {t("Reg No")}{":"}{' '}{selectedAlloc.registration_no} {"• "}{t("Roll")}{":"}{' '}{selectedAlloc.roll_no || '—'}
                 </div>
-                <div className="text-xs text-slate-700 dark:text-slate-300 font-medium mt-1">
+                <div className="text-xs text-fg-muted font-medium mt-1">
                   {t("Assigned")}{":"}{' '}{selectedAlloc.hall_name} {"• "}{t("Room")}{' '}{selectedAlloc.room_number} • {selectedAlloc.seat_number}
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-[11px] font-semibold text-fg-muted mb-1">
                     {t("Vacate / Departure Date")}{' '}<span className="text-secondary">*</span>
                   </label>
                   <input
@@ -214,12 +214,12 @@ export default function ResidenceDisallocationsPage() {
                     required
                     value={vacateDate}
                     onChange={(e) => setVacateDate(e.target.value)}
-                    className="w-full px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary font-mono"
+                    className="w-full px-3 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg outline-none focus:border-primary font-mono"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-[11px] font-semibold text-fg-muted mb-1">
                     {t("Clearance / Vacation Reason")}{' '}<span className="text-secondary">*</span>
                   </label>
                   <input
@@ -227,22 +227,22 @@ export default function ResidenceDisallocationsPage() {
                     required
                     value={vacateReason}
                     onChange={(e) => setVacateReason(e.target.value)}
-                    className="w-full px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary"
+                    className="w-full px-3 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg outline-none focus:border-primary"
                   />
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
                 <button
                   type="button"
                   onClick={() => setSelectedAlloc(null)}
-                  className="px-3.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium cursor-pointer"
+                  className="px-3.5 py-1.5 rounded border border-border text-fg-muted text-xs font-medium cursor-pointer"
                 >
                   {t("Cancel")}</button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-4 py-1.5 rounded bg-secondary hover:bg-secondary-dark text-white text-xs font-semibold cursor-pointer disabled:opacity-60 transition"
+                  className="px-4 py-1.5 rounded bg-secondary hover:bg-secondary-dark text-light text-xs font-semibold cursor-pointer disabled:opacity-60 transition"
                 >
                   {isSubmitting ? 'Processing...' : 'Confirm Vacate & Release Seat'}
                 </button>
@@ -254,15 +254,15 @@ export default function ResidenceDisallocationsPage() {
         {loading ? (
           <TenantLoader fullScreen={false} size="sm" />
         ) : records.length === 0 ? (
-          <div className="text-center py-12 text-xs text-slate-400">
+          <div className="text-center py-12 text-xs text-fg-subtle">
             {activeTab === 'active'
               ? 'No active residents pending clearance in selected filter.'
               : 'No historical disallocation records found.'}
           </div>
         ) : (
-          <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded">
-            <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">
-              <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 dark:text-slate-400">
+          <div className="overflow-x-auto border border-border rounded">
+            <table className="w-full text-left text-xs text-fg-muted divide-y divide-border">
+              <thead className="bg-bg-subtle bg-surface-hover text-[10px] uppercase font-semibold text-fg-subtle">
                 <tr>
                   <th className="px-3 py-2.5">{t("Student Info")}</th>
                   <th className="px-3 py-2.5">{t("Registration & Roll")}</th>
@@ -273,33 +273,33 @@ export default function ResidenceDisallocationsPage() {
                   <th className="px-3 py-2.5 text-right">{t("Clearance Action")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-border">
                 {records.map((r: any) => (
-                  <tr key={r.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
+                  <tr key={r.id} className="hover:bg-bg-subtle hover:bg-surface-hover">
                     <td className="px-3 py-2.5">
-                      <div className="font-semibold text-slate-900 dark:text-white">{r.student_name || 'Resident Student'}</div>
-                      <div className="text-[10px] text-slate-400">{r.student_number || r.student_email || '—'}</div>
+                      <div className="font-semibold text-fg">{r.student_name || 'Resident Student'}</div>
+                      <div className="text-[10px] text-fg-subtle">{r.student_number || r.student_email || '—'}</div>
                     </td>
 
                     <td className="px-3 py-2.5 font-mono text-[11px]">
-                      <div className="font-bold text-slate-800 dark:text-slate-200">{r.registration_no}</div>
-                      <div className="text-[10px] text-slate-400">{t("Roll")}{":"}{' '}{r.roll_no || '—'}</div>
+                      <div className="font-bold text-fg">{r.registration_no}</div>
+                      <div className="text-[10px] text-fg-subtle">{t("Roll")}{":"}{' '}{r.roll_no || '—'}</div>
                     </td>
 
                     <td className="px-3 py-2.5">
-                      <div className="font-semibold text-slate-900 dark:text-white">{r.hall_name}</div>
-                      <div className="text-[10px] text-slate-500 font-mono">
+                      <div className="font-semibold text-fg">{r.hall_name}</div>
+                      <div className="text-[10px] text-fg-subtle font-mono">
                         {t("Room")}{' '}{r.room_number} {"("}{t("Floor")}{' '}{r.floor_number})
                       </div>
                     </td>
 
                     <td className="px-3 py-2.5">
-                      <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold font-mono bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold font-mono bg-surface-muted bg-surface-hover text-fg border border-border">
                         {r.seat_number}
                       </span>
                     </td>
 
-                    <td className="px-3 py-2.5 text-[11px] text-slate-600 dark:text-slate-400 font-mono">
+                    <td className="px-3 py-2.5 text-[11px] text-fg-muted text-fg-subtle font-mono">
                       {r.allocated_date ? new Date(r.allocated_date).toLocaleDateString() : '—'}
                     </td>
 
@@ -308,7 +308,7 @@ export default function ResidenceDisallocationsPage() {
                         <div className="font-semibold text-secondary dark:text-secondary-light font-mono text-[11px]">
                           {r.vacated_date ? new Date(r.vacated_date).toLocaleDateString() : '—'}
                         </div>
-                        <div className="text-[10px] text-slate-400 italic">
+                        <div className="text-[10px] text-fg-subtle italic">
                           {r.vacate_reason || 'No remarks recorded'}
                         </div>
                       </td>
@@ -328,16 +328,16 @@ export default function ResidenceDisallocationsPage() {
                                 setVacateReason('Graduated / semester completed');
                               }
                             }}
-                            className={`px-3 py-1 rounded text-[11px] font-semibold cursor-pointer transition shadow-2xs ${
+                            className={`px-3 py-1 rounded text-[11px] font-semibold cursor-pointer transition ${
                               selectedAlloc?.id === r.id
-                                ? 'bg-slate-700 text-white'
-                                : 'bg-secondary hover:bg-secondary-dark text-white'
+                                ? 'bg-primary text-light'
+                                : 'bg-secondary hover:bg-secondary-dark text-light'
                             }`}
                           >
                             {selectedAlloc?.id === r.id ? 'Cancel Clearance' : 'Clear & Vacate Seat'}
                           </button>
                         ) : (
-                          <span className="text-[10px] text-slate-400">{t("Read-only")}</span>
+                          <span className="text-[10px] text-fg-subtle">{t("Read-only")}</span>
                         )
                       ) : (
                         <span className="text-[10px] font-medium text-primary dark:text-primary-light">{t("Clearance Complete")}</span>

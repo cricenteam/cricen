@@ -158,28 +158,28 @@ export default function OfficerSidebar({ isOpen, onClose }: any) {
     <>
       {isOpen && (
         <div
-          className="fixed inset-0 top-14 bg-slate-950/60 backdrop-blur-xs z-30 md:hidden transition-opacity"
+          className="fixed inset-0 top-14 bg-dark/60 backdrop-blur-xs z-30 md:hidden transition-opacity"
           onClick={onClose}
         />
       )}
 
       <aside
-        className={`fixed md:sticky top-14 z-30 h-[calc(100vh-3.5rem)] w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col justify-between transition-transform duration-200 ease-in-out md:translate-x-0 overflow-y-auto ${
+        className={`fixed md:sticky top-14 z-30 h-[calc(100vh-3.5rem)] w-64 bg-surface border-r border-border flex flex-col justify-between transition-transform duration-200 ease-in-out md:translate-x-0 overflow-y-auto ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         <div className="p-3 space-y-3">
           {officer && (
-            <div className="px-2.5 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 rounded space-y-0.5">
-              <div className="text-xs font-semibold text-slate-900 dark:text-white truncate">{officer.name}</div>
-              <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+            <div className="px-2.5 py-2 bg-bg-subtle bg-surface-hover border border-border rounded space-y-0.5">
+              <div className="text-xs font-semibold text-fg truncate">{officer.name}</div>
+              <div className="text-[10px] text-fg-subtle truncate">
                 {officer.designation || 'Officer'} • {officer.department || 'General'}
               </div>
             </div>
           )}
 
           <div className="space-y-0.5">
-            <p className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider px-2.5 pt-1 pb-1">
+            <p className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider px-2.5 pt-1 pb-1">
               {t('Operations')}
             </p>
             <nav className="flex flex-col space-y-0.5">
@@ -194,7 +194,7 @@ export default function OfficerSidebar({ isOpen, onClose }: any) {
                     className={`px-2.5 py-1.5 rounded text-xs transition-colors flex items-center justify-between ${
                       isActive
                         ? 'bg-primary/10 text-primary dark:text-primary-light font-semibold'
-                        : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium'
+                        : 'text-fg-muted hover:bg-bg-subtle hover:bg-surface-hover font-medium'
                     }`}
                   >
                     <span>{t(link.label)}</span>
@@ -206,7 +206,7 @@ export default function OfficerSidebar({ isOpen, onClose }: any) {
 
           {moduleLinks.length > 0 && (
             <div className="space-y-0.5 pt-1">
-              <p className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider px-2.5 pt-1 pb-1">
+              <p className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider px-2.5 pt-1 pb-1">
                 {t('Modules')}
               </p>
               <nav className="flex flex-col space-y-0.5">
@@ -221,7 +221,7 @@ export default function OfficerSidebar({ isOpen, onClose }: any) {
                       className={`px-2.5 py-1.5 rounded text-xs transition-colors flex items-center justify-between ${
                         isActive
                           ? 'bg-primary/10 text-primary dark:text-primary-light font-semibold'
-                          : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium'
+                          : 'text-fg-muted hover:bg-bg-subtle hover:bg-surface-hover font-medium'
                       }`}
                     >
                       <span>{t(link.label)}</span>
@@ -237,16 +237,16 @@ export default function OfficerSidebar({ isOpen, onClose }: any) {
               <button
                 type="button"
                 onClick={() => setFinanceOpen((v) => !v)}
-                className="flex items-center justify-between w-full px-2.5 py-1.5 rounded text-xs font-semibold text-slate-800 dark:text-slate-100 bg-slate-50 dark:bg-slate-800/60 cursor-pointer"
+                className="flex items-center justify-between w-full px-2.5 py-1.5 rounded text-xs font-semibold text-fg bg-bg-subtle bg-surface-hover cursor-pointer"
               >
                 <span className="flex items-center gap-1.5">
                   <FiDollarSign className="w-3.5 h-3.5 text-primary" />
                   <span>{t('Finance')}</span>
                 </span>
-                <FiChevronRight className={`w-3.5 h-3.5 transition-transform ${financeOpen ? 'rotate-90 text-primary' : 'text-slate-400'}`} />
+                <FiChevronRight className={`w-3.5 h-3.5 transition-transform ${financeOpen ? 'rotate-90 text-primary' : 'text-fg-subtle'}`} />
               </button>
               {financeOpen && (
-                <div className="pl-2 border-l border-slate-200 dark:border-slate-800 ml-2 space-y-1">
+                <div className="pl-2 border-l border-border ml-2 space-y-1">
                   {visibleFinanceCats.map((cat) => {
                     const hasActiveInCat = cat.items.some((it) => {
                       const target = tenantUrl(it.href);
@@ -261,14 +261,14 @@ export default function OfficerSidebar({ isOpen, onClose }: any) {
                           className={`flex items-center justify-between w-full px-2 py-1 rounded text-[11px] font-semibold cursor-pointer ${
                             hasActiveInCat
                               ? 'text-primary dark:text-primary-light bg-primary/5'
-                              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/40'
+                              : 'text-fg-muted text-fg-subtle hover:bg-bg-subtle hover:bg-surface-hover'
                           }`}
                         >
                           <span className="truncate">{t(cat.label)}</span>
-                          <FiChevronRight className={`w-3 h-3 shrink-0 transition-transform ${catExpanded ? 'rotate-90 text-primary' : 'text-slate-400'}`} />
+                          <FiChevronRight className={`w-3 h-3 shrink-0 transition-transform ${catExpanded ? 'rotate-90 text-primary' : 'text-fg-subtle'}`} />
                         </button>
                         {catExpanded && (
-                          <div className="pl-2 border-l border-slate-200 dark:border-slate-800 ml-1.5 flex flex-col space-y-0.5">
+                          <div className="pl-2 border-l border-border ml-1.5 flex flex-col space-y-0.5">
                             {cat.items.map((it) => {
                               const target = tenantUrl(it.href);
                               const active = pathname === target || pathname === it.href;
@@ -280,7 +280,7 @@ export default function OfficerSidebar({ isOpen, onClose }: any) {
                                   className={`px-2 py-1 rounded text-[11px] truncate transition-colors ${
                                     active
                                       ? 'bg-primary/10 text-primary dark:text-primary-light font-semibold'
-                                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                                      : 'text-fg-muted text-fg-subtle hover:text-fg'
                                   }`}
                                 >
                                   {t(it.label)}
@@ -298,7 +298,7 @@ export default function OfficerSidebar({ isOpen, onClose }: any) {
           )}
 
           <div className="space-y-0.5 pt-1">
-            <p className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider px-2.5 pt-1 pb-1">
+            <p className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider px-2.5 pt-1 pb-1">
               {t('Account')}
             </p>
             <nav className="flex flex-col space-y-0.5">
@@ -313,7 +313,7 @@ export default function OfficerSidebar({ isOpen, onClose }: any) {
                     className={`px-2.5 py-1.5 rounded text-xs transition-colors flex items-center justify-between ${
                       isActive
                         ? 'bg-primary/10 text-primary dark:text-primary-light font-semibold'
-                        : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium'
+                        : 'text-fg-muted hover:bg-bg-subtle hover:bg-surface-hover font-medium'
                     }`}
                   >
                     <span>{t(link.label)}</span>
@@ -324,7 +324,7 @@ export default function OfficerSidebar({ isOpen, onClose }: any) {
           </div>
         </div>
 
-        <div className="p-3 border-t border-slate-100 dark:border-slate-800 text-[10px] text-slate-400">
+        <div className="p-3 border-t border-border text-[10px] text-fg-subtle">
           {t("Campus Officer Desk v2.5")}</div>
       </aside>
     </>

@@ -316,7 +316,7 @@ function ThemeIsolatedPreviewContent() {
 
     if (error || !theme) {
         return (
-            <div className="min-h-screen flex flex-col items-center justify-center p-6 text-center bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 space-y-3">
+            <div className="min-h-screen flex flex-col items-center justify-center p-6 text-center bg-bg-subtle bg-surface text-fg space-y-3">
                 <p className="text-sm font-semibold">{error || t('Theme not found')}</p>
             </div>
         );
@@ -326,7 +326,7 @@ function ThemeIsolatedPreviewContent() {
         <div
             onClickCapture={handleClickCapture}
             className={`min-h-screen w-full flex flex-col ${
-                darkPreview ? 'dark bg-slate-950 text-slate-100' : 'bg-white text-slate-900'
+                darkPreview ? 'dark bg-primary text-fg-muted' : 'bg-surface text-fg'
             }`}
             style={{
                 ['--primary' as any]: primaryShades.base,
@@ -347,7 +347,7 @@ function ThemeIsolatedPreviewContent() {
                     />
 
                     {previewNotice && (
-                        <div className="w-full bg-secondary/10 border-b border-secondary/25 px-4 py-2 text-xs text-slate-800 dark:text-slate-100 flex items-center justify-between gap-3">
+                        <div className="w-full bg-secondary/10 border-b border-secondary/25 px-4 py-2 text-xs text-fg flex items-center justify-between gap-3">
                             <div className="flex items-center gap-2 min-w-0">
                                 <FiAlertCircle className="w-4 h-4 text-secondary shrink-0" />
                                 <span className="truncate">{previewNotice}</span>
@@ -357,7 +357,7 @@ function ThemeIsolatedPreviewContent() {
                                     <button
                                         type="button"
                                         onClick={() => navigateInPreview('home')}
-                                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-primary text-white font-semibold cursor-pointer"
+                                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-primary text-light font-semibold cursor-pointer"
                                     >
                                         <FiArrowLeft className="w-3 h-3" />
                                         <span>{t('Home')}</span>
@@ -366,7 +366,7 @@ function ThemeIsolatedPreviewContent() {
                                 <button
                                     type="button"
                                     onClick={() => setPreviewNotice('')}
-                                    className="p-1 rounded hover:bg-black/10 cursor-pointer"
+                                    className="p-1 rounded hover:bg-dark/60 cursor-pointer"
                                     aria-label={t('Dismiss')}
                                 >
                                     <FiX className="w-3.5 h-3.5" />
@@ -384,7 +384,7 @@ function ThemeIsolatedPreviewContent() {
                                 initialDataMap={previewInitialDataMap}
                             />
                         ) : (
-                            <div className="py-20 text-center text-xs text-slate-500">
+                            <div className="py-20 text-center text-xs text-fg-subtle">
                                 {t('No pages published inside this theme yet.')}
                             </div>
                         )}

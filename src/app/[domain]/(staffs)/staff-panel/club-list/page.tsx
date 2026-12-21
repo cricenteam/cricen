@@ -7,7 +7,7 @@ import { FiEdit2, FiTrash2 } from 'react-icons/fi';
 import useTranslation from 'next-translate/useTranslation';
 const TiptapEditor = dynamic(() => import('src/component/website/ui/TiptapEditor'), {
     ssr: false,
-    loading: () => (<div className="w-full h-36 bg-slate-50 dark:bg-slate-800/60 rounded border border-slate-200 dark:border-slate-700 animate-pulse flex items-center justify-center text-xs text-slate-400">
+    loading: () => (<div className="w-full h-36 bg-bg-subtle bg-surface-hover rounded border border-border animate-pulse flex items-center justify-center text-xs text-fg-subtle">
       Loading Editor...
     </div>),
 });
@@ -49,7 +49,7 @@ export default function ClubListPage() {
     const fetchClubs = async () => {
         setLoading(true);
         try {
-            let url = `/api/${domain}/staff/panel/clubs?`;
+            let url = `/api/${domain}/staff-panel/clubs?`;
             if (selectedStatus !== 'all')
                 url += `status=${selectedStatus}&`;
             if (selectedCategory !== 'all')
@@ -118,7 +118,7 @@ export default function ClubListPage() {
                 logo_url: editLogoUrl.trim() || null,
                 is_active: editIsActive,
             };
-            const res = await fetch(`/api/${domain}/staff/panel/clubs`, {
+            const res = await fetch(`/api/${domain}/staff-panel/clubs`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload),
@@ -144,7 +144,7 @@ export default function ClubListPage() {
     const handleDeleteClub = async (id: any) => {
         setDeletingId(id);
         try {
-            const res = await fetch(`/api/${domain}/staff/panel/clubs?id=${id}`, {
+            const res = await fetch(`/api/${domain}/staff-panel/clubs?id=${id}`, {
                 method: 'DELETE',
             });
             const data = await res.json();
@@ -170,42 +170,42 @@ export default function ClubListPage() {
     const totalMembers = clubs.reduce((acc: any, c: any) => acc + (parseInt(c.member_count, 10) || 0), 0);
     const clubsWithChat = clubs.filter((c: any) => c.has_chat_box || c.chat_box_id).length;
     return (<div className="w-full space-y-4">
-      {toastMessage && (<div className="p-3 rounded text-xs bg-secondary/10 dark:bg-secondary/15 border border-secondary/30 dark:border-secondary/30 text-secondary-dark dark:text-secondary-light flex items-center justify-between shadow-2xs">
+      {toastMessage && (<div className="p-3 rounded text-xs bg-secondary/10 dark:bg-secondary/15 border border-secondary/30 dark:border-secondary/30 text-secondary-dark dark:text-secondary-light flex items-center justify-between">
           <span>{toastMessage}</span>
           <span className="text-[10px] font-mono uppercase">{__t("OK")}</span>
         </div>)}
-      {toastError && (<div className="p-3 rounded text-xs bg-primary/10 dark:bg-primary/15 border border-primary/30 dark:border-primary/30 text-primary-dark dark:text-primary-light flex items-center justify-between shadow-2xs">
+      {toastError && (<div className="p-3 rounded text-xs bg-primary/10 dark:bg-primary/15 border border-primary/30 dark:border-primary/30 text-primary-dark dark:text-primary-light flex items-center justify-between">
           <span>{toastError}</span>
           <span className="text-[10px] font-mono uppercase">{__t("ERROR")}</span>
         </div>)}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{__t("Total Clubs")}</p>
+        <div className="bg-surface border border-border rounded p-3.5">
+          <p className="text-[10px] uppercase font-semibold text-fg-subtle tracking-wider">{__t("Total Clubs")}</p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-slate-900 dark:text-white font-mono">{totalClubs}</span>
-            <span className="text-[10px] font-medium text-slate-500">{__t("Registered")}</span>
+            <span className="text-lg font-semibold text-fg font-mono">{totalClubs}</span>
+            <span className="text-[10px] font-medium text-fg-subtle">{__t("Registered")}</span>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{__t("Active Clubs")}</p>
+        <div className="bg-surface border border-border rounded p-3.5">
+          <p className="text-[10px] uppercase font-semibold text-fg-subtle tracking-wider">{__t("Active Clubs")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-semibold text-secondary dark:text-secondary-light font-mono">{activeClubs}</span>
             <span className="text-[10px] font-medium text-secondary">{__t("Operational")}</span>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{__t("Total Members")}</p>
+        <div className="bg-surface border border-border rounded p-3.5">
+          <p className="text-[10px] uppercase font-semibold text-fg-subtle tracking-wider">{__t("Total Members")}</p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-lg font-semibold text-slate-900 dark:text-white font-mono">{totalMembers}</span>
+            <span className="text-lg font-semibold text-fg font-mono">{totalMembers}</span>
             <span className="text-[10px] font-medium text-primary">{__t("Active Students")}</span>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">{__t("Chat Rooms")}</p>
+        <div className="bg-surface border border-border rounded p-3.5">
+          <p className="text-[10px] uppercase font-semibold text-fg-subtle tracking-wider">{__t("Chat Rooms")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-lg font-semibold text-primary font-mono">{clubsWithChat}</span>
             <span className="text-[10px] font-medium text-primary">{__t("Chat Channels")}</span>
@@ -213,27 +213,27 @@ export default function ClubListPage() {
         </div>
       </div>
 
-      {isEditing && editingClub && (<div className="bg-white dark:bg-slate-900 border border-primary/30 rounded p-4 shadow-xs space-y-3">
-          <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
-            <h3 className="text-xs font-semibold text-slate-900 dark:text-white">
+      {isEditing && editingClub && (<div className="bg-surface border border-primary/30 rounded p-4 space-y-3">
+          <div className="flex items-center justify-between pb-2 border-b border-border">
+            <h3 className="text-xs font-semibold text-fg">
               {__t("Edit Club")}{":"}{' '}{editingClub.name}
             </h3>
-            <button onClick={closeInlineEdit} className="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">
+            <button onClick={closeInlineEdit} className="text-xs text-fg-subtle hover:text-fg-muted hover:text-fg cursor-pointer">
               {__t("Cancel")}</button>
           </div>
 
           <form onSubmit={handleUpdateClub} className="space-y-3">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
-                <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-[11px] font-medium text-fg-muted mb-1">
                   {__t("Club Name")}{" *"}</label>
-                <input type="text" required value={editName} onChange={(e: any) => setEditName(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"/>
+                <input type="text" required value={editName} onChange={(e: any) => setEditName(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary"/>
               </div>
 
               <div>
-                <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-[11px] font-medium text-fg-muted mb-1">
                   {__t("Category")}</label>
-                <select value={editCategoryId} onChange={(e: any) => setEditCategoryId(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer">
+                <select value={editCategoryId} onChange={(e: any) => setEditCategoryId(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer">
                   <option value="">{__t("Select Category...")}</option>
                   {categories.map((cat: any) => (<option key={cat.id} value={cat.id}>
                       {cat.name}
@@ -242,9 +242,9 @@ export default function ClubListPage() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-[11px] font-medium text-fg-muted mb-1">
                   {__t("Faculty Moderator")}</label>
-                <select value={editModeratorId} onChange={(e: any) => setEditModeratorId(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer">
+                <select value={editModeratorId} onChange={(e: any) => setEditModeratorId(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer">
                   <option value="">{__t("Unassigned")}</option>
                   {teachers.map((t: any) => (<option key={t.id} value={t.id}>
                       {t.name}
@@ -254,31 +254,31 @@ export default function ClubListPage() {
             </div>
 
             <div>
-              <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-[11px] font-medium text-fg-muted mb-1">
                 {__t("Logo URL")}</label>
-              <input type="url" value={editLogoUrl} onChange={(e: any) => setEditLogoUrl(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"/>
+              <input type="url" value={editLogoUrl} onChange={(e: any) => setEditLogoUrl(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary"/>
             </div>
 
             <div className="space-y-1">
               <div className="flex items-center justify-between">
-                <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300">
+                <label className="block text-[11px] font-medium text-fg-muted">
                   {__t("Mission & Description")}</label>
-                <span className="text-[10px] text-slate-400">{__t("Tiptap Rich Editor")}</span>
+                <span className="text-[10px] text-fg-subtle">{__t("Tiptap Rich Editor")}</span>
               </div>
               <TiptapEditor value={editDescription} onChange={(val: any) => setEditDescription(val)} minHeight="160px"/>
             </div>
 
             <div className="flex items-center justify-between pt-1">
               <div className="flex items-center gap-2">
-                <input type="checkbox" id="editIsActive" checked={editIsActive} onChange={(e: any) => setEditIsActive(e.target.checked)} className="rounded border-slate-300 text-primary focus:ring-primary cursor-pointer"/>
-                <label htmlFor="editIsActive" className="text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
+                <input type="checkbox" id="editIsActive" checked={editIsActive} onChange={(e: any) => setEditIsActive(e.target.checked)} className="rounded border-border text-primary focus:ring-primary cursor-pointer"/>
+                <label htmlFor="editIsActive" className="text-xs text-fg-muted cursor-pointer">
                   {__t("Club is Active & Operational")}</label>
               </div>
 
               <div className="flex items-center gap-2">
-                <button type="button" onClick={closeInlineEdit} className="px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
+                <button type="button" onClick={closeInlineEdit} className="px-3 py-1.5 rounded border border-border text-xs font-medium text-fg-muted hover:bg-bg-subtle hover:bg-surface-hover cursor-pointer">
                   {__t("Cancel")}</button>
-                <button type="submit" disabled={editSubmitting} className="px-4 py-1.5 rounded bg-primary hover:bg-primary-dark text-white text-xs font-medium cursor-pointer transition disabled:opacity-50">
+                <button type="submit" disabled={editSubmitting} className="px-4 py-1.5 rounded bg-primary hover:bg-primary-dark text-light text-xs font-medium cursor-pointer transition disabled:opacity-50">
                   {editSubmitting ? 'Saving...' : 'Save Changes'}
                 </button>
               </div>
@@ -286,36 +286,36 @@ export default function ClubListPage() {
           </form>
         </div>)}
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+      <div className="bg-surface border border-border rounded p-4 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
           <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 flex-1 max-w-md">
-            <input type="text" placeholder={__t("Search club name, code or description...")} value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400 transition"/>
-            <button type="submit" className="px-3 py-1.5 rounded text-xs font-medium border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer">
+            <input type="text" placeholder={__t("Search club name, code or description...")} value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg placeholder:text-fg-subtle focus:outline-hidden focus:ring-1 focus:ring-border transition"/>
+            <button type="submit" className="px-3 py-1.5 rounded text-xs font-medium border border-border hover:bg-bg-subtle hover:bg-surface-hover text-fg-muted text-fg cursor-pointer">
               {__t("Filter")}</button>
           </form>
 
           <div className="flex items-center gap-2">
-            <select value={selectedCategory} onChange={(e: any) => setSelectedCategory(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer">
+            <select value={selectedCategory} onChange={(e: any) => setSelectedCategory(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg-muted text-fg focus:outline-hidden cursor-pointer">
               <option value="all">{__t("All Categories")}</option>
               {categories.map((cat: any) => (<option key={cat.id} value={cat.name}>
                   {cat.name}
                 </option>))}
             </select>
 
-            <select value={selectedStatus} onChange={(e: any) => setSelectedStatus(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden cursor-pointer">
+            <select value={selectedStatus} onChange={(e: any) => setSelectedStatus(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg-muted text-fg focus:outline-hidden cursor-pointer">
               <option value="all">{__t("All Status")}</option>
               <option value="active">{__t("Active Only")}</option>
               <option value="inactive">{__t("Inactive Only")}</option>
             </select>
 
-            <Link href={`/${domain}/staff-panel/club-create`} className="px-3 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-white cursor-pointer transition whitespace-nowrap">
+            <Link href={`/${domain}/staff-panel/club-create`} className="px-3 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-light cursor-pointer transition whitespace-nowrap">
               {"+ "}{__t("Create Club")}</Link>
           </div>
         </div>
 
-        <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded">
-          <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">
-            <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 dark:text-slate-400">
+        <div className="overflow-x-auto border border-border rounded">
+          <table className="w-full text-left text-xs text-fg-muted divide-y divide-border">
+            <thead className="bg-bg-subtle bg-surface-hover text-[10px] uppercase font-semibold text-fg-subtle">
               <tr>
                 <th className="px-3 py-2">{__t("Club Name")}</th>
                 <th className="px-3 py-2">{__t("Category")}</th>
@@ -327,62 +327,62 @@ export default function ClubListPage() {
                 <th className="px-3 py-2 text-right">{__t("Actions")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-normal">
+            <tbody className="divide-y divide-border font-normal">
               {loading ? (<tr>
-                  <td colSpan={8} className="px-3 py-8 text-center text-slate-400">
+                  <td colSpan={8} className="px-3 py-8 text-center text-fg-subtle">
                     {__t("Loading clubs directory...")}</td>
                 </tr>) : clubs.length === 0 ? (<tr>
-                  <td colSpan={8} className="px-3 py-8 text-center text-slate-400">
+                  <td colSpan={8} className="px-3 py-8 text-center text-fg-subtle">
                     {__t("No clubs found matching your criteria. Click \"+ Create Club\" to establish a new club.")}</td>
-                </tr>) : (clubs.map((club: any) => (<tr key={club.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+                </tr>) : (clubs.map((club: any) => (<tr key={club.id} className="hover:bg-bg-subtle hover:bg-surface-hover transition-colors">
                     <td className="px-3 py-2">
                       <div className="flex items-center gap-2">
-                        {club.logo_url ? (<img src={club.logo_url} alt={club.name} className="w-7 h-7 rounded object-cover border border-slate-200 shrink-0"/>) : (<div className="w-7 h-7 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center font-semibold text-[10px] text-slate-600 dark:text-slate-300 shrink-0">
+                        {club.logo_url ? (<img src={club.logo_url} alt={club.name} className="w-7 h-7 rounded object-cover border border-border shrink-0"/>) : (<div className="w-7 h-7 rounded bg-surface-muted bg-surface-hover border border-border flex items-center justify-center font-semibold text-[10px] text-fg-muted shrink-0">
                             {club.name?.slice(0, 2).toUpperCase()}
                           </div>)}
                         <div>
-                          <p className="font-medium text-slate-900 dark:text-white leading-tight">{club.name}</p>
-                          <p className="text-[10px] text-slate-400 font-mono">{__t("ID: #")}{club.id}</p>
+                          <p className="font-medium text-fg leading-tight">{club.name}</p>
+                          <p className="text-[10px] text-fg-subtle font-mono">{__t("ID: #")}{club.id}</p>
                         </div>
                       </div>
                     </td>
 
                     <td className="px-3 py-2">
-                      <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">
+                      <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-surface-muted text-fg-muted border border-border bg-surface-hover">
                         {club.category_name || club.category || 'General'}
                       </span>
                     </td>
 
                     <td className="px-3 py-2">
                       {club.moderator_teacher_name ? (<div>
-                          <p className="font-medium text-slate-900 dark:text-slate-100">{club.moderator_teacher_name}</p>
-                          <p className="text-[10px] text-slate-400">{club.moderator_teacher_email || 'Faculty'}</p>
+                          <p className="font-medium text-fg">{club.moderator_teacher_name}</p>
+                          <p className="text-[10px] text-fg-subtle">{club.moderator_teacher_email || 'Faculty'}</p>
                         </div>) : (<Link href={`/${domain}/staff-panel/club-moderator?club_id=${club.id}`} className="text-[10px] text-primary hover:underline font-medium">
                           {"+ "}{__t("Assign Moderator")}</Link>)}
                     </td>
 
                     <td className="px-3 py-2 text-center">
-                      <Link href={`/${domain}/staff-panel/club-members?club_id=${club.id}`} className="font-mono font-medium text-slate-900 dark:text-slate-200 hover:text-primary transition" title="View members">
+                      <Link href={`/${domain}/staff-panel/club-members?club_id=${club.id}`} className="font-mono font-medium text-fg hover:text-primary transition" title="View members">
                         {club.member_count || 0}
                       </Link>
-                      <p className="text-[9px] text-slate-400">
+                      <p className="text-[9px] text-fg-subtle">
                         {club.chat_member_count || 0} {__t("in chat")}</p>
                     </td>
 
                     <td className="px-3 py-2 text-center">
                       {club.has_chat_box || club.chat_box_id ? (<Link href={`/${domain}/staff-panel/club-moderator?club_id=${club.id}`} className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium bg-secondary/10 text-secondary-dark border border-secondary/30 dark:bg-secondary/15 dark:text-secondary-light dark:border-secondary/30">
-                          {__t("Chat Enabled")}</Link>) : (<Link href={`/${domain}/staff-panel/club-moderator?club_id=${club.id}`} className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium bg-slate-100 text-slate-500 border border-slate-200 hover:text-slate-800">
+                          {__t("Chat Enabled")}</Link>) : (<Link href={`/${domain}/staff-panel/club-moderator?club_id=${club.id}`} className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium bg-surface-muted text-fg-subtle border border-border hover:text-fg">
                           {"+ "}{__t("Enable Chat")}</Link>)}
                     </td>
 
-                    <td className="px-3 py-2 text-center font-mono text-[11px] text-slate-600 dark:text-slate-400">
+                    <td className="px-3 py-2 text-center font-mono text-[11px] text-fg-muted text-fg-subtle">
                       <span>{club.notices_count || 0}</span> / <span>{club.news_count || 0}</span>
                     </td>
 
                     <td className="px-3 py-2">
                       <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium border ${club.is_active
                 ? 'bg-secondary/10 text-secondary-dark border-secondary/30 dark:bg-secondary/15 dark:text-secondary-light dark:border-secondary/30'
-                : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'}`}>
+                : 'bg-surface-muted text-fg-muted border-border bg-surface-hover text-fg-subtle'}`}>
                         {club.is_active ? 'Active' : 'Inactive'}
                       </span>
                     </td>
@@ -390,14 +390,14 @@ export default function ClubListPage() {
                     <td className="px-3 py-2 text-right space-x-1 whitespace-nowrap">
                       {confirmDeleteId === club.id ? (<div className="inline-flex items-center gap-1.5 bg-primary/10 dark:bg-primary/15 border border-primary/30 dark:border-primary/30 p-1 rounded">
                           <span className="text-[10px] text-primary-dark dark:text-primary-light">{__t("Delete?")}</span>
-                          <button onClick={() => handleDeleteClub(club.id)} disabled={deletingId === club.id} className="px-1.5 py-0.5 bg-primary text-white text-[10px] rounded cursor-pointer">
+                          <button onClick={() => handleDeleteClub(club.id)} disabled={deletingId === club.id} className="px-1.5 py-0.5 bg-primary text-light text-[10px] rounded cursor-pointer">
                             {__t("Yes")}</button>
-                          <button onClick={() => setConfirmDeleteId(null)} className="px-1.5 py-0.5 border border-slate-300 text-slate-600 text-[10px] rounded cursor-pointer">
+                          <button onClick={() => setConfirmDeleteId(null)} className="px-1.5 py-0.5 border border-border text-fg-muted text-[10px] rounded cursor-pointer">
                             {__t("No")}</button>
                         </div>) : (<>
-                          <Link href={`/${domain}/staff-panel/club-moderator?club_id=${club.id}`} className="px-2 py-0.5 rounded text-[10px] font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 inline-block">
+                          <Link href={`/${domain}/staff-panel/club-moderator?club_id=${club.id}`} className="px-2 py-0.5 rounded text-[10px] font-medium border border-border text-fg-muted hover:bg-surface-muted hover:bg-surface-hover inline-block">
                             {__t("Moderator")}</Link>
-                          <button onClick={() => openInlineEdit(club)} className="p-1 rounded text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer inline-flex items-center" title={__t("Edit Club")}>
+                          <button onClick={() => openInlineEdit(club)} className="p-1 rounded text-fg-muted hover:bg-surface-muted hover:bg-surface-hover cursor-pointer inline-flex items-center" title={__t("Edit Club")}>
                             <FiEdit2 className="text-xs"/>
                           </button>
                           <button onClick={() => setConfirmDeleteId(club.id)} className="p-1 rounded text-primary hover:bg-primary/10 dark:hover:bg-primary/15 cursor-pointer inline-flex items-center" title={__t("Delete Club")}>

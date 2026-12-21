@@ -128,8 +128,8 @@ export default function FeesEducationMakePage() {
     setLoadingMeta(true);
     try {
       const [metaRes, rulesRes] = await Promise.all([
-        fetch(`/api/${domain}/fees/education/meta`),
-        fetch(`/api/${domain}/fees/education?status=active`),
+        fetch(`/api/${domain}/staff-panel/fees/education/meta`),
+        fetch(`/api/${domain}/staff-panel/fees/education?status=active`),
       ]);
       if (metaRes.ok) {
         const json = await metaRes.json();
@@ -181,7 +181,7 @@ export default function FeesEducationMakePage() {
         if (formData.education_fee_id) qParams.set('education_fee_id', formData.education_fee_id);
         if (formData.month_name) qParams.set('month_name', formData.month_name);
 
-        const res = await fetch(`/api/${domain}/fees/education/make-due?${qParams.toString()}`);
+        const res = await fetch(`/api/${domain}/staff-panel/fees/education/make-due?${qParams.toString()}`);
         if (res.ok) {
           const json = await res.json();
           if (json.success) {
@@ -219,7 +219,7 @@ export default function FeesEducationMakePage() {
   const handleRunAutoTrigger = async () => {
     setSyncingAuto(true);
     try {
-      const res = await fetch(`/api/${domain}/fees/education/make-due`, {
+      const res = await fetch(`/api/${domain}/staff-panel/fees/education/make-due`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'run_auto_apply' }),
@@ -259,7 +259,7 @@ export default function FeesEducationMakePage() {
 
     setSubmitting(true);
     try {
-      const res = await fetch(`/api/${domain}/fees/education/make-due`, {
+      const res = await fetch(`/api/${domain}/staff-panel/fees/education/make-due`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -326,11 +326,11 @@ export default function FeesEducationMakePage() {
         </div>
       )}
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-3">
         <div>
-          <h1 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+          <h1 className="text-lg font-bold text-fg tracking-tight flex items-center gap-2">
             <FiSend className="text-primary" /> {t("Apply / Dispatch Education Fees")}</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-fg-subtle">
             {t("Apply configured fee rules manually to matching students or trigger scheduled automatic rules across")}{' '}{labels.department}, {labels.class}, {labels.session}{", "}{t("and")}{' '}{labels.semester}.
           </p>
         </div>
@@ -349,8 +349,8 @@ export default function FeesEducationMakePage() {
         <TenantLoader fullScreen={false} />
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div className="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-2xs space-y-4">
-            <h2 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2 pb-2.5 border-b border-slate-100 dark:border-slate-800">
+          <div className="lg:col-span-2 bg-surface border border-border rounded-xl p-4 space-y-4">
+            <h2 className="text-sm font-bold text-fg flex items-center gap-2 pb-2.5 border-b border-border">
               <FiDollarSign className="text-primary" /> {t("Manual Fee Dispatch Setup")}</h2>
 
             {rules.length === 0 ? (
@@ -361,13 +361,13 @@ export default function FeesEducationMakePage() {
             ) : (
               <form onSubmit={handleMakeDueSubmit} className="space-y-4">
                 <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-fg-subtle mb-1">
                     {t("Select Configured Fee Rule")}{' '}<span className="text-secondary">*</span>
                   </label>
                   <select
                     value={formData.education_fee_id}
                     onChange={(e) => handleRuleChange(e.target.value)}
-                    className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
+                    className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary"
                     required
                   >
                     {rules.map((r: any) => (
@@ -377,7 +377,7 @@ export default function FeesEducationMakePage() {
                     ))}
                   </select>
                   {selectedRule && (
-                    <p className="text-[11px] text-slate-500 mt-1">
+                    <p className="text-[11px] text-fg-subtle mt-1">
                       {t("Default Scope")}{":"}{' '}{[
                         selectedRule.department_name && `${labels.department}: ${selectedRule.department_name}`,
                         selectedRule.session_name && `${labels.session}: ${selectedRule.session_name}`,
@@ -389,16 +389,16 @@ export default function FeesEducationMakePage() {
                   )}
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 p-3 rounded-lg bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 p-3 rounded-lg bg-bg-subtle bg-surface-hover border border-border">
                   {cfg.use_department && (
                     <div>
-                      <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                      <label className="block text-[10px] font-bold uppercase tracking-wider text-fg-subtle mb-1">
                         {t("Target")}{' '}{labels.department}
                       </label>
                       <select
                         value={formData.department_id}
                         onChange={(e) => setFormData({ ...formData, department_id: e.target.value })}
-                        className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+                        className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-border bg-surface bg-surface-hover text-fg"
                       >
                         <option value="">{t("All")}{' '}{labels.department}s</option>
                         {meta.departments.map((d: any) => (
@@ -412,13 +412,13 @@ export default function FeesEducationMakePage() {
 
                   {cfg.use_session && (
                     <div>
-                      <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                      <label className="block text-[10px] font-bold uppercase tracking-wider text-fg-subtle mb-1">
                         {t("Target")}{' '}{labels.session}
                       </label>
                       <select
                         value={formData.session_id}
                         onChange={(e) => setFormData({ ...formData, session_id: e.target.value })}
-                        className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+                        className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-border bg-surface bg-surface-hover text-fg"
                       >
                         <option value="">{t("All")}{' '}{labels.session}s</option>
                         {meta.sessions.map((s: any) => (
@@ -432,13 +432,13 @@ export default function FeesEducationMakePage() {
 
                   {cfg.use_semester && (
                     <div>
-                      <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                      <label className="block text-[10px] font-bold uppercase tracking-wider text-fg-subtle mb-1">
                         {t("Target")}{' '}{labels.semester}
                       </label>
                       <select
                         value={formData.semester_id}
                         onChange={(e) => setFormData({ ...formData, semester_id: e.target.value })}
-                        className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+                        className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-border bg-surface bg-surface-hover text-fg"
                       >
                         <option value="">{t("All")}{' '}{labels.semester}s</option>
                         {meta.semesters.map((sem: any) => (
@@ -452,13 +452,13 @@ export default function FeesEducationMakePage() {
 
                   {cfg.use_class && (
                     <div>
-                      <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                      <label className="block text-[10px] font-bold uppercase tracking-wider text-fg-subtle mb-1">
                         {t("Target")}{' '}{labels.class}
                       </label>
                       <select
                         value={formData.class_id}
                         onChange={(e) => setFormData({ ...formData, class_id: e.target.value, section_id: '' })}
-                        className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+                        className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-border bg-surface bg-surface-hover text-fg"
                       >
                         <option value="">{t("All")}{' '}{labels.class}{t("es")}</option>
                         {meta.classes.map((c: any) => (
@@ -472,13 +472,13 @@ export default function FeesEducationMakePage() {
 
                   {cfg.use_section && (
                     <div>
-                      <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                      <label className="block text-[10px] font-bold uppercase tracking-wider text-fg-subtle mb-1">
                         {t("Target")}{' '}{labels.section}
                       </label>
                       <select
                         value={formData.section_id}
                         onChange={(e) => setFormData({ ...formData, section_id: e.target.value })}
-                        className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+                        className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-border bg-surface bg-surface-hover text-fg"
                       >
                         <option value="">{t("All")}{' '}{labels.section}s</option>
                         {filteredSections.map((s: any) => (
@@ -493,46 +493,46 @@ export default function FeesEducationMakePage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-fg-subtle mb-1">
                       {t("Billing Cycle / Period")}{' '}<span className="text-secondary">*</span>
                     </label>
                     <input
                       type="text"
                       value={formData.month_name}
                       onChange={(e) => setFormData({ ...formData, month_name: e.target.value })}
-                      className="w-full text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
+                      className="w-full text-xs px-3 py-1.5 rounded-lg border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary"
                       required
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-fg-subtle mb-1">
                       Apply From (Activation Date)
                     </label>
                     <input
                       type="date"
                       value={formData.apply_from}
                       onChange={(e) => setFormData({ ...formData, apply_from: e.target.value })}
-                      className="w-full text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
+                      className="w-full text-xs px-3 py-1.5 rounded-lg border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-fg-subtle mb-1">
                       Last Day (Final Deadline)
                     </label>
                     <input
                       type="date"
                       value={formData.last_day}
                       onChange={(e) => setFormData({ ...formData, last_day: e.target.value })}
-                      className="w-full text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
+                      className="w-full text-xs px-3 py-1.5 rounded-lg border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-fg-subtle mb-1">
                       Due Amount (৳) <span className="text-secondary">*</span>
                     </label>
                     <input
@@ -541,13 +541,13 @@ export default function FeesEducationMakePage() {
                       min="0"
                       value={formData.custom_amount}
                       onChange={(e) => setFormData({ ...formData, custom_amount: e.target.value })}
-                      className="w-full text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono focus:outline-hidden focus:ring-1 focus:ring-primary"
+                      className="w-full text-xs px-3 py-1.5 rounded-lg border border-border bg-surface bg-surface-hover text-fg font-mono focus:outline-hidden focus:ring-1 focus:ring-primary"
                       required
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-fg-subtle mb-1">
                       Late Fine (৳)
                     </label>
                     <input
@@ -556,19 +556,19 @@ export default function FeesEducationMakePage() {
                       min="0"
                       value={formData.fine_amount}
                       onChange={(e) => setFormData({ ...formData, fine_amount: e.target.value })}
-                      className="w-full text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono focus:outline-hidden focus:ring-1 focus:ring-primary"
+                      className="w-full text-xs px-3 py-1.5 rounded-lg border border-border bg-surface bg-surface-hover text-fg font-mono focus:outline-hidden focus:ring-1 focus:ring-primary"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-fg-subtle mb-1">
                     {t("Dispatch Remarks / Invoice Notes")}</label>
                   <textarea
                     rows={2}
                     value={formData.notes}
                     onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                    className="w-full text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary"
+                    className="w-full text-xs px-3 py-1.5 rounded-lg border border-border bg-surface bg-surface-hover text-fg placeholder:text-fg-subtle focus:outline-hidden focus:ring-1 focus:ring-primary"
                   />
                 </div>
 
@@ -576,7 +576,7 @@ export default function FeesEducationMakePage() {
                   <button
                     type="submit"
                     disabled={submitting || !formData.education_fee_id || (previewData?.eligibleStudentsCount || 0) === 0}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-light text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {submitting ? (
                       <div className="loader loader-sm loader-white" />
@@ -592,9 +592,9 @@ export default function FeesEducationMakePage() {
             )}
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-2xs flex flex-col justify-between space-y-4">
+          <div className="bg-surface border border-border rounded-xl p-4 flex flex-col justify-between space-y-4">
             <div className="space-y-3">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
+              <h3 className="text-sm font-bold text-fg flex items-center gap-2 pb-2 border-b border-border">
                 <FiUsers className="text-primary" /> {t("Eligibility Preview")}</h3>
 
               {previewLoading ? (
@@ -604,7 +604,7 @@ export default function FeesEducationMakePage() {
                   <div className="p-3 rounded-xl bg-primary/5 border border-primary/20">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-primary block">
                       {t("Matched Students")}</span>
-                    <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">
+                    <span className="text-xl font-bold text-fg font-mono">
                       {previewData.totalStudents}
                     </span>
                   </div>
@@ -612,7 +612,7 @@ export default function FeesEducationMakePage() {
                   <div className="p-3 rounded-xl bg-secondary/10 border border-secondary/20">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-secondary block">
                       {t("Already Invoiced for Cycle")}</span>
-                    <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">
+                    <span className="text-xl font-bold text-fg font-mono">
                       {previewData.existingDuesCount}
                     </span>
                     <span className="text-[11px] text-secondary block">
@@ -629,23 +629,23 @@ export default function FeesEducationMakePage() {
 
                   {previewData.sampleStudents && previewData.sampleStudents.length > 0 && (
                     <div className="pt-1">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-fg-subtle mb-1.5">
                         {t("Sample Matched Students")}{":"}</p>
                       <div className="space-y-1 max-h-52 overflow-y-auto pr-1">
                         {previewData.sampleStudents.map((st: any) => (
                           <div
                             key={st.id}
-                            className="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 text-xs flex items-center justify-between gap-2"
+                            className="p-2 rounded-lg bg-bg-subtle bg-surface-hover text-xs flex items-center justify-between gap-2"
                           >
                             <div className="min-w-0">
-                              <span className="font-semibold text-slate-800 dark:text-slate-200 block truncate">
+                              <span className="font-semibold text-fg block truncate">
                                 {st.name || 'Student'}
                               </span>
-                              <span className="text-[10px] text-slate-400 font-mono block truncate">
+                              <span className="text-[10px] text-fg-subtle font-mono block truncate">
                                 {[st.department_name, st.class_name, st.semester_name, st.registration_no].filter(Boolean).join(' • ')}
                               </span>
                             </div>
-                            <span className="text-[10px] font-bold font-mono px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 shrink-0">
+                            <span className="text-[10px] font-bold font-mono px-2 py-0.5 rounded-full bg-surface-muted text-fg-muted shrink-0">
                               {t("Roll")}{' '}{st.roll_no || '—'}
                             </span>
                           </div>
@@ -655,11 +655,11 @@ export default function FeesEducationMakePage() {
                   )}
                 </div>
               ) : (
-                <p className="text-xs text-slate-400 py-6 text-center">{t("Select a fee rule to preview matched students.")}</p>
+                <p className="text-xs text-fg-subtle py-6 text-center">{t("Select a fee rule to preview matched students.")}</p>
               )}
             </div>
 
-            <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 text-[11px] flex items-start gap-2">
+            <div className="p-3 rounded-lg bg-bg-subtle bg-surface-hover border border-border text-fg-subtle text-[11px] flex items-start gap-2">
               <FiInfo className="text-primary mt-0.5 shrink-0" />
               <span>
                 {t("Invoices track Apply From and Last Day deadlines so students and fee counters see clear payment windows.")}</span>

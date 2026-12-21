@@ -84,9 +84,9 @@ function TeacherUpdateContent() {
         let active = true;
         if (!domain) return;
         Promise.all([
-            fetch(`${apiBase}/staff/panel/teacher/designations`).then((r) => r.json()).catch(() => ({})),
-            fetch(`${apiBase}/staff/panel/teacher-payrolls`).then((r) => r.json()).catch(() => ({})),
-            fetch(`${apiBase}/staff/panel/teacher?limit=100`).then((r) => r.json()).catch(() => ({}))
+            fetch(`${apiBase}/staff-panel/teacher/designations`).then((r) => r.json()).catch(() => ({})),
+            fetch(`${apiBase}/staff-panel/teacher-payrolls`).then((r) => r.json()).catch(() => ({})),
+            fetch(`${apiBase}/staff-panel/teacher?limit=100`).then((r) => r.json()).catch(() => ({}))
         ]).then(([desData, payData, teachersData]) => {
             if (!active) return;
             if (desData?.success) {
@@ -119,7 +119,7 @@ function TeacherUpdateContent() {
         if (!domain || !teacherId) return;
         try {
             setLoading(true);
-            const res = await fetch(`${apiBase}/staff/panel/teacher?id=${teacherId}`);
+            const res = await fetch(`${apiBase}/staff-panel/teacher?id=${teacherId}`);
             const data = await res.json();
             if (data.success && data.teacher) {
                 const t = data.teacher;
@@ -212,7 +212,7 @@ function TeacherUpdateContent() {
         if (!formData.id || !domain) return;
         try {
             setResendingVerification(true);
-            const res = await fetch(`${apiBase}/staff/panel/teacher/resend-verification`, {
+            const res = await fetch(`${apiBase}/staff-panel/teacher/resend-verification`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ teacherId: formData.id })
@@ -278,7 +278,7 @@ function TeacherUpdateContent() {
                 putData.append('photo', selectedPhotoFile);
             }
 
-            const res = await fetch(`${apiBase}/staff/panel/teacher`, {
+            const res = await fetch(`${apiBase}/staff-panel/teacher`, {
                 method: 'PUT',
                 body: putData
             });
@@ -315,34 +315,34 @@ function TeacherUpdateContent() {
     return (
         <div className="w-full space-y-4">
             {toastMessage && (
-                <div className="fixed top-5 right-5 z-50 flex items-center gap-2 bg-secondary text-white px-4 py-2.5 rounded shadow-lg text-xs font-medium">
+                <div className="fixed top-5 right-5 z-50 flex items-center gap-2 bg-secondary text-light px-4 py-2.5 rounded text-xs font-medium">
                     <FiCheck className="w-4 h-4 shrink-0" />
                     <span>{toastMessage}</span>
                 </div>
             )}
             {toastError && (
-                <div className="fixed top-5 right-5 z-50 flex items-center gap-2 bg-primary text-white px-4 py-2.5 rounded shadow-lg text-xs font-medium">
+                <div className="fixed top-5 right-5 z-50 flex items-center gap-2 bg-primary text-light px-4 py-2.5 rounded text-xs font-medium">
                     <FiX className="w-4 h-4 shrink-0" />
                     <span>{toastError}</span>
                 </div>
             )}
 
             {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
                 <div>
-                    <div className="flex items-center gap-2 text-[11px] text-slate-500 mb-0.5">
-                        <Link href={tenantUrl('/staff-panel/teacher-list')} className="hover:text-slate-900 dark:hover:text-white flex items-center gap-1">
+                    <div className="flex items-center gap-2 text-[11px] text-fg-subtle mb-0.5">
+                        <Link href={tenantUrl('/staff-panel/teacher-list')} className="hover:text-fg flex items-center gap-1">
                             <FiArrowLeft className="w-3 h-3" />
                             <span>{__t("Teacher Directory")}</span>
                         </Link>
                         <span>/</span>
-                        <span className="text-slate-800 dark:text-slate-200 font-medium">{__t("Update Teacher Profile")}</span>
+                        <span className="text-fg font-medium">{__t("Update Teacher Profile")}</span>
                     </div>
-                    <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+                    <h1 className="text-base font-bold text-fg tracking-tight flex items-center gap-2">
                         <FiEdit2 className="w-4 h-4 text-primary" />
                         <span>{__t("Teacher Profile Editor")}</span>
                     </h1>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <p className="text-[11px] text-fg-subtle">
                         {__t("Modify faculty credentials, designated rank, payroll scale, contact records, and portal status.")}</p>
                 </div>
 
@@ -354,7 +354,7 @@ function TeacherUpdateContent() {
                                 setSelectedTeacherId(e.target.value);
                                 router.push(tenantUrl(`/staff-panel/teacher-update?id=${e.target.value}`));
                             }}
-                            className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer"
+                            className="text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg-muted text-fg focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer"
                         >
                             {allTeachers.map((t) => (
                                 <option key={t.id} value={t.id}>
@@ -368,7 +368,7 @@ function TeacherUpdateContent() {
                         <>
                             <Link
                                 href={tenantUrl(`/staff-panel/teacher-qualifications?teacher_id=${selectedTeacherId}`)}
-                                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-medium border border-border text-fg-muted text-fg hover:bg-surface-muted hover:bg-surface-hover transition"
                             >
                                 <FiAward className="w-3.5 h-3.5 text-primary" />
                                 <span>{__t("Qualifications")}</span>
@@ -376,7 +376,7 @@ function TeacherUpdateContent() {
 
                             <Link
                                 href={tenantUrl(`/staff-panel/teacher-assign?teacher_id=${selectedTeacherId}`)}
-                                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-medium border border-border text-fg-muted text-fg hover:bg-surface-muted hover:bg-surface-hover transition"
                             >
                                 <FiBookOpen className="w-3.5 h-3.5 text-secondary" />
                                 <span>{__t("Academic Scopes")}</span>
@@ -387,29 +387,29 @@ function TeacherUpdateContent() {
             </div>
 
             {allTeachers.length === 0 && !selectedTeacherId ? (
-                <div className="p-10 text-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded space-y-2">
-                    <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">{__t("No teachers registered yet")}</p>
-                    <p className="text-xs text-slate-500">{__t("Register a faculty member first before editing profiles.")}</p>
+                <div className="p-10 text-center bg-surface border border-border rounded space-y-2">
+                    <p className="text-sm font-semibold text-fg">{__t("No teachers registered yet")}</p>
+                    <p className="text-xs text-fg-subtle">{__t("Register a faculty member first before editing profiles.")}</p>
                     <Link
                         href={tenantUrl('/staff-panel/teacher-registration')}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold bg-primary text-white hover:bg-primary/90 transition mt-2"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold bg-primary text-light hover:bg-primary/90 transition mt-2"
                     >
                         {__t("Register Teacher")}</Link>
                 </div>
             ) : loading ? (
-                <div className="p-14 flex justify-center items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded">
+                <div className="p-14 flex justify-center items-center bg-surface border border-border rounded">
                     <div className="loader loader-sm" />
                 </div>
             ) : (
                 <form onSubmit={handleSubmit} className="space-y-4">
                     {formData.id && !formData.is_registered && (
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded border border-primary/25 bg-primary/5 text-slate-800 dark:text-slate-200 text-xs">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded border border-primary/25 bg-primary/5 text-fg text-xs">
                             <div>
                                 <span className="font-bold flex items-center gap-1.5 text-primary">
                                     <span className="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
                                     <span>{__t("Account Pending Email Verification")}</span>
                                 </span>
-                                <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
+                                <p className="text-[11px] text-fg-muted text-fg-subtle mt-0.5">
                                     {__t("This faculty profile is inactive until verified by the teacher via their invitation link.")}</p>
                             </div>
                             {permissions?.canEdit !== false && (
@@ -417,7 +417,7 @@ function TeacherUpdateContent() {
                                     type="button"
                                     onClick={handleResendVerification}
                                     disabled={resendingVerification}
-                                    className="px-3 py-1.5 rounded bg-primary hover:bg-primary/90 text-white font-medium text-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition shrink-0"
+                                    className="px-3 py-1.5 rounded bg-primary hover:bg-primary/90 text-light font-medium text-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition shrink-0"
                                 >
                                     <FiMail className={`w-3.5 h-3.5 ${resendingVerification ? 'animate-spin' : ''}`} />
                                     <span>{resendingVerification ? 'Sending Link...' : 'Resend Verification Link'}</span>
@@ -427,28 +427,28 @@ function TeacherUpdateContent() {
                     )}
 
                     {/* 1. Personal Info */}
-                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-4">
-                        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5 border-b border-slate-100 dark:border-slate-800 pb-2">
+                    <div className="bg-surface border border-border rounded p-4 space-y-4">
+                        <h2 className="text-xs font-bold uppercase tracking-wider text-fg-subtle flex items-center gap-1.5 border-b border-border pb-2">
                             <FiUser className="w-4 h-4 text-primary" />
                             <span>{__t("1. Personal & Contact Information")}</span>
                         </h2>
 
                         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                            <div className="md:col-span-1 flex flex-col items-center justify-center p-4 border border-dashed border-slate-300 dark:border-slate-700 rounded bg-slate-50 dark:bg-slate-800/40 text-center">
+                            <div className="md:col-span-1 flex flex-col items-center justify-center p-4 border border-dashed border-border rounded bg-bg-subtle bg-surface-hover text-center">
                                 {formData.photo_url ? (
-                                    <div className="relative group w-32 h-32 rounded overflow-hidden border-2 border-slate-300 dark:border-slate-700 shadow-sm">
+                                    <div className="relative group w-32 h-32 rounded overflow-hidden border-2 border-border">
                                         <img src={formData.photo_url} alt="Teacher preview" className="w-full h-full object-cover" />
                                         <button
                                             type="button"
                                             onClick={removePhoto}
-                                            className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white transition-opacity text-xs gap-1 cursor-pointer"
+                                            className="absolute inset-0 bg-dark/60 opacity-0 group-hover:opacity-100 flex items-center justify-center text-light transition-opacity text-xs gap-1 cursor-pointer"
                                         >
                                             <FiTrash2 className="w-4 h-4 text-primary" />
                                             <span>{__t("Remove")}</span>
                                         </button>
                                     </div>
                                 ) : (
-                                    <div className="w-32 h-32 rounded bg-slate-200 dark:bg-slate-800 flex flex-col items-center justify-center text-slate-400">
+                                    <div className="w-32 h-32 rounded bg-surface-muted bg-surface-hover flex flex-col items-center justify-center text-fg-subtle">
                                         <FiUser className="w-12 h-12" />
                                         <span className="text-[10px] mt-1 font-medium">{__t("No Photo")}</span>
                                     </div>
@@ -466,7 +466,7 @@ function TeacherUpdateContent() {
                                     type="button"
                                     disabled={submitting}
                                     onClick={() => fileInputRef.current?.click()}
-                                    className="mt-3 flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition disabled:opacity-50 cursor-pointer"
+                                    className="mt-3 flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium border border-border text-fg-muted text-fg hover:bg-surface-muted hover:bg-surface-hover transition disabled:opacity-50 cursor-pointer"
                                 >
                                     <FiUpload className="w-3.5 h-3.5" />
                                     <span>{__t("Change Photo")}</span>
@@ -475,7 +475,7 @@ function TeacherUpdateContent() {
 
                             <div className="md:col-span-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                                 <div>
-                                    <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
+                                    <label className="block text-[11px] font-medium text-fg-muted mb-1">
                                         {__t("Full Name")}{' '}<span className="text-primary">*</span>
                                     </label>
                                     <input
@@ -484,12 +484,12 @@ function TeacherUpdateContent() {
                                         name="name"
                                         value={formData.name}
                                         onChange={handleInputChange}
-                                        className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
+                                        className="w-full text-xs px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary"
                                     />
                                 </div>
 
                                 <div>
-                                    <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
+                                    <label className="block text-[11px] font-medium text-fg-muted mb-1">
                                         {__t("Email Address")}{' '}<span className="text-primary">*</span>
                                     </label>
                                     <input
@@ -498,12 +498,12 @@ function TeacherUpdateContent() {
                                         name="email"
                                         value={formData.email}
                                         onChange={handleInputChange}
-                                        className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
+                                        className="w-full text-xs px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary"
                                     />
                                 </div>
 
                                 <div>
-                                    <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
+                                    <label className="block text-[11px] font-medium text-fg-muted mb-1">
                                         {__t("Contact Phone Number")}{' '}<span className="text-primary">*</span>
                                     </label>
                                     <input
@@ -512,30 +512,30 @@ function TeacherUpdateContent() {
                                         name="number"
                                         value={formData.number}
                                         onChange={handleInputChange}
-                                        className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
+                                        className="w-full text-xs px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary"
                                     />
                                 </div>
 
                                 <div>
-                                    <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
+                                    <label className="block text-[11px] font-medium text-fg-muted mb-1">
                                         {__t("Emergency Contact")}</label>
                                     <input
                                         type="text"
                                         name="emergency_contact"
                                         value={formData.emergency_contact}
                                         onChange={handleInputChange}
-                                        className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
+                                        className="w-full text-xs px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary"
                                     />
                                 </div>
 
                                 <div>
-                                    <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
+                                    <label className="block text-[11px] font-medium text-fg-muted mb-1">
                                         {__t("Gender")}</label>
                                     <select
                                         name="gender"
                                         value={formData.gender}
                                         onChange={handleInputChange}
-                                        className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer"
+                                        className="w-full text-xs px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer"
                                     >
                                         {GENDERS.map((g) => (
                                             <option key={g.value} value={g.value}>{g.label}</option>
@@ -544,13 +544,13 @@ function TeacherUpdateContent() {
                                 </div>
 
                                 <div>
-                                    <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
+                                    <label className="block text-[11px] font-medium text-fg-muted mb-1">
                                         {__t("Blood Group")}</label>
                                     <select
                                         name="blood_group"
                                         value={formData.blood_group}
                                         onChange={handleInputChange}
-                                        className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer"
+                                        className="w-full text-xs px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer"
                                     >
                                         <option value="">{__t("Select blood group")}</option>
                                         {BLOOD_GROUPS.map((bg) => (
@@ -560,31 +560,31 @@ function TeacherUpdateContent() {
                                 </div>
 
                                 <div>
-                                    <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
+                                    <label className="block text-[11px] font-medium text-fg-muted mb-1">
                                         {__t("Date of Birth")}</label>
                                     <input
                                         type="date"
                                         name="date_of_birth"
                                         value={formData.date_of_birth}
                                         onChange={handleInputChange}
-                                        className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
+                                        className="w-full text-xs px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary"
                                     />
                                 </div>
 
                                 <div>
-                                    <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
+                                    <label className="block text-[11px] font-medium text-fg-muted mb-1">
                                         {__t("Religion")}</label>
                                     <input
                                         type="text"
                                         name="religion"
                                         value={formData.religion}
                                         onChange={handleInputChange}
-                                        className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
+                                        className="w-full text-xs px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary"
                                     />
                                 </div>
 
                                 <div>
-                                    <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
+                                    <label className="block text-[11px] font-medium text-fg-muted mb-1">
                                         Reset Portal Password (Optional)
                                     </label>
                                     <input
@@ -593,16 +593,16 @@ function TeacherUpdateContent() {
                                         aria-label={__t("Reset Portal Password")}
                                         value={formData.password}
                                         onChange={handleInputChange}
-                                        className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
+                                        className="w-full text-xs px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary"
                                     />
                                 </div>
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-border">
                             <div>
-                                <label className="text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1">
-                                    <FiMapPin className="w-3 h-3 text-slate-400" />
+                                <label className="text-[11px] font-medium text-fg-muted mb-1 flex items-center gap-1">
+                                    <FiMapPin className="w-3 h-3 text-fg-subtle" />
                                     <span>{__t("Present Address")}</span>
                                 </label>
                                 <textarea
@@ -610,13 +610,13 @@ function TeacherUpdateContent() {
                                     name="address"
                                     value={formData.address}
                                     onChange={handleInputChange}
-                                    className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary resize-none"
+                                    className="w-full text-xs px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary resize-none"
                                 />
                             </div>
 
                             <div>
-                                <label className="text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1">
-                                    <FiMapPin className="w-3 h-3 text-slate-400" />
+                                <label className="text-[11px] font-medium text-fg-muted mb-1 flex items-center gap-1">
+                                    <FiMapPin className="w-3 h-3 text-fg-subtle" />
                                     <span>{__t("Permanent Address")}</span>
                                 </label>
                                 <textarea
@@ -624,22 +624,22 @@ function TeacherUpdateContent() {
                                     name="permanent_address"
                                     value={formData.permanent_address}
                                     onChange={handleInputChange}
-                                    className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary resize-none"
+                                    className="w-full text-xs px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary resize-none"
                                 />
                             </div>
                         </div>
                     </div>
 
                     {/* 2. Role & Payroll */}
-                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-4">
-                        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5 border-b border-slate-100 dark:border-slate-800 pb-2">
+                    <div className="bg-surface border border-border rounded p-4 space-y-4">
+                        <h2 className="text-xs font-bold uppercase tracking-wider text-fg-subtle flex items-center gap-1.5 border-b border-border pb-2">
                             <FiAward className="w-4 h-4 text-secondary" />
                             <span>{__t("2. Institutional Role & Employment")}</span>
                         </h2>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                             <div>
-                                <label className="text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1">
+                                <label className="text-[11px] font-medium text-fg-muted mb-1 flex items-center gap-1">
                                     <FiAward className="w-3.5 h-3.5 text-secondary" />
                                     <span>{__t("Designation / Rank")}{' '}<span className="text-primary">*</span></span>
                                 </label>
@@ -648,7 +648,7 @@ function TeacherUpdateContent() {
                                     required
                                     value={formData.designation_id}
                                     onChange={handleInputChange}
-                                    className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer"
+                                    className="w-full text-xs px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer"
                                 >
                                     <option value="">{"-- "}{__t("Choose Designation")}{" --"}</option>
                                     {designations.map((d) => (
@@ -660,19 +660,19 @@ function TeacherUpdateContent() {
                             </div>
 
                             <div>
-                                <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1">
+                                <label className="block text-[11px] font-medium text-fg-muted mb-1">
                                     {__t("Joining Date")}</label>
                                 <input
                                     type="date"
                                     name="joining_date"
                                     value={formData.joining_date}
                                     onChange={handleInputChange}
-                                    className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
+                                    className="w-full text-xs px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary"
                                 />
                             </div>
 
                             <div>
-                                <label className="text-[11px] font-medium text-slate-700 dark:text-slate-300 mb-1 flex items-center justify-between">
+                                <label className="text-[11px] font-medium text-fg-muted mb-1 flex items-center justify-between">
                                     <span className="flex items-center gap-1">
                                         <FiDollarSign className="w-3.5 h-3.5 text-secondary" />
                                         <span>{__t("Payroll Scale / Grade")}</span>
@@ -684,7 +684,7 @@ function TeacherUpdateContent() {
                                     name="payroll_id"
                                     value={formData.payroll_id}
                                     onChange={handleInputChange}
-                                    className="w-full text-xs px-3 py-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer"
+                                    className="w-full text-xs px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary cursor-pointer"
                                 >
                                     <option value="">-- No Payroll Scale (Unassigned) --</option>
                                     {payrolls.map((p) => (
@@ -694,7 +694,7 @@ function TeacherUpdateContent() {
                                     ))}
                                 </select>
                                 {payrolls.length === 0 && (
-                                    <p className="text-[10px] text-slate-500 mt-1">
+                                    <p className="text-[10px] text-fg-subtle mt-1">
                                         {__t("No active payroll scales.")}{' '}
                                         <Link href={tenantUrl('/staff-panel/teacher-payroll')} className="underline font-semibold text-primary">
                                             {__t("Create in Payroll")}</Link>
@@ -709,11 +709,11 @@ function TeacherUpdateContent() {
                                         name="is_active"
                                         checked={formData.is_active}
                                         onChange={handleInputChange}
-                                        className="rounded border-slate-300 text-secondary focus:ring-0 w-4 h-4 cursor-pointer"
+                                        className="rounded border-border text-secondary focus:ring-0 w-4 h-4 cursor-pointer"
                                     />
-                                    <span className="text-xs font-semibold text-slate-900 dark:text-white">{__t("Active Faculty Status")}</span>
+                                    <span className="text-xs font-semibold text-fg">{__t("Active Faculty Status")}</span>
                                 </label>
-                                <p className="text-[10px] text-slate-400 mt-0.5 ml-6">{__t("Controls portal authentication access")}</p>
+                                <p className="text-[10px] text-fg-subtle mt-0.5 ml-6">{__t("Controls portal authentication access")}</p>
                             </div>
                         </div>
 
@@ -721,7 +721,7 @@ function TeacherUpdateContent() {
                             <div className="mt-3 p-3 rounded border border-secondary/30 bg-secondary/5 text-xs">
                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-secondary/20 pb-2 mb-2">
                                     <div className="flex items-center gap-2">
-                                        <span className="font-semibold text-slate-900 dark:text-white text-xs">
+                                        <span className="font-semibold text-fg text-xs">
                                             {selectedPayroll.title}
                                         </span>
                                         <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-secondary/15 text-secondary">
@@ -729,46 +729,46 @@ function TeacherUpdateContent() {
                                         </span>
                                     </div>
                                     <div className="flex items-center gap-3 text-xs flex-wrap">
-                                        <span className="text-slate-600 dark:text-slate-300">
-                                            {__t("Gross")}{":"}{' '}<strong className="text-slate-900 dark:text-white">৳{Number(selectedPayroll.gross_salary || 0).toLocaleString()}</strong>
+                                        <span className="text-fg-muted">
+                                            {__t("Gross")}{":"}{' '}<strong className="text-fg">৳{Number(selectedPayroll.gross_salary || 0).toLocaleString()}</strong>
                                         </span>
-                                        <span className="text-slate-400">|</span>
+                                        <span className="text-fg-subtle">|</span>
                                         <span className="text-primary">
                                             {__t("Deductions")}{":"}{' '}<strong>-৳{Number(selectedPayroll.total_deductions || 0).toLocaleString()}</strong>
                                         </span>
-                                        <span className="text-slate-400">|</span>
+                                        <span className="text-fg-subtle">|</span>
                                         <span className="text-secondary font-bold">
                                             {__t("Net Monthly: ৳")}{Number(selectedPayroll.net_salary || 0).toLocaleString()}
                                         </span>
                                     </div>
                                 </div>
-                                <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-[11px] text-slate-600 dark:text-slate-400">
+                                <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-[11px] text-fg-muted text-fg-subtle">
                                     <div>
-                                        <span className="block text-[10px] uppercase text-slate-400">{__t("Basic")}</span>
-                                        <span className="font-medium text-slate-800 dark:text-slate-200">৳{Number(selectedPayroll.basic_salary || 0).toLocaleString()}</span>
+                                        <span className="block text-[10px] uppercase text-fg-subtle">{__t("Basic")}</span>
+                                        <span className="font-medium text-fg">৳{Number(selectedPayroll.basic_salary || 0).toLocaleString()}</span>
                                     </div>
                                     <div>
-                                        <span className="block text-[10px] uppercase text-slate-400">{__t("House Rent")}</span>
-                                        <span className="font-medium text-slate-800 dark:text-slate-200">৳{Number(selectedPayroll.house_rent || 0).toLocaleString()}</span>
+                                        <span className="block text-[10px] uppercase text-fg-subtle">{__t("House Rent")}</span>
+                                        <span className="font-medium text-fg">৳{Number(selectedPayroll.house_rent || 0).toLocaleString()}</span>
                                     </div>
                                     <div>
-                                        <span className="block text-[10px] uppercase text-slate-400">{__t("Medical")}</span>
-                                        <span className="font-medium text-slate-800 dark:text-slate-200">৳{Number(selectedPayroll.medical_allowance || 0).toLocaleString()}</span>
+                                        <span className="block text-[10px] uppercase text-fg-subtle">{__t("Medical")}</span>
+                                        <span className="font-medium text-fg">৳{Number(selectedPayroll.medical_allowance || 0).toLocaleString()}</span>
                                     </div>
                                     <div>
-                                        <span className="block text-[10px] uppercase text-slate-400">{__t("Transport")}</span>
-                                        <span className="font-medium text-slate-800 dark:text-slate-200">৳{Number(selectedPayroll.transport_allowance || 0).toLocaleString()}</span>
+                                        <span className="block text-[10px] uppercase text-fg-subtle">{__t("Transport")}</span>
+                                        <span className="font-medium text-fg">৳{Number(selectedPayroll.transport_allowance || 0).toLocaleString()}</span>
                                     </div>
                                     <div>
-                                        <span className="block text-[10px] uppercase text-slate-400">{__t("Other Allow.")}</span>
-                                        <span className="font-medium text-slate-800 dark:text-slate-200">৳{Number(selectedPayroll.other_allowance || 0).toLocaleString()}</span>
+                                        <span className="block text-[10px] uppercase text-fg-subtle">{__t("Other Allow.")}</span>
+                                        <span className="font-medium text-fg">৳{Number(selectedPayroll.other_allowance || 0).toLocaleString()}</span>
                                     </div>
                                     <div>
-                                        <span className="block text-[10px] uppercase text-slate-400">{__t("PF Ded.")}</span>
+                                        <span className="block text-[10px] uppercase text-fg-subtle">{__t("PF Ded.")}</span>
                                         <span className="font-medium text-primary">৳{Number(selectedPayroll.provident_fund || 0).toLocaleString()}</span>
                                     </div>
                                     <div>
-                                        <span className="block text-[10px] uppercase text-slate-400">{__t("Tax Ded.")}</span>
+                                        <span className="block text-[10px] uppercase text-fg-subtle">{__t("Tax Ded.")}</span>
                                         <span className="font-medium text-primary">৳{Number(selectedPayroll.tax_deduction || 0).toLocaleString()}</span>
                                     </div>
                                 </div>
@@ -776,17 +776,17 @@ function TeacherUpdateContent() {
                         )}
                     </div>
 
-                    <div className="flex items-center justify-end gap-3 p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded shadow-2xs">
+                    <div className="flex items-center justify-end gap-3 p-4 bg-surface border border-border rounded">
                         <Link
                             href={tenantUrl('/staff-panel/teacher-list')}
-                            className="px-4 py-2 rounded text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                            className="px-4 py-2 rounded text-xs font-medium border border-border text-fg-muted hover:bg-surface-muted hover:bg-surface-hover transition"
                         >
                             {__t("Cancel")}</Link>
                         {permissions?.canEdit !== false && (
                             <button
                                 type="submit"
                                 disabled={submitting}
-                                className="flex items-center gap-2 px-6 py-2 rounded text-xs font-semibold bg-primary hover:bg-primary/90 text-white disabled:opacity-50 transition shadow-sm cursor-pointer"
+                                className="flex items-center gap-2 px-6 py-2 rounded text-xs font-semibold bg-primary hover:bg-primary/90 text-light disabled:opacity-50 transition cursor-pointer"
                             >
                                 <FiCheck className="w-4 h-4" />
                                 <span>{submitting ? 'Updating Profile...' : 'Save Profile Changes'}</span>

@@ -108,15 +108,15 @@ export function ThemedSidebarRenderer({
     return (
         <div className={`fixed inset-0 z-50 flex ${position === 'left' ? 'justify-start' : 'justify-end'}`}>
             <div
-                className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"
+                className="fixed inset-0 bg-dark/60 backdrop-blur-xs"
                 onClick={onClose}
                 aria-hidden="true"
             />
             <div
                 onClickCapture={handleDrawerClickCapture}
-                className={`relative z-10 h-dvh max-h-dvh w-80 max-w-[88vw] shadow-2xl flex flex-col overflow-hidden bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 ${position === 'left'
-                    ? 'border-r border-slate-200 dark:border-slate-800'
-                    : 'border-l border-slate-200 dark:border-slate-800'
+                className={`relative z-10 h-dvh max-h-dvh w-80 max-w-[88vw] shadow-2xl flex flex-col overflow-hidden bg-surface text-fg ${position === 'left'
+                    ? 'border-r border-border'
+                    : 'border-l border-border'
                 }`}
             >
                 {hasDrawerBlock ? (

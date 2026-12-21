@@ -13,7 +13,7 @@ export default function PaymentExamUnpaidPage() {
     const params: any = useParams();
     const pathname = usePathname();
     const domain = params?.domain || '';
-    const basePanel = pathname?.includes('/officer') ? '/officer' : '/staff-panel';
+    const basePanel = '/officer';
     const [payments, setPayments] = useState<any>([]);
     const [loading, setLoading] = useState<any>(true);
     const [searchTerm, setSearchTerm] = useState<any>('');
@@ -43,7 +43,7 @@ export default function PaymentExamUnpaidPage() {
             });
             if (searchTerm)
                 qParams.append('search', searchTerm as any);
-            const res = await fetch(`/api/${domain}/exams/payments?${qParams.toString()}`);
+            const res = await fetch(`/api/${domain}/officer/exams/payments?${qParams.toString()}`);
             if (res.ok) {
                 const data = await res.json();
                 setPayments(data.payments || []);
@@ -67,7 +67,7 @@ export default function PaymentExamUnpaidPage() {
     }, [fetchPayments]);
     const handleQuickMarkPaid = async (id: any) => {
         try {
-            const res = await fetch(`/api/${domain}/exams/payments`, {
+            const res = await fetch(`/api/${domain}/officer/exams/payments`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ id, mark_paid: true })
@@ -102,7 +102,7 @@ export default function PaymentExamUnpaidPage() {
         setSubmitting(true);
         setFeedback(null);
         try {
-            const res = await fetch(`/api/${domain}/exams/payments`, {
+            const res = await fetch(`/api/${domain}/officer/exams/payments`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(formData)
@@ -129,7 +129,7 @@ export default function PaymentExamUnpaidPage() {
     };
     const handleDelete = async (id: any) => {
         try {
-            const res = await fetch(`/api/${domain}/exams/payments?id=${id}`, { method: 'DELETE' });
+            const res = await fetch(`/api/${domain}/officer/exams/payments?id=${id}`, { method: 'DELETE' });
             const resData = await res.json();
             if (res.ok && resData.success) {
                 setConfirmDeleteId(null);
@@ -146,47 +146,47 @@ export default function PaymentExamUnpaidPage() {
     const totalOutstanding = payments.reduce((sum: any, p: any) => sum + (parseFloat(p.amount) - parseFloat(p.paid_amount || 0)), 0);
     return (<div className="w-full space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">{t("Pending Invoices")}</p>
+        <div className="bg-surface border border-border rounded-xl p-3.5">
+          <p className="text-[10px] uppercase font-bold text-fg-subtle tracking-wider">{t("Pending Invoices")}</p>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-xl font-bold text-primary dark:text-primary-light font-mono">{pagination.total}</span>
             <span className="text-[11px] font-semibold text-primary dark:text-primary-light">{t("Action Needed")}</span>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">{t("Total Outstanding Dues")}</p>
+        <div className="bg-surface border border-border rounded-xl p-3.5">
+          <p className="text-[10px] uppercase font-bold text-fg-subtle tracking-wider">{t("Total Outstanding Dues")}</p>
           <div className="flex items-baseline justify-between mt-1">
-            <span className="text-xl font-bold text-slate-900 dark:text-white font-mono">{currencySymbol}{totalOutstanding.toFixed(2)}</span>
-            <span className="text-[11px] font-medium text-slate-500">{t("Uncollected")}</span>
+            <span className="text-xl font-bold text-fg font-mono">{currencySymbol}{totalOutstanding.toFixed(2)}</span>
+            <span className="text-[11px] font-medium text-fg-subtle">{t("Uncollected")}</span>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-2xs">
-          <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">{t("Ledger Navigation")}</p>
+        <div className="bg-surface border border-border rounded-xl p-3.5">
+          <p className="text-[10px] uppercase font-bold text-fg-subtle tracking-wider">{t("Ledger Navigation")}</p>
           <div className="flex items-center gap-2 mt-1">
             <Link href={`/${domain}${basePanel}/payment-exam-list`} className="text-xs font-semibold text-primary dark:text-primary-light hover:underline">
               {t("All Invoices")}{" →"}</Link>
-            <span className="text-slate-300">|</span>
+            <span className="text-fg-muted">|</span>
             <Link href={`/${domain}${basePanel}/payment-exam-paid`} className="text-xs font-semibold text-secondary-dark dark:text-secondary-light hover:underline">
               {t("Cleared Dues")}{" →"}</Link>
           </div>
         </div>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-2xs space-y-4">
-        <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+      <div className="bg-surface border border-border rounded-xl p-4 space-y-4">
+        <div className="flex items-center justify-between gap-3 pb-3 border-b border-border">
           <div className="relative min-w-[240px] max-w-sm">
-            <FiSearch className="absolute left-3 top-2.5 text-slate-400 text-xs"/>
-            <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs pl-8 pr-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-slate-400 transition"/>
+            <FiSearch className="absolute left-3 top-2.5 text-fg-subtle text-xs"/>
+            <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs pl-8 pr-3 py-1.5 rounded-lg border border-border bg-surface bg-surface-hover text-fg placeholder:text-fg-subtle focus:outline-hidden focus:ring-1 focus:ring-border transition"/>
           </div>
           <span className="text-xs font-semibold text-primary-dark dark:text-primary-light bg-primary/10 px-2.5 py-1 rounded-lg border border-primary/25">
             {t("Showing Unpaid & Pending Dues")}</span>
         </div>
 
-        <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
-          <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 divide-y divide-slate-200 dark:divide-slate-800">
-            <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">
+        <div className="overflow-x-auto border border-border rounded-lg">
+          <table className="w-full text-left text-xs text-fg-muted divide-y divide-border">
+            <thead className="bg-bg-subtle bg-surface-hover text-[10px] uppercase font-bold text-fg-subtle">
               <tr>
                 <th className="px-3 py-2.5">{t("Invoice / Date")}</th>
                 <th className="px-3 py-2.5">{t("Student & Class")}</th>
@@ -197,7 +197,7 @@ export default function PaymentExamUnpaidPage() {
                 <th className="px-3 py-2.5 text-right">{t("Actions")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            <tbody className="divide-y divide-border">
               {loading ? (<tr>
                   <td colSpan={7} className="px-3 py-10 text-center">
                     <div className="flex items-center justify-center">
@@ -205,27 +205,27 @@ export default function PaymentExamUnpaidPage() {
                     </div>
                   </td>
                 </tr>) : payments.length === 0 ? (<tr>
-                  <td colSpan={7} className="px-3 py-8 text-center text-slate-400">
+                  <td colSpan={7} className="px-3 py-8 text-center text-fg-subtle">
                     {t("No pending dues found! All registered candidates have cleared their payments.")}</td>
-                </tr>) : (payments.map((row: any) => (<tr key={row.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
-                    <td className="px-3 py-2.5 font-mono font-bold text-slate-900 dark:text-white">
+                </tr>) : (payments.map((row: any) => (<tr key={row.id} className="hover:bg-bg-subtle hover:bg-surface-hover transition-colors">
+                    <td className="px-3 py-2.5 font-mono font-bold text-fg">
                       {row.invoice_no || `INV-${row.id}`}
-                      <div className="text-[10px] font-normal text-slate-400">
+                      <div className="text-[10px] font-normal text-fg-subtle">
                         {row.created_at ? new Date(row.created_at).toLocaleDateString() : 'N/A'}
                       </div>
                     </td>
                     <td className="px-3 py-2.5">
-                      <div className="font-semibold text-slate-900 dark:text-white">{row.student_name}</div>
-                      <div className="text-[10px] text-slate-400 font-mono">{t("Roll")}{":"}{' '}{row.roll_no} | {row.class_name}</div>
+                      <div className="font-semibold text-fg">{row.student_name}</div>
+                      <div className="text-[10px] text-fg-subtle font-mono">{t("Roll")}{":"}{' '}{row.roll_no} | {row.class_name}</div>
                     </td>
                     <td className="px-3 py-2.5">
-                      <div className="font-medium text-slate-800 dark:text-slate-200">{row.exam_name}</div>
-                      <div className="text-[10px] text-slate-500">{row.fee_title}</div>
+                      <div className="font-medium text-fg">{row.exam_name}</div>
+                      <div className="text-[10px] text-fg-subtle">{row.fee_title}</div>
                     </td>
                     <td className="px-3 py-2.5 text-right font-mono font-bold text-secondary dark:text-secondary-light">
                       {currencySymbol}{parseFloat(row.amount).toFixed(2)}
                     </td>
-                    <td className="px-3 py-2.5 text-right font-mono text-slate-500 dark:text-slate-400">
+                    <td className="px-3 py-2.5 text-right font-mono text-fg-subtle">
                       {currencySymbol}{parseFloat(row.paid_amount || 0).toFixed(2)}
                     </td>
                     <td className="px-3 py-2.5">
@@ -233,17 +233,17 @@ export default function PaymentExamUnpaidPage() {
                         <FiClock className="text-[9px]"/> {t("Pending")}</span>
                     </td>
                     <td className="px-3 py-2.5 text-right whitespace-nowrap space-x-1">
-                      <button onClick={() => handleQuickMarkPaid(row.id)} className="px-2.5 py-1 rounded text-[10px] font-semibold bg-primary hover:bg-primary-dark text-white transition cursor-pointer">
+                      <button onClick={() => handleQuickMarkPaid(row.id)} className="px-2.5 py-1 rounded text-[10px] font-semibold bg-primary hover:bg-primary-dark text-light transition cursor-pointer">
                         {t("Mark Paid")}</button>
-                      <button onClick={() => handleOpenCollect(row)} title={t("Collect / Edit")} className="p-1 rounded text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-primary transition cursor-pointer">
+                      <button onClick={() => handleOpenCollect(row)} title={t("Collect / Edit")} className="p-1 rounded text-fg-muted hover:bg-surface-muted hover:bg-surface-hover hover:text-primary transition cursor-pointer">
                         <FiEdit2 className="text-xs"/>
                       </button>
                       {confirmDeleteId === row.id ? (
                         <span className="inline-flex items-center gap-1">
-                          <button onClick={() => handleDelete(row.id)} className="px-1.5 py-0.5 rounded bg-secondary text-white text-[10px] font-semibold cursor-pointer">
+                          <button onClick={() => handleDelete(row.id)} className="px-1.5 py-0.5 rounded bg-secondary text-light text-[10px] font-semibold cursor-pointer">
                             {t("Confirm")}
                           </button>
-                          <button onClick={() => setConfirmDeleteId(null)} className="px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-700 text-[10px] cursor-pointer">
+                          <button onClick={() => setConfirmDeleteId(null)} className="px-1.5 py-0.5 rounded border border-border text-[10px] cursor-pointer">
                             {t("No")}
                           </button>
                         </span>
@@ -258,28 +258,28 @@ export default function PaymentExamUnpaidPage() {
           </table>
         </div>
 
-        <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
+        <div className="flex items-center justify-between text-[11px] text-fg-subtle pt-2 border-t border-border">
           <span>
             {t("Showing")}{' '}{payments.length > 0 ? (pagination.page - 1) * pagination.limit + 1 : 0} {t("to")}{' '}
             {Math.min(pagination.page * pagination.limit, pagination.total)} {t("of")}{' '}{pagination.total} {t("entries")}</span>
           <div className="flex items-center gap-1 font-mono">
-            <button onClick={() => fetchPayments(pagination.page - 1)} disabled={pagination.page <= 1} className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 cursor-pointer">
+            <button onClick={() => fetchPayments(pagination.page - 1)} disabled={pagination.page <= 1} className="px-2.5 py-1 rounded border border-border text-fg-muted text-fg-subtle hover:bg-bg-subtle hover:bg-surface-hover disabled:opacity-40 cursor-pointer">
               {t("Previous")}</button>
-            <span className="px-2 py-1 bg-slate-100 dark:bg-slate-800 rounded font-bold text-slate-900 dark:text-white">
+            <span className="px-2 py-1 bg-surface-muted bg-surface-hover rounded font-bold text-fg">
               {pagination.page} / {pagination.totalPages || 1}
             </span>
-            <button onClick={() => fetchPayments(pagination.page + 1)} disabled={pagination.page >= pagination.totalPages} className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 cursor-pointer">
+            <button onClick={() => fetchPayments(pagination.page + 1)} disabled={pagination.page >= pagination.totalPages} className="px-2.5 py-1 rounded border border-border text-fg-muted text-fg-subtle hover:bg-bg-subtle hover:bg-surface-hover disabled:opacity-40 cursor-pointer">
               {t("Next")}</button>
           </div>
         </div>
       </div>
 
-      {isModalOpen && (<div className="bg-white dark:bg-slate-900 rounded-xl border border-primary/30 p-5 shadow-xs space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-              <h3 className="font-bold text-slate-900 dark:text-white text-base">
+      {isModalOpen && (<div className="bg-surface rounded-xl border border-primary/30 p-5 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-border">
+              <h3 className="font-bold text-fg text-base">
                 {t("Collect Dues for")}{' '}{editingPayment?.invoice_no}
               </h3>
-              <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg cursor-pointer">
+              <button onClick={() => setIsModalOpen(false)} className="text-fg-subtle hover:text-fg-muted hover:text-fg p-1 rounded-lg cursor-pointer">
                 <FiX className="text-lg"/>
               </button>
             </div>
@@ -292,23 +292,23 @@ export default function PaymentExamUnpaidPage() {
                   <span>{feedback.text}</span>
                 </div>)}
 
-              <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-bold text-slate-900 dark:text-white">{editingPayment?.student_name}</span>
-                <span className="text-slate-500 dark:text-slate-400">{t("Total Fee Payable")}{":"}{' '}<strong className="text-slate-800 dark:text-slate-200">{currencySymbol}{parseFloat(editingPayment?.amount || 0).toFixed(2)}</strong></span>
+              <div className="p-3 bg-bg-subtle bg-surface-hover rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-bold text-fg">{editingPayment?.student_name}</span>
+                <span className="text-fg-subtle">{t("Total Fee Payable")}{":"}{' '}<strong className="text-fg">{currencySymbol}{parseFloat(editingPayment?.amount || 0).toFixed(2)}</strong></span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-[11px] font-semibold text-fg-muted mb-1">
                     {t("Amount Received")} ({currencyCode}) *
                   </label>
-                  <input type="number" step="0.01" required value={formData.paid_amount} onChange={(e: any) => setFormData({ ...formData, paid_amount: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
+                  <input type="number" step="0.01" required value={formData.paid_amount} onChange={(e: any) => setFormData({ ...formData, paid_amount: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover text-fg font-mono"/>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-[11px] font-semibold text-fg-muted mb-1">
                     {t("Payment Method")}</label>
-                  <select value={formData.payment_method} onChange={(e: any) => setFormData({ ...formData, payment_method: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+                  <select value={formData.payment_method} onChange={(e: any) => setFormData({ ...formData, payment_method: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover text-fg">
                     <option value="cash">{t("Cash Counter")}</option>
                     <option value="bkash">{t("bKash")}</option>
                     <option value="nagad">{t("Nagad")}</option>
@@ -317,16 +317,16 @@ export default function PaymentExamUnpaidPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-[11px] font-semibold text-fg-muted mb-1">
                     {t("Transaction ID / Notes")}</label>
-                  <input type="text" value={formData.transaction_id} onChange={(e: any) => setFormData({ ...formData, transaction_id: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"/>
+                  <input type="text" value={formData.transaction_id} onChange={(e: any) => setFormData({ ...formData, transaction_id: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover text-fg font-mono"/>
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
-                <button type="button" onClick={() => setIsModalOpen(false)} className="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
+                <button type="button" onClick={() => setIsModalOpen(false)} className="px-4 py-2 rounded-lg text-xs font-semibold text-fg-muted hover:bg-surface-muted hover:bg-surface-hover transition cursor-pointer">
                   {t("Cancel")}</button>
-                <button type="submit" disabled={submitting} className="px-4 py-2 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-white transition cursor-pointer disabled:opacity-50">
+                <button type="submit" disabled={submitting} className="px-4 py-2 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-light transition cursor-pointer disabled:opacity-50">
                   {submitting ? 'Saving...' : 'Record Payment Cleared'}
                 </button>
               </div>

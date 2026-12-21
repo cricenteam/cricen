@@ -34,7 +34,7 @@ export default function TiptapEditor({ value = '', onChange, placeholder = 'Writ
         },
         editorProps: {
             attributes: {
-                class: 'focus:outline-none px-4 py-3 text-slate-800 dark:text-slate-100 text-sm leading-relaxed prose prose-slate dark:prose-invert max-w-none min-h-[160px]',
+                class: 'focus:outline-none px-4 py-3 text-fg text-sm leading-relaxed prose  max-w-none min-h-[160px]',
             },
         },
     });
@@ -48,91 +48,91 @@ export default function TiptapEditor({ value = '', onChange, placeholder = 'Writ
         }
     }, [value, editor]);
     if (!editor) {
-        return (<div className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl p-4 flex items-center justify-center" style={{ minHeight }}>
+        return (<div className="w-full bg-bg-subtle border border-border rounded-xl p-4 flex items-center justify-center" style={{ minHeight }}>
         <div className="loader loader-sm"/>
       </div>);
     }
-    return (<div className={`tiptap-container bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden focus-within:border-secondary focus-within:bg-white dark:focus-within:bg-slate-800 transition-all shadow-xs ${className}`}>
-      <div className="bg-slate-100/80 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-700 px-2 py-1.5 flex flex-wrap items-center gap-1">
-        <button type="button" onClick={() => editor.chain().focus().setParagraph().run()} className={`px-2 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${editor.isActive('paragraph')
-            ? 'bg-secondary text-white shadow-xs'
-            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-700'}`} title={t("Normal Paragraph")}>
+    return (<div className={`tiptap-container bg-bg-subtle border border-border rounded-xl overflow-hidden focus-within:border-secondary focus-within:bg-surface transition-all  ${className}`}>
+      <div className="bg-surface-muted border-b border-border px-2 py-1.5 flex flex-wrap items-center gap-1">
+        <button type="button" onClick={() => editor.chain().focus().setParagraph().run()} className={`px-2 py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer ${editor.isActive('paragraph')
+            ? 'bg-secondary text-light '
+            : 'text-fg-muted hover:text-fg hover:bg-surface-hover'}`} title={t("Normal Paragraph")}>
           <BiParagraph className="text-sm inline mr-0.5"/> {t("Normal")}</button>
 
-        <button type="button" onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} className={`px-2 py-1 text-xs font-bold rounded-lg transition-colors cursor-pointer ${editor.isActive('heading', { level: 2 })
-            ? 'bg-secondary text-white shadow-xs'
-            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-700'}`} title={t("Heading 2")}>
+        <button type="button" onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} className={`px-2 py-1 text-xs font-bold rounded-md transition-colors cursor-pointer ${editor.isActive('heading', { level: 2 })
+            ? 'bg-secondary text-light '
+            : 'text-fg-muted hover:text-fg hover:bg-surface-hover'}`} title={t("Heading 2")}>
           H2
         </button>
 
-        <button type="button" onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()} className={`px-2 py-1 text-xs font-bold rounded-lg transition-colors cursor-pointer ${editor.isActive('heading', { level: 3 })
-            ? 'bg-secondary text-white shadow-xs'
-            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-700'}`} title={t("Heading 3")}>
+        <button type="button" onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()} className={`px-2 py-1 text-xs font-bold rounded-md transition-colors cursor-pointer ${editor.isActive('heading', { level: 3 })
+            ? 'bg-secondary text-light '
+            : 'text-fg-muted hover:text-fg hover:bg-surface-hover'}`} title={t("Heading 3")}>
           H3
         </button>
 
-        <div className="w-px h-4 bg-slate-300 dark:bg-slate-700 mx-1"/>
+        <div className="w-px h-4 bg-border mx-1"/>
 
-        <button type="button" onClick={() => editor.chain().focus().toggleBold().run()} disabled={!editor.can().chain().focus().toggleBold().run()} className={`p-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${editor.isActive('bold')
-            ? 'bg-secondary text-white shadow-xs'
-            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-700'}`} title={t("Bold (Ctrl+B)")}>
+        <button type="button" onClick={() => editor.chain().focus().toggleBold().run()} disabled={!editor.can().chain().focus().toggleBold().run()} className={`p-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${editor.isActive('bold')
+            ? 'bg-secondary text-light '
+            : 'text-fg-muted hover:text-fg hover:bg-surface-hover'}`} title={t("Bold (Ctrl+B)")}>
           <BiBold className="text-base"/>
         </button>
 
-        <button type="button" onClick={() => editor.chain().focus().toggleItalic().run()} disabled={!editor.can().chain().focus().toggleItalic().run()} className={`p-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${editor.isActive('italic')
-            ? 'bg-secondary text-white shadow-xs'
-            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-700'}`} title={t("Italic (Ctrl+I)")}>
+        <button type="button" onClick={() => editor.chain().focus().toggleItalic().run()} disabled={!editor.can().chain().focus().toggleItalic().run()} className={`p-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${editor.isActive('italic')
+            ? 'bg-secondary text-light '
+            : 'text-fg-muted hover:text-fg hover:bg-surface-hover'}`} title={t("Italic (Ctrl+I)")}>
           <BiItalic className="text-base"/>
         </button>
 
-        <button type="button" onClick={() => editor.chain().focus().toggleStrike().run()} disabled={!editor.can().chain().focus().toggleStrike().run()} className={`p-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${editor.isActive('strike')
-            ? 'bg-secondary text-white shadow-xs'
-            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-700'}`} title={t("Strikethrough")}>
+        <button type="button" onClick={() => editor.chain().focus().toggleStrike().run()} disabled={!editor.can().chain().focus().toggleStrike().run()} className={`p-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${editor.isActive('strike')
+            ? 'bg-secondary text-light '
+            : 'text-fg-muted hover:text-fg hover:bg-surface-hover'}`} title={t("Strikethrough")}>
           <BiStrikethrough className="text-base"/>
         </button>
 
-        <button type="button" onClick={() => editor.chain().focus().toggleCode().run()} disabled={!editor.can().chain().focus().toggleCode().run()} className={`p-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${editor.isActive('code')
-            ? 'bg-secondary text-white shadow-xs'
-            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-700'}`} title={t("Inline Code")}>
+        <button type="button" onClick={() => editor.chain().focus().toggleCode().run()} disabled={!editor.can().chain().focus().toggleCode().run()} className={`p-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${editor.isActive('code')
+            ? 'bg-secondary text-light '
+            : 'text-fg-muted hover:text-fg hover:bg-surface-hover'}`} title={t("Inline Code")}>
           <BiCode className="text-base"/>
         </button>
 
-        <div className="w-px h-4 bg-slate-300 dark:bg-slate-700 mx-1"/>
+        <div className="w-px h-4 bg-border mx-1"/>
 
-        <button type="button" onClick={() => editor.chain().focus().toggleBulletList().run()} className={`p-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${editor.isActive('bulletList')
-            ? 'bg-secondary text-white shadow-xs'
-            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-700'}`} title={t("Bullet List")}>
+        <button type="button" onClick={() => editor.chain().focus().toggleBulletList().run()} className={`p-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${editor.isActive('bulletList')
+            ? 'bg-secondary text-light '
+            : 'text-fg-muted hover:text-fg hover:bg-surface-hover'}`} title={t("Bullet List")}>
           <BiListUl className="text-base"/>
         </button>
 
-        <button type="button" onClick={() => editor.chain().focus().toggleOrderedList().run()} className={`p-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${editor.isActive('orderedList')
-            ? 'bg-secondary text-white shadow-xs'
-            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-700'}`} title={t("Ordered List")}>
+        <button type="button" onClick={() => editor.chain().focus().toggleOrderedList().run()} className={`p-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${editor.isActive('orderedList')
+            ? 'bg-secondary text-light '
+            : 'text-fg-muted hover:text-fg hover:bg-surface-hover'}`} title={t("Ordered List")}>
           <BiListOl className="text-base"/>
         </button>
 
-        <button type="button" onClick={() => editor.chain().focus().toggleCodeBlock().run()} className={`p-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${editor.isActive('codeBlock')
-            ? 'bg-secondary text-white shadow-xs'
-            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-700'}`} title={t("Code Block")}>
+        <button type="button" onClick={() => editor.chain().focus().toggleCodeBlock().run()} className={`p-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${editor.isActive('codeBlock')
+            ? 'bg-secondary text-light '
+            : 'text-fg-muted hover:text-fg hover:bg-surface-hover'}`} title={t("Code Block")}>
           <BiCodeBlock className="text-base"/>
         </button>
 
-        <button type="button" onClick={() => editor.chain().focus().toggleBlockquote().run()} className={`px-2 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${editor.isActive('blockquote')
-            ? 'bg-secondary text-white shadow-xs'
-            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-700'}`} title={t("Quote")}>
+        <button type="button" onClick={() => editor.chain().focus().toggleBlockquote().run()} className={`px-2 py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer ${editor.isActive('blockquote')
+            ? 'bg-secondary text-light '
+            : 'text-fg-muted hover:text-fg hover:bg-surface-hover'}`} title={t("Quote")}>
           {t("&ldquo; Quote")}</button>
 
-        <div className="w-px h-4 bg-slate-300 dark:bg-slate-700 mx-1"/>
+        <div className="w-px h-4 bg-border mx-1"/>
 
-        <button type="button" onClick={() => editor.chain().focus().undo().run()} disabled={!editor.can().chain().focus().undo().run()} className="p-1.5 text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-700 disabled:opacity-30 disabled:hover:bg-transparent rounded-lg transition-colors cursor-pointer" title={t("Undo (Ctrl+Z)")}>
+        <button type="button" onClick={() => editor.chain().focus().undo().run()} disabled={!editor.can().chain().focus().undo().run()} className="p-1.5 text-xs text-fg-subtle hover:text-fg hover:bg-surface-hover disabled:opacity-30 disabled:hover:bg-transparent rounded-md transition-colors cursor-pointer" title={t("Undo (Ctrl+Z)")}>
           <BiUndo className="text-base"/>
         </button>
 
-        <button type="button" onClick={() => editor.chain().focus().redo().run()} disabled={!editor.can().chain().focus().redo().run()} className="p-1.5 text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-700 disabled:opacity-30 disabled:hover:bg-transparent rounded-lg transition-colors cursor-pointer" title={t("Redo (Ctrl+Y)")}>
+        <button type="button" onClick={() => editor.chain().focus().redo().run()} disabled={!editor.can().chain().focus().redo().run()} className="p-1.5 text-xs text-fg-subtle hover:text-fg hover:bg-surface-hover disabled:opacity-30 disabled:hover:bg-transparent rounded-md transition-colors cursor-pointer" title={t("Redo (Ctrl+Y)")}>
           <BiRedo className="text-base"/>
         </button>
 
-        <button type="button" onClick={() => editor.chain().focus().unsetAllMarks().clearNodes().run()} className="p-1.5 text-xs text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition-colors cursor-pointer ml-auto" title={t("Clear formatting")}>
+        <button type="button" onClick={() => editor.chain().focus().unsetAllMarks().clearNodes().run()} className="p-1.5 text-xs text-fg-subtle hover:text-primary-dark hover:bg-primary-soft rounded-md transition-colors cursor-pointer ml-auto" title={t("Clear formatting")}>
           <BiReset className="text-base"/>
         </button>
       </div>
@@ -149,53 +149,53 @@ export default function TiptapEditor({ value = '', onChange, placeholder = 'Writ
         .tiptap-container .ProseMirror p.is-editor-empty:first-child::before {
           content: attr(data-placeholder);
           float: left;
-          color: #94a3b8;
+          color: var(--fg-subtle);
           pointer-events: none;
           height: 0;
         }
         html.dark .tiptap-container .ProseMirror p.is-editor-empty:first-child::before {
-          color: #64748b;
+          color: var(--fg-subtle);
         }
         .tiptap-container .ProseMirror h1 {
           font-size: 1.5rem;
           font-weight: 800;
-          color: #0f172a;
+          color: var(--fg);
           margin-top: 0.8rem;
           margin-bottom: 0.4rem;
           line-height: 1.25;
         }
         html.dark .tiptap-container .ProseMirror h1 {
-          color: #f8fafc;
+          color: var(--light);
         }
         .tiptap-container .ProseMirror h2 {
           font-size: 1.25rem;
           font-weight: 700;
-          color: #1e293b;
+          color: var(--fg-muted);
           margin-top: 0.7rem;
           margin-bottom: 0.35rem;
           line-height: 1.3;
         }
         html.dark .tiptap-container .ProseMirror h2 {
-          color: #f1f5f9;
+          color: var(--surface-muted);
         }
         .tiptap-container .ProseMirror h3 {
           font-size: 1.1rem;
           font-weight: 700;
-          color: #334155;
+          color: var(--fg-muted);
           margin-top: 0.6rem;
           margin-bottom: 0.3rem;
         }
         html.dark .tiptap-container .ProseMirror h3 {
-          color: #e2e8f0;
+          color: var(--fg);
         }
         .tiptap-container .ProseMirror p {
           margin-top: 0.35rem;
           margin-bottom: 0.35rem;
-          color: #1e293b;
+          color: var(--fg-muted);
           line-height: 1.6;
         }
         html.dark .tiptap-container .ProseMirror p {
-          color: #cbd5e1;
+          color: var(--fg-muted);
         }
         .tiptap-container .ProseMirror ul {
           list-style-type: disc;
@@ -214,31 +214,31 @@ export default function TiptapEditor({ value = '', onChange, placeholder = 'Writ
           margin-bottom: 0.2rem;
         }
         .tiptap-container .ProseMirror blockquote {
-          border-left: 3px solid #cc3a63;
+          border-left: 3px solid var(--secondary);
           padding-left: 0.85rem;
           font-style: italic;
-          color: #475569;
+          color: var(--fg-subtle);
           margin: 0.6rem 0;
         }
         html.dark .tiptap-container .ProseMirror blockquote {
-          border-left-color: #cc3a63;
-          color: #94a3b8;
+          border-left-color: var(--secondary);
+          color: var(--fg-subtle);
         }
         .tiptap-container .ProseMirror code {
-          background-color: #f1f5f9;
-          color: #0f172a;
+          background-color: var(--surface-muted);
+          color: var(--fg);
           padding: 0.15rem 0.35rem;
           border-radius: 0.25rem;
           font-family: monospace;
           font-size: 0.85em;
         }
         html.dark .tiptap-container .ProseMirror code {
-          background-color: #1e293b;
-          color: #e48ea6;
+          background-color: var(--fg-muted);
+          color: var(--secondary-light);
         }
         .tiptap-container .ProseMirror pre {
-          background: #0f172a;
-          color: #f8fafc;
+          background: var(--fg);
+          color: var(--light);
           padding: 0.75rem 1rem;
           border-radius: 0.5rem;
           margin: 0.6rem 0;
@@ -247,8 +247,8 @@ export default function TiptapEditor({ value = '', onChange, placeholder = 'Writ
           font-size: 0.85em;
         }
         html.dark .tiptap-container .ProseMirror pre {
-          background: #020617;
-          color: #f8fafc;
+          background: var(--dark);
+          color: var(--light);
         }
         .tiptap-container .ProseMirror pre code {
           background: transparent;

@@ -31,7 +31,7 @@ export default function StaffSettingsPage() {
     const fetchProfile = async () => {
         try {
             setLoading(true);
-            const res = await fetch(getApiEndpoint('staff/me'));
+            const res = await fetch(getApiEndpoint('staff-panel/me'));
             const data = await res.json();
             if (!res.ok) {
                 throw new Error(data.error || data.message || 'Failed to load staff profile.');
@@ -106,7 +106,7 @@ export default function StaffSettingsPage() {
                 payload.currentPassword = currentPassword;
                 payload.newPassword = newPassword;
             }
-            const res = await fetch(getApiEndpoint('staff/me'), {
+            const res = await fetch(getApiEndpoint('staff-panel/me'), {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload),
@@ -156,84 +156,84 @@ export default function StaffSettingsPage() {
     }
     return (<div className="w-full space-y-5">
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-surface border border-border rounded p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
+            <h1 className="text-lg font-bold text-fg tracking-tight">
               {t("Staff Settings & Profile Management")}</h1>
 
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-xs text-fg-subtle mt-1">
             {t("Update your personal identification, security credentials, contact details, and work experience dossier.")}</p>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          <Link href="/staff-panel/staff-profile" className="px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition">
+          <Link href="/staff-panel/staff-profile" className="px-3 py-1.5 rounded border border-border text-fg-muted text-fg hover:bg-bg-subtle hover:bg-surface-hover text-xs font-medium transition">
             {"← "}{t("View Profile")}</Link>
-          <button type="button" onClick={handleSaveAll} disabled={submitting} className="px-4 py-1.5 rounded bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition cursor-pointer disabled:opacity-60 shadow-xs">
+          <button type="button" onClick={handleSaveAll} disabled={submitting} className="px-4 py-1.5 rounded bg-primary hover:bg-primary-dark text-light text-xs font-semibold transition cursor-pointer disabled:opacity-60">
             {submitting ? 'Saving All Changes...' : 'Save All Changes'}
           </button>
         </div>
       </div>
 
-      <div className="flex items-center gap-1 border-b border-slate-200 dark:border-slate-800 pb-0 overflow-x-auto text-xs font-medium">
+      <div className="flex items-center gap-1 border-b border-border pb-0 overflow-x-auto text-xs font-medium">
         {[
             { key: 'profile', label: 'Personal & Contact Details' },
             { key: 'security', label: 'Password & Security' },
             { key: 'experiences', label: `Work Experiences (${experiences.length})` },
         ].map((tab: any) => (<button key={tab.key} type="button" onClick={() => setActiveTab(tab.key)} className={`px-4 py-2.5 rounded-t text-xs font-medium transition cursor-pointer border-b-2 -mb-px whitespace-nowrap ${activeTab === tab.key
-                ? 'border-slate-900 dark:border-white text-slate-900 dark:text-white font-semibold bg-white dark:bg-slate-900'
-                : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'}`}>
+                ? 'border-border border-fg text-fg font-semibold bg-surface'
+                : 'border-transparent text-fg-subtle hover:text-fg'}`}>
             {tab.label}
           </button>))}
       </div>
 
-      <form onSubmit={handleSaveAll} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 sm:p-6 shadow-2xs space-y-6">
+      <form onSubmit={handleSaveAll} className="bg-surface border border-border rounded p-5 sm:p-6 space-y-6">
 
         {activeTab === 'profile' && (<div className="space-y-5">
-            <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+            <div className="border-b border-border pb-3">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-fg">
                 {t("Personal Identification & Contact Records")}</h2>
-              <p className="text-[11px] text-slate-500">{t("Edit legal identification information and contact numbers.")}</p>
+              <p className="text-[11px] text-fg-subtle">{t("Edit legal identification information and contact numbers.")}</p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-fg-muted uppercase tracking-wider mb-1">
                   {t("Full Legal Name")}{" *"}</label>
-                <input type="text" required value={name} onChange={(e: any) => setName(e.target.value)} className="w-full px-3 py-2 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary"/>
+                <input type="text" required value={name} onChange={(e: any) => setName(e.target.value)} className="w-full px-3 py-2 rounded bg-surface border border-border text-fg outline-none focus:border-primary"/>
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-fg-muted uppercase tracking-wider mb-1">
                   Official Email (Read-Only)
                 </label>
-                <input type="email" disabled value={email} className="w-full px-3 py-2 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-500 cursor-not-allowed font-mono text-[11px]"/>
-                <span className="text-[10px] text-slate-400">{t("Official emails are managed by institutional administrators.")}</span>
+                <input type="email" disabled value={email} className="w-full px-3 py-2 rounded bg-surface-muted bg-surface-hover border border-border text-fg-subtle cursor-not-allowed font-mono text-[11px]"/>
+                <span className="text-[10px] text-fg-subtle">{t("Official emails are managed by institutional administrators.")}</span>
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-fg-muted uppercase tracking-wider mb-1">
                   {t("Contact Telephone / Mobile")}{" *"}</label>
-                <input type="text" value={number} onChange={(e: any) => setNumber(e.target.value)} className="w-full px-3 py-2 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary"/>
+                <input type="text" value={number} onChange={(e: any) => setNumber(e.target.value)} className="w-full px-3 py-2 rounded bg-surface border border-border text-fg outline-none focus:border-primary"/>
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-fg-muted uppercase tracking-wider mb-1">
                   {t("Username Handle")}</label>
-                <input type="text" value={username} onChange={(e: any) => setUsername(e.target.value)} className="w-full px-3 py-2 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary font-mono"/>
+                <input type="text" value={username} onChange={(e: any) => setUsername(e.target.value)} className="w-full px-3 py-2 rounded bg-surface border border-border text-fg outline-none focus:border-primary font-mono"/>
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-fg-muted uppercase tracking-wider mb-1">
                   {t("Date of Birth")}</label>
-                <input type="date" value={dateOfBirth} onChange={(e: any) => setDateOfBirth(e.target.value)} className="w-full px-3 py-2 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary"/>
+                <input type="date" value={dateOfBirth} onChange={(e: any) => setDateOfBirth(e.target.value)} className="w-full px-3 py-2 rounded bg-surface border border-border text-fg outline-none focus:border-primary"/>
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-fg-muted uppercase tracking-wider mb-1">
                   {t("Gender")}</label>
-                <select value={gender} onChange={(e: any) => setGender(e.target.value)} className="w-full px-3 py-2 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer">
+                <select value={gender} onChange={(e: any) => setGender(e.target.value)} className="w-full px-3 py-2 rounded bg-surface border border-border text-fg outline-none focus:border-primary cursor-pointer">
                   <option value="">{t("Select Gender")}</option>
                   <option value="Male">{t("Male")}</option>
                   <option value="Female">{t("Female")}</option>
@@ -242,58 +242,58 @@ export default function StaffSettingsPage() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-fg-muted uppercase tracking-wider mb-1">
                   {t("Blood Group")}</label>
-                <select value={bloodGroup} onChange={(e: any) => setBloodGroup(e.target.value)} className="w-full px-3 py-2 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary cursor-pointer">
+                <select value={bloodGroup} onChange={(e: any) => setBloodGroup(e.target.value)} className="w-full px-3 py-2 rounded bg-surface border border-border text-fg outline-none focus:border-primary cursor-pointer">
                   <option value="">{t("Select Blood Group")}</option>
                   {['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map((bg: any) => (<option key={bg} value={bg}>{bg}</option>))}
                 </select>
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-fg-muted uppercase tracking-wider mb-1">
                   {t("Nationality")}</label>
-                <input type="text" value={nationality} onChange={(e: any) => setNationality(e.target.value)} className="w-full px-3 py-2 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary"/>
+                <input type="text" value={nationality} onChange={(e: any) => setNationality(e.target.value)} className="w-full px-3 py-2 rounded bg-surface border border-border text-fg outline-none focus:border-primary"/>
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-fg-muted uppercase tracking-wider mb-1">
                   {t("National ID (NID) / Passport No.")}</label>
-                <input type="text" value={nidNumber} onChange={(e: any) => setNidNumber(e.target.value)} className="w-full px-3 py-2 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary font-mono"/>
+                <input type="text" value={nidNumber} onChange={(e: any) => setNidNumber(e.target.value)} className="w-full px-3 py-2 rounded bg-surface border border-border text-fg outline-none focus:border-primary font-mono"/>
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-fg-muted uppercase tracking-wider mb-1">
                   {t("Avatar / Photo URL")}</label>
-                <input type="url" value={image} onChange={(e: any) => setImage(e.target.value)} className="w-full px-3 py-2 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary"/>
+                <input type="url" value={image} onChange={(e: any) => setImage(e.target.value)} className="w-full px-3 py-2 rounded bg-surface border border-border text-fg outline-none focus:border-primary"/>
               </div>
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-semibold text-fg-muted uppercase tracking-wider mb-1">
                 {t("Residential Street Address")}</label>
-              <textarea rows={2} value={address} onChange={(e: any) => setAddress(e.target.value)} className="w-full px-3 py-2 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary resize-none text-xs"/>
+              <textarea rows={2} value={address} onChange={(e: any) => setAddress(e.target.value)} className="w-full px-3 py-2 rounded bg-surface border border-border text-fg outline-none focus:border-primary resize-none text-xs"/>
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-semibold text-fg-muted uppercase tracking-wider mb-1">
                 {t("Professional Bio & Role Summary")}</label>
-              <textarea rows={3} value={bio} onChange={(e: any) => setBio(e.target.value)} className="w-full px-3 py-2 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary resize-none text-xs"/>
+              <textarea rows={3} value={bio} onChange={(e: any) => setBio(e.target.value)} className="w-full px-3 py-2 rounded bg-surface border border-border text-fg outline-none focus:border-primary resize-none text-xs"/>
             </div>
           </div>)}
 
         {activeTab === 'security' && (<div className="space-y-6">
-            <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+            <div className="border-b border-border pb-3">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-fg">
                 {t("Account Security & Credential Management")}</h2>
-              <p className="text-[11px] text-slate-500">{t("Update your access password and configure multi-factor protection.")}</p>
+              <p className="text-[11px] text-fg-subtle">{t("Update your access password and configure multi-factor protection.")}</p>
             </div>
 
-            <div className="p-4 bg-slate-50 dark:bg-slate-950 rounded border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
+            <div className="p-4 bg-surface rounded border border-border flex items-center justify-between gap-4">
               <div className="space-y-1">
-                <span className="text-xs font-semibold text-slate-900 dark:text-white block">
+                <span className="text-xs font-semibold text-fg block">
                   {t("Two-Factor Authentication (2FA) via Email")}</span>
-                <p className="text-[11px] text-slate-500 max-w-lg leading-relaxed">
+                <p className="text-[11px] text-fg-subtle max-w-lg leading-relaxed">
                   When enabled, logging into your staff desk will require a 6-digit one-time passcode sent directly to your registered email address ({email}).
                 </p>
               </div>
@@ -304,102 +304,102 @@ export default function StaffSettingsPage() {
             </div>
 
             <div className="space-y-4 pt-2">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-fg">
                 {t("Change Password")}</h3>
-              <p className="text-[11px] text-slate-500">{t("Leave these fields blank if you do not wish to change your password.")}</p>
+              <p className="text-[11px] text-fg-subtle">{t("Leave these fields blank if you do not wish to change your password.")}</p>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                  <label className="block text-[11px] font-semibold text-fg-muted uppercase tracking-wider mb-1">
                     {t("Current Password")}</label>
-                  <input type="password" value={currentPassword} onChange={(e: any) => setCurrentPassword(e.target.value)} className="w-full px-3 py-2 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary"/>
+                  <input type="password" value={currentPassword} onChange={(e: any) => setCurrentPassword(e.target.value)} className="w-full px-3 py-2 rounded bg-surface border border-border text-fg outline-none focus:border-primary"/>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                  <label className="block text-[11px] font-semibold text-fg-muted uppercase tracking-wider mb-1">
                     {t("New Password")}</label>
-                  <input type="password" value={newPassword} onChange={(e: any) => setNewPassword(e.target.value)} className="w-full px-3 py-2 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary"/>
+                  <input type="password" value={newPassword} onChange={(e: any) => setNewPassword(e.target.value)} className="w-full px-3 py-2 rounded bg-surface border border-border text-fg outline-none focus:border-primary"/>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                  <label className="block text-[11px] font-semibold text-fg-muted uppercase tracking-wider mb-1">
                     {t("Confirm New Password")}</label>
-                  <input type="password" value={confirmPassword} onChange={(e: any) => setConfirmPassword(e.target.value)} className="w-full px-3 py-2 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white outline-none focus:border-primary"/>
+                  <input type="password" value={confirmPassword} onChange={(e: any) => setConfirmPassword(e.target.value)} className="w-full px-3 py-2 rounded bg-surface border border-border text-fg outline-none focus:border-primary"/>
                 </div>
               </div>
             </div>
           </div>)}
 
         {activeTab === 'experiences' && (<div className="space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div className="flex items-center justify-between pb-3 border-b border-border">
               <div>
-                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-fg">
                   {t("Professional Work Experiences")}</h2>
-                <p className="text-[11px] text-slate-500">{t("Chronological employment and institutional experience history.")}</p>
+                <p className="text-[11px] text-fg-subtle">{t("Chronological employment and institutional experience history.")}</p>
               </div>
 
-              <button type="button" onClick={handleAddExperience} className="px-3 py-1.5 rounded bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 text-xs font-semibold cursor-pointer hover:opacity-90 transition">
+              <button type="button" onClick={handleAddExperience} className="px-3 py-1.5 rounded bg-primary text-light text-fg text-xs font-semibold cursor-pointer hover:opacity-90 transition">
                 {"+ "}{t("Add Experience")}</button>
             </div>
 
-            {experiences.length === 0 ? (<div className="p-8 text-center bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded text-xs text-slate-500 space-y-2">
+            {experiences.length === 0 ? (<div className="p-8 text-center bg-surface border border-border rounded text-xs text-fg-subtle space-y-2">
                 <p>{t("No previous work experience entries found.")}</p>
-                <button type="button" onClick={handleAddExperience} className="px-3 py-1.5 rounded bg-primary text-white text-xs font-semibold">
+                <button type="button" onClick={handleAddExperience} className="px-3 py-1.5 rounded bg-primary text-light text-xs font-semibold">
                   {"+ "}{t("Add First Experience Record")}</button>
               </div>) : (<div className="space-y-4">
-                {experiences.map((exp: any, idx: any) => (<div key={idx} className="p-4 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded space-y-3 text-xs relative">
-                    <div className="flex items-center justify-between pb-2 border-b border-slate-200/60 dark:border-slate-800">
-                      <span className="font-semibold text-slate-700 dark:text-slate-300 text-xs">
+                {experiences.map((exp: any, idx: any) => (<div key={idx} className="p-4 bg-surface border border-border rounded space-y-3 text-xs relative">
+                    <div className="flex items-center justify-between pb-2 border-b border-border">
+                      <span className="font-semibold text-fg-muted text-xs">
                         {t("Record #")}{idx + 1}
                       </span>
-                      <button type="button" onClick={() => handleRemoveExperience(idx)} className="text-rose-600 hover:text-rose-700 text-xs font-semibold cursor-pointer">
+                      <button type="button" onClick={() => handleRemoveExperience(idx)} className="text-primary hover:text-primary text-xs font-semibold cursor-pointer">
                         {t("Remove Record")}</button>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-[10px] uppercase font-semibold text-slate-400 mb-1">
+                        <label className="block text-[10px] uppercase font-semibold text-fg-subtle mb-1">
                           {t("Role Title")}{" *"}</label>
-                        <input type="text" required value={exp.title || ''} onChange={(e: any) => handleUpdateExperience(idx, 'title', e.target.value)} className="w-full px-3 py-1.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white outline-none focus:border-primary text-xs"/>
+                        <input type="text" required value={exp.title || ''} onChange={(e: any) => handleUpdateExperience(idx, 'title', e.target.value)} className="w-full px-3 py-1.5 rounded bg-surface border border-border text-fg outline-none focus:border-primary text-xs"/>
                       </div>
 
                       <div>
-                        <label className="block text-[10px] uppercase font-semibold text-slate-400 mb-1">
+                        <label className="block text-[10px] uppercase font-semibold text-fg-subtle mb-1">
                           {t("Organization / Institution")}{" *"}</label>
-                        <input type="text" required value={exp.organization || ''} onChange={(e: any) => handleUpdateExperience(idx, 'organization', e.target.value)} className="w-full px-3 py-1.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white outline-none focus:border-primary text-xs"/>
+                        <input type="text" required value={exp.organization || ''} onChange={(e: any) => handleUpdateExperience(idx, 'organization', e.target.value)} className="w-full px-3 py-1.5 rounded bg-surface border border-border text-fg outline-none focus:border-primary text-xs"/>
                       </div>
 
                       <div>
-                        <label className="block text-[10px] uppercase font-semibold text-slate-400 mb-1">
+                        <label className="block text-[10px] uppercase font-semibold text-fg-subtle mb-1">
                           {t("Start Date")}</label>
-                        <input type="date" value={exp.start_date ? exp.start_date.split('T')[0] : ''} onChange={(e: any) => handleUpdateExperience(idx, 'start_date', e.target.value)} className="w-full px-3 py-1.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white outline-none focus:border-primary text-xs"/>
+                        <input type="date" value={exp.start_date ? exp.start_date.split('T')[0] : ''} onChange={(e: any) => handleUpdateExperience(idx, 'start_date', e.target.value)} className="w-full px-3 py-1.5 rounded bg-surface border border-border text-fg outline-none focus:border-primary text-xs"/>
                       </div>
 
                       <div>
-                        <label className="block text-[10px] uppercase font-semibold text-slate-400 mb-1">
+                        <label className="block text-[10px] uppercase font-semibold text-fg-subtle mb-1">
                           {t("End Date")}</label>
-                        <input type="date" disabled={exp.is_current} value={exp.is_current ? '' : (exp.end_date ? exp.end_date.split('T')[0] : '')} onChange={(e: any) => handleUpdateExperience(idx, 'end_date', e.target.value)} className="w-full px-3 py-1.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white outline-none focus:border-primary text-xs disabled:opacity-50"/>
-                        <label className="inline-flex items-center gap-1.5 mt-1 text-[11px] text-slate-600 dark:text-slate-400 cursor-pointer">
-                          <input type="checkbox" checked={Boolean(exp.is_current)} onChange={(e: any) => handleUpdateExperience(idx, 'is_current', e.target.checked)} className="rounded border-slate-300"/>
+                        <input type="date" disabled={exp.is_current} value={exp.is_current ? '' : (exp.end_date ? exp.end_date.split('T')[0] : '')} onChange={(e: any) => handleUpdateExperience(idx, 'end_date', e.target.value)} className="w-full px-3 py-1.5 rounded bg-surface border border-border text-fg outline-none focus:border-primary text-xs disabled:opacity-50"/>
+                        <label className="inline-flex items-center gap-1.5 mt-1 text-[11px] text-fg-muted text-fg-subtle cursor-pointer">
+                          <input type="checkbox" checked={Boolean(exp.is_current)} onChange={(e: any) => handleUpdateExperience(idx, 'is_current', e.target.checked)} className="rounded border-border"/>
                           <span>{t("Currently employed in this role")}</span>
                         </label>
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-[10px] uppercase font-semibold text-slate-400 mb-1">
+                      <label className="block text-[10px] uppercase font-semibold text-fg-subtle mb-1">
                         {t("Responsibilities & Achievements")}</label>
-                      <textarea rows={2} value={exp.description || ''} onChange={(e: any) => handleUpdateExperience(idx, 'description', e.target.value)} className="w-full px-3 py-1.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white outline-none focus:border-primary text-xs resize-none"/>
+                      <textarea rows={2} value={exp.description || ''} onChange={(e: any) => handleUpdateExperience(idx, 'description', e.target.value)} className="w-full px-3 py-1.5 rounded bg-surface border border-border text-fg outline-none focus:border-primary text-xs resize-none"/>
                     </div>
                   </div>))}
               </div>)}
           </div>)}
 
-        <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-          <Link href="/staff-panel/staff-profile" className="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">
+        <div className="pt-4 border-t border-border flex items-center justify-between">
+          <Link href="/staff-panel/staff-profile" className="text-xs text-fg-subtle hover:text-fg">
             {"← "}{t("Discard and back to profile")}</Link>
 
-          <button type="submit" disabled={submitting} className="px-5 py-2 rounded bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition cursor-pointer disabled:opacity-60 shadow-xs">
+          <button type="submit" disabled={submitting} className="px-5 py-2 rounded bg-primary hover:bg-primary-dark text-light text-xs font-semibold transition cursor-pointer disabled:opacity-60">
             {submitting ? 'Updating Profile...' : 'Save All Settings Changes →'}
           </button>
         </div>

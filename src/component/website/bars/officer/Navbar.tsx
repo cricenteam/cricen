@@ -42,18 +42,18 @@ export default function OfficerNavbar({ onToggleSidebar }: any) {
             toast.error('Logout error occurred.');
         }
     };
-    return (<nav className="fixed top-0 left-0 right-0 h-14 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-4 md:px-6 z-40 transition-colors">
+    return (<nav className="fixed top-0 left-0 right-0 h-14 bg-surface border-b border-border flex items-center justify-between px-4 md:px-6 z-40 transition-colors">
       <div className="flex items-center gap-3">
-        <button type="button" onClick={onToggleSidebar} className="px-2 py-1 text-xs font-medium rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 md:hidden transition-colors cursor-pointer" aria-label={t("Toggle Navigation Menu")}>
+        <button type="button" onClick={onToggleSidebar} className="px-2 py-1 text-xs font-medium rounded border border-border text-fg-muted hover:bg-bg-subtle hover:bg-surface-hover md:hidden transition-colors cursor-pointer" aria-label={t("Toggle Navigation Menu")}>
           {t("Menu")}</button>
 
         <div className="flex items-center gap-2">
           <Link href={tenantUrl('/officer')} className="flex items-center gap-2">
-            <span className="font-semibold text-slate-900 dark:text-white text-xs sm:text-sm">
+            <span className="font-semibold text-fg text-xs sm:text-sm">
               {website?.name ? `${website.name} — Officer Panel` : 'Officer Operations Desk'}
             </span>
           </Link>
-          {officer?.department && (<span className="hidden sm:inline-block text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 font-mono">
+          {officer?.department && (<span className="hidden sm:inline-block text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded bg-surface-muted bg-surface-hover text-fg-muted text-fg-subtle border border-border font-mono">
               {officer.department}
             </span>)}
         </div>
@@ -61,11 +61,11 @@ export default function OfficerNavbar({ onToggleSidebar }: any) {
 
       <div className="flex items-center gap-2">
         <LanguageSwitcher scope="website" variant="compact" />
-        <button type="button" onClick={toggleTheme} className="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors cursor-pointer" title={`Switch to ${isDark ? 'Light' : 'Dark'} mode`}>
+        <button type="button" onClick={toggleTheme} className="px-2 py-1 rounded border border-border text-fg-muted hover:bg-bg-subtle hover:bg-surface-hover text-xs font-medium transition-colors cursor-pointer" title={`Switch to ${isDark ? 'Light' : 'Dark'} mode`}>
           {isDark ? t('controls.light') : t('controls.dark')}
         </button>
 
-        <Link href={tenantUrl('/officer/profile')} className="px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors">
+        <Link href={tenantUrl('/officer/profile')} className="px-2.5 py-1 rounded border border-border text-fg-muted text-fg hover:bg-bg-subtle hover:bg-surface-hover text-xs font-medium transition-colors">
           {officer?.name || 'Officer Profile'}
         </Link>
 

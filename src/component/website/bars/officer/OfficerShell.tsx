@@ -4,7 +4,7 @@ import OfficerNavbar from './Navbar';
 import OfficerSidebar from './Sidebar';
 export default function OfficerShell({ children }: any) {
     const [sidebarOpen, setSidebarOpen] = useState<any>(false);
-    return (<div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col transition-colors">
+    return (<div className="min-h-screen bg-bg-subtle bg-surface text-fg flex flex-col transition-colors">
       <OfficerNavbar onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}/>
 
       <div className="flex flex-1 relative pt-14">

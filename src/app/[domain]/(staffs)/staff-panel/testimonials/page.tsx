@@ -33,12 +33,12 @@ export default function TestimonialPage() {
     useEffect(() => {
         async function initData() {
             try {
-                const tplRes = await fetch(getApiEndpoint('staff/panel/templates?category=testimonial'));
+                const tplRes = await fetch(getApiEndpoint('staff-panel/templates?category=testimonial'));
                 const tplData = await tplRes.json();
                 if (tplRes.ok && tplData.success && tplData.active_template) {
                     setActiveTemplate(tplData.active_template);
                 }
-                const stuRes = await fetch(getApiEndpoint('staff/panel/students?limit=50'));
+                const stuRes = await fetch(getApiEndpoint('staff-panel/students?limit=50'));
                 const stuData = await stuRes.json();
                 if (stuRes.ok && stuData.success) {
                     const list = stuData.payload?.students || [];
@@ -59,7 +59,7 @@ export default function TestimonialPage() {
             try {
                 const qs = new URLSearchParams({ limit: '50' });
                 if (searchTerm.trim()) qs.set('search', searchTerm.trim());
-                const stuRes = await fetch(getApiEndpoint(`staff/panel/students?${qs.toString()}`));
+                const stuRes = await fetch(getApiEndpoint(`staff-panel/students?${qs.toString()}`));
                 const stuData = await stuRes.json();
                 if (stuRes.ok && stuData.success) {
                     setStudents(stuData.payload?.students || []);
@@ -74,7 +74,7 @@ export default function TestimonialPage() {
             const params = new URLSearchParams();
             if (archiveSearch.trim())
                 params.set('search', archiveSearch.trim());
-            const res = await fetch(getApiEndpoint(`staff/panel/testimonials?${params.toString()}`));
+            const res = await fetch(getApiEndpoint(`staff-panel/testimonials?${params.toString()}`));
             const data = await res.json();
             if (res.ok && data.success) {
                 setIssuedTestimonials(data.payload?.testimonials || []);
@@ -132,7 +132,7 @@ export default function TestimonialPage() {
         setIsSaving(true);
         toast.loading('Issuing and recording Testimonial...', { id: 'save-testimonial' });
         try {
-            const res = await fetch(getApiEndpoint('staff/panel/testimonials'), {
+            const res = await fetch(getApiEndpoint('staff-panel/testimonials'), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -186,7 +186,7 @@ export default function TestimonialPage() {
     };
     const handleDeleteTestimonial = async (id: any) => {
         try {
-            const res = await fetch(getApiEndpoint(`staff/panel/testimonials?id=${id}`), {
+            const res = await fetch(getApiEndpoint(`staff-panel/testimonials?id=${id}`), {
                 method: 'DELETE',
             });
             const data = await res.json();
@@ -205,51 +205,51 @@ export default function TestimonialPage() {
     };
     const compiled = compileTestimonial();
     return (<div className="w-full space-y-4">
-      <div className="pb-3 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="pb-3 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-base font-semibold text-slate-900 dark:text-white">
+          <h1 className="text-base font-semibold text-fg">
             {__t("Academic Testimonial Issuance & Registry")}</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-fg-subtle mt-0.5">
             {__t("Issue formal character commendation testimonials, record issuances in the database, and export formal seals.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="inline-flex rounded border border-slate-200 dark:border-slate-700 p-0.5 bg-slate-50 dark:bg-slate-800 text-xs">
+          <div className="inline-flex rounded border border-border p-0.5 bg-bg-subtle bg-surface-hover text-xs">
             <button type="button" onClick={() => setActiveTab('generate')} className={`px-3 py-1 rounded font-medium transition cursor-pointer ${activeTab === 'generate'
-            ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs'
-            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'}`}>
+            ? 'bg-surface text-fg'
+            : 'text-fg-muted text-fg-subtle hover:text-fg'}`}>
               {__t("Issue Testimonial")}</button>
             <button type="button" onClick={() => setActiveTab('archive')} className={`px-3 py-1 rounded font-medium transition cursor-pointer flex items-center gap-1.5 ${activeTab === 'archive'
-            ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs'
-            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'}`}>
+            ? 'bg-surface text-fg'
+            : 'text-fg-muted text-fg-subtle hover:text-fg'}`}>
               <FiList /> {__t("Issued Archive")}</button>
           </div>
 
-          <Link href={tenantUrl('/staff-panel/testimonial-templates')} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 transition-colors">
+          <Link href={tenantUrl('/staff-panel/testimonial-templates')} className="px-3 py-1.5 rounded border border-border hover:bg-bg-subtle hover:bg-surface-hover text-xs font-medium text-fg-muted transition-colors">
             {__t("Change Template")}</Link>
         </div>
       </div>
 
       {activeTab === 'archive' ? (<div className="space-y-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="bg-surface border border-border rounded p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="relative w-full sm:w-72">
-              <input type="text" value={archiveSearch} onChange={(e: any) => setArchiveSearch(e.target.value)} className="w-full text-xs pl-8 pr-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
-              <FiSearch className="absolute left-2.5 top-2.5 text-slate-400 text-xs"/>
+              <input type="text" value={archiveSearch} onChange={(e: any) => setArchiveSearch(e.target.value)} className="w-full text-xs pl-8 pr-3 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg"/>
+              <FiSearch className="absolute left-2.5 top-2.5 text-fg-subtle text-xs"/>
             </div>
 
-            <button type="button" onClick={fetchIssuedTestimonials} className="p-2 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer" title={__t("Refresh Archive")}>
+            <button type="button" onClick={fetchIssuedTestimonials} className="p-2 rounded border border-border hover:bg-bg-subtle hover:bg-surface-hover text-fg-muted cursor-pointer" title={__t("Refresh Archive")}>
               <FiRefreshCw className={loadingArchive ? 'animate-spin' : ''}/>
             </button>
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded shadow-2xs overflow-hidden">
+          <div className="bg-surface border border-border rounded overflow-hidden">
             {loadingArchive ? (<div className="py-16 flex flex-col items-center justify-center gap-2">
                 <div className="loader loader-sm"/>
-                <span className="text-xs text-slate-400">{__t("Loading testimonials...")}</span>
-              </div>) : issuedTestimonials.length === 0 ? (<div className="p-12 text-center text-xs text-slate-400">
+                <span className="text-xs text-fg-subtle">{__t("Loading testimonials...")}</span>
+              </div>) : issuedTestimonials.length === 0 ? (<div className="p-12 text-center text-xs text-fg-subtle">
                 {__t("No issued testimonials found in the archive.")}</div>) : (<div className="overflow-x-auto">
-                <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
-                  <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 tracking-wider border-b border-slate-200 dark:border-slate-800">
+                <table className="w-full text-left text-xs text-fg-muted">
+                  <thead className="bg-bg-subtle bg-surface-hover text-[10px] uppercase font-semibold text-fg-subtle tracking-wider border-b border-border">
                     <tr>
                       <th className="px-3.5 py-2.5">{__t("Testimonial #")}</th>
                       <th className="px-3.5 py-2.5">{__t("Student Details")}</th>
@@ -259,28 +259,28 @@ export default function TestimonialPage() {
                       <th className="px-3.5 py-2.5 text-right">{__t("Actions")}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                    {issuedTestimonials.map((t: any) => (<tr key={t.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                        <td className="px-3.5 py-2.5 font-mono font-medium text-slate-900 dark:text-white">
+                  <tbody className="divide-y divide-border">
+                    {issuedTestimonials.map((t: any) => (<tr key={t.id} className="hover:bg-bg-subtle hover:bg-surface-hover">
+                        <td className="px-3.5 py-2.5 font-mono font-medium text-fg">
                           {t.testimonial_no || t.certificate_number}
                         </td>
                         <td className="px-3.5 py-2.5">
-                          <div className="font-medium text-slate-900 dark:text-white">
+                          <div className="font-medium text-fg">
                             {t.student_name}
                           </div>
-                          <div className="text-[10px] text-slate-400 font-mono">
+                          <div className="text-[10px] text-fg-subtle font-mono">
                             {__t("Reg")}{":"}{' '}{t.registration_no} {"| "}{__t("Class")}{":"}{' '}{t.class_name}
                           </div>
                         </td>
-                        <td className="px-3.5 py-2.5 text-slate-600 dark:text-slate-400">
+                        <td className="px-3.5 py-2.5 text-fg-muted text-fg-subtle">
                           <div>{t.examination_name || 'SSC Exam'}</div>
-                          <div className="text-[10px] text-slate-400">
+                          <div className="text-[10px] text-fg-subtle">
                             {__t("Year")}{":"}{' '}{t.passing_year} {"| "}{__t("Session")}{":"}{' '}{t.session_name}
                           </div>
                         </td>
                         <td className="px-3.5 py-2.5 text-[11px]">
                           <div className="font-mono font-semibold">{__t("GPA")}{":"}{' '}{t.gpa || '5.00'}</div>
-                          <div className="text-slate-500 truncate max-w-xs">{t.conduct}</div>
+                          <div className="text-fg-subtle truncate max-w-xs">{t.conduct}</div>
                         </td>
                         <td className="px-3.5 py-2.5">
                           <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-secondary/10 text-secondary-dark dark:bg-secondary/15 dark:text-secondary-light">
@@ -290,7 +290,7 @@ export default function TestimonialPage() {
                         <td className="px-3.5 py-2.5 text-right space-x-1.5 whitespace-nowrap">
                           {t.status === 'pending' && (<button type="button" onClick={async () => {
                             try {
-                              const res = await fetch(getApiEndpoint('staff/panel/testimonials'), {
+                              const res = await fetch(getApiEndpoint('staff-panel/testimonials'), {
                                 method: 'PUT',
                                 headers: { 'Content-Type': 'application/json' },
                                 body: JSON.stringify({ id: t.id, status: 'issued' }),
@@ -305,20 +305,20 @@ export default function TestimonialPage() {
                             } catch {
                               toast.error('Network error approving testimonial.');
                             }
-                          }} className="px-2 py-0.5 rounded bg-primary text-white text-[10px] font-semibold hover:bg-primary-dark cursor-pointer">
+                          }} className="px-2 py-0.5 rounded bg-primary text-light text-[10px] font-semibold hover:bg-primary-dark cursor-pointer">
                             {__t("Approve & Issue")}
                           </button>)}
                           {confirmDeleteId === t.id ? (
                             <span className="inline-flex items-center gap-1">
-                              <button type="button" onClick={() => handleDeleteTestimonial(t.id)} className="px-2 py-0.5 rounded bg-secondary text-white text-[10px] font-semibold cursor-pointer">
+                              <button type="button" onClick={() => handleDeleteTestimonial(t.id)} className="px-2 py-0.5 rounded bg-secondary text-light text-[10px] font-semibold cursor-pointer">
                                 {__t("Confirm")}
                               </button>
-                              <button type="button" onClick={() => setConfirmDeleteId(null)} className="px-2 py-0.5 rounded border border-slate-300 dark:border-slate-700 text-[10px] cursor-pointer">
+                              <button type="button" onClick={() => setConfirmDeleteId(null)} className="px-2 py-0.5 rounded border border-border text-[10px] cursor-pointer">
                                 {__t("Cancel")}
                               </button>
                             </span>
                           ) : (
-                            <button type="button" onClick={() => setConfirmDeleteId(t.id)} className="p-1 rounded text-slate-400 hover:text-primary dark:hover:text-primary-light cursor-pointer" title={__t("Delete Testimonial")}>
+                            <button type="button" onClick={() => setConfirmDeleteId(t.id)} className="p-1 rounded text-fg-subtle hover:text-primary dark:hover:text-primary-light cursor-pointer" title={__t("Delete Testimonial")}>
                               <FiTrash2 />
                             </button>
                           )}
@@ -330,64 +330,64 @@ export default function TestimonialPage() {
           </div>
         </div>) : (<div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-5 space-y-4">
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-3">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-800 dark:text-slate-200">
+            <div className="bg-surface border border-border rounded p-4 space-y-3">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-fg">
                 {__t("1. Select Student (All Statuses Eligible)")}</h3>
-              <input type="text" placeholder={__t("Search student by name or reg no...")} value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"/>
-              <div className="max-h-40 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded">
+              <input type="text" placeholder={__t("Search student by name or reg no...")} value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full text-xs px-3 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg"/>
+              <div className="max-h-40 overflow-y-auto divide-y divide-border border border-border rounded">
                 {students.map((s: any) => (<div key={s.id} onClick={() => handleSelectStudent(s)} className={`p-2 text-xs flex items-center justify-between cursor-pointer transition ${selectedStudent?.id === s.id
-                    ? 'bg-slate-100 dark:bg-slate-800 font-medium text-slate-900 dark:text-white'
-                    : 'hover:bg-slate-50 dark:hover:bg-slate-800/60 text-slate-700 dark:text-slate-300'}`}>
+                    ? 'bg-surface-muted bg-surface-hover font-medium text-fg'
+                    : 'hover:bg-bg-subtle hover:bg-surface-hover text-fg-muted'}`}>
                       <div>
                         <p className="font-medium">{s.name}</p>
-                        <p className="text-[10px] text-slate-400 font-mono">{s.registration_no}</p>
+                        <p className="text-[10px] text-fg-subtle font-mono">{s.registration_no}</p>
                       </div>
                       <div className="flex items-center gap-1.5">
                         {s.exit_type && <span className="px-1.5 py-0.5 rounded bg-secondary/10 text-secondary text-[9px] font-semibold uppercase">{String(s.exit_type).replace('_', ' ')}</span>}
-                        <span className="text-[10px] text-slate-500">{s.class_name}</span>
+                        <span className="text-[10px] text-fg-subtle">{s.class_name}</span>
                       </div>
                     </div>))}
               </div>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs space-y-3">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-800 dark:text-slate-200">
+            <div className="bg-surface border border-border rounded p-4 space-y-3">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-fg">
                 {__t("2. Testimonial Particulars")}</h3>
 
               <div className="grid grid-cols-2 gap-3 text-xs">
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-500 mb-1">{__t("Serial Number")}</label>
-                  <input type="text" value={testimonialNo} onChange={(e: any) => setTestimonialNo(e.target.value)} className="w-full font-mono text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"/>
+                  <label className="block text-[11px] font-medium text-fg-subtle mb-1">{__t("Serial Number")}</label>
+                  <input type="text" value={testimonialNo} onChange={(e: any) => setTestimonialNo(e.target.value)} className="w-full font-mono text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover"/>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-500 mb-1">{__t("Passing Year")}</label>
-                  <input type="text" value={passingYear} onChange={(e: any) => setPassingYear(e.target.value)} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"/>
+                  <label className="block text-[11px] font-medium text-fg-subtle mb-1">{__t("Passing Year")}</label>
+                  <input type="text" value={passingYear} onChange={(e: any) => setPassingYear(e.target.value)} className="w-full text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover"/>
                 </div>
               </div>
 
               <div className="text-xs">
-                <label className="block text-[11px] font-medium text-slate-500 mb-1">{__t("Examination Name")}</label>
-                <input type="text" value={examName} onChange={(e: any) => setExamName(e.target.value)} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"/>
+                <label className="block text-[11px] font-medium text-fg-subtle mb-1">{__t("Examination Name")}</label>
+                <input type="text" value={examName} onChange={(e: any) => setExamName(e.target.value)} className="w-full text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover"/>
               </div>
 
               <div className="grid grid-cols-2 gap-3 text-xs">
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-500 mb-1">{__t("GPA Secured")}</label>
-                  <input type="text" value={gpa} onChange={(e: any) => setGpa(e.target.value)} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"/>
+                  <label className="block text-[11px] font-medium text-fg-subtle mb-1">{__t("GPA Secured")}</label>
+                  <input type="text" value={gpa} onChange={(e: any) => setGpa(e.target.value)} className="w-full text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover"/>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-500 mb-1">{__t("Academic Session")}</label>
-                  <input type="text" value={sessionName} onChange={(e: any) => setSessionName(e.target.value)} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"/>
+                  <label className="block text-[11px] font-medium text-fg-subtle mb-1">{__t("Academic Session")}</label>
+                  <input type="text" value={sessionName} onChange={(e: any) => setSessionName(e.target.value)} className="w-full text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover"/>
                 </div>
               </div>
 
               <div className="text-xs">
-                <label className="block text-[11px] font-medium text-slate-500 mb-1">{__t("Conduct & Character")}</label>
-                <input type="text" value={conduct} onChange={(e: any) => setConduct(e.target.value)} className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"/>
+                <label className="block text-[11px] font-medium text-fg-subtle mb-1">{__t("Conduct & Character")}</label>
+                <input type="text" value={conduct} onChange={(e: any) => setConduct(e.target.value)} className="w-full text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover"/>
               </div>
 
               <div className="pt-2">
-                <button type="button" onClick={handleIssueAndSaveTestimonial} disabled={isSaving || !selectedStudent} className="w-full py-2 px-3 rounded bg-secondary hover:bg-secondary-dark text-white font-medium text-xs shadow-xs cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50">
+                <button type="button" onClick={handleIssueAndSaveTestimonial} disabled={isSaving || !selectedStudent} className="w-full py-2 px-3 rounded bg-secondary hover:bg-secondary-dark text-light font-medium text-xs cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50">
                   <FiSave /> {isSaving ? 'Issuing...' : 'Issue & Record in Database'}
                 </button>
               </div>
@@ -396,18 +396,18 @@ export default function TestimonialPage() {
 
           <div className="lg:col-span-7 flex flex-col items-center space-y-3">
             <div className="w-full flex items-center justify-end gap-2">
-              <button type="button" onClick={handleExportPdf} disabled={isExporting} className="px-3 py-1.5 bg-primary hover:bg-primary-dark text-white rounded text-xs font-medium shadow-xs cursor-pointer disabled:opacity-50">
+              <button type="button" onClick={handleExportPdf} disabled={isExporting} className="px-3 py-1.5 bg-primary hover:bg-primary-dark text-light rounded text-xs font-medium cursor-pointer disabled:opacity-50">
                 {__t("Download A4 PDF")}</button>
             </div>
 
-            <div className="w-full bg-slate-100 dark:bg-slate-950 p-4 rounded border border-slate-200 dark:border-slate-800 overflow-auto flex justify-center">
-              {compiled ? (<div ref={printDocRef} className="bg-white shadow-md text-slate-900" style={{
+            <div className="w-full bg-surface-muted bg-surface p-4 rounded border border-border overflow-auto flex justify-center">
+              {compiled ? (<div ref={printDocRef} className="bg-surface text-fg" style={{
                     width: '595px',
                     minHeight: '842px',
                     boxSizing: 'border-box',
                 }}>
                   <DocumentTemplateRenderer template={activeTemplate} replacements={compiled.replacements} />
-                </div>) : (<div className="p-12 text-center text-xs text-slate-400">{__t("Loading testimonial preview...")}</div>)}
+                </div>) : (<div className="p-12 text-center text-xs text-fg-subtle">{__t("Loading testimonial preview...")}</div>)}
             </div>
           </div>
         </div>)}

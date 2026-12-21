@@ -106,10 +106,10 @@ export default function AdmissionFeesSearchPage() {
             setPaying(false);
         }
     };
-    return (<div className="w-full min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 py-10 sm:py-16 px-4 sm:px-6 lg:px-8 transition-colors">
+    return (<div className="w-full min-h-screen bg-bg-subtle bg-surface text-fg py-10 sm:py-16 px-4 sm:px-6 lg:px-8 transition-colors">
       <div className="max-w-7xl mx-auto space-y-8 sm:space-y-10">
 
-        <div className="flex flex-col items-start gap-2 border-b border-slate-200 dark:border-slate-800 pb-8">
+        <div className="flex flex-col items-start gap-2 border-b border-border pb-8">
           <div className="flex flex-wrap items-center gap-2 mb-1">
             <Link href="/pay" className="text-xs font-semibold text-primary hover:text-primary-dark transition-colors">
               {"← "}{t("Fee Payment Portal")}</Link>
@@ -117,45 +117,45 @@ export default function AdmissionFeesSearchPage() {
           </div>
           <div className="w-full flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <h1 className="font-serif font-normal text-3xl sm:text-4xl lg:text-5xl text-slate-900 dark:text-white tracking-tight">
+              <h1 className="font-serif font-normal text-3xl sm:text-4xl lg:text-5xl text-fg tracking-tight">
                 {t("Admission Application Fees Clearance")}</h1>
-              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-2xl font-light mt-1">
+              <p className="text-sm sm:text-base text-fg-muted text-fg-subtle max-w-2xl font-light mt-1">
                 {t("Enter your Application Tracking Number (e.g. ADM-2026-XXXX) or registered phone to settle fees and advance to candidate photo upload.")}</p>
             </div>
             <div className="sm:text-right shrink-0">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1">{t("Step Progression")}</span>
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-fg-subtle block mb-1">{t("Step Progression")}</span>
               <div className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20">
                 {t("Fee Settlement → Media Upload")}</div>
             </div>
           </div>
         </div>
 
-        <div className="w-full bg-white/80 dark:bg-slate-900/80 backdrop-blur-xs border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-6 sm:p-8 space-y-5 shadow-xs">
+        <div className="w-full bg-surface/80 bg-surface backdrop-blur-xs border border-border rounded-3xl p-6 sm:p-8 space-y-5">
           <div>
             <span className="text-[10px] font-semibold uppercase tracking-wider text-primary block mb-1">
               {t("Applicant Tracking")}</span>
-            <h2 className="font-serif text-xl sm:text-2xl font-normal text-slate-900 dark:text-white">
+            <h2 className="font-serif text-xl sm:text-2xl font-normal text-fg">
               {t("Lookup Circular Application")}</h2>
           </div>
 
           <form onSubmit={handleSearch} className="flex flex-col sm:flex-row items-center gap-3">
-            <input type="text" value={trackingNo} onChange={(e: any) => setTrackingNo(e.target.value)} aria-label={t("Application Tracking Number or Phone Number")} className="input-style w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"/>
-            <button type="submit" disabled={searching} className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white font-medium text-sm transition-all shadow-xs hover:shadow-md cursor-pointer disabled:opacity-50 shrink-0">
+            <input type="text" value={trackingNo} onChange={(e: any) => setTrackingNo(e.target.value)} aria-label={t("Application Tracking Number or Phone Number")} className="input-style w-full bg-surface bg-surface-hover border border-border rounded-xl px-4 py-2.5 text-sm text-fg focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"/>
+            <button type="submit" disabled={searching} className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-light font-medium text-sm transition-all cursor-pointer disabled:opacity-50 shrink-0">
               {searching ? 'Finding...' : 'Track Application'}
             </button>
           </form>
         </div>
 
         {hasSearched && (<div className="w-full space-y-6">
-            {data?.applicant ? (<div className="w-full bg-white/80 dark:bg-slate-900/80 backdrop-blur-xs border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-6 sm:p-8 space-y-6 shadow-xs">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
+            {data?.applicant ? (<div className="w-full bg-surface/80 bg-surface backdrop-blur-xs border border-border rounded-3xl p-6 sm:p-8 space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-4">
                   <div>
                     <div className="text-[10px] uppercase font-semibold text-primary block mb-1">{t("Candidate Profile")}</div>
-                    <h2 className="font-serif text-2xl sm:text-3xl font-normal text-slate-900 dark:text-white">
+                    <h2 className="font-serif text-2xl sm:text-3xl font-normal text-fg">
                       {data.applicant.applicant_name}
                     </h2>
-                    <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1.5 font-light">
-                      <span>{t("Tracking")}{":"}{' '}<strong className="font-mono font-medium text-slate-900 dark:text-white">{data.applicant.application_no}</strong></span>
+                    <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-fg-muted text-fg-subtle mt-1.5 font-light">
+                      <span>{t("Tracking")}{":"}{' '}<strong className="font-mono font-medium text-fg">{data.applicant.application_no}</strong></span>
                       <span>{t("&bull")}{";"}</span>
                       <span>{t("Circular")}{":"}{' '}{data.applicant.circular_title}</span>
                       <span>{t("&bull")}{";"}</span>
@@ -167,24 +167,24 @@ export default function AdmissionFeesSearchPage() {
 
                   <div className="flex items-center gap-4 text-right">
                     <div>
-                      <div className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">{t("Application Fee")}</div>
+                      <div className="text-[10px] uppercase font-semibold text-fg-subtle">{t("Application Fee")}</div>
                       <div className="font-mono text-base sm:text-lg font-semibold text-secondary mt-0.5">
                         ৳{parseFloat(data.summary?.total_due_amount || 0).toFixed(2)} {t("BDT")}</div>
                     </div>
-                    <Link href={`/pay/admission-fees/${data.applicant.id}`} className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:border-primary/40 font-medium text-xs sm:text-sm transition-all shadow-xs">
+                    <Link href={`/pay/admission-fees/${data.applicant.id}`} className="px-4 py-2 rounded-xl border border-border text-fg-muted hover:bg-bg-subtle hover:bg-surface-hover hover:border-primary/40 font-medium text-xs sm:text-sm transition-all">
                       {t("Direct Checkout")}{" →"}</Link>
                   </div>
                 </div>
 
-                {(!data.dues?.admission || data.dues.admission.length === 0) ? (<div className="py-8 text-center text-sm text-slate-500 dark:text-slate-400 space-y-3 font-light">
-                    <div className="font-serif text-lg text-slate-900 dark:text-white font-normal">{t("Application Fee Confirmed")}</div>
+                {(!data.dues?.admission || data.dues.admission.length === 0) ? (<div className="py-8 text-center text-sm text-fg-subtle space-y-3 font-light">
+                    <div className="font-serif text-lg text-fg font-normal">{t("Application Fee Confirmed")}</div>
                     <p>{t("Your application fee has already been verified. Proceed to candidate media upload.")}</p>
-                    <Link href={`/admission/upload/${data.applicant.id}`} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white font-medium text-xs sm:text-sm transition-all shadow-xs hover:shadow-md cursor-pointer">
+                    <Link href={`/admission/upload/${data.applicant.id}`} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-light font-medium text-xs sm:text-sm transition-all cursor-pointer">
                       {t("Upload Photo & Signature")}{" →"}</Link>
                   </div>) : (<div className="overflow-x-auto">
                     <table className="w-full text-left text-xs sm:text-sm">
                       <thead>
-                        <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 text-[11px] uppercase font-semibold tracking-wider">
+                        <tr className="border-b border-border text-fg-subtle text-[11px] uppercase font-semibold tracking-wider">
                           <th className="pb-3 px-2">{t("Invoice No")}</th>
                           <th className="pb-3 px-2">{t("Circular Description")}</th>
                           <th className="pb-3 px-2">{t("Application Tracking")}</th>
@@ -193,18 +193,18 @@ export default function AdmissionFeesSearchPage() {
                           <th className="pb-3 px-2 text-right">{t("Action")}</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-normal text-slate-700 dark:text-slate-300">
-                        {data.dues.admission.map((inv: any) => (<tr key={inv.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition-colors">
-                            <td className="py-3.5 px-2 font-mono text-slate-900 dark:text-white font-medium">
+                      <tbody className="divide-y divide-border font-normal text-fg-muted">
+                        {data.dues.admission.map((inv: any) => (<tr key={inv.id} className="hover:bg-bg-subtle hover:bg-surface-hover transition-colors">
+                            <td className="py-3.5 px-2 font-mono text-fg font-medium">
                               #{inv.invoice_no}
                             </td>
-                            <td className="py-3.5 px-2 font-medium text-slate-800 dark:text-slate-200">
+                            <td className="py-3.5 px-2 font-medium text-fg">
                               {inv.title}
                             </td>
-                            <td className="py-3.5 px-2 font-mono text-slate-600 dark:text-slate-400">
+                            <td className="py-3.5 px-2 font-mono text-fg-muted text-fg-subtle">
                               {data.applicant.application_no}
                             </td>
-                            <td className="py-3.5 px-2 font-mono font-medium text-slate-900 dark:text-white">
+                            <td className="py-3.5 px-2 font-mono font-medium text-fg">
                               ৳{parseFloat(inv.net_due || inv.amount).toFixed(2)} {t("BDT")}</td>
                             <td className="py-3.5 px-2">
                               <span className="inline-flex items-center text-xs font-semibold px-2.5 py-0.5 rounded-full border bg-secondary/10 text-secondary border-secondary/20 uppercase">
@@ -212,70 +212,70 @@ export default function AdmissionFeesSearchPage() {
                               </span>
                             </td>
                             <td className="py-3.5 px-2 text-right">
-                              <button type="button" onClick={() => openPay(inv)} className="px-4 py-1.5 rounded-xl bg-primary hover:bg-primary-dark text-white font-medium text-xs transition-all shadow-xs hover:shadow-md cursor-pointer">
+                              <button type="button" onClick={() => openPay(inv)} className="px-4 py-1.5 rounded-xl bg-primary hover:bg-primary-dark text-light font-medium text-xs transition-all cursor-pointer">
                                 {t("Pay Fee")}</button>
                             </td>
                           </tr>))}
                       </tbody>
                     </table>
                   </div>)}
-              </div>) : !searching ? (<div className="w-full bg-white/80 dark:bg-slate-900/80 backdrop-blur-xs border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-10 text-center space-y-2 shadow-xs">
+              </div>) : !searching ? (<div className="w-full bg-surface/80 bg-surface backdrop-blur-xs border border-border rounded-3xl p-10 text-center space-y-2">
 
-                <h3 className="font-serif text-lg text-slate-900 dark:text-white mt-2">
+                <h3 className="font-serif text-lg text-fg mt-2">
                   {t("No Application Matching")}{" \""}{trackingNo}&quot;
                 </h3>
-                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto font-light">
+                <p className="text-xs sm:text-sm text-fg-subtle max-w-md mx-auto font-light">
                   {t("Please verify your Application Tracking Number or Phone and try again.")}</p>
               </div>) : null}
           </div>)}
-        {checkoutOpen && activeInvoice && (<div className="w-full bg-white/95 dark:bg-slate-900/95 border border-primary/30 rounded-3xl p-6 sm:p-8 space-y-5 shadow-xs">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+        {checkoutOpen && activeInvoice && (<div className="w-full bg-surface/95 bg-surface border border-primary/30 rounded-3xl p-6 sm:p-8 space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-4">
               <div>
                 <span className="text-[10px] font-semibold uppercase tracking-wider text-primary block mb-1">{t("Inline Payment Checkout")}</span>
-                <h3 className="font-serif text-xl sm:text-2xl font-normal text-slate-900 dark:text-white">
+                <h3 className="font-serif text-xl sm:text-2xl font-normal text-fg">
                   {activeInvoice.title || 'Admission Fee'} (#{activeInvoice.invoice_no})
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-xs text-fg-subtle mt-0.5">
                   {t("Payable Amount")}{":"}{' '}<strong className="font-mono text-secondary">৳{parseFloat(activeInvoice.net_due || activeInvoice.amount || 0).toFixed(2)} {activeInvoice.currency || 'BDT'}</strong>
                 </p>
               </div>
-              <button type="button" onClick={() => setCheckoutOpen(false)} className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer self-start sm:self-auto">
+              <button type="button" onClick={() => setCheckoutOpen(false)} className="px-3 py-1.5 rounded-xl border border-border text-xs font-semibold text-fg-muted hover:bg-bg-subtle hover:bg-surface-hover cursor-pointer self-start sm:self-auto">
                 {t("Close Checkout")}</button>
             </div>
             {checkoutError && (<div className="p-3 rounded-xl bg-secondary/10 border border-secondary/30 text-secondary text-xs font-medium">{checkoutError}</div>)}
             {(!data?.available_gateways || data.available_gateways.length === 0) ? (<div className="p-5 rounded-2xl border border-secondary/30 bg-secondary/5 text-center space-y-1">
                 <div className="text-sm font-semibold text-secondary">{t("No gateway found. Please contact campus authority.")}</div>
-                <p className="text-xs text-slate-500 dark:text-slate-400">{t("Online payment is not enabled for Admission Fees. Visit the counter or")}{' '}<Link href="/contact" className="underline text-primary font-semibold">{t("contact campus authority")}</Link>.</p>
+                <p className="text-xs text-fg-subtle">{t("Online payment is not enabled for Admission Fees. Visit the counter or")}{' '}<Link href="/contact" className="underline text-primary font-semibold">{t("contact campus authority")}</Link>.</p>
               </div>) : (<form onSubmit={handleInitiatePayment} className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">{t("Payer Name")}</label>
-                    <input type="text" value={payerName} onChange={(e) => setPayerName(e.target.value)} required className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white" />
+                    <label className="block text-[11px] font-semibold text-fg-muted text-fg-subtle mb-1">{t("Payer Name")}</label>
+                    <input type="text" value={payerName} onChange={(e) => setPayerName(e.target.value)} required className="w-full bg-surface bg-surface-hover border border-border rounded-xl px-3 py-2 text-xs text-fg" />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">{t("Phone Number")}</label>
-                    <input type="text" value={payerPhone} onChange={(e) => setPayerPhone(e.target.value)} className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white" />
+                    <label className="block text-[11px] font-semibold text-fg-muted text-fg-subtle mb-1">{t("Phone Number")}</label>
+                    <input type="text" value={payerPhone} onChange={(e) => setPayerPhone(e.target.value)} className="w-full bg-surface bg-surface-hover border border-border rounded-xl px-3 py-2 text-xs text-fg" />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Email (Optional)</label>
-                    <input type="email" value={payerEmail} onChange={(e) => setPayerEmail(e.target.value)} className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white" />
+                    <label className="block text-[11px] font-semibold text-fg-muted text-fg-subtle mb-1">Email (Optional)</label>
+                    <input type="email" value={payerEmail} onChange={(e) => setPayerEmail(e.target.value)} className="w-full bg-surface bg-surface-hover border border-border rounded-xl px-3 py-2 text-xs text-fg" />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-2">{t("Select Assigned Gateway")}</label>
+                  <label className="block text-[11px] font-semibold text-fg-muted text-fg-subtle mb-2">{t("Select Assigned Gateway")}</label>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     {data.available_gateways.map((gw: any) => {
                       const key = `${gw.gateway_type || gw.code}::${gw.id || ''}`;
                       const active = selectedGatewayKey === key;
-                      return (<button key={key} type="button" onClick={() => setSelectedGatewayKey(key)} className={`p-3 rounded-xl border text-left transition cursor-pointer ${active ? 'border-primary bg-primary/10 text-primary' : 'border-slate-200 dark:border-slate-700 hover:border-primary/40 text-slate-700 dark:text-slate-300'}`}>
+                      return (<button key={key} type="button" onClick={() => setSelectedGatewayKey(key)} className={`p-3 rounded-xl border text-left transition cursor-pointer ${active ? 'border-primary bg-primary/10 text-primary' : 'border-border hover:border-primary/40 text-fg-muted'}`}>
                           <div className="text-xs font-bold uppercase">{gw.label || gw.account_name || gw.gateway_type || gw.code}</div>
-                          <div className="text-[10px] text-slate-500 mt-0.5">{gw.environment || 'sandbox'} {t("&bull")}{";"}{' '}{gw.currency || 'BDT'}</div>
+                          <div className="text-[10px] text-fg-subtle mt-0.5">{gw.environment || 'sandbox'} {t("&bull")}{";"}{' '}{gw.currency || 'BDT'}</div>
                         </button>);
                     })}
                   </div>
                 </div>
                 <div className="flex justify-end pt-2">
-                  <button type="submit" disabled={paying} className="px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-50 inline-flex items-center justify-center min-w-[160px]">
+                  <button type="submit" disabled={paying} className="px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-light text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-50 inline-flex items-center justify-center min-w-[160px]">
                     {paying ? <div className="loader loader-sm loader-white" /> : `Proceed to Pay ৳${parseFloat(activeInvoice.net_due || activeInvoice.amount || 0).toFixed(2)}`}
                   </button>
                 </div>

@@ -28,10 +28,10 @@ const SubjectsPage = () => {
 
     return (
         <div className="w-full space-y-5">
-            <div className="pb-3 border-b border-slate-200">
-                <h1 className="text-lg font-semibold text-slate-800 flex items-center gap-2">
+            <div className="pb-3 border-b border-border">
+                <h1 className="text-lg font-semibold tracking-tight text-fg flex items-center gap-2">
                     <FiBook className="text-primary" /> {t("My Academic Assignments & Subjects")}</h1>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-fg-muted mt-0.5">
                     {t("Subjects and academic scopes assigned to you across departments, sessions, classes, and sections.")}</p>
             </div>
 
@@ -40,13 +40,13 @@ const SubjectsPage = () => {
                     <div className="loader loader-md" />
                 </div>
             ) : subjects.length === 0 ? (
-                <div className="bg-white border border-slate-200 rounded-xl py-12 text-center text-xs text-slate-400">
+                <div className="magic-card py-12 text-center text-xs text-fg-muted">
                     {t("No academic assignments or subjects found.")}</div>
             ) : (
-                <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+                <div className="magic-card overflow-hidden">
                     <table className="w-full border-collapse text-left text-xs">
                         <thead>
-                            <tr className="bg-slate-50 border-b border-slate-200 text-[10px] font-semibold text-slate-500 uppercase">
+                            <tr className="bg-surface-muted border-b border-border text-[10px] font-semibold text-fg-subtle uppercase tracking-wider">
                                 <th className="px-4 py-2.5">#</th>
                                 <th className="px-4 py-2.5">{t("Subject / Role")}</th>
                                 <th className="px-4 py-2.5">{t("Code")}</th>
@@ -54,7 +54,7 @@ const SubjectsPage = () => {
                                 <th className="px-4 py-2.5">{t("Links")}</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100">
+                        <tbody className="divide-y divide-border">
                             {subjects.map((sub: any, idx: number) => {
                                 const scopeParts = [
                                     sub.department_name,
@@ -64,24 +64,24 @@ const SubjectsPage = () => {
                                     sub.session_name,
                                 ].filter(Boolean);
                                 return (
-                                    <tr key={sub.id} className="hover:bg-slate-50/50">
-                                        <td className="px-4 py-2.5 text-slate-400 font-medium">{idx + 1}</td>
+                                    <tr key={sub.id} className="hover:bg-surface-hover transition-colors">
+                                        <td className="px-4 py-2.5 text-fg-subtle font-medium tabular-nums">{idx + 1}</td>
                                         <td className="px-4 py-2.5">
-                                            <div className="font-semibold text-slate-800">{sub.subject_name}</div>
-                                            <div className="text-[11px] text-slate-500">{sub.role || 'Subject Teacher'}</div>
+                                            <div className="font-semibold text-fg">{sub.subject_name}</div>
+                                            <div className="text-[11px] text-fg-muted">{sub.role || 'Subject Teacher'}</div>
                                         </td>
-                                        <td className="px-4 py-2.5 font-mono text-[11px] text-slate-500">{sub.subject_code || '—'}</td>
-                                        <td className="px-4 py-2.5 text-slate-600">
+                                        <td className="px-4 py-2.5 font-mono text-[11px] text-fg-muted tabular-nums">{sub.subject_code || '—'}</td>
+                                        <td className="px-4 py-2.5 text-fg-muted">
                                             <span className="flex items-center gap-1">
-                                                <FiLayers className="text-slate-400 text-[10px]" />
+                                                <FiLayers className="text-fg-subtle text-[10px]" />
                                                 {scopeParts.length > 0 ? scopeParts.join(' • ') : 'Institution Wide'}
                                             </span>
                                         </td>
                                         <td className="px-4 py-2.5">
                                             {sub.subject_id ? (
                                                 <div className="flex gap-1.5">
-                                                    <Link href={`/teacher/classrooms`} className="px-2 py-0.5 bg-primary/10 text-primary rounded text-[10px] font-semibold hover:bg-primary/20">{t("Classrooms")}</Link>
-                                                    <Link href={`/teacher/materials?class_subject_id=${sub.id}&subject_name=${encodeURIComponent(sub.subject_name)}`} className="px-2 py-0.5 bg-secondary/10 text-secondary-dark rounded text-[10px] font-semibold hover:bg-secondary/20">{t("Materials")}</Link>
+                                                    <Link href={`/teacher/classrooms`} className="magic-pill-primary text-[10px] hover:opacity-85">{t("Classrooms")}</Link>
+                                                    <Link href={`/teacher/materials?class_subject_id=${sub.id}&subject_name=${encodeURIComponent(sub.subject_name)}`} className="magic-pill-secondary text-[10px] hover:opacity-85">{t("Materials")}</Link>
                                                 </div>
                                             ) : '—'}
                                         </td>

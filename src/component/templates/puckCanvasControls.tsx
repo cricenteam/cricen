@@ -267,7 +267,7 @@ export function CanvasSizeBoxes({
                         onApplyDimensions(found.w, found.h, found.u);
                     }
                 }}
-                className="h-7 bg-slate-800 border border-slate-700 rounded px-2 text-xs text-slate-200 max-w-[165px]"
+                className="h-7 bg-primary border border-border rounded px-2 text-xs text-fg-muted max-w-[165px]"
                 title={t("Size Presets")}
             >
                 <option value="">
@@ -280,8 +280,8 @@ export function CanvasSizeBoxes({
                 ))}
             </select>
 
-            <div className="h-7 flex items-center gap-1 bg-slate-800 border border-slate-700 rounded px-1.5 text-xs">
-                <span className="text-[10px] font-bold text-slate-400 select-none">W</span>
+            <div className="h-7 flex items-center gap-1 bg-primary border border-border rounded px-1.5 text-xs">
+                <span className="text-[10px] font-bold text-fg-subtle select-none">W</span>
                 <input
                     type="text"
                     inputMode="decimal"
@@ -301,11 +301,11 @@ export function CanvasSizeBoxes({
                             (e.target as HTMLInputElement).blur();
                         }
                     }}
-                    className="w-12 h-5 bg-slate-900 border border-slate-700 rounded px-1 text-center text-white font-mono text-[11px] focus:outline-none focus:border-sky-500"
+                    className="w-12 h-5 bg-primary border border-border rounded px-1 text-center text-light font-mono text-[11px] focus:outline-none focus:border-primary-border"
                     title={t("Canvas Width")}
                 />
-                <span className="text-slate-500 select-none">×</span>
-                <span className="text-[10px] font-bold text-slate-400 select-none">H</span>
+                <span className="text-fg-subtle select-none">×</span>
+                <span className="text-[10px] font-bold text-fg-subtle select-none">H</span>
                 <input
                     type="text"
                     inputMode="decimal"
@@ -325,13 +325,13 @@ export function CanvasSizeBoxes({
                             (e.target as HTMLInputElement).blur();
                         }
                     }}
-                    className="w-12 h-5 bg-slate-900 border border-slate-700 rounded px-1 text-center text-white font-mono text-[11px] focus:outline-none focus:border-sky-500"
+                    className="w-12 h-5 bg-primary border border-border rounded px-1 text-center text-light font-mono text-[11px] focus:outline-none focus:border-primary-border"
                     title={t("Canvas Height")}
                 />
                 <select
                     value={dimUnit}
                     onChange={(e) => onApplyDimensions(dimWidth, dimHeight, e.target.value as 'mm' | 'px' | 'in')}
-                    className="h-5 bg-slate-900 border border-slate-700 rounded px-1 text-[11px] text-sky-300 font-mono focus:outline-none focus:border-sky-500"
+                    className="h-5 bg-primary border border-border rounded px-1 text-[11px] text-primary font-mono focus:outline-none focus:border-primary-border"
                     title={t("Dimension Unit")}
                 >
                     <option value="mm">{t("mm")}</option>
@@ -341,12 +341,12 @@ export function CanvasSizeBoxes({
                 <button
                     type="button"
                     onClick={() => onApplyDimensions(dimHeight, dimWidth, dimUnit)}
-                    className="p-1 text-slate-300 hover:text-white cursor-pointer"
+                    className="p-1 text-fg-muted hover:text-light cursor-pointer"
                     title={t("Swap Width & Height (Portrait / Landscape)")}
                 >
                     <FiRepeat className="w-3.5 h-3.5" />
                 </button>
-                <span className="hidden xl:inline text-[10px] font-mono text-slate-400 pl-1 border-l border-slate-700">
+                <span className="hidden xl:inline text-[10px] font-mono text-fg-subtle pl-1 border-l border-border">
                     {pixelW}×{pixelH}{t("px")}</span>
             </div>
         </div>

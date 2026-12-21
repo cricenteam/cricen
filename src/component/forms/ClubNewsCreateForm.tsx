@@ -20,7 +20,7 @@ const ClubNewsCreateForm = ({ onSuccess, onCancel }: any) => {
     if (!getApiEndpoint) return;
     const fetchClubs = async () => {
       try {
-        const res = await fetch(getApiEndpoint('clubs'));
+        const res = await fetch(getApiEndpoint('staff-panel/clubs'));
         if (res.ok) {
           const data = await res.json();
           const activeClubs = data.payload?.clubs || data.clubs || [];
@@ -50,7 +50,7 @@ const ClubNewsCreateForm = ({ onSuccess, onCancel }: any) => {
       formData.append('content', content.trim());
       if (imageFile) formData.append('image', imageFile);
 
-      const res = await fetch(getApiEndpoint('staff/panel/clubs/news'), {
+      const res = await fetch(getApiEndpoint('staff-panel/clubs/news'), {
         method: 'POST',
         body: formData,
       });
@@ -76,17 +76,17 @@ const ClubNewsCreateForm = ({ onSuccess, onCancel }: any) => {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
       <div>
-        <h2 className="text-base font-bold text-slate-800 dark:text-white mb-2 flex items-center gap-2">
+        <h2 className="text-base font-bold text-fg mb-2 flex items-center gap-2">
           <FiPlusCircle className="text-primary" /> {t("Write Club News")}</h2>
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">{t("Campus Club")}{" *"}</label>
+        <label className="text-xs font-bold text-fg-subtle uppercase tracking-wider">{t("Campus Club")}{" *"}</label>
         <select
           required
           value={clubId}
           onChange={(e) => setClubId(e.target.value)}
-          className="px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-white outline-hidden focus:border-primary cursor-pointer"
+          className="px-3.5 py-2.5 bg-bg-subtle bg-surface-hover border border-border rounded-xl text-sm text-fg outline-hidden focus:border-primary cursor-pointer"
         >
           {clubs.map((c: any) => (
             <option key={c.id} value={c.id}>
@@ -97,36 +97,36 @@ const ClubNewsCreateForm = ({ onSuccess, onCancel }: any) => {
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">{t("Club News Title")}{" *"}</label>
+        <label className="text-xs font-bold text-fg-subtle uppercase tracking-wider">{t("Club News Title")}{" *"}</label>
         <input
           type="text"
           required
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder={t("Headline...")}
-          className="px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-white outline-hidden focus:border-primary"
+          className="px-3.5 py-2.5 bg-bg-subtle bg-surface-hover border border-border rounded-xl text-sm text-fg outline-hidden focus:border-primary"
         />
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">{t("Cover Image File")}</label>
+        <label className="text-xs font-bold text-fg-subtle uppercase tracking-wider">{t("Cover Image File")}</label>
         <input
           type="file"
           accept="image/*"
           onChange={(e) => setImageFile(e.target.files?.[0] || null)}
-          className="px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-700 dark:text-slate-200 outline-hidden cursor-pointer file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20"
+          className="px-3.5 py-2 bg-bg-subtle bg-surface-hover border border-border rounded-xl text-sm text-fg-muted text-fg outline-hidden cursor-pointer file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20"
         />
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">{t("Content / Details")}{" *"}</label>
+        <label className="text-xs font-bold text-fg-subtle uppercase tracking-wider">{t("Content / Details")}{" *"}</label>
         <textarea
           required
           rows={8}
           value={content}
           onChange={(e) => setContent(e.target.value)}
           placeholder={t("Write club news article...")}
-          className="px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-white outline-hidden focus:border-primary"
+          className="px-3.5 py-2.5 bg-bg-subtle bg-surface-hover border border-border rounded-xl text-sm text-fg outline-hidden focus:border-primary"
         />
       </div>
 
@@ -135,14 +135,14 @@ const ClubNewsCreateForm = ({ onSuccess, onCancel }: any) => {
           <button
             type="button"
             onClick={onCancel}
-            className="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-semibold rounded-xl transition-all cursor-pointer"
+            className="px-5 py-2.5 bg-surface-muted hover:bg-surface-muted bg-surface-hover text-fg-muted text-fg text-sm font-semibold rounded-xl transition-all cursor-pointer"
           >
             {t("Cancel")}</button>
         )}
         <button
           type="submit"
           disabled={submitting}
-          className="px-6 py-2.5 bg-primary hover:bg-primary-dark text-white rounded-xl text-sm font-semibold transition-all cursor-pointer disabled:opacity-60"
+          className="px-6 py-2.5 bg-primary hover:bg-primary-dark text-light rounded-xl text-sm font-semibold transition-all cursor-pointer disabled:opacity-60"
         >
           {submitting ? 'Publishing...' : 'Publish Club News'}
         </button>

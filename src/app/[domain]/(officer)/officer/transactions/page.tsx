@@ -55,7 +55,7 @@ export default function TenantTransactionsAndAccountsPage() {
         status: statusFilter,
         search: searchQuery,
       });
-      const res = await fetch(`/api/${domain}/staff/panel/transactions?${qs.toString()}`);
+      const res = await fetch(`/api/${domain}/officer/transactions?${qs.toString()}`);
       const json = await res.json();
       if (res.ok) setData(json);
     } catch (err) {
@@ -71,7 +71,7 @@ export default function TenantTransactionsAndAccountsPage() {
 
   const handleCurrencyChange = async (newCurrency: string) => {
     const symbolMap: Record<string, string> = { BDT: "৳", USD: "$", EUR: "€", GBP: "£", INR: "₹" };
-    const res = await fetch(`/api/${domain}/staff/panel/configure/payments`, {
+    const res = await fetch(`/api/${domain}/officer/configure/payments`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -87,7 +87,7 @@ export default function TenantTransactionsAndAccountsPage() {
     setTxActionBusy(txId);
     setActionBanner(null);
     try {
-      const res = await fetch(`/api/${domain}/staff/panel/transactions`, {
+      const res = await fetch(`/api/${domain}/officer/transactions`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "check", txId }),
@@ -113,7 +113,7 @@ export default function TenantTransactionsAndAccountsPage() {
     setTxActionBusy(txId);
     setActionBanner(null);
     try {
-      const res = await fetch(`/api/${domain}/staff/panel/transactions`, {
+      const res = await fetch(`/api/${domain}/officer/transactions`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "verify", txId }),
@@ -150,7 +150,7 @@ export default function TenantTransactionsAndAccountsPage() {
           ? { paypal_email: newAcc.paypalEmail }
           : { paddle_vendor_id: newAcc.paddleVendorId };
 
-    const res = await fetch(`/api/${domain}/staff/panel/configure/payments`, {
+    const res = await fetch(`/api/${domain}/officer/configure/payments`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -195,18 +195,18 @@ export default function TenantTransactionsAndAccountsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white">{t("Payment Ledger & Transaction Audit")}</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <h1 className="text-xl font-bold text-fg">{t("Payment Ledger & Transaction Audit")}</h1>
+          <p className="text-xs text-fg-subtle">
             {t("Audit student & course fee collections, live gateway status checks, verifications, splits, and payout balances.")}</p>
         </div>
         <div className="flex items-center gap-2">
-          <label className="text-xs font-semibold text-slate-600 dark:text-slate-400">{t("Currency")}{":"}</label>
+          <label className="text-xs font-semibold text-fg-muted text-fg-subtle">{t("Currency")}{":"}</label>
           <select
             value={cur}
             onChange={(e) => handleCurrencyChange(e.target.value)}
-            className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200"
+            className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-fg"
           >
             <option value="BDT">BDT (৳)</option>
             <option value="USD">USD ($)</option>
@@ -229,37 +229,37 @@ export default function TenantTransactionsAndAccountsPage() {
       )}
 
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-        <div className="rounded-xl bg-white dark:bg-slate-900 p-4 border border-slate-200 dark:border-slate-800">
-          <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{t("Gross Collected")}</p>
-          <p className="mt-1 text-lg font-bold text-slate-900 dark:text-white font-mono">
+        <div className="rounded-xl bg-surface p-4 border border-border">
+          <p className="text-[11px] font-medium text-fg-subtle">{t("Gross Collected")}</p>
+          <p className="mt-1 text-lg font-bold text-fg font-mono">
             {cur} {Number(data.summary?.total_gross_collected || 0).toLocaleString()}
           </p>
           <p className="mt-0.5 text-[11px] text-primary">{data.summary?.successful_tx_count || 0} {t("completed")}</p>
         </div>
-        <div className="rounded-xl bg-white dark:bg-slate-900 p-4 border border-slate-200 dark:border-slate-800">
-          <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{t("Gateway Fees")}</p>
+        <div className="rounded-xl bg-surface p-4 border border-border">
+          <p className="text-[11px] font-medium text-fg-subtle">{t("Gateway Fees")}</p>
           <p className="mt-1 text-lg font-bold text-secondary font-mono">
             - {cur} {Number(data.summary?.total_gateway_fees || 0).toLocaleString()}
           </p>
         </div>
-        <div className="rounded-xl bg-white dark:bg-slate-900 p-4 border border-slate-200 dark:border-slate-800">
-          <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{t("Transaction Splits")}</p>
+        <div className="rounded-xl bg-surface p-4 border border-border">
+          <p className="text-[11px] font-medium text-fg-subtle">{t("Transaction Splits")}</p>
           <p className="mt-1 text-lg font-bold text-secondary font-mono">
             - {cur} {Number(data.summary?.total_tx_commissions || 0).toLocaleString()}
           </p>
         </div>
-        <div className="rounded-xl bg-white dark:bg-slate-900 p-4 border border-slate-200 dark:border-slate-800">
-          <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{t("Student Deductions")}</p>
+        <div className="rounded-xl bg-surface p-4 border border-border">
+          <p className="text-[11px] font-medium text-fg-subtle">{t("Student Deductions")}</p>
           <p className="mt-1 text-lg font-bold text-secondary font-mono">
             - {cur} {Number(data.summary?.total_student_headcount_deductions || 0).toLocaleString()}
           </p>
         </div>
-        <div className="rounded-xl bg-white dark:bg-slate-900 p-4 border border-primary/30">
+        <div className="rounded-xl bg-surface p-4 border border-primary/30">
           <p className="text-[11px] font-medium text-primary">{t("Net Credited")}</p>
           <p className="mt-1 text-lg font-bold text-primary font-mono">
             {cur} {Number(data.summary?.total_merchant_net || 0).toLocaleString()}
           </p>
-          <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">{data.merchantAccounts.length} active account(s)</p>
+          <p className="mt-0.5 text-[11px] text-fg-subtle">{data.merchantAccounts.length} active account(s)</p>
         </div>
       </div>
 
@@ -275,8 +275,8 @@ export default function TenantTransactionsAndAccountsPage() {
             onClick={() => setActiveTab(tab.id)}
             className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition cursor-pointer ${
               activeTab === tab.id
-                ? "bg-primary text-white"
-                : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800"
+                ? "bg-primary text-light"
+                : "bg-surface text-fg-muted hover:bg-bg-subtle hover:bg-surface-hover border border-border"
             }`}
           >
             {tab.label}
@@ -285,19 +285,19 @@ export default function TenantTransactionsAndAccountsPage() {
       </div>
 
       {activeTab === "transactions" && (
-        <div className="rounded-xl bg-white dark:bg-slate-900 p-5 border border-slate-200 dark:border-slate-800 space-y-4">
+        <div className="rounded-xl bg-surface p-5 border border-border space-y-4">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
             <input
               type="text"
               placeholder={t("Search TX ID, ref, payer...")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-slate-100"
+              className="rounded-lg border border-border bg-surface px-3 py-2 text-xs text-fg"
             />
             <select
               value={purposeFilter}
               onChange={(e) => setPurposeFilter(e.target.value)}
-              className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-slate-100"
+              className="rounded-lg border border-border bg-surface px-3 py-2 text-xs text-fg"
             >
               <option value="all">{t("All Fee Purposes")}</option>
               <option value="admission_fees">{t("Admission Fees")}</option>
@@ -310,7 +310,7 @@ export default function TenantTransactionsAndAccountsPage() {
             <select
               value={gatewayFilter}
               onChange={(e) => setGatewayFilter(e.target.value)}
-              className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-slate-100"
+              className="rounded-lg border border-border bg-surface px-3 py-2 text-xs text-fg"
             >
               <option value="all">{t("All Gateways")}</option>
               <option value="paystation">{t("PayStation")}</option>
@@ -329,7 +329,7 @@ export default function TenantTransactionsAndAccountsPage() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-slate-100"
+              className="rounded-lg border border-border bg-surface px-3 py-2 text-xs text-fg"
             >
               <option value="all">{t("All Statuses")}</option>
               <option value="completed">{t("Completed")}</option>
@@ -346,7 +346,7 @@ export default function TenantTransactionsAndAccountsPage() {
                 <button type="button" onClick={() => setLiveStatusInspect(null)} className="underline">
                   {t("Dismiss")}</button>
               </div>
-              <pre className="bg-white dark:bg-slate-950 p-2 rounded border border-slate-200 dark:border-slate-800 overflow-x-auto">
+              <pre className="bg-surface p-2 rounded border border-border overflow-x-auto">
                 {JSON.stringify(liveStatusInspect.payload, null, 2)}
               </pre>
             </div>
@@ -354,7 +354,7 @@ export default function TenantTransactionsAndAccountsPage() {
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 text-[11px] uppercase text-slate-500 dark:text-slate-400">
+              <thead className="border-b border-border bg-surface-hover text-[11px] uppercase text-fg-subtle">
                 <tr>
                   <th className="p-3">{t("Date & TxID")}</th>
                   <th className="p-3">{t("Payer & Invoice")}</th>
@@ -366,15 +366,15 @@ export default function TenantTransactionsAndAccountsPage() {
                   <th className="p-3 text-right">{t("Verify / Check")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+              <tbody className="divide-y divide-border">
                 {loading ? (
                   <tr>
-                    <td colSpan={8} className="p-6 text-center text-slate-400">
+                    <td colSpan={8} className="p-6 text-center text-fg-subtle">
                       {t("Loading transaction records...")}</td>
                   </tr>
                 ) : data.transactions.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="p-6 text-center text-slate-400">
+                    <td colSpan={8} className="p-6 text-center text-fg-subtle">
                       {t("No transactions found matching your filters.")}</td>
                   </tr>
                 ) : (
@@ -382,31 +382,31 @@ export default function TenantTransactionsAndAccountsPage() {
                     const isDone = tx.status === "completed" || tx.status === "successful";
                     const busy = txActionBusy === tx.id;
                     return (
-                      <tr key={tx.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                      <tr key={tx.id} className="hover:bg-bg-subtle hover:bg-surface-hover">
                         <td className="p-3">
-                          <div className="font-mono font-semibold text-slate-800 dark:text-slate-200">{tx.transaction_id || `TX-${tx.id}`}</div>
+                          <div className="font-mono font-semibold text-fg">{tx.transaction_id || `TX-${tx.id}`}</div>
                           {tx.gateway_reference && (
-                            <div className="font-mono text-[10px] text-slate-500">{t("GW Ref")}{":"}{' '}{tx.gateway_reference}</div>
+                            <div className="font-mono text-[10px] text-fg-subtle">{t("GW Ref")}{":"}{' '}{tx.gateway_reference}</div>
                           )}
-                          <div className="text-[11px] text-slate-400">{new Date(tx.created_at).toLocaleString()}</div>
+                          <div className="text-[11px] text-fg-subtle">{new Date(tx.created_at).toLocaleString()}</div>
                         </td>
                         <td className="p-3">
-                          <div className="font-medium text-slate-800 dark:text-slate-200">{tx.payer_name}</div>
-                          <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                          <div className="font-medium text-fg">{tx.payer_name}</div>
+                          <div className="text-[11px] text-fg-subtle">
                             {t("Ref")}{":"}{' '}{tx.invoice_ref} | {tx.payer_phone || tx.payer_email}
                           </div>
                         </td>
                         <td className="p-3">
-                          <span className="inline-block rounded bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                          <span className="inline-block rounded bg-surface-muted bg-surface-hover px-2 py-0.5 text-[11px] font-semibold text-fg-muted">
                             {tx.purpose}
                           </span>
-                          <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                          <div className="mt-1 text-[11px] text-fg-subtle">
                             {tx.collected_by_name
                               ? `Counter: ${tx.collected_by_name} (${tx.collected_by_type || 'staff'})`
                               : tx.merchant_account_name || 'Default Account'}
                           </div>
                         </td>
-                        <td className="p-3 uppercase font-bold text-slate-700 dark:text-slate-300">{tx.gateway_code}</td>
+                        <td className="p-3 uppercase font-bold text-fg-muted">{tx.gateway_code}</td>
                         <td className="p-3 text-right font-semibold font-mono">
                           {tx.currency} {Number(tx.gross_amount || 0).toFixed(2)}
                         </td>
@@ -420,13 +420,13 @@ export default function TenantTransactionsAndAccountsPage() {
                                 ? "bg-primary/15 text-primary"
                                 : tx.status === "failed" || tx.status === "cancelled"
                                   ? "bg-secondary/15 text-secondary-dark dark:text-secondary-light"
-                                  : "bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                                  : "bg-surface-muted text-fg-muted bg-surface-hover"
                             }`}
                           >
                             {tx.status}
                           </span>
                           {tx.validation_status && (
-                            <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400">{tx.validation_status}</div>
+                            <div className="text-[10px] font-mono text-fg-subtle">{tx.validation_status}</div>
                           )}
                         </td>
                         <td className="p-3 text-right space-x-1.5 whitespace-nowrap">
@@ -434,7 +434,7 @@ export default function TenantTransactionsAndAccountsPage() {
                             type="button"
                             disabled={busy}
                             onClick={() => handleCheckTransaction(tx.id)}
-                            className="px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 disabled:opacity-50"
+                            className="px-2.5 py-1 rounded border border-border bg-surface bg-surface-hover hover:bg-surface-muted text-xs font-semibold text-fg-muted text-fg disabled:opacity-50"
                           >
                             {t("Check")}</button>
                           {!isDone && (
@@ -442,7 +442,7 @@ export default function TenantTransactionsAndAccountsPage() {
                               type="button"
                               disabled={busy}
                               onClick={() => handleVerifyTransaction(tx.id)}
-                              className="px-2.5 py-1 rounded bg-primary hover:bg-primary-dark text-xs font-semibold text-white disabled:opacity-50"
+                              className="px-2.5 py-1 rounded bg-primary hover:bg-primary-dark text-xs font-semibold text-light disabled:opacity-50"
                             >
                               {t("Verify")}</button>
                           )}
@@ -458,10 +458,10 @@ export default function TenantTransactionsAndAccountsPage() {
       )}
 
       {activeTab === "deductions" && (
-        <div className="rounded-xl bg-white dark:bg-slate-900 p-5 border border-slate-200 dark:border-slate-800 overflow-x-auto">
-          <h2 className="mb-3 text-sm font-bold text-slate-900 dark:text-white">{t("Platform Fee Deductions Audit Log")}</h2>
+        <div className="rounded-xl bg-surface p-5 border border-border overflow-x-auto">
+          <h2 className="mb-3 text-sm font-bold text-fg">{t("Platform Fee Deductions Audit Log")}</h2>
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 text-[11px] uppercase text-slate-500 dark:text-slate-400">
+            <thead className="border-b border-border bg-surface-hover text-[11px] uppercase text-fg-subtle">
               <tr>
                 <th className="p-3">{t("Date")}</th>
                 <th className="p-3">{t("Deduction Type")}</th>
@@ -471,19 +471,19 @@ export default function TenantTransactionsAndAccountsPage() {
                 <th className="p-3">{t("Notes")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+            <tbody className="divide-y divide-border">
               {data.platformFeeDeductions.map((d: any) => (
                 <tr key={d.id}>
-                  <td className="p-3 text-slate-500 dark:text-slate-400">{new Date(d.created_at).toLocaleString()}</td>
-                  <td className="p-3 font-semibold text-slate-800 dark:text-slate-200">{d.deduction_type}</td>
-                  <td className="p-3 text-slate-600 dark:text-slate-400">{d.account_name || "Master Balance"}</td>
-                  <td className="p-3 text-slate-600 dark:text-slate-400">
+                  <td className="p-3 text-fg-subtle">{new Date(d.created_at).toLocaleString()}</td>
+                  <td className="p-3 font-semibold text-fg">{d.deduction_type}</td>
+                  <td className="p-3 text-fg-muted text-fg-subtle">{d.account_name || "Master Balance"}</td>
+                  <td className="p-3 text-fg-muted text-fg-subtle">
                     {d.active_student_count > 0 ? `${d.active_student_count} × ${d.fee_per_student} ${d.currency}` : "Transaction Split"}
                   </td>
                   <td className="p-3 text-right font-bold text-secondary font-mono">
                     -{d.currency} {Number(d.total_deducted_amount).toFixed(2)}
                   </td>
-                  <td className="p-3 text-slate-500 dark:text-slate-400">{d.notes}</td>
+                  <td className="p-3 text-fg-subtle">{d.notes}</td>
                 </tr>
               ))}
             </tbody>
@@ -492,10 +492,10 @@ export default function TenantTransactionsAndAccountsPage() {
       )}
 
       {activeTab === "ledger" && (
-        <div className="rounded-xl bg-white dark:bg-slate-900 p-5 border border-slate-200 dark:border-slate-800 overflow-x-auto">
-          <h2 className="mb-3 text-sm font-bold text-slate-900 dark:text-white">{t("Immutable Double-Entry Merchant Ledger")}</h2>
+        <div className="rounded-xl bg-surface p-5 border border-border overflow-x-auto">
+          <h2 className="mb-3 text-sm font-bold text-fg">{t("Immutable Double-Entry Merchant Ledger")}</h2>
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 text-[11px] uppercase text-slate-500 dark:text-slate-400">
+            <thead className="border-b border-border bg-surface-hover text-[11px] uppercase text-fg-subtle">
               <tr>
                 <th className="p-3">{t("Timestamp")}</th>
                 <th className="p-3">{t("Account")}</th>
@@ -506,11 +506,11 @@ export default function TenantTransactionsAndAccountsPage() {
                 <th className="p-3">{t("Description")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+            <tbody className="divide-y divide-border">
               {data.merchantLedger.map((row: any) => (
                 <tr key={row.id}>
-                  <td className="p-3 text-slate-500 dark:text-slate-400">{new Date(row.created_at).toLocaleString()}</td>
-                  <td className="p-3 font-medium text-slate-800 dark:text-slate-200">{row.account_name}</td>
+                  <td className="p-3 text-fg-subtle">{new Date(row.created_at).toLocaleString()}</td>
+                  <td className="p-3 font-medium text-fg">{row.account_name}</td>
                   <td className="p-3">
                     <span
                       className={`rounded px-2 py-0.5 text-[10px] font-bold uppercase ${
@@ -522,15 +522,15 @@ export default function TenantTransactionsAndAccountsPage() {
                       {row.entry_type}
                     </span>
                   </td>
-                  <td className="p-3 font-mono text-slate-600 dark:text-slate-400">{row.category}</td>
+                  <td className="p-3 font-mono text-fg-muted text-fg-subtle">{row.category}</td>
                   <td className={`p-3 text-right font-bold font-mono ${row.entry_type === "credit" ? "text-primary" : "text-secondary"}`}>
                     {row.entry_type === "credit" ? "+" : "-"}
                     {row.currency} {Number(row.amount).toFixed(2)}
                   </td>
-                  <td className="p-3 text-right font-mono font-bold text-slate-900 dark:text-white">
+                  <td className="p-3 text-right font-mono font-bold text-fg">
                     {row.currency} {Number(row.balance_after).toFixed(2)}
                   </td>
-                  <td className="p-3 text-slate-500 dark:text-slate-400">{row.description}</td>
+                  <td className="p-3 text-fg-subtle">{row.description}</td>
                 </tr>
               ))}
             </tbody>
@@ -540,13 +540,13 @@ export default function TenantTransactionsAndAccountsPage() {
 
       {activeTab === "accounts" && (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-          <form onSubmit={handleAddMerchantAccount} className="rounded-xl bg-white dark:bg-slate-900 p-5 border border-slate-200 dark:border-slate-800 space-y-4">
-            <h2 className="text-sm font-bold text-slate-900 dark:text-white">{t("Add Merchant / Bank Payout Account")}</h2>
+          <form onSubmit={handleAddMerchantAccount} className="rounded-xl bg-surface p-5 border border-border space-y-4">
+            <h2 className="text-sm font-bold text-fg">{t("Add Merchant / Bank Payout Account")}</h2>
             <div className="grid grid-cols-2 gap-3">
               <select
                 value={newAcc.gatewayCode}
                 onChange={(e) => setNewAcc({ ...newAcc, gatewayCode: e.target.value })}
-                className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 p-2 text-xs"
+                className="rounded-lg border border-border bg-surface p-2 text-xs"
               >
                 <option value="paystation">{t("PayStation")}</option>
                 <option value="surjopay">{t("shurjoPay")}</option>
@@ -563,7 +563,7 @@ export default function TenantTransactionsAndAccountsPage() {
               <select
                 value={newAcc.currency}
                 onChange={(e) => setNewAcc({ ...newAcc, currency: e.target.value })}
-                className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 p-2 text-xs"
+                className="rounded-lg border border-border bg-surface p-2 text-xs"
               >
                 <option value="BDT">BDT (৳)</option>
                 <option value="USD">USD ($)</option>
@@ -576,7 +576,7 @@ export default function TenantTransactionsAndAccountsPage() {
               placeholder={t("Account Label")}
               value={newAcc.accountName}
               onChange={(e) => setNewAcc({ ...newAcc, accountName: e.target.value })}
-              className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 p-2 text-xs"
+              className="w-full rounded-lg border border-border bg-surface p-2 text-xs"
             />
             <div className="space-y-2">
               <div className="flex gap-4 text-xs">
@@ -598,7 +598,7 @@ export default function TenantTransactionsAndAccountsPage() {
                     { code: "course_fees", label: "Course Fees" },
                     { code: "other_fees", label: "Other Dues" },
                   ].map((p) => (
-                    <label key={p.code} className="flex items-center gap-2 rounded border border-slate-200 dark:border-slate-700 p-2 text-xs">
+                    <label key={p.code} className="flex items-center gap-2 rounded border border-border p-2 text-xs">
                       <input type="checkbox" checked={newAcc.selectedPurposes.includes(p.code)} onChange={() => togglePurposeSelection(p.code)} />
                       {p.label}
                     </label>
@@ -606,25 +606,25 @@ export default function TenantTransactionsAndAccountsPage() {
                 </div>
               )}
             </div>
-            <button type="submit" className="w-full rounded-lg bg-primary hover:bg-primary-dark py-2 text-xs font-semibold text-white cursor-pointer">
+            <button type="submit" className="w-full rounded-lg bg-primary hover:bg-primary-dark py-2 text-xs font-semibold text-light cursor-pointer">
               {t("Save Merchant Account & Purpose Route")}</button>
           </form>
 
-          <div className="rounded-xl bg-white dark:bg-slate-900 p-5 border border-slate-200 dark:border-slate-800 space-y-3">
-            <h2 className="text-sm font-bold text-slate-900 dark:text-white">{t("Active Institution Payout Accounts")}</h2>
+          <div className="rounded-xl bg-surface p-5 border border-border space-y-3">
+            <h2 className="text-sm font-bold text-fg">{t("Active Institution Payout Accounts")}</h2>
             {data.merchantAccounts.map((acc: any) => (
-              <div key={acc.id} className="flex items-center justify-between rounded-lg border border-slate-200 dark:border-slate-800 p-3.5">
+              <div key={acc.id} className="flex items-center justify-between rounded-lg border border-border p-3.5">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-xs text-slate-900 dark:text-white">{acc.account_name}</span>
-                    <span className="rounded bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-bold uppercase text-slate-700 dark:text-slate-300">{acc.gateway_code}</span>
+                    <span className="font-bold text-xs text-fg">{acc.account_name}</span>
+                    <span className="rounded bg-surface-muted bg-surface-hover px-2 py-0.5 text-[10px] font-bold uppercase text-fg-muted">{acc.gateway_code}</span>
                   </div>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+                  <p className="text-[11px] text-fg-subtle mt-1">
                     {t("Destination")}{":"}{' '}{acc.account_number || "N/A"} ({acc.currency})
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-[10px] text-slate-400">{t("Available Balance")}</p>
+                  <p className="text-[10px] text-fg-subtle">{t("Available Balance")}</p>
                   <p className="text-sm font-bold text-primary font-mono">
                     {acc.currency} {Number(acc.available_balance || 0).toFixed(2)}
                   </p>

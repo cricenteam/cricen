@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import useTranslation from 'next-translate/useTranslation';
+import { authFetch } from 'src/app/[domain]/(auth)/auth/api';
 
 function RecoveryForm() {
   const { t } = useTranslation('common');
@@ -38,7 +39,7 @@ function RecoveryForm() {
     }
     setLoading(true);
     try {
-      const res = await fetch(getApiEndpoint('applicant/auth'), {
+      const res = await authFetch(getApiEndpoint, 'auth/applicant/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'recover', email: email.trim().toLowerCase() }),
@@ -66,7 +67,7 @@ function RecoveryForm() {
     }
     setLoading(true);
     try {
-      const res = await fetch(getApiEndpoint('applicant/auth'), {
+      const res = await authFetch(getApiEndpoint, 'auth/applicant/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -88,9 +89,9 @@ function RecoveryForm() {
   };
 
   return (
-    <div className="w-full min-h-screen flex flex-col items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-slate-50 dark:bg-slate-950">
-      <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-6 sm:p-8 shadow-xs space-y-6">
-        <div className="text-center space-y-1.5 border-b border-slate-100 dark:border-slate-800 pb-5">
+    <div className="w-full min-h-screen flex flex-col items-center justify-center py-12 px-4 sm:px-6 lg:px-8 animate-fade-in">
+      <div className="w-full max-w-md magic-card p-6 sm:p-8 shadow-xs space-y-6 animate-fade-up">
+        <div className="text-center space-y-2 border-b border-border pb-5">
           {website?.logo && (
             <img
               src={website.logo}
@@ -98,14 +99,13 @@ function RecoveryForm() {
               className="h-10 w-auto mx-auto object-contain mb-2"
             />
           )}
-          {website?.name && (
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-primary">
-              {website.name}
-            </p>
-          )}
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
-            {t("Applicant Password Recovery")}</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <span className="magic-pill magic-pill-primary">
+            {website?.name || t("Applicant Recovery")}
+          </span>
+          <h1 className="text-xl sm:text-2xl font-semibold text-fg tracking-tight pt-1">
+            {t("Applicant Password Recovery")}
+          </h1>
+          <p className="text-xs text-fg-muted">
             {step === 'request'
               ? 'Request a 6-digit recovery code via your registered email.'
               : 'Enter the recovery code and choose a new password.'}
@@ -115,22 +115,23 @@ function RecoveryForm() {
         {step === 'request' ? (
           <form onSubmit={handleRequestCode} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                {t("Registered Email")}</label>
+              <label className="block text-xs font-medium text-fg-muted uppercase tracking-wider mb-1.5">
+                {t("Registered Email")}
+              </label>
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={t("applicant@example.com")}
-                className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary"
+                className="input-style text-xs"
               />
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-2.5 px-4 rounded bg-primary hover:bg-primary-dark text-white text-xs sm:text-sm font-semibold transition cursor-pointer disabled:opacity-50"
+              className="w-full magic-btn-primary py-2.5 text-xs font-semibold cursor-pointer disabled:opacity-50"
             >
               {loading ? 'Sending...' : 'Send Recovery Code'}
             </button>
@@ -138,32 +139,34 @@ function RecoveryForm() {
         ) : (
           <form onSubmit={handleReset} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                {t("Registered Email")}</label>
+              <label className="block text-xs font-medium text-fg-muted uppercase tracking-wider mb-1.5">
+                {t("Registered Email")}
+              </label>
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary"
+                className="input-style text-xs"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                {t("6-Digit Recovery Code")}</label>
+              <label className="block text-xs font-medium text-fg-muted uppercase tracking-wider mb-1.5">
+                {t("6-Digit Recovery Code")}
+              </label>
               <input
                 type="text"
                 required
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
                 placeholder="123456"
-                className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-center font-mono tracking-widest text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary"
+                className="input-style text-center font-mono tracking-widest text-lg tabular-nums"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-fg-muted uppercase tracking-wider mb-1.5">
                 New Password (min 8 characters)
               </label>
               <input
@@ -172,34 +175,36 @@ function RecoveryForm() {
                 minLength={8}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary"
+                className="input-style text-xs"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                {t("Confirm New Password")}</label>
+              <label className="block text-xs font-medium text-fg-muted uppercase tracking-wider mb-1.5">
+                {t("Confirm New Password")}
+              </label>
               <input
                 type="password"
                 required
                 minLength={8}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary"
+                className="input-style text-xs"
               />
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 pt-1">
               <button
                 type="button"
                 onClick={() => setStep('request')}
-                className="px-3 py-2.5 rounded border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer"
+                className="magic-btn-secondary py-2.5 px-3 text-xs font-semibold cursor-pointer"
               >
-                {t("Back")}</button>
+                {t("Back")}
+              </button>
               <button
                 type="submit"
                 disabled={loading}
-                className="flex-1 py-2.5 px-4 rounded bg-primary hover:bg-primary-dark text-white text-xs sm:text-sm font-semibold transition cursor-pointer disabled:opacity-50"
+                className="flex-1 magic-btn-primary py-2.5 text-xs font-semibold cursor-pointer disabled:opacity-50"
               >
                 {loading ? 'Updating...' : 'Reset Password'}
               </button>
@@ -207,9 +212,10 @@ function RecoveryForm() {
           </form>
         )}
 
-        <div className="pt-4 border-t border-slate-100 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400">
+        <div className="pt-4 border-t border-border text-center text-xs text-fg-muted">
           <Link href={tenantUrl('/auth/applicant/login')} className="text-primary font-semibold hover:underline">
-            {t("Return to Applicant Sign In")}</Link>
+            {t("Return to Applicant Sign In")}
+          </Link>
         </div>
       </div>
     </div>
@@ -218,7 +224,13 @@ function RecoveryForm() {
 
 export default function ApplicantRecoveryPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="loader loader-sm" /></div>}>
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center">
+          <div className="loader loader-sm" />
+        </div>
+      }
+    >
       <RecoveryForm />
     </Suspense>
   );

@@ -18,7 +18,7 @@ export default function StudentCoursesPage() {
     const loadEnrolled = async () => {
       try {
         setLoading(true);
-        const res = await fetch(getApiEndpoint('learner/courses'));
+        const res = await fetch(getApiEndpoint('student/courses'));
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Failed to load student courses.');
         setEnrollments(data.enrollments || []);
@@ -33,20 +33,20 @@ export default function StudentCoursesPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white">{t("Student Courses")}</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <h1 className="text-xl font-bold text-fg tracking-tight">{t("Student Courses")}</h1>
+          <p className="text-xs text-fg-muted">
             {t("Access your enrolled courses or enroll in campus-exclusive & public programs.")}</p>
         </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => setTab('enrolled')}
-            className={`px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer ${
+            className={`px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
               tab === 'enrolled'
-                ? 'bg-primary text-white'
-                : 'border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200'
+                ? 'bg-primary text-light'
+                : 'border border-border bg-surface text-fg hover:bg-surface-hover'
             }`}
           >
             My Enrolled ({enrollments.length})
@@ -54,16 +54,16 @@ export default function StudentCoursesPage() {
           <button
             type="button"
             onClick={() => setTab('catalog')}
-            className={`px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer ${
+            className={`px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
               tab === 'catalog'
-                ? 'bg-primary text-white'
-                : 'border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200'
+                ? 'bg-primary text-light'
+                : 'border border-border bg-surface text-fg hover:bg-surface-hover'
             }`}
           >
             {t("Browse Courses")}</button>
           <Link
             href={tenantUrl('/student/course-chat')}
-            className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200"
+            className="magic-btn-secondary py-2 px-3.5 text-xs font-semibold"
           >
             {t("Discussions")}</Link>
         </div>
@@ -76,13 +76,13 @@ export default function StudentCoursesPage() {
           <div className="loader loader-md" />
         </div>
       ) : enrollments.length === 0 ? (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8 text-center space-y-3">
-          <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+        <div className="magic-card p-8 text-center space-y-3">
+          <p className="text-sm font-semibold text-fg">
             {t("You haven't enrolled in any courses yet.")}</p>
           <button
             type="button"
             onClick={() => setTab('catalog')}
-            className="px-4 py-2 rounded-lg bg-primary text-white text-xs font-semibold cursor-pointer"
+            className="magic-btn-primary text-xs font-semibold cursor-pointer"
           >
             {t("Explore Student & Public Courses")}</button>
         </div>
@@ -93,29 +93,25 @@ export default function StudentCoursesPage() {
             return (
               <div
                 key={enr.id}
-                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-col justify-between space-y-3"
+                className="magic-card p-4 flex flex-col justify-between space-y-3"
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between text-[10px] font-semibold uppercase">
-                    <span className="font-mono text-slate-500">{enr.enrollment_code}</span>
+                    <span className="font-mono text-fg-muted tabular-nums">{enr.enrollment_code}</span>
                     <span
-                      className={`px-2 py-0.5 rounded ${
-                        unlocked
-                          ? 'bg-primary/15 text-primary dark:text-primary-light'
-                          : 'bg-secondary/15 text-secondary-dark dark:text-secondary-light'
-                      }`}
+                      className={unlocked ? 'magic-pill-primary text-[10px]' : 'magic-pill-secondary text-[10px]'}
                     >
                       {enr.status}
                     </span>
                   </div>
-                  <h2 className="text-sm font-bold text-slate-900 dark:text-white">{enr.title}</h2>
-                  {enr.subject_name && <p className="text-xs text-slate-500">{enr.subject_name}</p>}
+                  <h2 className="text-sm font-bold text-fg">{enr.title}</h2>
+                  {enr.subject_name && <p className="text-xs text-fg-muted">{enr.subject_name}</p>}
                   <div className="pt-1 space-y-1">
                     <div className="flex justify-between text-[11px] font-semibold">
-                      <span className="text-slate-500">{t("Progress")}</span>
-                      <span className="text-primary">{Number(enr.progress_percent || 0)}%</span>
+                      <span className="text-fg-muted">{t("Progress")}</span>
+                      <span className="text-primary tabular-nums">{Number(enr.progress_percent || 0)}%</span>
                     </div>
-                    <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                    <div className="w-full h-1.5 rounded-full bg-surface-muted overflow-hidden">
                       <div
                         className="h-full bg-primary"
                         style={{ width: `${Math.min(100, Number(enr.progress_percent || 0))}%` }}
@@ -127,19 +123,19 @@ export default function StudentCoursesPage() {
                 {unlocked ? (
                   <Link
                     href={tenantUrl(`/student/courses/${enr.course_id}`)}
-                    className="block w-full py-2 text-center rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold"
+                    className="magic-btn-primary w-full text-center text-xs font-semibold"
                   >
                     {t("Open Course")}{" →"}</Link>
                 ) : enr.slug ? (
                   <Link
                     href={tenantUrl(`/courses/${enr.slug}`)}
-                    className="block w-full py-2 text-center rounded-lg bg-secondary hover:bg-secondary-dark text-white text-xs font-semibold"
+                    className="block w-full py-2 text-center rounded-md bg-secondary hover:bg-secondary-dark text-light text-xs font-semibold transition-colors"
                   >
                     {t("Complete Payment")}</Link>
                 ) : (
                   <Link
                     href={tenantUrl('/student/course-payments')}
-                    className="block w-full py-2 text-center rounded-lg bg-secondary hover:bg-secondary-dark text-white text-xs font-semibold"
+                    className="block w-full py-2 text-center rounded-md bg-secondary hover:bg-secondary-dark text-light text-xs font-semibold transition-colors"
                   >
                     {t("View Invoice")}</Link>
                 )}

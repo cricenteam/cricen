@@ -170,38 +170,38 @@ export default function AdminPackagesPage() {
         ? (packages.reduce((acc: any, curr: any) => acc + Number(curr.bdt_per_month ?? 0), 0) / packages.length).toFixed(2)
         : '0.00';
     return (<div className="w-full space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4">
+      <div className="magic-card flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-base font-semibold text-slate-900 dark:text-white">
+          <div className="flex items-center gap-2 flex-wrap">
+            <h1 className="text-base font-semibold tracking-tight text-fg">
               {t("Subscription Packages & Pricing")}</h1>
-            <span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700">
+            <span className="magic-pill text-[9px] font-medium uppercase">
               {t("Billing")}</span>
-            {!canCreate && !canEdit && !canDelete && (<span className="text-[9px] font-medium px-1.5 py-0.5 rounded border bg-secondary/10 text-secondary border-secondary/25">
+            {!canCreate && !canEdit && !canDelete && (<span className="magic-pill magic-pill-primary text-[9px] font-medium">
                 {t("Read-Only")}</span>)}
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-fg-muted mt-0.5">
             {t("Configure platform subscription tiers, multi-currency pricing models, and module allocations.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
-          <button type="button" onClick={fetchPackages} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 font-medium text-xs transition-colors cursor-pointer">
+          <button type="button" onClick={fetchPackages} className="magic-btn-secondary px-3 py-1.5 text-xs cursor-pointer">
             {t("Refresh")}</button>
 
-          {canCreate && (<button type="button" onClick={() => setShowCreateForm(!showCreateForm)} className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 font-medium text-xs transition-colors cursor-pointer">
+          {canCreate && (<button type="button" onClick={() => setShowCreateForm(!showCreateForm)} className="magic-btn-primary px-3 py-1.5 text-xs cursor-pointer">
               {showCreateForm ? 'Close Form' : 'New Package'}
             </button>)}
         </div>
       </div>
 
-      {!canCreate && !canEdit && !canDelete && (<div className="bg-secondary/10 border border-secondary/25 text-secondary rounded p-3 text-xs">
+      {!canCreate && !canEdit && !canDelete && (<div className="bg-primary-soft border border-primary-border text-primary rounded-lg p-3 text-xs">
           {t("You are currently viewing subscription packages in read-only mode.")}</div>)}
 
-      {feedback && (<div className="p-3 bg-primary/10 border border-primary/25 text-primary text-xs rounded font-medium">
+      {feedback && (<div className="p-3 bg-secondary-soft border border-secondary-border text-secondary text-xs rounded-lg font-medium">
           {feedback}
         </div>)}
 
-      {showCreateForm && (<div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4">
+      {showCreateForm && (<div className="magic-card p-4">
           <PackageForm onSuccess={(newPkg: any) => {
                 setShowCreateForm(false);
                 fetchPackages();
@@ -210,60 +210,60 @@ export default function AdminPackagesPage() {
         </div>)}
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
-          <div className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">{t("Total Plans")}</div>
-          <div className="text-base font-semibold text-slate-900 dark:text-white mt-1">{packages.length}</div>
-          <p className="text-[11px] text-slate-400 mt-0.5">{t("Configured tiers")}</p>
+        <div className="magic-card p-3.5">
+          <div className="text-[10px] uppercase font-semibold text-fg-subtle">{t("Total Plans")}</div>
+          <div className="text-base font-semibold text-fg mt-1 tabular-nums">{packages.length}</div>
+          <p className="text-[11px] text-fg-subtle mt-0.5">{t("Configured tiers")}</p>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
-          <div className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">{t("Active Tiers")}</div>
-          <div className="text-base font-semibold text-primary dark:text-primary mt-1">{activePackages}</div>
-          <p className="text-[11px] text-slate-400 mt-0.5">{t("Published for checkout")}</p>
+        <div className="magic-card p-3.5">
+          <div className="text-[10px] uppercase font-semibold text-fg-subtle">{t("Active Tiers")}</div>
+          <div className="text-base font-semibold text-secondary mt-1 tabular-nums">{activePackages}</div>
+          <p className="text-[11px] text-fg-subtle mt-0.5">{t("Published for checkout")}</p>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
-          <div className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">{t("Avg USD Monthly")}</div>
-          <div className="text-base font-semibold text-slate-900 dark:text-white mt-1 font-mono">${avgMonthlyUsd}</div>
-          <p className="text-[11px] text-slate-400 mt-0.5">{t("Average dollar rate")}</p>
+        <div className="magic-card p-3.5">
+          <div className="text-[10px] uppercase font-semibold text-fg-subtle">{t("Avg USD Monthly")}</div>
+          <div className="text-base font-semibold text-fg mt-1 font-mono tabular-nums">${avgMonthlyUsd}</div>
+          <p className="text-[11px] text-fg-subtle mt-0.5">{t("Average dollar rate")}</p>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5">
-          <div className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">{t("Avg BDT Monthly")}</div>
-          <div className="text-base font-semibold text-slate-900 dark:text-white mt-1 font-mono">৳{avgMonthlyBdt}</div>
-          <p className="text-[11px] text-slate-400 mt-0.5">{t("Average Taka rate")}</p>
+        <div className="magic-card p-3.5">
+          <div className="text-[10px] uppercase font-semibold text-fg-subtle">{t("Avg BDT Monthly")}</div>
+          <div className="text-base font-semibold text-fg mt-1 font-mono tabular-nums">৳{avgMonthlyBdt}</div>
+          <p className="text-[11px] text-fg-subtle mt-0.5">{t("Average Taka rate")}</p>
         </div>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-3">
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
+      <div className="magic-card p-4 space-y-3">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-b border-border pb-3">
           <div className="flex-1 max-w-md">
-            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+            <label className="block text-[11px] font-semibold text-fg-muted mb-1">
               {t("Search Packages")}</label>
-            <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-800"/>
+            <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="input-style px-3 py-1.5 text-xs"/>
           </div>
 
-          <div className="flex items-center gap-2 self-end">
-            <select value={visibilityFilter} onChange={(e: any) => setVisibilityFilter(e.target.value)} className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 focus:outline-none focus:border-slate-800 cursor-pointer" title={t("Filter by visibility")}>
+          <div className="flex items-center gap-2 self-end flex-wrap">
+            <select value={visibilityFilter} onChange={(e: any) => setVisibilityFilter(e.target.value)} className="input-style px-3 py-1.5 text-xs font-medium cursor-pointer w-auto" title={t("Filter by visibility")}>
               <option value="ALL">{t("All Visibility")}</option>
               <option value="PUBLIC">{t("Public Only")}</option>
               <option value="CUSTOM">{t("Custom / Private")}</option>
             </select>
 
-            <select value={statusFilter} onChange={(e: any) => setStatusFilter(e.target.value)} className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 focus:outline-none focus:border-slate-800 cursor-pointer">
+            <select value={statusFilter} onChange={(e: any) => setStatusFilter(e.target.value)} className="input-style px-3 py-1.5 text-xs font-medium cursor-pointer w-auto">
               <option value="ALL">{t("All Statuses")}</option>
               <option value="ACTIVE">{t("Active Only")}</option>
               <option value="DISABLED">{t("Disabled Only")}</option>
             </select>
 
-            <select value={sortOrder} onChange={(e: any) => setSortOrder(e.target.value)} className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 focus:outline-none focus:border-slate-800 cursor-pointer" title={t("Sort packages order")}>
+            <select value={sortOrder} onChange={(e: any) => setSortOrder(e.target.value)} className="input-style px-3 py-1.5 text-xs font-medium cursor-pointer w-auto" title={t("Sort packages order")}>
               <option value="PRICE_ASC">{t("Price: Low to High")}</option>
               <option value="PRICE_DESC">{t("Price: High to Low")}</option>
               <option value="NAME_ASC">Name (A-Z)</option>
               <option value="NEWEST">{t("Newest First")}</option>
             </select>
 
-            <div className="text-xs text-slate-500 font-medium pl-1 hidden sm:block whitespace-nowrap">
+            <div className="text-xs text-fg-muted font-medium pl-1 hidden sm:block whitespace-nowrap tabular-nums">
               {filtered.length} {t("of")}{' '}{packages.length}
             </div>
           </div>
@@ -272,7 +272,7 @@ export default function AdminPackagesPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 text-[10px] uppercase font-semibold">
+              <tr className="border-b border-border text-fg-subtle text-[10px] uppercase font-semibold">
                 <th className="pb-2 whitespace-nowrap">{t("ID")}</th>
                 <th className="pb-2 whitespace-nowrap">{t("Package Tier")}</th>
                 <th className="pb-2 whitespace-nowrap">USD Pricing ($)</th>
@@ -285,13 +285,13 @@ export default function AdminPackagesPage() {
                 <th className="pb-2 text-right whitespace-nowrap">{t("Actions")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+            <tbody className="divide-y divide-border text-fg-muted">
               {loading ? (<tr>
                   <td colSpan={10} className="py-12 text-center">
                     <LoadingScreen fullScreen={false} size="sm" label="Loading packages from database..."/>
                   </td>
                 </tr>) : filtered.length === 0 ? (<tr>
-                  <td colSpan={10} className="py-12 text-center text-slate-400 text-xs font-normal">
+                  <td colSpan={10} className="py-12 text-center text-fg-subtle text-xs font-normal">
                     {t("No packages found matching your criteria.")}</td>
                 </tr>) : (filtered.map((pkg: any) => {
             const isRowActive = pkg.is_active !== false;
@@ -301,53 +301,53 @@ export default function AdminPackagesPage() {
             const yearlyUsd = monthlyUsd * 12;
             const monthlyBdt = Number(pkg.bdt_per_month ?? 0);
             const yearlyBdt = monthlyBdt * 12;
-            return (<tr key={pkg.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
-                      <td className="py-2.5 font-mono font-medium text-slate-400">#{pkg.id}</td>
+            return (<tr key={pkg.id} className="hover:bg-surface-hover transition-colors">
+                      <td className="py-2.5 font-mono font-medium text-fg-subtle tabular-nums">#{pkg.id}</td>
 
                       <td className="py-2.5">
-                        <div className="flex items-center gap-2">
-                          {canEdit ? (<Link href={`/developer/packages/${pkg.slug}`} className="font-medium text-slate-900 dark:text-white hover:underline block truncate" title="Open Plan Workspace">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          {canEdit ? (<Link href={`/developer/packages/${pkg.slug}`} className="font-medium text-fg hover:underline block truncate" title="Open Plan Workspace">
                               {pkg.name}
-                            </Link>) : (<span className="font-medium text-slate-900 dark:text-white block truncate">
+                            </Link>) : (<span className="font-medium text-fg block truncate">
                               {pkg.name}
                             </span>)}
-                          {pkg.is_public === false ? (<span className="px-1.5 py-0.2 rounded text-[9px] font-medium bg-secondary/10 dark:bg-secondary/90 text-secondary dark:text-secondary border border-secondary/25">
-                              {t("Custom Plan")}</span>) : (<span className="px-1.5 py-0.2 rounded text-[9px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                          {pkg.is_public === false ? (<span className="magic-pill magic-pill-primary text-[9px] font-medium">
+                              {t("Custom Plan")}</span>) : (<span className="magic-pill text-[9px] font-medium">
                               {t("Public")}</span>)}
-                          {pkg.is_trial && (<span className="px-1.5 py-0.2 rounded text-[9px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
+                          {pkg.is_trial && (<span className="magic-pill magic-pill-secondary text-[9px] font-medium tabular-nums">
                               {t("Trial")} ({Number(pkg.trial_days || 14)}d)</span>)}
-                          {pkg.is_popular && (<span className="px-1.5 py-0.2 rounded text-[9px] font-medium bg-secondary/10 dark:bg-secondary/90 text-secondary dark:text-secondary border border-secondary/25">
+                          {pkg.is_popular && (<span className="magic-pill magic-pill-primary text-[9px] font-medium">
                               {t("Popular")}</span>)}
                         </div>
-                        {pkg.short_description ? (<div className="text-[11px] text-slate-500 line-clamp-1 max-w-xs mt-0.5">
+                        {pkg.short_description ? (<div className="text-[11px] text-fg-muted line-clamp-1 max-w-xs mt-0.5">
                             {pkg.short_description}
-                          </div>) : pkg.tagline ? (<div className="text-[11px] text-slate-500 line-clamp-1 max-w-xs mt-0.5">
+                          </div>) : pkg.tagline ? (<div className="text-[11px] text-fg-muted line-clamp-1 max-w-xs mt-0.5">
                             {pkg.tagline}
-                          </div>) : pkg.description ? (<div className="text-[11px] text-slate-400 line-clamp-1 max-w-xs mt-0.5">
+                          </div>) : pkg.description ? (<div className="text-[11px] text-fg-subtle line-clamp-1 max-w-xs mt-0.5">
                             {pkg.description}
                           </div>) : null}
                       </td>
 
                       <td className="py-2.5">
-                        <div className="font-mono font-medium text-slate-900 dark:text-white text-xs">
-                          ${monthlyUsd.toFixed(2)} {t("USD")}<span className="text-[10px] text-slate-400 font-normal">{"/"}{t("mo")}</span>
+                        <div className="font-mono font-medium text-fg text-xs tabular-nums">
+                          ${monthlyUsd.toFixed(2)} {t("USD")}<span className="text-[10px] text-fg-subtle font-normal">{"/"}{t("mo")}</span>
                         </div>
-                        <div className="text-[10px] text-slate-500 font-mono">
-                          ${yearlyUsd.toFixed(2)} {t("USD")}<span className="text-[9px] text-slate-400 font-normal">{"/"}{t("yr")}</span>
-                        </div>
-                      </td>
-
-                      <td className="py-2.5">
-                        <div className="font-mono font-medium text-slate-900 dark:text-white text-xs">
-                          ৳{monthlyBdt.toFixed(2)} {t("BDT")}<span className="text-[10px] text-slate-400 font-normal">{"/"}{t("mo")}</span>
-                        </div>
-                        <div className="text-[10px] text-slate-500 font-mono">
-                          ৳{yearlyBdt.toFixed(2)} {t("BDT")}<span className="text-[9px] text-slate-400 font-normal">{"/"}{t("yr")}</span>
+                        <div className="text-[10px] text-fg-muted font-mono tabular-nums">
+                          ${yearlyUsd.toFixed(2)} {t("USD")}<span className="text-[9px] text-fg-subtle font-normal">{"/"}{t("yr")}</span>
                         </div>
                       </td>
 
                       <td className="py-2.5">
-                        <div className="font-medium text-slate-800 dark:text-slate-200">
+                        <div className="font-mono font-medium text-fg text-xs tabular-nums">
+                          ৳{monthlyBdt.toFixed(2)} {t("BDT")}<span className="text-[10px] text-fg-subtle font-normal">{"/"}{t("mo")}</span>
+                        </div>
+                        <div className="text-[10px] text-fg-muted font-mono tabular-nums">
+                          ৳{yearlyBdt.toFixed(2)} {t("BDT")}<span className="text-[9px] text-fg-subtle font-normal">{"/"}{t("yr")}</span>
+                        </div>
+                      </td>
+
+                      <td className="py-2.5">
+                        <div className="font-medium text-fg tabular-nums">
                           {Number(pkg.max_students ?? 0).toLocaleString()} {t("Students &bull")}{";"}{' '}
                           {Number(pkg.max_storage_mb ?? 0) >= 1024
                             ? (Number(pkg.max_storage_mb) % 1024 === 0
@@ -355,70 +355,70 @@ export default function AdminPackagesPage() {
                                 : `${(Number(pkg.max_storage_mb) / 1024).toFixed(1)} GB`)
                             : `${Number(pkg.max_storage_mb ?? 0)} MB`}
                         </div>
-                        <div className="text-[10px] text-slate-400">
+                        <div className="text-[10px] text-fg-subtle tabular-nums">
                           {Number(pkg.max_teachers ?? 0).toLocaleString()} {t("Teachers")} {"•"} {Number(pkg.max_staff ?? 0).toLocaleString()} {t("Staff")} {"•"} {Number(pkg.max_officers ?? 10).toLocaleString()} {t("Officers")} {"•"} {pkg.grace_period ?? 0}{t("d Grace")}</div>
                       </td>
 
                       <td className="py-2.5">
                         <div className="flex flex-wrap items-center gap-1 max-w-xs">
-                          <span className={`px-1.5 py-0.2 rounded text-[9px] font-medium border ${pkg.is_available_staff_panel !== false
-                    ? 'bg-primary/10 text-primary border-primary/25'
-                    : 'bg-slate-100 text-slate-400 border-slate-200'}`}>
+                          <span className={`magic-pill text-[9px] font-medium ${pkg.is_available_staff_panel !== false
+                    ? 'magic-pill-secondary'
+                    : ''}`}>
                             {t("Staff")}</span>
-                          <span className={`px-1.5 py-0.2 rounded text-[9px] font-medium border ${pkg.is_available_officer_panel !== false
-                    ? 'bg-primary/10 text-primary border-primary/25'
-                    : 'bg-slate-100 text-slate-400 border-slate-200'}`}>
+                          <span className={`magic-pill text-[9px] font-medium ${pkg.is_available_officer_panel !== false
+                    ? 'magic-pill-secondary'
+                    : ''}`}>
                             {t("Officer")}</span>
-                          <span className={`px-1.5 py-0.2 rounded text-[9px] font-medium border ${pkg.is_available_student_panel !== false
-                    ? 'bg-primary/10 text-primary border-primary/25'
-                    : 'bg-slate-100 text-slate-400 border-slate-200'}`}>
+                          <span className={`magic-pill text-[9px] font-medium ${pkg.is_available_student_panel !== false
+                    ? 'magic-pill-secondary'
+                    : ''}`}>
                             {t("Student")}</span>
-                          <span className={`px-1.5 py-0.2 rounded text-[9px] font-medium border ${pkg.is_available_teacher_panel !== false
-                    ? 'bg-primary/10 text-primary border-primary/25'
-                    : 'bg-slate-100 text-slate-400 border-slate-200'}`}>
+                          <span className={`magic-pill text-[9px] font-medium ${pkg.is_available_teacher_panel !== false
+                    ? 'magic-pill-secondary'
+                    : ''}`}>
                             {t("Teacher")}</span>
-                          <span className={`px-1.5 py-0.2 rounded text-[9px] font-medium border ${pkg.is_available_applicant_panel !== false
-                    ? 'bg-primary/10 text-primary border-primary/25'
-                    : 'bg-slate-100 text-slate-400 border-slate-200'}`}>
+                          <span className={`magic-pill text-[9px] font-medium ${pkg.is_available_applicant_panel !== false
+                    ? 'magic-pill-secondary'
+                    : ''}`}>
                             {t("Applicant")}</span>
-                          <span className={`px-1.5 py-0.2 rounded text-[9px] font-medium border ${pkg.is_available_learner_panel !== false
-                    ? 'bg-primary/10 text-primary border-primary/25'
-                    : 'bg-slate-100 text-slate-400 border-slate-200'}`}>
+                          <span className={`magic-pill text-[9px] font-medium ${pkg.is_available_learner_panel !== false
+                    ? 'magic-pill-secondary'
+                    : ''}`}>
                             {t("Learner")}</span>
-                          <span className={`px-1.5 py-0.2 rounded text-[9px] font-medium border ${pkg.is_available_custom_domain
-                    ? 'bg-secondary/10 text-secondary border-secondary/25'
-                    : 'bg-slate-100 text-slate-400 border-slate-200'}`}>
+                          <span className={`magic-pill text-[9px] font-medium ${pkg.is_available_custom_domain
+                    ? 'magic-pill-primary'
+                    : ''}`}>
                             {t("Custom Domain")}</span>
                         </div>
                       </td>
 
                       <td className="py-2.5">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-primary/10 dark:bg-primary/90 text-primary dark:text-primary/80 border border-primary/25 dark:border-primary">
+                          <span className="magic-pill magic-pill-primary text-[10px] font-medium tabular-nums">
                             {controlCount} {t("Control")}</span>
-                          <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-secondary/10 dark:bg-secondary/90 text-secondary dark:text-secondary/80 border border-secondary/25 dark:border-secondary">
+                          <span className="magic-pill magic-pill-secondary text-[10px] font-medium tabular-nums">
                             {featuresCount} {t("Features")}</span>
                         </div>
                       </td>
 
                       <td className="py-2.5">
-                        <button type="button" disabled={togglingId === pkg.id || !canEdit} onClick={() => handleToggleStatus(pkg)} className={`inline-flex items-center px-1.5 py-0.2 rounded border text-[9px] font-medium transition-colors ${!canEdit ? 'cursor-not-allowed opacity-75' : 'cursor-pointer'} ${isRowActive
-                    ? 'bg-primary/10 dark:bg-primary/90 text-primary dark:text-primary border-primary/25'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200'}`} title={canEdit ? 'Click to toggle status' : 'Edit permission required to toggle status'}>
+                        <button type="button" disabled={togglingId === pkg.id || !canEdit} onClick={() => handleToggleStatus(pkg)} className={`magic-pill text-[9px] font-medium transition-colors ${!canEdit ? 'cursor-not-allowed opacity-75' : 'cursor-pointer'} ${isRowActive
+                    ? 'magic-pill-secondary'
+                    : ''}`} title={canEdit ? 'Click to toggle status' : 'Edit permission required to toggle status'}>
                           {togglingId === pkg.id ? 'Updating...' : isRowActive ? 'Active' : 'Disabled'}
                         </button>
                       </td>
 
-                      <td className="py-2.5 text-slate-500 text-[11px] font-mono">
+                      <td className="py-2.5 text-fg-subtle text-[11px] font-mono tabular-nums">
                         {pkg.created_at ? new Date(pkg.created_at).toLocaleDateString() : '—'}
                       </td>
 
                       <td className="py-2.5 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-1.5">
-                          {canEdit && (<Link href={`/developer/packages/${pkg.slug}`} className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors">
+                          {canEdit && (<Link href={`/developer/packages/${pkg.slug}`} className="magic-btn-secondary px-2 py-1 text-xs">
                               {t("Edit")}</Link>)}
 
-                          {canDelete && (confirmInlineDeleteKey === ("handleDelete:" + String(pkg.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDelete(pkg.id, pkg.name); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">{t("Confirm")}</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">{t("Cancel")}</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDelete:" + String(pkg.id))} className="px-2 py-1 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs font-medium transition-colors cursor-pointer disabled:opacity-50">
+                          {canDelete && (confirmInlineDeleteKey === ("handleDelete:" + String(pkg.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDelete(pkg.id, pkg.name); setConfirmInlineDeleteKey(null); }} className="magic-btn-primary px-2 py-0.5 text-[11px] cursor-pointer">{t("Confirm")}</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="magic-btn-secondary px-2 py-0.5 text-[11px] cursor-pointer">{t("Cancel")}</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDelete:" + String(pkg.id))} className="px-2 py-1 rounded-md border border-primary-border text-primary hover:bg-primary-soft text-xs font-medium transition-colors cursor-pointer disabled:opacity-50">
                               {t("Delete")}</button>))}
                         </div>
                       </td>

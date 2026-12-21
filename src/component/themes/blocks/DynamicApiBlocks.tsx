@@ -406,7 +406,7 @@ function DynamicApiCollectionRenderer(props: any) {
         shadowClass: props.cardShadowClass || 'shadow-xs',
         paddingClass: props.cardPaddingClass || 'p-5',
         tailwindClasses: props.cardTailwindClasses,
-    }, `bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 transition-all ${themeCard.cardClassName}`);
+    }, `bg-surface dark:bg-surface-muted border border-border border-border transition-all ${themeCard.cardClassName}`);
 
     const colsDesktop = Math.max(1, Math.min(4, Number(props.columnsDesktop) || 3));
     const colsTablet = Math.max(1, Math.min(3, Number(props.columnsTablet) || 2));
@@ -431,12 +431,12 @@ function DynamicApiCollectionRenderer(props: any) {
 
     return (
         <section ref={props.puck?.dragRef} className={secOuter.className} style={secOuter.style}>
-            <div className={`w-full ${props.maxWidthClass || 'max-w-6xl mx-auto'} ${props.paddingClass || 'py-10 px-4 sm:px-6 lg:px-8'} space-y-6`}>
+            <div className={`w-full ${props.maxWidthClass || 'max-w-6xl mx-auto'}${props.paddingClass || 'py-10 px-4 sm:px-6 lg:px-8'}space-y-6`}>
                 {typeof HeaderSlot === 'function' ? (
                     <HeaderSlot minEmptyHeight={28} collisionAxis="y" className="flex flex-col gap-2" />
                 ) : null}
                 {(displayHeading || props.eyebrow || props.enableSearch || props.viewAllHref) && (
-                    <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800 pb-4">
+                    <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-border pb-4">
                         {(props.eyebrow || displayHeading || displaySub) ? (
                             <div className="space-y-1">
                                 {props.eyebrow && (
@@ -462,7 +462,7 @@ function DynamicApiCollectionRenderer(props: any) {
                                         value={search}
                                         onChange={(e) => setSearch(e.target.value)}
                                         placeholder={__t("Filter records...")}
-                                        className="w-full pl-8 pr-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:border-primary"
+                                        className="w-full pl-8 pr-3 py-2 text-xs rounded-xl border border-border bg-surface text-fg focus:outline-none focus:border-primary"
                                     />
                                 </div>
                             )}
@@ -473,7 +473,7 @@ function DynamicApiCollectionRenderer(props: any) {
                                         if (props.puck?.isEditing) e.preventDefault();
                                     }}
                                     href={api.resolveHref(props.viewAllHref)}
-                                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:border-primary hover:text-primary transition-colors"
+                                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-border text-xs font-semibold hover:border-primary hover:text-primary transition-colors"
                                 >
                                     <span>{props.viewAllLabel || 'View All'}</span>
                                     <FiArrowRight className="w-3.5 h-3.5" />
@@ -489,12 +489,12 @@ function DynamicApiCollectionRenderer(props: any) {
                         <span className="text-xs opacity-60">{__t("Fetching")}{' '}{endpoint} {__t("from database...")}</span>
                     </div>
                 ) : fetchError ? (
-                    <div className="p-6 rounded-2xl border border-amber-200 bg-amber-50/70 dark:bg-amber-950/30 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-300 flex items-center gap-2">
+                    <div className="p-6 rounded-2xl border border-secondary-border bg-secondary-soft text-xs text-secondary flex items-center gap-2">
                         <FiDatabase />
                         <span>API Notice ({endpoint}): {fetchError}</span>
                     </div>
                 ) : filteredRows.length === 0 ? (
-                    <div className="p-10 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/60 text-center text-xs text-slate-500">
+                    <div className="p-10 rounded-2xl border border-border bg-light/80 bg-surface text-center text-xs text-fg-subtle">
                         {__t("No records found for this query.")}</div>
                 ) : props.layoutMode === 'slot' && typeof ItemTemplateSlot === 'function' ? (
                     isEditing ? (
@@ -513,7 +513,7 @@ function DynamicApiCollectionRenderer(props: any) {
                             </CardRecordContext.Provider>
                         </div>
                     ) : (
-                        <div className={`grid ${mCls} ${tCls} ${dCls} gap-5`}>
+                        <div className={`grid ${mCls}${tCls}${dCls}gap-5`}>
                             {filteredRows.map((item, idx) => (
                                 <CardRecordContext.Provider
                                     key={item.id || idx}
@@ -532,21 +532,21 @@ function DynamicApiCollectionRenderer(props: any) {
                     <div className={`overflow-x-auto ${cardBox.className}`} style={{ ...themeCard.cardStyle, ...cardBox.style, padding: 0 }}>
                         <table className="w-full text-left border-collapse text-xs">
                             <thead>
-                                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/50 text-[11px] uppercase tracking-wider font-semibold">
+                                <tr className="border-b border-border bg-bg-subtle bg-surface-hover text-[11px] uppercase tracking-wider font-semibold">
                                     <th className="py-3 px-4">{__t("Title")}</th>
                                     {subtitleField && <th className="py-3 px-4">{__t("Subtitle")}</th>}
                                     {metaField && <th className="py-3 px-4">{__t("Meta")}</th>}
                                     {linkPrefix && <th className="py-3 px-4 text-right">{__t("Action")}</th>}
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                            <tbody className="divide-y divide-border">
                                 {filteredRows.map((item, idx) => {
                                     const t = interpolateItemField(titleField, item) || `Record #${item.id || idx + 1}`;
                                     const sub = interpolateItemField(subtitleField, item);
                                     const meta = formatMetaValue(interpolateItemField(metaField, item));
                                     const href = buildItemHref(item);
                                     return (
-                                        <tr key={item.id || idx} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
+                                        <tr key={item.id || idx} className="hover:bg-bg-subtle hover:bg-surface-hover">
                                             <td className="py-3 px-4 font-semibold">{t}</td>
                                             {subtitleField && <td className="py-3 px-4 opacity-80">{sub || '—'}</td>}
                                             {metaField && <td className="py-3 px-4 font-mono text-[11px] opacity-75">{meta || '—'}</td>}
@@ -586,7 +586,7 @@ function DynamicApiCollectionRenderer(props: any) {
                                         <FiChevronDown className={`w-4 h-4 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                                     </button>
                                     {isOpen && d && (
-                                        <div className="px-5 pb-4 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs sm:text-sm opacity-85 whitespace-pre-line leading-relaxed">
+                                        <div className="px-5 pb-4 pt-2 border-t border-border text-xs sm:text-sm opacity-85 whitespace-pre-line leading-relaxed">
                                             {d}
                                         </div>
                                     )}
@@ -603,7 +603,7 @@ function DynamicApiCollectionRenderer(props: any) {
                             const badge = interpolateItemField(badgeField, item);
                             return (
                                 <div key={item.id || idx} className={`relative ${cardBox.className}`} style={{ ...themeCard.cardStyle, ...cardBox.style }}>
-                                    <span className="absolute -left-[29px] top-6 w-3 h-3 rounded-full bg-primary ring-4 ring-white dark:ring-slate-950" />
+                                    <span className="absolute -left-[29px] top-6 w-3 h-3 rounded-full bg-primary ring-4 ring-white ring-border" />
                                     {(badge || sub) && (
                                         <span className="text-[11px] font-mono font-bold text-primary block mb-1">
                                             {badge || sub}
@@ -640,12 +640,12 @@ function DynamicApiCollectionRenderer(props: any) {
                             return (
                                 <div
                                     key={item.id || idx}
-                                    className={`${cardBox.className} flex ${props.layoutMode === 'list' ? 'flex-col sm:flex-row sm:items-center justify-between gap-4' : 'flex-col justify-between h-full'}`}
+                                    className={`${cardBox.className}flex ${props.layoutMode === 'list' ? 'flex-col sm:flex-row sm:items-center justify-between gap-4' : 'flex-col justify-between h-full'}`}
                                     style={{ ...themeCard.cardStyle, ...cardBox.style }}
                                 >
                                     <div className={props.layoutMode === 'list' ? 'flex-1 min-w-0 space-y-1.5' : 'space-y-2.5'}>
                                         {img && (
-                                            <div className="w-full aspect-[16/9] rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 mb-3">
+                                            <div className="w-full aspect-[16/9] rounded-xl overflow-hidden bg-surface-muted bg-surface-hover mb-3">
                                                 <img src={img} alt={t} className="w-full h-full object-cover" />
                                             </div>
                                         )}
@@ -669,7 +669,7 @@ function DynamicApiCollectionRenderer(props: any) {
                                     </div>
 
                                     {href && (
-                                        <div className={props.layoutMode === 'list' ? 'shrink-0' : 'pt-4 mt-4 border-t border-slate-100 dark:border-slate-800'}>
+                                        <div className={props.layoutMode === 'list' ? 'shrink-0' : 'pt-4 mt-4 border-t border-border'}>
                                             <Link href={href} className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline">
                                                 <span>{props.ctaLabel || 'View Details'}</span>
                                                 <FiArrowRight className="w-3.5 h-3.5" />
@@ -724,7 +724,7 @@ export const DynamicPageHeaderBlock: ComponentConfig<any> = {
                     fontSizeClass: 'text-3xl sm:text-4xl lg:text-5xl',
                     fontWeightClass: 'font-semibold',
                     paddingClass: 'p-0',
-                    tailwindClasses: 'tracking-tight text-slate-900 dark:text-white',
+                    tailwindClasses: 'tracking-tight text-fg',
                 },
             },
             {
@@ -732,7 +732,7 @@ export const DynamicPageHeaderBlock: ComponentConfig<any> = {
                 props: {
                     text: 'Clear institutional overview and interactive resources.',
                     paddingClass: 'p-0',
-                    tailwindClasses: 'text-slate-600 dark:text-slate-300 opacity-85 max-w-3xl',
+                    tailwindClasses: 'text-fg-muted opacity-85 max-w-3xl',
                 },
             },
         ],
@@ -745,7 +745,7 @@ export const DynamicPageHeaderBlock: ComponentConfig<any> = {
         fontFamilyClass: 'font-sans',
         paddingClass: 'py-10 sm:py-14 px-4 sm:px-6 lg:px-8',
         maxWidthClass: 'max-w-6xl mx-auto',
-        tailwindClasses: 'border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60',
+        tailwindClasses: 'border-b border-border bg-surface',
     },
     render: (props: any) => {
         const api = useTenantApiHelper();
@@ -766,7 +766,7 @@ export const DynamicPageHeaderBlock: ComponentConfig<any> = {
 
         return (
             <header ref={props.puck?.dragRef} className={outer.className} style={outer.style}>
-                <div className={`w-full ${props.maxWidthClass || 'max-w-6xl mx-auto'} ${props.paddingClass || 'py-10 px-4 sm:px-6 lg:px-8'}`}>
+                <div className={`w-full ${props.maxWidthClass || 'max-w-6xl mx-auto'}${props.paddingClass || 'py-10 px-4 sm:px-6 lg:px-8'}`}>
                     {hasLegacy && (
                         <div className={`max-w-3xl space-y-2.5 mb-2 ${props.alignment || 'text-left'}`}>
                             {props.backLabel && (
@@ -790,7 +790,7 @@ export const DynamicPageHeaderBlock: ComponentConfig<any> = {
                                 </span>
                             )}
                             {props.title && (
-                                <h1 className={`${props.fontFamilyClass || 'font-sans'} text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight`}>
+                                <h1 className={`${props.fontFamilyClass || 'font-sans'}text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight`}>
                                     {props.title}
                                 </h1>
                             )}
@@ -930,7 +930,7 @@ function DynamicDetailRecordRenderer(props: any) {
         };
     }, [api.isLive, api.domain, props.entityType, paramVal]);
 
-    const box = resolveTailwindBoxStyle(props, 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 p-6 sm:p-10 space-y-5');
+    const box = resolveTailwindBoxStyle(props, 'bg-surface border-border p-6 sm:p-10 space-y-5');
     const displayItem = record || {
         title: `Sample ${(props.entityType || 'item').toUpperCase()} Record Detail`,
         name: `Sample ${(props.entityType || 'item').toUpperCase()} Record`,
@@ -956,7 +956,7 @@ function DynamicDetailRecordRenderer(props: any) {
 
     return (
         <div ref={props.puck?.dragRef} className="w-full py-10 px-4 sm:px-6 lg:px-8">
-            <div className={`${props.maxWidthClass || 'max-w-4xl mx-auto'} space-y-4`}>
+            <div className={`${props.maxWidthClass || 'max-w-4xl mx-auto'}space-y-4`}>
                 {typeof HeaderSlot === 'function' ? (
                     <HeaderSlot minEmptyHeight={24} collisionAxis="y" className="flex flex-col gap-2" />
                 ) : null}
@@ -989,11 +989,11 @@ function DynamicDetailRecordRenderer(props: any) {
                 ) : (
                     <article className={box.className} style={box.style}>
                         {imageSrc && (
-                            <div className="w-full max-h-[420px] rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800">
+                            <div className="w-full max-h-[420px] rounded-xl overflow-hidden bg-surface-muted bg-surface-hover">
                                 <img src={imageSrc} alt={headingText} className="w-full h-full object-cover" />
                             </div>
                         )}
-                        <div className="space-y-2 border-b border-slate-100 dark:border-slate-800 pb-4">
+                        <div className="space-y-2 border-b border-border pb-4">
                             {(displayItem.category || displayItem.designation_title || displayItem.designation || displayItem.year) && (
                                 <span className="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-primary/10 text-primary">
                                     {displayItem.category || displayItem.designation_title || displayItem.designation || displayItem.year}
@@ -1020,7 +1020,7 @@ function DynamicDetailRecordRenderer(props: any) {
                                     href={displayItem.file_url || displayItem.pdf_url || displayItem.attachment_url}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-primary-dark"
+                                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-light text-xs font-semibold hover:bg-primary-dark"
                                 >
                                     {__t("Download Attached Document")}{" →"}</a>
                             </div>

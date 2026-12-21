@@ -27,7 +27,7 @@ export default function StaffPanelChromeFrame({
 
     if (isFullScreenStudio) {
         return (
-            <div className="h-screen w-screen overflow-hidden bg-slate-950 text-slate-100">
+            <div className="h-screen w-screen overflow-hidden bg-primary text-fg-muted">
                 <StaffModuleRouteGuard
                     allowedModules={allowedModules}
                     allowedPaths={allowedPaths}
@@ -40,7 +40,7 @@ export default function StaffPanelChromeFrame({
     }
 
     return (
-        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col transition-colors">
+        <div className="min-h-screen bg-bg-subtle bg-surface text-fg flex flex-col transition-colors">
             <Navbar staffUser={staffUser} isCreatorAdmin={isCreatorAdmin} websiteId={websiteId} />
             <div className="flex flex-1 pt-14 min-h-[calc(100vh-3.5rem)]">
                 <Sidebar

@@ -22,7 +22,7 @@ export default function OfficerPaymentAdmissionUnpaidPage() {
       const qs = new URLSearchParams({ status: 'unpaid' });
       if (admissionFilter !== 'all') qs.set('admission_id', admissionFilter);
       if (search.trim()) qs.set('search', search.trim());
-      const res = await fetch(getApiEndpoint(`admissions/fees?${qs.toString()}`));
+      const res = await fetch(getApiEndpoint(`officer/admissions/fees?${qs.toString()}`));
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to load unpaid admission payments');
       setCirculars(data.circulars || []);
@@ -42,7 +42,7 @@ export default function OfficerPaymentAdmissionUnpaidPage() {
   const handleCollect = async (applicantId: number) => {
     setBusyId(applicantId);
     try {
-      const res = await fetch(getApiEndpoint('admissions/fees'), {
+      const res = await fetch(getApiEndpoint('officer/admissions/fees'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'collect_payment', applicant_id: applicantId, payment_method: 'cash' }),
@@ -60,45 +60,45 @@ export default function OfficerPaymentAdmissionUnpaidPage() {
 
   return (
     <div className="space-y-5">
-      <div className="border-b border-slate-200 dark:border-slate-800 pb-4">
+      <div className="border-b border-border pb-4">
         <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">{t("Finance")} {'•'} {t("View Payments")}</span>
-        <h1 className="text-xl font-bold text-slate-900 dark:text-white mt-0.5">{t("Admission Payments &mdash; Unpaid Dues")}</h1>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
+        <h1 className="text-xl font-bold text-fg mt-0.5">{t("Admission Payments &mdash; Unpaid Dues")}</h1>
+        <p className="text-xs text-fg-subtle">
           {t("Pending admission applicant invoices awaiting gateway checkout or manual desk collection.")}</p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-          <p className="text-[11px] uppercase font-semibold text-slate-400">{t("Unpaid Applicants")}</p>
+        <div className="bg-surface border border-border rounded-xl p-4">
+          <p className="text-[11px] uppercase font-semibold text-fg-subtle">{t("Unpaid Applicants")}</p>
           <p className="text-xl font-bold text-secondary mt-1">{stats.unpaid_count || payments.length}</p>
         </div>
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-          <p className="text-[11px] uppercase font-semibold text-slate-400">{t("Total Pending Amount")}</p>
+        <div className="bg-surface border border-border rounded-xl p-4">
+          <p className="text-[11px] uppercase font-semibold text-fg-subtle">{t("Total Pending Amount")}</p>
           <p className="text-xl font-bold text-secondary mt-1">{Number(stats.total_pending || 0).toFixed(2)}</p>
         </div>
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-          <p className="text-[11px] uppercase font-semibold text-slate-400">{t("Filtered Count")}</p>
-          <p className="text-xl font-bold text-slate-900 dark:text-white mt-1">{payments.length}</p>
+        <div className="bg-surface border border-border rounded-xl p-4">
+          <p className="text-[11px] uppercase font-semibold text-fg-subtle">{t("Filtered Count")}</p>
+          <p className="text-xl font-bold text-fg mt-1">{payments.length}</p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("Search tracking no, applicant name, phone, invoice...")} className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white" />
-        <select value={admissionFilter} onChange={(e) => setAdmissionFilter(e.target.value)} className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white">
+        <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("Search tracking no, applicant name, phone, invoice...")} className="px-3.5 py-2 rounded-lg border border-border bg-surface text-xs text-fg" />
+        <select value={admissionFilter} onChange={(e) => setAdmissionFilter(e.target.value)} className="px-3.5 py-2 rounded-lg border border-border bg-surface text-xs text-fg">
           <option value="all">{t("All Admission Circulars")}</option>
           {circulars.map((c) => (<option key={c.id} value={c.id}>{c.title}</option>))}
         </select>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 overflow-x-auto">
+      <div className="bg-surface border border-border rounded-xl p-4 overflow-x-auto">
         {loading ? (
           <div className="py-10 flex justify-center"><div className="loader loader-md" /></div>
         ) : payments.length === 0 ? (
-          <p className="py-8 text-center text-xs text-slate-500">{t("All admission application fees are settled.")}</p>
+          <p className="py-8 text-center text-xs text-fg-subtle">{t("All admission application fees are settled.")}</p>
         ) : (
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
+              <tr className="border-b border-border text-fg-subtle">
                 <th className="py-2 pr-3">{t("Tracking / Invoice")}</th>
                 <th className="py-2 pr-3">{t("Applicant")}</th>
                 <th className="py-2 pr-3">{t("Circular")}</th>
@@ -107,16 +107,16 @@ export default function OfficerPaymentAdmissionUnpaidPage() {
                 <th className="py-2">{t("Action")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            <tbody className="divide-y divide-border">
               {payments.map((p) => (
                 <tr key={`${p.applicant_id}-${p.payment_id || 'x'}`}>
                   <td className="py-2.5 pr-3 font-mono">
-                    <p className="font-semibold text-slate-900 dark:text-white">{p.application_no}</p>
-                    <p className="text-[11px] text-slate-500">{p.invoice_no}</p>
+                    <p className="font-semibold text-fg">{p.application_no}</p>
+                    <p className="text-[11px] text-fg-subtle">{p.invoice_no}</p>
                   </td>
                   <td className="py-2.5 pr-3">
-                    <p className="font-semibold text-slate-900 dark:text-white">{p.applicant_name}</p>
-                    <p className="text-[11px] text-slate-500">{p.phone || p.email}</p>
+                    <p className="font-semibold text-fg">{p.applicant_name}</p>
+                    <p className="text-[11px] text-fg-subtle">{p.phone || p.email}</p>
                   </td>
                   <td className="py-2.5 pr-3">{p.circular_title}</td>
                   <td className="py-2.5 pr-3 font-mono font-semibold text-secondary">{p.currency} {Number(p.amount || 0).toFixed(2)}</td>
@@ -124,7 +124,7 @@ export default function OfficerPaymentAdmissionUnpaidPage() {
                     <span className="px-2 py-0.5 rounded text-[10px] font-semibold uppercase bg-secondary/15 text-secondary-dark dark:text-secondary-light">{p.payment_status}</span>
                   </td>
                   <td className="py-2.5">
-                    <button type="button" disabled={busyId === p.applicant_id} onClick={() => handleCollect(p.applicant_id)} className="px-3 py-1.5 min-w-[92px] flex items-center justify-center rounded bg-primary hover:bg-primary-dark disabled:opacity-50 text-white text-[11px] font-semibold cursor-pointer">
+                    <button type="button" disabled={busyId === p.applicant_id} onClick={() => handleCollect(p.applicant_id)} className="px-3 py-1.5 min-w-[92px] flex items-center justify-center rounded bg-primary hover:bg-primary-dark disabled:opacity-50 text-light text-[11px] font-semibold cursor-pointer">
                       {busyId === p.applicant_id ? <div className="loader loader-sm loader-white" /> : 'Collect Cash'}
                     </button>
                   </td>

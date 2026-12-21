@@ -18,7 +18,7 @@ export default function TenantModulesPage() {
     const fetchModules = useCallback(async () => {
         try {
             setLoading(true);
-            const endpoint = getApiEndpoint ? getApiEndpoint('modules?type=control&scope=all') : '/api/modules?type=control&scope=all';
+            const endpoint = getApiEndpoint ? getApiEndpoint('staff-panel/modules?type=control&scope=all') : '/api/staff-panel/modules?type=control&scope=all';
             const res = await fetch(endpoint);
             const data = await res.json();
             if (data.success) {
@@ -42,7 +42,7 @@ export default function TenantModulesPage() {
         const nextActive = !item.is_active;
         setTogglingId(`control-${item.id}`);
         try {
-            const endpoint = getApiEndpoint ? getApiEndpoint('modules') : '/api/modules';
+            const endpoint = getApiEndpoint ? getApiEndpoint('staff-panel/modules') : '/api/staff-panel/modules';
             const res = await fetch(endpoint, {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
@@ -90,28 +90,28 @@ export default function TenantModulesPage() {
 
     return (
         <div className="w-full space-y-5">
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="bg-surface border border-border rounded p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
+                    <h1 className="text-lg font-bold text-fg tracking-tight">
                         {t("School Control Modules Directory")}
                     </h1>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                    <p className="text-xs text-fg-subtle mt-1">
                         {t("Browse and configure administrative control panel workstations enabled on this campus website.")}
                     </p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                    <button type="button" onClick={fetchModules} className="px-4 py-1.5 rounded bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold transition cursor-pointer">
+                    <button type="button" onClick={fetchModules} className="px-4 py-1.5 rounded bg-surface-muted hover:bg-surface-muted bg-surface-hover text-fg-muted text-xs font-semibold transition cursor-pointer">
                         {t("Refresh Catalog")}
                     </button>
                 </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs">
-                    <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
+                <div className="bg-surface border border-border rounded p-4">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-fg-subtle mb-1">
                         {t("Control Workstations")}
                     </div>
-                    <div className="text-xl font-bold text-slate-900 dark:text-white">
+                    <div className="text-xl font-bold text-fg">
                         {controlModules.length} {t("Modules")}
                     </div>
                     <div className="text-[11px] text-primary mt-1 font-medium">
@@ -119,33 +119,33 @@ export default function TenantModulesPage() {
                     </div>
                 </div>
 
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs">
-                    <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
+                <div className="bg-surface border border-border rounded p-4">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-fg-subtle mb-1">
                         {t("Functional Departments")}
                     </div>
                     <div className="text-xl font-bold text-primary">
                         {controlCategories.length} {t("Categories")}
                     </div>
-                    <div className="text-[11px] text-slate-400 mt-1">{t("SIS, LMS, Exams, Fees, Library, etc.")}</div>
+                    <div className="text-[11px] text-fg-subtle mt-1">{t("SIS, LMS, Exams, Fees, Library, etc.")}</div>
                 </div>
 
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs">
-                    <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
+                <div className="bg-surface border border-border rounded p-4">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-fg-subtle mb-1">
                         {t("Current Filter View")}
                     </div>
-                    <div className="text-xl font-bold text-slate-800 dark:text-slate-200">
+                    <div className="text-xl font-bold text-fg">
                         {filteredControlModules.length} {t("Listed")}
                     </div>
-                    <div className="text-[11px] text-slate-400 mt-1">
+                    <div className="text-[11px] text-fg-subtle mt-1">
                         {activeCount} {t("of")} {controlModules.length} {t("active")}
                     </div>
                 </div>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
+            <div className="bg-surface border border-border rounded p-4 flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
                 <div className="flex items-center gap-2 flex-wrap">
-                    <label className="text-xs font-semibold text-slate-500">{t("Filter Category")}:</label>
-                    <select value={selectedCategory} onChange={(e: any) => setSelectedCategory(e.target.value)} className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-800 dark:text-white">
+                    <label className="text-xs font-semibold text-fg-subtle">{t("Filter Category")}:</label>
+                    <select value={selectedCategory} onChange={(e: any) => setSelectedCategory(e.target.value)} className="bg-surface bg-surface-hover border border-border rounded px-2.5 py-1.5 text-xs text-fg">
                         <option value="all">All Categories ({controlCategories.length})</option>
                         {controlCategories.map((cat: any) => (
                             <option key={cat} value={cat}>
@@ -156,15 +156,15 @@ export default function TenantModulesPage() {
                 </div>
 
                 <div className="relative flex-1 max-w-md">
-                    <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} placeholder={t("Search modules...")} className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none" />
+                    <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} placeholder={t("Search modules...")} className="w-full bg-surface bg-surface-hover border border-border rounded px-3 py-1.5 text-xs text-fg placeholder:text-fg-subtle focus:outline-none" />
                 </div>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded shadow-2xs overflow-hidden">
+            <div className="bg-surface border border-border rounded overflow-hidden">
                 <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs border-collapse">
                         <thead>
-                            <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-normal uppercase tracking-wider text-[10px]">
+                            <tr className="border-b border-border bg-bg-subtle bg-surface-hover text-fg-subtle font-normal uppercase tracking-wider text-[10px]">
                                 <th className="px-4 py-3 whitespace-nowrap">#</th>
                                 <th className="px-4 py-3 whitespace-nowrap">{t("Module Name")}</th>
                                 <th className="px-4 py-3 whitespace-nowrap">{t("Route Path")}</th>
@@ -174,18 +174,18 @@ export default function TenantModulesPage() {
                                 <th className="px-4 py-3 text-right whitespace-nowrap">{t("Toggle Action")}</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+                        <tbody className="divide-y divide-border text-fg-muted">
                             {filteredControlModules.length === 0 ? (
                                 <tr>
-                                    <td colSpan={7} className="py-16 text-center text-slate-400">
+                                    <td colSpan={7} className="py-16 text-center text-fg-subtle">
                                         {t("No modules match your current search criteria.")}
                                     </td>
                                 </tr>
                             ) : (
                                 filteredControlModules.map((mod: any, idx: any) => (
-                                    <tr key={mod.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
-                                        <td className="px-4 py-3 text-slate-400 font-mono text-[11px]">{idx + 1}</td>
-                                        <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white whitespace-nowrap">
+                                    <tr key={mod.id} className="hover:bg-bg-subtle hover:bg-surface-hover transition-colors">
+                                        <td className="px-4 py-3 text-fg-subtle font-mono text-[11px]">{idx + 1}</td>
+                                        <td className="px-4 py-3 font-semibold text-fg whitespace-nowrap">
                                             <div className="flex items-center gap-2">
                                                 <span className="w-2 h-2 rounded-full bg-primary"></span>
                                                 <span>{mod.name}</span>
@@ -193,7 +193,7 @@ export default function TenantModulesPage() {
                                         </td>
                                         <td className="px-4 py-3 font-mono text-[11px] text-primary whitespace-nowrap">
                                             {!mod.path || String(mod.path).includes('[') || String(mod.path).includes(']') ? (
-                                                <span className="text-slate-500 dark:text-slate-400" title={t("Dynamic route pattern")}>
+                                                <span className="text-fg-subtle" title={t("Dynamic route pattern")}>
                                                     {mod.path || '—'}
                                                 </span>
                                             ) : (
@@ -203,11 +203,11 @@ export default function TenantModulesPage() {
                                             )}
                                         </td>
                                         <td className="px-4 py-3 whitespace-nowrap">
-                                            <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                                            <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-surface-muted text-fg-muted bg-surface-hover border border-border">
                                                 {mod.category}
                                             </span>
                                         </td>
-                                        <td className="px-4 py-3 text-slate-500 dark:text-slate-400 max-w-sm truncate text-[11px]" title={mod.description}>
+                                        <td className="px-4 py-3 text-fg-subtle max-w-sm truncate text-[11px]" title={mod.description}>
                                             {mod.description || '—'}
                                         </td>
                                         <td className="px-4 py-3 whitespace-nowrap">
@@ -216,7 +216,7 @@ export default function TenantModulesPage() {
                                             </span>
                                         </td>
                                         <td className="px-4 py-3 text-right whitespace-nowrap">
-                                            <button type="button" disabled={togglingId === `control-${mod.id}`} onClick={() => handleToggle(mod)} className={`px-3 py-1 rounded text-xs font-semibold transition cursor-pointer disabled:opacity-50 ${mod.is_active ? 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300' : 'bg-primary hover:bg-primary-dark text-white shadow-xs'}`}>
+                                            <button type="button" disabled={togglingId === `control-${mod.id}`} onClick={() => handleToggle(mod)} className={`px-3 py-1 rounded text-xs font-semibold transition cursor-pointer disabled:opacity-50 ${mod.is_active ? 'bg-surface-muted hover:bg-surface-muted bg-surface-hover text-fg-muted' : 'bg-primary hover:bg-primary-dark text-light'}`}>
                                                 {togglingId === `control-${mod.id}` ? 'Updating...' : mod.is_active ? 'Disable' : 'Enable'}
                                             </button>
                                         </td>

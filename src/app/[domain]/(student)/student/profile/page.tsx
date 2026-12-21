@@ -213,100 +213,100 @@ const StudentProfilePage = () => {
         return <TenantLoader fullScreen={false}/>;
     }
     return (<form onSubmit={handleSubmit} className="w-full space-y-4 pb-8">
-      <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800 gap-2">
+      <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between pb-2 border-b border-border gap-2">
         <div>
-          <h1 className="text-base font-semibold text-slate-900 dark:text-white">
+          <h1 className="text-base font-semibold text-fg tracking-tight">
             {t("Student Profile Management")}</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-fg-muted mt-0.5">
             {t("Review your academic enrollment credentials and update personal contact information.")}</p>
         </div>
         <div className="flex items-center gap-2">
-          <button type="submit" disabled={submitting} className="px-3.5 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium cursor-pointer shadow-xs transition disabled:opacity-50">
+          <button type="submit" disabled={submitting} className="magic-btn-primary py-1.5 px-3.5 text-xs font-medium cursor-pointer shadow-xs disabled:opacity-50">
             {submitting ? 'Saving Changes...' : 'Save Profile Changes'}
           </button>
         </div>
       </div>
 
-      <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 sm:p-5 flex flex-col md:flex-row items-center gap-4">
-        <div className="w-16 h-16 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-sm font-semibold text-slate-600 dark:text-slate-300 shrink-0 overflow-hidden relative">
+      <div className="w-full magic-card p-4 sm:p-5 flex flex-col md:flex-row items-center gap-4">
+        <div className="w-16 h-16 rounded-md bg-surface-muted border border-border flex items-center justify-center text-sm font-semibold text-fg shrink-0 overflow-hidden relative">
           {form.image ? (<img src={form.image} alt={form.name} className="w-full h-full object-cover"/>) : (form.name.slice(0, 2).toUpperCase() || 'ST')}
         </div>
 
         <div className="flex-1 text-center md:text-left space-y-1">
           <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">{form.name}</h2>
-            <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800">
+            <h2 className="text-sm font-semibold text-fg">{form.name}</h2>
+            <span className="magic-pill-secondary text-[10px] font-medium">
               {t("Verified Student")}</span>
           </div>
-          <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 text-xs text-slate-500 dark:text-slate-400 font-mono">
-            <span>{t("Reg")}{":"}{' '}<strong className="text-slate-700 dark:text-slate-300">{form.registration_number}</strong></span>
+          <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 text-xs text-fg-muted font-mono tabular-nums">
+            <span>{t("Reg")}{":"}{' '}<strong className="text-fg">{form.registration_number}</strong></span>
             <span>{t("Class")}{":"}{' '}{form.class_name} ({form.section_name})</span>
             {form.roll && <span>{t("Roll: #")}{form.roll}</span>}
           </div>
         </div>
 
-        <label className="px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium transition cursor-pointer shrink-0">
+        <label className="magic-btn-secondary py-1.5 px-3 text-xs font-medium cursor-pointer shrink-0">
           {t("Upload Photo")}<input type="file" accept="image/*" onChange={handleImageChange} className="hidden"/>
         </label>
       </div>
 
-      <div className="w-full bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-md p-4 space-y-3">
-        <div className="flex items-center justify-between pb-1 border-b border-slate-200 dark:border-slate-800">
-          <span className="text-xs font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+      <div className="w-full bg-bg-subtle border border-border rounded-xl p-4 space-y-3">
+        <div className="flex items-center justify-between pb-1 border-b border-border">
+          <span className="text-xs font-medium text-fg uppercase tracking-wider">
             Institutional Academic Credentials (Read-Only)
           </span>
-          <span className="text-[10px] text-slate-400">{t("Locked by Administration")}</span>
+          <span className="text-[10px] text-fg-subtle">{t("Locked by Administration")}</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs font-mono">
           <div>
-            <span className="text-[10px] text-slate-400 block mb-0.5">{t("Enrolled Class")}</span>
-            <input type="text" disabled value={form.class_name} className="w-full px-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-xs text-slate-500 cursor-not-allowed"/>
+            <span className="text-[10px] text-fg-subtle block mb-0.5">{t("Enrolled Class")}</span>
+            <input type="text" disabled value={form.class_name} className="input-style py-1.5 bg-surface-muted text-xs text-fg-muted cursor-not-allowed"/>
           </div>
           <div>
-            <span className="text-[10px] text-slate-400 block mb-0.5">{t("Enrolled Section")}</span>
-            <input type="text" disabled value={form.section_name} className="w-full px-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-xs text-slate-500 cursor-not-allowed"/>
+            <span className="text-[10px] text-fg-subtle block mb-0.5">{t("Enrolled Section")}</span>
+            <input type="text" disabled value={form.section_name} className="input-style py-1.5 bg-surface-muted text-xs text-fg-muted cursor-not-allowed"/>
           </div>
           <div>
-            <span className="text-[10px] text-slate-400 block mb-0.5">{t("Assigned Roll")}</span>
-            <input type="text" disabled value={form.roll ? `#${form.roll}` : 'N/A'} className="w-full px-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-xs text-slate-500 cursor-not-allowed"/>
+            <span className="text-[10px] text-fg-subtle block mb-0.5">{t("Assigned Roll")}</span>
+            <input type="text" disabled value={form.roll ? `#${form.roll}` : 'N/A'} className="input-style py-1.5 bg-surface-muted text-xs text-fg-muted tabular-nums cursor-not-allowed"/>
           </div>
           <div>
-            <span className="text-[10px] text-slate-400 block mb-0.5">{t("Institutional Email")}</span>
-            <input type="email" disabled value={form.email} className="w-full px-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-xs text-slate-500 cursor-not-allowed"/>
+            <span className="text-[10px] text-fg-subtle block mb-0.5">{t("Institutional Email")}</span>
+            <input type="email" disabled value={form.email} className="input-style py-1.5 bg-surface-muted text-xs text-fg-muted cursor-not-allowed"/>
           </div>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 sm:p-5 space-y-3">
-          <div className="pb-1 border-b border-slate-100 dark:border-slate-800">
-            <h3 className="text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider">
+        <div className="w-full magic-card p-4 sm:p-5 space-y-3">
+          <div className="pb-1 border-b border-border">
+            <h3 className="text-xs font-semibold text-fg uppercase tracking-wider">
               {t("1. Personal Details")}</h3>
           </div>
 
           <div className="space-y-3">
             <div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("Full Legal Name")}{" *"}</label>
-              <input type="text" required value={form.name} onChange={(e: any) => setForm((p: any) => ({ ...p, name: e.target.value }))} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
+              <label className="text-xs font-medium text-fg">{t("Full Legal Name")}{" *"}</label>
+              <input type="text" required value={form.name} onChange={(e: any) => setForm((p: any) => ({ ...p, name: e.target.value }))} className="input-style py-1.5 text-xs bg-surface-muted"/>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("Contact Phone")}</label>
-                <input type="tel" value={form.phone} onChange={(e: any) => setForm((p: any) => ({ ...p, phone: e.target.value }))} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary font-mono"/>
+                <label className="text-xs font-medium text-fg">{t("Contact Phone")}</label>
+                <input type="tel" value={form.phone} onChange={(e: any) => setForm((p: any) => ({ ...p, phone: e.target.value }))} className="input-style py-1.5 text-xs bg-surface-muted font-mono tabular-nums"/>
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("Date of Birth")}</label>
-                <input type="date" value={form.date_of_birth} onChange={(e: any) => setForm((p: any) => ({ ...p, date_of_birth: e.target.value }))} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
+                <label className="text-xs font-medium text-fg">{t("Date of Birth")}</label>
+                <input type="date" value={form.date_of_birth} onChange={(e: any) => setForm((p: any) => ({ ...p, date_of_birth: e.target.value }))} className="input-style py-1.5 text-xs bg-surface-muted tabular-nums"/>
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("Gender")}</label>
-                <select value={form.gender} onChange={(e: any) => setForm((p: any) => ({ ...p, gender: e.target.value }))} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary cursor-pointer">
+                <label className="text-xs font-medium text-fg">{t("Gender")}</label>
+                <select value={form.gender} onChange={(e: any) => setForm((p: any) => ({ ...p, gender: e.target.value }))} className="input-style py-1.5 text-xs bg-surface-muted cursor-pointer">
                   <option value="Male">{t("Male")}</option>
                   <option value="Female">{t("Female")}</option>
                   <option value="Other">{t("Other")}</option>
@@ -314,8 +314,8 @@ const StudentProfilePage = () => {
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("Blood Group")}</label>
-                <select value={form.blood_group} onChange={(e: any) => setForm((p: any) => ({ ...p, blood_group: e.target.value }))} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary cursor-pointer">
+                <label className="text-xs font-medium text-fg">{t("Blood Group")}</label>
+                <select value={form.blood_group} onChange={(e: any) => setForm((p: any) => ({ ...p, blood_group: e.target.value }))} className="input-style py-1.5 text-xs bg-surface-muted cursor-pointer">
                   <option value="">{"-- "}{t("Select")}{" --"}</option>
                   <option value="A+">A+</option>
                   <option value="A-">A-</option>
@@ -331,89 +331,89 @@ const StudentProfilePage = () => {
           </div>
         </div>
 
-        <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 sm:p-5 space-y-3">
-          <div className="pb-1 border-b border-slate-100 dark:border-slate-800">
-            <h3 className="text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider">
+        <div className="w-full magic-card p-4 sm:p-5 space-y-3">
+          <div className="pb-1 border-b border-border">
+            <h3 className="text-xs font-semibold text-fg uppercase tracking-wider">
               {t("2. Residential Address")}</h3>
           </div>
 
           <div className="space-y-3">
             <div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("Present Address")}{" *"}</label>
-              <textarea rows={2} value={form.present_address} onChange={(e: any) => setForm((p: any) => ({ ...p, present_address: e.target.value }))} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
+              <label className="text-xs font-medium text-fg">{t("Present Address")}{" *"}</label>
+              <textarea rows={2} value={form.present_address} onChange={(e: any) => setForm((p: any) => ({ ...p, present_address: e.target.value }))} className="input-style py-1.5 text-xs bg-surface-muted"/>
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("Permanent Address")}</label>
-              <textarea rows={2} value={form.permanent_address} onChange={(e: any) => setForm((p: any) => ({ ...p, permanent_address: e.target.value }))} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
+              <label className="text-xs font-medium text-fg">{t("Permanent Address")}</label>
+              <textarea rows={2} value={form.permanent_address} onChange={(e: any) => setForm((p: any) => ({ ...p, permanent_address: e.target.value }))} className="input-style py-1.5 text-xs bg-surface-muted"/>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("City / District")}</label>
-                <input type="text" value={form.city} onChange={(e: any) => setForm((p: any) => ({ ...p, city: e.target.value }))} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
+                <label className="text-xs font-medium text-fg">{t("City / District")}</label>
+                <input type="text" value={form.city} onChange={(e: any) => setForm((p: any) => ({ ...p, city: e.target.value }))} className="input-style py-1.5 text-xs bg-surface-muted"/>
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("Postal Code")}</label>
-                <input type="text" value={form.postal_code} onChange={(e: any) => setForm((p: any) => ({ ...p, postal_code: e.target.value }))} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary font-mono"/>
+                <label className="text-xs font-medium text-fg">{t("Postal Code")}</label>
+                <input type="text" value={form.postal_code} onChange={(e: any) => setForm((p: any) => ({ ...p, postal_code: e.target.value }))} className="input-style py-1.5 text-xs bg-surface-muted font-mono tabular-nums"/>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 sm:p-5 space-y-3">
-          <div className="pb-1 border-b border-slate-100 dark:border-slate-800">
-            <h3 className="text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider">
+        <div className="w-full magic-card p-4 sm:p-5 space-y-3">
+          <div className="pb-1 border-b border-border">
+            <h3 className="text-xs font-semibold text-fg uppercase tracking-wider">
               {t("3. Parents & Guardian Details")}</h3>
           </div>
 
           <div className="space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
-                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("Father Name")}</label>
-                <input type="text" value={form.father_name} onChange={(e: any) => setForm((p: any) => ({ ...p, father_name: e.target.value }))} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
+                <label className="text-xs font-medium text-fg">{t("Father Name")}</label>
+                <input type="text" value={form.father_name} onChange={(e: any) => setForm((p: any) => ({ ...p, father_name: e.target.value }))} className="input-style py-1.5 text-xs bg-surface-muted"/>
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("Father Phone")}</label>
-                <input type="tel" value={form.father_phone} onChange={(e: any) => setForm((p: any) => ({ ...p, father_phone: e.target.value }))} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary font-mono"/>
+                <label className="text-xs font-medium text-fg">{t("Father Phone")}</label>
+                <input type="tel" value={form.father_phone} onChange={(e: any) => setForm((p: any) => ({ ...p, father_phone: e.target.value }))} className="input-style py-1.5 text-xs bg-surface-muted font-mono tabular-nums"/>
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
-                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("Mother Name")}</label>
-                <input type="text" value={form.mother_name} onChange={(e: any) => setForm((p: any) => ({ ...p, mother_name: e.target.value }))} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
+                <label className="text-xs font-medium text-fg">{t("Mother Name")}</label>
+                <input type="text" value={form.mother_name} onChange={(e: any) => setForm((p: any) => ({ ...p, mother_name: e.target.value }))} className="input-style py-1.5 text-xs bg-surface-muted"/>
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("Mother Phone")}</label>
-                <input type="tel" value={form.mother_phone} onChange={(e: any) => setForm((p: any) => ({ ...p, mother_phone: e.target.value }))} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary font-mono"/>
+                <label className="text-xs font-medium text-fg">{t("Mother Phone")}</label>
+                <input type="tel" value={form.mother_phone} onChange={(e: any) => setForm((p: any) => ({ ...p, mother_phone: e.target.value }))} className="input-style py-1.5 text-xs bg-surface-muted font-mono tabular-nums"/>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 sm:p-5 space-y-3">
-          <div className="pb-1 border-b border-slate-100 dark:border-slate-800">
-            <h3 className="text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider">
+        <div className="w-full magic-card p-4 sm:p-5 space-y-3">
+          <div className="pb-1 border-b border-border">
+            <h3 className="text-xs font-semibold text-fg uppercase tracking-wider">
               {t("4. Password & Workstation Security")}</h3>
           </div>
 
           <div className="space-y-3">
             <div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("Current Password")}</label>
-              <input type="password" value={form.current_password} onChange={(e: any) => setForm((p: any) => ({ ...p, current_password: e.target.value }))} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
+              <label className="text-xs font-medium text-fg">{t("Current Password")}</label>
+              <input type="password" value={form.current_password} onChange={(e: any) => setForm((p: any) => ({ ...p, current_password: e.target.value }))} className="input-style py-1.5 text-xs bg-surface-muted"/>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
-                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("New Password")}</label>
-                <input type="password" value={form.new_password} onChange={(e: any) => setForm((p: any) => ({ ...p, new_password: e.target.value }))} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
+                <label className="text-xs font-medium text-fg">{t("New Password")}</label>
+                <input type="password" value={form.new_password} onChange={(e: any) => setForm((p: any) => ({ ...p, new_password: e.target.value }))} className="input-style py-1.5 text-xs bg-surface-muted"/>
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("Confirm Password")}</label>
-                <input type="password" value={form.confirm_password} onChange={(e: any) => setForm((p: any) => ({ ...p, confirm_password: e.target.value }))} className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
+                <label className="text-xs font-medium text-fg">{t("Confirm Password")}</label>
+                <input type="password" value={form.confirm_password} onChange={(e: any) => setForm((p: any) => ({ ...p, confirm_password: e.target.value }))} className="input-style py-1.5 text-xs bg-surface-muted"/>
               </div>
             </div>
           </div>
@@ -421,7 +421,7 @@ const StudentProfilePage = () => {
       </div>
 
       <div className="w-full flex justify-end pt-2">
-        <button type="submit" disabled={submitting} className="px-4 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium cursor-pointer shadow-xs transition disabled:opacity-50">
+        <button type="submit" disabled={submitting} className="magic-btn-primary py-1.5 px-4 text-xs font-medium cursor-pointer shadow-xs disabled:opacity-50">
           {submitting ? 'Saving Changes...' : 'Save Profile Changes'}
         </button>
       </div>

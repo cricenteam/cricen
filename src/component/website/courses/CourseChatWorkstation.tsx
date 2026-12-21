@@ -152,9 +152,9 @@ export default function CourseChatWorkstation({
       case 'staff':
         return 'bg-secondary/15 text-secondary-dark dark:bg-secondary/25 dark:text-secondary-light';
       case 'student':
-        return 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-100';
+        return 'bg-surface-muted text-fg';
       default:
-        return 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
+        return 'bg-surface-muted text-fg-muted bg-surface-hover';
     }
   };
 
@@ -162,20 +162,20 @@ export default function CourseChatWorkstation({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border pb-4">
         <div>
           <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">
             {portalLabel}
           </span>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white">{t("Course Discussions")}</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <h1 className="text-xl font-bold text-fg">{t("Course Discussions")}</h1>
+          <p className="text-xs text-fg-subtle">
             {t("Collaborate with instructors, students, and course learners in real time.")}</p>
         </div>
         {activeCourseId && (
           <button
             type="button"
             onClick={() => loadChat(activeCourseId)}
-            className="self-start px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+            className="self-start px-3 py-1.5 rounded-lg border border-border bg-surface text-xs font-medium text-fg-muted text-fg hover:bg-bg-subtle hover:bg-surface-hover cursor-pointer"
           >
             {t("Refresh Thread")}</button>
         )}
@@ -183,12 +183,12 @@ export default function CourseChatWorkstation({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Course Channel Selector */}
-        <aside className="lg:col-span-4 xl:col-span-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3 space-y-2 h-fit">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-2 pt-1">
+        <aside className="lg:col-span-4 xl:col-span-3 bg-surface border border-border rounded-xl p-3 space-y-2 h-fit">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-fg-subtle px-2 pt-1">
             Courses ({courses.length})
           </p>
           {courses.length === 0 && !loading ? (
-            <div className="p-4 text-xs text-slate-500 dark:text-slate-400 text-center">
+            <div className="p-4 text-xs text-fg-subtle text-center">
               {t("No courses available for discussions yet.")}</div>
           ) : (
             <div className="space-y-1 max-h-[60vh] overflow-y-auto">
@@ -201,18 +201,18 @@ export default function CourseChatWorkstation({
                     onClick={() => handleSelectCourse(c.id)}
                     className={`w-full text-left px-3 py-2.5 rounded-lg border transition-colors cursor-pointer ${
                       active
-                        ? 'bg-primary/10 border-primary/30 text-slate-900 dark:text-white'
-                        : 'border-transparent hover:bg-slate-50 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-300'
+                        ? 'bg-primary/10 border-primary/30 text-fg'
+                        : 'border-transparent hover:bg-bg-subtle hover:bg-surface-hover text-fg-muted'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-semibold line-clamp-1">{c.title}</span>
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 shrink-0">
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-surface-muted bg-surface-hover text-fg-muted text-fg-subtle shrink-0">
                         {c.message_count || 0}
                       </span>
                     </div>
                     {c.subject_name && (
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{c.subject_name}</p>
+                      <p className="text-[11px] text-fg-subtle mt-0.5">{c.subject_name}</p>
                     )}
                   </button>
                 );
@@ -222,13 +222,13 @@ export default function CourseChatWorkstation({
         </aside>
 
         {/* Discussion Feed + Composer */}
-        <section className="lg:col-span-8 xl:col-span-9 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl flex flex-col min-h-[520px]">
+        <section className="lg:col-span-8 xl:col-span-9 bg-surface border border-border rounded-xl flex flex-col min-h-[520px]">
           {activeCourse ? (
             <>
-              <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <div className="px-4 py-3 border-b border-border flex items-center justify-between">
                 <div>
-                  <h2 className="text-sm font-bold text-slate-900 dark:text-white">{activeCourse.title}</h2>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <h2 className="text-sm font-bold text-fg">{activeCourse.title}</h2>
+                  <p className="text-[11px] text-fg-subtle">
                     {t("Signed in as")}{' '}<span className="font-semibold">{actor?.name}</span> ({actor?.type})
                     {actor?.canModerate && ' • Moderator Access Enabled'}
                   </p>
@@ -241,7 +241,7 @@ export default function CourseChatWorkstation({
                     <div className="loader loader-md" />
                   </div>
                 ) : topLevel.length === 0 ? (
-                  <p className="text-xs text-slate-500 py-12 text-center">
+                  <p className="text-xs text-fg-subtle py-12 text-center">
                     {t("No discussion threads yet. Ask a question or post an announcement below!")}</p>
                 ) : (
                   topLevel.map((msg) => {
@@ -255,12 +255,12 @@ export default function CourseChatWorkstation({
                         className={`rounded-xl border p-3.5 space-y-2.5 ${
                           msg.is_pinned
                             ? 'border-secondary/40 bg-secondary/5 dark:bg-secondary/10'
-                            : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/40'
+                            : 'border-border bg-bg-subtle bg-surface'
                         }`}
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-xs font-bold text-slate-900 dark:text-white">
+                            <span className="text-xs font-bold text-fg">
                               {msg.sender_name}
                             </span>
                             <span className={`text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded ${roleBadge(msg.sender_type)}`}>
@@ -274,7 +274,7 @@ export default function CourseChatWorkstation({
                               <span className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-primary/15 text-primary dark:text-primary-light">
                                 {t("Resolved")}</span>
                             )}
-                            <span className="text-[11px] text-slate-400">
+                            <span className="text-[11px] text-fg-subtle">
                               {new Date(msg.created_at).toLocaleString()}
                             </span>
                           </div>
@@ -321,7 +321,7 @@ export default function CourseChatWorkstation({
                                     type="button"
                                     disabled={isBusy}
                                     onClick={() => setConfirmDeleteId(null)}
-                                    className="text-slate-500 hover:underline cursor-pointer"
+                                    className="text-fg-subtle hover:underline cursor-pointer"
                                   >
                                     {t("Cancel")}</button>
                                 </span>
@@ -338,29 +338,29 @@ export default function CourseChatWorkstation({
                           </div>
                         </div>
 
-                        <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 whitespace-pre-wrap leading-relaxed">
+                        <p className="text-xs sm:text-sm text-fg whitespace-pre-wrap leading-relaxed">
                           {msg.message}
                         </p>
 
                         {children.length > 0 && (
-                          <div className="pl-4 border-l-2 border-slate-200 dark:border-slate-700 space-y-2 pt-1">
+                          <div className="pl-4 border-l-2 border-border space-y-2 pt-1">
                             {children.map((rep) => {
                               const repMine =
                                 actor && rep.sender_type === actor.type && Number(rep.sender_id) === Number(actor.id);
                               return (
                                 <div
                                   key={rep.id}
-                                  className="rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-2.5 space-y-1"
+                                  className="rounded-lg bg-surface border border-border p-2.5 space-y-1"
                                 >
                                   <div className="flex items-center justify-between gap-2">
                                     <div className="flex items-center gap-2 flex-wrap">
-                                      <span className="text-xs font-semibold text-slate-900 dark:text-white">
+                                      <span className="text-xs font-semibold text-fg">
                                         {rep.sender_name}
                                       </span>
                                       <span className={`text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded ${roleBadge(rep.sender_type)}`}>
                                         {rep.sender_type}
                                       </span>
-                                      <span className="text-[10px] text-slate-400">
+                                      <span className="text-[10px] text-fg-subtle">
                                         {new Date(rep.created_at).toLocaleString()}
                                       </span>
                                     </div>
@@ -378,7 +378,7 @@ export default function CourseChatWorkstation({
                                             type="button"
                                             disabled={busyMessageId === rep.id}
                                             onClick={() => setConfirmDeleteId(null)}
-                                            className="text-slate-500 hover:underline cursor-pointer"
+                                            className="text-fg-subtle hover:underline cursor-pointer"
                                           >
                                             {t("Cancel")}</button>
                                         </span>
@@ -393,7 +393,7 @@ export default function CourseChatWorkstation({
                                       )
                                     )}
                                   </div>
-                                  <p className="text-xs text-slate-700 dark:text-slate-300 whitespace-pre-wrap">
+                                  <p className="text-xs text-fg-muted whitespace-pre-wrap">
                                     {rep.message}
                                   </p>
                                 </div>
@@ -407,10 +407,10 @@ export default function CourseChatWorkstation({
                 )}
               </div>
 
-              <form onSubmit={handlePost} className="p-3.5 border-t border-slate-200 dark:border-slate-800 space-y-2">
+              <form onSubmit={handlePost} className="p-3.5 border-t border-border space-y-2">
                 {replyTo && (
-                  <div className="flex items-center justify-between bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded text-xs">
-                    <span className="text-slate-600 dark:text-slate-300 truncate">
+                  <div className="flex items-center justify-between bg-surface-muted bg-surface-hover px-3 py-1.5 rounded text-xs">
+                    <span className="text-fg-muted truncate">
                       {t("Replying to")}{' '}<strong>{replyTo.sender_name}</strong>{": "}{t("&ldquo")}{";"}{replyTo.message}{t("&rdquo")}{";"}</span>
                     <button
                       type="button"
@@ -426,12 +426,12 @@ export default function CourseChatWorkstation({
                     value={newMessage}
                     onChange={(e) => setNewMessage(e.target.value)}
                     placeholder={replyTo ? 'Write your reply...' : 'Ask a question or share an update in this course...'}
-                    className="flex-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/40"
+                    className="flex-1 rounded-lg border border-border bg-bg-subtle bg-surface px-3 py-2 text-xs text-fg focus:outline-none focus:ring-2 focus:ring-primary/40"
                   />
                   <button
                     type="submit"
                     disabled={posting || !newMessage.trim()}
-                    className="px-4 py-2 min-w-[84px] flex items-center justify-center rounded-lg bg-primary hover:bg-primary-dark disabled:opacity-50 text-white text-xs font-semibold transition-colors cursor-pointer self-end"
+                    className="px-4 py-2 min-w-[84px] flex items-center justify-center rounded-lg bg-primary hover:bg-primary-dark disabled:opacity-50 text-light text-xs font-semibold transition-colors cursor-pointer self-end"
                   >
                     {posting ? <div className="loader loader-sm loader-white" /> : replyTo ? 'Send Reply' : 'Post'}
                   </button>
@@ -439,7 +439,7 @@ export default function CourseChatWorkstation({
               </form>
             </>
           ) : (
-            <div className="flex-1 flex items-center justify-center p-8 text-xs text-slate-500">
+            <div className="flex-1 flex items-center justify-center p-8 text-xs text-fg-subtle">
               {t("Select a course on the left to open its discussion room.")}</div>
           )}
         </section>

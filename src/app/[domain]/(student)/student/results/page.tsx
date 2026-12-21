@@ -139,93 +139,91 @@ const ResultsPage = () => {
         a.click();
     };
     return (<div className="w-full space-y-4 pb-8">
-      <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800 gap-2">
+      <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between pb-2 border-b border-border gap-2">
         <div>
-          <h1 className="text-base font-semibold text-slate-900 dark:text-white">
+          <h1 className="text-base font-semibold text-fg tracking-tight">
             {t("Academic Examination Results & Marksheets")}</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-fg-muted mt-0.5">
             {t("Review certified marks, GPA averages, merit ranks, and print official term transcripts.")}</p>
         </div>
 
         {currentResult && (<div className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={handleDownloadMarksheetJpeg} className="px-3.5 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-medium cursor-pointer transition">
+            <button type="button" onClick={handleDownloadMarksheetJpeg} className="magic-btn-secondary py-1.5 px-3.5 text-xs font-medium cursor-pointer">
               {t("Download JPEG")}</button>
             <button type="button" onClick={() => printSingleMarkSheet({
                 student: student,
                 exam: { name: currentResult.exam_name, term: currentResult.exam_term },
                 result: { ...currentResult, gpa: currentGpa, status: currentStatus },
                 marks: filteredMarks,
-            })} className="px-3.5 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium cursor-pointer shadow-xs transition">
+            })} className="magic-btn-primary py-1.5 px-3.5 text-xs font-medium cursor-pointer shadow-xs">
               {t("Print / Download PDF")}</button>
           </div>)}
       </div>
 
-      {results.length === 0 ? (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-8 text-center space-y-1">
-          <p className="text-xs font-medium text-slate-700 dark:text-slate-300">{t("No Published Results Found")}</p>
-          <p className="text-xs text-slate-400">
+      {results.length === 0 ? (<div className="w-full magic-card p-8 text-center space-y-1">
+          <p className="text-xs font-medium text-fg">{t("No Published Results Found")}</p>
+          <p className="text-xs text-fg-subtle">
             {t("There are no compiled examination results published for your account yet.")}</p>
         </div>) : (<>
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
             {results.map((res: any) => {
                 const isSelected = selectedExamId === res.exam_id;
                 return (<button key={res.exam_id} type="button" onClick={() => setSelectedExamId(res.exam_id)} className={`px-3 py-1.5 rounded-md text-xs font-medium transition cursor-pointer whitespace-nowrap ${isSelected
-                        ? 'bg-primary text-white shadow-xs'
-                        : 'border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'}`}>
+                        ? 'bg-primary text-light shadow-xs'
+                        : 'border border-border bg-surface text-fg-muted hover:bg-surface-hover hover:text-fg'}`}>
                   {res.exam_name} {res.exam_term ? `(${res.exam_term})` : ''}
                 </button>);
             })}
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 space-y-1">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{t("Grade Point Average")}</span>
-              <div className="text-xl font-semibold font-mono text-slate-900 dark:text-white">{currentGpa}</div>
-              <p className="text-[11px] text-slate-400">{t("Scale of 5.00")}</p>
+            <div className="magic-card p-4 space-y-1">
+              <span className="text-xs font-medium text-fg-muted">{t("Grade Point Average")}</span>
+              <div className="text-xl font-semibold font-mono tabular-nums text-fg">{currentGpa}</div>
+              <p className="text-[11px] text-fg-subtle">{t("Scale of 5.00")}</p>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 space-y-1">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{t("Letter Grade")}</span>
+            <div className="magic-card p-4 space-y-1">
+              <span className="text-xs font-medium text-fg-muted">{t("Letter Grade")}</span>
               <div className="text-xl font-semibold font-mono text-primary">{currentGrade}</div>
-              <p className="text-[11px] text-slate-400">{t("Evaluation level")}</p>
+              <p className="text-[11px] text-fg-subtle">{t("Evaluation level")}</p>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 space-y-1">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{t("Total Marks Scored")}</span>
-              <div className="text-xl font-semibold font-mono text-slate-900 dark:text-white">
-                {totalObtainedMarks} <span className="text-xs text-slate-400 font-normal">/ {totalFullMarks}</span>
+            <div className="magic-card p-4 space-y-1">
+              <span className="text-xs font-medium text-fg-muted">{t("Total Marks Scored")}</span>
+              <div className="text-xl font-semibold font-mono tabular-nums text-fg">
+                {totalObtainedMarks} <span className="text-xs text-fg-subtle font-normal">/ {totalFullMarks}</span>
               </div>
-              <p className="text-[11px] text-slate-400">{overallPercentage}{"% "}{t("overall score")}</p>
+              <p className="text-[11px] text-fg-subtle tabular-nums">{overallPercentage}{"% "}{t("overall score")}</p>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 space-y-1">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{t("Assessment Status")}</span>
+            <div className="magic-card p-4 space-y-1">
+              <span className="text-xs font-medium text-fg-muted">{t("Assessment Status")}</span>
               <div className="pt-0.5">
-                <span className={`px-2 py-0.5 rounded text-xs font-medium ${isPassed
-                ? 'bg-secondary/10 text-secondary-dark border border-secondary/30 dark:text-secondary-light'
-                : 'bg-primary/10 text-primary-dark border border-primary/25 dark:text-primary-light'}`}>
+                <span className={isPassed ? 'magic-pill-secondary text-xs font-medium' : 'magic-pill-primary text-xs font-medium'}>
                   {currentStatus}
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-fg-subtle tabular-nums">
                 {currentResult?.merit_rank ? `Merit Rank: #${currentResult.merit_rank}` : 'Finalized'}
               </p>
             </div>
           </div>
 
-          <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 sm:p-5 space-y-3">
-            <div className="pb-1 border-b border-slate-100 dark:border-slate-800">
-              <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+          <div className="w-full magic-card p-4 sm:p-5 space-y-3">
+            <div className="pb-1 border-b border-border">
+              <h2 className="text-sm font-semibold text-fg">
                 {t("Subject-Wise Score Breakdown")}</h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="text-xs text-fg-muted mt-0.5">
                 {t("Detailed marks and grade points obtained in")}{' '}{currentResult?.exam_name}.
               </p>
             </div>
 
-            {filteredMarks.length === 0 ? (<div className="py-8 text-center text-xs text-slate-400 border border-dashed border-slate-200 dark:border-slate-800 rounded">
+            {filteredMarks.length === 0 ? (<div className="py-8 text-center text-xs text-fg-subtle border border-dashed border-border rounded">
                 {t("Detailed subject marks have not been uploaded for this assessment yet.")}</div>) : (<div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50">
+                    <tr className="border-b border-border text-fg-muted bg-surface-muted">
                       <th className="py-2.5 px-3 font-medium">{t("SL")}</th>
                       <th className="py-2.5 px-3 font-medium">{t("Subject Name")}</th>
                       <th className="py-2.5 px-3 font-medium">{t("Subject Code")}</th>
@@ -236,38 +234,36 @@ const ResultsPage = () => {
                       <th className="py-2.5 px-3 font-medium text-right">{t("Grade Point")}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <tbody className="divide-y divide-border">
                     {filteredMarks.map((m: any, idx: any) => {
                     const obtained = parseFloat(m.marks_obtained || 0);
                     const pass = parseFloat(m.pass_marks || 33);
                     const isSubPassed = !m.is_absent && obtained >= pass;
-                    return (<tr key={m.id || idx} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                          <td className="py-2.5 px-3 font-mono text-slate-400">{idx + 1}</td>
-                          <td className="py-2.5 px-3 font-medium text-slate-900 dark:text-white">
+                    return (<tr key={m.id || idx} className="hover:bg-surface-hover">
+                          <td className="py-2.5 px-3 font-mono tabular-nums text-fg-subtle">{idx + 1}</td>
+                          <td className="py-2.5 px-3 font-medium text-fg">
                             {m.subject_name}
                           </td>
-                          <td className="py-2.5 px-3 font-mono text-slate-600 dark:text-slate-400">
+                          <td className="py-2.5 px-3 font-mono text-fg-muted">
                             {m.subject_code || '—'}
                           </td>
-                          <td className="py-2.5 px-3 font-mono text-slate-600 dark:text-slate-400">
+                          <td className="py-2.5 px-3 font-mono tabular-nums text-fg-muted">
                             {m.full_marks || m.total_marks || 100}
                           </td>
-                          <td className="py-2.5 px-3 font-mono text-slate-600 dark:text-slate-400">
+                          <td className="py-2.5 px-3 font-mono tabular-nums text-fg-muted">
                             {pass}
                           </td>
-                          <td className="py-2.5 px-3 font-mono font-medium text-slate-900 dark:text-white">
-                            {m.is_absent ? (<span className="text-primary font-semibold">{t("Absent")}</span>) : (<span className={isSubPassed ? 'text-slate-900 dark:text-white' : 'text-primary font-semibold'}>
+                          <td className="py-2.5 px-3 font-mono tabular-nums font-medium text-fg">
+                            {m.is_absent ? (<span className="text-primary font-semibold">{t("Absent")}</span>) : (<span className={isSubPassed ? 'text-fg' : 'text-primary font-semibold'}>
                                 {obtained}
                               </span>)}
                           </td>
                           <td className="py-2.5 px-3">
-                            <span className={`px-2 py-0.5 rounded text-[10px] font-medium ${isSubPassed
-                            ? 'bg-secondary/10 text-secondary-dark border border-secondary/30 dark:text-secondary-light'
-                            : 'bg-primary/10 text-primary border border-primary/20 dark:text-primary-light'}`}>
+                            <span className={isSubPassed ? 'magic-pill-secondary text-[10px] font-medium' : 'magic-pill-primary text-[10px] font-medium'}>
                               {m.letter_grade || m.grade_name || m.grade || (isSubPassed ? 'Pass' : 'F')}
                             </span>
                           </td>
-                          <td className="py-2.5 px-3 text-right font-mono font-medium text-slate-900 dark:text-white">
+                          <td className="py-2.5 px-3 text-right font-mono tabular-nums font-medium text-fg">
                             {m.grade_point ? Number(m.grade_point).toFixed(2) : (isSubPassed ? '3.00' : '0.00')}
                           </td>
                         </tr>);

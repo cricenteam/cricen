@@ -147,8 +147,8 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
   if (!course) {
     return (
       <div className="max-w-xl mx-auto p-10 text-center space-y-3">
-        <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">{t("Course not found or restricted.")}</p>
-        <Link href={tenantUrl('/courses')} className="inline-block px-4 py-2 rounded-lg bg-primary text-white text-xs font-semibold">
+        <p className="text-sm font-semibold text-fg">{t("Course not found or restricted.")}</p>
+        <Link href={tenantUrl('/courses')} className="inline-block px-4 py-2 rounded-lg bg-primary text-light text-xs font-semibold">
           {"← "}{t("Back to Courses")}</Link>
       </div>
     );
@@ -167,7 +167,7 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
     : '/auth/learner/login';
 
   const inputCls =
-    'w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary';
+    'w-full px-3 py-2 rounded-lg border border-border bg-bg-subtle bg-surface text-xs text-fg placeholder:text-fg-subtle focus:outline-hidden focus:ring-1 focus:ring-primary';
 
   return (
     <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-6">
@@ -175,7 +175,7 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
         {"← "}{t("All Courses")}</Link>
 
       {paymentStatusParam === 'success' && (
-        <div className="p-4 rounded-xl bg-primary/10 border border-primary/30 text-xs sm:text-sm text-slate-900 dark:text-white space-y-1">
+        <div className="p-4 rounded-xl bg-primary/10 border border-primary/30 text-xs sm:text-sm text-fg space-y-1">
           <p className="font-bold text-primary">{t("Payment Completed & Course Unlocked!")}</p>
           <p>
             {t("Enrollment ID")}{":"}{' '}<strong className="font-mono">{enrollmentParam || existingEnrollment?.enrollment_code}</strong>{". "}{t("Your learner portal login details have been emailed to your registered inbox")}{"."}</p>
@@ -193,7 +193,7 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-7 space-y-6">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+          <div className="bg-surface border border-border rounded-xl overflow-hidden">
             {course.thumbnail_url && (
               <img src={course.thumbnail_url} alt={course.title} className="w-full h-60 object-cover" />
             )}
@@ -203,33 +203,33 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
                   {course.audience === 'students' ? 'Students Only' : course.audience === 'both' ? 'Open + Students' : 'Public Course'}
                 </span>
                 {course.subject_name && (
-                  <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                  <span className="px-2 py-0.5 rounded bg-surface-muted bg-surface-hover text-fg-muted">
                     {course.subject_name}
                   </span>
                 )}
                 {course.duration_label && (
-                  <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                  <span className="px-2 py-0.5 rounded bg-surface-muted bg-surface-hover text-fg-muted">
                     {course.duration_label}
                   </span>
                 )}
               </div>
-              <h1 className="text-2xl font-bold text-slate-900 dark:text-white">{course.title}</h1>
+              <h1 className="text-2xl font-bold text-fg">{course.title}</h1>
               {course.description && (
-                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-wrap">
+                <p className="text-sm text-fg-muted leading-relaxed whitespace-pre-wrap">
                   {course.description}
                 </p>
               )}
               {Array.isArray(course.instructors) && course.instructors.length > 0 && (
-                <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
-                  <p className="text-[11px] uppercase font-bold text-slate-400 mb-1.5">{t("Instructors")}</p>
+                <div className="pt-2 border-t border-border">
+                  <p className="text-[11px] uppercase font-bold text-fg-subtle mb-1.5">{t("Instructors")}</p>
                   <div className="flex flex-wrap gap-2">
                     {course.instructors.map((inst: any) => (
                       <div
                         key={inst.teacher_id}
-                        className="px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs"
+                        className="px-3 py-1.5 rounded-lg bg-bg-subtle bg-surface border border-border text-xs"
                       >
-                        <span className="font-semibold text-slate-900 dark:text-white">{inst.name}</span>
-                        {inst.designation && <span className="text-slate-500 ml-1">({inst.designation})</span>}
+                        <span className="font-semibold text-fg">{inst.name}</span>
+                        {inst.designation && <span className="text-fg-subtle ml-1">({inst.designation})</span>}
                       </div>
                     ))}
                   </div>
@@ -239,29 +239,29 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
           </div>
 
           {course.syllabus && (
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-2">
-              <h2 className="text-base font-bold text-slate-900 dark:text-white">{t("Course Syllabus")}</h2>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 whitespace-pre-wrap leading-relaxed">
+            <div className="bg-surface border border-border rounded-xl p-6 space-y-2">
+              <h2 className="text-base font-bold text-fg">{t("Course Syllabus")}</h2>
+              <p className="text-xs sm:text-sm text-fg-muted whitespace-pre-wrap leading-relaxed">
                 {course.syllabus}
               </p>
             </div>
           )}
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-3">
-            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+          <div className="bg-surface border border-border rounded-xl p-6 space-y-3">
+            <h2 className="text-base font-bold text-fg">
               Curriculum Outline ({curriculum.length} {t("Lessons")}{")"}</h2>
             {curriculum.length === 0 ? (
-              <p className="text-xs text-slate-500">{t("Lesson modules will appear here as instructors publish them.")}</p>
+              <p className="text-xs text-fg-subtle">{t("Lesson modules will appear here as instructors publish them.")}</p>
             ) : (
               <div className="space-y-2">
                 {curriculum.map((item, idx) => (
                   <div
                     key={item.id}
-                    className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 flex items-center justify-between gap-2"
+                    className="p-3 rounded-lg border border-border bg-bg-subtle bg-surface flex items-center justify-between gap-2"
                   >
                     <div>
                       <div className="flex items-center gap-2">
-                        <p className="text-xs font-semibold text-slate-900 dark:text-white">
+                        <p className="text-xs font-semibold text-fg">
                           {idx + 1}. {item.title}
                         </p>
                         {item.is_preview && (
@@ -270,10 +270,10 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
                         )}
                       </div>
                       {item.syllabus_topic && (
-                        <p className="text-[11px] text-slate-500">{item.syllabus_topic}</p>
+                        <p className="text-[11px] text-fg-subtle">{item.syllabus_topic}</p>
                       )}
                     </div>
-                    <div className="text-[11px] text-slate-500 shrink-0">
+                    <div className="text-[11px] text-fg-subtle shrink-0">
                       {item.video_count || 0} {t("Videos")}{" •"}{' '}{item.file_count || 0} {t("Files")}</div>
                   </div>
                 ))}
@@ -283,19 +283,19 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
         </div>
 
         <div className="lg:col-span-5">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4 sticky top-20">
-            <div className="flex items-baseline justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
+          <div className="bg-surface border border-border rounded-xl p-6 space-y-4 sticky top-20">
+            <div className="flex items-baseline justify-between border-b border-border pb-4">
               <div>
-                <p className="text-[11px] uppercase font-bold text-slate-400">{t("Course Fee")}</p>
+                <p className="text-[11px] uppercase font-bold text-fg-subtle">{t("Course Fee")}</p>
                 {grossPrice <= 0 ? (
                   <p className="text-2xl font-extrabold text-primary">{t("Free")}</p>
                 ) : (
                   <div className="flex items-baseline gap-2">
-                    <p className="text-2xl font-extrabold text-slate-900 dark:text-white">
+                    <p className="text-2xl font-extrabold text-fg">
                       {currencyLabel} {netPrice.toFixed(2)}
                     </p>
                     {discountResult?.valid && netPrice < grossPrice && (
-                      <span className="text-xs line-through text-slate-400">
+                      <span className="text-xs line-through text-fg-subtle">
                         {currencyLabel} {grossPrice.toFixed(2)}
                       </span>
                     )}
@@ -303,7 +303,7 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
                 )}
               </div>
               <div className="text-right text-xs">
-                <p className="text-slate-500">{course.enrolled_count || 0} {t("Learners")}</p>
+                <p className="text-fg-subtle">{course.enrolled_count || 0} {t("Learners")}</p>
                 {course.seat_limit !== null && course.seat_limit !== undefined && (
                   <p className={`font-semibold ${isSeatsFull ? 'text-secondary' : 'text-primary'}`}>
                     {isSeatsFull ? 'Seats Full' : `${course.seats_remaining} of ${course.seat_limit} seats left`}
@@ -313,7 +313,7 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
             </div>
 
             {enrollConfirmation ? (
-              <div className="p-4 rounded-xl bg-primary/10 border border-primary/25 space-y-2 text-xs text-slate-800 dark:text-slate-200">
+              <div className="p-4 rounded-xl bg-primary/10 border border-primary/25 space-y-2 text-xs text-fg">
                 <p className="font-bold text-primary text-sm">
                   {enrollConfirmation.offlineInvoice ? 'Invoice Generated' : 'Enrollment Confirmed!'}
                 </p>
@@ -338,7 +338,7 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
                 {!enrollConfirmation.offlineInvoice && (
                   <Link
                     href={tenantUrl(portalCourseHref)}
-                    className="inline-block mt-2 px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white font-semibold"
+                    className="inline-block mt-2 px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-light font-semibold"
                   >
                     {viewer.isStudent ? 'Open in Student Portal →' : viewer.isLearner ? 'Open Course Classroom →' : 'Sign In to Learner Portal →'}
                   </Link>
@@ -351,7 +351,7 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
                 </p>
                 <Link
                   href={tenantUrl(viewer.isStudent ? `/student/courses/${course.id}` : `/learner/courses/${course.id}`)}
-                  className="block w-full py-2.5 text-center rounded-lg bg-primary hover:bg-primary-dark text-white font-semibold"
+                  className="block w-full py-2.5 text-center rounded-lg bg-primary hover:bg-primary-dark text-light font-semibold"
                 >
                   {t("Open Course Classroom")}{" →"}</Link>
               </div>
@@ -369,17 +369,17 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
                 className="space-y-3"
               >
                 {viewer.isStudent ? (
-                  <div className="p-3 rounded-lg bg-primary/5 border border-primary/20 text-xs text-slate-700 dark:text-slate-300">
+                  <div className="p-3 rounded-lg bg-primary/5 border border-primary/20 text-xs text-fg-muted">
                     {t("Enrolling as Student")}{":"}{' '}<strong>{viewer.student.name}</strong> ({viewer.student.email})
                   </div>
                 ) : viewer.isLearner ? (
-                  <div className="p-3 rounded-lg bg-primary/5 border border-primary/20 text-xs text-slate-700 dark:text-slate-300">
+                  <div className="p-3 rounded-lg bg-primary/5 border border-primary/20 text-xs text-fg-muted">
                     {t("Enrolling as Learner")}{":"}{' '}<strong>{viewer.learner.name}</strong> ({viewer.learner.enrollment_uid})
                   </div>
                 ) : (
                   <>
                     <div className="space-y-1">
-                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
+                      <label className="text-xs font-semibold text-fg-muted block">
                         {t("Full Name")}{" *"}</label>
                       <input
                         type="text"
@@ -391,7 +391,7 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
+                      <label className="text-xs font-semibold text-fg-muted block">
                         Email Address (Existing learner account reused or new account emailed) *
                       </label>
                       <input
@@ -404,7 +404,7 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
+                      <label className="text-xs font-semibold text-fg-muted block">
                         {t("Phone Number")}</label>
                       <input
                         type="text"
@@ -420,7 +420,7 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
                 {grossPrice > 0 && (
                   <>
                     <div className="space-y-1 pt-1">
-                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
+                      <label className="text-xs font-semibold text-fg-muted block">
                         {t("Discount / Promo Code")}</label>
                       <div className="flex gap-2">
                         <input
@@ -428,13 +428,13 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
                           value={promoCode}
                           onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
                           placeholder={t("PROMO2026")}
-                          className={`${inputCls} flex-1 font-mono`}
+                          className={`${inputCls}flex-1 font-mono`}
                         />
                         <button
                           type="button"
                           onClick={handleApplyPromo}
                           disabled={checkingPromo || !promoCode.trim()}
-                          className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                          className="px-3 py-2 rounded-lg border border-border text-xs font-semibold text-fg-muted text-fg hover:bg-bg-subtle hover:bg-surface-hover cursor-pointer"
                         >
                           {checkingPromo ? '...' : 'Apply'}
                         </button>
@@ -451,7 +451,7 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
 
                     {netPrice > 0 && gateways.length > 0 ? (
                       <div className="space-y-1">
-                        <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
+                        <label className="text-xs font-semibold text-fg-muted block">
                           {t("Payment Gateway")}</label>
                         <select
                           value={selectedGatewayAccountId || selectedGateway}
@@ -493,7 +493,7 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="w-full py-2.5 rounded-lg bg-primary hover:bg-primary-dark disabled:opacity-50 text-white text-xs font-semibold cursor-pointer flex items-center justify-center"
+                      className="w-full py-2.5 rounded-lg bg-primary hover:bg-primary-dark disabled:opacity-50 text-light text-xs font-semibold cursor-pointer flex items-center justify-center"
                     >
                       {submitting ? <div className="loader loader-sm loader-white" /> : 'Complete Free Enrollment'}
                     </button>
@@ -503,7 +503,7 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
                         <button
                           type="submit"
                           disabled={submitting}
-                          className="w-full py-2.5 rounded-lg bg-primary hover:bg-primary-dark disabled:opacity-50 text-white text-xs font-semibold cursor-pointer flex items-center justify-center"
+                          className="w-full py-2.5 rounded-lg bg-primary hover:bg-primary-dark disabled:opacity-50 text-light text-xs font-semibold cursor-pointer flex items-center justify-center"
                         >
                           {submitting ? <div className="loader loader-sm loader-white" /> : `Pay ${currencyLabel} ${netPrice.toFixed(2)} & Enroll`}
                         </button>
@@ -512,7 +512,7 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
                         type="button"
                         disabled={submitting}
                         onClick={() => handleEnroll('offline_invoice')}
-                        className="w-full py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                        className="w-full py-2 rounded-lg border border-border text-xs font-semibold text-fg-muted text-fg hover:bg-bg-subtle hover:bg-surface-hover cursor-pointer"
                       >
                         {t("Generate Office Payment Invoice")}</button>
                     </>

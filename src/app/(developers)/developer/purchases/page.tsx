@@ -138,74 +138,74 @@ export default function PurchasesPage() {
     const completedCount = purchases.filter((pu: any) => ['completed', 'active'].includes(String(pu.status || '').toLowerCase())).length;
     const unpaidCount = purchases.filter((pu: any) => ['unpaid', 'pending'].includes(String(pu.status || '').toLowerCase())).length;
     return (<div className="w-full space-y-4">
-      {toastMessage && (<div className="p-3 rounded bg-primary/10 border border-primary/25 text-primary text-xs font-normal flex items-center justify-between">
+      {toastMessage && (<div className="p-3 rounded-lg bg-secondary-soft border border-secondary-border text-secondary text-xs font-normal flex items-center justify-between">
           <span>{toastMessage}</span>
-          <button type="button" onClick={() => setToastMessage('')} className="text-primary hover:underline text-xs font-medium cursor-pointer">
+          <button type="button" onClick={() => setToastMessage('')} className="text-secondary hover:underline text-xs font-medium cursor-pointer">
             {t("Dismiss")}</button>
         </div>)}
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4">
+      <div className="magic-card flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <h1 className="text-base font-semibold text-slate-900 dark:text-white">{t("Platform Purchases")}</h1>
+            <h1 className="text-base font-semibold tracking-tight text-fg">{t("Platform Purchases")}</h1>
 
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-fg-muted">
             {t("All package orders placed by creators, tracking payment link status and subscription activation.")}</p>
         </div>
 
         <div className="flex items-center gap-2">
-          <button type="button" onClick={fetchPurchases} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium cursor-pointer">
+          <button type="button" onClick={fetchPurchases} className="magic-btn-secondary px-3 py-1.5 text-xs cursor-pointer">
             {t("Refresh")}</button>
-          <Link href="/developer/payments" className="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-xs font-medium transition-colors">
+          <Link href="/developer/payments" className="magic-btn-primary px-3 py-1.5 text-xs">
             {t("Manage Payments")}</Link>
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="p-3.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
-          <span className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">{t("Total Orders")}</span>
-          <div className="text-base font-semibold text-slate-900 dark:text-white">{purchases.length}</div>
-          <p className="text-[11px] text-slate-500">
+        <div className="magic-card p-3.5 space-y-1">
+          <span className="text-[10px] uppercase font-semibold text-fg-subtle">{t("Total Orders")}</span>
+          <div className="text-base font-semibold text-fg tabular-nums">{purchases.length}</div>
+          <p className="text-[11px] text-fg-muted tabular-nums">
             {t("Total volume")}{":"}{' '}{totalUsd > 0 && totalBdt > 0 ? `$${totalUsd.toFixed(2)} USD / ৳${totalBdt.toLocaleString()} BDT` : totalBdt > 0 ? `৳${totalBdt.toLocaleString()} BDT` : `$${totalUsd.toFixed(2)} USD`}
           </p>
         </div>
-        <div className="p-3.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
-          <span className="text-[10px] uppercase font-semibold text-primary dark:text-primary">{t("Completed Purchases")}</span>
-          <div className="text-base font-semibold text-primary dark:text-primary">{completedCount}</div>
-          <p className="text-[11px] text-slate-400">{t("Active and delivered orders")}</p>
+        <div className="magic-card p-3.5 space-y-1">
+          <span className="text-[10px] uppercase font-semibold text-secondary">{t("Completed Purchases")}</span>
+          <div className="text-base font-semibold text-secondary tabular-nums">{completedCount}</div>
+          <p className="text-[11px] text-fg-subtle">{t("Active and delivered orders")}</p>
         </div>
-        <div className="p-3.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
-          <span className="text-[10px] uppercase font-semibold text-secondary dark:text-secondary">{t("Awaiting Payment")}</span>
-          <div className="text-base font-semibold text-secondary dark:text-secondary">{unpaidCount}</div>
-          <p className="text-[11px] text-slate-400">{t("Unpaid invoices pending settlement")}</p>
+        <div className="magic-card p-3.5 space-y-1">
+          <span className="text-[10px] uppercase font-semibold text-primary">{t("Awaiting Payment")}</span>
+          <div className="text-base font-semibold text-primary tabular-nums">{unpaidCount}</div>
+          <p className="text-[11px] text-fg-subtle">{t("Unpaid invoices pending settlement")}</p>
         </div>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-3">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
+      <div className="magic-card p-4 space-y-3">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-b border-border pb-3">
           <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <div className="w-full sm:w-72">
-              <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:border-slate-800"/>
+              <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="input-style px-3 py-1.5 text-xs"/>
             </div>
 
-            <div className="inline-flex rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-0.5 text-xs">
+            <div className="inline-flex rounded-md border border-border bg-bg-subtle p-0.5 text-xs">
               {['ALL', 'UNPAID', 'COMPLETED', 'CANCELLED'].map((st: any) => (<button key={st} type="button" onClick={() => setStatusFilter(st)} className={`px-2.5 py-1 rounded text-xs transition-colors cursor-pointer ${statusFilter === st
-                ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 font-medium'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-normal'}`}>
+                ? 'bg-primary text-light font-medium'
+                : 'text-fg-muted hover:text-fg font-normal'}`}>
                   {st}
                 </button>))}
             </div>
           </div>
 
-          <div className="text-xs text-slate-500 font-medium">
+          <div className="text-xs text-fg-muted font-medium tabular-nums">
             {t("Showing")}{' '}{filtered.length} {t("of")}{' '}{purchases.length} {t("orders")}</div>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 text-[10px] uppercase font-semibold">
+              <tr className="border-b border-border text-fg-subtle text-[10px] uppercase font-semibold">
                 <th className="pb-2 whitespace-nowrap">{t("Order ID")}</th>
                 <th className="pb-2 whitespace-nowrap">{t("Creator")}</th>
                 <th className="pb-2 whitespace-nowrap">{t("Package Plan")}</th>
@@ -216,13 +216,13 @@ export default function PurchasesPage() {
                 <th className="pb-2 text-right whitespace-nowrap">{t("Actions")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+            <tbody className="divide-y divide-border text-fg-muted">
               {loading ? (<tr>
                   <td colSpan={8} className="py-12 text-center">
                     <LoadingScreen fullScreen={false} size="sm" label="Loading platform purchases..."/>
                   </td>
                 </tr>) : filtered.length === 0 ? (<tr>
-                  <td colSpan={8} className="py-12 text-center text-slate-400 text-xs font-normal">
+                  <td colSpan={8} className="py-12 text-center text-fg-subtle text-xs font-normal">
                     {t("No purchase orders found matching current filter.")}</td>
                 </tr>) : (filtered.map((pu: any) => {
             const rawTotal = pu.total_amount !== undefined && pu.total_amount !== null
@@ -238,47 +238,47 @@ export default function PurchasesPage() {
             const s = String(pu.status || '').toLowerCase();
             const isComp = s === 'completed' || s === 'active';
             const isPend = s === 'pending' || s === 'unpaid';
-            return (<tr key={pu.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
-                      <td className="py-2.5 font-mono font-medium text-slate-400">#{pu.id}</td>
+            return (<tr key={pu.id} className="hover:bg-surface-hover transition-colors">
+                      <td className="py-2.5 font-mono font-medium text-fg-subtle tabular-nums">#{pu.id}</td>
 
                       <td className="py-2.5">
-                        <div className="font-medium text-slate-800 dark:text-slate-200">{pu.creator_name || `Creator #${pu.creator_id}`}</div>
-                        <div className="text-[11px] text-slate-400 font-mono">{pu.creator_email || `ID: ${pu.creator_id}`}</div>
+                        <div className="font-medium text-fg">{pu.creator_name || `Creator #${pu.creator_id}`}</div>
+                        <div className="text-[11px] text-fg-subtle font-mono">{pu.creator_email || `ID: ${pu.creator_id}`}</div>
                       </td>
 
                       <td className="py-2.5">
-                        <div className="font-normal text-slate-800 dark:text-slate-200">
+                        <div className="font-normal text-fg">
                           {pu.package_name || `Package #${pu.package_id}`}
                         </div>
-                        <span className="text-[10px] text-slate-400 uppercase font-medium">
+                        <span className="text-[10px] text-fg-subtle uppercase font-medium">
                           {pu.billing_cycle || pu.billing_interval || 'Monthly'}
                         </span>
                       </td>
 
-                      <td className="py-2.5 font-mono font-medium text-slate-900 dark:text-white">
+                      <td className="py-2.5 font-mono font-medium text-fg tabular-nums">
                         {sym}{amount} {curr}
                       </td>
 
                       <td className="py-2.5">
-                        <span className={`inline-flex items-center px-1.5 py-0.2 rounded border text-[9px] font-medium uppercase ${isComp
-                    ? 'bg-primary/10 text-primary border-primary/25'
+                        <span className={`magic-pill text-[9px] font-medium uppercase ${isComp
+                    ? 'magic-pill-secondary'
                     : isPend
-                        ? 'bg-secondary/10 text-secondary border-secondary/25'
-                        : 'bg-secondary/10 text-secondary border-secondary/25'}`}>
+                        ? 'magic-pill-primary'
+                        : ''}`}>
                           {pu.status}
                         </span>
                       </td>
 
                       <td className="py-2.5">
-                        {pu.payment_id ? (<Link href="/developer/payments" className="inline-flex items-center gap-1 text-xs text-slate-700 dark:text-slate-300 hover:underline">
+                        {pu.payment_id ? (<Link href="/developer/payments" className="inline-flex items-center gap-1 text-xs text-fg hover:underline tabular-nums">
                             <span>{t("Payment #")}{pu.payment_id}</span>
-                            {pu.payment_status && (<span className="text-[9px] px-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
+                            {pu.payment_status && (<span className="magic-pill text-[9px]">
                                 {pu.payment_status}
                               </span>)}
-                          </Link>) : (<span className="text-slate-400 text-[11px]">{t("Unlinked")}</span>)}
+                          </Link>) : (<span className="text-fg-subtle text-[11px]">{t("Unlinked")}</span>)}
                       </td>
 
-                      <td className="py-2.5 text-slate-500 text-[11px] font-mono whitespace-nowrap">
+                      <td className="py-2.5 text-fg-subtle text-[11px] font-mono whitespace-nowrap tabular-nums">
                         {pu.created_at ? new Date(pu.created_at).toLocaleDateString() : '—'}
                       </td>
 
@@ -287,9 +287,9 @@ export default function PurchasesPage() {
                           <button type="button" onClick={() => {
                     setEditingPurchase(pu);
                     setEditStatus(pu.status || 'UNPAID');
-                }} className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors cursor-pointer" title={t("Edit order status")}>
+                }} className="magic-btn-secondary px-2 py-1 text-xs cursor-pointer" title={t("Edit order status")}>
                             {t("Status")}</button>
-                          {confirmInlineDeleteKey === ("handleDelete:" + String(pu.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDelete(pu.id); setConfirmInlineDeleteKey(null); }} className="px-2 py-0.5 rounded bg-secondary text-white text-[11px] font-medium cursor-pointer">{t("Confirm")}</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="px-2 py-0.5 rounded border border-slate-300 text-slate-600 text-[11px] cursor-pointer">{t("Cancel")}</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDelete:" + String(pu.id))} className="px-2 py-1 rounded border border-secondary/25 text-secondary hover:bg-secondary/10 text-xs font-medium transition-colors cursor-pointer" title={t("Delete order")}>
+                          {confirmInlineDeleteKey === ("handleDelete:" + String(pu.id)) ? (<span className="inline-flex items-center gap-1"><button type="button" onClick={() => { handleDelete(pu.id); setConfirmInlineDeleteKey(null); }} className="magic-btn-primary px-2 py-0.5 text-[11px] cursor-pointer">{t("Confirm")}</button><button type="button" onClick={() => setConfirmInlineDeleteKey(null)} className="magic-btn-secondary px-2 py-0.5 text-[11px] cursor-pointer">{t("Cancel")}</button></span>) : (<button type="button" onClick={() => setConfirmInlineDeleteKey("handleDelete:" + String(pu.id))} className="px-2 py-1 rounded-md border border-primary-border text-primary hover:bg-primary-soft text-xs font-medium transition-colors cursor-pointer" title={t("Delete order")}>
                             {t("Delete")}</button>)}
                         </div>
                       </td>
@@ -300,20 +300,20 @@ export default function PurchasesPage() {
         </div>
       </div>
 
-      {editingPurchase && (<div className="bg-white dark:bg-slate-900 rounded p-4 w-full shadow-xs space-y-4 border border-slate-200 dark:border-slate-800">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+      {editingPurchase && (<div className="magic-card p-4 w-full space-y-4">
+            <div className="flex items-center justify-between pb-2 border-b border-border">
               <div>
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{t("Update Purchase Status")}</h3>
-                <p className="text-xs text-slate-500">{t("Order #")}{editingPurchase.id} {"• "}{t("Creator #")}{editingPurchase.creator_id}</p>
+                <h3 className="text-sm font-semibold text-fg">{t("Update Purchase Status")}</h3>
+                <p className="text-xs text-fg-muted tabular-nums">{t("Order #")}{editingPurchase.id} {"• "}{t("Creator #")}{editingPurchase.creator_id}</p>
               </div>
-              <button type="button" onClick={() => setEditingPurchase(null)} className="px-2 py-1 text-xs text-slate-400 hover:text-slate-600 rounded border border-slate-200 cursor-pointer">
+              <button type="button" onClick={() => setEditingPurchase(null)} className="magic-btn-secondary px-2 py-1 text-xs cursor-pointer">
                 {t("Close")}</button>
             </div>
 
             <form onSubmit={handleUpdateStatus} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">{t("Status")}</label>
-                <select value={editStatus} onChange={(e: any) => setEditStatus(e.target.value)} className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-800">
+                <label className="block text-xs font-medium text-fg-muted mb-1">{t("Status")}</label>
+                <select value={editStatus} onChange={(e: any) => setEditStatus(e.target.value)} className="input-style px-3 py-1.5 text-xs">
                   <option value="UNPAID">{t("UNPAID")}</option>
                   <option value="PENDING">{t("PENDING")}</option>
                   <option value="COMPLETED">{t("COMPLETED")}</option>
@@ -322,10 +322,10 @@ export default function PurchasesPage() {
                 </select>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-                <button type="button" onClick={() => setEditingPurchase(null)} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium hover:bg-slate-50 transition-colors">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
+                <button type="button" onClick={() => setEditingPurchase(null)} className="magic-btn-secondary px-3 py-1.5 text-xs cursor-pointer">
                   {t("Cancel")}</button>
-                <button type="submit" disabled={updating} className="px-3 py-1.5 rounded text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 transition-colors disabled:opacity-50">
+                <button type="submit" disabled={updating} className="magic-btn-primary px-3 py-1.5 text-xs disabled:opacity-50 cursor-pointer">
                   {updating ? 'Updating...' : 'Save Status'}
                 </button>
               </div>

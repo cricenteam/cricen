@@ -37,8 +37,8 @@ export default function ClubMemberCardDownloadPage() {
             setLoading(true);
             try {
                 const [tplRes, memRes] = await Promise.all([
-                    fetch(getApiEndpoint('staff/panel/templates?category=club_member_card')),
-                    fetch(getApiEndpoint('staff/panel/clubs/members')),
+                    fetch(getApiEndpoint('staff-panel/templates?category=club_member_card')),
+                    fetch(getApiEndpoint('staff-panel/clubs/members')),
                 ]);
                 const tplData = await tplRes.json();
                 if (tplRes.ok && tplData.success) {
@@ -67,7 +67,7 @@ export default function ClubMemberCardDownloadPage() {
             const params = new URLSearchParams();
             if (archiveSearch.trim()) params.set('search', archiveSearch.trim());
             if (archiveStatus !== 'all') params.set('status', archiveStatus);
-            const res = await fetch(getApiEndpoint(`staff/panel/club-member-ids?${params.toString()}`));
+            const res = await fetch(getApiEndpoint(`staff-panel/club-member-ids?${params.toString()}`));
             const data = await res.json();
             if (res.ok && data.success) {
                 setIssuedCards(data.payload?.id_cards || []);
@@ -119,7 +119,7 @@ export default function ClubMemberCardDownloadPage() {
         setIsSaving(true);
         toast.loading(`Issuing ${selectedIds.length} Club Member Cards...`, { id: 'club-id-issue' });
         try {
-            const res = await fetch(getApiEndpoint('staff/panel/club-member-ids'), {
+            const res = await fetch(getApiEndpoint('staff-panel/club-member-ids'), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -145,7 +145,7 @@ export default function ClubMemberCardDownloadPage() {
 
     const handleUpdateStatus = async (id: any, status: string) => {
         try {
-            const res = await fetch(getApiEndpoint('staff/panel/club-member-ids'), {
+            const res = await fetch(getApiEndpoint('staff-panel/club-member-ids'), {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ id, card_status: status }),
@@ -164,7 +164,7 @@ export default function ClubMemberCardDownloadPage() {
 
     const handleDeleteCard = async (id: any) => {
         try {
-            const res = await fetch(getApiEndpoint(`staff/panel/club-member-ids?id=${id}`), { method: 'DELETE' });
+            const res = await fetch(getApiEndpoint(`staff-panel/club-member-ids?id=${id}`), { method: 'DELETE' });
             const data = await res.json();
             if (res.ok && data.success) {
                 toast.success('Card deleted from registry.');
@@ -268,25 +268,25 @@ export default function ClubMemberCardDownloadPage() {
 
     return (
         <div className="w-full space-y-5">
-            <div className="pb-3 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="pb-3 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                    <h1 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                    <h1 className="text-base font-semibold text-fg flex items-center gap-2">
                         <FiShare2 className="text-primary dark:text-primary-light" />
                         <span>{__t("Club Member ID Card Issuance & Download")}</span>
                     </h1>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    <p className="text-xs text-fg-subtle mt-0.5">
                         {__t("Issue official campus club and society membership cards to enrolled student members and export print-ready passes.")}</p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                    <div className="inline-flex rounded border border-slate-200 dark:border-slate-700 p-0.5 bg-slate-50 dark:bg-slate-800 text-xs">
+                    <div className="inline-flex rounded border border-border p-0.5 bg-bg-subtle bg-surface-hover text-xs">
                         <button
                             type="button"
                             onClick={() => setActiveTab('generate')}
                             className={`px-3 py-1 rounded font-medium cursor-pointer ${
                                 activeTab === 'generate'
-                                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs'
-                                    : 'text-slate-600 dark:text-slate-400'
+                                    ? 'bg-surface text-fg'
+                                    : 'text-fg-muted text-fg-subtle'
                             }`}
                         >
                             {__t("Issue & Print")}</button>
@@ -295,8 +295,8 @@ export default function ClubMemberCardDownloadPage() {
                             onClick={() => setActiveTab('archive')}
                             className={`px-3 py-1 rounded font-medium cursor-pointer flex items-center gap-1 ${
                                 activeTab === 'archive'
-                                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs'
-                                    : 'text-slate-600 dark:text-slate-400'
+                                    ? 'bg-surface text-fg'
+                                    : 'text-fg-muted text-fg-subtle'
                             }`}
                         >
                             <FiList /> {__t("Issued Registry")}</button>
@@ -304,7 +304,7 @@ export default function ClubMemberCardDownloadPage() {
 
                     <Link
                         href={tenantUrl('/staff-panel/club-member-card-templates')}
-                        className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300"
+                        className="px-3 py-1.5 rounded border border-border hover:bg-bg-subtle hover:bg-surface-hover text-xs font-medium text-fg-muted"
                     >
                         {__t("Select Template")}</Link>
                 </div>
@@ -312,12 +312,12 @@ export default function ClubMemberCardDownloadPage() {
 
             {activeTab === 'archive' ? (
                 <div className="space-y-4">
-                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="bg-surface border border-border rounded p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="flex items-center gap-2">
                             <select
                                 value={archiveStatus}
                                 onChange={(e) => setArchiveStatus(e.target.value)}
-                                className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                                className="text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover"
                             >
                                 <option value="all">{__t("All Statuses")}</option>
                                 <option value="active">{__t("Active")}</option>
@@ -333,32 +333,32 @@ export default function ClubMemberCardDownloadPage() {
                                     value={archiveSearch}
                                     onChange={(e) => setArchiveSearch(e.target.value)}
                                     placeholder={__t("Search card no, member, club...")}
-                                    className="w-full text-xs pl-8 pr-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                                    className="w-full text-xs pl-8 pr-3 py-1.5 rounded border border-border bg-surface bg-surface-hover"
                                 />
-                                <FiSearch className="absolute left-2.5 top-2.5 text-slate-400 text-xs" />
+                                <FiSearch className="absolute left-2.5 top-2.5 text-fg-subtle text-xs" />
                             </div>
                             <button
                                 type="button"
                                 onClick={fetchIssuedArchive}
-                                className="p-2 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                                className="p-2 rounded border border-border hover:bg-bg-subtle hover:bg-surface-hover cursor-pointer"
                             >
                                 <FiRefreshCw className={loadingArchive ? 'animate-spin' : ''} />
                             </button>
                         </div>
                     </div>
 
-                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded overflow-hidden">
+                    <div className="bg-surface border border-border rounded overflow-hidden">
                         {loadingArchive ? (
                             <div className="py-16 flex justify-center">
                                 <div className="loader loader-sm" />
                             </div>
                         ) : issuedCards.length === 0 ? (
-                            <div className="p-12 text-center text-xs text-slate-400">
+                            <div className="p-12 text-center text-xs text-fg-subtle">
                                 {__t("No issued Club Member Cards found in the registry.")}</div>
                         ) : (
                             <div className="overflow-x-auto">
-                                <table className="w-full text-left text-xs divide-y divide-slate-200 dark:divide-slate-800">
-                                    <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500">
+                                <table className="w-full text-left text-xs divide-y divide-border">
+                                    <thead className="bg-bg-subtle bg-surface-hover text-[10px] uppercase font-semibold text-fg-subtle">
                                         <tr>
                                             <th className="px-3.5 py-2.5">{__t("Card #")}</th>
                                             <th className="px-3.5 py-2.5">{__t("Member")}</th>
@@ -368,23 +368,23 @@ export default function ClubMemberCardDownloadPage() {
                                             <th className="px-3.5 py-2.5 text-right">{__t("Actions")}</th>
                                         </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                                    <tbody className="divide-y divide-border">
                                         {issuedCards.map((c) => (
-                                            <tr key={c.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                                                <td className="px-3.5 py-2.5 font-mono font-bold text-slate-900 dark:text-white">
+                                            <tr key={c.id} className="hover:bg-bg-subtle hover:bg-surface-hover">
+                                                <td className="px-3.5 py-2.5 font-mono font-bold text-fg">
                                                     {c.card_number}
                                                 </td>
                                                 <td className="px-3.5 py-2.5">
-                                                    <div className="font-semibold text-slate-900 dark:text-white">{c.student_name}</div>
-                                                    <div className="text-[10px] text-slate-400 font-mono">
+                                                    <div className="font-semibold text-fg">{c.student_name}</div>
+                                                    <div className="text-[10px] text-fg-subtle font-mono">
                                                         {c.registration_no} • {c.class_name || 'Student'}
                                                     </div>
                                                 </td>
                                                 <td className="px-3.5 py-2.5">
-                                                    <div className="font-medium text-slate-800 dark:text-slate-200">{c.club_name}</div>
+                                                    <div className="font-medium text-fg">{c.club_name}</div>
                                                     <div className="text-[10px] uppercase text-primary font-semibold">{c.role}</div>
                                                 </td>
-                                                <td className="px-3.5 py-2.5 text-[11px] font-mono text-slate-500">
+                                                <td className="px-3.5 py-2.5 text-[11px] font-mono text-fg-subtle">
                                                     {c.valid_upto || 'Dec 2027'}
                                                 </td>
                                                 <td className="px-3.5 py-2.5">
@@ -403,21 +403,21 @@ export default function ClubMemberCardDownloadPage() {
                                                         <button
                                                             type="button"
                                                             onClick={() => handleUpdateStatus(c.id, 'revoked')}
-                                                            className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-[10px] hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                                                            className="px-2 py-1 rounded border border-border text-[10px] hover:bg-surface-muted hover:bg-surface-hover cursor-pointer"
                                                         >
                                                             {__t("Revoke")}</button>
                                                     ) : (
                                                         <button
                                                             type="button"
                                                             onClick={() => handleUpdateStatus(c.id, 'active')}
-                                                            className="px-2 py-1 rounded bg-secondary text-white text-[10px] cursor-pointer"
+                                                            className="px-2 py-1 rounded bg-secondary text-light text-[10px] cursor-pointer"
                                                         >
                                                             {__t("Reactivate")}</button>
                                                     )}
                                                     <button
                                                         type="button"
                                                         onClick={() => handleDeleteCard(c.id)}
-                                                        className="p-1.5 rounded text-slate-400 hover:text-primary cursor-pointer"
+                                                        className="p-1.5 rounded text-fg-subtle hover:text-primary cursor-pointer"
                                                         title={__t("Delete")}
                                                     >
                                                         <FiTrash2 />
@@ -434,9 +434,9 @@ export default function ClubMemberCardDownloadPage() {
             ) : (
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                     <div className="lg:col-span-4 space-y-4">
-                        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 space-y-3">
+                        <div className="bg-surface border border-border rounded p-4 space-y-3">
                             <div className="flex items-center justify-between">
-                                <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-800 dark:text-slate-200">
+                                <h2 className="text-xs font-semibold uppercase tracking-wider text-fg">
                                     {__t("1. Select Club Members")}</h2>
                                 <button
                                     type="button"
@@ -451,7 +451,7 @@ export default function ClubMemberCardDownloadPage() {
                                 <select
                                     value={selectedClub}
                                     onChange={(e) => setSelectedClub(e.target.value)}
-                                    className="w-full px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                                    className="w-full px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover"
                                 >
                                     <option value="all">{__t("All Clubs")}</option>
                                     {clubs.map((cl) => (
@@ -466,21 +466,21 @@ export default function ClubMemberCardDownloadPage() {
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
                                     placeholder={__t("Search member name, reg no...")}
-                                    className="w-full px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                                    className="w-full px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover"
                                 />
 
                                 <div className="grid grid-cols-2 gap-2">
                                     <div>
-                                        <label className="text-[10px] text-slate-500 block mb-1">{__t("Valid Upto")}</label>
+                                        <label className="text-[10px] text-fg-subtle block mb-1">{__t("Valid Upto")}</label>
                                         <input
                                             type="text"
                                             value={validUpto}
                                             onChange={(e) => setValidUpto(e.target.value)}
-                                            className="w-full px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono"
+                                            className="w-full px-2.5 py-1 rounded border border-border bg-surface bg-surface-hover font-mono"
                                         />
                                     </div>
                                     <div>
-                                        <label className="text-[10px] text-slate-500 block mb-1">Template (Read-Only)</label>
+                                        <label className="text-[10px] text-fg-subtle block mb-1">Template (Read-Only)</label>
                                         <select
                                             value={activeTemplate?.id ? `${activeTemplate?.system_template_id ? 'web' : 'sys'}:${activeTemplate.id}` : ''}
                                             onChange={(e) => {
@@ -491,7 +491,7 @@ export default function ClubMemberCardDownloadPage() {
                                                 const picked = availableTemplates.find((t) => String(t.id) === rawId);
                                                 if (picked) setActiveTemplate(picked);
                                             }}
-                                            className="w-full px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                                            className="w-full px-2 py-1 rounded border border-border bg-surface bg-surface-hover"
                                         >
                                             {activeTemplate && (
                                                 <option value={`${activeTemplate?.system_template_id ? 'web' : 'sys'}:${activeTemplate.id}`}>
@@ -515,16 +515,16 @@ export default function ClubMemberCardDownloadPage() {
                                     <div className="loader loader-sm" />
                                 </div>
                             ) : filteredMembers.length === 0 ? (
-                                <div className="p-4 text-center text-xs text-slate-400">
+                                <div className="p-4 text-center text-xs text-fg-subtle">
                                     {__t("No club members found.")}</div>
                             ) : (
-                                <div className="max-h-72 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded">
+                                <div className="max-h-72 overflow-y-auto divide-y divide-border border border-border rounded">
                                     {filteredMembers.map((m) => {
                                         const isChecked = selectedIds.includes(m.id);
                                         return (
                                             <label
                                                 key={m.id}
-                                                className="flex items-center gap-2.5 p-2 text-xs cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50"
+                                                className="flex items-center gap-2.5 p-2 text-xs cursor-pointer hover:bg-bg-subtle hover:bg-surface-hover"
                                             >
                                                 <input
                                                     type="checkbox"
@@ -533,10 +533,10 @@ export default function ClubMemberCardDownloadPage() {
                                                     className="accent-primary"
                                                 />
                                                 <div className="min-w-0 flex-1">
-                                                    <div className="font-semibold text-slate-900 dark:text-white truncate">
+                                                    <div className="font-semibold text-fg truncate">
                                                         {m.student_name}
                                                     </div>
-                                                    <div className="text-[10px] text-slate-400 truncate">
+                                                    <div className="text-[10px] text-fg-subtle truncate">
                                                         {m.club_name} • {String(m.role || 'member').replace(/_/g, ' ')}
                                                     </div>
                                                 </div>
@@ -551,7 +551,7 @@ export default function ClubMemberCardDownloadPage() {
                                     type="button"
                                     onClick={handleIssueAndSave}
                                     disabled={isSaving || selectedIds.length === 0}
-                                    className="w-full py-2 px-3 rounded bg-secondary hover:bg-secondary-dark text-white font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                                    className="w-full py-2 px-3 rounded bg-secondary hover:bg-secondary-dark text-light font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
                                 >
                                     <FiSave /> {isSaving ? 'Issuing...' : `Issue & Save ${selectedIds.length} Club Card(s)`}
                                 </button>
@@ -559,7 +559,7 @@ export default function ClubMemberCardDownloadPage() {
                                     type="button"
                                     onClick={handleBatchExportPdf}
                                     disabled={isExporting || selectedMembers.length === 0}
-                                    className="w-full py-2 px-3 rounded bg-primary hover:bg-primary-dark text-white font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                                    className="w-full py-2 px-3 rounded bg-primary hover:bg-primary-dark text-light font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
                                 >
                                     <FiDownload /> {__t("Export Batch A4 Print PDF")}</button>
                             </div>
@@ -567,11 +567,11 @@ export default function ClubMemberCardDownloadPage() {
                     </div>
 
                     <div className="lg:col-span-8 space-y-4">
-                        <div className="flex items-center justify-between bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 text-xs">
-                            <span className="font-semibold text-slate-700 dark:text-slate-200">
+                        <div className="flex items-center justify-between bg-surface border border-border rounded p-3 text-xs">
+                            <span className="font-semibold text-fg-muted text-fg">
                                 {__t("Previewing")}{' '}{selectedMembers.length} Selected Card(s)
                             </span>
-                            <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded border border-slate-200 dark:border-slate-700">
+                            <div className="flex items-center bg-surface-muted bg-surface-hover p-0.5 rounded border border-border">
                                 {(['both', 'front', 'back'] as const).map((s) => (
                                     <button
                                         key={s}
@@ -579,8 +579,8 @@ export default function ClubMemberCardDownloadPage() {
                                         onClick={() => setCardSideView(s)}
                                         className={`px-2.5 py-1 rounded capitalize font-medium cursor-pointer ${
                                             cardSideView === s
-                                                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-bold shadow-2xs'
-                                                : 'text-slate-500'
+                                                ? 'bg-surface text-fg font-bold'
+                                                : 'text-fg-subtle'
                                         }`}
                                     >
                                         {s}
@@ -590,7 +590,7 @@ export default function ClubMemberCardDownloadPage() {
                         </div>
 
                         {selectedMembers.length === 0 ? (
-                            <div className="bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-12 text-center text-xs text-slate-400">
+                            <div className="bg-surface border border-dashed border-border rounded-xl p-12 text-center text-xs text-fg-subtle">
                                 <FiUser className="w-8 h-8 mx-auto mb-2 opacity-40" />
                                 {__t("Select club members on the left to preview and issue cards.")}</div>
                         ) : (
@@ -602,12 +602,12 @@ export default function ClubMemberCardDownloadPage() {
                                     return (
                                         <div
                                             key={m.id}
-                                            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3"
+                                            className="bg-surface border border-border rounded-xl p-4 space-y-3"
                                         >
-                                            <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800 text-xs">
+                                            <div className="flex items-center justify-between gap-2 pb-2 border-b border-border text-xs">
                                                 <div>
-                                                    <span className="font-bold text-slate-900 dark:text-white">{m.student_name}</span>
-                                                    <span className="text-slate-400 ml-2">
+                                                    <span className="font-bold text-fg">{m.student_name}</span>
+                                                    <span className="text-fg-subtle ml-2">
                                                         {m.club_name} • {m.role}
                                                     </span>
                                                 </div>
@@ -616,19 +616,19 @@ export default function ClubMemberCardDownloadPage() {
                                                         type="button"
                                                         onClick={() => handleDownloadSinglePdf(m)}
                                                         disabled={isExporting}
-                                                        className="px-2 py-1 rounded bg-primary hover:bg-primary-dark text-white text-[11px] font-semibold cursor-pointer"
+                                                        className="px-2 py-1 rounded bg-primary hover:bg-primary-dark text-light text-[11px] font-semibold cursor-pointer"
                                                     >
                                                         {__t("PDF")}</button>
                                                 </div>
                                             </div>
 
-                                            <div className="flex flex-wrap items-center justify-center gap-6 bg-slate-50 dark:bg-slate-950 p-4 rounded-lg">
+                                            <div className="flex flex-wrap items-center justify-center gap-6 bg-bg-subtle bg-surface p-4 rounded-lg">
                                                 {(cardSideView === 'both' || cardSideView === 'front') && (
                                                     <div
                                                         ref={(el) => {
                                                             if (el) cardFrontRefs.current[m.id] = el;
                                                         }}
-                                                        className="bg-white shadow border border-slate-200 overflow-hidden"
+                                                        className="bg-surface shadow border border-border overflow-hidden"
                                                         style={{ width: `${pxW}px`, height: `${pxH}px` }}
                                                     >
                                                         <DocumentTemplateRenderer
@@ -645,7 +645,7 @@ export default function ClubMemberCardDownloadPage() {
                                                         ref={(el) => {
                                                             if (el) cardBackRefs.current[m.id] = el;
                                                         }}
-                                                        className="bg-white shadow border border-slate-200 overflow-hidden"
+                                                        className="bg-surface shadow border border-border overflow-hidden"
                                                         style={{ width: `${pxW}px`, height: `${pxH}px` }}
                                                     >
                                                         <DocumentTemplateRenderer

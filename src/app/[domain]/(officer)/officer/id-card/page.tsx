@@ -105,36 +105,36 @@ export default function OfficerIDCardPage() {
         window.print();
     };
     return (<div className="flex flex-col gap-6 w-full pb-12 animate-fade-up">
-      <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/70 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-surface p-6 sm:p-8 rounded-3xl border border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-primary text-xs font-bold uppercase tracking-wider mb-1">
             <FiCreditCard /> {t("Administrative Staff & Officer Credential")}</div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">{t("Officer Identity Card")}</h1>
-          <p className="text-slate-500 text-xs sm:text-sm font-normal mt-1">
+          <h1 className="text-2xl sm:text-3xl font-bold text-fg tracking-tight">{t("Officer Identity Card")}</h1>
+          <p className="text-fg-subtle text-xs sm:text-sm font-normal mt-1">
             {t("Official institutional staff credential for administrative clearance, hall & library management, and campus identification.")}</p>
         </div>
 
         {isProvided && officer && (<div className="flex flex-wrap items-center gap-2 shrink-0">
-            <button onClick={handleDownloadPdf} disabled={isExporting} className="flex items-center justify-center gap-1.5 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl transition-all cursor-pointer disabled:opacity-50">
+            <button onClick={handleDownloadPdf} disabled={isExporting} className="flex items-center justify-center gap-1.5 px-3.5 py-2 bg-primary hover:bg-primary-dark text-light font-bold text-xs rounded-xl transition-all cursor-pointer disabled:opacity-50">
               <FiDownload className="text-xs"/> {t("Download PDF")}</button>
-            <button onClick={handlePrint} className="flex items-center justify-center gap-1.5 px-4 py-2 bg-primary hover:bg-primary-dark text-white font-bold text-xs rounded-xl shadow-xs transition-all cursor-pointer">
+            <button onClick={handlePrint} className="flex items-center justify-center gap-1.5 px-4 py-2 bg-primary hover:bg-primary-dark text-light font-bold text-xs rounded-xl transition-all cursor-pointer">
               <FiPrinter className="text-xs"/> {t("Print Card")}</button>
           </div>)}
       </div>
 
-      {officer && (<div className="bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 rounded-3xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+      {officer && (<div className="bg-surface border border-border rounded-3xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 bg-primary/10 text-primary rounded-2xl flex items-center justify-center font-bold text-lg border border-primary/25 shrink-0 overflow-hidden">
               {officer.photo_url ? (<img src={officer.photo_url} alt={officer.name} className="w-full h-full object-cover"/>) : officer.name ? (officer.name.charAt(0).toUpperCase()) : (<FiUser />)}
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-800 dark:text-white">{officer.name}</h2>
-              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 mt-1">
-                <span>{t("Employee ID")}{":"}{' '}<strong className="text-slate-800 dark:text-slate-200 font-mono">{cardNumber}</strong></span>
+              <h2 className="text-base font-bold text-fg">{officer.name}</h2>
+              <div className="flex flex-wrap items-center gap-2 text-xs text-fg-subtle mt-1">
+                <span>{t("Employee ID")}{":"}{' '}<strong className="text-fg font-mono">{cardNumber}</strong></span>
                 <span>•</span>
-                <span>{t("Designation")}{":"}{' '}<strong className="text-slate-800 dark:text-slate-200">{officer.designation || 'Officer'}</strong></span>
+                <span>{t("Designation")}{":"}{' '}<strong className="text-fg">{officer.designation || 'Officer'}</strong></span>
                 <span>•</span>
-                <span>{t("Department")}{":"}{' '}<strong className="text-slate-800 dark:text-slate-200">{officer.department || 'Administration'}</strong></span>
+                <span>{t("Department")}{":"}{' '}<strong className="text-fg">{officer.department || 'Administration'}</strong></span>
               </div>
             </div>
           </div>
@@ -151,83 +151,83 @@ export default function OfficerIDCardPage() {
         </div>)}
 
       {isProvided && officer ? (<div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 rounded-3xl p-6 sm:p-8 flex flex-col items-center justify-center shadow-xs space-y-4">
-            <div className="flex items-center justify-between w-full border-b border-slate-100 dark:border-slate-800 pb-3">
-              <span className="text-xs font-semibold text-slate-700 dark:text-slate-200 uppercase tracking-wider flex items-center gap-1">
+          <div className="lg:col-span-7 bg-surface border border-border rounded-3xl p-6 sm:p-8 flex flex-col items-center justify-center space-y-4">
+            <div className="flex items-center justify-between w-full border-b border-border pb-3">
+              <span className="text-xs font-semibold text-fg-muted text-fg uppercase tracking-wider flex items-center gap-1">
                 <FiLayers className="text-primary"/>
                 {template?.name || 'Institutional Officer ID Card'}
               </span>
-              <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg">
-                <button type="button" onClick={() => setCardSideView('both')} className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all cursor-pointer ${cardSideView === 'both' ? 'bg-white shadow-xs text-slate-900' : 'text-slate-500'}`}>
+              <div className="flex items-center gap-1 bg-surface-muted p-1 rounded-lg">
+                <button type="button" onClick={() => setCardSideView('both')} className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all cursor-pointer ${cardSideView === 'both' ? 'bg-surface text-fg' : 'text-fg-subtle'}`}>
                   {t("Both")}</button>
-                <button type="button" onClick={() => setCardSideView('front')} className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all cursor-pointer ${cardSideView === 'front' ? 'bg-white shadow-xs text-slate-900' : 'text-slate-500'}`}>
+                <button type="button" onClick={() => setCardSideView('front')} className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all cursor-pointer ${cardSideView === 'front' ? 'bg-surface text-fg' : 'text-fg-subtle'}`}>
                   {t("Front")}</button>
-                <button type="button" onClick={() => setCardSideView('back')} className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all cursor-pointer ${cardSideView === 'back' ? 'bg-white shadow-xs text-slate-900' : 'text-slate-500'}`}>
+                <button type="button" onClick={() => setCardSideView('back')} className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all cursor-pointer ${cardSideView === 'back' ? 'bg-surface text-fg' : 'text-fg-subtle'}`}>
                   {t("Back")}</button>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-4 p-4 bg-slate-50 dark:bg-slate-950/60 rounded-2xl w-full overflow-x-auto">
+            <div className="flex flex-wrap items-center justify-center gap-4 p-4 bg-bg-subtle bg-surface rounded-2xl w-full overflow-x-auto">
               {(cardSideView === 'both' || cardSideView === 'front') && (<div className="flex flex-col items-center gap-1.5">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{t("Front")}</span>
-                  <div ref={cardFrontRef} className="rounded overflow-hidden shadow-md bg-white border border-slate-200">
-                    {template ? (<DocumentTemplateRenderer template={template} side="front" replacements={cardReplacements}/>) : (<div className="w-full h-full flex items-center justify-center p-4 text-center text-xs text-slate-400" style={{ width: cardWidth, height: cardHeight }}>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-fg-subtle">{t("Front")}</span>
+                  <div ref={cardFrontRef} className="rounded overflow-hidden bg-surface border border-border">
+                    {template ? (<DocumentTemplateRenderer template={template} side="front" replacements={cardReplacements}/>) : (<div className="w-full h-full flex items-center justify-center p-4 text-center text-xs text-fg-subtle" style={{ width: cardWidth, height: cardHeight }}>
                         {t("Default Officer ID Layout")}</div>)}
                   </div>
                 </div>)}
 
               {(cardSideView === 'both' || cardSideView === 'back') && template && (<div className="flex flex-col items-center gap-1.5">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{t("Back")}</span>
-                  <div ref={cardBackRef} className="rounded overflow-hidden shadow-md bg-white border border-slate-200">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-fg-subtle">{t("Back")}</span>
+                  <div ref={cardBackRef} className="rounded overflow-hidden bg-surface border border-border">
                     <DocumentTemplateRenderer template={template} side="back" replacements={cardReplacements}/>
                   </div>
                 </div>)}
             </div>
           </div>
 
-          <div className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xs flex flex-col gap-4">
+          <div className="lg:col-span-5 bg-surface border border-border rounded-3xl p-6 sm:p-8 flex flex-col gap-4">
             <div>
-              <h3 className="text-base font-bold text-slate-800 dark:text-white">{t("Officer Credential Parameters")}</h3>
-              <p className="text-xs text-slate-400 font-medium">{t("Verified institution administrative identity record")}</p>
+              <h3 className="text-base font-bold text-fg">{t("Officer Credential Parameters")}</h3>
+              <p className="text-xs text-fg-subtle font-medium">{t("Verified institution administrative identity record")}</p>
             </div>
 
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                  <tr className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
-                    <td className="py-2.5 px-3 font-semibold text-slate-400 w-36">{t("Serial Number")}</td>
-                    <td className="py-2.5 px-3 font-mono font-bold text-slate-800 dark:text-slate-100">{cardNumber}</td>
+                <tbody className="divide-y divide-border">
+                  <tr className="hover:bg-bg-subtle hover:bg-surface-hover">
+                    <td className="py-2.5 px-3 font-semibold text-fg-subtle w-36">{t("Serial Number")}</td>
+                    <td className="py-2.5 px-3 font-mono font-bold text-fg">{cardNumber}</td>
                   </tr>
-                  <tr className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
-                    <td className="py-2.5 px-3 font-semibold text-slate-400">{t("Officer Name")}</td>
-                    <td className="py-2.5 px-3 font-bold text-slate-800 dark:text-slate-100">{officer.name}</td>
+                  <tr className="hover:bg-bg-subtle hover:bg-surface-hover">
+                    <td className="py-2.5 px-3 font-semibold text-fg-subtle">{t("Officer Name")}</td>
+                    <td className="py-2.5 px-3 font-bold text-fg">{officer.name}</td>
                   </tr>
-                  <tr className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
-                    <td className="py-2.5 px-3 font-semibold text-slate-400">{t("Designation")}</td>
-                    <td className="py-2.5 px-3 font-medium text-slate-800 dark:text-slate-200">{officer.designation || 'Administrative Officer'}</td>
+                  <tr className="hover:bg-bg-subtle hover:bg-surface-hover">
+                    <td className="py-2.5 px-3 font-semibold text-fg-subtle">{t("Designation")}</td>
+                    <td className="py-2.5 px-3 font-medium text-fg">{officer.designation || 'Administrative Officer'}</td>
                   </tr>
-                  <tr className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
-                    <td className="py-2.5 px-3 font-semibold text-slate-400">{t("Department")}</td>
-                    <td className="py-2.5 px-3 font-medium text-slate-800 dark:text-slate-200">{officer.department || 'Administration'}</td>
+                  <tr className="hover:bg-bg-subtle hover:bg-surface-hover">
+                    <td className="py-2.5 px-3 font-semibold text-fg-subtle">{t("Department")}</td>
+                    <td className="py-2.5 px-3 font-medium text-fg">{officer.department || 'Administration'}</td>
                   </tr>
-                  <tr className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
-                    <td className="py-2.5 px-3 font-semibold text-slate-400">{t("Phone")}</td>
-                    <td className="py-2.5 px-3 font-mono text-slate-700 dark:text-slate-300">{officer.phone || '—'}</td>
+                  <tr className="hover:bg-bg-subtle hover:bg-surface-hover">
+                    <td className="py-2.5 px-3 font-semibold text-fg-subtle">{t("Phone")}</td>
+                    <td className="py-2.5 px-3 font-mono text-fg-muted">{officer.phone || '—'}</td>
                   </tr>
-                  <tr className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
-                    <td className="py-2.5 px-3 font-semibold text-slate-400">{t("Blood Group")}</td>
+                  <tr className="hover:bg-bg-subtle hover:bg-surface-hover">
+                    <td className="py-2.5 px-3 font-semibold text-fg-subtle">{t("Blood Group")}</td>
                     <td className="py-2.5 px-3 font-bold text-primary">{officer.blood_group || 'Not Specified'}</td>
                   </tr>
-                  <tr className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
-                    <td className="py-2.5 px-3 font-semibold text-slate-400">{t("Issue Date")}</td>
-                    <td className="py-2.5 px-3 font-medium text-slate-700 dark:text-slate-300">{issueDateFormatted}</td>
+                  <tr className="hover:bg-bg-subtle hover:bg-surface-hover">
+                    <td className="py-2.5 px-3 font-semibold text-fg-subtle">{t("Issue Date")}</td>
+                    <td className="py-2.5 px-3 font-medium text-fg-muted">{issueDateFormatted}</td>
                   </tr>
-                  <tr className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
-                    <td className="py-2.5 px-3 font-semibold text-slate-400">{t("Expiration Date")}</td>
-                    <td className="py-2.5 px-3 font-medium text-slate-700 dark:text-slate-300">{expiryDateFormatted}</td>
+                  <tr className="hover:bg-bg-subtle hover:bg-surface-hover">
+                    <td className="py-2.5 px-3 font-semibold text-fg-subtle">{t("Expiration Date")}</td>
+                    <td className="py-2.5 px-3 font-medium text-fg-muted">{expiryDateFormatted}</td>
                   </tr>
-                  <tr className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
-                    <td className="py-2.5 px-3 font-semibold text-slate-400">{t("Status")}</td>
+                  <tr className="hover:bg-bg-subtle hover:bg-surface-hover">
+                    <td className="py-2.5 px-3 font-semibold text-fg-subtle">{t("Status")}</td>
                     <td className="py-2.5 px-3">
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/30">
                         <FiCheckCircle className="text-[10px]"/> {card?.card_status === 'active' ? 'Verified & Active' : (card?.card_status || 'Inactive')}
@@ -238,9 +238,9 @@ export default function OfficerIDCardPage() {
               </table>
             </div>
           </div>
-        </div>) : (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center space-y-2">
-          <h3 className="font-semibold text-slate-900 dark:text-white text-sm">{t("Officer ID Card Not Issued Yet")}</h3>
-          <p className="text-slate-500 dark:text-slate-400 text-xs max-w-sm mx-auto">
+        </div>) : (<div className="w-full bg-surface border border-border rounded-2xl p-10 text-center space-y-2">
+          <h3 className="font-semibold text-fg text-sm">{t("Officer ID Card Not Issued Yet")}</h3>
+          <p className="text-fg-subtle text-xs max-w-sm mx-auto">
             {t("Your official institutional officer ID card has not been registered by the administration office yet.")}</p>
         </div>)}
     </div>);

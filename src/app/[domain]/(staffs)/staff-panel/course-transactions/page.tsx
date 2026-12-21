@@ -22,7 +22,7 @@ export default function StaffCourseTransactionsPage() {
   const loadTransactions = useCallback(async () => {
     try {
       setLoading(true);
-      const res = await fetch(getApiEndpoint('staff/panel/courses'));
+      const res = await fetch(getApiEndpoint('staff-panel/courses'));
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to load transactions');
       setCourses(data.courses || []);
@@ -73,10 +73,10 @@ export default function StaffCourseTransactionsPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white">{__t("Course Payment Transactions")}</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <h1 className="text-xl font-bold text-fg">{__t("Course Payment Transactions")}</h1>
+          <p className="text-xs text-fg-subtle">
             {__t("Verified gateway and cash desk settlement ledger for all course enrollments.")}</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -84,29 +84,29 @@ export default function StaffCourseTransactionsPage() {
             type="button"
             onClick={loadTransactions}
             disabled={loading}
-            className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer disabled:opacity-50"
+            className="px-3.5 py-2 rounded-lg border border-border bg-surface text-xs font-semibold text-fg-muted text-fg cursor-pointer disabled:opacity-50"
           >
             {__t("Refresh")}</button>
           <Link
             href={tenantUrl(`${basePanel}/course-payments`)}
-            className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold"
+            className="px-3.5 py-2 rounded-lg border border-border bg-surface text-xs font-semibold"
           >
             {__t("Payments")}</Link>
           <Link
             href={tenantUrl(`${basePanel}/fees-courses`)}
-            className="px-3.5 py-2 rounded-lg bg-primary text-white text-xs font-semibold"
+            className="px-3.5 py-2 rounded-lg bg-primary text-light text-xs font-semibold"
           >
             {__t("Course Fee Adjust")}</Link>
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-          <p className="text-[11px] uppercase font-semibold text-slate-400">{__t("Matching Transactions")}</p>
-          <p className="text-xl font-bold text-slate-900 dark:text-white mt-1">{filtered.length}</p>
+        <div className="bg-surface border border-border rounded-xl p-4">
+          <p className="text-[11px] uppercase font-semibold text-fg-subtle">{__t("Matching Transactions")}</p>
+          <p className="text-xl font-bold text-fg mt-1">{filtered.length}</p>
         </div>
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-          <p className="text-[11px] uppercase font-semibold text-slate-400">{__t("Total Completed Amount")}</p>
+        <div className="bg-surface border border-border rounded-xl p-4">
+          <p className="text-[11px] uppercase font-semibold text-fg-subtle">{__t("Total Completed Amount")}</p>
           <p className="text-xl font-bold text-primary mt-1">{settledSummary}</p>
         </div>
       </div>
@@ -117,12 +117,12 @@ export default function StaffCourseTransactionsPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={__t("Search Txn ID, invoice, learner...")}
-          className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
+          className="px-3.5 py-2 rounded-lg border border-border bg-surface text-xs text-fg"
         />
         <select
           value={courseFilter}
           onChange={(e) => setCourseFilter(e.target.value)}
-          className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
+          className="px-3.5 py-2 rounded-lg border border-border bg-surface text-xs text-fg"
         >
           <option value="">{__t("All Courses")}</option>
           {courses.map((c) => (
@@ -134,7 +134,7 @@ export default function StaffCourseTransactionsPage() {
         <select
           value={gatewayFilter}
           onChange={(e) => setGatewayFilter(e.target.value)}
-          className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
+          className="px-3.5 py-2 rounded-lg border border-border bg-surface text-xs text-fg"
         >
           <option value="">{__t("All Gateways / Methods")}</option>
           {gateways.map((g) => (
@@ -145,17 +145,17 @@ export default function StaffCourseTransactionsPage() {
         </select>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 overflow-x-auto">
+      <div className="bg-surface border border-border rounded-xl p-4 overflow-x-auto">
         {loading ? (
           <div className="py-10 flex justify-center">
             <div className="loader loader-md" />
           </div>
         ) : filtered.length === 0 ? (
-          <p className="py-10 text-center text-xs text-slate-500">{__t("No course transactions found.")}</p>
+          <p className="py-10 text-center text-xs text-fg-subtle">{__t("No course transactions found.")}</p>
         ) : (
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
+              <tr className="border-b border-border text-fg-subtle">
                 <th className="py-2 pr-3">{__t("Transaction ID")}</th>
                 <th className="py-2 pr-3">{__t("Invoice")}</th>
                 <th className="py-2 pr-3">{__t("Course")}</th>
@@ -166,14 +166,14 @@ export default function StaffCourseTransactionsPage() {
                 <th className="py-2">{__t("Paid At")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            <tbody className="divide-y divide-border">
               {filtered.map((t) => (
                 <tr key={t.id}>
                   <td className="py-2.5 pr-3 font-mono font-bold">{t.transaction_id}</td>
                   <td className="py-2.5 pr-3 font-mono">{t.invoice_no || '—'}</td>
                   <td className="py-2.5 pr-3 font-medium">{t.course_title}</td>
                   <td className="py-2.5 pr-3">
-                    {t.learner_name} <span className="text-slate-400">({t.learner_email})</span>
+                    {t.learner_name} <span className="text-fg-subtle">({t.learner_email})</span>
                   </td>
                   <td className="py-2.5 pr-3 uppercase font-semibold">{t.gateway_code}</td>
                   <td className="py-2.5 pr-3 font-semibold">

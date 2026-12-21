@@ -123,7 +123,7 @@ function InlinePuckTextEditor({
                             setActive(false);
                         }
                     }}
-                    className={`w-full min-w-[160px] rounded border border-sky-400 bg-white/95 dark:bg-slate-900/95 text-slate-900 dark:text-white px-2 py-1 text-inherit font-inherit outline-none ring-2 ring-sky-400/40 ${className}`}
+                    className={`w-full min-w-[160px] rounded border border-primary-border bg-surface bg-surface text-fg px-2 py-1 text-inherit font-inherit outline-none ring-2 ring-primary ${className}`}
                 />
             );
         }
@@ -146,7 +146,7 @@ function InlinePuckTextEditor({
                         setActive(false);
                     }
                 }}
-                className={`w-full min-w-[110px] rounded border border-sky-400 bg-white/95 dark:bg-slate-900/95 text-slate-900 dark:text-white px-2 py-0.5 text-inherit font-inherit outline-none ring-2 ring-sky-400/40 ${className}`}
+                className={`w-full min-w-[110px] rounded border border-primary-border bg-surface bg-surface text-fg px-2 py-0.5 text-inherit font-inherit outline-none ring-2 ring-primary ${className}`}
             />
         );
     }

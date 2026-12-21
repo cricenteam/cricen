@@ -104,127 +104,127 @@ export default function StudentIDCardPage() {
         }
     };
     return (<div className="w-full space-y-4">
-      <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+      <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
         <div>
 
-          <h1 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white">
+          <h1 className="text-base sm:text-lg font-semibold text-fg tracking-tight">
             {t("Student Identity Card")}</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-fg-muted mt-0.5">
             {t("Official institutional identity credentials for student authentication, library borrowing, and campus security access.")}</p>
         </div>
 
         {isProvided && student && (<div className="flex items-center gap-2 shrink-0">
-            <button type="button" onClick={handleDownloadPdf} disabled={isExporting} className="px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer disabled:opacity-50">
+            <button type="button" onClick={handleDownloadPdf} disabled={isExporting} className="magic-btn-secondary py-1.5 px-3 text-xs font-medium cursor-pointer disabled:opacity-50">
               {t("Download PDF")}</button>
-            <button type="button" onClick={() => window.print()} className="px-3.5 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-white text-xs font-medium shadow-xs transition-colors cursor-pointer">
+            <button type="button" onClick={() => window.print()} className="magic-btn-primary py-1.5 px-3.5 text-xs font-medium shadow-xs cursor-pointer">
               {t("Print ID Card")}</button>
           </div>)}
       </div>
 
-      {student && (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      {student && (<div className="w-full magic-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-md bg-primary/10 border border-primary/20 text-primary flex items-center justify-center font-semibold text-sm shrink-0">
+            <div className="w-10 h-10 rounded-md bg-primary-soft border border-primary-border text-primary flex items-center justify-center font-semibold text-sm shrink-0">
               {student.name ? student.name.charAt(0).toUpperCase() : 'S'}
             </div>
             <div>
-              <h2 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white">{student.name}</h2>
-              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                <span>{t("Reg")}{":"}{' '}<strong className="font-mono font-medium text-slate-700 dark:text-slate-300">{student.registration_number || student.registration_no}</strong></span>
+              <h2 className="text-xs sm:text-sm font-semibold text-fg">{student.name}</h2>
+              <div className="flex flex-wrap items-center gap-2 text-xs text-fg-muted mt-0.5">
+                <span>{t("Reg")}{":"}{' '}<strong className="font-mono tabular-nums font-medium text-fg">{student.registration_number || student.registration_no}</strong></span>
                 <span>•</span>
-                <span>{t("Class")}{":"}{' '}<strong className="font-medium text-slate-700 dark:text-slate-300">{student.class_name} {student.section_name ? `(${student.section_name})` : ''}</strong></span>
+                <span>{t("Class")}{":"}{' '}<strong className="font-medium text-fg">{student.class_name} {student.section_name ? `(${student.section_name})` : ''}</strong></span>
                 <span>•</span>
-                <span>{t("Roll")}{":"}{' '}<strong className="font-medium text-slate-700 dark:text-slate-300">{student.roll || student.roll_no || 'N/A'}</strong></span>
+                <span>{t("Roll")}{":"}{' '}<strong className="font-medium text-fg tabular-nums">{student.roll || student.roll_no || 'N/A'}</strong></span>
               </div>
             </div>
           </div>
 
           <div>
-            {isProvided ? (<span className="px-2.5 py-1 rounded bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/30 text-[10px] font-semibold uppercase tracking-wider">
-                {t("ID Card Active & Verified")}</span>) : (<span className="px-2.5 py-1 rounded bg-primary/10 text-primary-dark dark:text-primary-light border border-primary/30 text-[10px] font-semibold uppercase tracking-wider">
+            {isProvided ? (<span className="magic-pill-secondary text-[10px] font-semibold uppercase tracking-wider">
+                {t("ID Card Active & Verified")}</span>) : (<span className="magic-pill-primary text-[10px] font-semibold uppercase tracking-wider">
                 {t("Pending Office Issuance")}</span>)}
           </div>
         </div>)}
 
       {isProvided && student ? (<div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          <div className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 sm:p-5 flex flex-col items-center justify-center space-y-4">
-            <div className="flex items-center justify-between w-full border-b border-slate-100 dark:border-slate-800 pb-3">
-              <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+          <div className="lg:col-span-7 magic-card p-4 sm:p-5 flex flex-col items-center justify-center space-y-4">
+            <div className="flex items-center justify-between w-full border-b border-border pb-3">
+              <span className="text-xs font-semibold text-fg">
                 {template?.name || 'Institutional Identity Card'}
               </span>
-              <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-0.5 rounded">
-                <button type="button" onClick={() => setCardSideView('both')} className={`px-2 py-0.5 rounded text-[11px] font-medium transition-colors cursor-pointer ${cardSideView === 'both' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs' : 'text-slate-500 dark:text-slate-400'}`}>
+              <div className="flex items-center gap-1 bg-surface-muted p-0.5 rounded border border-border">
+                <button type="button" onClick={() => setCardSideView('both')} className={`px-2 py-0.5 rounded text-[11px] font-medium transition-colors cursor-pointer ${cardSideView === 'both' ? 'bg-surface text-fg shadow-xs' : 'text-fg-muted hover:text-fg'}`}>
                   {t("Both")}</button>
-                <button type="button" onClick={() => setCardSideView('front')} className={`px-2 py-0.5 rounded text-[11px] font-medium transition-colors cursor-pointer ${cardSideView === 'front' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs' : 'text-slate-500 dark:text-slate-400'}`}>
+                <button type="button" onClick={() => setCardSideView('front')} className={`px-2 py-0.5 rounded text-[11px] font-medium transition-colors cursor-pointer ${cardSideView === 'front' ? 'bg-surface text-fg shadow-xs' : 'text-fg-muted hover:text-fg'}`}>
                   {t("Front")}</button>
-                <button type="button" onClick={() => setCardSideView('back')} className={`px-2 py-0.5 rounded text-[11px] font-medium transition-colors cursor-pointer ${cardSideView === 'back' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs' : 'text-slate-500 dark:text-slate-400'}`}>
+                <button type="button" onClick={() => setCardSideView('back')} className={`px-2 py-0.5 rounded text-[11px] font-medium transition-colors cursor-pointer ${cardSideView === 'back' ? 'bg-surface text-fg shadow-xs' : 'text-fg-muted hover:text-fg'}`}>
                   {t("Back")}</button>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-4 p-4 bg-slate-50 dark:bg-slate-950/60 rounded-md w-full overflow-x-auto border border-slate-100 dark:border-slate-800">
+            <div className="flex flex-wrap items-center justify-center gap-4 p-4 bg-bg-subtle rounded-md w-full overflow-x-auto border border-border">
               {(cardSideView === 'both' || cardSideView === 'front') && (<div className="flex flex-col items-center gap-1.5">
-                  <span className="text-[10px] font-medium uppercase tracking-wider text-slate-400">{t("Card Front")}</span>
-                  <div ref={cardFrontRef} className="rounded overflow-hidden shadow-xs bg-white border border-slate-200 dark:border-slate-700">
-                    {template ? (<DocumentTemplateRenderer template={template} side="front" replacements={cardReplacements}/>) : (<div className="w-full h-full flex items-center justify-center p-4 text-center text-xs text-slate-400" style={{ width: cardWidth, height: cardHeight }}>
+                  <span className="text-[10px] font-medium uppercase tracking-wider text-fg-subtle">{t("Card Front")}</span>
+                  <div ref={cardFrontRef} className="rounded overflow-hidden shadow-xs bg-light text-dark border border-border">
+                    {template ? (<DocumentTemplateRenderer template={template} side="front" replacements={cardReplacements}/>) : (<div className="w-full h-full flex items-center justify-center p-4 text-center text-xs text-fg-subtle" style={{ width: cardWidth, height: cardHeight }}>
                         {t("Default ID Card Layout")}</div>)}
                   </div>
                 </div>)}
 
               {(cardSideView === 'both' || cardSideView === 'back') && template && (<div className="flex flex-col items-center gap-1.5">
-                  <span className="text-[10px] font-medium uppercase tracking-wider text-slate-400">{t("Card Back")}</span>
-                  <div ref={cardBackRef} className="rounded overflow-hidden shadow-xs bg-white border border-slate-200 dark:border-slate-700">
+                  <span className="text-[10px] font-medium uppercase tracking-wider text-fg-subtle">{t("Card Back")}</span>
+                  <div ref={cardBackRef} className="rounded overflow-hidden shadow-xs bg-light text-dark border border-border">
                     <DocumentTemplateRenderer template={template} side="back" replacements={cardReplacements}/>
                   </div>
                 </div>)}
             </div>
           </div>
 
-          <div className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 sm:p-5 space-y-3">
+          <div className="lg:col-span-5 magic-card p-4 sm:p-5 space-y-3">
             <div>
-              <h3 className="text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider">
+              <h3 className="text-xs font-semibold text-fg uppercase tracking-wider">
                 {t("Identity Record Specifications")}</h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">{t("Certified institutional enrollment record")}</p>
+              <p className="text-xs text-fg-muted">{t("Certified institutional enrollment record")}</p>
             </div>
 
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                  <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                    <td className="py-2.5 px-3 text-slate-500 dark:text-slate-400 w-36">{t("Serial Number")}</td>
-                    <td className="py-2.5 px-3 font-mono font-medium text-slate-900 dark:text-white">{cardNumber}</td>
+                <tbody className="divide-y divide-border">
+                  <tr className="hover:bg-surface-hover">
+                    <td className="py-2.5 px-3 text-fg-muted w-36">{t("Serial Number")}</td>
+                    <td className="py-2.5 px-3 font-mono tabular-nums font-medium text-fg">{cardNumber}</td>
                   </tr>
-                  <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                    <td className="py-2.5 px-3 text-slate-500 dark:text-slate-400">{t("Student Name")}</td>
-                    <td className="py-2.5 px-3 font-medium text-slate-900 dark:text-white">{student.name}</td>
+                  <tr className="hover:bg-surface-hover">
+                    <td className="py-2.5 px-3 text-fg-muted">{t("Student Name")}</td>
+                    <td className="py-2.5 px-3 font-medium text-fg">{student.name}</td>
                   </tr>
-                  <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                    <td className="py-2.5 px-3 text-slate-500 dark:text-slate-400">{t("Registration")}</td>
-                    <td className="py-2.5 px-3 font-mono font-medium text-slate-800 dark:text-slate-200">{student.registration_number || student.registration_no}</td>
+                  <tr className="hover:bg-surface-hover">
+                    <td className="py-2.5 px-3 text-fg-muted">{t("Registration")}</td>
+                    <td className="py-2.5 px-3 font-mono tabular-nums font-medium text-fg">{student.registration_number || student.registration_no}</td>
                   </tr>
-                  <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                    <td className="py-2.5 px-3 text-slate-500 dark:text-slate-400">{t("Class & Section")}</td>
-                    <td className="py-2.5 px-3 font-medium text-slate-800 dark:text-slate-200">{student.class_name} {student.section_name ? `(${student.section_name})` : ''}</td>
+                  <tr className="hover:bg-surface-hover">
+                    <td className="py-2.5 px-3 text-fg-muted">{t("Class & Section")}</td>
+                    <td className="py-2.5 px-3 font-medium text-fg">{student.class_name} {student.section_name ? `(${student.section_name})` : ''}</td>
                   </tr>
-                  <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                    <td className="py-2.5 px-3 text-slate-500 dark:text-slate-400">{t("Roll Number")}</td>
-                    <td className="py-2.5 px-3 font-medium text-slate-800 dark:text-slate-200">{student.roll || student.roll_no || 'N/A'}</td>
+                  <tr className="hover:bg-surface-hover">
+                    <td className="py-2.5 px-3 text-fg-muted">{t("Roll Number")}</td>
+                    <td className="py-2.5 px-3 font-medium text-fg tabular-nums">{student.roll || student.roll_no || 'N/A'}</td>
                   </tr>
-                  <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                    <td className="py-2.5 px-3 text-slate-500 dark:text-slate-400">{t("Blood Group")}</td>
+                  <tr className="hover:bg-surface-hover">
+                    <td className="py-2.5 px-3 text-fg-muted">{t("Blood Group")}</td>
                     <td className="py-2.5 px-3 font-medium text-secondary">{student.blood_group || 'Not Specified'}</td>
                   </tr>
-                  <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                    <td className="py-2.5 px-3 text-slate-500 dark:text-slate-400">{t("Issue Date")}</td>
-                    <td className="py-2.5 px-3 text-slate-700 dark:text-slate-300 font-mono">{issueDateFormatted}</td>
+                  <tr className="hover:bg-surface-hover">
+                    <td className="py-2.5 px-3 text-fg-muted">{t("Issue Date")}</td>
+                    <td className="py-2.5 px-3 text-fg-muted font-mono tabular-nums">{issueDateFormatted}</td>
                   </tr>
-                  <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                    <td className="py-2.5 px-3 text-slate-500 dark:text-slate-400">{t("Expiration Date")}</td>
-                    <td className="py-2.5 px-3 text-slate-700 dark:text-slate-300 font-mono">{expiryDateFormatted}</td>
+                  <tr className="hover:bg-surface-hover">
+                    <td className="py-2.5 px-3 text-fg-muted">{t("Expiration Date")}</td>
+                    <td className="py-2.5 px-3 text-fg-muted font-mono tabular-nums">{expiryDateFormatted}</td>
                   </tr>
-                  <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                    <td className="py-2.5 px-3 text-slate-500 dark:text-slate-400">{t("Card Status")}</td>
+                  <tr className="hover:bg-surface-hover">
+                    <td className="py-2.5 px-3 text-fg-muted">{t("Card Status")}</td>
                     <td className="py-2.5 px-3">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/30">
+                      <span className="magic-pill-secondary text-[10px] font-semibold uppercase tracking-wider">
                         {t("Verified & Active")}</span>
                     </td>
                   </tr>
@@ -232,9 +232,9 @@ export default function StudentIDCardPage() {
               </table>
             </div>
           </div>
-        </div>) : (<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-10 text-center space-y-2">
-          <h3 className="font-semibold text-slate-900 dark:text-white text-sm">{t("Student ID Card Not Issued Yet")}</h3>
-          <p className="text-slate-500 dark:text-slate-400 text-xs max-w-sm mx-auto">
+        </div>) : (<div className="w-full magic-card p-10 text-center space-y-2">
+          <h3 className="font-semibold text-fg text-sm">{t("Student ID Card Not Issued Yet")}</h3>
+          <p className="text-fg-muted text-xs max-w-sm mx-auto">
             {t("Your official student identity card has not been registered by the administration office yet. Please verify your admission profile with the registrar.")}</p>
         </div>)}
     </div>);

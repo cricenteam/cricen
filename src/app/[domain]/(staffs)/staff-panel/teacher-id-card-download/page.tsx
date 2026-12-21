@@ -38,8 +38,8 @@ export default function TeacherIdCardDownloadPage() {
         async function initData() {
             try {
                 const [tplRes, teacherRes] = await Promise.all([
-                    fetch(getApiEndpoint('staff/panel/templates?category=teacher_id_card')),
-                    fetch(getApiEndpoint('staff/panel/teacher'))
+                    fetch(getApiEndpoint('staff-panel/templates?category=teacher_id_card')),
+                    fetch(getApiEndpoint('staff-panel/teacher'))
                 ]);
                 const tplData = await tplRes.json();
                 const data = await teacherRes.json();
@@ -73,7 +73,7 @@ export default function TeacherIdCardDownloadPage() {
             const params = new URLSearchParams();
             if (archiveSearch.trim()) params.set('search', archiveSearch.trim());
             if (archiveStatus !== 'all') params.set('status', archiveStatus);
-            const res = await fetch(getApiEndpoint(`staff/panel/teacher-ids?${params.toString()}`));
+            const res = await fetch(getApiEndpoint(`staff-panel/teacher-ids?${params.toString()}`));
             const data = await res.json();
             if (res.ok && data.success) {
                 setIssuedCards(data.payload?.id_cards || []);
@@ -121,7 +121,7 @@ export default function TeacherIdCardDownloadPage() {
         setIsSaving(true);
         toast.loading(`Issuing and recording ${selectedIds.length} faculty cards...`, { id: 'save-faculty-ids' });
         try {
-            const res = await fetch(getApiEndpoint('staff/panel/teacher-ids'), {
+            const res = await fetch(getApiEndpoint('staff-panel/teacher-ids'), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -262,7 +262,7 @@ export default function TeacherIdCardDownloadPage() {
         if (!cardToDelete) return;
         try {
             setDeletingCard(true);
-            const res = await fetch(getApiEndpoint(`staff/panel/teacher-ids?id=${cardToDelete.id}`), {
+            const res = await fetch(getApiEndpoint(`staff-panel/teacher-ids?id=${cardToDelete.id}`), {
                 method: 'DELETE',
             });
             const data = await res.json();
@@ -291,23 +291,23 @@ export default function TeacherIdCardDownloadPage() {
     return (
         <div className="w-full space-y-4">
             {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800 print:hidden">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border print:hidden">
                 <div>
-                    <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">
+                    <h1 className="text-base font-bold text-fg tracking-tight">
                         {__t("Teacher ID Card Generation & Registry")}</h1>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <p className="text-[11px] text-fg-subtle">
                         {__t("Generate faculty identification passes, persist issued records, and export print-ready files.")}</p>
                 </div>
 
                 <div className="flex items-center gap-2 flex-wrap">
-                    <div className="inline-flex rounded border border-slate-200 dark:border-slate-700 p-0.5 bg-slate-50 dark:bg-slate-800 text-xs">
+                    <div className="inline-flex rounded border border-border p-0.5 bg-bg-subtle bg-surface-hover text-xs">
                         <button
                             type="button"
                             onClick={() => setActiveTab('generate')}
                             className={`px-3 py-1 rounded font-medium transition cursor-pointer ${
                                 activeTab === 'generate'
-                                    ? 'bg-primary text-white shadow-2xs'
-                                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                                    ? 'bg-primary text-light'
+                                    : 'text-fg-muted text-fg-subtle hover:text-fg'
                             }`}
                         >
                             {__t("Generate Cards")}</button>
@@ -316,8 +316,8 @@ export default function TeacherIdCardDownloadPage() {
                             onClick={() => setActiveTab('archive')}
                             className={`px-3 py-1 rounded font-medium transition cursor-pointer flex items-center gap-1.5 ${
                                 activeTab === 'archive'
-                                    ? 'bg-primary text-white shadow-2xs'
-                                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                                    ? 'bg-primary text-light'
+                                    : 'text-fg-muted text-fg-subtle hover:text-fg'
                             }`}
                         >
                             <FiList /> {__t("Issued Registry")}</button>
@@ -325,7 +325,7 @@ export default function TeacherIdCardDownloadPage() {
 
                     <Link
                         href={tenantUrl('/staff-panel/teacher-id-card-templates')}
-                        className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 transition-colors"
+                        className="px-3 py-1.5 rounded border border-border hover:bg-bg-subtle hover:bg-surface-hover text-xs font-medium text-fg-muted transition-colors"
                     >
                         {__t("Change Template")}</Link>
                 </div>
@@ -333,13 +333,13 @@ export default function TeacherIdCardDownloadPage() {
 
             {activeTab === 'archive' ? (
                 <div className="space-y-4">
-                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="bg-surface border border-border rounded p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="flex items-center gap-2">
-                            <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">{__t("Status")}{":"}</span>
+                            <span className="text-xs font-semibold text-fg">{__t("Status")}{":"}</span>
                             <select
                                 value={archiveStatus}
                                 onChange={(e) => setArchiveStatus(e.target.value)}
-                                className="text-xs px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-hidden focus:ring-1 focus:ring-primary"
+                                className="text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary"
                             >
                                 <option value="all">{__t("All")}</option>
                                 <option value="active">{__t("Active")}</option>
@@ -357,14 +357,14 @@ export default function TeacherIdCardDownloadPage() {
                                     aria-label={__t("Search by Card #, Teacher name")}
                                     value={archiveSearch}
                                     onChange={(e) => setArchiveSearch(e.target.value)}
-                                    className="w-full text-xs pl-8 pr-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary"
+                                    className="w-full text-xs pl-8 pr-3 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary"
                                 />
-                                <FiSearch className="absolute left-2.5 top-2 text-slate-400 text-xs" />
+                                <FiSearch className="absolute left-2.5 top-2 text-fg-subtle text-xs" />
                             </div>
                             <button
                                 type="button"
                                 onClick={fetchIssuedArchive}
-                                className="p-2 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer"
+                                className="p-2 rounded border border-border hover:bg-bg-subtle hover:bg-surface-hover text-fg-muted cursor-pointer"
                                 title={__t("Refresh Registry")}
                             >
                                 <FiRefreshCw className={loadingArchive ? 'animate-spin' : ''} />
@@ -372,18 +372,18 @@ export default function TeacherIdCardDownloadPage() {
                         </div>
                     </div>
 
-                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded shadow-2xs overflow-hidden">
+                    <div className="bg-surface border border-border rounded overflow-hidden">
                         {loadingArchive ? (
                             <div className="py-12 flex items-center justify-center">
                                 <div className="loader loader-sm" />
                             </div>
                         ) : issuedCards.length === 0 ? (
-                            <div className="p-12 text-center text-xs text-slate-400">
+                            <div className="p-12 text-center text-xs text-fg-subtle">
                                 {__t("No issued faculty ID cards found.")}</div>
                         ) : (
                             <div className="overflow-x-auto">
-                                <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
-                                    <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 tracking-wider border-b border-slate-200 dark:border-slate-800">
+                                <table className="w-full text-left text-xs text-fg-muted">
+                                    <thead className="bg-bg-subtle bg-surface-hover text-[10px] uppercase font-semibold text-fg-subtle tracking-wider border-b border-border">
                                         <tr>
                                             <th className="px-3.5 py-2.5">{__t("Card Number")}</th>
                                             <th className="px-3.5 py-2.5">{__t("Faculty Member")}</th>
@@ -393,26 +393,26 @@ export default function TeacherIdCardDownloadPage() {
                                             <th className="px-3.5 py-2.5 text-right">{__t("Actions")}</th>
                                         </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                                    <tbody className="divide-y divide-border">
                                         {issuedCards.map((card) => (
-                                            <tr key={card.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                                                <td className="px-3.5 py-2.5 font-mono font-medium text-slate-900 dark:text-white">
+                                            <tr key={card.id} className="hover:bg-bg-subtle hover:bg-surface-hover">
+                                                <td className="px-3.5 py-2.5 font-mono font-medium text-fg">
                                                     {card.card_number}
                                                 </td>
                                                 <td className="px-3.5 py-2.5">
-                                                    <div className="font-medium text-slate-900 dark:text-white">
+                                                    <div className="font-medium text-fg">
                                                         {card.teacher_name}
                                                     </div>
-                                                    <div className="text-[10px] text-slate-400 font-mono">
+                                                    <div className="text-[10px] text-fg-subtle font-mono">
                                                         {__t("ID")}{":"}{' '}{card.employee_id} {"| "}{__t("Phone")}{":"}{' '}{card.phone || '—'}
                                                     </div>
                                                 </td>
-                                                <td className="px-3.5 py-2.5 text-slate-600 dark:text-slate-400">
+                                                <td className="px-3.5 py-2.5 text-fg-muted text-fg-subtle">
                                                     <div>{card.designation_name || 'Faculty Member'}</div>
                                                 </td>
                                                 <td className="px-3.5 py-2.5 text-[11px] font-mono">
                                                     <div>{__t("Issued")}{":"}{' '}{card.issue_date}</div>
-                                                    <div className="text-slate-400">{__t("Valid")}{":"}{' '}{card.valid_upto || card.expiry_date}</div>
+                                                    <div className="text-fg-subtle">{__t("Valid")}{":"}{' '}{card.valid_upto || card.expiry_date}</div>
                                                 </td>
                                                 <td className="px-3.5 py-2.5">
                                                     <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold ${
@@ -428,7 +428,7 @@ export default function TeacherIdCardDownloadPage() {
                                                         <button
                                                             type="button"
                                                             onClick={() => setCardToDelete(card)}
-                                                            className="p-1 rounded text-slate-400 hover:text-primary cursor-pointer"
+                                                            className="p-1 rounded text-fg-subtle hover:text-primary cursor-pointer"
                                                             title={__t("Delete Card Record")}
                                                         >
                                                             <FiTrash2 />
@@ -445,7 +445,7 @@ export default function TeacherIdCardDownloadPage() {
                 </div>
             ) : (
                 <div className="space-y-4">
-                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-4 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 print:hidden">
+                    <div className="bg-surface border border-border rounded p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 print:hidden">
                         <div className="flex items-center gap-2">
                             <input
                                 type="text"
@@ -453,21 +453,21 @@ export default function TeacherIdCardDownloadPage() {
                                 aria-label={__t("Search faculty")}
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
-                                className="text-xs px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white w-48 sm:w-64 focus:outline-hidden focus:ring-1 focus:ring-primary"
+                                className="text-xs px-3 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg w-48 sm:w-64 focus:outline-hidden focus:ring-1 focus:ring-primary"
                             />
-                            <span className="text-xs text-slate-500 font-medium">
+                            <span className="text-xs text-fg-subtle font-medium">
                                 ({selectedIds.length} {__t("of")}{' '}{filteredTeachers.length} {__t("selected")}{")"}</span>
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2">
-                            <div className="inline-flex rounded border border-slate-200 dark:border-slate-700 p-0.5 bg-slate-50 dark:bg-slate-800 text-xs">
+                            <div className="inline-flex rounded border border-border p-0.5 bg-bg-subtle bg-surface-hover text-xs">
                                 <button
                                     type="button"
                                     onClick={() => setCardSideView('both')}
                                     className={`px-2.5 py-1 rounded font-medium transition cursor-pointer ${
                                         cardSideView === 'both'
-                                            ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs'
-                                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                                            ? 'bg-surface text-fg'
+                                            : 'text-fg-muted text-fg-subtle hover:text-fg'
                                     }`}
                                 >
                                     {__t("Both Sides")}</button>
@@ -476,8 +476,8 @@ export default function TeacherIdCardDownloadPage() {
                                     onClick={() => setCardSideView('front')}
                                     className={`px-2.5 py-1 rounded font-medium transition cursor-pointer ${
                                         cardSideView === 'front'
-                                            ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs'
-                                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                                            ? 'bg-surface text-fg'
+                                            : 'text-fg-muted text-fg-subtle hover:text-fg'
                                     }`}
                                 >
                                     {__t("Front Only")}</button>
@@ -486,8 +486,8 @@ export default function TeacherIdCardDownloadPage() {
                                     onClick={() => setCardSideView('back')}
                                     className={`px-2.5 py-1 rounded font-medium transition cursor-pointer ${
                                         cardSideView === 'back'
-                                            ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs'
-                                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                                            ? 'bg-surface text-fg'
+                                            : 'text-fg-muted text-fg-subtle hover:text-fg'
                                     }`}
                                 >
                                     {__t("Back Only")}</button>
@@ -496,7 +496,7 @@ export default function TeacherIdCardDownloadPage() {
                             <button
                                 type="button"
                                 onClick={toggleSelectAll}
-                                className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium cursor-pointer"
+                                className="px-3 py-1.5 rounded border border-border hover:bg-bg-subtle hover:bg-surface-hover text-xs font-medium cursor-pointer"
                             >
                                 {selectedIds.length === filteredTeachers.length ? 'Deselect All' : 'Select All'}
                             </button>
@@ -506,7 +506,7 @@ export default function TeacherIdCardDownloadPage() {
                                     type="button"
                                     onClick={handleIssueAndSave}
                                     disabled={selectedIds.length === 0 || isSaving}
-                                    className="px-3 py-1.5 rounded bg-secondary hover:bg-secondary/90 text-white text-xs font-semibold shadow-xs cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
+                                    className="px-3 py-1.5 rounded bg-secondary hover:bg-secondary/90 text-light text-xs font-semibold cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
                                 >
                                     <FiSave /> {isSaving ? 'Issuing...' : `Issue & Save (${selectedIds.length})`}
                                 </button>
@@ -516,7 +516,7 @@ export default function TeacherIdCardDownloadPage() {
                                 type="button"
                                 onClick={handleBatchPdfDownload}
                                 disabled={selectedIds.length === 0 || isExporting}
-                                className="px-3 py-1.5 bg-primary hover:bg-primary/90 text-white rounded text-xs font-semibold shadow-xs cursor-pointer disabled:opacity-50"
+                                className="px-3 py-1.5 bg-primary hover:bg-primary/90 text-light rounded text-xs font-semibold cursor-pointer disabled:opacity-50"
                             >
                                 {isExporting ? 'Generating PDF...' : `Download Batch PDF (${selectedIds.length})`}
                             </button>
@@ -535,7 +535,7 @@ export default function TeacherIdCardDownloadPage() {
                                         className={`px-2.5 py-1 rounded text-[11px] font-medium border transition cursor-pointer ${
                                             isChecked
                                                 ? 'bg-primary/10 text-primary border-primary/30'
-                                                : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800'
+                                                : 'bg-surface text-fg-muted text-fg-subtle border-border'
                                         }`}
                                     >
                                         {t.name}
@@ -546,30 +546,30 @@ export default function TeacherIdCardDownloadPage() {
                     )}
 
                     {selectedTeachers.length === 0 ? (
-                        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-12 text-center text-xs text-slate-500">
+                        <div className="bg-surface border border-border rounded p-12 text-center text-xs text-fg-subtle">
                             {__t("No faculty selected or matching your search.")}</div>
                     ) : (
-                        <div className={`grid grid-cols-1 ${cardSideView === 'both' ? 'md:grid-cols-2 xl:grid-cols-2' : 'sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4'} gap-4 print:grid-cols-2`}>
+                        <div className={`grid grid-cols-1 ${cardSideView === 'both' ? 'md:grid-cols-2 xl:grid-cols-2' : 'sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4'}gap-4 print:grid-cols-2`}>
                             {selectedTeachers.map((t) => {
                                 const cardData = compileTeacherCard(t);
                                 const cardWidth = activeTemplate ? `${activeTemplate.dimension_width * 3.7795}px` : '325px';
                                 const cardHeight = activeTemplate ? `${activeTemplate.dimension_height * 3.7795}px` : '204px';
                                 return (
-                                    <div key={t.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3 flex flex-col justify-between shadow-2xs gap-3 print:border-none print:shadow-none">
-                                        <div className={`flex flex-wrap justify-center items-center gap-3 overflow-hidden bg-slate-50 dark:bg-slate-950 p-3 rounded ${cardSideView === 'both' ? 'sm:flex-row' : ''}`}>
+                                    <div key={t.id} className="bg-surface border border-border rounded p-3 flex flex-col justify-between gap-3 print:border-none print:shadow-none">
+                                        <div className={`flex flex-wrap justify-center items-center gap-3 overflow-hidden bg-bg-subtle bg-surface p-3 rounded ${cardSideView === 'both' ? 'sm:flex-row' : ''}`}>
                                             {cardData ? (
                                                 <>
                                                     {(cardSideView === 'both' || cardSideView === 'front') && (
                                                         <div className="flex flex-col items-center gap-1.5">
                                                             {cardSideView === 'both' && (
-                                                                <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">
+                                                                <span className="text-[10px] uppercase font-bold tracking-wider text-fg-subtle">
                                                                     {__t("Front Side")}</span>
                                                             )}
                                                             <div
                                                                 ref={(el) => {
                                                                     cardFrontRefs.current[t.id] = el;
                                                                 }}
-                                                                className="rounded overflow-hidden shadow-xs bg-white text-slate-900 border border-slate-200 dark:border-slate-800"
+                                                                className="rounded overflow-hidden bg-surface text-fg border border-border"
                                                                 style={{ width: cardWidth, height: cardHeight, maxWidth: '100%' }}
                                                             >
                                                                 <DocumentTemplateRenderer template={activeTemplate} side="front" replacements={cardData.replacements} className="w-full h-full" />
@@ -580,14 +580,14 @@ export default function TeacherIdCardDownloadPage() {
                                                     {(cardSideView === 'both' || cardSideView === 'back') && (
                                                         <div className="flex flex-col items-center gap-1.5">
                                                             {cardSideView === 'both' && (
-                                                                <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">
+                                                                <span className="text-[10px] uppercase font-bold tracking-wider text-fg-subtle">
                                                                     {__t("Back Side")}</span>
                                                             )}
                                                             <div
                                                                 ref={(el) => {
                                                                     cardBackRefs.current[t.id] = el;
                                                                 }}
-                                                                className="rounded overflow-hidden shadow-xs bg-white text-slate-900 border border-slate-200 dark:border-slate-800"
+                                                                className="rounded overflow-hidden bg-surface text-fg border border-border"
                                                                 style={{ width: cardWidth, height: cardHeight, maxWidth: '100%' }}
                                                             >
                                                                 <DocumentTemplateRenderer template={activeTemplate} side="back" replacements={cardData.replacements} className="w-full h-full" />
@@ -602,15 +602,15 @@ export default function TeacherIdCardDownloadPage() {
                                             )}
                                         </div>
 
-                                        <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs print:hidden">
-                                            <span className="font-medium text-slate-900 dark:text-white truncate max-w-[140px]" title={t.name}>
+                                        <div className="pt-2 border-t border-border flex items-center justify-between text-xs print:hidden">
+                                            <span className="font-medium text-fg truncate max-w-[140px]" title={t.name}>
                                                 {t.name}
                                             </span>
                                             <div className="flex items-center gap-1.5">
                                                 <button
                                                     type="button"
                                                     onClick={() => handleDownloadSinglePdf(t)}
-                                                    className="px-2 py-1 rounded text-[11px] font-medium bg-primary text-white hover:bg-primary/90 cursor-pointer"
+                                                    className="px-2 py-1 rounded text-[11px] font-medium bg-primary text-light hover:bg-primary/90 cursor-pointer"
                                                     title={`Download ${cardSideView.toUpperCase()} as PDF`}
                                                 >
                                                     {__t("PDF")}</button>
@@ -625,10 +625,10 @@ export default function TeacherIdCardDownloadPage() {
             )}
 
             {cardToDelete && (
-                <div className="bg-white dark:bg-slate-900 border border-secondary/35 rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+                <div className="bg-surface border border-secondary/35 rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="space-y-0.5">
-                        <h3 className="text-xs font-semibold text-slate-900 dark:text-white">{__t("Confirm Delete Faculty ID Card")}</h3>
-                        <p className="text-xs text-slate-600 dark:text-slate-400">
+                        <h3 className="text-xs font-semibold text-fg">{__t("Confirm Delete Faculty ID Card")}</h3>
+                        <p className="text-xs text-fg-muted text-fg-subtle">
                             {__t("Delete issued ID card #")}{cardToDelete.card_number} {__t("for")}{' '}{cardToDelete.teacher_name}?
                         </p>
                     </div>
@@ -636,14 +636,14 @@ export default function TeacherIdCardDownloadPage() {
                         <button
                             type="button"
                             onClick={() => setCardToDelete(null)}
-                            className="px-3 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                            className="px-3 py-1.5 rounded text-xs border border-border text-fg-muted hover:bg-bg-subtle hover:bg-surface-hover cursor-pointer"
                         >
                             {__t("Cancel")}</button>
                         <button
                             type="button"
                             disabled={deletingCard}
                             onClick={handleDeleteIssuedFacultyCard}
-                            className="px-3 py-1.5 rounded text-xs bg-secondary hover:bg-secondary/90 text-white font-medium disabled:opacity-50 cursor-pointer"
+                            className="px-3 py-1.5 rounded text-xs bg-secondary hover:bg-secondary/90 text-light font-medium disabled:opacity-50 cursor-pointer"
                         >
                             {deletingCard ? 'Deleting...' : 'Confirm Delete'}
                         </button>

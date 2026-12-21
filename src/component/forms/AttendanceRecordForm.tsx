@@ -163,11 +163,11 @@ const AttendanceRecordForm = () => {
     const absentCount = students.filter((s: any) => s.status === 'Absent').length;
     const lateCount = students.filter((s: any) => s.status === 'Late').length;
     return (<div className="flex flex-col gap-8 w-full">
-      <div className="bg-white border border-slate-100 rounded-3xl p-6 flex flex-col md:flex-row items-end gap-4">
+      <div className="bg-surface border border-border rounded-3xl p-6 flex flex-col md:flex-row items-end gap-4">
         <div className="w-full md:w-52 flex flex-col gap-2">
-          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+          <label className="text-[10px] font-bold text-fg-subtle uppercase tracking-wider flex items-center gap-1.5">
             <FiCalendar className="text-xs"/> {t("Step 1 — Pick Date")}</label>
-          <input type="date" value={date} onChange={(e: any) => setDate(e.target.value)} className="w-full p-3 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-semibold text-slate-700 outline-none focus:border-primary transition-colors"/>
+          <input type="date" value={date} onChange={(e: any) => setDate(e.target.value)} className="w-full p-3 bg-bg-subtle border border-border rounded-2xl text-sm font-semibold text-fg-muted outline-none focus:border-primary transition-colors"/>
         </div>
 
         {dayName && (<div className="flex items-center gap-2 px-4 py-3 bg-primary-light border border-primary-light rounded-2xl shrink-0">
@@ -176,9 +176,9 @@ const AttendanceRecordForm = () => {
           </div>)}
 
         <div className="flex-1 w-full flex flex-col gap-2">
-          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+          <label className="text-[10px] font-bold text-fg-subtle uppercase tracking-wider flex items-center gap-1.5">
             <FiClock className="text-xs"/> {t("Step 2 — Select Period")}</label>
-          <select value={selectedSlot ? slotKey(selectedSlot) : ''} onChange={handleSlotChange} disabled={loadingSlots || slots.length === 0} className="w-full p-3 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-semibold text-slate-700 outline-none focus:border-primary transition-colors disabled:opacity-60">
+          <select value={selectedSlot ? slotKey(selectedSlot) : ''} onChange={handleSlotChange} disabled={loadingSlots || slots.length === 0} className="w-full p-3 bg-bg-subtle border border-border rounded-2xl text-sm font-semibold text-fg-muted outline-none focus:border-primary transition-colors disabled:opacity-60">
             <option value="">
               {loadingSlots
             ? 'Loading periods...'
@@ -190,12 +190,12 @@ const AttendanceRecordForm = () => {
                 {slotLabel(slot)}
               </option>))}
           </select>
-          {slotsError && !loadingSlots && (<p className="text-[11px] text-rose-500 font-semibold flex items-center gap-1">
+          {slotsError && !loadingSlots && (<p className="text-[11px] text-primary font-semibold flex items-center gap-1">
               <FiInfo className="text-xs"/> {slotsError}
             </p>)}
         </div>
 
-        <button onClick={handleLoadSheet} disabled={!selectedSlot || loadingStudents} className="flex items-center justify-center gap-2 px-6 py-3 bg-primary hover:bg-primary-dark text-secondary disabled:bg-slate-100 disabled:text-slate-400 rounded-2xl text-sm font-bold shadow-md transition-all cursor-pointer whitespace-nowrap min-w-[120px]">
+        <button onClick={handleLoadSheet} disabled={!selectedSlot || loadingStudents} className="flex items-center justify-center gap-2 px-6 py-3 bg-primary hover:bg-primary-dark text-secondary disabled:bg-surface-muted disabled:text-fg-subtle rounded-2xl text-sm font-bold transition-all cursor-pointer whitespace-nowrap min-w-[120px]">
           {loadingStudents ? (<div className="loader loader-sm"/>) : (<>
               <FiRefreshCw className="text-sm"/>
               <span>{t("Load Sheet")}</span>
@@ -207,14 +207,14 @@ const AttendanceRecordForm = () => {
           <span className="px-3 py-1.5 bg-primary-light text-primary text-[11px] font-bold rounded-xl border border-primary-light">
             📚 {selectedSlot.subject_name} ({selectedSlot.subject_code})
           </span>
-          <span className="px-3 py-1.5 bg-slate-50 text-slate-600 text-[11px] font-bold rounded-xl border border-slate-100">
+          <span className="px-3 py-1.5 bg-bg-subtle text-fg-muted text-[11px] font-bold rounded-xl border border-border">
             {t("🏫 Class")}{' '}{selectedSlot.class_name}
             {selectedSlot.section_name ? `, Sec ${selectedSlot.section_name}` : ''}
           </span>
-          <span className="px-3 py-1.5 bg-slate-50 text-slate-600 text-[11px] font-bold rounded-xl border border-slate-100">
+          <span className="px-3 py-1.5 bg-bg-subtle text-fg-muted text-[11px] font-bold rounded-xl border border-border">
             ⏱ {selectedSlot.period_name} · {selectedSlot.period_start_time} – {selectedSlot.period_end_time}
           </span>
-          <span className="px-3 py-1.5 bg-slate-50 text-slate-600 text-[11px] font-bold rounded-xl border border-slate-100">
+          <span className="px-3 py-1.5 bg-bg-subtle text-fg-muted text-[11px] font-bold rounded-xl border border-border">
             📅 {date} ({dayName})
           </span>
         </div>)}
@@ -224,48 +224,48 @@ const AttendanceRecordForm = () => {
           <div className="flex flex-col gap-0.5">
             <span className="text-sm font-bold text-primary">{saveResult.message}</span>
             {saveResult.data?.errors?.length > 0 && (<ul className="mt-1 flex flex-col gap-0.5">
-                {saveResult.data.errors.map((e: any, i: any) => (<li key={i} className="text-xs text-amber-700 font-semibold">⚠ {e}</li>))}
+                {saveResult.data.errors.map((e: any, i: any) => (<li key={i} className="text-xs text-secondary font-semibold">⚠ {e}</li>))}
               </ul>)}
           </div>
         </div>)}
 
-      {students.length === 0 ? (<div className="bg-white border border-slate-100 rounded-3xl p-12 text-center flex flex-col items-center justify-center min-h-[260px]">
-          <div className="p-4 bg-slate-50 border border-slate-100 rounded-2xl text-slate-400 mb-4">
+      {students.length === 0 ? (<div className="bg-surface border border-border rounded-3xl p-12 text-center flex flex-col items-center justify-center min-h-[260px]">
+          <div className="p-4 bg-bg-subtle border border-border rounded-2xl text-fg-subtle mb-4">
             <FiLayers className="text-3xl"/>
           </div>
-          <h3 className="font-bold text-slate-800 text-base mb-1">{t("No Attendance Sheet Loaded")}</h3>
-          <p className="text-slate-400 text-xs font-medium max-w-xs">
+          <h3 className="font-bold text-fg text-base mb-1">{t("No Attendance Sheet Loaded")}</h3>
+          <p className="text-fg-subtle text-xs font-medium max-w-xs">
             {t("Select a date and one of your scheduled period slots, then click")}{' '}
             <span className="font-bold text-primary">{t("Load Sheet")}</span> to start marking attendance.
           </p>
-        </div>) : (<div className="bg-white border border-slate-100 rounded-3xl p-6 md:p-8 flex flex-col gap-6">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-4 gap-4 flex-wrap">
+        </div>) : (<div className="bg-surface border border-border rounded-3xl p-6 md:p-8 flex flex-col gap-6">
+          <div className="flex items-center justify-between border-b border-border pb-4 gap-4 flex-wrap">
             <div>
-              <h2 className="text-base font-bold text-slate-800">
+              <h2 className="text-base font-bold text-fg">
                 {t("Roll Call")}{" —"}{' '}{students.length} {t("Students")}</h2>
               <div className="flex gap-2 mt-1.5 flex-wrap">
                 <span className="text-[11px] font-bold px-2.5 py-1 bg-primary-light text-primary rounded-lg border border-primary-light">
                   {t("✓ Present")}{":"}{' '}{presentCount}
                 </span>
-                <span className="text-[11px] font-bold px-2.5 py-1 bg-rose-50 text-rose-600 rounded-lg border border-rose-100">
+                <span className="text-[11px] font-bold px-2.5 py-1 bg-primary-soft text-primary rounded-lg border border-primary-border">
                   {t("✗ Absent")}{":"}{' '}{absentCount}
                 </span>
-                <span className="text-[11px] font-bold px-2.5 py-1 bg-amber-50 text-amber-600 rounded-lg border border-amber-100">
+                <span className="text-[11px] font-bold px-2.5 py-1 bg-secondary-soft text-secondary rounded-lg border border-secondary-border">
                   {t("⧗ Late")}{":"}{' '}{lateCount}
                 </span>
               </div>
             </div>
 
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{t("Mark all")}{":"}</span>
+              <span className="text-[10px] font-bold text-fg-subtle uppercase tracking-wider">{t("Mark all")}{":"}</span>
               {['Present', 'Absent', 'Late'].map((s: any) => (<button key={s} onClick={() => markAll(s)} className={`px-3 py-1.5 border rounded-xl text-xs font-bold transition-all cursor-pointer ${s === 'Present'
                     ? 'border-primary-light text-primary hover:bg-primary-light'
                     : s === 'Absent'
-                        ? 'border-rose-200 text-rose-600 hover:bg-rose-50'
-                        : 'border-amber-200 text-amber-600 hover:bg-amber-50'}`}>
+                        ? 'border-primary-border text-primary hover:bg-primary-soft'
+                        : 'border-secondary-border text-secondary hover:bg-secondary-soft'}`}>
                   {s}
                 </button>))}
-              <button onClick={handleSaveAttendance} disabled={saving} className="flex items-center gap-1.5 px-5 py-2.5 bg-primary hover:bg-primary-dark disabled:bg-slate-100 text-secondary disabled:text-slate-400 rounded-2xl text-xs font-bold transition-all shadow-md cursor-pointer">
+              <button onClick={handleSaveAttendance} disabled={saving} className="flex items-center gap-1.5 px-5 py-2.5 bg-primary hover:bg-primary-dark disabled:bg-surface-muted text-secondary disabled:text-fg-subtle rounded-2xl text-xs font-bold transition-all cursor-pointer">
                 <FiSave className="text-sm"/>
                 <span>{saving ? 'Saving...' : 'Save Attendance'}</span>
               </button>
@@ -275,19 +275,19 @@ const AttendanceRecordForm = () => {
           <div className="overflow-x-auto w-full">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-100">
-                  <th className="pb-3 text-xs font-bold text-slate-400 uppercase tracking-widest w-10">#</th>
-                  <th className="pb-3 text-xs font-bold text-slate-400 uppercase tracking-widest">{t("Student")}</th>
-                  <th className="pb-3 text-xs font-bold text-slate-400 uppercase tracking-widest text-center">{t("Status")}</th>
-                  <th className="pb-3 text-xs font-bold text-slate-400 uppercase tracking-widest">{t("Remarks")}</th>
+                <tr className="border-b border-border">
+                  <th className="pb-3 text-xs font-bold text-fg-subtle uppercase tracking-widest w-10">#</th>
+                  <th className="pb-3 text-xs font-bold text-fg-subtle uppercase tracking-widest">{t("Student")}</th>
+                  <th className="pb-3 text-xs font-bold text-fg-subtle uppercase tracking-widest text-center">{t("Status")}</th>
+                  <th className="pb-3 text-xs font-bold text-fg-subtle uppercase tracking-widest">{t("Remarks")}</th>
                 </tr>
               </thead>
               <tbody>
-                {students.map((student: any, index: any) => (<tr key={student.student_id} className="border-b border-slate-50 hover:bg-slate-50/40 transition-colors group">
-                    <td className="py-3.5 text-xs text-slate-400 font-bold">{index + 1}</td>
+                {students.map((student: any, index: any) => (<tr key={student.student_id} className="border-b border-border hover:bg-bg-subtle transition-colors group">
+                    <td className="py-3.5 text-xs text-fg-subtle font-bold">{index + 1}</td>
                     <td className="py-3.5">
-                      <p className="text-sm font-bold text-slate-800">{student.student_name}</p>
-                      <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">
+                      <p className="text-sm font-bold text-fg">{student.student_name}</p>
+                      <span className="text-[10px] text-fg-subtle font-bold uppercase tracking-wider">
                         {t("Reg")}{":"}{' '}{student.registration_number}
                       </span>
                     </td>
@@ -295,16 +295,16 @@ const AttendanceRecordForm = () => {
                       <div className="flex items-center justify-center gap-1.5">
                         {['Present', 'Absent', 'Late'].map((status: any) => {
                     const isSelected = student.status === status;
-                    let theme = 'border-slate-200 text-slate-500 hover:border-slate-300 hover:bg-slate-50';
+                    let theme = 'border-border text-fg-subtle hover:border-border-hover hover:bg-bg-subtle';
                     if (isSelected) {
                         if (status === 'Present')
                             theme =
                                 'bg-primary border-primary text-secondary shadow-xs';
                         if (status === 'Absent')
-                            theme = 'bg-rose-600 border-rose-600 text-white shadow-xs';
+                            theme = 'bg-primary border-primary text-light';
                         if (status === 'Late')
                             theme =
-                                'bg-amber-500 border-amber-500 text-white shadow-xs';
+                                'bg-secondary border-secondary-border text-light';
                     }
                     return (<button key={status} onClick={() => handleStatusChange(student.student_id, status)} className={`px-3 py-1.5 border rounded-xl text-xs font-bold transition-all cursor-pointer ${theme}`}>
                               {status}
@@ -313,15 +313,15 @@ const AttendanceRecordForm = () => {
                       </div>
                     </td>
                     <td className="py-3.5 pr-2">
-                      <input type="text" value={student.remarks || ''} onChange={(e: any) => handleRemarksChange(student.student_id, e.target.value)} className="w-full p-2 bg-slate-50 border border-slate-100 rounded-xl text-xs font-semibold text-slate-700 outline-none focus:border-primary transition-colors"/>
+                      <input type="text" value={student.remarks || ''} onChange={(e: any) => handleRemarksChange(student.student_id, e.target.value)} className="w-full p-2 bg-bg-subtle border border-border rounded-xl text-xs font-semibold text-fg-muted outline-none focus:border-primary transition-colors"/>
                     </td>
                   </tr>))}
               </tbody>
             </table>
           </div>
 
-          <div className="flex justify-end pt-2 border-t border-slate-100">
-            <button onClick={handleSaveAttendance} disabled={saving} className="flex items-center gap-2 px-6 py-3 bg-primary hover:bg-primary-dark disabled:bg-slate-100 text-secondary disabled:text-slate-400 rounded-2xl text-sm font-bold transition-all shadow-md cursor-pointer">
+          <div className="flex justify-end pt-2 border-t border-border">
+            <button onClick={handleSaveAttendance} disabled={saving} className="flex items-center gap-2 px-6 py-3 bg-primary hover:bg-primary-dark disabled:bg-surface-muted text-secondary disabled:text-fg-subtle rounded-2xl text-sm font-bold transition-all cursor-pointer">
               <FiSave className="text-sm"/>
               <span>{saving ? 'Saving...' : 'Save All Attendance Records'}</span>
             </button>

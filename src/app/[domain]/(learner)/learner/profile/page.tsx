@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'react-hot-toast';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import useTranslation from 'next-translate/useTranslation';
-import { learnerFetch } from './api';
+import { learnerFetch } from '../api';
 
 export default function LearnerProfilePage() {
   const { t } = useTranslation('common');

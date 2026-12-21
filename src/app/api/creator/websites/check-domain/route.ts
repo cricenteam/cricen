@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { queryDb } from "../../../../../../lib/database/db";
-import { BASE_DOMAIN, BASE_URL, getBaseUrl } from "../../../../../../lib/database/secret";
+import { queryDb } from "src/lib/database/db";
+import { BASE_DOMAIN, BASE_URL, getBaseUrl } from "src/lib/database/secret";
 export const dynamic = 'force-dynamic';
 const RESERVED_DOMAINS = new Set([
     'admin', 'administrator', 'api', 'app', 'auth', 'billing', 'blog', 'blogs',

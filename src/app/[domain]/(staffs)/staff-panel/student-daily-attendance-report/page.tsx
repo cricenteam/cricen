@@ -24,7 +24,7 @@ export default function StudentDailyAttendanceReportPage() {
             });
             if (sectionId)
                 params.set('section_id', sectionId);
-            const res = await fetch(getApiEndpoint(`staff/panel/students/attendance?${params.toString()}`));
+            const res = await fetch(getApiEndpoint(`staff-panel/students/attendance?${params.toString()}`));
             const data = await res.json();
             if (res.ok && data.success) {
                 const list = data.payload?.attendance || [];
@@ -49,9 +49,9 @@ export default function StudentDailyAttendanceReportPage() {
         setRecords([]);
     };
     const extraDateFilter = (<div>
-      <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
+      <label className="block text-[10px] font-semibold uppercase tracking-wider text-fg-muted text-fg-subtle mb-1">
         {t("Report Date")}{" *"}</label>
-      <input type="date" value={reportDate} onChange={(e: any) => setReportDate(e.target.value)} className="w-full text-xs px-2.5 py-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white outline-none focus:border-primary"/>
+      <input type="date" value={reportDate} onChange={(e: any) => setReportDate(e.target.value)} className="w-full text-xs px-2.5 py-2 rounded border border-border bg-bg-subtle bg-surface text-fg outline-none focus:border-primary"/>
     </div>);
     const total = records.length;
     const present = records.filter((r: any) => r.status === 'present').length;
@@ -60,15 +60,15 @@ export default function StudentDailyAttendanceReportPage() {
     const leave = records.filter((r: any) => r.status === 'leave').length;
     const rate = total > 0 ? Math.round(((present + late) / total) * 100) : 0;
     return (<div className="w-full space-y-4">
-      <div className="pb-3 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 print:hidden">
+      <div className="pb-3 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 print:hidden">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+          <h1 className="text-xl font-bold text-fg tracking-tight">
             {t("Daily Student Attendance Report")}</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-fg-subtle">
             {t("Filter by session, class, section, and date to generate daily attendance metrics and printable audit records.")}</p>
         </div>
 
-        {hasFiltered && (<button type="button" onClick={() => window.print()} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 text-xs font-semibold cursor-pointer flex items-center gap-1.5 self-start sm:self-auto">
+        {hasFiltered && (<button type="button" onClick={() => window.print()} className="px-3 py-1.5 rounded border border-border hover:bg-bg-subtle text-xs font-semibold cursor-pointer flex items-center gap-1.5 self-start sm:self-auto">
             <span>🖨️</span> {t("Print Report")}</button>)}
       </div>
 
@@ -79,40 +79,40 @@ export default function StudentDailyAttendanceReportPage() {
       {!hasFiltered ? (<StudentFilterEmptyState icon="📊" title={t("Filter by Session, Class & Section to Generate Daily Report")} description="Please select Academic Session, Class, Section, and Date above, then click 'Generate Report' to view attendance metrics."/>) : (<div className="space-y-4">
           <div className="hidden print:block text-center border-b pb-3 mb-3">
             <h2 className="text-lg font-bold uppercase">{website?.name || 'Institutional Portal'}</h2>
-            <p className="text-xs text-slate-600">{t("Daily Student Attendance Audit Report")}</p>
-            <p className="text-[11px] font-mono text-slate-500 mt-1">
+            <p className="text-xs text-fg-muted">{t("Daily Student Attendance Audit Report")}</p>
+            <p className="text-[11px] font-mono text-fg-subtle mt-1">
               {t("Date")}{":"}{' '}{reportDate} {"| "}{t("Class")}{":"}{' '}{filterInfo?.className} {"| "}{t("Section")}{":"}{' '}{filterInfo?.sectionName} {"| "}{t("Session")}{":"}{' '}{filterInfo?.sessionName}
             </p>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3 shadow-2xs">
-              <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">{t("Total Roster")}</span>
-              <span className="text-xl font-bold font-mono text-slate-900 dark:text-white mt-1 block">{total}</span>
+            <div className="bg-surface border border-border rounded-lg p-3">
+              <span className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider block">{t("Total Roster")}</span>
+              <span className="text-xl font-bold font-mono text-fg mt-1 block">{total}</span>
             </div>
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3 shadow-2xs">
-              <span className="text-[10px] font-semibold text-emerald-600 uppercase tracking-wider block">{t("Present")}</span>
-              <span className="text-xl font-bold font-mono text-emerald-600 mt-1 block">{present}</span>
+            <div className="bg-surface border border-border rounded-lg p-3">
+              <span className="text-[10px] font-semibold text-secondary uppercase tracking-wider block">{t("Present")}</span>
+              <span className="text-xl font-bold font-mono text-secondary mt-1 block">{present}</span>
             </div>
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3 shadow-2xs">
-              <span className="text-[10px] font-semibold text-rose-600 uppercase tracking-wider block">{t("Absent")}</span>
-              <span className="text-xl font-bold font-mono text-rose-600 mt-1 block">{absent}</span>
+            <div className="bg-surface border border-border rounded-lg p-3">
+              <span className="text-[10px] font-semibold text-primary uppercase tracking-wider block">{t("Absent")}</span>
+              <span className="text-xl font-bold font-mono text-primary mt-1 block">{absent}</span>
             </div>
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3 shadow-2xs">
-              <span className="text-[10px] font-semibold text-amber-600 uppercase tracking-wider block">{t("Late / Leave")}</span>
-              <span className="text-xl font-bold font-mono text-amber-600 mt-1 block">{late + leave}</span>
+            <div className="bg-surface border border-border rounded-lg p-3">
+              <span className="text-[10px] font-semibold text-secondary uppercase tracking-wider block">{t("Late / Leave")}</span>
+              <span className="text-xl font-bold font-mono text-secondary mt-1 block">{late + leave}</span>
             </div>
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3 shadow-2xs">
+            <div className="bg-surface border border-border rounded-lg p-3">
               <span className="text-[10px] font-semibold text-primary uppercase tracking-wider block">{t("Attendance Rate")}</span>
               <span className="text-xl font-bold font-mono text-primary mt-1 block">{rate}%</span>
             </div>
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 shadow-2xs space-y-3">
-            {records.length === 0 ? (<div className="p-8 text-center text-xs text-slate-400">
-                {t("No attendance logs found for this date and class.")}</div>) : (<div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
-                <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
-                  <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-semibold text-slate-500 tracking-wider">
+          <div className="bg-surface border border-border rounded-lg p-4 space-y-3">
+            {records.length === 0 ? (<div className="p-8 text-center text-xs text-fg-subtle">
+                {t("No attendance logs found for this date and class.")}</div>) : (<div className="overflow-x-auto border border-border rounded-lg">
+                <table className="w-full text-left text-xs text-fg-muted">
+                  <thead className="bg-bg-subtle bg-surface-hover text-[10px] uppercase font-semibold text-fg-subtle tracking-wider">
                     <tr>
                       <th className="px-3 py-2.5">{t("Roll No")}</th>
                       <th className="px-3 py-2.5">{t("Reg No")}</th>
@@ -121,23 +121,23 @@ export default function StudentDailyAttendanceReportPage() {
                       <th className="px-3 py-2.5">{t("Remark")}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                    {records.map((r: any) => (<tr key={r.student_id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                        <td className="px-3 py-2 font-mono font-bold text-slate-900 dark:text-white">{r.roll_no || '—'}</td>
-                        <td className="px-3 py-2 font-mono text-[11px] text-slate-600 dark:text-slate-400">{r.registration_no}</td>
-                        <td className="px-3 py-2 font-medium text-slate-900 dark:text-white">{r.name || 'Unnamed'}</td>
+                  <tbody className="divide-y divide-border">
+                    {records.map((r: any) => (<tr key={r.student_id} className="hover:bg-bg-subtle hover:bg-surface-hover">
+                        <td className="px-3 py-2 font-mono font-bold text-fg">{r.roll_no || '—'}</td>
+                        <td className="px-3 py-2 font-mono text-[11px] text-fg-muted text-fg-subtle">{r.registration_no}</td>
+                        <td className="px-3 py-2 font-medium text-fg">{r.name || 'Unnamed'}</td>
                         <td className="px-3 py-2 text-center">
                           <span className={`inline-flex px-2 py-0.5 rounded text-[10px] font-bold uppercase ${r.status === 'present'
-                        ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400'
+                        ? 'bg-secondary-soft text-secondary'
                         : r.status === 'absent'
-                            ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400'
+                            ? 'bg-primary-soft text-primary'
                             : r.status === 'late'
-                                ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400'
-                                : 'bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400'}`}>
+                                ? 'bg-secondary-soft text-secondary'
+                                : 'bg-primary-soft text-primary'}`}>
                             {r.status}
                           </span>
                         </td>
-                        <td className="px-3 py-2 text-slate-500 text-[11px]">{r.remark || '—'}</td>
+                        <td className="px-3 py-2 text-fg-subtle text-[11px]">{r.remark || '—'}</td>
                       </tr>))}
                   </tbody>
                 </table>

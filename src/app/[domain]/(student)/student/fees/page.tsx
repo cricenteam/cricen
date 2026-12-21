@@ -101,7 +101,7 @@ const FeesPage = () => {
     setPaying(true);
     setCheckoutError('');
     try {
-      const createUrl = domain ? `/api/${domain}/pay/create` : '/api/pay/create';
+      const createUrl = getApiEndpoint('student/pay/create');
       const res = await fetch(createUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -176,19 +176,19 @@ const FeesPage = () => {
   ];
 
   const renderSection = (title: string, desc: string, list: any[], purposeKey: string) => (
-    <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 sm:p-5 space-y-3">
-      <div className="pb-1 border-b border-slate-100 dark:border-slate-800">
-        <h2 className="text-sm font-semibold text-slate-900 dark:text-white">{title}</h2>
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{desc}</p>
+    <div className="w-full magic-card p-4 sm:p-5 space-y-3">
+      <div className="pb-1 border-b border-border">
+        <h2 className="text-sm font-semibold text-fg">{title}</h2>
+        <p className="text-xs text-fg-muted mt-0.5">{desc}</p>
       </div>
       {list.length === 0 ? (
-        <div className="py-8 text-center text-xs text-slate-400 border border-dashed border-slate-200 dark:border-slate-800 rounded">
+        <div className="py-8 text-center text-xs text-fg-subtle border border-dashed border-border rounded">
           {t("No invoices recorded for this fee category.")}</div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50">
+              <tr className="border-b border-border text-fg-muted bg-surface-muted">
                 <th className="py-2.5 px-3 font-medium">{t("Invoice No")}</th>
                 <th className="py-2.5 px-3 font-medium">{t("Title")}</th>
                 <th className="py-2.5 px-3 font-medium">{t("Term / Month")}</th>
@@ -198,7 +198,7 @@ const FeesPage = () => {
                 <th className="py-2.5 px-3 text-right font-medium">{t("Action")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            <tbody className="divide-y divide-border">
               {list.map((fee: any) => {
                 const isPaid = (fee.status || '').toLowerCase() === 'paid';
                 const isOverdue = !isPaid && fee.due_date && new Date(fee.due_date) < new Date();
@@ -207,21 +207,21 @@ const FeesPage = () => {
                   parseFloat(fee.amount || 0) + parseFloat(fee.fine_amount || 0) - parseFloat(fee.paid_amount || 0)
                 );
                 return (
-                  <tr key={`${purposeKey}-${fee.id}`} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                    <td className="py-2.5 px-3 font-mono text-slate-700 dark:text-slate-300">
+                  <tr key={`${purposeKey}-${fee.id}`} className="hover:bg-surface-hover">
+                    <td className="py-2.5 px-3 font-mono tabular-nums text-fg">
                       {fee.invoice_no || `INV-${fee.payment_id || fee.id}`}
                     </td>
-                    <td className="py-2.5 px-3 font-medium text-slate-900 dark:text-white">
+                    <td className="py-2.5 px-3 font-medium text-fg">
                       {fee.title || fee.exam_name || title}
-                      {fee.hall_name && <span className="block text-[10px] text-slate-500">{fee.hall_name}</span>}
+                      {fee.hall_name && <span className="block text-[10px] text-fg-muted">{fee.hall_name}</span>}
                     </td>
-                    <td className="py-2.5 px-3 text-slate-600 dark:text-slate-400">
+                    <td className="py-2.5 px-3 text-fg-muted">
                       {fee.month_name || fee.exam_term || '—'}
                     </td>
-                    <td className="py-2.5 px-3 text-slate-600 dark:text-slate-400 font-mono">
+                    <td className="py-2.5 px-3 text-fg-muted font-mono tabular-nums">
                       {fee.due_date ? new Date(fee.due_date).toLocaleDateString('en-GB') : '—'}
                     </td>
-                    <td className="py-2.5 px-3 font-mono font-medium text-slate-900 dark:text-white">
+                    <td className="py-2.5 px-3 font-mono tabular-nums font-medium text-fg">
                       {currencySymbol}
                       {parseFloat(fee.amount || 0).toFixed(2)}
                       {fee.fine_amount > 0 && (
@@ -232,13 +232,13 @@ const FeesPage = () => {
                     </td>
                     <td className="py-2.5 px-3 text-center">
                       {isPaid ? (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-primary/10 text-primary border border-primary/20">
+                        <span className="magic-pill-primary text-[10px] font-medium">
                           {t("Paid")}</span>
                       ) : isOverdue ? (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-secondary/15 text-secondary-dark border border-secondary/30 dark:text-secondary">
+                        <span className="magic-pill-secondary text-[10px] font-medium">
                           {t("Overdue")}</span>
                       ) : (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-secondary/10 text-secondary border border-secondary/20">
+                        <span className="magic-pill-secondary text-[10px] font-medium">
                           {t("Unpaid")}</span>
                       )}
                     </td>
@@ -247,14 +247,14 @@ const FeesPage = () => {
                         <button
                           type="button"
                           onClick={() => printStudentFeeReceipt(fee, student, institutionCurrency)}
-                          className="px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium transition cursor-pointer"
+                          className="magic-btn-secondary py-1 px-2.5 text-xs font-medium cursor-pointer"
                         >
                           {t("Print Receipt")}</button>
                       ) : (
                         <button
                           type="button"
                           onClick={() => openGatewayCheckout(fee, purposeKey)}
-                          className="px-3 py-1 rounded-md bg-secondary hover:bg-secondary-dark text-white text-xs font-medium cursor-pointer shadow-xs transition"
+                          className="px-3 py-1 rounded-md bg-secondary hover:bg-secondary-dark text-light text-xs font-medium cursor-pointer shadow-xs transition"
                         >
                           {t("Pay")}{' '}{currencySymbol}
                           {netDue.toFixed(2)}
@@ -278,13 +278,13 @@ const FeesPage = () => {
 
   return (
     <div className="w-full space-y-4 pb-8">
-      <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800 gap-2">
+      <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between pb-2 border-b border-border gap-2">
         <div>
-          <h1 className="text-base font-semibold text-slate-900 dark:text-white">{t("Fees, Dues & Online Payments")}</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <h1 className="text-base font-semibold text-fg tracking-tight">{t("Fees, Dues & Online Payments")}</h1>
+          <p className="text-xs text-fg-muted mt-0.5">
             {t("Pay tuition, examination, and residential hall fees securely through institution-assigned payment gateways.")}</p>
         </div>
-        <span className="px-2.5 py-1 text-xs font-mono rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+        <span className="magic-pill font-mono tabular-nums text-xs">
           {t("Reg")}{":"}{' '}{student.registration_no || student.registration_number || 'N/A'}
         </span>
       </div>
@@ -293,8 +293,8 @@ const FeesPage = () => {
         <div
           className={`w-full px-3 py-2 rounded-md text-xs font-medium border ${
             feedback.type === 'success'
-              ? 'bg-primary/10 text-primary border-primary/30'
-              : 'bg-secondary/10 text-secondary border-secondary/30'
+              ? 'bg-primary-soft text-primary border-primary-border'
+              : 'bg-secondary-soft text-secondary border-secondary-border'
           }`}
         >
           {feedback.message}
@@ -303,20 +303,20 @@ const FeesPage = () => {
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {stats.map((s, idx) => (
-          <div key={idx} className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 space-y-1">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{s.label}</span>
+          <div key={idx} className="w-full magic-card p-4 space-y-1">
+            <span className="text-xs font-medium text-fg-muted">{s.label}</span>
             <div
-              className={`text-lg font-semibold font-mono ${
+              className={`text-lg font-semibold font-mono tabular-nums ${
                 s.isWarning
                   ? 'text-secondary'
                   : s.isSuccess
                     ? 'text-primary'
-                    : 'text-slate-900 dark:text-white'
+                    : 'text-fg'
               }`}
             >
               {s.value}
             </div>
-            <p className="text-[11px] text-slate-400 dark:text-slate-500">{s.sub}</p>
+            <p className="text-[11px] text-fg-subtle">{s.sub}</p>
           </div>
         ))}
       </div>
@@ -326,45 +326,45 @@ const FeesPage = () => {
       {renderSection('Residential Hall & Hostel Dues', 'Monthly dormitory seat rent and utility charges.', residentialFees, 'residential_fees')}
 
       {checkoutOpen && activeInvoice && (
-        <div className="w-full bg-white dark:bg-slate-900 border border-primary/40 rounded-md p-4 sm:p-5 space-y-4 shadow-xs">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
+        <div className="w-full magic-card border-primary-border p-4 sm:p-5 space-y-4 shadow-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-border">
             <div>
               <span className="text-[10px] font-semibold uppercase tracking-wider text-primary block">{t("Inline Gateway Checkout")}</span>
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+              <h3 className="text-sm font-semibold text-fg tabular-nums">
                 {activeInvoice.title || activeInvoice.exam_name || 'Student Fee'} (#{activeInvoice.invoice_no}) &bull; {currencySymbol}{parseFloat(activeInvoice.net_due || 0).toFixed(2)}
               </h3>
             </div>
             <button
               type="button"
               onClick={() => { setCheckoutOpen(false); }}
-              className="px-3 py-1 rounded border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 cursor-pointer self-start sm:self-auto"
+              className="magic-btn-secondary py-1 px-3 text-xs font-medium cursor-pointer self-start sm:self-auto"
             >
               {t("Close Checkout")}</button>
           </div>
           {checkoutError && (
-            <div className="p-2.5 rounded border border-secondary/30 bg-secondary/10 text-secondary text-xs font-medium">
+            <div className="p-2.5 rounded border border-secondary-border bg-secondary-soft text-secondary text-xs font-medium">
               {checkoutError}
             </div>
           )}
           {modalGateways.length === 0 ? (
-            <div className="p-4 rounded border border-secondary/30 bg-secondary/5 text-center space-y-1">
+            <div className="p-4 rounded border border-secondary-border bg-secondary-soft text-center space-y-1">
               <div className="text-xs font-semibold text-secondary">{t("No gateway found. Contact the counter.")}</div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">{t("Online payment is not enabled for this fee category.")}</p>
+              <p className="text-[11px] text-fg-muted">{t("Online payment is not enabled for this fee category.")}</p>
             </div>
           ) : (
             <form onSubmit={handleInitiatePayment} className="space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">{t("Payer Name")}</label>
-                  <input type="text" value={payerName} onChange={(e) => setPayerName(e.target.value)} required className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white" />
+                  <label className="block text-[11px] font-medium text-fg-muted mb-1">{t("Payer Name")}</label>
+                  <input type="text" value={payerName} onChange={(e) => setPayerName(e.target.value)} required className="input-style py-1.5 text-xs" />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">{t("Phone")}</label>
-                  <input type="text" value={payerPhone} onChange={(e) => setPayerPhone(e.target.value)} className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white" />
+                  <label className="block text-[11px] font-medium text-fg-muted mb-1">{t("Phone")}</label>
+                  <input type="text" value={payerPhone} onChange={(e) => setPayerPhone(e.target.value)} className="input-style py-1.5 text-xs" />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">{t("Email")}</label>
-                  <input type="email" value={payerEmail} onChange={(e) => setPayerEmail(e.target.value)} className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white" />
+                  <label className="block text-[11px] font-medium text-fg-muted mb-1">{t("Email")}</label>
+                  <input type="email" value={payerEmail} onChange={(e) => setPayerEmail(e.target.value)} className="input-style py-1.5 text-xs" />
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -378,12 +378,12 @@ const FeesPage = () => {
                       onClick={() => setSelectedGatewayKey(key)}
                       className={`p-2.5 rounded border text-left transition cursor-pointer ${
                         active
-                          ? 'border-primary bg-primary/10 text-primary'
-                          : 'border-slate-200 dark:border-slate-700 hover:border-primary/40 text-slate-700 dark:text-slate-300'
+                          ? 'border-primary bg-primary-soft text-primary'
+                          : 'border-border hover:border-primary-border text-fg'
                       }`}
                     >
                       <div className="text-xs font-semibold uppercase">{gw.label || gw.account_name || gw.gateway_type || gw.code}</div>
-                      <div className="text-[10px] text-slate-500">{gw.environment || 'sandbox'} {t("&bull")}{";"}{' '}{gw.currency || 'BDT'}</div>
+                      <div className="text-[10px] text-fg-muted">{gw.environment || 'sandbox'} {t("&bull")}{";"}{' '}{gw.currency || 'BDT'}</div>
                     </button>
                   );
                 })}
@@ -392,7 +392,7 @@ const FeesPage = () => {
                 <button
                   type="submit"
                   disabled={paying}
-                  className="px-4 py-2 rounded bg-secondary hover:bg-secondary-dark text-white text-xs font-medium cursor-pointer disabled:opacity-50 inline-flex items-center justify-center min-w-[140px]"
+                  className="px-4 py-2 rounded bg-secondary hover:bg-secondary-dark text-light text-xs font-medium cursor-pointer disabled:opacity-50 inline-flex items-center justify-center min-w-[140px] transition-colors"
                 >
                   {paying ? <div className="loader loader-sm loader-white" /> : `Pay ${currencySymbol}${parseFloat(activeInvoice.net_due || 0).toFixed(2)} Now`}
                 </button>

@@ -57,7 +57,7 @@ function SecureVideoCard({ vid }: { vid: any }) {
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">{vid.title}</p>
+        <p className="text-xs font-semibold text-fg">{vid.title}</p>
         {vid.playlist_title && (
           <span className="px-2 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-semibold">
             {vid.playlist_title}
@@ -67,7 +67,7 @@ function SecureVideoCard({ vid }: { vid: any }) {
       {embed ? (
         <div
           onContextMenu={(e) => e.preventDefault()}
-          className="relative aspect-video w-full rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 bg-black select-none"
+          className="relative aspect-video w-full rounded-lg overflow-hidden border border-border bg-primary select-none"
         >
           {/* Blocks accidental clicks on the top YouTube share/watch-later bar */}
           <div className="absolute top-0 left-0 right-0 h-12 z-10 bg-transparent" aria-hidden="true" />
@@ -87,10 +87,10 @@ function SecureVideoCard({ vid }: { vid: any }) {
           controlsList="nodownload"
           disablePictureInPicture
           onContextMenu={(e) => e.preventDefault()}
-          className="w-full max-h-[420px] rounded-lg border border-slate-200 dark:border-slate-800 bg-black"
+          className="w-full max-h-[420px] rounded-lg border border-border bg-primary"
         />
       ) : (
-        <div className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-xs text-slate-500">
+        <div className="p-4 rounded-lg border border-border bg-bg-subtle bg-surface text-xs text-fg-subtle">
           {t("Video stream unavailable.")}</div>
       )}
     </div>
@@ -194,9 +194,9 @@ export default function CoursePlayerView({
 
   if (!enrollment) {
     return (
-      <div className="max-w-xl mx-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 text-center space-y-3">
-        <h2 className="text-base font-bold text-slate-900 dark:text-white">{t("Enrollment Not Found")}</h2>
-        <Link href={tenantUrl(backHref)} className="inline-block px-4 py-2 rounded-lg bg-primary text-white text-xs font-semibold">
+      <div className="max-w-xl mx-auto bg-surface border border-border rounded-xl p-6 text-center space-y-3">
+        <h2 className="text-base font-bold text-fg">{t("Enrollment Not Found")}</h2>
+        <Link href={tenantUrl(backHref)} className="inline-block px-4 py-2 rounded-lg bg-primary text-light text-xs font-semibold">
           {t("Back to Courses")}</Link>
       </div>
     );
@@ -204,12 +204,12 @@ export default function CoursePlayerView({
 
   if (locked) {
     return (
-      <div className="max-w-xl mx-auto bg-white dark:bg-slate-900 border border-secondary/30 rounded-xl p-6 text-center space-y-3">
-        <h2 className="text-lg font-bold text-slate-900 dark:text-white">{enrollment.title}</h2>
+      <div className="max-w-xl mx-auto bg-surface border border-secondary/30 rounded-xl p-6 text-center space-y-3">
+        <h2 className="text-lg font-bold text-fg">{enrollment.title}</h2>
         <p className="text-xs text-secondary-dark dark:text-secondary-light">
           {t("Enrollment ID")}{' '}<strong>{enrollment.enrollment_code}</strong> {t("is currently")}{' '}<strong>{enrollment.status}</strong> ({enrollment.payment_status}). Complete fee settlement to unlock playlists, private videos, and study materials.
         </p>
-        <Link href={tenantUrl(backHref)} className="inline-block px-4 py-2 rounded-lg bg-primary text-white text-xs font-semibold">
+        <Link href={tenantUrl(backHref)} className="inline-block px-4 py-2 rounded-lg bg-primary text-light text-xs font-semibold">
           {t("Return to My Courses")}</Link>
       </div>
     );
@@ -233,23 +233,23 @@ export default function CoursePlayerView({
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-surface border border-border rounded-xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2 text-[11px]">
             <Link href={tenantUrl(backHref)} className="text-primary hover:underline font-semibold">
               {"← "}{t("My Courses")}</Link>
-            <span className="text-slate-400">•</span>
-            <span className="font-mono text-slate-500">{t("ID")}{":"}{' '}{enrollment.enrollment_code}</span>
+            <span className="text-fg-subtle">•</span>
+            <span className="font-mono text-fg-subtle">{t("ID")}{":"}{' '}{enrollment.enrollment_code}</span>
             {enrollment.subject_name && (
               <>
-                <span className="text-slate-400">•</span>
-                <span className="text-slate-600 dark:text-slate-300">{enrollment.subject_name}</span>
+                <span className="text-fg-subtle">•</span>
+                <span className="text-fg-muted">{enrollment.subject_name}</span>
               </>
             )}
           </div>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white">{enrollment.title}</h1>
+          <h1 className="text-xl font-bold text-fg">{enrollment.title}</h1>
           {enrollment.primary_teacher_name && (
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-fg-subtle">
               {t("Instructor")}{":"}{' '}{enrollment.primary_teacher_name}
             </p>
           )}
@@ -258,10 +258,10 @@ export default function CoursePlayerView({
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
           <div className="min-w-[180px] space-y-1">
             <div className="flex items-center justify-between text-xs font-semibold">
-              <span className="text-slate-600 dark:text-slate-300">{t("Course Progress")}</span>
+              <span className="text-fg-muted">{t("Course Progress")}</span>
               <span className="text-primary">{Number(enrollment.progress_percent || 0)}%</span>
             </div>
-            <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div className="w-full h-2 rounded-full bg-surface-muted bg-surface-hover overflow-hidden">
               <div
                 className="h-full bg-primary transition-all duration-300"
                 style={{ width: `${Math.min(100, Number(enrollment.progress_percent || 0))}%` }}
@@ -270,14 +270,14 @@ export default function CoursePlayerView({
           </div>
           <Link
             href={tenantUrl(`${chatHref}?courseId=${courseId}`)}
-            className="px-3.5 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-colors"
+            className="px-3.5 py-2 rounded-lg bg-primary hover:bg-primary-dark text-light text-xs font-semibold transition-colors"
           >
             {t("Open Course Chat")}</Link>
         </div>
       </div>
 
       {liveClasses.length > 0 && (
-        <div className="bg-white dark:bg-slate-900 border border-primary/30 rounded-xl p-4 space-y-3">
+        <div className="bg-surface border border-primary/30 rounded-xl p-4 space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="text-xs font-bold uppercase tracking-wider text-primary">
               Upcoming &amp; Live Zoom Sessions ({liveClasses.length})
@@ -287,15 +287,15 @@ export default function CoursePlayerView({
             {liveClasses.map((lc: any) => {
               const joinHref = sanitizeExternalUrl(lc.join_url);
               return (
-                <div key={lc.id} className="p-3.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div key={lc.id} className="p-3.5 rounded-lg border border-border bg-bg-subtle bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="space-y-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${lc.status === 'live' ? 'bg-secondary text-white' : 'bg-primary/10 text-primary'}`}>
+                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${lc.status === 'live' ? 'bg-secondary text-light' : 'bg-primary/10 text-primary'}`}>
                         {lc.status || 'scheduled'}
                       </span>
-                      <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">{lc.title}</p>
+                      <p className="text-xs font-semibold text-fg truncate">{lc.title}</p>
                     </div>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-[11px] text-fg-subtle">
                       {lc.start_time ? new Date(lc.start_time).toLocaleString() : 'TBA'} • {lc.duration_minutes || 45} {t("mins")}{lc.meeting_password ? ` • Passcode: ${lc.meeting_password}` : ''}
                     </p>
                   </div>
@@ -304,7 +304,7 @@ export default function CoursePlayerView({
                       href={joinHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-3.5 py-2 rounded-lg bg-secondary hover:bg-secondary-dark text-white text-xs font-semibold shrink-0 text-center"
+                      className="px-3.5 py-2 rounded-lg bg-secondary hover:bg-secondary-dark text-light text-xs font-semibold shrink-0 text-center"
                     >
                       {t("Join Live Class")}</a>
                   )}
@@ -317,12 +317,12 @@ export default function CoursePlayerView({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Curriculum Sidebar */}
-        <aside className="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3 space-y-3 h-fit">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 px-2 pt-1">
+        <aside className="lg:col-span-4 bg-surface border border-border rounded-xl p-3 space-y-3 h-fit">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-fg-subtle px-2 pt-1">
             Lessons &amp; Modules ({contents.length})
           </h2>
           {contents.length === 0 ? (
-            <p className="text-xs text-slate-500 p-3">{t("Instructor hasn't published lessons yet.")}</p>
+            <p className="text-xs text-fg-subtle p-3">{t("Instructor hasn't published lessons yet.")}</p>
           ) : (
             <div className="space-y-1">
               {contents.map((c, idx) => {
@@ -335,8 +335,8 @@ export default function CoursePlayerView({
                     onClick={() => setSelectedContentId(c.id)}
                     className={`w-full text-left p-2.5 rounded-lg border transition-colors cursor-pointer flex items-start justify-between gap-2 ${
                       isSelected
-                        ? 'bg-primary/10 border-primary/30 text-slate-900 dark:text-white'
-                        : 'border-transparent hover:bg-slate-50 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-300'
+                        ? 'bg-primary/10 border-primary/30 text-fg'
+                        : 'border-transparent hover:bg-bg-subtle hover:bg-surface-hover text-fg-muted'
                     }`}
                   >
                     <div className="min-w-0">
@@ -344,14 +344,14 @@ export default function CoursePlayerView({
                         {idx + 1}. {c.title}
                       </p>
                       {c.syllabus_topic && (
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{c.syllabus_topic}</p>
+                        <p className="text-[11px] text-fg-subtle truncate">{c.syllabus_topic}</p>
                       )}
                     </div>
                     <span
                       className={`text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 ${
                         isDone
                           ? 'bg-primary/15 text-primary'
-                          : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
+                          : 'bg-surface-muted text-fg-subtle bg-surface-hover'
                       }`}
                     >
                       {isDone ? 'Done' : 'Open'}
@@ -363,15 +363,15 @@ export default function CoursePlayerView({
           )}
 
           {playlists.length > 0 && (
-            <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-1.5">
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-500 px-2">
+            <div className="pt-3 border-t border-border space-y-1.5">
+              <p className="text-xs font-bold uppercase tracking-wider text-fg-subtle px-2">
                 Video Playlists ({playlists.length})
               </p>
               <button
                 type="button"
                 onClick={() => setSelectedPlaylistId('all')}
                 className={`w-full text-left px-2.5 py-1.5 rounded text-xs font-medium cursor-pointer ${
-                  selectedPlaylistId === 'all' ? 'bg-primary/10 text-primary font-semibold' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60'
+                  selectedPlaylistId === 'all' ? 'bg-primary/10 text-primary font-semibold' : 'text-fg-muted hover:bg-bg-subtle hover:bg-surface-hover'
                 }`}
               >
                 {t("All Playlist Videos")}</button>
@@ -383,7 +383,7 @@ export default function CoursePlayerView({
                   className={`w-full text-left px-2.5 py-1.5 rounded text-xs font-medium cursor-pointer truncate ${
                     Number(selectedPlaylistId) === Number(pl.id)
                       ? 'bg-primary/10 text-primary font-semibold'
-                      : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60'
+                      : 'text-fg-muted hover:bg-bg-subtle hover:bg-surface-hover'
                   }`}
                 >
                   ▶ {pl.title}
@@ -393,9 +393,9 @@ export default function CoursePlayerView({
           )}
 
           {enrollment.syllabus && (
-            <div className="mt-2 pt-3 border-t border-slate-200 dark:border-slate-800 px-2 space-y-1">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{t("Course Syllabus")}</p>
-              <p className="text-xs text-slate-600 dark:text-slate-300 whitespace-pre-wrap leading-relaxed">
+            <div className="mt-2 pt-3 border-t border-border px-2 space-y-1">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">{t("Course Syllabus")}</p>
+              <p className="text-xs text-fg-muted whitespace-pre-wrap leading-relaxed">
                 {enrollment.syllabus}
               </p>
             </div>
@@ -405,12 +405,12 @@ export default function CoursePlayerView({
         {/* Main Content Player */}
         <section className="lg:col-span-8 space-y-4">
           {activeContent ? (
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
+            <div className="bg-surface border border-border rounded-xl p-5 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-3">
                 <div>
-                  <h2 className="text-lg font-bold text-slate-900 dark:text-white">{activeContent.title}</h2>
+                  <h2 className="text-lg font-bold text-fg">{activeContent.title}</h2>
                   {activeContent.description && (
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{activeContent.description}</p>
+                    <p className="text-xs text-fg-subtle mt-0.5">{activeContent.description}</p>
                   )}
                 </div>
                 <button
@@ -419,7 +419,7 @@ export default function CoursePlayerView({
                   onClick={() => handleToggleProgress(activeContent.id, Boolean(progressMap[Number(activeContent.id)]))}
                   className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
                     progressMap[Number(activeContent.id)]
-                      ? 'bg-primary text-white hover:bg-primary-dark'
+                      ? 'bg-primary text-light hover:bg-primary-dark'
                       : 'border border-primary text-primary hover:bg-primary/10'
                   }`}
                 >
@@ -432,14 +432,14 @@ export default function CoursePlayerView({
               ))}
 
               {activeContent.body && (
-                <div className="prose prose-sm dark:prose-invert max-w-none bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-lg p-4 text-xs sm:text-sm text-slate-700 dark:text-slate-200 whitespace-pre-wrap leading-relaxed">
+                <div className="prose prose-sm dark:prose-invert max-w-none bg-bg-subtle bg-surface border border-border rounded-lg p-4 text-xs sm:text-sm text-fg-muted text-fg whitespace-pre-wrap leading-relaxed">
                   {activeContent.body}
                 </div>
               )}
 
               {lessonFiles.length > 0 && (
                 <div className="space-y-2 pt-2">
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500">{t("Lesson Materials & Files")}</p>
+                  <p className="text-xs font-bold uppercase tracking-wider text-fg-subtle">{t("Lesson Materials & Files")}</p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {lessonFiles.map((f) => (
                       <a
@@ -447,11 +447,11 @@ export default function CoursePlayerView({
                         href={sanitizeExternalUrl(f.file_url)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center justify-between p-3 rounded-lg border border-slate-200 dark:border-slate-800 hover:border-primary/40 bg-slate-50 dark:bg-slate-950 text-xs"
+                        className="flex items-center justify-between p-3 rounded-lg border border-border hover:border-primary/40 bg-bg-subtle bg-surface text-xs"
                       >
                         <div className="min-w-0">
-                          <p className="font-semibold text-slate-900 dark:text-white truncate">{f.title}</p>
-                          <p className="text-[11px] text-slate-500 truncate">{f.file_name || f.file_type}</p>
+                          <p className="font-semibold text-fg truncate">{f.title}</p>
+                          <p className="text-[11px] text-fg-subtle truncate">{f.file_name || f.file_type}</p>
                         </div>
                         <span className="text-primary font-semibold ml-2 shrink-0">{t("Download ↗")}</span>
                       </a>
@@ -461,19 +461,19 @@ export default function CoursePlayerView({
               )}
 
               {contents.length > 1 && (
-                <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs">
+                <div className="flex items-center justify-between pt-3 border-t border-border text-xs">
                   <button
                     type="button"
                     disabled={activeIdx <= 0}
                     onClick={() => activeIdx > 0 && setSelectedContentId(contents[activeIdx - 1].id)}
-                    className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 font-semibold text-slate-700 dark:text-slate-200 disabled:opacity-40 cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg border border-border font-semibold text-fg-muted text-fg disabled:opacity-40 cursor-pointer"
                   >
                     {"← "}{t("Previous Lesson")}</button>
                   <button
                     type="button"
                     disabled={activeIdx >= contents.length - 1}
                     onClick={() => activeIdx < contents.length - 1 && setSelectedContentId(contents[activeIdx + 1].id)}
-                    className="px-3 py-1.5 rounded-lg bg-primary text-white font-semibold disabled:opacity-40 cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-primary text-light font-semibold disabled:opacity-40 cursor-pointer"
                   >
                     {t("Next Lesson")}{" →"}</button>
                 </div>
@@ -482,8 +482,8 @@ export default function CoursePlayerView({
           ) : null}
 
           {(standaloneVideos.length > 0 || standaloneFiles.length > 0) && (
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+            <div className="bg-surface border border-border rounded-xl p-5 space-y-4">
+              <h3 className="text-sm font-bold text-fg">
                 {selectedPlaylistId === 'all'
                   ? 'Course Playlist Videos & Resources'
                   : `Playlist: ${playlists.find((p) => Number(p.id) === Number(selectedPlaylistId))?.title || 'Videos'}`}
@@ -500,9 +500,9 @@ export default function CoursePlayerView({
                       href={sanitizeExternalUrl(f.file_url)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-between p-3 rounded-lg border border-slate-200 dark:border-slate-800 hover:border-primary/40 bg-slate-50 dark:bg-slate-950 text-xs"
+                      className="flex items-center justify-between p-3 rounded-lg border border-border hover:border-primary/40 bg-bg-subtle bg-surface text-xs"
                     >
-                      <span className="font-semibold text-slate-900 dark:text-white truncate">{f.title}</span>
+                      <span className="font-semibold text-fg truncate">{f.title}</span>
                       <span className="text-primary font-semibold ml-2 shrink-0">{t("Open ↗")}</span>
                     </a>
                   ))}

@@ -40,7 +40,7 @@ export default function StaffCategoryTemplatePicker({
         setLoading(true);
         try {
             const res = await fetch(
-                getApiEndpoint(`staff/panel/templates?category=${encodeURIComponent(category)}`),
+                getApiEndpoint(`staff-panel/templates?category=${encodeURIComponent(category)}`),
                 { cache: 'no-store' }
             );
             const data = await res.json();
@@ -80,7 +80,7 @@ export default function StaffCategoryTemplatePicker({
     const handleSelectSystemTemplate = async (sysId: number) => {
         setActivating(true);
         try {
-            const res = await fetch(getApiEndpoint('staff/panel/templates'), {
+            const res = await fetch(getApiEndpoint('staff-panel/templates'), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -107,7 +107,7 @@ export default function StaffCategoryTemplatePicker({
     const handleSelectWebsiteTemplate = async (websiteTemplateId: number) => {
         setActivating(true);
         try {
-            const res = await fetch(getApiEndpoint('staff/panel/templates'), {
+            const res = await fetch(getApiEndpoint('staff-panel/templates'), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -156,41 +156,41 @@ export default function StaffCategoryTemplatePicker({
 
     return (
         <div className="w-full space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
                 <div>
-                    <h1 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                    <h1 className="text-base font-semibold text-fg flex items-center gap-2">
                         <FiLayers className="text-primary dark:text-primary-light" />
                         <span>{categoryLabel} {__t("Templates")}</span>
                     </h1>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    <p className="text-xs text-fg-subtle mt-0.5">
                         {description}
                     </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 text-[11px] font-medium text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                        <FiLock className="w-3 h-3 text-slate-400" />
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-muted bg-surface-hover text-[11px] font-medium text-fg-muted border border-border">
+                        <FiLock className="w-3 h-3 text-fg-subtle" />
                         <span>Read-Only (Developer Managed)</span>
                     </span>
 
                     {downloadRoute && (
                         <Link
                             href={tenantUrl(downloadRoute)}
-                            className="px-3 py-1.5 rounded bg-primary hover:bg-primary-dark text-white font-medium text-xs transition-colors"
+                            className="px-3 py-1.5 rounded bg-primary hover:bg-primary-dark text-light font-medium text-xs transition-colors"
                         >
                             {__t("Go to Issue & Download")}</Link>
                     )}
                 </div>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-3.5 shadow-2xs flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="bg-surface border border-border rounded p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
                 <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-slate-500">{__t("Available Templates")}{":"}</span>
+                    <span className="text-fg-subtle">{__t("Available Templates")}{":"}</span>
                     <span className="font-mono font-semibold px-2 py-0.5 rounded bg-primary/10 text-primary dark:text-primary-light border border-primary/20">
                         {systemTemplates.length}
                     </span>
-                    <span className="text-slate-300 dark:text-slate-700">|</span>
-                    <span className="text-slate-500">{__t("Selected Active Template")}{":"}</span>
+                    <span className="text-fg-muted">|</span>
+                    <span className="text-fg-subtle">{__t("Selected Active Template")}{":"}</span>
                     <span className="inline-flex items-center gap-1 font-semibold text-secondary-dark dark:text-secondary-light">
                         <FiCheckCircle className="w-3.5 h-3.5" />
                         {activeTemplate ? activeTemplate.name : 'System Default'}
@@ -205,12 +205,12 @@ export default function StaffCategoryTemplatePicker({
             ) : (
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
                     <div className="lg:col-span-5 space-y-3">
-                        <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        <h2 className="text-xs font-semibold uppercase tracking-wider text-fg-subtle">
                             Select a Template ({systemTemplates.length})
                         </h2>
 
                         {systemTemplates.length === 0 ? (
-                            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-6 text-center text-xs text-slate-500">
+                            <div className="bg-surface border border-border rounded p-6 text-center text-xs text-fg-subtle">
                                 {__t("No developer templates published yet for")}{' '}{categoryLabel}.
                             </div>
                         ) : (
@@ -232,23 +232,23 @@ export default function StaffCategoryTemplatePicker({
                                                 setSelectedSource('system');
                                                 setSelectedTemplateId(tpl.id);
                                             }}
-                                            className={`bg-white dark:bg-slate-900 border rounded-xl p-3 cursor-pointer transition-all space-y-2 ${
+                                            className={`bg-surface border rounded-xl p-3 cursor-pointer transition-all space-y-2 ${
                                                 isInspecting
                                                     ? 'border-primary ring-2 ring-primary/20'
-                                                    : 'border-slate-200 dark:border-slate-800 hover:border-slate-300'
+                                                    : 'border-border hover:border-border-hover'
                                             }`}
                                         >
                                             <div className="flex items-start justify-between gap-2">
                                                 <div className="min-w-0">
-                                                    <h3 className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                                                    <h3 className="text-xs font-bold text-fg truncate">
                                                         {tpl.name}
                                                     </h3>
                                                     {tpl.description && (
-                                                        <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 mt-0.5">
+                                                        <p className="text-[11px] text-fg-subtle line-clamp-2 mt-0.5">
                                                             {tpl.description}
                                                         </p>
                                                     )}
-                                                    <span className="text-[10px] font-mono text-slate-400 block mt-1">
+                                                    <span className="text-[10px] font-mono text-fg-subtle block mt-1">
                                                         {tpl.dimension_width} × {tpl.dimension_height} {tpl.dimension_unit}
                                                     </span>
                                                 </div>
@@ -260,7 +260,7 @@ export default function StaffCategoryTemplatePicker({
                                             </div>
 
                                             <div
-                                                className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px]"
+                                                className="flex items-center justify-end gap-2 pt-2 border-t border-border text-[11px]"
                                                 onClick={(e) => e.stopPropagation()}
                                             >
                                                 {matchedWebsiteCopy && !matchedWebsiteCopy.is_default ? (
@@ -268,7 +268,7 @@ export default function StaffCategoryTemplatePicker({
                                                         type="button"
                                                         disabled={activating}
                                                         onClick={() => handleSelectWebsiteTemplate(matchedWebsiteCopy.id)}
-                                                        className="inline-flex items-center gap-1 px-3 py-1 rounded bg-primary hover:bg-primary-dark text-white font-semibold cursor-pointer disabled:opacity-50"
+                                                        className="inline-flex items-center gap-1 px-3 py-1 rounded bg-primary hover:bg-primary-dark text-light font-semibold cursor-pointer disabled:opacity-50"
                                                     >
                                                         <FiCheck className="w-3 h-3" />
                                                         <span>{__t("Select Template")}</span>
@@ -278,7 +278,7 @@ export default function StaffCategoryTemplatePicker({
                                                         type="button"
                                                         disabled={activating}
                                                         onClick={() => handleSelectSystemTemplate(tpl.id)}
-                                                        className="inline-flex items-center gap-1 px-3 py-1 rounded bg-primary hover:bg-primary-dark text-white font-semibold cursor-pointer disabled:opacity-50"
+                                                        className="inline-flex items-center gap-1 px-3 py-1 rounded bg-primary hover:bg-primary-dark text-light font-semibold cursor-pointer disabled:opacity-50"
                                                     >
                                                         <FiCheck className="w-3 h-3" />
                                                         <span>{__t("Select Template")}</span>
@@ -299,20 +299,20 @@ export default function StaffCategoryTemplatePicker({
 
                     <div className="lg:col-span-7 space-y-3">
                         <div className="flex items-center justify-between flex-wrap gap-2">
-                            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            <h2 className="text-xs font-semibold uppercase tracking-wider text-fg-subtle">
                                 Template Preview ({currentTpl?.name || 'None'})
                             </h2>
 
                             <div className="flex items-center gap-2">
                                 {supportsBackSide && (
-                                    <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded border border-slate-200 dark:border-slate-700 text-xs">
+                                    <div className="flex items-center bg-surface-muted bg-surface-hover p-0.5 rounded border border-border text-xs">
                                         <button
                                             type="button"
                                             onClick={() => setPreviewSide('front')}
                                             className={`px-2 py-0.5 rounded font-medium cursor-pointer ${
                                                 previewSide === 'front'
-                                                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-bold shadow-2xs'
-                                                    : 'text-slate-600 dark:text-slate-400'
+                                                    ? 'bg-surface text-fg font-bold'
+                                                    : 'text-fg-muted text-fg-subtle'
                                             }`}
                                         >
                                             {__t("Front")}</button>
@@ -321,8 +321,8 @@ export default function StaffCategoryTemplatePicker({
                                             onClick={() => setPreviewSide('back')}
                                             className={`px-2 py-0.5 rounded font-medium cursor-pointer ${
                                                 previewSide === 'back'
-                                                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-bold shadow-2xs'
-                                                    : 'text-slate-600 dark:text-slate-400'
+                                                    ? 'bg-surface text-fg font-bold'
+                                                    : 'text-fg-muted text-fg-subtle'
                                             }`}
                                         >
                                             {__t("Back")}</button>
@@ -330,17 +330,17 @@ export default function StaffCategoryTemplatePicker({
                                 )}
 
                                 {currentTpl && (
-                                    <span className="text-[10px] font-mono text-slate-500">
+                                    <span className="text-[10px] font-mono text-fg-subtle">
                                         {currentTpl.dimension_width} × {currentTpl.dimension_height} {currentTpl.dimension_unit}
                                     </span>
                                 )}
                             </div>
                         </div>
 
-                        <div className="bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 flex items-center justify-center min-h-[480px] overflow-auto">
+                        <div className="bg-surface-muted bg-surface border border-border rounded-2xl p-6 flex items-center justify-center min-h-[480px] overflow-auto">
                             {currentTpl ? (
                                 <div
-                                    className="bg-white shadow-lg border border-slate-300 rounded-lg overflow-hidden"
+                                    className="bg-surface border border-border rounded-lg overflow-hidden"
                                     style={{
                                         width:
                                             currentTpl.dimension_unit === 'px'
@@ -360,7 +360,7 @@ export default function StaffCategoryTemplatePicker({
                                     />
                                 </div>
                             ) : (
-                                <p className="text-xs text-slate-400">{__t("Select a template to preview.")}</p>
+                                <p className="text-xs text-fg-subtle">{__t("Select a template to preview.")}</p>
                             )}
                         </div>
                     </div>

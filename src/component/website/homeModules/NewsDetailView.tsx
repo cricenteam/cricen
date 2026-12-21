@@ -42,31 +42,31 @@ const NewsDetailPage = () => {
             fetchData();
     }, [slug, getApiEndpoint]);
     if (loading) {
-        return (<div className="w-full min-h-[calc(100vh-120px)] bg-slate-50 dark:bg-slate-950 py-12 px-4 flex items-center justify-center">
+        return (<div className="w-full min-h-[calc(100vh-120px)] bg-bg-subtle bg-surface py-12 px-4 flex items-center justify-center">
         <div className="loader loader-md"/>
       </div>);
     }
     if (!newsItem) {
-        return (<div className="w-full min-h-[calc(100vh-120px)] bg-slate-50 dark:bg-slate-950 py-12 px-4">
-        <div className="max-w-md mx-auto bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs text-center space-y-3">
-          <h2 className="text-base font-serif font-medium text-slate-900 dark:text-slate-100">{t("Article Not Found")}</h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 font-light">{t("The news story you are requesting does not exist or was archived.")}</p>
-          <Link href={tenantUrl('/news')} className="inline-block px-4 py-2 bg-primary text-white rounded-xl text-xs font-semibold hover:bg-primary-dark transition-all shadow-xs">
+        return (<div className="w-full min-h-[calc(100vh-120px)] bg-bg-subtle bg-surface py-12 px-4">
+        <div className="max-w-md mx-auto bg-surface/80 bg-surface backdrop-blur-sm p-6 rounded-2xl border border-border text-center space-y-3">
+          <h2 className="text-base font-serif font-medium text-fg">{t("Article Not Found")}</h2>
+          <p className="text-xs text-fg-subtle font-light">{t("The news story you are requesting does not exist or was archived.")}</p>
+          <Link href={tenantUrl('/news')} className="inline-block px-4 py-2 bg-primary text-light rounded-xl text-xs font-semibold hover:bg-primary-dark transition-all">
             {"← "}{t("Back to News Archive")}</Link>
         </div>
       </div>);
     }
     const newsDate = newsItem.created_at ? new Date(newsItem.created_at) : null;
-    return (<div className="w-full min-h-[calc(100vh-120px)] bg-slate-50 dark:bg-slate-950 py-10 px-4 sm:px-6 lg:px-8 transition-colors overflow-hidden">
+    return (<div className="w-full min-h-[calc(100vh-120px)] bg-bg-subtle bg-surface py-10 px-4 sm:px-6 lg:px-8 transition-colors overflow-hidden">
       <div className="max-w-5xl mx-auto space-y-6">
 
         <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3 }}>
-          <Link href={tenantUrl('/news')} className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-primary hover:border-primary/40 transition-colors shadow-xs">
+          <Link href={tenantUrl('/news')} className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-border bg-surface/80 bg-surface backdrop-blur-sm text-xs font-semibold text-fg-muted hover:text-primary hover:border-primary/40 transition-colors">
             {"← "}{t("Back to Press & Bulletins")}</Link>
         </motion.div>
 
-        <motion.article initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden">
-          {newsItem.image && (<div className="w-full h-64 sm:h-96 bg-slate-100 dark:bg-slate-800 relative">
+        <motion.article initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="bg-surface/80 bg-surface backdrop-blur-sm rounded-3xl border border-border overflow-hidden">
+          {newsItem.image && (<div className="w-full h-64 sm:h-96 bg-surface-muted bg-surface-hover relative">
               <Image fill src={newsItem.image} alt={newsItem.title} className="object-cover" sizes="(max-width: 1024px) 100vw, 896px"/>
             </div>)}
 
@@ -74,33 +74,33 @@ const NewsDetailPage = () => {
             <div className="space-y-2">
               <div className="flex items-center gap-2">
 
-                {newsDate && (<span className="text-xs text-slate-500 dark:text-slate-400">
+                {newsDate && (<span className="text-xs text-fg-subtle">
                     {newsDate.toLocaleDateString(undefined, { dateStyle: 'long' })}
                   </span>)}
               </div>
 
-              <h1 className="text-2xl sm:text-4xl font-serif font-normal text-slate-900 dark:text-slate-100 tracking-tight leading-snug">
+              <h1 className="text-2xl sm:text-4xl font-serif font-normal text-fg tracking-tight leading-snug">
                 {newsItem.title}
               </h1>
             </div>
 
-            <div className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-wrap border-t border-slate-100 dark:border-slate-800/80 pt-5">
+            <div className="text-xs sm:text-sm text-fg-muted leading-relaxed whitespace-pre-wrap border-t border-border pt-5">
               {newsItem.content.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim()}
             </div>
           </div>
         </motion.article>
 
         {recentNews.length > 0 && (<motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.4 }} className="space-y-4 pt-4">
-            <h2 className="font-serif text-lg font-medium text-slate-900 dark:text-slate-100">
+            <h2 className="font-serif text-lg font-medium text-fg">
               {t("Recent Dispatches")}</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {recentNews.map((item: any, idx: any) => (<motion.div key={item.id} whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
-                  <Link href={tenantUrl(`/news/${item.slug || item.id}`)} className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5 transition-all duration-300 flex flex-col justify-between space-y-3 block group h-full shadow-xs">
+                  <Link href={tenantUrl(`/news/${item.slug || item.id}`)} className="bg-surface/80 bg-surface backdrop-blur-sm p-5 rounded-2xl border border-border hover:border-primary/40 hover:shadow-primary/5 transition-all duration-300 flex flex-col justify-between space-y-3 block group h-full">
                     <div className="space-y-1.5">
-                      <h3 className="font-serif font-medium text-xs sm:text-sm text-slate-900 dark:text-slate-100 line-clamp-2 group-hover:text-primary transition-colors">
+                      <h3 className="font-serif font-medium text-xs sm:text-sm text-fg line-clamp-2 group-hover:text-primary transition-colors">
                         {item.title}
                       </h3>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
+                      <p className="text-[11px] text-fg-subtle line-clamp-2 leading-relaxed">
                         {item.content?.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim()}
                       </p>
                     </div>

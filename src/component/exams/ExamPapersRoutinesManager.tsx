@@ -103,15 +103,15 @@ export default function ExamPapersRoutinesManager({
     pass_marks: 33,
   });
 
-  const apiBase = mode === 'teacher' ? getApiEndpoint('teacher/exams') : getApiEndpoint('staff/panel/cbt-exams');
+  const apiBase = mode === 'teacher' ? getApiEndpoint('teacher/exams') : getApiEndpoint('staff-panel/cbt-exams');
 
   const loadOverview = useCallback(async () => {
     setLoading(true);
     try {
       const requests: Promise<Response>[] = [fetch(apiBase)];
       if (mode === 'staff') {
-        requests.push(fetch(getApiEndpoint('exams/routines')));
-        requests.push(fetch(getApiEndpoint('exams/meta')));
+        requests.push(fetch(getApiEndpoint('staff-panel/exams/routines')));
+        requests.push(fetch(getApiEndpoint('staff-panel/exams/meta')));
       }
       const [mainRes, rtRes, metaRes] = await Promise.all(requests);
       if (mainRes.ok) {
@@ -348,7 +348,7 @@ export default function ExamPapersRoutinesManager({
       toast.error('Select both exam and academic subject.');
       return;
     }
-    const res = await fetch(getApiEndpoint('exams/routines'), {
+    const res = await fetch(getApiEndpoint('staff-panel/exams/routines'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...routineForm, exam_id: routineExamId }),
@@ -363,7 +363,7 @@ export default function ExamPapersRoutinesManager({
   };
 
   const handleDeleteRoutine = async (id: number) => {
-    const res = await fetch(`${getApiEndpoint('exams/routines')}?id=${id}`, { method: 'DELETE' });
+    const res = await fetch(`${getApiEndpoint('staff-panel/exams/routines')}?id=${id}`, { method: 'DELETE' });
     if (res.ok) {
       toast.success('Routine entry removed.');
       loadOverview();
@@ -376,21 +376,21 @@ export default function ExamPapersRoutinesManager({
 
   return (
     <div className="w-full space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
         <div>
-          <h1 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <h1 className="text-lg font-bold text-fg flex items-center gap-2">
             <FiFileText className="text-primary" />
             {mode === 'teacher' ? 'Examinations, Routines & Question Papers' : 'Exam Routines & Question Papers Studio'}
           </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-fg-subtle mt-0.5">
             {t("Create public online exam papers (with auto-tracked student marks) or private offline printable papers, and view schedules.")}</p>
         </div>
         <div className="flex items-center gap-2">
-          <div className="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
+          <div className="flex bg-surface-muted bg-surface-hover p-1 rounded-lg">
             <button
               onClick={() => setActiveTab('papers')}
               className={`px-3 py-1 rounded-md text-xs font-semibold cursor-pointer transition ${
-                activeTab === 'papers' ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs' : 'text-slate-500'
+                activeTab === 'papers' ? 'bg-surface text-fg' : 'text-fg-subtle'
               }`}
             >
               Exam Papers ({papers.length})
@@ -398,7 +398,7 @@ export default function ExamPapersRoutinesManager({
             <button
               onClick={() => setActiveTab('routines')}
               className={`px-3 py-1 rounded-md text-xs font-semibold cursor-pointer transition ${
-                activeTab === 'routines' ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs' : 'text-slate-500'
+                activeTab === 'routines' ? 'bg-surface text-fg' : 'text-fg-subtle'
               }`}
             >
               Exam Routines ({routines.length})
@@ -407,7 +407,7 @@ export default function ExamPapersRoutinesManager({
           {activeTab === 'papers' && (
             <button
               onClick={openCreatePaper}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-white cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-light cursor-pointer"
             >
               <FiPlus /> {t("New Paper")}</button>
           )}
@@ -421,7 +421,7 @@ export default function ExamPapersRoutinesManager({
       ) : activeTab === 'papers' ? (
         <div className="space-y-4">
           {papers.length === 0 ? (
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl py-12 text-center text-xs text-slate-400">
+            <div className="bg-surface border border-border rounded-xl py-12 text-center text-xs text-fg-subtle">
               {t("No exam papers created yet. Click \"New Paper\" to build a public online exam or private printable question paper.")}</div>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -430,12 +430,12 @@ export default function ExamPapersRoutinesManager({
                 return (
                   <div
                     key={p.id}
-                    className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3 shadow-2xs"
+                    className="bg-surface border border-border rounded-xl p-4 space-y-3"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <h3 className="text-sm font-bold text-slate-900 dark:text-white">{p.title}</h3>
+                          <h3 className="text-sm font-bold text-fg">{p.title}</h3>
                           <span
                             className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
                               isPublic
@@ -446,65 +446,65 @@ export default function ExamPapersRoutinesManager({
                             {isPublic ? <FiGlobe className="text-[9px]" /> : <FiLock className="text-[9px]" />}
                             {p.visibility}
                           </span>
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase bg-surface-muted bg-surface-hover text-fg-muted">
                             {p.exam_category}
                           </span>
                         </div>
-                        <p className="text-[11px] text-slate-500 mt-1">
+                        <p className="text-[11px] text-fg-subtle mt-1">
                           {p.subject_name ? `${p.subject_name}${p.subject_code ? ` (${p.subject_code})` : ''}` : 'General Subject'}
                           {p.exam_name ? ` • Exam: ${p.exam_name}` : ''}
                         </p>
-                        <p className="text-[10px] text-slate-400 mt-0.5">
+                        <p className="text-[10px] text-fg-subtle mt-0.5">
                           {[p.department_name, p.session_name, p.class_name, p.section_name].filter(Boolean).join(' • ') || 'All Academic Scope'}
                         </p>
                       </div>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 uppercase">
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-surface-muted bg-surface-hover text-fg-muted uppercase">
                         {p.status}
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-4 gap-2 text-center bg-slate-50 dark:bg-slate-800/50 rounded-lg p-2 text-[11px]">
+                    <div className="grid grid-cols-4 gap-2 text-center bg-bg-subtle bg-surface-hover rounded-lg p-2 text-[11px]">
                       <div>
-                        <span className="block text-[9px] uppercase text-slate-400">{t("Questions")}</span>
+                        <span className="block text-[9px] uppercase text-fg-subtle">{t("Questions")}</span>
                         <strong className="font-mono">{p.question_count || 0}</strong>
                       </div>
                       <div>
-                        <span className="block text-[9px] uppercase text-slate-400">{t("Full Marks")}</span>
+                        <span className="block text-[9px] uppercase text-fg-subtle">{t("Full Marks")}</span>
                         <strong className="font-mono">{p.total_marks}</strong>
                       </div>
                       <div>
-                        <span className="block text-[9px] uppercase text-slate-400">{t("Duration")}</span>
+                        <span className="block text-[9px] uppercase text-fg-subtle">{t("Duration")}</span>
                         <strong className="font-mono">{p.duration_minutes}m</strong>
                       </div>
                       <div>
-                        <span className="block text-[9px] uppercase text-slate-400">{t("Attempts")}</span>
+                        <span className="block text-[9px] uppercase text-fg-subtle">{t("Attempts")}</span>
                         <strong className="font-mono">{p.attempt_count || 0}</strong>
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-border">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <button
                           onClick={() => openPaperQuestions(p)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-primary text-white hover:opacity-90 cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-primary text-light hover:opacity-90 cursor-pointer"
                         >
                           <FiEye className="text-xs" /> {t("Questions & Tracking")}</button>
                         <button
                           onClick={() => handlePrintPaper(p, false)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium border border-border hover:bg-bg-subtle hover:bg-surface-hover cursor-pointer"
                         >
                           <FiPrinter className="text-xs" /> {t("Print Paper")}</button>
                         <button
                           onClick={() => handlePrintPaper(p, true)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium border border-border hover:bg-bg-subtle hover:bg-surface-hover cursor-pointer"
                         >
                           {t("Answer Key")}</button>
                       </div>
                       <div className="flex items-center gap-1">
-                        <button onClick={() => openEditPaper(p)} className="p-1.5 text-slate-500 hover:text-primary cursor-pointer">
+                        <button onClick={() => openEditPaper(p)} className="p-1.5 text-fg-subtle hover:text-primary cursor-pointer">
                           <FiEdit2 className="text-xs" />
                         </button>
-                        <button onClick={() => handleDeletePaper(p.id)} className="p-1.5 text-slate-500 hover:text-primary-dark cursor-pointer">
+                        <button onClick={() => handleDeletePaper(p.id)} className="p-1.5 text-fg-subtle hover:text-primary-dark cursor-pointer">
                           <FiTrash2 className="text-xs" />
                         </button>
                       </div>
@@ -516,12 +516,12 @@ export default function ExamPapersRoutinesManager({
           )}
 
           {activePaperDetail && (
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-5 shadow-xs">
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div className="bg-surface border border-border rounded-xl p-5 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border">
                 <div>
-                  <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                  <h2 className="text-base font-bold text-fg">
                     {activePaperDetail.title} {"— "}{t("Builder & Marks Tracking")}</h2>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-fg-subtle">
                     {activePaperDetail.visibility === 'public' && activePaperDetail.exam_category === 'online'
                       ? 'Public Online Paper: Students take this paper online in Student Portal and scores auto-sync to marks.'
                       : 'Private / Offline Paper: Hidden from student online exams; ready for printing.'}
@@ -530,12 +530,12 @@ export default function ExamPapersRoutinesManager({
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => handlePrintPaper(activePaperDetail, false)}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 cursor-pointer"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary text-light text-fg cursor-pointer"
                   >
                     <FiPrinter /> {t("Print Question Paper")}</button>
                   <button
                     onClick={() => setActivePaperDetail(null)}
-                    className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer"
+                    className="p-1.5 rounded-lg border border-border cursor-pointer"
                   >
                     <FiX />
                   </button>
@@ -547,23 +547,23 @@ export default function ExamPapersRoutinesManager({
               ) : (
                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
                   <div className="space-y-4">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-fg-subtle">
                       Add Question to Paper ({paperQuestions.length})
                     </h3>
-                    <form onSubmit={handleAddQuestion} className="space-y-3 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700">
+                    <form onSubmit={handleAddQuestion} className="space-y-3 p-4 rounded-xl bg-bg-subtle bg-surface-hover border border-border">
                       <textarea
                         rows={2}
                         required
                         placeholder={t("Question text...")}
                         value={qForm.question_text}
                         onChange={(e) => setQForm({ ...qForm, question_text: e.target.value })}
-                        className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                        className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface"
                       />
                       <div className="grid grid-cols-3 gap-2">
                         <select
                           value={qForm.question_type}
                           onChange={(e) => setQForm({ ...qForm, question_type: e.target.value })}
-                          className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                          className="text-xs px-2.5 py-1.5 rounded-lg border border-border bg-surface"
                         >
                           <option value="mcq">MCQ (Single)</option>
                           <option value="multiple_select">{t("Multiple Select")}</option>
@@ -578,7 +578,7 @@ export default function ExamPapersRoutinesManager({
                           placeholder={t("Marks")}
                           value={qForm.marks}
                           onChange={(e) => setQForm({ ...qForm, marks: e.target.value })}
-                          className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                          className="text-xs px-2.5 py-1.5 rounded-lg border border-border bg-surface"
                         />
                         <input
                           type="number"
@@ -587,13 +587,13 @@ export default function ExamPapersRoutinesManager({
                           placeholder={t("Neg. Marks")}
                           value={qForm.negative_marks}
                           onChange={(e) => setQForm({ ...qForm, negative_marks: e.target.value })}
-                          className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                          className="text-xs px-2.5 py-1.5 rounded-lg border border-border bg-surface"
                         />
                       </div>
 
                       {(qForm.question_type === 'mcq' || qForm.question_type === 'multiple_select') && (
                         <div className="space-y-1.5">
-                          <span className="text-[10px] font-semibold uppercase text-slate-500">Options (check correct)</span>
+                          <span className="text-[10px] font-semibold uppercase text-fg-subtle">Options (check correct)</span>
                           {qForm.options.map((opt: any, idx: number) => (
                             <div key={idx} className="flex items-center gap-2">
                               <input
@@ -620,7 +620,7 @@ export default function ExamPapersRoutinesManager({
                                   next[idx] = { ...next[idx], text: e.target.value };
                                   setQForm({ ...qForm, options: next });
                                 }}
-                                className="flex-1 text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                                className="flex-1 text-xs px-2.5 py-1.5 rounded-lg border border-border bg-surface"
                               />
                             </div>
                           ))}
@@ -662,22 +662,22 @@ export default function ExamPapersRoutinesManager({
                         </div>
                       )}
 
-                      <button type="submit" className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-white cursor-pointer">
+                      <button type="submit" className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-light cursor-pointer">
                         {"+ "}{t("Save Question")}</button>
                     </form>
 
                     <div className="space-y-2 max-h-96 overflow-y-auto pr-1">
                       {paperQuestions.map((q: any, idx: number) => (
-                        <div key={q.id} className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 space-y-1.5 text-xs">
+                        <div key={q.id} className="p-3 rounded-lg border border-border space-y-1.5 text-xs">
                           <div className="flex items-start justify-between gap-2">
-                            <p className="font-semibold text-slate-900 dark:text-white">
+                            <p className="font-semibold text-fg">
                               {idx + 1}. {q.question_text}
                             </p>
                             <div className="flex items-center gap-2 shrink-0">
-                              <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">
+                              <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-surface-muted bg-surface-hover">
                                 {q.marks}m ({q.question_type})
                               </span>
-                              <button onClick={() => handleDeleteQuestion(q.id)} className="text-slate-500 hover:text-primary-dark cursor-pointer">
+                              <button onClick={() => handleDeleteQuestion(q.id)} className="text-fg-subtle hover:text-primary-dark cursor-pointer">
                                 <FiTrash2 className="text-xs" />
                               </button>
                             </div>
@@ -687,7 +687,7 @@ export default function ExamPapersRoutinesManager({
                               {q.options.map((opt: any) => (
                                 <span
                                   key={opt.id}
-                                  className={opt.is_correct ? 'font-semibold text-secondary-dark dark:text-secondary-light' : 'text-slate-500'}
+                                  className={opt.is_correct ? 'font-semibold text-secondary-dark dark:text-secondary-light' : 'text-fg-subtle'}
                                 >
                                   {opt.is_correct ? '✓ ' : '• '}
                                   {opt.option_text}
@@ -701,16 +701,16 @@ export default function ExamPapersRoutinesManager({
                   </div>
 
                   <div className="space-y-3">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-fg-subtle flex items-center gap-1.5">
                       <FiUsers /> Online Attempts &amp; Marks Tracking ({paperAttempts.length})
                     </h3>
                     {paperAttempts.length === 0 ? (
-                      <div className="p-6 text-center text-xs text-slate-400 border border-slate-200 dark:border-slate-800 rounded-xl">
+                      <div className="p-6 text-center text-xs text-fg-subtle border border-border rounded-xl">
                         {t("No student attempts recorded for this paper yet.")}</div>
                     ) : (
-                      <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
-                        <table className="w-full text-left text-xs divide-y divide-slate-200 dark:divide-slate-800">
-                          <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-bold text-slate-500">
+                      <div className="border border-border rounded-xl overflow-hidden">
+                        <table className="w-full text-left text-xs divide-y divide-border">
+                          <thead className="bg-bg-subtle bg-surface-hover text-[10px] uppercase font-bold text-fg-subtle">
                             <tr>
                               <th className="px-3 py-2">{t("Student")}</th>
                               <th className="px-3 py-2 text-center">{t("Score")}</th>
@@ -719,12 +719,12 @@ export default function ExamPapersRoutinesManager({
                               <th className="px-3 py-2 text-right">{t("Grade")}</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                          <tbody className="divide-y divide-border">
                             {paperAttempts.map((att: any) => (
                               <tr key={att.id}>
                                 <td className="px-3 py-2">
                                   <div className="font-semibold">{att.student_name}</div>
-                                  <div className="text-[10px] font-mono text-slate-400">
+                                  <div className="text-[10px] font-mono text-fg-subtle">
                                     {t("Roll")}{":"}{' '}{att.roll_no || 'N/A'} {"• "}{t("Reg")}{":"}{' '}{att.registration_no || 'N/A'}
                                   </div>
                                 </td>
@@ -750,7 +750,7 @@ export default function ExamPapersRoutinesManager({
                                       }
                                       setManualScores(init);
                                     }}
-                                    className="px-2 py-1 rounded text-[10px] font-semibold bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 cursor-pointer"
+                                    className="px-2 py-1 rounded text-[10px] font-semibold bg-primary text-light text-fg cursor-pointer"
                                   >
                                     {t("Review / Grade")}</button>
                                 </td>
@@ -768,16 +768,16 @@ export default function ExamPapersRoutinesManager({
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
+          <div className="bg-surface border border-border rounded-xl p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <FiCalendar className="text-primary" />
-                <span className="text-xs font-bold uppercase text-slate-600">{t("Filter by Examination")}</span>
+                <span className="text-xs font-bold uppercase text-fg-muted">{t("Filter by Examination")}</span>
               </div>
               <select
                 value={routineExamId}
                 onChange={(e) => setRoutineExamId(e.target.value)}
-                className="text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                className="text-xs px-3 py-1.5 rounded-lg border border-border bg-surface bg-surface-hover"
               >
                 <option value="">{t("All Examinations")}</option>
                 {exams.map((ex: any) => (
@@ -789,7 +789,7 @@ export default function ExamPapersRoutinesManager({
             </div>
 
             {mode === 'staff' && (
-              <form onSubmit={handleSaveRoutine} className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <form onSubmit={handleSaveRoutine} className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 pt-2 border-t border-border">
                 <select
                   required
                   value={routineForm.academic_subject_id || routineForm.subject_id}
@@ -808,7 +808,7 @@ export default function ExamPapersRoutinesManager({
                       setRoutineForm({ ...routineForm, academic_subject_id: '', subject_id: val });
                     }
                   }}
-                  className="col-span-2 text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+                  className="col-span-2 text-xs px-2.5 py-1.5 rounded-lg border border-border bg-bg-subtle bg-surface-hover"
                 >
                   <option value="">{t("Select Academic Subject")}{" *"}</option>
                   {academicSubjects.length > 0
@@ -829,7 +829,7 @@ export default function ExamPapersRoutinesManager({
                   required
                   value={routineForm.exam_date}
                   onChange={(e) => setRoutineForm({ ...routineForm, exam_date: e.target.value })}
-                  className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+                  className="text-xs px-2.5 py-1.5 rounded-lg border border-border bg-bg-subtle bg-surface-hover"
                 />
                 <input
                   type="text"
@@ -837,7 +837,7 @@ export default function ExamPapersRoutinesManager({
                   placeholder={t("Start (10:00 AM)")}
                   value={routineForm.start_time}
                   onChange={(e) => setRoutineForm({ ...routineForm, start_time: e.target.value })}
-                  className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+                  className="text-xs px-2.5 py-1.5 rounded-lg border border-border bg-bg-subtle bg-surface-hover"
                 />
                 <input
                   type="text"
@@ -845,24 +845,24 @@ export default function ExamPapersRoutinesManager({
                   placeholder={t("End (01:00 PM)")}
                   value={routineForm.end_time}
                   onChange={(e) => setRoutineForm({ ...routineForm, end_time: e.target.value })}
-                  className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+                  className="text-xs px-2.5 py-1.5 rounded-lg border border-border bg-bg-subtle bg-surface-hover"
                 />
                 <input
                   type="text"
                   placeholder={t("Room")}
                   value={routineForm.room_number}
                   onChange={(e) => setRoutineForm({ ...routineForm, room_number: e.target.value })}
-                  className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+                  className="text-xs px-2.5 py-1.5 rounded-lg border border-border bg-bg-subtle bg-surface-hover"
                 />
-                <button type="submit" className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-white cursor-pointer">
+                <button type="submit" className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-light cursor-pointer">
                   {"+ "}{t("Save Routine")}</button>
               </form>
             )}
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
-            <table className="w-full text-left text-xs divide-y divide-slate-200 dark:divide-slate-800">
-              <thead className="bg-slate-50 dark:bg-slate-800/60 text-[10px] uppercase font-bold text-slate-500">
+          <div className="bg-surface border border-border rounded-xl overflow-hidden">
+            <table className="w-full text-left text-xs divide-y divide-border">
+              <thead className="bg-bg-subtle bg-surface-hover text-[10px] uppercase font-bold text-fg-subtle">
                 <tr>
                   <th className="px-4 py-2.5">{t("Exam")}</th>
                   <th className="px-4 py-2.5">{t("Date")}</th>
@@ -873,18 +873,18 @@ export default function ExamPapersRoutinesManager({
                   {mode === 'staff' && <th className="px-4 py-2.5 text-right">{t("Action")}</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-border">
                 {filteredRoutines.length === 0 ? (
                   <tr>
-                    <td colSpan={mode === 'staff' ? 7 : 6} className="px-4 py-10 text-center text-slate-400">
+                    <td colSpan={mode === 'staff' ? 7 : 6} className="px-4 py-10 text-center text-fg-subtle">
                       {t("No exam routine schedules found.")}</td>
                   </tr>
                 ) : (
                   filteredRoutines.map((rt: any) => (
-                    <tr key={rt.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                    <tr key={rt.id} className="hover:bg-bg-subtle hover:bg-surface-hover">
                       <td className="px-4 py-2.5 font-medium">
                         {rt.exam_name}
-                        <span className="ml-1.5 px-1.5 py-0.5 rounded text-[9px] uppercase bg-slate-100 dark:bg-slate-800">
+                        <span className="ml-1.5 px-1.5 py-0.5 rounded text-[9px] uppercase bg-surface-muted bg-surface-hover">
                           {rt.exam_category || 'offline'}
                         </span>
                       </td>
@@ -892,14 +892,14 @@ export default function ExamPapersRoutinesManager({
                         {rt.exam_date ? new Date(rt.exam_date).toLocaleDateString() : 'TBA'}
                       </td>
                       <td className="px-4 py-2.5 font-semibold">
-                        {rt.subject_name} <span className="font-mono text-[10px] text-slate-400">{rt.subject_code}</span>
+                        {rt.subject_name} <span className="font-mono text-[10px] text-fg-subtle">{rt.subject_code}</span>
                       </td>
                       <td className="px-4 py-2.5 font-mono">{rt.start_time} – {rt.end_time}</td>
                       <td className="px-4 py-2.5">{rt.room_number || 'Exam Hall'}</td>
                       <td className="px-4 py-2.5 font-mono">{rt.full_marks} / {rt.pass_marks}</td>
                       {mode === 'staff' && (
                         <td className="px-4 py-2.5 text-right">
-                          <button onClick={() => handleDeleteRoutine(rt.id)} className="text-slate-500 hover:text-primary-dark cursor-pointer">
+                          <button onClick={() => handleDeleteRoutine(rt.id)} className="text-fg-subtle hover:text-primary-dark cursor-pointer">
                             <FiTrash2 className="text-xs" />
                           </button>
                         </td>
@@ -914,13 +914,13 @@ export default function ExamPapersRoutinesManager({
       )}
 
       {paperModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-xl shadow-xl overflow-hidden max-h-[90vh] flex flex-col">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
-              <h3 className="font-bold text-slate-900 dark:text-white text-base">
+        <div className="fixed inset-0 z-50 bg-dark/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-surface rounded-2xl border border-border w-full max-w-xl overflow-hidden max-h-[90vh] flex flex-col">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-border">
+              <h3 className="font-bold text-fg text-base">
                 {editingPaper ? 'Edit Exam Paper' : 'Create Exam Paper'}
               </h3>
-              <button onClick={() => setPaperModalOpen(false)} className="p-1 text-slate-400 hover:text-slate-600 cursor-pointer">
+              <button onClick={() => setPaperModalOpen(false)} className="p-1 text-fg-subtle hover:text-fg-muted cursor-pointer">
                 <FiX />
               </button>
             </div>
@@ -932,7 +932,7 @@ export default function ExamPapersRoutinesManager({
                   required
                   value={paperForm.title}
                   onChange={(e) => setPaperForm({ ...paperForm, title: e.target.value })}
-                  className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                  className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover"
                 />
               </div>
 
@@ -942,7 +942,7 @@ export default function ExamPapersRoutinesManager({
                   <select
                     value={paperForm.visibility}
                     onChange={(e) => setPaperForm({ ...paperForm, visibility: e.target.value })}
-                    className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                    className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover"
                   >
                     <option value="private">Private (Printable / Offline Only)</option>
                     <option value="public">Public (Online Exam on Student Portal)</option>
@@ -953,7 +953,7 @@ export default function ExamPapersRoutinesManager({
                   <select
                     value={paperForm.exam_category}
                     onChange={(e) => setPaperForm({ ...paperForm, exam_category: e.target.value })}
-                    className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                    className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover"
                   >
                     <option value="offline">{t("Offline")}</option>
                     <option value="online">{t("Online")}</option>
@@ -964,7 +964,7 @@ export default function ExamPapersRoutinesManager({
                   <select
                     value={paperForm.exam_id}
                     onChange={(e) => setPaperForm({ ...paperForm, exam_id: e.target.value })}
-                    className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                    className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover"
                   >
                     <option value="">{t("Standalone Paper")}</option>
                     {exams.map((ex: any) => (
@@ -977,7 +977,7 @@ export default function ExamPapersRoutinesManager({
                   <select
                     value={paperForm.subject_id}
                     onChange={(e) => setPaperForm({ ...paperForm, subject_id: e.target.value })}
-                    className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                    className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover"
                   >
                     <option value="">{t("General")}</option>
                     {subjects.map((s: any) => (
@@ -991,7 +991,7 @@ export default function ExamPapersRoutinesManager({
                     <select
                       value={paperForm.department_id}
                       onChange={(e) => setPaperForm({ ...paperForm, department_id: e.target.value })}
-                      className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                      className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover"
                     >
                       <option value="">{t("All Departments")}</option>
                       {departments.map((d: any) => (<option key={d.id} value={d.id}>{d.name}</option>))}
@@ -1004,7 +1004,7 @@ export default function ExamPapersRoutinesManager({
                     <select
                       value={paperForm.session_id}
                       onChange={(e) => setPaperForm({ ...paperForm, session_id: e.target.value })}
-                      className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                      className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover"
                     >
                       <option value="">{t("All Sessions")}</option>
                       {sessions.map((s: any) => (<option key={s.id} value={s.id}>{s.name}</option>))}
@@ -1017,7 +1017,7 @@ export default function ExamPapersRoutinesManager({
                     <select
                       value={paperForm.class_id}
                       onChange={(e) => setPaperForm({ ...paperForm, class_id: e.target.value })}
-                      className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                      className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover"
                     >
                       <option value="">{t("All Classes")}</option>
                       {classes.map((c: any) => (<option key={c.id} value={c.id}>{c.name}</option>))}
@@ -1030,7 +1030,7 @@ export default function ExamPapersRoutinesManager({
                     <select
                       value={paperForm.section_id}
                       onChange={(e) => setPaperForm({ ...paperForm, section_id: e.target.value })}
-                      className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                      className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover"
                     >
                       <option value="">{t("All Sections")}</option>
                       {sections.map((sec: any) => (<option key={sec.id} value={sec.id}>{sec.name}</option>))}
@@ -1044,7 +1044,7 @@ export default function ExamPapersRoutinesManager({
                     min="1"
                     value={paperForm.duration_minutes}
                     onChange={(e) => setPaperForm({ ...paperForm, duration_minutes: e.target.value })}
-                    className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                    className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover"
                   />
                 </div>
                 <div>
@@ -1054,7 +1054,7 @@ export default function ExamPapersRoutinesManager({
                     step="0.5"
                     value={paperForm.total_marks}
                     onChange={(e) => setPaperForm({ ...paperForm, total_marks: e.target.value })}
-                    className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                    className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover"
                   />
                 </div>
                 <div>
@@ -1064,7 +1064,7 @@ export default function ExamPapersRoutinesManager({
                     step="0.5"
                     value={paperForm.pass_marks}
                     onChange={(e) => setPaperForm({ ...paperForm, pass_marks: e.target.value })}
-                    className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                    className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover"
                   />
                 </div>
                 <div>
@@ -1072,7 +1072,7 @@ export default function ExamPapersRoutinesManager({
                   <select
                     value={paperForm.status}
                     onChange={(e) => setPaperForm({ ...paperForm, status: e.target.value })}
-                    className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                    className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover"
                   >
                     <option value="draft">{t("Draft")}</option>
                     <option value="published">{t("Published")}</option>
@@ -1089,14 +1089,14 @@ export default function ExamPapersRoutinesManager({
                   rows={2}
                   value={paperForm.instructions}
                   onChange={(e) => setPaperForm({ ...paperForm, instructions: e.target.value })}
-                  className="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                  className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
-                <button type="button" onClick={() => setPaperModalOpen(false)} className="px-4 py-1.5 rounded-lg text-xs border border-slate-300 cursor-pointer">
+              <div className="flex justify-end gap-2 pt-3 border-t border-border">
+                <button type="button" onClick={() => setPaperModalOpen(false)} className="px-4 py-1.5 rounded-lg text-xs border border-border cursor-pointer">
                   {t("Cancel")}</button>
-                <button type="submit" className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-primary text-white hover:bg-primary-dark cursor-pointer">
+                <button type="submit" className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-primary text-light hover:bg-primary-dark cursor-pointer">
                   {t("Save Exam Paper")}</button>
               </div>
             </form>
@@ -1105,9 +1105,9 @@ export default function ExamPapersRoutinesManager({
       )}
 
       {gradingAttempt && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-lg shadow-xl overflow-hidden max-h-[90vh] flex flex-col">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
+        <div className="fixed inset-0 z-50 bg-dark/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-surface rounded-2xl border border-border w-full max-w-lg overflow-hidden max-h-[90vh] flex flex-col">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-border">
               <h3 className="font-bold text-sm">{t("Evaluate Attempt")}{":"}{' '}{gradingAttempt.student_name}</h3>
               <button onClick={() => setGradingAttempt(null)} className="p-1 cursor-pointer"><FiX /></button>
             </div>
@@ -1116,11 +1116,11 @@ export default function ExamPapersRoutinesManager({
                 const det = gradingAttempt.evaluation_details?.[String(q.id)];
                 const isManual = q.question_type === 'short_answer' || q.question_type === 'essay';
                 return (
-                  <div key={q.id} className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 space-y-1">
+                  <div key={q.id} className="p-3 rounded-lg border border-border space-y-1">
                     <p className="font-semibold">{idx + 1}. {q.question_text} ({q.marks}m)</p>
                     {isManual ? (
                       <div className="space-y-2">
-                        <p className="p-2 rounded bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                        <p className="p-2 rounded bg-bg-subtle bg-surface-hover text-fg-muted">
                           {t("Student Answer")}{":"}{' '}{det?.student_answer || <em>{t("No answer")}</em>}
                         </p>
                         <div className="flex items-center gap-2">
@@ -1132,12 +1132,12 @@ export default function ExamPapersRoutinesManager({
                             max={q.marks}
                             value={manualScores[String(q.id)] ?? String(det?.awarded_marks ?? 0)}
                             onChange={(e) => setManualScores({ ...manualScores, [String(q.id)]: e.target.value })}
-                            className="w-24 px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono"
+                            className="w-24 px-2 py-1 rounded border border-border bg-surface bg-surface-hover font-mono"
                           />
                         </div>
                       </div>
                     ) : (
-                      <p className="text-[11px] text-slate-500">
+                      <p className="text-[11px] text-fg-subtle">
                         {t("Auto-graded")}{":"}{' '}<strong>{det?.awarded_marks ?? 0}</strong> marks ({det?.is_correct ? 'Correct' : 'Incorrect/Skipped'})
                       </p>
                     )}
@@ -1145,9 +1145,9 @@ export default function ExamPapersRoutinesManager({
                 );
               })}
             </div>
-            <div className="flex justify-end gap-2 px-6 py-3 border-t border-slate-100 dark:border-slate-800">
-              <button onClick={() => setGradingAttempt(null)} className="px-4 py-1.5 rounded-lg text-xs border border-slate-300 cursor-pointer">{t("Close")}</button>
-              <button onClick={handleEvaluateAttempt} className="inline-flex items-center gap-1 px-4 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-white cursor-pointer">
+            <div className="flex justify-end gap-2 px-6 py-3 border-t border-border">
+              <button onClick={() => setGradingAttempt(null)} className="px-4 py-1.5 rounded-lg text-xs border border-border cursor-pointer">{t("Close")}</button>
+              <button onClick={handleEvaluateAttempt} className="inline-flex items-center gap-1 px-4 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-light cursor-pointer">
                 <FiCheckCircle /> {t("Save Evaluation & Sync Marks")}</button>
             </div>
           </div>

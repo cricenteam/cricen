@@ -143,22 +143,22 @@ const StudentEventsPage = () => {
 
     return (
         <div className="w-full space-y-4">
-            <div className="w-full pb-3 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="w-full pb-3 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                    <h1 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white">
+                    <h1 className="text-base sm:text-lg font-semibold text-fg tracking-tight">
                         {t("Campus Events & Seminars")}</h1>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    <p className="text-xs text-fg-muted mt-0.5">
                         {t("Discover upcoming events, click interested to follow, and register your participation.")}</p>
                 </div>
 
                 <div className="flex items-center gap-2">
-                    <div className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
-                        <span className="text-slate-500 dark:text-slate-400">{t("Interested")}{":"}</span>{' '}
-                        <span className="font-semibold text-secondary font-mono">{interestedEventIds.length}</span>
+                    <div className="magic-pill text-xs">
+                        <span className="text-fg-muted">{t("Interested")}{":"}</span>{' '}
+                        <span className="font-semibold text-secondary font-mono tabular-nums">{interestedEventIds.length}</span>
                     </div>
-                    <div className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
-                        <span className="text-slate-500 dark:text-slate-400">{t("Registered")}{":"}</span>{' '}
-                        <span className="font-semibold text-primary font-mono">{joinedEventIds.length}</span>
+                    <div className="magic-pill text-xs">
+                        <span className="text-fg-muted">{t("Registered")}{":"}</span>{' '}
+                        <span className="font-semibold text-primary font-mono tabular-nums">{joinedEventIds.length}</span>
                     </div>
                 </div>
             </div>
@@ -170,8 +170,8 @@ const StudentEventsPage = () => {
                         onClick={() => setActiveTab('all')}
                         className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                             activeTab === 'all'
-                                ? 'bg-primary text-white shadow-xs'
-                                : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800'
+                                ? 'bg-primary text-light shadow-xs'
+                                : 'bg-surface text-fg-muted border border-border hover:bg-surface-hover hover:text-fg'
                         }`}
                     >
                         All Events ({events.length})
@@ -181,8 +181,8 @@ const StudentEventsPage = () => {
                         onClick={() => setActiveTab('interested')}
                         className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                             activeTab === 'interested'
-                                ? 'bg-primary text-white shadow-xs'
-                                : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800'
+                                ? 'bg-primary text-light shadow-xs'
+                                : 'bg-surface text-fg-muted border border-border hover:bg-surface-hover hover:text-fg'
                         }`}
                     >
                         Interested ({interestedEventIds.length})
@@ -192,8 +192,8 @@ const StudentEventsPage = () => {
                         onClick={() => setActiveTab('registered')}
                         className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                             activeTab === 'registered'
-                                ? 'bg-primary text-white shadow-xs'
-                                : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800'
+                                ? 'bg-primary text-light shadow-xs'
+                                : 'bg-surface text-fg-muted border border-border hover:bg-surface-hover hover:text-fg'
                         }`}
                     >
                         Registered ({joinedEventIds.length})
@@ -205,12 +205,12 @@ const StudentEventsPage = () => {
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     placeholder={t("Search events by title, venue, or details...")}
-                    className="w-full sm:w-72 px-3 py-1.5 bg-white dark:bg-slate-900 rounded-md border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:border-primary"
+                    className="input-style w-full sm:w-72 text-xs"
                 />
             </div>
 
             {loading ? (
-                <div className="py-12 flex justify-center items-center bg-white dark:bg-slate-900 rounded-md border border-slate-200 dark:border-slate-800">
+                <div className="py-12 flex justify-center items-center magic-card">
                     <Loader size="md" />
                 </div>
             ) : filteredEvents.length > 0 ? (
@@ -224,18 +224,18 @@ const StudentEventsPage = () => {
                         return (
                             <div
                                 key={item.id}
-                                className={`bg-white dark:bg-slate-900 rounded-md border ${
+                                className={`magic-card ${
                                     isJoined
-                                        ? 'border-primary'
+                                        ? 'border-primary-border'
                                         : isInterested
-                                            ? 'border-secondary'
-                                            : 'border-slate-200 dark:border-slate-800'
-                                } overflow-hidden flex flex-col justify-between hover:border-slate-300 dark:hover:border-slate-700 transition-colors`}
+                                            ? 'border-secondary-border'
+                                            : 'border-border'
+                                } overflow-hidden flex flex-col justify-between transition-colors`}
                             >
                                 {item.image && (
-                                    <div className="relative w-full h-44 bg-slate-100 dark:bg-slate-800 overflow-hidden border-b border-slate-100 dark:border-slate-800">
+                                    <div className="relative w-full h-44 bg-surface-muted overflow-hidden border-b border-border">
                                         <img src={item.image} alt={item.title} className="w-full h-full object-cover" />
-                                        <div className="absolute top-2.5 left-2.5 bg-slate-900/80 text-white px-2.5 py-0.5 rounded text-[11px] font-mono shadow-xs">
+                                        <div className="absolute top-2.5 left-2.5 glass text-fg px-2.5 py-0.5 rounded text-[11px] font-mono tabular-nums shadow-xs">
                                             {eventDate.toLocaleDateString('en-GB')}
                                         </div>
                                     </div>
@@ -245,42 +245,42 @@ const StudentEventsPage = () => {
                                     <div className="flex flex-wrap items-center justify-between gap-2">
                                         <div className="flex items-center gap-1.5">
                                             {!item.image && (
-                                                <span className="text-[10px] font-mono font-medium text-slate-500 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">
+                                                <span className="magic-pill text-[10px] font-mono font-medium tabular-nums">
                                                     {eventDate.toLocaleDateString('en-GB')}
                                                 </span>
                                             )}
                                             {isInterested && (
-                                                <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-secondary/10 text-secondary border border-secondary/20 uppercase">
+                                                <span className="magic-pill-secondary text-[10px] font-semibold uppercase">
                                                     {t("Interested")}</span>
                                             )}
                                             {isJoined && (
-                                                <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-primary/10 text-primary border border-primary/20 uppercase">
+                                                <span className="magic-pill-primary text-[10px] font-semibold uppercase">
                                                     {t("Registered")}</span>
                                             )}
                                             {!isApplicable && (
-                                                <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 uppercase">
+                                                <span className="magic-pill text-[10px] font-semibold uppercase">
                                                     {t("Notice Only")}</span>
                                             )}
                                         </div>
                                     </div>
 
-                                    <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+                                    <h2 className="text-sm font-semibold text-fg">
                                         {item.title}
                                     </h2>
 
-                                    <p className="text-slate-500 dark:text-slate-400 text-xs leading-relaxed line-clamp-3">
+                                    <p className="text-fg-muted text-xs leading-relaxed line-clamp-3">
                                         {item.description || 'No description provided for this campus event.'}
                                     </p>
 
-                                    <div className="flex flex-wrap gap-3 items-center border-t border-slate-100 dark:border-slate-800 pt-2.5 mt-auto text-xs text-slate-600 dark:text-slate-400">
+                                    <div className="flex flex-wrap gap-3 items-center border-t border-border pt-2.5 mt-auto text-xs text-fg-muted">
                                         <span>
                                             {t("Venue")}{":"}{' '}
-                                            <strong className="font-medium text-slate-800 dark:text-slate-200">
+                                            <strong className="font-medium text-fg">
                                                 {item.location || 'Auditorium'}
                                             </strong>
                                         </span>
                                         <span>•</span>
-                                        <span className="font-mono">
+                                        <span className="font-mono tabular-nums">
                                             {eventDate.toLocaleTimeString('en-US', {
                                                 hour: 'numeric',
                                                 minute: '2-digit',
@@ -288,23 +288,23 @@ const StudentEventsPage = () => {
                                             })}
                                         </span>
 
-                                        <div className="flex items-center gap-2 ml-auto text-[11px] font-mono">
+                                        <div className="flex items-center gap-2 ml-auto text-[11px] font-mono tabular-nums">
                                             <span className="text-secondary font-medium">{interestedCount} {t("interested")}</span>
                                             <span>•</span>
-                                            <span className="text-slate-500">{item.total_applicants || 0} {t("registered")}</span>
+                                            <span className="text-fg-muted">{item.total_applicants || 0} {t("registered")}</span>
                                         </div>
                                     </div>
                                 </div>
 
-                                <div className="p-3 bg-slate-50 dark:bg-slate-800/40 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                                <div className="p-3 bg-surface-muted border-t border-border flex items-center justify-between gap-2">
                                     <button
                                         type="button"
                                         onClick={() => handleToggleInterest(item.id, isInterested)}
                                         disabled={interestActionLoading === item.id}
                                         className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                                             isInterested
-                                                ? 'bg-secondary text-white shadow-xs'
-                                                : 'border border-secondary/30 text-secondary bg-white dark:bg-slate-900 hover:bg-secondary/10'
+                                                ? 'bg-secondary text-light shadow-xs'
+                                                : 'border border-secondary-border text-secondary bg-surface hover:bg-secondary-soft'
                                         } disabled:opacity-50`}
                                     >
                                         {interestActionLoading === item.id
@@ -321,8 +321,8 @@ const StudentEventsPage = () => {
                                             disabled={actionLoading === item.id}
                                             className={`px-3.5 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                                                 isJoined
-                                                    ? 'border border-secondary/30 text-secondary bg-white dark:bg-slate-900 hover:bg-secondary/10'
-                                                    : 'bg-primary hover:bg-primary-dark text-white shadow-xs'
+                                                    ? 'border border-secondary-border text-secondary bg-surface hover:bg-secondary-soft'
+                                                    : 'bg-primary hover:bg-primary-dark text-light shadow-xs'
                                             } disabled:opacity-50`}
                                         >
                                             {actionLoading === item.id
@@ -332,7 +332,7 @@ const StudentEventsPage = () => {
                                                     : 'Register Attendance'}
                                         </button>
                                     ) : (
-                                        <span className="px-2.5 py-1 rounded text-[11px] font-medium text-slate-500 bg-slate-100 dark:bg-slate-800">
+                                        <span className="magic-pill text-[11px] font-medium">
                                             {t("Open Event")}</span>
                                     )}
                                 </div>
@@ -341,10 +341,10 @@ const StudentEventsPage = () => {
                     })}
                 </div>
             ) : (
-                <div className="bg-white dark:bg-slate-900 p-10 text-center rounded-md border border-slate-200 dark:border-slate-800">
-                    <h3 className="font-semibold text-slate-800 dark:text-white text-xs uppercase tracking-wider">
+                <div className="magic-card p-10 text-center">
+                    <h3 className="font-semibold text-fg text-xs uppercase tracking-wider">
                         {t("No Events Found")}</h3>
-                    <p className="text-slate-500 dark:text-slate-400 text-xs mt-1">
+                    <p className="text-fg-muted text-xs mt-1">
                         {activeTab === 'interested'
                             ? 'You have not marked any events as interested yet.'
                             : activeTab === 'registered'

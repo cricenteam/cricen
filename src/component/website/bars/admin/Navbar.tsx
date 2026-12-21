@@ -19,7 +19,7 @@ const Navbar = ({ staffUser = null, isCreatorAdmin = false, websiteId = null }: 
             return;
         const fetchStaffProfile = async () => {
             try {
-                const response = await fetch(getApiEndpoint('staff/me'));
+                const response = await fetch(getApiEndpoint('staff-panel/me'));
                 if (response.ok) {
                     const data = await response.json();
                     setStaff(data.payload?.staff || data.paylod?.staff || data.staff);
@@ -44,7 +44,7 @@ const Navbar = ({ staffUser = null, isCreatorAdmin = false, websiteId = null }: 
     };
     const handleLogout = async () => {
         try {
-            const response = await fetch(getApiEndpoint('staff/logout'), {
+            const response = await fetch(getApiEndpoint('staff-panel/logout'), {
                 method: 'POST',
             });
             if (response.ok) {
@@ -59,14 +59,14 @@ const Navbar = ({ staffUser = null, isCreatorAdmin = false, websiteId = null }: 
             toast.error('Logout error occurred.');
         }
     };
-    return (<nav className="fixed top-0 left-0 right-0 h-14 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-4 md:px-6 z-40 transition-colors">
+    return (<nav className="fixed top-0 left-0 right-0 h-14 bg-surface border-b border-border flex items-center justify-between px-4 md:px-6 z-40 transition-colors">
       <div className="flex items-center gap-3">
-        <button type="button" onClick={() => setAdminSidebar(!adminSidebar)} className="inline-flex items-center justify-center p-1.5 text-sm rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 md:hidden transition-colors cursor-pointer" aria-label={t("Toggle Navigation")}>
+        <button type="button" onClick={() => setAdminSidebar(!adminSidebar)} className="inline-flex items-center justify-center p-1.5 text-sm rounded border border-border text-fg-muted hover:bg-bg-subtle hover:bg-surface-hover md:hidden transition-colors cursor-pointer" aria-label={t("Toggle Navigation")}>
           <FiMenu className="w-4 h-4"/>
         </button>
 
         <div className="flex items-center gap-2">
-          <Link href={typeof tenantUrl === 'function' ? tenantUrl('/staff-panel') : '/staff-panel'} className="flex items-center gap-2 text-slate-900 dark:text-white hover:text-primary dark:hover:text-primary-light transition-colors">
+          <Link href={typeof tenantUrl === 'function' ? tenantUrl('/staff-panel') : '/staff-panel'} className="flex items-center gap-2 text-fg hover:text-primary dark:hover:text-primary-light transition-colors">
             <span className="w-7 h-7 rounded bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
               <FiLayout className="w-3.5 h-3.5"/>
             </span>
@@ -80,13 +80,13 @@ const Navbar = ({ staffUser = null, isCreatorAdmin = false, websiteId = null }: 
       <div className="flex items-center gap-2">
         <LanguageSwitcher scope="website" variant="compact" />
 
-        <button type="button" onClick={toggleTheme} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors cursor-pointer" title={`Switch to ${isDark ? 'Light' : 'Dark'} mode`}>
-          {isDark ? <FiSun className="w-3.5 h-3.5 text-primary"/> : <FiMoon className="w-3.5 h-3.5 text-slate-500"/>}
+        <button type="button" onClick={toggleTheme} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-border text-fg-muted hover:bg-bg-subtle hover:bg-surface-hover text-xs font-medium transition-colors cursor-pointer" title={`Switch to ${isDark ? 'Light' : 'Dark'} mode`}>
+          {isDark ? <FiSun className="w-3.5 h-3.5 text-primary"/> : <FiMoon className="w-3.5 h-3.5 text-fg-subtle"/>}
           <span className="hidden sm:inline">{isDark ? t('controls.light') : t('controls.dark')}</span>
         </button>
 
         <NotificationBellControl
-          apiUrl={typeof getApiEndpoint === 'function' ? getApiEndpoint('staff/panel/notifications') : null}
+          apiUrl={typeof getApiEndpoint === 'function' ? getApiEndpoint('staff-panel/notifications') : null}
           room={(websiteId || website?.id) ? (isCreatorAdmin ? `staff:${websiteId || website?.id}:admin` : (staff?.staff_id || staff?.id) ? `staff:${websiteId || website?.id}:${staff?.staff_id || staff?.id}` : null) : null}
           socketEvent="staff:notification"
           storageKey={`staff_${websiteId || website?.id || 'web'}_${isCreatorAdmin ? 'admin' : staff?.staff_id || staff?.id || 'staff'}`}
@@ -94,7 +94,7 @@ const Navbar = ({ staffUser = null, isCreatorAdmin = false, websiteId = null }: 
           resolveLink={(raw) => (raw && typeof tenantUrl === 'function' ? tenantUrl(raw) : raw || null)}
         />
 
-        <Link href={typeof tenantUrl === 'function' ? tenantUrl('/staff-panel/staff-profile') : '/staff-panel/staff-profile'} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors">
+        <Link href={typeof tenantUrl === 'function' ? tenantUrl('/staff-panel/staff-profile') : '/staff-panel/staff-profile'} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-border text-fg-muted text-fg hover:bg-bg-subtle hover:bg-surface-hover text-xs font-medium transition-colors">
           <FiUser className="w-3.5 h-3.5 text-primary"/>
           <span className="max-w-[120px] truncate">{staff ? staff.name : 'Staff Profile'}</span>
         </Link>
