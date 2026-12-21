@@ -45,7 +45,7 @@ export async function GET(request: any, context: any) {
                   COALESCE((SELECT COUNT(*) FROM website_events_applicants ea WHERE ea.event_id = e.id), 0)::int AS applicant_count,
                   ${studentSelect}
            FROM website_events e
-           WHERE e.website_id = $1 AND e.is_active = true AND (e.slug = $2 OR e.id::text = $2)
+           WHERE e.website_id = $1 AND e.is_active = true AND (LOWER(e.slug) = LOWER($2) OR e.id::text = $2)
            LIMIT 1`, params);
             return result.rows[0] || null;
         }, 60);
@@ -64,6 +64,6 @@ export async function GET(request: any, context: any) {
     }
     catch (error: any) {
         console.error('Error fetching event detail:', error);
-        return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+        return NextResponse.json({ success: false, error: 'Failed to load event.' }, { status: 500 });
     }
 }

@@ -72,6 +72,7 @@ function extractListFromApiJson(data: any, preferredKey?: string): any[] {
     if (Array.isArray(data)) return data;
     const keysToTry = [
         preferredKey,
+        'data',
         'items',
         'gallery',
         'records',
@@ -80,6 +81,10 @@ function extractListFromApiJson(data: any, preferredKey?: string): any[] {
         'news',
         'courses',
         'teachers',
+        'officers',
+        'heads',
+        'primary_items',
+        'admissions',
         'designations',
         'departments',
         'classes',
@@ -116,7 +121,7 @@ function extractListFromApiJson(data: any, preferredKey?: string): any[] {
         if (Array.isArray(data.paylod?.[k])) return data.paylod[k];
         if (Array.isArray(data[k])) return data[k];
     }
-    for (const singleKey of ['stats', 'settings', 'announcement', 'record']) {
+    for (const singleKey of ['stats', 'settings', 'announcement', 'record', 'head']) {
         const obj = data.payload?.[singleKey] || data[singleKey];
         if (obj && typeof obj === 'object' && !Array.isArray(obj)) {
             return [obj];

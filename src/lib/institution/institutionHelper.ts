@@ -15,6 +15,8 @@ export const INSTITUTION_MODULES = [
     'facilities',
     'board-members',
     'institutional-board-members',
+    'institution-head',
+    'institution-board',
     'missions',
     'visions',
     'milestones',

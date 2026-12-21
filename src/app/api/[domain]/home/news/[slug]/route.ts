@@ -28,7 +28,7 @@ export async function GET(request: any, context: any) {
                     '[]'::json
                   ) AS images
            FROM website_news n
-           WHERE n.website_id = $1 AND n.is_published = true AND (n.slug = $2 OR n.id::text = $2)
+           WHERE n.website_id = $1 AND n.is_published = true AND (LOWER(n.slug) = LOWER($2) OR n.id::text = $2)
            LIMIT 1`, [website.id, slug]);
             return result.rows[0] || null;
         }, 120);
@@ -44,6 +44,6 @@ export async function GET(request: any, context: any) {
     }
     catch (error: any) {
         console.error('Error fetching news detail:', error);
-        return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+        return NextResponse.json({ success: false, error: 'Failed to load news article.' }, { status: 500 });
     }
 }

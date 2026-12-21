@@ -111,8 +111,19 @@ export async function POST(request: any, context: any) {
       return NextResponse.json({ success: false, error: 'Admission circular not found.' }, { status: 404 });
     }
     const circular = circRes.rows[0];
-    if (!circular.is_published || !['open', 'upcoming'].includes(String(circular.status || '').toLowerCase())) {
-      return NextResponse.json({ success: false, error: 'This admission circular is not accepting applications.' }, { status: 400 });
+    if (!circular.is_published || String(circular.status || '').toLowerCase() !== 'open') {
+      return NextResponse.json({ success: false, error: 'This admission circular is not currently open for applications.' }, { status: 400 });
+    }
+    const nowMs = Date.now();
+    if (circular.start_date && new Date(circular.start_date).getTime() > nowMs) {
+      return NextResponse.json({ success: false, error: 'Admission application window has not opened yet.' }, { status: 400 });
+    }
+    if (circular.end_date) {
+      const endDt = new Date(circular.end_date);
+      endDt.setHours(23, 59, 59, 999);
+      if (endDt.getTime() < nowMs) {
+        return NextResponse.json({ success: false, error: 'Admission application deadline has closed.' }, { status: 400 });
+      }
     }
 
     const cleanEmail = String(account.email).toLowerCase().trim();

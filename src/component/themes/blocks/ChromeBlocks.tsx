@@ -61,8 +61,10 @@ function useSafeTenantNav() {
         if (ctx?.tenantUrl) return ctx.tenantUrl(clean);
         return clean;
     };
+    const cfg = ctx?.academicConfig || ctx?.website?.academic_config || ctx?.website?.academicConfig || {};
+    const usesDepartments = Boolean(cfg.use_department || cfg.primary_col === 'department');
     const primaryNav = resolvePrimaryNavbarPoint({
-        academicConfig: ctx?.academicConfig || ctx?.website?.academic_config || ctx?.website?.academicConfig,
+        academicConfig: cfg,
         departments: ctx?.departments || [
             { id: 1, name: 'Science & Computing', slug: 'science' },
             { id: 2, name: 'Business Studies', slug: 'business' },
@@ -77,8 +79,13 @@ function useSafeTenantNav() {
     });
 
     const isPathAllowed = (path: string) => {
-        if (!ctx?.website) return true;
         const clean = String(path || '').split('?')[0].split('#')[0].trim().toLowerCase();
+        if (clean === '/departments' || clean.startsWith('/departments/')) {
+            if (ctx?.academicConfig || ctx?.website?.academic_config || ctx?.website?.academicConfig) {
+                if (!usesDepartments) return false;
+            }
+        }
+        if (!ctx?.website) return true;
         if (clean === '/auth/student' || clean.startsWith('/auth/student/')) {
             return ctx.website.is_available_student_panel !== false;
         }
@@ -100,6 +107,7 @@ function useSafeTenantNav() {
 
     return {
         isLive: Boolean(ctx),
+        usesDepartments,
         schoolName: ctx?.website?.name || ctx?.websiteSettings?.school_name || 'Premier Academy',
         logoUrl: ctx?.website?.logo || null,
         departments: ctx?.departments || [
@@ -205,17 +213,38 @@ export const NavbarLinkItemElement: ComponentConfig<any> = {
     inline: true,
     fields: {
         label: { type: 'text', label: 'Link Label' },
-        href: createWebsitePathField('Home Module / Path / URL', '/notices'),
+        url: createWebsitePathField('URL / Path', '/notices'),
+        href: createWebsitePathField('Home Module / Path / URL (Legacy)', '/notices'),
+        type: {
+            type: 'select',
+            label: 'Item Type',
+            options: [
+                { label: 'Direct Link', value: 'link' },
+                { label: 'Dropdown Menu', value: 'dropdown' },
+            ],
+        },
         group: {
             type: 'select',
             label: 'Dynamic Dropdown Menu',
             options: [
                 { label: 'Direct Link', value: 'none' },
+                { label: 'Custom Dropdown Children', value: 'custom' },
                 { label: 'Academic Primary Point (From Academic Config)', value: 'academic_primary' },
                 { label: 'Departments List (Legacy/Config)', value: 'departments' },
                 { label: 'About Subpages', value: 'about' },
                 { label: 'Clubs List', value: 'clubs' },
             ],
+        },
+        children: {
+            type: 'array',
+            label: 'Dropdown Children Links',
+            getItemSummary: (c: any) => c.label || 'Child Link',
+            arrayFields: {
+                label: { type: 'text', label: 'Label' },
+                url: createWebsitePathField('URL / Path', '/'),
+                description: { type: 'text', label: 'Description (optional)' },
+                icon: { type: 'text', label: 'Icon / Badge (optional)' },
+            },
         },
         textColor: createColorPickerField('Link Text Color', ''),
         bgColor: createColorPickerField('Link Hover/Pill Bg Color', ''),
@@ -223,25 +252,55 @@ export const NavbarLinkItemElement: ComponentConfig<any> = {
     },
     defaultProps: {
         label: 'Notices',
+        url: '/notices',
         href: '/notices',
+        type: 'link',
         group: 'none',
+        children: [],
         textColor: '',
         bgColor: '',
     },
     render: (props: any) => <SingleNavbarLinkRenderer {...props} />,
 };
 
-function SingleNavbarLinkRenderer({ puck, label = 'Link', href = '/', group = 'none', textColor = '', bgColor = '', ...layoutProps }: any) {
+function SingleNavbarLinkRenderer({ puck, label = 'Link', url, href = '/', type = 'link', group = 'none', children = [], textColor = '', bgColor = '', ...layoutProps }: any) {
   const { t } = useTranslation('common');
     const nav = useSafeTenantNav();
     const isEditing = Boolean(puck?.isEditing);
     const [open, setOpen] = useState(false);
-    const hasDropdown = Boolean(group && group !== 'none');
-    const isAcademicPrimary = group === 'academic_primary' || group === 'departments';
+    const containerRef = useRef<HTMLDivElement | null>(null);
+
+    useEffect(() => {
+        if (!open) return;
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') setOpen(false);
+        };
+        const onPointerDown = (e: MouseEvent) => {
+            if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+                setOpen(false);
+            }
+        };
+        document.addEventListener('keydown', onKeyDown);
+        document.addEventListener('mousedown', onPointerDown);
+        return () => {
+            document.removeEventListener('keydown', onKeyDown);
+            document.removeEventListener('mousedown', onPointerDown);
+        };
+    }, [open]);
+
+    const resolvedRawHref = url || href || '/';
+    const customChildren = Array.isArray(children)
+        ? children.filter((ch: any) => isEditing || nav.isPathAllowed(sanitizeSafeUrl(ch?.url || ch?.href || '#', '#')))
+        : [];
+    const hasCustomDropdown = type === 'dropdown' || customChildren.length > 0 || group === 'custom';
+    const hasDynamicGroup = Boolean(group && group !== 'none' && group !== 'custom');
+    const hasDropdown = hasCustomDropdown || hasDynamicGroup;
+    const isAcademicPrimary = group === 'academic_primary' || (group === 'departments' && nav.usesDepartments);
+    if (group === 'departments' && !nav.usesDepartments && !isEditing) return <></>;
     const displayLabel = isAcademicPrimary && ['department', 'departments', 'academics', ''].includes(String(label || '').trim().toLowerCase())
         ? nav.primaryNav.triggerLabel
         : label;
-    const displayHref = isAcademicPrimary ? nav.primaryNav.directoryHref : href;
+    const displayHref = isAcademicPrimary ? nav.primaryNav.directoryHref : sanitizeSafeUrl(resolvedRawHref, '#');
     if (!nav.isPathAllowed(displayHref) && !isEditing) return <></>;
     const wrapCls = resolveItemWrapperClasses(layoutProps, 'relative inline-flex items-center');
     const guardEditClick = (e: React.MouseEvent) => {
@@ -249,14 +308,27 @@ function SingleNavbarLinkRenderer({ puck, label = 'Link', href = '/', group = 'n
     };
     return (
         <div
-            ref={puck?.dragRef}
+            ref={(el) => {
+                containerRef.current = el;
+                if (typeof puck?.dragRef === 'function') puck.dragRef(el);
+            }}
             className={wrapCls}
             onMouseEnter={() => hasDropdown && setOpen(true)}
             onMouseLeave={() => hasDropdown && setOpen(false)}
         >
             <Link
                 draggable={false}
-                onClick={guardEditClick}
+                onClick={(e) => {
+                    if (isEditing) {
+                        e.preventDefault();
+                        return;
+                    }
+                    if (hasDropdown) {
+                        e.preventDefault();
+                        setOpen((prev) => !prev);
+                    }
+                }}
+                aria-expanded={hasDropdown ? open : undefined}
                 href={nav.resolveHref(displayHref)}
                 style={{
                     color: textColor || undefined,
@@ -267,12 +339,39 @@ function SingleNavbarLinkRenderer({ puck, label = 'Link', href = '/', group = 'n
                 <span>
                     <InlinePuckText nodeId={puck?.id} propKey="label" rawValue={label} renderedValue={displayLabel} isEditing={isEditing} placeholder={t("Link")} />
                 </span>
-                {hasDropdown && <FiChevronDown className="w-3 h-3 opacity-80" />}
+                {hasDropdown && <FiChevronDown className={`w-3 h-3 opacity-80 transition-transform ${open ? 'rotate-180' : ''}`} />}
             </Link>
 
             {hasDropdown && open && (
-                <div className={`absolute left-0 top-full pt-1 z-50 ${isAcademicPrimary ? 'w-[min(24rem,calc(100vw-2rem))] sm:w-[440px]' : 'w-52'}`}>
+                <div className={`absolute left-0 top-full pt-1 z-50 ${isAcademicPrimary ? 'w-[min(24rem,calc(100vw-2rem))] sm:w-[440px]' : 'w-60'}`}>
                     <div className="bg-surface text-fg border border-border rounded-xl overflow-hidden">
+                        {hasCustomDropdown && customChildren.length > 0 && (
+                            <div className="p-1.5 space-y-0.5">
+                                {customChildren.map((ch: any, cIdx: number) => {
+                                    const safeTarget = sanitizeSafeUrl(ch?.url || ch?.href || '#', '#');
+                                    return (
+                                        <Link
+                                            key={`${ch?.label}-${cIdx}`}
+                                            draggable={false}
+                                            onClick={(e) => {
+                                                if (isEditing) e.preventDefault();
+                                                else setOpen(false);
+                                            }}
+                                            href={nav.resolveHref(safeTarget)}
+                                            className="block px-3 py-2 rounded-lg text-xs hover:bg-surface-muted hover:bg-surface-hover"
+                                        >
+                                            <div className="flex items-center gap-2 font-semibold text-fg">
+                                                {ch?.icon && <span className="text-[10px] font-mono text-primary uppercase">{ch.icon}</span>}
+                                                <span>{ch?.label || 'Link'}</span>
+                                            </div>
+                                            {ch?.description && (
+                                                <p className="text-[11px] text-fg-subtle mt-0.5 line-clamp-2">{ch.description}</p>
+                                            )}
+                                        </Link>
+                                    );
+                                })}
+                            </div>
+                        )}
                         {group === 'about' && (
                             <div className="p-1.5 space-y-0.5">
                                 {(isEditing || nav.isPathAllowed('/about')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-surface-muted hover:bg-surface-hover">{t("Overview")}</Link>}
@@ -475,17 +574,38 @@ export const NavbarLinksElement: ComponentConfig<any> = {
             getItemSummary: (item: any) => item.label || 'Nav Link',
             arrayFields: {
                 label: { type: 'text', label: 'Label' },
-                href: createWebsitePathField('Home Module / Path / URL', '/notices'),
+                url: createWebsitePathField('URL / Path', '/notices'),
+                href: createWebsitePathField('Legacy Path / URL', '/notices'),
+                type: {
+                    type: 'select',
+                    label: 'Item Type',
+                    options: [
+                        { label: 'Direct Link', value: 'link' },
+                        { label: 'Dropdown Menu', value: 'dropdown' },
+                    ],
+                },
                 group: {
                     type: 'select',
                     label: 'Dynamic Dropdown',
                     options: [
                         { label: 'Direct Link', value: 'none' },
+                        { label: 'Custom Dropdown Children', value: 'custom' },
                         { label: 'Academic Primary Point (From Academic Config)', value: 'academic_primary' },
                         { label: 'Departments List (Legacy/Config)', value: 'departments' },
                         { label: 'About Subpages', value: 'about' },
                         { label: 'Clubs List', value: 'clubs' },
                     ],
+                },
+                children: {
+                    type: 'array',
+                    label: 'Dropdown Children',
+                    getItemSummary: (ch: any) => ch.label || 'Child Link',
+                    arrayFields: {
+                        label: { type: 'text', label: 'Label' },
+                        url: createWebsitePathField('URL / Path', '/'),
+                        description: { type: 'text', label: 'Description (optional)' },
+                        icon: { type: 'text', label: 'Icon / Badge (optional)' },
+                    },
                 },
             },
         },
@@ -493,14 +613,14 @@ export const NavbarLinksElement: ComponentConfig<any> = {
     },
     defaultProps: {
         navItems: [
-            { label: 'Home', href: '/', group: 'none' },
-            { label: 'About', href: '/about', group: 'about' },
-            { label: 'Academics', href: '/departments', group: 'academic_primary' },
-            { label: 'Courses', href: '/courses', group: 'none' },
-            { label: 'Notices', href: '/notices', group: 'none' },
-            { label: 'Events', href: '/events', group: 'none' },
-            { label: 'Teachers', href: '/teachers', group: 'none' },
-            { label: 'Contact', href: '/contact', group: 'none' },
+            { label: 'Home', url: '/', href: '/', type: 'link', group: 'none', children: [] },
+            { label: 'About', url: '/about', href: '/about', type: 'dropdown', group: 'about', children: [] },
+            { label: 'Academics', url: '/departments', href: '/departments', type: 'dropdown', group: 'academic_primary', children: [] },
+            { label: 'Courses', url: '/courses', href: '/courses', type: 'link', group: 'none', children: [] },
+            { label: 'Notices', url: '/notices', href: '/notices', type: 'link', group: 'none', children: [] },
+            { label: 'Events', url: '/events', href: '/events', type: 'link', group: 'none', children: [] },
+            { label: 'Teachers', url: '/teachers', href: '/teachers', type: 'link', group: 'none', children: [] },
+            { label: 'Contact', url: '/contact', href: '/contact', type: 'link', group: 'none', children: [] },
         ],
     },
     render: (props: any) => <NavbarLinksRenderer {...props} />,
@@ -514,18 +634,51 @@ function NavbarLinksRenderer({ puck, navItems = [], ...layoutProps }: any) {
         if (isEditing) e.preventDefault();
     };
     const [openDropdownIdx, setOpenDropdownIdx] = useState<number | null>(null);
+    const navRef = useRef<HTMLDivElement | null>(null);
+
+    useEffect(() => {
+        if (openDropdownIdx === null) return;
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') setOpenDropdownIdx(null);
+        };
+        const onPointerDown = (e: MouseEvent) => {
+            if (navRef.current && !navRef.current.contains(e.target as Node)) {
+                setOpenDropdownIdx(null);
+            }
+        };
+        document.addEventListener('keydown', onKeyDown);
+        document.addEventListener('mousedown', onPointerDown);
+        return () => {
+            document.removeEventListener('keydown', onKeyDown);
+            document.removeEventListener('mousedown', onPointerDown);
+        };
+    }, [openDropdownIdx]);
+
     const wrapCls = resolveItemWrapperClasses(layoutProps, 'flex items-center gap-1 flex-wrap');
 
     return (
-        <div ref={puck?.dragRef} className={wrapCls}>
+        <div
+            ref={(el) => {
+                navRef.current = el;
+                if (typeof puck?.dragRef === 'function') puck.dragRef(el);
+            }}
+            className={wrapCls}
+        >
             {(navItems || []).map((item: any, idx: number) => {
-                const hasDropdown = item.group && item.group !== 'none';
-                const isAcademicPrimary = item.group === 'academic_primary' || item.group === 'departments';
+                const customChildren = Array.isArray(item.children)
+                    ? item.children.filter((ch: any) => isEditing || nav.isPathAllowed(sanitizeSafeUrl(ch?.url || ch?.href || '#', '#')))
+                    : [];
+                const hasCustomDropdown = item.type === 'dropdown' || customChildren.length > 0 || item.group === 'custom';
+                const hasDynamicGroup = Boolean(item.group && item.group !== 'none' && item.group !== 'custom');
+                const hasDropdown = hasCustomDropdown || hasDynamicGroup;
+                const isAcademicPrimary = item.group === 'academic_primary' || (item.group === 'departments' && nav.usesDepartments);
+                if (item.group === 'departments' && !nav.usesDepartments && !isEditing) return null;
                 const displayLabel = isAcademicPrimary && ['department', 'departments', 'academics', ''].includes(String(item.label || '').trim().toLowerCase())
                     ? nav.primaryNav.triggerLabel
                     : item.label;
-                const displayHref = isAcademicPrimary ? nav.primaryNav.directoryHref : item.href;
+                const displayHref = isAcademicPrimary ? nav.primaryNav.directoryHref : sanitizeSafeUrl(item.url || item.href || '/', '#');
                 if (!isEditing && !nav.isPathAllowed(displayHref)) return null;
+                const isOpen = openDropdownIdx === idx;
                 return (
                     <div
                         key={`${item.label}-${idx}`}
@@ -540,21 +693,49 @@ function NavbarLinksRenderer({ puck, navItems = [], ...layoutProps }: any) {
                                     e.preventDefault();
                                     return;
                                 }
-                                if (hasDropdown && openDropdownIdx !== idx) {
+                                if (hasDropdown) {
                                     e.preventDefault();
-                                    setOpenDropdownIdx(idx);
+                                    setOpenDropdownIdx((prev) => (prev === idx ? null : idx));
                                 }
                             }}
+                            aria-expanded={hasDropdown ? isOpen : undefined}
                             href={nav.resolveHref(displayHref)}
                             className="px-2.5 py-1.5 rounded-md text-xs font-semibold inline-flex items-center gap-1 hover:bg-dark/60 transition-colors whitespace-nowrap"
                         >
                             <span>{displayLabel}</span>
-                            {hasDropdown && <FiChevronDown className="w-3 h-3 opacity-80" />}
+                            {hasDropdown && <FiChevronDown className={`w-3 h-3 opacity-80 transition-transform ${isOpen ? 'rotate-180' : ''}`} />}
                         </Link>
 
-                        {hasDropdown && openDropdownIdx === idx && (
-                            <div className={`absolute left-0 top-full pt-1 z-50 ${isAcademicPrimary ? 'w-[min(24rem,calc(100vw-2rem))] sm:w-[440px]' : 'w-52'}`}>
+                        {hasDropdown && isOpen && (
+                            <div className={`absolute left-0 top-full pt-1 z-50 ${isAcademicPrimary ? 'w-[min(24rem,calc(100vw-2rem))] sm:w-[440px]' : 'w-60'}`}>
                                 <div className="bg-surface text-fg border border-border rounded-xl overflow-hidden">
+                                    {hasCustomDropdown && customChildren.length > 0 && (
+                                        <div className="p-1.5 space-y-0.5">
+                                            {customChildren.map((ch: any, cIdx: number) => {
+                                                const safeTarget = sanitizeSafeUrl(ch?.url || ch?.href || '#', '#');
+                                                return (
+                                                    <Link
+                                                        key={`${ch?.label}-${cIdx}`}
+                                                        draggable={false}
+                                                        onClick={(e) => {
+                                                            if (isEditing) e.preventDefault();
+                                                            else setOpenDropdownIdx(null);
+                                                        }}
+                                                        href={nav.resolveHref(safeTarget)}
+                                                        className="block px-3 py-2 rounded-lg text-xs hover:bg-surface-muted hover:bg-surface-hover"
+                                                    >
+                                                        <div className="flex items-center gap-2 font-semibold text-fg">
+                                                            {ch?.icon && <span className="text-[10px] font-mono text-primary uppercase">{ch.icon}</span>}
+                                                            <span>{ch?.label || 'Link'}</span>
+                                                        </div>
+                                                        {ch?.description && (
+                                                            <p className="text-[11px] text-fg-subtle mt-0.5 line-clamp-2">{ch.description}</p>
+                                                        )}
+                                                    </Link>
+                                                );
+                                            })}
+                                        </div>
+                                    )}
                                     {item.group === 'about' && (
                                         <div className="p-1.5 space-y-0.5">
                                             {(isEditing || nav.isPathAllowed('/about')) && <Link draggable={false} onClick={guardEditClick} href={nav.resolveHref('/about')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-surface-muted hover:bg-surface-hover">{t("Overview")}</Link>}
@@ -1796,59 +1977,135 @@ export const SidebarLinkGroupElement: ComponentConfig<any> = {
     fields: {
         title: { type: 'text', label: 'Section Title' },
         linksText: createWebsiteMultiLinksField('Sidebar Links (one per line: Label|/path)'),
+        defaultExpanded: {
+            type: 'radio',
+            label: 'Accordion Default State',
+            options: [
+                { label: 'Expanded', value: true },
+                { label: 'Collapsed', value: false },
+            ],
+        },
         textColor: createColorPickerField('Section Text Color', ''),
         ...TAILWIND_ITEM_LAYOUT_FIELDS,
     },
     defaultProps: {
         title: 'Academics',
         linksText: 'Home|/\nAbout Us|/about\nDepartments|/departments\nCourses|/courses\nTeachers|/teachers',
+        defaultExpanded: true,
         textColor: '',
     },
-    render: ({ puck, title = 'Links', linksText = '', textColor = '', ...layoutProps }: any) => {
+    render: ({ puck, title = 'Links', linksText = '', defaultExpanded = true, navItems = [], textColor = '', ...layoutProps }: any) => {
+        const [expanded, setExpanded] = useState<boolean>(Boolean(defaultExpanded));
+        const [openChildKey, setOpenChildKey] = useState<string | null>(null);
         const { t } = useTranslation('common');
         const pathname = usePathname();
         const nav = useSafeTenantNav();
         const isEditing = Boolean(puck?.isEditing);
-        const visibleLinks = parsePipeLinks(linksText)
-            .map((item) => {
-                const isPrimaryItem = item.href === '/departments' && ['department', 'departments', 'academics'].includes(item.label.toLowerCase());
-                return {
-                    label: isPrimaryItem ? nav.primaryNav.triggerLabel : item.label,
-                    href: isPrimaryItem ? nav.primaryNav.directoryHref : item.href,
-                };
-            })
-            .filter((item) => isEditing || nav.isPathAllowed(item.href));
+        const structuredItems = Array.isArray(navItems) && navItems.length > 0
+            ? navItems.map((it: any) => ({
+                  label: it.label || 'Link',
+                  href: sanitizeSafeUrl(it.url || it.href || '/', '#'),
+                  type: it.type || 'link',
+                  children: Array.isArray(it.children)
+                      ? it.children
+                            .map((ch: any) => ({
+                                label: ch?.label || 'Link',
+                                href: sanitizeSafeUrl(ch?.url || ch?.href || '#', '#'),
+                                description: ch?.description || '',
+                            }))
+                            .filter((ch: any) => isEditing || nav.isPathAllowed(ch.href))
+                      : [],
+              }))
+            : parsePipeLinks(linksText).map((item) => {
+                  const isPrimaryItem = item.href === '/departments' && ['department', 'departments', 'academics'].includes(item.label.toLowerCase());
+                  return {
+                      label: isPrimaryItem && nav.usesDepartments ? nav.primaryNav.triggerLabel : item.label,
+                      href: isPrimaryItem && nav.usesDepartments ? nav.primaryNav.directoryHref : sanitizeSafeUrl(item.href, '#'),
+                      type: 'link',
+                      children: [] as Array<{ label: string; href: string; description?: string }>,
+                  };
+              });
+
+        const visibleLinks = structuredItems.filter((item) => isEditing || nav.isPathAllowed(item.href));
         if (visibleLinks.length === 0 && !isEditing) return <></>;
         const wrapCls = resolveItemWrapperClasses(layoutProps, 'space-y-1 px-3 py-1');
         return (
             <div ref={puck?.dragRef} className={wrapCls} style={textColor ? { color: textColor } : undefined}>
-                <span className="text-[10px] uppercase font-bold tracking-wider opacity-60 px-2.5 block">
-                    <InlinePuckText nodeId={puck?.id} propKey="title" rawValue={title} renderedValue={title ? t(title) : ''} isEditing={isEditing} placeholder="Section Title" />
-                </span>
-                <div className="space-y-0.5">
-                    {visibleLinks.map((item, lIdx) => {
-                        const targetHref = nav.resolveHref(item.href);
-                        const isActive = !isEditing && (pathname === item.href || pathname === targetHref);
-                        return (
-                            <Link
-                                key={`${item.href}-${lIdx}`}
-                                draggable={false}
-                                onClick={(e) => {
-                                    if (isEditing) e.preventDefault();
-                                    else nav.setSidebar(false);
-                                }}
-                                href={targetHref}
-                                className={`block px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
-                                    isActive
-                                        ? 'bg-primary/10 text-primary dark:text-primary-light font-semibold border-l-2 border-primary'
-                                        : 'text-inherit opacity-85 hover:opacity-100 hover:bg-dark/60 hover:bg-surface-muted'
-                                }`}
-                            >
-                                {t(item.label)}
-                            </Link>
-                        );
-                    })}
-                </div>
+                <button
+                    type="button"
+                    onClick={() => setExpanded((v) => !v)}
+                    aria-expanded={expanded}
+                    className="w-full flex items-center justify-between text-[10px] uppercase font-bold tracking-wider opacity-70 hover:opacity-100 px-2.5 py-1 cursor-pointer"
+                >
+                    <span>
+                        <InlinePuckText nodeId={puck?.id} propKey="title" rawValue={title} renderedValue={title ? t(title) : ''} isEditing={isEditing} placeholder="Section Title" />
+                    </span>
+                    <FiChevronDown className={`w-3.5 h-3.5 transition-transform ${expanded ? 'rotate-180' : ''}`} />
+                </button>
+                {expanded && (
+                    <div className="space-y-0.5">
+                        {visibleLinks.map((item, lIdx) => {
+                            const hasChildren = item.type === 'dropdown' || (item.children && item.children.length > 0);
+                            const childKey = `${item.label}-${lIdx}`;
+                            const isChildOpen = openChildKey === childKey;
+                            const targetHref = nav.resolveHref(item.href);
+                            const isActive = !isEditing && (pathname === item.href || pathname === targetHref);
+
+                            if (hasChildren) {
+                                return (
+                                    <div key={childKey} className="space-y-0.5">
+                                        <button
+                                            type="button"
+                                            onClick={() => setOpenChildKey(isChildOpen ? null : childKey)}
+                                            aria-expanded={isChildOpen}
+                                            className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-inherit opacity-85 hover:opacity-100 hover:bg-dark/60 hover:bg-surface-muted cursor-pointer"
+                                        >
+                                            <span>{t(item.label)}</span>
+                                            <FiChevronDown className={`w-3.5 h-3.5 transition-transform ${isChildOpen ? 'rotate-180' : ''}`} />
+                                        </button>
+                                        {isChildOpen && (
+                                            <div className="pl-3 space-y-0.5 border-l border-border ml-3">
+                                                {(item.children || []).map((ch: any, cIdx: number) => (
+                                                    <Link
+                                                        key={`${ch.href}-${cIdx}`}
+                                                        draggable={false}
+                                                        onClick={(e) => {
+                                                            if (isEditing) e.preventDefault();
+                                                            else nav.setSidebar(false);
+                                                        }}
+                                                        href={nav.resolveHref(ch.href)}
+                                                        className="block px-3 py-1.5 rounded-lg text-xs opacity-80 hover:opacity-100 hover:bg-surface-muted"
+                                                    >
+                                                        {t(ch.label)}
+                                                    </Link>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+                                );
+                            }
+
+                            return (
+                                <Link
+                                    key={`${item.href}-${lIdx}`}
+                                    draggable={false}
+                                    onClick={(e) => {
+                                        if (isEditing) e.preventDefault();
+                                        else nav.setSidebar(false);
+                                    }}
+                                    href={targetHref}
+                                    className={`block px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
+                                        isActive
+                                            ? 'bg-primary/10 text-primary dark:text-primary-light font-semibold border-l-2 border-primary'
+                                            : 'text-inherit opacity-85 hover:opacity-100 hover:bg-dark/60 hover:bg-surface-muted'
+                                    }`}
+                                >
+                                    {t(item.label)}
+                                </Link>
+                            );
+                        })}
+                    </div>
+                )}
             </div>
         );
     },

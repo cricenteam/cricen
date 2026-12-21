@@ -122,11 +122,18 @@ export async function GET(request: any, context: any) {
 
         return NextResponse.json({
             success: true,
+            data: primaryItems,
+            meta: {
+                total: primaryItems.length,
+                limit: primaryItems.length || 1,
+                offset: 0,
+                hasMore: false,
+            },
             ...payload,
             payload,
         });
     } catch (error: any) {
         console.error('Error fetching public academic config:', error);
-        return NextResponse.json({ success: false, error: error.message || 'Failed to load academic config' }, { status: 500 });
+        return NextResponse.json({ success: false, error: 'Failed to load academic config.' }, { status: 500 });
     }
 }

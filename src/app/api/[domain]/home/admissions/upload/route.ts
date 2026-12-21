@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
-import { uploadImage } from 'src/lib/database/cloudinary';
+import { uploadImage, uploadProfilePhoto300x300, cleanupReplacedCloudinaryAsset } from 'src/lib/database/cloudinary';
 import { authenticateApplicant } from 'src/lib/middleware/applicant';
 const maskVal = (val: any) => (val ? `${String(val).slice(0, 2)}****` : null);
 export async function GET(request: any, context: any) {
@@ -150,20 +150,37 @@ export async function POST(request: any, context: any) {
                 error: 'Application fee has not been cleared. Please complete payment before uploading candidate portrait and signature.'
             }, { status: 403 });
         }
+        const existingImgRes = await queryDb(
+            `SELECT photo_public_id, signature_public_id FROM website_admission_applicant_images WHERE applicant_id = $1 AND website_id = $2 LIMIT 1`,
+            [appId, website.id]
+        );
+        const oldPhotoId = existingImgRes.rows[0]?.photo_public_id || null;
+        const oldSigId = existingImgRes.rows[0]?.signature_public_id || null;
+
         let photoUrl = photoData;
-        let photoPublicId = null;
+        let photoPublicId = oldPhotoId;
         let signatureUrl = signatureData;
-        let signaturePublicId = null;
-        if (typeof photoData === 'string' && photoData.startsWith('data:image')) {
-            const cloudPhoto = await uploadImage(photoData, `admissions/applicants/${website.id}/photos`);
-            photoUrl = cloudPhoto.url;
-            photoPublicId = cloudPhoto.public_id || null;
+        let signaturePublicId = oldSigId;
+        if (
+            (typeof photoData === 'string' && photoData.startsWith('data:image')) ||
+            (photoData && typeof photoData === 'object' && typeof photoData.arrayBuffer === 'function')
+        ) {
+            const cloudPhoto = await uploadProfilePhoto300x300(photoData, `admissions/applicants/${website.id}/photos`);
+            photoUrl = cloudPhoto.secure_url || cloudPhoto.url;
+            photoPublicId = cloudPhoto.publicId || cloudPhoto.id || null;
         }
-        if (typeof signatureData === 'string' && signatureData.startsWith('data:image')) {
+        if (
+            (typeof signatureData === 'string' && signatureData.startsWith('data:image')) ||
+            (signatureData && typeof signatureData === 'object' && typeof signatureData.arrayBuffer === 'function')
+        ) {
             const cloudSig = await uploadImage(signatureData, `admissions/applicants/${website.id}/signatures`);
-            signatureUrl = cloudSig.url;
-            signaturePublicId = cloudSig.public_id || null;
+            signatureUrl = cloudSig.secure_url || cloudSig.url;
+            signaturePublicId = cloudSig.publicId || cloudSig.id || null;
         }
+        await Promise.all([
+            cleanupReplacedCloudinaryAsset(oldPhotoId, photoPublicId),
+            cleanupReplacedCloudinaryAsset(oldSigId, signaturePublicId),
+        ]);
         await queryDb(`
       INSERT INTO website_admission_applicant_images (
         website_id, applicant_id, photo_url, photo_public_id, signature_url, signature_public_id, created_at, updated_at

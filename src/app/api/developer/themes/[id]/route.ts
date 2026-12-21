@@ -57,7 +57,33 @@ export async function PATCH(request: any, context: any) {
         if (!Number.isInteger(themeId) || themeId <= 0) {
             return NextResponse.json({ success: false, error: 'Invalid theme id' }, { status: 400 });
         }
-        const rawBody = await request.json().catch(() => null);
+        let rawBody: any = null;
+        let uploadedFile: any = null;
+        const contentType = String(request.headers.get('content-type') || '').toLowerCase();
+        if (contentType.includes('multipart/form-data')) {
+            const fd = await request.formData();
+            rawBody = {};
+            for (const [k, v] of fd.entries()) {
+                if (v && typeof v !== 'string' && typeof (v as any).arrayBuffer === 'function') {
+                    if (k === 'file' || k === 'cover' || k === 'imageFile') uploadedFile = v;
+                } else {
+                    rawBody[k] = v;
+                }
+            }
+            for (const boolKey of ['is_published', 'is_active', 'is_featured', 'is_default'] as const) {
+                if (rawBody[boolKey] !== undefined) {
+                    rawBody[boolKey] = rawBody[boolKey] === true || String(rawBody[boolKey]).toLowerCase() === 'true';
+                }
+            }
+            for (const nullKey of ['image', 'image_id', 'preview_image', 'description'] as const) {
+                if (rawBody[nullKey] === '' || rawBody[nullKey] === 'null') {
+                    rawBody[nullKey] = null;
+                }
+            }
+        } else {
+            rawBody = await request.json().catch(() => null);
+        }
+
         const parsed = ThemeUpdateSchema.safeParse(rawBody);
         if (!parsed.success) {
             return NextResponse.json(
@@ -69,7 +95,11 @@ export async function PATCH(request: any, context: any) {
         let nextImage = body.image !== undefined ? body.image : body.preview_image;
         let nextImageId = body.image_id;
 
-        if (typeof body.imageFile === 'string' && body.imageFile.startsWith('data:image/')) {
+        if (uploadedFile) {
+            const up = await uploadImage(uploadedFile, 'saas/themes', { resource_type: 'image' });
+            nextImage = up?.secure_url || up?.url || nextImage;
+            nextImageId = up?.publicId || up?.id || nextImageId;
+        } else if (typeof body.imageFile === 'string' && body.imageFile.startsWith('data:image/')) {
             const up = await uploadImage(body.imageFile, 'saas/themes', { resource_type: 'image' });
             nextImage = up?.secure_url || up?.url || nextImage;
             nextImageId = up?.publicId || up?.id || nextImageId;
@@ -77,8 +107,9 @@ export async function PATCH(request: any, context: any) {
 
         const theme = await updateDeveloperTheme(themeId, {
             name: body.name,
+            slug: body.slug,
             category: body.category,
-            description: body.description ?? undefined,
+            description: body.description !== undefined ? body.description : undefined,
             image: nextImage,
             image_id: nextImageId,
             preview_image: nextImage,
@@ -100,6 +131,9 @@ export async function PATCH(request: any, context: any) {
         return NextResponse.json({ success: true, theme });
     } catch (error: any) {
         console.error('Developer theme PATCH error:', error);
+        if (error?.statusCode === 409) {
+            return NextResponse.json({ success: false, error: error.message }, { status: 409 });
+        }
         return NextResponse.json({ success: false, error: 'Failed to update theme' }, { status: 500 });
     }
 }

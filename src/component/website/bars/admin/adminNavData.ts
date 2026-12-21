@@ -917,6 +917,16 @@ export const adminNavData = [
                 "path": "/board-members"
             },
             {
+                "title": "Institution Head",
+                "module": "website-builder",
+                "path": "/institution-head"
+            },
+            {
+                "title": "Governing Board",
+                "module": "website-builder",
+                "path": "/institution-board"
+            },
+            {
                 "title": "Hub",
                 "module": "website-builder",
                 "path": "/institutional"

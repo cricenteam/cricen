@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { uploadImage, deleteImage } from 'src/lib/database/cloudinary';
+import { uploadProfilePhoto300x300, cleanupReplacedCloudinaryAsset } from 'src/lib/database/cloudinary';
 import { fetchInstitutionCache, invalidateInstitutionCache } from 'src/lib/redis/redisClient';
 import {
     verifyInstitutionAdminAccess,
@@ -71,10 +71,17 @@ export async function POST(request: any, context: any) {
         let finalImage = cleanNullableString(image) ?? null;
         let finalImageId = cleanNullableString(image_id) ?? null;
         if (imageFile) {
-            const uploadRes = await uploadImage(imageFile, `school/${auth.website.id}/board_members`);
+            const uploadRes = await uploadProfilePhoto300x300(imageFile, `school/${auth.website.id}/board_members`).catch((err: any) => {
+                if (err?.statusCode === 400) throw err;
+                return null;
+            });
             if (!uploadRes?.secure_url) {
                 return NextResponse.json({ success: false, error: 'Failed to upload board member photo.' }, { status: 500 });
             }
+            finalImage = uploadRes.secure_url;
+            finalImageId = uploadRes.publicId || null;
+        } else if (typeof finalImage === 'string' && finalImage.startsWith('data:image')) {
+            const uploadRes = await uploadProfilePhoto300x300(finalImage, `school/${auth.website.id}/board_members`);
             finalImage = uploadRes.secure_url;
             finalImageId = uploadRes.publicId || null;
         }
@@ -142,10 +149,14 @@ export async function PUT(request: any, context: any) {
         let nextImage = image !== undefined ? cleanNullableString(image) ?? null : undefined;
         let nextImageId = image_id !== undefined ? cleanNullableString(image_id) ?? null : undefined;
         if (imageFile) {
-            const uploadRes = await uploadImage(imageFile, `school/${auth.website.id}/board_members`);
+            const uploadRes = await uploadProfilePhoto300x300(imageFile, `school/${auth.website.id}/board_members`);
             if (!uploadRes?.secure_url) {
                 return NextResponse.json({ success: false, error: 'Failed to upload replacement board member photo.' }, { status: 500 });
             }
+            nextImage = uploadRes.secure_url;
+            nextImageId = uploadRes.publicId || null;
+        } else if (typeof nextImage === 'string' && nextImage.startsWith('data:image')) {
+            const uploadRes = await uploadProfilePhoto300x300(nextImage, `school/${auth.website.id}/board_members`);
             nextImage = uploadRes.secure_url;
             nextImageId = uploadRes.publicId || null;
         } else if (nextImage === null && image_id === undefined) {
@@ -184,9 +195,7 @@ export async function PUT(request: any, context: any) {
         );
 
         if (oldImageId && nextImageId !== undefined && oldImageId !== nextImageId) {
-            deleteImage(oldImageId).catch((err: any) =>
-                console.warn('Could not clean up replaced board member image on Cloudinary:', err.message)
-            );
+            await cleanupReplacedCloudinaryAsset(oldImageId, nextImageId);
         }
 
         await invalidateInstitutionCache(auth.website.id);
@@ -224,11 +233,7 @@ export async function DELETE(request: any, context: any) {
             return NextResponse.json({ success: false, error: 'Board member not found or already deleted.' }, { status: 404 });
         }
         const deletedRecord = deleteResult.rows[0];
-        if (deletedRecord.image_id) {
-            deleteImage(deletedRecord.image_id).catch((err: any) =>
-                console.warn('Could not delete board member image on Cloudinary:', err.message)
-            );
-        }
+        await cleanupReplacedCloudinaryAsset(deletedRecord.image_id);
 
         await invalidateInstitutionCache(auth.website.id);
 

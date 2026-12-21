@@ -281,14 +281,18 @@ export const ContextProvider = ({ children }: any) => {
             return;
         }
         lastScopeRef.current = 'platform';
+        const isDevRoute = currentPath === '/developer' || currentPath.startsWith('/developer/') || currentPath.startsWith('/developer-auth');
+        const isCreatorRoute = currentPath === '/creator' || currentPath.startsWith('/creator/');
         try {
             const [devRes, creatorRes] = await Promise.all([
-                fetch('/api/developer/me').catch(() => null),
-                fetch('/api/creator/auth', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ action: 'me' }),
-                }).catch(() => null),
+                isCreatorRoute ? Promise.resolve(null) : fetch('/api/developer/me').catch(() => null),
+                isDevRoute
+                    ? Promise.resolve(null)
+                    : fetch('/api/creator/auth', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ action: 'me' }),
+                      }).catch(() => null),
             ]);
             if (devRes && devRes.ok) {
                 const devData = await devRes.json().catch(() => null);

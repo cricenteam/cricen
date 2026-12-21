@@ -30,7 +30,7 @@ export async function GET(request: any, context: any) {
                 is_active, created_at, updated_at
          FROM website_notices
          WHERE website_id = $1
-           AND (slug = $2 OR id::text = $2)
+           AND (LOWER(slug) = LOWER($2) OR id::text = $2)
            AND is_active = TRUE
            AND (expiry_date IS NULL OR expiry_date >= CURRENT_DATE)
            AND ${PUBLIC_ALLOWED_AUDIENCES}
@@ -53,6 +53,6 @@ export async function GET(request: any, context: any) {
     });
   } catch (error: any) {
     console.error('Error fetching notice detail:', error);
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    return NextResponse.json({ success: false, error: 'Failed to load notice.' }, { status: 500 });
   }
 }

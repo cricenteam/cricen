@@ -85,5 +85,103 @@ export const deletePdf = (publicId: string) =>
 
 export default cloudinary;
 
+export const PROFILE_PHOTO_MAX_BYTES = 5 * 1024 * 1024;
+export const PROFILE_PHOTO_ALLOWED_MIMES = new Set([
+  'image/jpeg',
+  'image/jpg',
+  'image/png',
+  'image/webp',
+]);
+export const PROFILE_PHOTO_TRANSFORMATION = [
+  { width: 300, height: 300, crop: 'fill', gravity: 'auto:face', quality: 'auto', fetch_format: 'auto' },
+];
+
+export function validateProfilePhotoInput(
+  fileInput: any,
+  maxBytes: number = PROFILE_PHOTO_MAX_BYTES
+): { valid: boolean; error?: string; mime?: string } {
+  if (!fileInput) {
+    return { valid: false, error: 'Image file is required.' };
+  }
+
+  if (typeof fileInput === 'string') {
+    const trimmed = fileInput.trim();
+    const dataMatch = trimmed.match(/^data:([^;]+);base64,(.+)$/i);
+    if (!dataMatch) {
+      return { valid: false, error: 'Expected an image file or valid base64 data URI.' };
+    }
+    const mime = dataMatch[1].toLowerCase();
+    if (!PROFILE_PHOTO_ALLOWED_MIMES.has(mime)) {
+      return { valid: false, error: 'Only JPEG, PNG, or WebP profile photos are allowed.' };
+    }
+    const approxBytes = Math.ceil((dataMatch[2].length * 3) / 4);
+    if (approxBytes > maxBytes) {
+      return { valid: false, error: `Profile photo exceeds maximum size of ${Math.round(maxBytes / (1024 * 1024))}MB.` };
+    }
+    return { valid: true, mime };
+  }
+
+  if (Buffer.isBuffer(fileInput)) {
+    if (fileInput.byteLength > maxBytes) {
+      return { valid: false, error: `Profile photo exceeds maximum size of ${Math.round(maxBytes / (1024 * 1024))}MB.` };
+    }
+    return { valid: true };
+  }
+
+  if (typeof fileInput === 'object' && typeof fileInput.arrayBuffer === 'function') {
+    const size = Number(fileInput.size || 0);
+    if (size > maxBytes) {
+      return { valid: false, error: `Profile photo exceeds maximum size of ${Math.round(maxBytes / (1024 * 1024))}MB.` };
+    }
+    const rawType = String(fileInput.type || '').toLowerCase().trim();
+    const rawName = String(fileInput.name || '').toLowerCase().trim();
+    const extAllowed = /\.(jpe?g|png|webp)$/.test(rawName);
+    if (rawType) {
+      if (!PROFILE_PHOTO_ALLOWED_MIMES.has(rawType)) {
+        return { valid: false, error: 'Only JPEG, PNG, or WebP profile photos are allowed.' };
+      }
+      return { valid: true, mime: rawType };
+    }
+    if (!extAllowed) {
+      return { valid: false, error: 'Only JPEG, PNG, or WebP profile photos are allowed.' };
+    }
+    return { valid: true };
+  }
+
+  return { valid: false, error: 'Unsupported image upload payload.' };
+}
+
+export async function uploadProfilePhoto300x300(
+  fileInput: any,
+  folder: string,
+  options: Record<string, any> = {}
+): Promise<any> {
+  const check = validateProfilePhotoInput(fileInput);
+  if (!check.valid) {
+    const err: any = new Error(check.error || 'Invalid profile photo.');
+    err.statusCode = 400;
+    throw err;
+  }
+  return uploadImage(fileInput, folder, {
+    resource_type: 'image',
+    transformation: PROFILE_PHOTO_TRANSFORMATION,
+    ...options,
+  });
+}
+
+export async function cleanupReplacedCloudinaryAsset(
+  oldPublicId: string | null | undefined,
+  newPublicId?: string | null | undefined
+): Promise<void> {
+  const oldId = String(oldPublicId || '').trim();
+  const nextId = newPublicId ? String(newPublicId).trim() : '';
+  if (!oldId || (nextId && oldId === nextId)) return;
+  try {
+    await deleteImage(oldId);
+  } catch (err: any) {
+    console.warn('Could not delete previous Cloudinary asset:', err?.message || err);
+  }
+}
+
 export const uploadToCloudinary = uploadImage;
 export const deleteFromCloudinary = deleteImage;

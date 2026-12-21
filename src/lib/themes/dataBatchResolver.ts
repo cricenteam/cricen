@@ -1,4 +1,5 @@
 import { queryDb } from 'src/lib/database/db';
+import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
 import { getApiSourceSpec } from './apiDataSources';
 import { buildCanonicalFeedEndpoint, normalizeHomeApiEndpoint } from './liveApiFetchCache';
 import { sanitizeSafeUrl } from './validation';
@@ -11,7 +12,11 @@ type SupportedBatchResource =
     | 'teachers'
     | 'awards'
     | 'clubs'
-    | 'admission-status';
+    | 'admission-status'
+    | 'institution-head'
+    | 'institution-board'
+    | 'officers'
+    | 'academic-config';
 
 interface BatchSpec {
     resource: SupportedBatchResource;
@@ -48,6 +53,14 @@ const RESOURCE_ALIAS_MAP: Record<string, SupportedBatchResource> = {
     'home/clubs': 'clubs',
     'public/admission-status': 'admission-status',
     'home/public/admission-status': 'admission-status',
+    'institution-head': 'institution-head',
+    'home/institution-head': 'institution-head',
+    'institution-board': 'institution-board',
+    'home/institution-board': 'institution-board',
+    officers: 'officers',
+    'home/officers': 'officers',
+    'academic-config': 'academic-config',
+    'home/academic-config': 'academic-config',
 };
 
 function clampLimit(val: unknown, fallback: number, maxCap = 100): number {
@@ -438,6 +451,146 @@ async function queryBatchSpec(websiteId: number, spec: BatchSpec): Promise<any> 
                 clubs: rows,
                 payload: { clubs: rows },
                 total: rows.length,
+            };
+        }
+
+        case 'institution-head': {
+            const rowsRes = await queryDb(
+                `SELECT h.id, h.website_id, h.teacher_id, h.title, h.message,
+                        h.start_date, h.end_date, h.is_active, h.created_at, h.updated_at,
+                        t.name, t.name AS full_name, t.email, COALESCE(t.phone, t.number) AS phone,
+                        COALESCE(NULLIF(t.username, ''), NULLIF(split_part(t.email, '@', 1), ''), t.id::text) AS username,
+                        COALESCE(des.title, 'Faculty') AS designation,
+                        COALESCE(NULLIF(h.photo_url, ''), t.photo_url) AS photo_url,
+                        COALESCE(NULLIF(h.photo_url, ''), t.photo_url) AS image
+                 FROM website_institution_heads h
+                 JOIN website_teachers t ON t.id = h.teacher_id AND t.website_id = h.website_id
+                 LEFT JOIN website_teacher_designation des ON des.id = t.designation_id AND des.website_id = t.website_id
+                 WHERE h.website_id = $1 AND h.is_active = TRUE AND t.is_active = TRUE
+                 ORDER BY h.start_date ${dir} NULLS LAST, h.id ${dir}
+                 LIMIT $2`,
+                [websiteId, spec.limit]
+            );
+            const rows = (rowsRes.rows || []).map((r: any) => ({
+                ...r,
+                photo_url: r.photo_url ? sanitizeSafeUrl(r.photo_url, '', { allowDataImage: true }) : null,
+                image: r.image ? sanitizeSafeUrl(r.image, '', { allowDataImage: true }) : null,
+            }));
+            return {
+                success: true,
+                data: rows,
+                meta: { total: rows.length, limit: spec.limit, offset: 0, hasMore: false },
+                head: rows[0] || null,
+                heads: rows,
+                payload: { head: rows[0] || null, heads: rows },
+            };
+        }
+
+        case 'institution-board': {
+            const [countRes, rowsRes] = await Promise.all([
+                queryDb(`SELECT COUNT(*)::int AS total FROM website_institution_board WHERE website_id = $1 AND is_active = TRUE`, [websiteId]),
+                queryDb(
+                    `SELECT b.id, b.website_id, b.teacher_id,
+                            COALESCE(NULLIF(b.full_name, ''), t.name) AS full_name,
+                            COALESCE(NULLIF(b.full_name, ''), t.name) AS name,
+                            b.designation, b.organization,
+                            COALESCE(NULLIF(b.email, ''), t.email) AS email,
+                            COALESCE(NULLIF(b.phone, ''), t.phone, t.number) AS phone,
+                            b.bio,
+                            COALESCE(NULLIF(b.photo_url, ''), t.photo_url) AS photo_url,
+                            COALESCE(NULLIF(b.photo_url, ''), t.photo_url) AS image,
+                            b.sort_order, b.is_active,
+                            CASE WHEN t.id IS NOT NULL THEN COALESCE(NULLIF(t.username, ''), NULLIF(split_part(t.email, '@', 1), ''), t.id::text) ELSE NULL END AS teacher_username
+                     FROM website_institution_board b
+                     LEFT JOIN website_teachers t ON t.id = b.teacher_id AND t.website_id = b.website_id AND t.is_active = TRUE
+                     WHERE b.website_id = $1 AND b.is_active = TRUE
+                     ORDER BY b.sort_order ASC, b.id ASC
+                     LIMIT $2`,
+                    [websiteId, spec.limit]
+                ),
+            ]);
+            const rows = (rowsRes.rows || []).map((r: any) => ({
+                ...r,
+                photo_url: r.photo_url ? sanitizeSafeUrl(r.photo_url, '', { allowDataImage: true }) : null,
+                image: r.image ? sanitizeSafeUrl(r.image, '', { allowDataImage: true }) : null,
+            }));
+            const total = Number(countRes.rows[0]?.total || 0);
+            return {
+                success: true,
+                data: rows,
+                meta: { total, limit: spec.limit, offset: 0, hasMore: rows.length < total },
+                board_members: rows,
+                payload: { board_members: rows },
+            };
+        }
+
+        case 'officers': {
+            const [countRes, rowsRes] = await Promise.all([
+                queryDb(`SELECT COUNT(*)::int AS total FROM website_officers WHERE website_id = $1 AND is_active = TRUE`, [websiteId]),
+                queryDb(
+                    `SELECT id, website_id, name, email, phone, department, designation, bio,
+                            photo_url, photo_url AS image, joining_date,
+                            COALESCE(NULLIF(username, ''), NULLIF(split_part(email, '@', 1), ''), id::text) AS username
+                     FROM website_officers
+                     WHERE website_id = $1 AND is_active = TRUE
+                     ORDER BY name ${dir}, id ${dir}
+                     LIMIT $2`,
+                    [websiteId, spec.limit]
+                ),
+            ]);
+            const rows = (rowsRes.rows || []).map((r: any) => ({
+                ...r,
+                photo_url: r.photo_url ? sanitizeSafeUrl(r.photo_url, '', { allowDataImage: true }) : null,
+                image: r.image ? sanitizeSafeUrl(r.image, '', { allowDataImage: true }) : null,
+            }));
+            const total = Number(countRes.rows[0]?.total || 0);
+            return {
+                success: true,
+                data: rows,
+                meta: { total, limit: spec.limit, offset: 0, hasMore: rows.length < total },
+                officers: rows,
+                payload: { officers: rows },
+            };
+        }
+
+        case 'academic-config': {
+            const academicConfig = await getWebsiteAcademicConfig(websiteId);
+            const primaryCol = academicConfig.primary_col || 'class';
+            const [deptRes, classRes] = await Promise.all([
+                academicConfig.use_department || primaryCol === 'department'
+                    ? queryDb(
+                        `SELECT id, name, COALESCE(NULLIF(slug, ''), NULLIF(short_name, ''), NULLIF(code, ''), id::text) AS slug,
+                                COALESCE(NULLIF(short_name, ''), code) AS short_name, code, description
+                         FROM website_departments
+                         WHERE website_id = $1 AND is_active = TRUE
+                         ORDER BY order_no ASC, name ASC LIMIT $2`,
+                        [websiteId, spec.limit]
+                    )
+                    : Promise.resolve({ rows: [] }),
+                academicConfig.use_class || primaryCol === 'class'
+                    ? queryDb(
+                        `SELECT id, name, COALESCE(NULLIF(slug, ''), NULLIF(short_name, ''), NULLIF(code, ''), id::text) AS slug,
+                                COALESCE(NULLIF(short_name, ''), code) AS short_name, code, max_seats, description
+                         FROM website_classes
+                         WHERE website_id = $1
+                         ORDER BY name ASC LIMIT $2`,
+                        [websiteId, spec.limit]
+                    )
+                    : Promise.resolve({ rows: [] }),
+            ]);
+            const departments = deptRes.rows || [];
+            const classes = classRes.rows || [];
+            const primaryItems = primaryCol === 'department' ? departments : classes;
+            return {
+                success: true,
+                data: primaryItems,
+                meta: { total: primaryItems.length, limit: spec.limit, offset: 0, hasMore: false },
+                academic_config: academicConfig,
+                primary_col: primaryCol,
+                primary_items: primaryItems,
+                departments,
+                classes,
+                payload: { academic_config: academicConfig, primary_col: primaryCol, primary_items: primaryItems, departments, classes },
             };
         }
     }

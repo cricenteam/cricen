@@ -3,6 +3,7 @@ import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
 import { getStudentSession, comparePassword, hashPassword } from 'src/lib/middleware/students';
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
+import { uploadProfilePhoto300x300, cleanupReplacedCloudinaryAsset } from 'src/lib/database/cloudinary';
 export async function GET(request: any, context: any) {
     try {
         const website = await resolveWebsiteFromRequest(request, context);
@@ -246,9 +247,26 @@ export async function PUT(request: any, context: any) {
         }
         const photoUrl = body.photo_url?.trim() || body.image?.trim();
         if (photoUrl) {
-            await queryDb(`INSERT INTO website_student_pictures (website_id, student_id, image_url, is_primary)
-         VALUES ($1, $2, $3, TRUE)
-         ON CONFLICT DO NOTHING`, [website.id, session.id, photoUrl]);
+            let finalUrl = photoUrl;
+            let finalId: string | null = body.image_id ? String(body.image_id).trim() : null;
+            if (finalUrl.startsWith('data:image')) {
+                const up = await uploadProfilePhoto300x300(finalUrl, `school/${website.id}/students`);
+                finalUrl = up.secure_url || up.url;
+                finalId = up.publicId || up.id || null;
+            }
+            const oldPics = await queryDb(
+                `SELECT image_id FROM website_student_pictures WHERE website_id = $1 AND student_id = $2 AND is_primary = TRUE AND image_id IS NOT NULL`,
+                [website.id, session.id]
+            );
+            await queryDb(`UPDATE website_student_pictures SET is_primary = FALSE WHERE website_id = $1 AND student_id = $2 AND is_primary = TRUE`, [website.id, session.id]);
+            await queryDb(
+                `INSERT INTO website_student_pictures (website_id, student_id, image_url, image_id, is_primary)
+                 VALUES ($1, $2, $3, $4, TRUE)`,
+                [website.id, session.id, finalUrl, finalId]
+            );
+            for (const oldRow of oldPics.rows) {
+                await cleanupReplacedCloudinaryAsset(oldRow.image_id, finalId);
+            }
         }
         const signatureUrl = body.signature_url?.trim();
         if (signatureUrl) {

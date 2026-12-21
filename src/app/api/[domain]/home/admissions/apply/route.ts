@@ -5,7 +5,7 @@ import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
 import { checkInstitutionEmailAvailability } from 'src/lib/database/emailUniqueness';
 import { validateSubmissionPayload } from '@/lib/form-criteria-engine';
 import { notifyAdminAllowed } from 'src/lib/notifications/service';
-import { authenticateApplicant } from 'src/lib/middleware/applicant';
+import { authenticateApplicant, requireApplicant } from 'src/lib/middleware/applicant';
 export async function GET(request: any, context: any) {
     try {
         const website = await resolveWebsiteFromRequest(request, context);
@@ -75,12 +75,26 @@ export async function GET(request: any, context: any) {
 }
 export async function POST(request: any, context: any) {
     try {
-        const website = await resolveWebsiteFromRequest(request, context);
-        if (!website) {
-            return NextResponse.json({ success: false, error: 'Institution portal not found.' }, { status: 404 });
+        const auth = await requireApplicant(request, context);
+        if (auth.error || !auth.applicant) {
+            return NextResponse.json({
+                success: false,
+                auth_required: true,
+                error: 'Applicant registration and sign-in are required before submitting an admission application.',
+                login_url: '/auth/applicant',
+                register_url: '/auth/applicant?mode=register',
+            }, { status: 401 });
         }
+        if (!auth.applicant.email_verified) {
+            return NextResponse.json({
+                success: false,
+                verification_required: true,
+                error: 'Please verify your applicant email address before submitting an application.',
+            }, { status: 403 });
+        }
+        const website = auth.website;
         const body = await request.json().catch(() => ({}));
-        const { admission_id, circular_id, applicant_name, email, phone, gender = 'Male', date_of_birth, father_name, father_phone, father_occupation, mother_name, mother_phone, mother_occupation, guardian_name, guardian_phone, guardian_relation, address, present_address, permanent_address, last_class, last_class_grade, last_institution, previous_school, previous_gpa } = body;
+        const { admission_id, circular_id, applicant_name, phone, gender = 'Male', date_of_birth, father_name, father_phone, father_occupation, mother_name, mother_phone, mother_occupation, guardian_name, guardian_phone, guardian_relation, address, present_address, permanent_address, last_class, last_class_grade, last_institution, previous_school, previous_gpa } = body;
         const targetAdmId = admission_id || circular_id;
         if (!targetAdmId) {
             return NextResponse.json({ success: false, error: 'Please select an admission circular target.' }, { status: 400 });
@@ -96,26 +110,38 @@ export async function POST(request: any, context: any) {
             return NextResponse.json({ success: false, error: 'Admission circular not found.' }, { status: 404 });
         }
         const circular = circRes.rows[0];
-        const candidateName = (applicant_name || body.name || '').trim();
+        if (!circular.is_published || String(circular.status || '').toLowerCase() !== 'open') {
+            return NextResponse.json({ success: false, error: 'This admission circular is not currently open for applications.' }, { status: 400 });
+        }
+        const nowMs = Date.now();
+        if (circular.start_date && new Date(circular.start_date).getTime() > nowMs) {
+            return NextResponse.json({ success: false, error: 'Admission application window has not opened yet.' }, { status: 400 });
+        }
+        if (circular.end_date) {
+            const endDt = new Date(circular.end_date);
+            endDt.setHours(23, 59, 59, 999);
+            if (endDt.getTime() < nowMs) {
+                return NextResponse.json({ success: false, error: 'Admission application deadline has closed.' }, { status: 400 });
+            }
+        }
+        const candidateName = (applicant_name || body.name || auth.applicant.name || '').trim();
         if (!candidateName) {
             return NextResponse.json({ success: false, error: 'Applicant candidate name is required.' }, { status: 400 });
         }
-        if (!email || !email.trim() || !email.includes('@')) {
-            return NextResponse.json({ success: false, error: 'A valid candidate email address is required.' }, { status: 400 });
-        }
-        if (!phone || !phone.trim()) {
+        const cleanEmail = String(auth.applicant.email || '').toLowerCase().trim();
+        const candidatePhone = String(phone || auth.applicant.phone || '').trim();
+        if (!candidatePhone) {
             return NextResponse.json({ success: false, error: 'Contact phone number is required.' }, { status: 400 });
         }
-        const cleanEmail = email.toLowerCase().trim();
         const existingAppCheck = await queryDb(`
       SELECT id, application_no, status FROM website_admission_applicants
-      WHERE website_id = $1 AND admission_id = $2 AND LOWER(email) = $3
+      WHERE website_id = $1 AND admission_id = $2 AND (applicant_account_id = $3 OR LOWER(email) = $4)
       LIMIT 1
-    `, [website.id, admId, cleanEmail]);
+    `, [website.id, admId, auth.applicant.id, cleanEmail]);
         const existingApp = existingAppCheck.rows[0] || null;
         const emailAvailability = await checkInstitutionEmailAvailability(website.id, cleanEmail, {
-            excludeRole: existingApp ? 'applicant' : null,
-            excludeId: existingApp?.id || null,
+            excludeRole: 'applicant',
+            excludeId: existingApp?.id || auth.applicant.id,
         });
         if (!emailAvailability.available) {
             return NextResponse.json({
@@ -124,22 +150,7 @@ export async function POST(request: any, context: any) {
                 conflict_role: emailAvailability.conflictRole
             }, { status: 409 });
         }
-        let verifiedCheck = null;
-        if (existingAppCheck.rows.length === 0) {
-            verifiedCheck = await queryDb(`
-        SELECT id, is_verified, expires_at
-        FROM website_email_verifications
-        WHERE website_id = $1 AND LOWER(email) = $2 AND purpose = 'admission' AND is_verified = TRUE
-        ORDER BY id DESC
-        LIMIT 1
-      `, [website.id, cleanEmail]);
-            if (verifiedCheck.rows.length === 0) {
-                return NextResponse.json({
-                    success: false,
-                    error: 'Email verification required. Please verify your email with the one-time passcode before submitting.'
-                }, { status: 403 });
-            }
-        }
+        const verifiedCheck: any = null;
         const submittedCustom = body.custom_fields && typeof body.custom_fields === 'object' ? { ...body.custom_fields } : {};
         const resolvedLastClass = last_class ? last_class.trim() : (body.past_school_class || 'N/A');
         const resolvedLastGrade = last_class_grade !== undefined && last_class_grade !== '' && last_class_grade !== null
@@ -187,7 +198,7 @@ export async function POST(request: any, context: any) {
                 applicant_name: candidateName,
                 name: candidateName,
                 email: cleanEmail,
-                phone: phone.trim(),
+                phone: candidatePhone,
                 gender: resolvedGender,
                 date_of_birth: resolvedDob,
             },
@@ -197,11 +208,7 @@ export async function POST(request: any, context: any) {
         };
         const result = await withTenantTransaction(website.id, async (client: any) => {
             await client.query(`SELECT pg_advisory_xact_lock($1, 9101)`, [Number(website.id)]);
-            const authedApplicant = await authenticateApplicant(request, website.id).catch(() => null);
-            const accLookup = !authedApplicant
-                ? await client.query(`SELECT id FROM website_applicant_accounts WHERE website_id = $1 AND LOWER(TRIM(email)) = $2 LIMIT 1`, [website.id, cleanEmail])
-                : { rows: [{ id: authedApplicant.id }] };
-            const linkedAccountId = accLookup.rows[0]?.id || null;
+            const linkedAccountId = auth.applicant.id;
             const validation = await validateSubmissionPayload({
                 clientOrPool: client,
                 websiteId: website.id,
@@ -239,7 +246,7 @@ export async function POST(request: any, context: any) {
         `, [
                     candidateName,
                     cleanEmail,
-                    phone.trim(),
+                    candidatePhone,
                     resolvedGender,
                     resolvedDob,
                     linkedAccountId,
@@ -269,7 +276,7 @@ export async function POST(request: any, context: any) {
                     appNumber,
                     candidateName,
                     cleanEmail,
-                    phone.trim(),
+                    candidatePhone,
                     resolvedGender,
                     resolvedDob,
                     initialStatus
@@ -378,6 +385,6 @@ export async function POST(request: any, context: any) {
             }, { status: 422 });
         }
         console.error('Error in POST /admissions/apply:', error);
-        return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+        return NextResponse.json({ success: false, error: 'Failed to submit admission application.' }, { status: 500 });
     }
 }

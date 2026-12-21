@@ -14,9 +14,11 @@ import {
     FiRefreshCw,
     FiSave,
     FiSmartphone,
-    FiZap,
     FiTablet,
     FiTrash2,
+    FiUploadCloud,
+    FiX,
+    FiZap,
 } from 'react-icons/fi';
 import { MODULAR_API_CATALOG, ApiCatalogEndpointSpec } from 'src/lib/themes/engine/apiCatalog';
 import { DataBindingSpec, ModularFileKind, ThemeFileRecord } from 'src/lib/themes/engine/types';
@@ -52,6 +54,29 @@ export default function ModularThemeStudio({
                 : `/api/creator/themes/${themeId}/files`,
         [mode, themeId]
     );
+    const themeApiBase = useMemo(
+        () =>
+            mode === 'developer'
+                ? `/api/developer/themes/${themeId}`
+                : `/api/creator/themes/${themeId}`,
+        [mode, themeId]
+    );
+
+    const [themeMeta, setThemeMeta] = useState<any>(null);
+    const [showMetaModal, setShowMetaModal] = useState(false);
+    const [metaName, setMetaName] = useState('');
+    const [metaSlug, setMetaSlug] = useState('');
+    const [metaCategory, setMetaCategory] = useState('Academic');
+    const [metaDescription, setMetaDescription] = useState('');
+    const [metaStatus, setMetaStatus] = useState<'draft' | 'published' | 'archived'>('draft');
+    const [metaImage, setMetaImage] = useState('');
+    const [metaImageId, setMetaImageId] = useState('');
+    const [metaOriginalImageId, setMetaOriginalImageId] = useState('');
+    const [metaPrimaryColor, setMetaPrimaryColor] = useState('#1E3A8A');
+    const [metaSecondaryColor, setMetaSecondaryColor] = useState('#0F172A');
+    const [metaAccentColor, setMetaAccentColor] = useState('#0284C7');
+    const [metaUploading, setMetaUploading] = useState(false);
+    const [metaSaving, setMetaSaving] = useState(false);
 
     const [files, setFiles] = useState<ThemeFileRecord[]>([]);
     const [activeFileId, setActiveFileId] = useState<number | null>(null);
@@ -81,6 +106,8 @@ export default function ModularThemeStudio({
     const [newBindingFiltersText, setNewBindingFiltersText] = useState<string>('limit=6&sort=desc');
 
     const previewTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const previewAbortRef = useRef<AbortController | null>(null);
+    const loadOnceKeyRef = useRef<string>('');
 
     const activeFile = useMemo(
         () => files.find((f) => Number(f.id) === Number(activeFileId)) || null,
@@ -95,8 +122,29 @@ export default function ModularThemeStudio({
     const loadFiles = useCallback(async () => {
         setLoading(true);
         try {
-            const res = await fetch(apiBase, { cache: 'no-store' });
+            const [res, themeRes] = await Promise.all([
+                fetch(apiBase, { cache: 'no-store' }),
+                fetch(themeApiBase, { cache: 'no-store' }),
+            ]);
             const json = await res.json();
+            const themeJson = await themeRes.json().catch(() => ({}));
+            if (themeRes.ok && themeJson?.success && themeJson.theme) {
+                const th = themeJson.theme;
+                setThemeMeta(th);
+                setMetaName(th.name || '');
+                setMetaSlug(th.slug || '');
+                setMetaCategory(th.category || 'Academic');
+                setMetaDescription(th.description || '');
+                setMetaStatus(th.status || (th.is_published ? 'published' : 'draft'));
+                const img = th.cover_image || th.image || th.preview_image || '';
+                const imgId = th.cover_image_id || th.image_id || '';
+                setMetaImage(img);
+                setMetaImageId(imgId);
+                setMetaOriginalImageId(imgId);
+                setMetaPrimaryColor(th.design_tokens?.primaryColor || '#1E3A8A');
+                setMetaSecondaryColor(th.design_tokens?.secondaryColor || '#0F172A');
+                setMetaAccentColor(th.design_tokens?.accentColor || '#0284C7');
+            }
             if (!res.ok || !json.success) {
                 setStatusMessage({ type: 'err', text: json.error || 'Failed to load theme files' });
                 setFiles([]);
@@ -120,11 +168,110 @@ export default function ModularThemeStudio({
         } finally {
             setLoading(false);
         }
-    }, [apiBase]);
+    }, [apiBase, themeApiBase]);
+
+    const openThemeInfoModal = () => {
+        if (themeMeta) {
+            setMetaName(themeMeta.name || '');
+            setMetaSlug(themeMeta.slug || '');
+            setMetaCategory(themeMeta.category || 'Academic');
+            setMetaDescription(themeMeta.description || '');
+            setMetaStatus(themeMeta.status || (themeMeta.is_published ? 'published' : 'draft'));
+            const img = themeMeta.cover_image || themeMeta.image || themeMeta.preview_image || '';
+            const imgId = themeMeta.cover_image_id || themeMeta.image_id || '';
+            setMetaImage(img);
+            setMetaImageId(imgId);
+            setMetaOriginalImageId(imgId);
+            setMetaPrimaryColor(themeMeta.design_tokens?.primaryColor || '#1E3A8A');
+            setMetaSecondaryColor(themeMeta.design_tokens?.secondaryColor || '#0F172A');
+            setMetaAccentColor(themeMeta.design_tokens?.accentColor || '#0284C7');
+        }
+        setShowMetaModal(true);
+    };
+
+    const closeThemeInfoModal = () => {
+        if (metaImageId && metaImageId !== metaOriginalImageId) {
+            const uploadBase = mode === 'developer' ? '/api/developer/themes/upload' : '/api/creator/themes/upload';
+            fetch(`${uploadBase}?image_id=${encodeURIComponent(metaImageId)}`, { method: 'DELETE' }).catch(() => {});
+        }
+        setShowMetaModal(false);
+    };
+
+    const handleMetaCoverUpload = async (file: File | null) => {
+        if (!file || !canEdit) return;
+        setMetaUploading(true);
+        try {
+            const fd = new FormData();
+            fd.append('file', file);
+            if (metaImageId && metaImageId !== metaOriginalImageId) {
+                fd.append('old_image_id', metaImageId);
+            }
+            const uploadBase = mode === 'developer' ? '/api/developer/themes/upload' : '/api/creator/themes/upload';
+            const res = await fetch(uploadBase, { method: 'POST', body: fd });
+            const json = await res.json();
+            if (!res.ok || !json.success || !json.image) {
+                throw new Error(json?.error || 'Upload failed');
+            }
+            setMetaImage(json.image);
+            setMetaImageId(json.image_id || '');
+        } catch (err: any) {
+            setStatusMessage({ type: 'err', text: err.message || 'Cover upload failed' });
+        } finally {
+            setMetaUploading(false);
+        }
+    };
+
+    const handleSaveThemeMeta = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!canEdit || metaSaving) return;
+        setMetaSaving(true);
+        setStatusMessage(null);
+        try {
+            const nextTokens = {
+                ...(themeMeta?.design_tokens || {}),
+                primaryColor: metaPrimaryColor,
+                secondaryColor: metaSecondaryColor,
+                accentColor: metaAccentColor,
+            };
+            const finalStatus = themeMeta?.is_default ? 'published' : metaStatus;
+            const res = await fetch(themeApiBase, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: metaName.trim(),
+                    slug: metaSlug.trim() || undefined,
+                    category: metaCategory.trim() || 'Academic',
+                    description: metaDescription.trim() || null,
+                    status: finalStatus,
+                    is_published: finalStatus === 'published',
+                    image: metaImage || null,
+                    image_id: metaImageId || null,
+                    preview_image: metaImage || null,
+                    design_tokens: nextTokens,
+                }),
+            });
+            const json = await res.json();
+            if (!res.ok || !json.success || !json.theme) {
+                throw new Error(json?.error || 'Failed to update theme settings');
+            }
+            setThemeMeta(json.theme);
+            setMetaOriginalImageId(json.theme.cover_image_id || json.theme.image_id || '');
+            setShowMetaModal(false);
+            setStatusMessage({ type: 'ok', text: `Saved theme settings for "${json.theme.name}"` });
+            runPreview(activeFile, files, previewParamSlug);
+        } catch (err: any) {
+            setStatusMessage({ type: 'err', text: err.message || 'Failed to update theme settings' });
+        } finally {
+            setMetaSaving(false);
+        }
+    };
 
     useEffect(() => {
+        const key = `${apiBase}|${themeApiBase}`;
+        if (loadOnceKeyRef.current === key) return;
+        loadOnceKeyRef.current = key;
         loadFiles();
-    }, [loadFiles]);
+    }, [apiBase, themeApiBase, loadFiles]);
 
     const runPreview = useCallback(
         async (targetFile: ThemeFileRecord | null, allDraftFiles: ThemeFileRecord[], slugVal: string) => {
@@ -133,6 +280,8 @@ export default function ModularThemeStudio({
                 setPreviewCss('');
                 return;
             }
+            const reqSeq = Date.now();
+            previewAbortRef.current = { seq: reqSeq } as any;
             setPreviewLoading(true);
             try {
                 const previewTarget =
@@ -153,21 +302,23 @@ export default function ModularThemeStudio({
                     }),
                 });
                 const json = await res.json();
-                if (res.ok && json.success) {
+                if ((previewAbortRef.current as any)?.seq === reqSeq && res.ok && json.success) {
                     setPreviewHtml(String(json.html || ''));
                     setPreviewCss(String(json.css || ''));
                 }
             } catch {
                 // Ignore transient preview errors while typing
             } finally {
-                setPreviewLoading(false);
+                if ((previewAbortRef.current as any)?.seq === reqSeq) {
+                    setPreviewLoading(false);
+                }
             }
         },
         [apiBase]
     );
 
     useEffect(() => {
-        if (!activeFile) return;
+        if (loading || !activeFile) return;
         if (previewTimerRef.current) clearTimeout(previewTimerRef.current);
         previewTimerRef.current = setTimeout(() => {
             runPreview(activeFile, files, previewParamSlug);
@@ -175,7 +326,7 @@ export default function ModularThemeStudio({
         return () => {
             if (previewTimerRef.current) clearTimeout(previewTimerRef.current);
         };
-    }, [activeFile, files, previewParamSlug, runPreview]);
+    }, [loading, activeFile, files, previewParamSlug, runPreview]);
 
     const updateActiveFileField = (patch: Partial<ThemeFileRecord>) => {
         if (!activeFile || !canEdit) return;
@@ -348,7 +499,10 @@ export default function ModularThemeStudio({
             else filtersObj[k.trim()] = rawVal;
         }
 
-        const cleanApi = `/api/public/${selectedCatalogApi.replace('/[slug]', '')}`;
+        const normalizedPath = selectedCatalogApi.replace('/[slug]', '').replace(/^\/+/, '');
+        const cleanApi = normalizedPath.startsWith('home/') || normalizedPath.startsWith('public/')
+            ? `/api/${normalizedPath}`
+            : `/api/public/${normalizedPath}`;
         const nextSpec: DataBindingSpec = {
             as: cleanAlias,
             api: cleanApi,
@@ -380,10 +534,10 @@ export default function ModularThemeStudio({
         return `<!DOCTYPE html><html><head><meta charset="utf-8" /><style>
           *, *::before, *::after { box-sizing: border-box; }
           body { margin: 0; font-family: Inter, system-ui, sans-serif; background: #f8fafc; color: #0f172a; }
-          :root { --brand-primary: #1E3A8A; --brand-secondary: #0F172A; --brand-accent: #0284C7; }
+          :root { --brand-primary: ${metaPrimaryColor || '#1E3A8A'}; --brand-secondary: ${metaSecondaryColor || '#0F172A'}; --brand-accent: ${metaAccentColor || '#0284C7'}; }
           ${previewCss}
         </style></head><body><div class="cricen-theme-root">${cleanBody}</div></body></html>`;
-    }, [previewHtml, previewCss]);
+    }, [previewHtml, previewCss, metaPrimaryColor, metaSecondaryColor, metaAccentColor]);
 
     const previewWidthClass =
         viewport === 'mobile' ? 'w-[390px]' : viewport === 'tablet' ? 'w-[768px]' : 'w-full';
@@ -403,7 +557,7 @@ export default function ModularThemeStudio({
                     <div className="flex items-center gap-2 truncate">
                         <FiCode className="w-4 h-4 text-primary shrink-0" />
                         <span className="text-sm font-semibold text-fg tracking-tight truncate">
-                            Modular Theme IDE — Theme #{themeId}
+                            {themeMeta?.name ? `${themeMeta.name}` : `Theme #${themeId}`}
                         </span>
                         <span className="hidden sm:inline-flex magic-pill magic-pill-primary text-[11px] font-medium">
                             {mode === 'developer' ? 'Base Blueprint' : 'Website Custom Theme'}
@@ -422,6 +576,17 @@ export default function ModularThemeStudio({
                         >
                             {statusMessage.text}
                         </span>
+                    )}
+
+                    {canEdit && (
+                        <button
+                            type="button"
+                            onClick={openThemeInfoModal}
+                            className="magic-btn-secondary px-2.5 py-1.5 text-xs font-medium cursor-pointer"
+                        >
+                            <FiSliders className="w-3.5 h-3.5" />
+                            Theme Info
+                        </button>
                     )}
 
                     {onSwitchToVisual && (
@@ -785,7 +950,7 @@ export default function ModularThemeStudio({
                                                     >
                                                         <div className="font-semibold truncate">{spec.label}</div>
                                                         <div className="text-[10px] font-mono text-fg-muted truncate">
-                                                            /api/public/{spec.api}
+                                                            /api/[domain]/{spec.api}
                                                         </div>
                                                     </button>
                                                 ))}
@@ -979,7 +1144,7 @@ export default function ModularThemeStudio({
 
                     <div className="flex-1 p-3 overflow-auto flex justify-center bg-bg-subtle magic-dot-bg">
                         <div
-                            className={`${previewWidthClass}max-w-full h-full min-h-[440px] bg-surface rounded-xl overflow-hidden shadow-2xl border border-border transition-all duration-200`}
+                            className={`${previewWidthClass} max-w-full h-full min-h-[440px] bg-surface rounded-xl overflow-hidden shadow-2xl border border-border transition-all duration-200`}
                         >
                             <iframe
                                 title="Modular Theme Live Preview"
@@ -991,6 +1156,164 @@ export default function ModularThemeStudio({
                     </div>
                 </section>
             </div>
+
+            {showMetaModal && (
+                <div
+                    role="dialog"
+                    aria-modal="true"
+                    className="fixed inset-0 z-50 bg-dark/60 backdrop-blur-xs flex items-center justify-center p-4"
+                    onMouseDown={(e) => {
+                        if (e.target === e.currentTarget) closeThemeInfoModal();
+                    }}
+                >
+                    <form
+                        onSubmit={handleSaveThemeMeta}
+                        className="w-full max-w-xl bg-surface border border-border rounded-xl overflow-hidden text-xs max-h-[90vh] flex flex-col"
+                    >
+                        <div className="px-5 py-3.5 border-b border-border flex items-center justify-between bg-bg-subtle">
+                            <h2 className="text-sm font-semibold text-fg">
+                                Theme Settings & Cloudinary Cover
+                            </h2>
+                            <button
+                                type="button"
+                                onClick={closeThemeInfoModal}
+                                className="p-1.5 rounded-md border border-border bg-surface hover:bg-surface-hover text-fg-muted cursor-pointer"
+                            >
+                                <FiX className="w-4 h-4" />
+                            </button>
+                        </div>
+                        <div className="p-5 space-y-3 overflow-y-auto">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label className="block font-medium text-fg mb-1">Title *</label>
+                                    <input
+                                        type="text"
+                                        required
+                                        value={metaName}
+                                        onChange={(e) => setMetaName(e.target.value)}
+                                        className="input-style py-1.5 text-xs"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block font-medium text-fg mb-1">Slug</label>
+                                    <input
+                                        type="text"
+                                        value={metaSlug}
+                                        onChange={(e) => setMetaSlug(e.target.value)}
+                                        className="input-style py-1.5 text-xs font-mono"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block font-medium text-fg mb-1">Category</label>
+                                    <input
+                                        type="text"
+                                        value={metaCategory}
+                                        onChange={(e) => setMetaCategory(e.target.value)}
+                                        className="input-style py-1.5 text-xs"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block font-medium text-fg mb-1">Status</label>
+                                    <select
+                                        value={themeMeta?.is_default ? 'published' : metaStatus}
+                                        disabled={Boolean(themeMeta?.is_default)}
+                                        onChange={(e) => setMetaStatus(e.target.value as any)}
+                                        className="input-style py-1.5 text-xs"
+                                    >
+                                        <option value="published">Published</option>
+                                        <option value="draft">Draft</option>
+                                        <option value="archived">Archived</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label className="block font-medium text-fg mb-1">Description</label>
+                                <textarea
+                                    rows={2}
+                                    value={metaDescription}
+                                    onChange={(e) => setMetaDescription(e.target.value)}
+                                    className="input-style py-1.5 text-xs"
+                                />
+                            </div>
+                            <div className="grid grid-cols-3 gap-3">
+                                <label className="flex items-center gap-2">
+                                    <span className="text-fg-muted">Primary</span>
+                                    <input type="color" value={metaPrimaryColor} onChange={(e) => setMetaPrimaryColor(e.target.value)} className="w-7 h-7 rounded border border-border cursor-pointer" />
+                                </label>
+                                <label className="flex items-center gap-2">
+                                    <span className="text-fg-muted">Secondary</span>
+                                    <input type="color" value={metaSecondaryColor} onChange={(e) => setMetaSecondaryColor(e.target.value)} className="w-7 h-7 rounded border border-border cursor-pointer" />
+                                </label>
+                                <label className="flex items-center gap-2">
+                                    <span className="text-fg-muted">Accent</span>
+                                    <input type="color" value={metaAccentColor} onChange={(e) => setMetaAccentColor(e.target.value)} className="w-7 h-7 rounded border border-border cursor-pointer" />
+                                </label>
+                            </div>
+                            <div className="space-y-2">
+                                <span className="block font-medium text-fg">Cover Image (Cloudinary)</span>
+                                {metaImage ? (
+                                    <div className="flex items-center gap-3 p-2.5 rounded-lg border border-border bg-bg-subtle">
+                                        <img src={metaImage} alt="Cover preview" className="w-24 h-16 object-cover rounded border border-border shrink-0" />
+                                        <div className="flex-1 min-w-0 space-y-1.5">
+                                            <div className="text-[11px] font-mono text-fg-muted truncate">{metaImageId || metaImage}</div>
+                                            <div className="flex items-center gap-2">
+                                                <label className="magic-btn-secondary px-2.5 py-1 text-xs cursor-pointer">
+                                                    <FiUploadCloud className="w-3.5 h-3.5" />
+                                                    <span>{metaUploading ? 'Uploading...' : 'Replace'}</span>
+                                                    <input
+                                                        type="file"
+                                                        accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+                                                        className="hidden"
+                                                        disabled={metaUploading}
+                                                        onChange={(e) => {
+                                                            handleMetaCoverUpload(e.target.files?.[0] || null);
+                                                            e.target.value = '';
+                                                        }}
+                                                    />
+                                                </label>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setMetaImage('');
+                                                        setMetaImageId('');
+                                                    }}
+                                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-primary-border bg-primary-soft text-primary text-xs cursor-pointer"
+                                                >
+                                                    <FiTrash2 className="w-3 h-3" />
+                                                    <span>Remove</span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <label className="flex items-center justify-center gap-2 p-4 rounded-lg border-2 border-dashed border-border hover:border-primary text-fg-muted cursor-pointer bg-bg-subtle">
+                                        <FiUploadCloud className="w-4 h-4 text-primary" />
+                                        <span>{metaUploading ? 'Uploading...' : 'Upload Cover Image (Cloudinary)'}</span>
+                                        <input
+                                            type="file"
+                                            accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+                                            className="hidden"
+                                            disabled={metaUploading}
+                                            onChange={(e) => {
+                                                handleMetaCoverUpload(e.target.files?.[0] || null);
+                                                e.target.value = '';
+                                            }}
+                                        />
+                                    </label>
+                                )}
+                            </div>
+                        </div>
+                        <div className="px-5 py-3 border-t border-border bg-bg-subtle flex justify-end gap-2">
+                            <button type="button" onClick={closeThemeInfoModal} className="magic-btn-secondary px-3 py-1.5 text-xs cursor-pointer">
+                                Cancel
+                            </button>
+                            <button type="submit" disabled={metaSaving || metaUploading} className="magic-btn-primary px-4 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-50">
+                                {metaSaving ? 'Saving...' : 'Save Settings'}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            )}
         </div>
     );
 }

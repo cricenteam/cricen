@@ -22,7 +22,7 @@ export async function GET(request: any, context: any) {
                   ai.caption
            FROM website_awards a
            LEFT JOIN website_award_images ai ON ai.award_id = a.id AND ai.website_id = a.website_id
-           WHERE a.website_id = $1 AND a.is_active = true AND (a.slug = $2 OR a.id::text = $2)
+           WHERE a.website_id = $1 AND a.is_active = true AND (LOWER(a.slug) = LOWER($2) OR a.id::text = $2)
            LIMIT 1`, [website.id, rawSlug]);
             if (singleRes.rowCount === 0) return null;
             const award = singleRes.rows[0];
@@ -49,6 +49,6 @@ export async function GET(request: any, context: any) {
     }
     catch (error: any) {
         console.error('Error fetching public award detail:', error);
-        return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+        return NextResponse.json({ success: false, error: 'Failed to load award.' }, { status: 500 });
     }
 }

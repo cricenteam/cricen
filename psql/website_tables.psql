@@ -268,6 +268,7 @@ CREATE TABLE IF NOT EXISTS website_departments (
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     name VARCHAR(150) NOT NULL,
     slug VARCHAR(150),
+    short_name VARCHAR(50),
     code VARCHAR(50),
     description TEXT,
     order_no INT DEFAULT 0,
@@ -388,6 +389,8 @@ CREATE TABLE IF NOT EXISTS website_classes (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     name VARCHAR(100) NOT NULL,
+    slug VARCHAR(150),
+    short_name VARCHAR(50),
     code VARCHAR(50) NOT NULL,
     max_seats INT DEFAULT 40,
     description TEXT,
@@ -841,6 +844,7 @@ CREATE TABLE IF NOT EXISTS website_teachers (
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     designation_id BIGINT NOT NULL REFERENCES website_teacher_designation(id) ON DELETE CASCADE,
     name VARCHAR(255) NOT NULL,
+    username VARCHAR(255),
     email VARCHAR(255) NOT NULL,
     number VARCHAR(50) NOT NULL,
     emergency_contact VARCHAR(50),
@@ -2462,6 +2466,62 @@ CREATE INDEX IF NOT EXISTS idx_website_board_members_active ON website_board_mem
 CREATE INDEX IF NOT EXISTS idx_website_board_members_order ON website_board_members(order_no);
 CREATE OR REPLACE TRIGGER update_website_board_members_updated_at
     BEFORE UPDATE ON website_board_members
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- ----------------------------------------------------------------------------
+-- 5B. WEBSITE INSTITUTION HEADS TABLE (Head / Principal - Must Be A Teacher)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_institution_heads (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    teacher_id BIGINT NOT NULL REFERENCES website_teachers(id) ON DELETE CASCADE,
+    title VARCHAR(255) NOT NULL DEFAULT 'Principal',
+    message TEXT,
+    photo_url TEXT,
+    photo_id VARCHAR(255),
+    start_date DATE,
+    end_date DATE,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_ws_institution_heads_web ON website_institution_heads(website_id);
+CREATE INDEX IF NOT EXISTS idx_ws_institution_heads_teacher ON website_institution_heads(website_id, teacher_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_ws_institution_heads_one_active
+    ON website_institution_heads(website_id) WHERE is_active = true;
+CREATE OR REPLACE TRIGGER update_website_institution_heads_updated_at
+    BEFORE UPDATE ON website_institution_heads
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- ----------------------------------------------------------------------------
+-- 5C. WEBSITE INSTITUTION BOARD TABLE (Governing Committee - No Login/Auth)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_institution_board (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    teacher_id BIGINT REFERENCES website_teachers(id) ON DELETE SET NULL,
+    full_name VARCHAR(255),
+    designation VARCHAR(255) NOT NULL,
+    email VARCHAR(255),
+    phone VARCHAR(50),
+    bio TEXT,
+    photo_url TEXT,
+    photo_id VARCHAR(255),
+    organization VARCHAR(255),
+    sort_order INT NOT NULL DEFAULT 0,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT chk_ws_institution_board_name CHECK (
+        teacher_id IS NOT NULL OR (full_name IS NOT NULL AND length(trim(full_name)) > 0)
+    )
+);
+CREATE INDEX IF NOT EXISTS idx_ws_institution_board_web ON website_institution_board(website_id);
+CREATE INDEX IF NOT EXISTS idx_ws_institution_board_order ON website_institution_board(website_id, is_active, sort_order, id);
+CREATE OR REPLACE TRIGGER update_website_institution_board_updated_at
+    BEFORE UPDATE ON website_institution_board
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ----------------------------------------------------------------------------

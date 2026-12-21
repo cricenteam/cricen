@@ -121,6 +121,6 @@ export async function GET(request: any, context: any) {
     });
   } catch (error: any) {
     console.error('Error fetching club detail:', error);
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    return NextResponse.json({ success: false, error: 'Failed to load club details.' }, { status: 500 });
   }
 }

@@ -28,6 +28,8 @@ const ApplyFlowContent = () => {
     const [payingGateway, setPayingGateway] = useState<boolean>(false);
     const [checkoutError, setCheckoutError] = useState<string>('');
     const [submittingForm, setSubmittingForm] = useState<any>(false);
+    const [applicantSession, setApplicantSession] = useState<any>(null);
+    const [checkingAuth, setCheckingAuth] = useState<boolean>(true);
     const [clearingPayment, setClearingPayment] = useState<any>(false);
     const [paymentTxnId, setPaymentTxnId] = useState<any>('');
     const [photoPreview, setPhotoPreview] = useState<any>('');
@@ -42,6 +44,16 @@ const ApplyFlowContent = () => {
                 if (!res.ok)
                     throw new Error(`Server returned ${res.status}`);
                 const data = await res.json();
+                try {
+                    const authEp = getApiEndpoint ? getApiEndpoint('applicant/auth') : '/api/applicant/auth';
+                    const authRes = await fetch(authEp);
+                    const authData = await authRes.json().catch(() => ({}));
+                    if (authRes.ok && authData?.applicant) {
+                        setApplicantSession(authData.applicant);
+                    }
+                } catch {} finally {
+                    setCheckingAuth(false);
+                }
                 if (data.success && data.circulars) {
                     const list = data.circulars;
                     setCirculars(list);
@@ -350,7 +362,37 @@ const ApplyFlowContent = () => {
               </div>
             </div>
 
-            <AdmissionApplyForm circulars={circulars} selectedCircular={selectedCircular} onCircularChange={handleCircularChange} onSubmit={handleFormSubmit} submitting={submittingForm} admissionIdParam={admissionIdParam} onResumeExisting={handleResumeExisting} serverValidationErrors={serverValidationErrors}/>
+            {!checkingAuth && !applicantSession ? (
+              <div className="bg-surface-muted border border-primary/30 rounded-xl p-6 text-center space-y-4">
+                <div className="w-12 h-12 rounded-full bg-primary/10 text-primary flex items-center justify-center mx-auto text-xl">
+                  <FiLock />
+                </div>
+                <div className="space-y-1.5">
+                  <h2 className="text-lg font-bold text-fg">
+                    {t('Applicant Registration Required')}
+                  </h2>
+                  <p className="text-xs sm:text-sm text-fg-muted max-w-lg mx-auto">
+                    {t('To apply for admission, please register and verify an Applicant account first, then submit your application from inside the Applicant Portal.')}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                  <Link
+                    href={tenantUrl ? tenantUrl('/auth/applicant?mode=register') : '/auth/applicant?mode=register'}
+                    className="px-5 py-2.5 rounded-lg bg-primary text-light text-xs font-semibold hover:opacity-90"
+                  >
+                    {t('Register Applicant Account')}
+                  </Link>
+                  <Link
+                    href={tenantUrl ? tenantUrl('/auth/applicant') : '/auth/applicant'}
+                    className="px-5 py-2.5 rounded-lg border border-border bg-surface text-fg text-xs font-semibold hover:bg-surface-hover"
+                  >
+                    {t('Sign In & Apply in Applicant Panel')}
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <AdmissionApplyForm circulars={circulars} selectedCircular={selectedCircular} onCircularChange={handleCircularChange} onSubmit={handleFormSubmit} submitting={submittingForm} admissionIdParam={admissionIdParam} onResumeExisting={handleResumeExisting} serverValidationErrors={serverValidationErrors}/>
+            )}
           </motion.div>)}
 
         {currentStep === 'payment' && activeApplicant && (<motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} className="bg-surface border border-border rounded-2xl p-6 sm:p-8 space-y-6">

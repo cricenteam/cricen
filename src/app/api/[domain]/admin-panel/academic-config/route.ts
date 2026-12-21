@@ -5,7 +5,9 @@ import { invalidateWebsiteCache } from 'src/lib/middleware/websiteResolver';
 import {
   fetchWebsiteAcademicConfigCache,
   getWebsiteContextFromCache,
+  invalidateInstitutionCache,
   invalidateWebsiteModulesCache,
+  safeRevalidateWebsiteTags,
   setWebsiteAcademicConfigCache,
   setWebsiteContextCache,
 } from 'src/lib/redis/redisClient';
@@ -193,7 +195,9 @@ export async function POST(request: any, context: any) {
     await Promise.all([
       invalidateWebsiteCache(auth.website.id),
       invalidateWebsiteModulesCache(auth.website.id),
+      invalidateInstitutionCache(auth.website.id),
     ]).catch(() => {});
+    safeRevalidateWebsiteTags(auth.website.id);
     await Promise.all([
       setWebsiteAcademicConfigCache(auth.website.id, savedConfig),
       setWebsiteContextCache({

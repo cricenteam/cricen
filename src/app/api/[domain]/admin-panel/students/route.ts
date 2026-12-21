@@ -8,6 +8,7 @@ import { notifyRecipientWithSmsFallback } from 'src/lib/notifications/dispatchCh
 import { buildStudentSetupUrl } from 'src/lib/student/urls';
 import { checkInstitutionEmailAvailability, checkInstitutionPhoneAvailability } from 'src/lib/database/emailUniqueness';
 import { getEnabledAcademicDimensions, getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
+import { uploadProfilePhoto300x300, cleanupReplacedCloudinaryAsset } from 'src/lib/database/cloudinary';
 import { checkStudentQuota } from 'src/lib/database/usageLimiter';
 import { computeExitLoginWindow } from 'src/lib/database/studentExitsService';
 import {
@@ -1077,9 +1078,26 @@ export async function PUT(request: any, context: any) {
             ]);
         }
         if (body.image_url !== undefined && body.image_url?.trim()) {
+            let finalImageUrl = body.image_url.trim();
+            let finalImageId: string | null = body.image_id ? String(body.image_id).trim() : null;
+            if (finalImageUrl.startsWith('data:image')) {
+                const up = await uploadProfilePhoto300x300(finalImageUrl, `school/${website.id}/students`);
+                finalImageUrl = up.secure_url || up.url;
+                finalImageId = up.publicId || up.id || null;
+            }
+            const oldPics = await queryDb(
+                `SELECT image_id FROM website_student_pictures WHERE website_id = $1 AND student_id = $2 AND is_primary = TRUE AND image_id IS NOT NULL`,
+                [website.id, studentId]
+            );
             await queryDb(`UPDATE website_student_pictures SET is_primary = FALSE WHERE website_id = $1 AND student_id = $2 AND is_primary = TRUE`, [website.id, studentId]);
-            await queryDb(`INSERT INTO website_student_pictures (website_id, student_id, image_url, is_primary)
-         VALUES ($1, $2, $3, TRUE)`, [website.id, studentId, body.image_url.trim()]);
+            await queryDb(
+                `INSERT INTO website_student_pictures (website_id, student_id, image_url, image_id, is_primary)
+                 VALUES ($1, $2, $3, $4, TRUE)`,
+                [website.id, studentId, finalImageUrl, finalImageId]
+            );
+            for (const oldRow of oldPics.rows) {
+                await cleanupReplacedCloudinaryAsset(oldRow.image_id, finalImageId);
+            }
         }
         if (body.signature_url !== undefined && body.signature_url?.trim()) {
             await queryDb(`INSERT INTO website_student_signatures (website_id, student_id, signature_url, updated_at)

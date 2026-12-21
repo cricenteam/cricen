@@ -1417,6 +1417,8 @@ export async function invalidateWebsiteAcademicConfigCache(websiteId?: number | 
       invalidateCache('website:academic-config:*'),
       invalidateCache('website:context:*'),
       invalidateCache('website:student-filters:*'),
+      invalidateCache('website:*:departments:*'),
+      invalidateCache('website:*:classes:*'),
     ]);
     return;
   }
@@ -1430,6 +1432,12 @@ export async function invalidateWebsiteAcademicConfigCache(websiteId?: number | 
   l1Delete(cfgKey);
   l1Delete(idKey);
   l1Delete(`website:context:domain:${cleanId}`);
+
+  await Promise.all([
+    invalidateCache(`website:${cleanId}:departments:*`),
+    invalidateCache(`website:${cleanId}:classes:*`),
+  ]);
+  safeRevalidateWebsiteTags(cleanId);
 
   try {
     const client = await ensureRedisReady();
@@ -2137,10 +2145,20 @@ export async function fetchInstitutionCache<T = any>(
 
 export async function invalidateInstitutionCache(websiteId?: number | string): Promise<void> {
   if (!websiteId) {
-    await invalidateCache('website:institution:*');
+    await Promise.all([
+      invalidateCache('website:institution:*'),
+      invalidateCache('website:*:departments:*'),
+      invalidateCache('website:*:classes:*'),
+    ]);
     return;
   }
-  await invalidateCache(`website:institution:${String(websiteId).trim()}:*`);
+  const cleanId = String(websiteId).trim();
+  await Promise.all([
+    invalidateCache(`website:institution:${cleanId}:*`),
+    invalidateCache(`website:${cleanId}:departments:*`),
+    invalidateCache(`website:${cleanId}:classes:*`),
+  ]);
+  safeRevalidateWebsiteTags(cleanId);
 }
 
 export async function fetchOfficersCache<T = any>(

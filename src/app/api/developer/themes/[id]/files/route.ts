@@ -42,7 +42,13 @@ export async function POST(request: any, context: any) {
         if (!Number.isInteger(themeId) || themeId <= 0) {
             return NextResponse.json({ success: false, error: 'Valid theme id is required' }, { status: 400 });
         }
+        if (request?.signal?.aborted) {
+            return new Response(null, { status: 499 });
+        }
         const rawBody = await request.json().catch(() => null);
+        if (request?.signal?.aborted) {
+            return new Response(null, { status: 499 });
+        }
         if (!rawBody) {
             return NextResponse.json({ success: false, error: 'Invalid JSON payload' }, { status: 400 });
         }
@@ -116,6 +122,9 @@ export async function POST(request: any, context: any) {
         return NextResponse.json({ success: true, file });
     } catch (error) {
         console.error('Developer theme files POST error:', error);
+        if ((error as any)?.code === 'ECONNRESET' || request?.signal?.aborted) {
+            return new Response(null, { status: 499 });
+        }
         return NextResponse.json({ success: false, error: 'Failed to save theme file' }, { status: 500 });
     }
 }

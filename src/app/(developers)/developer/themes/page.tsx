@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Context } from 'src/component/helper/Context';
 import LoadingScreen from 'src/component/common/LoadingScreen';
 import { THEME_STARTER_BLUEPRINTS } from 'src/lib/themes/presets';
-import { FiEdit3, FiGlobe, FiImage, FiLayout, FiPlus, FiStar, FiTrash2, FiUploadCloud } from 'react-icons/fi';
+import { FiEdit2, FiEdit3, FiGlobe, FiImage, FiLayout, FiPlus, FiStar, FiTrash2, FiUploadCloud, FiX } from 'react-icons/fi';
 import useTranslation from 'next-translate/useTranslation';
 
 function getModulePermissions(user: any, moduleKey: string | string[]) {
@@ -54,6 +54,21 @@ export default function DeveloperThemesPage() {
     const [newImageId, setNewImageId] = useState('');
     const [uploadingCover, setUploadingCover] = useState(false);
     const [submitting, setSubmitting] = useState(false);
+
+    // Edit Theme Info Modal state
+    const [editingTheme, setEditingTheme] = useState<any | null>(null);
+    const [editName, setEditName] = useState('');
+    const [editSlug, setEditSlug] = useState('');
+    const [editCategory, setEditCategory] = useState('Academic');
+    const [editDescription, setEditDescription] = useState('');
+    const [editStatus, setEditStatus] = useState<'draft' | 'published' | 'archived'>('draft');
+    const [editIsActive, setEditIsActive] = useState(true);
+    const [editIsFeatured, setEditIsFeatured] = useState(false);
+    const [editImage, setEditImage] = useState('');
+    const [editImageId, setEditImageId] = useState('');
+    const [editOriginalImageId, setEditOriginalImageId] = useState('');
+    const [editUploading, setEditUploading] = useState(false);
+    const [editSaving, setEditSaving] = useState(false);
 
     const fetchThemes = async () => {
         try {
@@ -164,6 +179,120 @@ export default function DeveloperThemesPage() {
             setSubmitting(false);
         }
     };
+
+    const openEditModal = (theme: any) => {
+        setError('');
+        setEditingTheme(theme);
+        setEditName(theme.name || '');
+        setEditSlug(theme.slug || '');
+        setEditCategory(theme.category || 'Academic');
+        setEditDescription(theme.description || '');
+        setEditStatus(theme.status || (theme.is_published ? 'published' : 'draft'));
+        setEditIsActive(theme.is_active !== false);
+        setEditIsFeatured(Boolean(theme.is_featured));
+        const img = theme.cover_image || theme.image || theme.preview_image || '';
+        const imgId = theme.cover_image_id || theme.image_id || '';
+        setEditImage(img);
+        setEditImageId(imgId);
+        setEditOriginalImageId(imgId);
+    };
+
+    const closeEditModal = () => {
+        if (editImageId && editImageId !== editOriginalImageId) {
+            fetch(`/api/developer/themes/upload?image_id=${encodeURIComponent(editImageId)}`, {
+                method: 'DELETE',
+            }).catch(() => {});
+        }
+        setEditingTheme(null);
+    };
+
+    const handleEditModalUpload = async (file: File | null) => {
+        if (!file) return;
+        try {
+            setEditUploading(true);
+            setError('');
+            const fd = new FormData();
+            fd.append('file', file);
+            if (editImageId && editImageId !== editOriginalImageId) {
+                fd.append('old_image_id', editImageId);
+            }
+            const res = await fetch('/api/developer/themes/upload', {
+                method: 'POST',
+                body: fd,
+            });
+            const json = await res.json();
+            if (!res.ok || !json.success || !json.image || !json.image_id) {
+                throw new Error(json?.error || 'Failed to upload theme cover image');
+            }
+            setEditImage(json.image);
+            setEditImageId(json.image_id);
+        } catch (err: any) {
+            setError(err.message || 'Cover image upload failed');
+        } finally {
+            setEditUploading(false);
+        }
+    };
+
+    const handleEditModalRemoveImage = () => {
+        if (editImageId && editImageId !== editOriginalImageId) {
+            fetch(`/api/developer/themes/upload?image_id=${encodeURIComponent(editImageId)}`, {
+                method: 'DELETE',
+            }).catch(() => {});
+        }
+        setEditImage('');
+        setEditImageId('');
+    };
+
+    const handleSaveEditModal = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!editingTheme || !canEdit) return;
+        if (!editName.trim()) {
+            setError(__t('Theme title is required.'));
+            return;
+        }
+        try {
+            setEditSaving(true);
+            setError('');
+            const finalStatus = editingTheme.is_default ? 'published' : editStatus;
+            const res = await fetch(`/api/developer/themes/${editingTheme.id}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: editName.trim(),
+                    slug: editSlug.trim() || undefined,
+                    category: editCategory.trim() || 'Academic',
+                    description: editDescription.trim() || null,
+                    status: finalStatus,
+                    is_published: finalStatus === 'published',
+                    is_active: editingTheme.is_default ? true : editIsActive,
+                    is_featured: editIsFeatured,
+                    image: editImage || null,
+                    image_id: editImageId || null,
+                    preview_image: editImage || null,
+                }),
+            });
+            const json = await res.json();
+            if (!res.ok || !json.success || !json.theme) {
+                throw new Error(json?.error || 'Failed to update theme info');
+            }
+            setThemes((prev) => prev.map((item) => (Number(item.id) === Number(json.theme.id) ? json.theme : item)));
+            setFeedback(`Updated theme "${json.theme.name}".`);
+            setEditingTheme(null);
+        } catch (err: any) {
+            setError(err.message || 'Failed to update theme');
+        } finally {
+            setEditSaving(false);
+        }
+    };
+
+    useEffect(() => {
+        if (!editingTheme) return;
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') closeEditModal();
+        };
+        document.addEventListener('keydown', onKeyDown);
+        return () => document.removeEventListener('keydown', onKeyDown);
+    }, [editingTheme, editImageId, editOriginalImageId]);
 
     const handleTogglePublish = async (theme: any) => {
         if (!canEdit) return;
@@ -486,15 +615,36 @@ export default function DeveloperThemesPage() {
                                 </div>
 
                                 <div className="pt-3 border-t border-border flex flex-wrap items-center justify-between gap-2">
-                                    <Link
-                                        href={`/developer/themes/builder/${t.id}`}
-                                        className="magic-btn-primary px-3 py-1.5 text-xs font-semibold"
-                                    >
-                                        <FiEdit3 className="w-3.5 h-3.5" />
-                                        <span>{__t("Open Puck Studio")}</span>
-                                    </Link>
+                                    <div className="flex items-center gap-1.5 flex-wrap">
+                                        <Link
+                                            href={`/developer/themes/builder/${t.id}`}
+                                            className="magic-btn-primary px-3 py-1.5 text-xs font-semibold"
+                                        >
+                                            <FiEdit3 className="w-3.5 h-3.5" />
+                                            <span>{__t("Open Editor")}</span>
+                                        </Link>
+                                        <Link
+                                            href={`/developer/themes/builder/${t.id}?editor=visual`}
+                                            className="magic-btn-secondary px-2.5 py-1.5 text-xs font-medium"
+                                            title={__t("Open Visual Puck Studio")}
+                                        >
+                                            <FiLayout className="w-3.5 h-3.5" />
+                                            <span>{__t("Puck")}</span>
+                                        </Link>
+                                    </div>
 
                                     <div className="flex items-center gap-1.5 flex-wrap">
+                                        {canEdit && (
+                                            <button
+                                                type="button"
+                                                onClick={() => openEditModal(t)}
+                                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-border bg-surface hover:bg-surface-hover text-fg text-xs font-medium cursor-pointer transition-colors"
+                                                title={__t("Edit Theme Info & Cover Image")}
+                                            >
+                                                <FiEdit2 className="w-3 h-3" />
+                                                <span>{__t("Edit Info")}</span>
+                                            </button>
+                                        )}
                                         {canEdit && !t.is_default && (
                                             <button
                                                 type="button"
@@ -538,6 +688,207 @@ export default function DeveloperThemesPage() {
                             </div>
                         );
                     })}
+                </div>
+            )}
+
+            {/* Edit Theme Info Popup Modal */}
+            {editingTheme && (
+                <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={__t('Update Theme Information')}
+                    className="fixed inset-0 z-50 bg-dark/60 backdrop-blur-xs flex items-center justify-center p-4"
+                    onMouseDown={(e) => {
+                        if (e.target === e.currentTarget) closeEditModal();
+                    }}
+                >
+                    <form
+                        onSubmit={handleSaveEditModal}
+                        className="w-full max-w-2xl bg-surface border border-border rounded-xl overflow-hidden text-xs max-h-[90vh] flex flex-col"
+                    >
+                        <div className="px-5 py-3.5 border-b border-border flex items-center justify-between bg-bg-subtle">
+                            <div>
+                                <h2 className="text-sm font-semibold text-fg">
+                                    {__t('Update Theme Info')}: {editingTheme.name}
+                                </h2>
+                                <p className="text-[11px] text-fg-muted">
+                                    {__t('Edit theme title, slug, category, description, status, and Cloudinary cover image.')}
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={closeEditModal}
+                                className="p-1.5 rounded-md border border-border bg-surface hover:bg-surface-hover text-fg-muted hover:text-fg cursor-pointer"
+                                aria-label={__t('Close')}
+                            >
+                                <FiX className="w-4 h-4" />
+                            </button>
+                        </div>
+
+                        <div className="p-5 space-y-4 overflow-y-auto">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label className="block font-medium text-fg mb-1">
+                                        {__t('Theme Title')} <span className="text-primary">*</span>
+                                    </label>
+                                    <input
+                                        type="text"
+                                        required
+                                        value={editName}
+                                        onChange={(e) => setEditName(e.target.value)}
+                                        className="input-style py-1.5 text-xs"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block font-medium text-fg mb-1">{__t('Slug')}</label>
+                                    <input
+                                        type="text"
+                                        value={editSlug}
+                                        onChange={(e) => setEditSlug(e.target.value)}
+                                        placeholder="auto-generated-slug"
+                                        className="input-style py-1.5 text-xs font-mono"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block font-medium text-fg mb-1">{__t('Category')}</label>
+                                    <input
+                                        type="text"
+                                        value={editCategory}
+                                        onChange={(e) => setEditCategory(e.target.value)}
+                                        placeholder={__t('School & College, University, Coaching...')}
+                                        className="input-style py-1.5 text-xs"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block font-medium text-fg mb-1">{__t('Status')}</label>
+                                    <select
+                                        value={editingTheme.is_default ? 'published' : editStatus}
+                                        disabled={Boolean(editingTheme.is_default)}
+                                        onChange={(e) => setEditStatus(e.target.value as any)}
+                                        className="input-style py-1.5 text-xs disabled:opacity-60"
+                                    >
+                                        <option value="published">{__t('Published')}</option>
+                                        <option value="draft">{__t('Draft')}</option>
+                                        <option value="archived">{__t('Archived')}</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label className="block font-medium text-fg mb-1">{__t('Description')}</label>
+                                <textarea
+                                    rows={3}
+                                    value={editDescription}
+                                    onChange={(e) => setEditDescription(e.target.value)}
+                                    placeholder={__t('Describe the visual theme, layout blocks, and target institutions...')}
+                                    className="input-style py-1.5 text-xs"
+                                />
+                            </div>
+
+                            <div className="space-y-2">
+                                <label className="block font-medium text-fg">
+                                    {__t('Theme Cover Image (Cloudinary)')}
+                                </label>
+                                {editImage ? (
+                                    <div className="flex flex-col sm:flex-row sm:items-center gap-3 p-3 rounded-lg border border-border bg-bg-subtle">
+                                        <img
+                                            src={editImage}
+                                            alt={editName || 'Theme cover'}
+                                            className="w-32 h-20 object-cover rounded border border-border shrink-0"
+                                        />
+                                        <div className="min-w-0 flex-1 space-y-2">
+                                            <div className="text-[11px] font-mono text-fg-muted truncate">
+                                                {editImageId || editImage}
+                                            </div>
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <label className="magic-btn-secondary px-2.5 py-1 text-xs cursor-pointer">
+                                                    <FiUploadCloud className="w-3.5 h-3.5" />
+                                                    <span>{editUploading ? __t('Uploading...') : __t('Replace Image')}</span>
+                                                    <input
+                                                        type="file"
+                                                        accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+                                                        className="hidden"
+                                                        disabled={editUploading}
+                                                        onChange={(e) => {
+                                                            handleEditModalUpload(e.target.files?.[0] || null);
+                                                            e.target.value = '';
+                                                        }}
+                                                    />
+                                                </label>
+                                                <button
+                                                    type="button"
+                                                    onClick={handleEditModalRemoveImage}
+                                                    disabled={editUploading}
+                                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-primary-border bg-primary-soft text-primary hover:bg-primary hover:text-light text-xs font-medium cursor-pointer transition-colors"
+                                                >
+                                                    <FiTrash2 className="w-3 h-3" />
+                                                    <span>{__t('Remove Image')}</span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <label className="flex items-center justify-center gap-2 p-5 rounded-lg border-2 border-dashed border-border hover:border-primary text-fg-muted cursor-pointer bg-bg-subtle transition-colors">
+                                        {editUploading ? (
+                                            <span>{__t('Uploading cover image to Cloudinary...')}</span>
+                                        ) : (
+                                            <>
+                                                <FiUploadCloud className="w-4 h-4 text-primary" />
+                                                <span>{__t('Upload Theme Cover Image to Cloudinary (PNG, JPG, WEBP)')}</span>
+                                            </>
+                                        )}
+                                        <input
+                                            type="file"
+                                            accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+                                            className="hidden"
+                                            disabled={editUploading}
+                                            onChange={(e) => {
+                                                handleEditModalUpload(e.target.files?.[0] || null);
+                                                e.target.value = '';
+                                            }}
+                                        />
+                                    </label>
+                                )}
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-5 pt-1">
+                                <label className="inline-flex items-center gap-2 text-xs font-medium text-fg cursor-pointer">
+                                    <input
+                                        type="checkbox"
+                                        checked={editingTheme.is_default ? true : editIsActive}
+                                        disabled={Boolean(editingTheme.is_default)}
+                                        onChange={(e) => setEditIsActive(e.target.checked)}
+                                    />
+                                    <span>{__t('Active Theme')}</span>
+                                </label>
+                                <label className="inline-flex items-center gap-2 text-xs font-medium text-fg cursor-pointer">
+                                    <input
+                                        type="checkbox"
+                                        checked={editIsFeatured}
+                                        onChange={(e) => setEditIsFeatured(e.target.checked)}
+                                    />
+                                    <span>{__t('Featured in Gallery')}</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div className="px-5 py-3 border-t border-border bg-bg-subtle flex items-center justify-end gap-2">
+                            <button
+                                type="button"
+                                onClick={closeEditModal}
+                                className="magic-btn-secondary px-3.5 py-1.5 text-xs cursor-pointer"
+                            >
+                                {__t('Cancel')}
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={editSaving || editUploading}
+                                className="magic-btn-primary px-4 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-50"
+                            >
+                                {editSaving ? __t('Saving...') : __t('Save Changes')}
+                            </button>
+                        </div>
+                    </form>
                 </div>
             )}
         </div>

@@ -41,7 +41,7 @@ export async function GET(request: any, context: any) {
          WHERE cn.website_id = $1
            AND cn.is_published = TRUE
            AND c.is_active = TRUE
-           AND (cn.slug = $2 OR cn.id::text = $2)
+           AND (LOWER(cn.slug) = LOWER($2) OR cn.id::text = $2)
          LIMIT 1`,
         [website.id, slug]
       );
@@ -59,6 +59,6 @@ export async function GET(request: any, context: any) {
     });
   } catch (error: any) {
     console.error('Error fetching club news detail:', error);
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    return NextResponse.json({ success: false, error: 'Failed to load club news.' }, { status: 500 });
   }
 }

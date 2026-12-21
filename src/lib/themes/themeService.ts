@@ -363,6 +363,7 @@ export async function updateDeveloperTheme(
     themeId: number,
     updates: {
         name?: string;
+        slug?: string;
         category?: string;
         description?: string | null;
         cover_image?: string | null;
@@ -395,6 +396,21 @@ export async function updateDeveloperTheme(
     };
 
     if (updates.name !== undefined) pushField('name', updates.name.trim());
+    if (updates.slug !== undefined && updates.slug.trim()) {
+        const cleanSlug = slugifyTheme(updates.slug);
+        if (cleanSlug) {
+            const dup = await queryDb(
+                `SELECT id FROM website_themes WHERE LOWER(slug) = LOWER($1) AND id <> $2 LIMIT 1`,
+                [cleanSlug, themeId]
+            );
+            if (dup.rows.length > 0) {
+                const err: any = new Error('Another theme already uses this slug.');
+                err.statusCode = 409;
+                throw err;
+            }
+            pushField('slug', cleanSlug);
+        }
+    }
     if (updates.category !== undefined) pushField('category', updates.category.trim());
     if (updates.description !== undefined) pushField('description', updates.description);
     const resolvedCover = updates.cover_image !== undefined
@@ -1067,6 +1083,7 @@ export async function updateCreatorTheme(
     creatorId: number,
     updates: {
         name?: string;
+        slug?: string;
         category?: string;
         description?: string | null;
         cover_image?: string | null;
@@ -1093,6 +1110,21 @@ export async function updateCreatorTheme(
     };
 
     if (updates.name !== undefined) pushField('name', updates.name.trim());
+    if (updates.slug !== undefined && updates.slug.trim()) {
+        const cleanSlug = slugifyTheme(updates.slug);
+        if (cleanSlug) {
+            const dup = await queryDb(
+                `SELECT id FROM custom_themes WHERE LOWER(slug) = LOWER($1) AND id <> $2 AND creator_id = $3 LIMIT 1`,
+                [cleanSlug, customThemeId, creatorId]
+            );
+            if (dup.rows.length > 0) {
+                const err: any = new Error('Another theme already uses this slug.');
+                err.statusCode = 409;
+                throw err;
+            }
+            pushField('slug', cleanSlug);
+        }
+    }
     if (updates.category !== undefined) pushField('category', updates.category.trim());
     if (updates.description !== undefined) pushField('description', updates.description);
     const resolvedCover = updates.cover_image !== undefined

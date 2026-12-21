@@ -205,6 +205,7 @@ export default function PuckThemeStudio({
     const [notice, setNotice] = useState('');
 
     const [themeName, setThemeName] = useState('');
+    const [themeSlug, setThemeSlug] = useState('');
     const [themeCategory, setThemeCategory] = useState('Academic');
     const [themeDescription, setThemeDescription] = useState('');
     const [themeImage, setThemeImage] = useState('');
@@ -290,6 +291,7 @@ export default function PuckThemeStudio({
             }
             const t = json.theme;
             setThemeName(t.name || '');
+            setThemeSlug(t.slug || '');
             setThemeCategory(t.category || 'Academic');
             setThemeDescription(t.description || '');
             setThemeImage(t.image || t.preview_image || '');
@@ -538,6 +540,7 @@ export default function PuckThemeStudio({
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     name: themeName,
+                    slug: themeSlug.trim() || undefined,
                     category: themeCategory,
                     description: themeDescription,
                     image: themeImage || null,
@@ -1588,6 +1591,15 @@ export default function PuckThemeStudio({
                     {showTokensBar && (
                         <div className="px-4 py-3 bg-bg-subtle border-b border-border flex flex-wrap items-center gap-3 text-xs shrink-0">
                             <label className="flex items-center gap-1.5">
+                                <span className="text-fg-muted">Slug:</span>
+                                <input
+                                    type="text"
+                                    value={themeSlug}
+                                    onChange={(e) => setThemeSlug(e.target.value)}
+                                    className="input-style px-2 py-1 text-xs font-mono w-32"
+                                />
+                            </label>
+                            <label className="flex items-center gap-1.5">
                                 <span className="text-fg-muted">Category:</span>
                                 <input
                                     type="text"
@@ -1689,7 +1701,7 @@ export default function PuckThemeStudio({
                                     {__t("Reset")}
                                 </button>
                             </label>
-                            <label className="flex items-center gap-2">
+                            <div className="flex items-center gap-2">
                                 <span className="text-fg">{__t("Cover Image")}{":"}</span>
                                 {themeImage && (
                                     <img
@@ -1735,7 +1747,24 @@ export default function PuckThemeStudio({
                                         }}
                                     />
                                 </label>
-                            </label>
+                                {themeImage && canEdit && (
+                                    <button
+                                        type="button"
+                                        disabled={saving || uploadingCover}
+                                        onClick={async () => {
+                                            setThemeImage('');
+                                            setThemeImageId('');
+                                            await saveThemePayload(
+                                                { image: null, image_id: null, preview_image: null },
+                                                'Cover image removed from theme.'
+                                            );
+                                        }}
+                                        className="inline-flex items-center px-2 py-1 rounded border border-primary-border bg-primary-soft text-primary text-xs cursor-pointer"
+                                    >
+                                        {__t("Remove")}
+                                    </button>
+                                )}
+                            </div>
                             <button
                                 type="button"
                                 disabled={saving || !canEdit}

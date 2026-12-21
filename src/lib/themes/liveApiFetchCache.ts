@@ -9,10 +9,12 @@ const inflightRequests = new Map<string, Promise<any>>();
 const CLIENT_TTL_MS = 20_000;
 
 const HOME_PUBLIC_PREFIXES = new Set([
+    'about',
     'abouts',
     'academic-config',
     'academic-subject',
     'academic-subject-teachers',
+    'admission',
     'admissions',
     'alumni',
     'announcements',
@@ -36,11 +38,14 @@ const HOME_PUBLIC_PREFIXES = new Set([
     'histories',
     'hostels',
     'infrastructure',
+    'institution-board',
+    'institution-head',
     'institutional',
     'milestones',
     'missions',
     'news',
     'notices',
+    'officers',
     'pay',
     'policies',
     'public',

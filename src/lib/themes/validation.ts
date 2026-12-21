@@ -154,6 +154,7 @@ export const ThemeCardSaveSchema = z
 export const ThemeUpdateSchema = z
   .object({
     name: z.string().trim().min(1).max(160).optional(),
+    slug: z.string().trim().min(1).max(160).optional(),
     category: z.string().trim().max(80).optional(),
     description: z.string().trim().max(2000).optional().nullable(),
     image: z.string().trim().max(2048).optional().nullable(),
