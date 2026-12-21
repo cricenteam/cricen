@@ -29,7 +29,7 @@ function getLoggedInCreatorId(request: any): number | null {
         .update(`${headerB64}.${payloadB64}`)
         .digest('base64url');
       valid = expectedSig === signature;
-    } catch {}
+    } catch { }
 
     if (!valid) {
       try {
@@ -41,7 +41,7 @@ function getLoggedInCreatorId(request: any): number | null {
           .replace(/\+/g, '-')
           .replace(/\//g, '_');
         valid = expectedSig === signature;
-      } catch {}
+      } catch { }
     }
 
     if (!valid) return null;
@@ -230,7 +230,7 @@ export function proxy(request: any) {
                   previewTenant = first;
                 }
               }
-            } catch {}
+            } catch { }
           }
         }
 
@@ -277,23 +277,23 @@ export function proxy(request: any) {
           if (first && !PLATFORM_RESERVED.has(first)) {
             candidateTenant = first;
           }
-        } catch {}
+        } catch { }
       }
     }
 
     if (
       candidateTenant &&
       (pathname === '/admin-panel' || pathname.startsWith('/admin-panel/') ||
-       pathname === '/student' || pathname.startsWith('/student/') ||
-       pathname === '/applicant' || pathname.startsWith('/applicant/') ||
-       pathname === '/learner' || pathname.startsWith('/learner/') ||
-       pathname === '/courses' || pathname.startsWith('/courses/') ||
-       pathname === '/course-chat' || pathname.startsWith('/course-chat/') ||
-       pathname === '/student-verify' || pathname.startsWith('/student-verify/') ||
-       pathname === '/teacher' || pathname.startsWith('/teacher/') ||
-       pathname === '/officer' || pathname.startsWith('/officer/') ||
-       pathname === '/officer-panel' || pathname.startsWith('/officer-panel/') ||
-       pathname === '/auth' || pathname.startsWith('/auth/'))
+        pathname === '/student' || pathname.startsWith('/student/') ||
+        pathname === '/applicant' || pathname.startsWith('/applicant/') ||
+        pathname === '/learner' || pathname.startsWith('/learner/') ||
+        pathname === '/courses' || pathname.startsWith('/courses/') ||
+        pathname === '/course-chat' || pathname.startsWith('/course-chat/') ||
+        pathname === '/student-verify' || pathname.startsWith('/student-verify/') ||
+        pathname === '/teacher' || pathname.startsWith('/teacher/') ||
+        pathname === '/officer' || pathname.startsWith('/officer/') ||
+        pathname === '/officer-panel' || pathname.startsWith('/officer-panel/') ||
+        pathname === '/auth' || pathname.startsWith('/auth/'))
     ) {
       const requestHeaders = new Headers(request.headers);
       requestHeaders.delete('x-website-id');
