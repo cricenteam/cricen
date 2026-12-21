@@ -85,12 +85,20 @@ function collectAllBindings(
     return Array.from(seenAlias.values());
 }
 
+function resolveCleanResourcePath(resolvedApi: string): string {
+    const raw = resolvedApi.split('?')[0].toLowerCase().replace(/^\/+/, '');
+    if (raw.startsWith('home/')) return raw.slice('home/'.length);
+    if (raw === 'public/notices' || raw.startsWith('public/notices/')) return raw.slice('public/'.length);
+    if (raw === 'public/courses' || raw.startsWith('public/courses/')) return raw.slice('public/'.length);
+    return raw;
+}
+
 function resolvePreviewFixtureBinding(
     resolvedApi: string,
     filters: Record<string, any>,
     single?: boolean
 ): any {
-    const clean = resolvedApi.split('?')[0].toLowerCase();
+    const clean = resolveCleanResourcePath(resolvedApi);
     const limit = clampLimit(filters.limit, 10);
     const dir = normalizeSort(filters.sort);
 
@@ -143,7 +151,7 @@ async function resolveDbBinding(
     single?: boolean
 ): Promise<any> {
     const [pathOnly, inlineQs = ''] = resolvedApi.split('?');
-    const clean = pathOnly.toLowerCase();
+    const clean = resolveCleanResourcePath(pathOnly);
     const mergedFilters: Record<string, any> = { ...filters };
     if (inlineQs) {
         const usp = new URLSearchParams(inlineQs);

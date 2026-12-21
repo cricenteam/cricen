@@ -14,85 +14,85 @@ export interface PlatformModule {
 
 export const PLATFORM_MODULES: PlatformModule[] = [
   // Workspace
-  { name: 'Developer Console', slug: 'console', page_path: '/developer', api_path: '/api/marketing/developer', icon: 'BiTerminal', description: 'Main developer console home and module launcher' },
-  { name: 'Developer Overview', slug: 'overview', page_path: '/developer/overview', api_path: '/api/marketing/developer', icon: 'BiGridAlt', description: 'Platform analytics, KPIs, tenant metrics, and developer overview' },
-  { name: 'Developer Notifications', slug: 'notifications', page_path: '/developer/notifications', api_path: '/api/marketing/developer/notifications', icon: 'BiBell', description: 'Personal platform alerts for tasks, tickets, payments, and subscriptions' },
-  { name: 'Sprint Tasks', slug: 'tasks', page_path: '/developer/tasks', api_path: '/api/marketing/developer/tasks', icon: 'BiCheckSquare', description: 'Engineering agile task tracker, todo items, deadlines, and task comments' },
-  { name: 'Company Notices', slug: 'notices', page_path: '/developer/notices', api_path: '/api/marketing/developer/notices', icon: 'BiBroadcast', description: 'Internal corporate broadcasts, memos, and developer announcements' },
-  { name: 'Notice Board', slug: 'notice-board', page_path: '/developer/notice-board', api_path: '/api/marketing/developer/notices', icon: 'BiClipboard', description: 'Developer noticeboard feed and company announcements' },
-  { name: 'Internal Team Chats', slug: 'chats', page_path: '/developer/chats', api_path: '/api/marketing/developer/chats', icon: 'BiChat', description: 'Platform internal developer messaging, channels, and direct chats' },
+  { name: 'Developer Console', slug: 'console', page_path: '/developer', api_path: '/api/developer', icon: 'BiTerminal', description: 'Main developer console home and module launcher' },
+  { name: 'Developer Overview', slug: 'overview', page_path: '/developer/overview', api_path: '/api/developer', icon: 'BiGridAlt', description: 'Platform analytics, KPIs, tenant metrics, and developer overview' },
+  { name: 'Developer Notifications', slug: 'notifications', page_path: '/developer/notifications', api_path: '/api/developer/notifications', icon: 'BiBell', description: 'Personal platform alerts for tasks, tickets, payments, and subscriptions' },
+  { name: 'Sprint Tasks', slug: 'tasks', page_path: '/developer/tasks', api_path: '/api/developer/tasks', icon: 'BiCheckSquare', description: 'Engineering agile task tracker, todo items, deadlines, and task comments' },
+  { name: 'Company Notices', slug: 'notices', page_path: '/developer/notices', api_path: '/api/developer/notices', icon: 'BiBroadcast', description: 'Internal corporate broadcasts, memos, and developer announcements' },
+  { name: 'Notice Board', slug: 'notice-board', page_path: '/developer/notice-board', api_path: '/api/developer/notices', icon: 'BiClipboard', description: 'Developer noticeboard feed and company announcements' },
+  { name: 'Internal Team Chats', slug: 'chats', page_path: '/developer/chats', api_path: '/api/developer/chats', icon: 'BiChat', description: 'Platform internal developer messaging, channels, and direct chats' },
 
   // Audience & Tenants
-  { name: 'Multi-Tenant Websites', slug: 'websites', page_path: '/developer/websites', api_path: '/api/marketing/developer/websites', icon: 'BiGlobe', description: 'Institutional portals, custom domains (*.edu.bd), and tenant subdomains' },
-  { name: 'Creators & Tenants', slug: 'creators', page_path: '/developer/creators', api_path: '/api/marketing/developer/creators', icon: 'BiBuilding', description: 'School owners, institutional customers, and multi-tenant profiles' },
-  { name: 'Sales Leads', slug: 'leads', page_path: '/developer/leads', api_path: '/api/marketing/developer/leads', icon: 'BiTargetLock', description: 'Prospective institutional leads, CRM stages, and demo conversion tracking' },
-  { name: 'Newsletter Subscribers', slug: 'subscribers', page_path: '/developer/subscribers', api_path: '/api/marketing/developer/subscribers', icon: 'BiMailSend', description: 'Email newsletter audience, campaign subscriptions, and subscriber lists' },
-  { name: 'Platform Users', slug: 'users', page_path: '/developer/users', api_path: '/api/marketing/developer/users', icon: 'BiUserCheck', description: 'Global registered users, auth sessions, and user management' },
+  { name: 'Multi-Tenant Websites', slug: 'websites', page_path: '/developer/websites', api_path: '/api/developer/websites', icon: 'BiGlobe', description: 'Institutional portals, custom domains (*.edu.bd), and tenant subdomains' },
+  { name: 'Creators & Tenants', slug: 'creators', page_path: '/developer/creators', api_path: '/api/developer/creators', icon: 'BiBuilding', description: 'School owners, institutional customers, and multi-tenant profiles' },
+  { name: 'Sales Leads', slug: 'leads', page_path: '/developer/leads', api_path: '/api/developer/leads', icon: 'BiTargetLock', description: 'Prospective institutional leads, CRM stages, and demo conversion tracking' },
+  { name: 'Newsletter Subscribers', slug: 'subscribers', page_path: '/developer/subscribers', api_path: '/api/developer/subscribers', icon: 'BiMailSend', description: 'Email newsletter audience, campaign subscriptions, and subscriber lists' },
+  { name: 'Platform Users', slug: 'users', page_path: '/developer/users', api_path: '/api/developer/users', icon: 'BiUserCheck', description: 'Global registered users, auth sessions, and user management' },
 
   // Commerce & Packages
-  { name: 'Subscription Packages', slug: 'packages', page_path: '/developer/packages', api_path: '/api/marketing/developer/packages', icon: 'BiPackage', description: 'Platform billing plans, pricing tiers, and feature/module package limits' },
-  { name: 'Promo Codes & Discounts', slug: 'promos', page_path: '/developer/promos', api_path: '/api/marketing/developer/promos', icon: 'BiPurchaseTag', description: 'Promotional coupon codes, percentage/flat discounts, and redemption limits' },
-  { name: 'Platform Features', slug: 'features', page_path: '/developer/features', api_path: '/api/marketing/developer/features', icon: 'BiLayer', description: 'Granular feature toggles, quota specifications, and platform capabilities' },
-  { name: 'Tenant Subscriptions', slug: 'subscriptions', page_path: '/developer/subscriptions', api_path: '/api/marketing/developer/subscriptions', icon: 'BiRefresh', description: 'Active institutional recurring plans, renewals, and subscription cycles' },
-  { name: 'Purchases & Orders', slug: 'purchases', page_path: '/developer/purchases', api_path: '/api/marketing/developer/purchases', icon: 'BiCart', description: 'Customer software licenses, package purchase logs, and invoice orders' },
-  { name: 'Payments Ledger', slug: 'payments', page_path: '/developer/payments', api_path: '/api/marketing/developer/payments', icon: 'BiCreditCard', description: 'Platform financial transactions, payment gateway settlements, and billing history' },
+  { name: 'Subscription Packages', slug: 'packages', page_path: '/developer/packages', api_path: '/api/developer/packages', icon: 'BiPackage', description: 'Platform billing plans, pricing tiers, and feature/module package limits' },
+  { name: 'Promo Codes & Discounts', slug: 'promos', page_path: '/developer/promos', api_path: '/api/developer/promos', icon: 'BiPurchaseTag', description: 'Promotional coupon codes, percentage/flat discounts, and redemption limits' },
+  { name: 'Platform Features', slug: 'features', page_path: '/developer/features', api_path: '/api/developer/features', icon: 'BiLayer', description: 'Granular feature toggles, quota specifications, and platform capabilities' },
+  { name: 'Tenant Subscriptions', slug: 'subscriptions', page_path: '/developer/subscriptions', api_path: '/api/developer/subscriptions', icon: 'BiRefresh', description: 'Active institutional recurring plans, renewals, and subscription cycles' },
+  { name: 'Purchases & Orders', slug: 'purchases', page_path: '/developer/purchases', api_path: '/api/developer/purchases', icon: 'BiCart', description: 'Customer software licenses, package purchase logs, and invoice orders' },
+  { name: 'Payments Ledger', slug: 'payments', page_path: '/developer/payments', api_path: '/api/developer/payments', icon: 'BiCreditCard', description: 'Platform financial transactions, payment gateway settlements, and billing history' },
 
   // Themes & Templates
-  { name: 'Platform Themes', slug: 'themes', page_path: '/developer/themes', api_path: '/api/marketing/developer/themes', icon: 'BiPalette', description: 'Modular Puck themes, theme images library, pages, navbars, footers, sidebars, and cards' },
-  { name: 'Document Templates', slug: 'templates', page_path: '/developer/templates', api_path: '/api/marketing/developer/templates', icon: 'BiFile', description: 'Visual designer templates, student/teacher/officer ID cards, admit cards, certificates, receipts, posters, and TC templates' },
-  { name: 'Developer ID Cards', slug: 'developer-id', page_path: '/developer/templates/developer-id-card', api_path: '/api/marketing/developer/developer-ids', icon: 'BiIdCard', description: 'Internal developer ID card templates, credential issuance, and PDF badges' },
+  { name: 'Platform Themes', slug: 'themes', page_path: '/developer/themes', api_path: '/api/developer/themes', icon: 'BiPalette', description: 'Modular Puck themes, theme images library, pages, navbars, footers, sidebars, and cards' },
+  { name: 'Document Templates', slug: 'templates', page_path: '/developer/templates', api_path: '/api/developer/templates', icon: 'BiFile', description: 'Visual designer templates, student/teacher/officer ID cards, admit cards, certificates, receipts, posters, and TC templates' },
+  { name: 'Developer ID Cards', slug: 'developer-id', page_path: '/developer/templates/developer-id-card', api_path: '/api/developer/developer-ids', icon: 'BiIdCard', description: 'Internal developer ID card templates, credential issuance, and PDF badges' },
 
   // Content & Docs
-  { name: 'Blog & Articles', slug: 'blogs', page_path: '/developer/blogs', api_path: '/api/marketing/developer/blogs', icon: 'BiBookOpen', description: 'Marketing articles, news publications, and platform educational blog' },
-  { name: 'Company Policies', slug: 'policies', page_path: '/developer/policies', api_path: '/api/marketing/developer/policies', icon: 'BiFileText', description: 'Terms of service, privacy policies, refund terms, and legal compliance' },
-  { name: 'Product Updates', slug: 'updates', page_path: '/developer/updates', api_path: '/api/marketing/developer/updates', icon: 'BiBell', description: 'Changelog entries, platform version announcements, and release notes' },
-  { name: 'Academy Tutorials', slug: 'tutorials', page_path: '/developer/tutorials', api_path: '/api/marketing/developer/tutorials', icon: 'BiVideo', description: 'Video guides, system documentation, and interactive walk-throughs' },
-  { name: 'Platform FAQs', slug: 'faqs', page_path: '/developer/faqs', api_path: '/api/marketing/developer/faqs', icon: 'BiHelpCircle', description: 'Frequently asked questions, knowledge base entries, and customer help docs' },
-  { name: 'Careers & Hiring', slug: 'careers', page_path: '/developer/careers', api_path: '/api/marketing/developer/careers', icon: 'BiBriefcase', description: 'Job openings, candidate job applications, and recruitment pipelines' },
+  { name: 'Blog & Articles', slug: 'blogs', page_path: '/developer/blogs', api_path: '/api/developer/blogs', icon: 'BiBookOpen', description: 'Marketing articles, news publications, and platform educational blog' },
+  { name: 'Company Policies', slug: 'policies', page_path: '/developer/policies', api_path: '/api/developer/policies', icon: 'BiFileText', description: 'Terms of service, privacy policies, refund terms, and legal compliance' },
+  { name: 'Product Updates', slug: 'updates', page_path: '/developer/updates', api_path: '/api/developer/updates', icon: 'BiBell', description: 'Changelog entries, platform version announcements, and release notes' },
+  { name: 'Academy Tutorials', slug: 'tutorials', page_path: '/developer/tutorials', api_path: '/api/developer/tutorials', icon: 'BiVideo', description: 'Video guides, system documentation, and interactive walk-throughs' },
+  { name: 'Platform FAQs', slug: 'faqs', page_path: '/developer/faqs', api_path: '/api/developer/faqs', icon: 'BiHelpCircle', description: 'Frequently asked questions, knowledge base entries, and customer help docs' },
+  { name: 'Careers & Hiring', slug: 'careers', page_path: '/developer/careers', api_path: '/api/developer/careers', icon: 'BiBriefcase', description: 'Job openings, candidate job applications, and recruitment pipelines' },
 
   // Email Campaigns
-  { name: 'Email Creators', slug: 'email-creators', page_path: '/developer/email-creators', api_path: '/api/marketing/developer/emails', icon: 'BiMailSend', description: 'Targeted broadcast emails to institution creators and website owners' },
-  { name: 'Email Subscribers', slug: 'email-subscribers', page_path: '/developer/email-subscribers', api_path: '/api/marketing/developer/emails', icon: 'BiMailSend', description: 'Newsletter broadcast campaigns to platform subscribers' },
-  { name: 'Email Developers', slug: 'email-developers', page_path: '/developer/email-developers', api_path: '/api/marketing/developer/emails', icon: 'BiMailSend', description: 'Internal platform team email broadcasts' },
-  { name: 'Email Leads', slug: 'email-leads', page_path: '/developer/email-leads', api_path: '/api/marketing/developer/emails', icon: 'BiMailSend', description: 'Outbound email campaigns to sales leads and prospects' },
-  { name: 'Custom Email Composer', slug: 'custom-email', page_path: '/developer/custom-email', api_path: '/api/marketing/developer/custom-email', icon: 'BiEnvelopeOpen', description: 'Compose direct custom emails with attachments and templates' },
-  { name: 'Platform Email Engine', slug: 'emails', page_path: '/developer/custom-email', api_path: '/api/marketing/developer/emails', icon: 'BiEnvelope', description: 'Global transactional and broadcast mailer permissions' },
+  { name: 'Email Creators', slug: 'email-creators', page_path: '/developer/email-creators', api_path: '/api/developer/emails', icon: 'BiMailSend', description: 'Targeted broadcast emails to institution creators and website owners' },
+  { name: 'Email Subscribers', slug: 'email-subscribers', page_path: '/developer/email-subscribers', api_path: '/api/developer/emails', icon: 'BiMailSend', description: 'Newsletter broadcast campaigns to platform subscribers' },
+  { name: 'Email Developers', slug: 'email-developers', page_path: '/developer/email-developers', api_path: '/api/developer/emails', icon: 'BiMailSend', description: 'Internal platform team email broadcasts' },
+  { name: 'Email Leads', slug: 'email-leads', page_path: '/developer/email-leads', api_path: '/api/developer/emails', icon: 'BiMailSend', description: 'Outbound email campaigns to sales leads and prospects' },
+  { name: 'Custom Email Composer', slug: 'custom-email', page_path: '/developer/custom-email', api_path: '/api/developer/custom-email', icon: 'BiEnvelopeOpen', description: 'Compose direct custom emails with attachments and templates' },
+  { name: 'Platform Email Engine', slug: 'emails', page_path: '/developer/custom-email', api_path: '/api/developer/emails', icon: 'BiEnvelope', description: 'Global transactional and broadcast mailer permissions' },
 
   // Support & Moderation
-  { name: 'Support Help Desk', slug: 'support', page_path: '/developer/support', api_path: '/api/marketing/developer/support', icon: 'BiSupport', description: 'Technical support tickets, developer triage, attachments, and resolution tracking' },
-  { name: 'Live Chat Support', slug: 'live-chats', page_path: '/developer/live-chats', api_path: '/api/marketing/developer/live-chats', icon: 'BiMessage', description: 'Real-time WebSocket visitor chats, agent queues, and customer live support' },
-  { name: 'Contact Inquiries', slug: 'contacts', page_path: '/developer/contacts', api_path: '/api/marketing/developer/contacts', icon: 'BiEnvelope', description: 'Platform inbound contact messages, lead inquiries, and customer replies' },
-  { name: 'System Reports', slug: 'reports', page_path: '/developer/reports', api_path: '/api/marketing/developer/reports', icon: 'BiBarChart', description: 'Platform health monitoring, operational alerts, and audit analytics' },
-  { name: 'Customer Reviews', slug: 'reviews', page_path: '/developer/reviews', api_path: '/api/marketing/developer/reviews', icon: 'BiStar', description: 'Tenant testimonials, software ratings, and platform public feedback' },
-  { name: 'Spam Defense', slug: 'spams', page_path: '/developer/spams', api_path: '/api/marketing/developer/spams', icon: 'BiShieldX', description: 'IP rate-limiting, disposable email blockers, bot protection, and security filters' },
+  { name: 'Support Help Desk', slug: 'support', page_path: '/developer/support', api_path: '/api/developer/support', icon: 'BiSupport', description: 'Technical support tickets, developer triage, attachments, and resolution tracking' },
+  { name: 'Live Chat Support', slug: 'live-chats', page_path: '/developer/live-chats', api_path: '/api/developer/live-chats', icon: 'BiMessage', description: 'Real-time WebSocket visitor chats, agent queues, and customer live support' },
+  { name: 'Contact Inquiries', slug: 'contacts', page_path: '/developer/contacts', api_path: '/api/developer/contacts', icon: 'BiEnvelope', description: 'Platform inbound contact messages, lead inquiries, and customer replies' },
+  { name: 'System Reports', slug: 'reports', page_path: '/developer/reports', api_path: '/api/developer/reports', icon: 'BiBarChart', description: 'Platform health monitoring, operational alerts, and audit analytics' },
+  { name: 'Customer Reviews', slug: 'reviews', page_path: '/developer/reviews', api_path: '/api/developer/reviews', icon: 'BiStar', description: 'Tenant testimonials, software ratings, and platform public feedback' },
+  { name: 'Spam Defense', slug: 'spams', page_path: '/developer/spams', api_path: '/api/developer/spams', icon: 'BiShieldX', description: 'IP rate-limiting, disposable email blockers, bot protection, and security filters' },
 
   // Meta Messaging
-  { name: 'Meta Integration Hub', slug: 'meta', page_path: '/developer/facebook-messages', api_path: '/api/marketing/developer/meta/config', icon: 'BiShareAlt', description: 'Shared Meta Graph API messaging configuration and webhooks' },
-  { name: 'Facebook Messages', slug: 'facebook-messages', page_path: '/developer/facebook-messages', api_path: '/api/marketing/developer/meta/messages', icon: 'BiLogoFacebook', description: 'Meta Graph API Facebook page messaging and automated webhook inbound' },
-  { name: 'Instagram Messages', slug: 'instagram-messages', page_path: '/developer/instagram-messages', api_path: '/api/marketing/developer/meta/messages', icon: 'BiLogoInstagram', description: 'Meta Instagram direct messaging sync and customer conversation threads' },
-  { name: 'WhatsApp Messages', slug: 'whatsapp-messages', page_path: '/developer/whatsapp-messages', api_path: '/api/marketing/developer/meta/messages', icon: 'BiLogoWhatsapp', description: 'WhatsApp Business API cloud conversations, message templates, and alerts' },
+  { name: 'Meta Integration Hub', slug: 'meta', page_path: '/developer/facebook-messages', api_path: '/api/developer/meta/config', icon: 'BiShareAlt', description: 'Shared Meta Graph API messaging configuration and webhooks' },
+  { name: 'Facebook Messages', slug: 'facebook-messages', page_path: '/developer/facebook-messages', api_path: '/api/developer/meta/messages', icon: 'BiLogoFacebook', description: 'Meta Graph API Facebook page messaging and automated webhook inbound' },
+  { name: 'Instagram Messages', slug: 'instagram-messages', page_path: '/developer/instagram-messages', api_path: '/api/developer/meta/messages', icon: 'BiLogoInstagram', description: 'Meta Instagram direct messaging sync and customer conversation threads' },
+  { name: 'WhatsApp Messages', slug: 'whatsapp-messages', page_path: '/developer/whatsapp-messages', api_path: '/api/developer/meta/messages', icon: 'BiLogoWhatsapp', description: 'WhatsApp Business API cloud conversations, message templates, and alerts' },
 
   // Developers & Team
-  { name: 'Developers Team', slug: 'developers', page_path: '/developer/developers', api_path: '/api/marketing/developer/devs', icon: 'BiUser', description: 'Developer user accounts, authentication profiles, and team management' },
-  { name: 'Roles & Permissions', slug: 'roles', page_path: '/developer/roles', api_path: '/api/marketing/developer/roles', icon: 'BiShieldQuarter', description: 'Developer access levels, module authorization, and role configuration' },
-  { name: 'Engineering Team', slug: 'team', page_path: '/developer/team', api_path: '/api/marketing/developer/devs', icon: 'BiGroup', description: 'Internal platform engineering staff, contributors, and designations' },
-  { name: 'Staff Payroll', slug: 'payroll', page_path: '/developer/payroll', api_path: '/api/marketing/developer/payroll', icon: 'BiMoney', description: 'Employee salary allocations, payroll generation, and salary disbursements' },
-  { name: 'My Developer Salaries', slug: 'my-salaries', page_path: '/developer/my-salaries', api_path: '/api/marketing/developer/my-salaries', icon: 'BiWallet', description: 'Individual developer pay-stubs, salary vouchers, and compensation history' },
+  { name: 'Developers Team', slug: 'developers', page_path: '/developer/developers', api_path: '/api/developer/devs', icon: 'BiUser', description: 'Developer user accounts, authentication profiles, and team management' },
+  { name: 'Roles & Permissions', slug: 'roles', page_path: '/developer/roles', api_path: '/api/developer/roles', icon: 'BiShieldQuarter', description: 'Developer access levels, module authorization, and role configuration' },
+  { name: 'Engineering Team', slug: 'team', page_path: '/developer/team', api_path: '/api/developer/devs', icon: 'BiGroup', description: 'Internal platform engineering staff, contributors, and designations' },
+  { name: 'Staff Payroll', slug: 'payroll', page_path: '/developer/payroll', api_path: '/api/developer/payroll', icon: 'BiMoney', description: 'Employee salary allocations, payroll generation, and salary disbursements' },
+  { name: 'My Developer Salaries', slug: 'my-salaries', page_path: '/developer/my-salaries', api_path: '/api/developer/my-salaries', icon: 'BiWallet', description: 'Individual developer pay-stubs, salary vouchers, and compensation history' },
 
   // Finance & Equity
-  { name: 'Shareholders & Equity', slug: 'shareholders', page_path: '/developer/shareholders', api_path: '/api/marketing/developer/shareholders', icon: 'BiAward', description: 'Shareholders registry, equity ownership classes, and dividend allocations' },
-  { name: 'Capital & Investments', slug: 'investments', page_path: '/developer/investments', api_path: '/api/marketing/developer/investments', icon: 'BiTrendingUp', description: 'Capital funding rounds, shareholder investments, and equity issuances' },
-  { name: 'Company Expenses', slug: 'expenses', page_path: '/developer/expenses', api_path: '/api/marketing/developer/expenses', icon: 'BiReceipt', description: 'Platform operational expenses, vendor bills, and expense transactions' },
-  { name: 'Monthly Accounting', slug: 'monthly-accounting', page_path: '/developer/monthly-accounting', api_path: '/api/marketing/developer/monthly-accounting', icon: 'BiBarChartAlt2', description: 'Monthly revenue, expenses, profit distribution, dividends, and reinvestments' },
-  { name: 'Balance Withdrawals', slug: 'withdraws', page_path: '/developer/withdraws', api_path: '/api/marketing/developer/withdraws', icon: 'BiTransferAlt', description: 'Platform & shareholder payout withdrawals and settlement tracking' },
-  { name: 'Company Cashflow', slug: 'cashflow', page_path: '/developer/cashflow', api_path: '/api/marketing/developer/cashflow', icon: 'BiLineChart', description: 'Master financial cashflow ledger, platform balances, and audit trail' },
+  { name: 'Shareholders & Equity', slug: 'shareholders', page_path: '/developer/shareholders', api_path: '/api/developer/shareholders', icon: 'BiAward', description: 'Shareholders registry, equity ownership classes, and dividend allocations' },
+  { name: 'Capital & Investments', slug: 'investments', page_path: '/developer/investments', api_path: '/api/developer/investments', icon: 'BiTrendingUp', description: 'Capital funding rounds, shareholder investments, and equity issuances' },
+  { name: 'Company Expenses', slug: 'expenses', page_path: '/developer/expenses', api_path: '/api/developer/expenses', icon: 'BiReceipt', description: 'Platform operational expenses, vendor bills, and expense transactions' },
+  { name: 'Monthly Accounting', slug: 'monthly-accounting', page_path: '/developer/monthly-accounting', api_path: '/api/developer/monthly-accounting', icon: 'BiBarChartAlt2', description: 'Monthly revenue, expenses, profit distribution, dividends, and reinvestments' },
+  { name: 'Balance Withdrawals', slug: 'withdraws', page_path: '/developer/withdraws', api_path: '/api/developer/withdraws', icon: 'BiTransferAlt', description: 'Platform & shareholder payout withdrawals and settlement tracking' },
+  { name: 'Company Cashflow', slug: 'cashflow', page_path: '/developer/cashflow', api_path: '/api/developer/cashflow', icon: 'BiLineChart', description: 'Master financial cashflow ledger, platform balances, and audit trail' },
 
   // System
-  { name: 'Database & Modules', slug: 'modules', page_path: '/developer/modules', api_path: '/api/marketing/developer/modules', icon: 'BiData', description: 'PostgreSQL catalog introspection, home/control modules, and system setup' },
-  { name: 'Platform Apps', slug: 'apps', page_path: '/developer/apps', api_path: '/api/marketing/developer/settings', icon: 'BiCategory', description: 'Third-party integrations, OAuth providers, and ecosystem developer apps' },
-  { name: 'Projects & Boards', slug: 'projects', page_path: '/developer/projects', api_path: '/api/marketing/developer/tasks', icon: 'BiTrello', description: 'Developer project management, sprint backlogs, and milestone tracking' },
-  { name: 'System Settings', slug: 'settings', page_path: '/developer/settings', api_path: '/api/marketing/developer/settings', icon: 'BiCog', description: 'Global SaaS branding, environment variables, and master configuration' },
-  { name: 'Developer Profile', slug: 'profile', page_path: '/developer/profile', api_path: '/api/marketing/developer/profile', icon: 'BiIdCard', description: 'Personal developer profile, security preferences, and credential management' },
+  { name: 'Database & Modules', slug: 'modules', page_path: '/developer/modules', api_path: '/api/developer/modules', icon: 'BiData', description: 'PostgreSQL catalog introspection, home/control modules, and system setup' },
+  { name: 'Platform Apps', slug: 'apps', page_path: '/developer/apps', api_path: '/api/developer/settings', icon: 'BiCategory', description: 'Third-party integrations, OAuth providers, and ecosystem developer apps' },
+  { name: 'Projects & Boards', slug: 'projects', page_path: '/developer/projects', api_path: '/api/developer/tasks', icon: 'BiTrello', description: 'Developer project management, sprint backlogs, and milestone tracking' },
+  { name: 'System Settings', slug: 'settings', page_path: '/developer/settings', api_path: '/api/developer/settings', icon: 'BiCog', description: 'Global SaaS branding, environment variables, and master configuration' },
+  { name: 'Developer Profile', slug: 'profile', page_path: '/developer/profile', api_path: '/api/developer/profile', icon: 'BiIdCard', description: 'Personal developer profile, security preferences, and credential management' },
 ];
 
 export function toTitleCase(slug: string): string {
@@ -330,7 +330,7 @@ export function resolveControlMetadata(slug: string, panelType = 'admin'): Contr
   } else if (s.includes('lms') || s.includes('course') || s.includes('classroom')) {
     category = 'True LMS & Live Classes';
     icon = 'BiVideo';
-  } else if (s.includes('staff') || s.includes('admin') || s.includes('setting') || s.includes('system') || s.includes('module') || s.includes('notification') || s.includes('search-')) {
+  } else if (s.includes('admin') || s.includes('setting') || s.includes('system') || s.includes('module') || s.includes('notification') || s.includes('search-')) {
     category = 'Admin & System Settings';
     icon = 'BiCog';
   }

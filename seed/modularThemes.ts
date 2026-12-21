@@ -571,8 +571,8 @@ export async function seedModularThemes(): Promise<{ theme_id: number; files_see
       file_name: 'sidebar.tpl',
       file_kind: 'partial',
       data_bindings: [
-        { as: 'notices', api: '/api/public/notices', filters: { limit: 5, sort: 'desc' }, single: false },
-        { as: 'admission', api: '/api/public/admission-status', filters: {}, single: true },
+        { as: 'notices', api: '/api/home/notices', filters: { limit: 5, sort: 'desc' }, single: false },
+        { as: 'admission', api: '/api/home/public/admission-status', filters: {}, single: true },
       ],
       content: SIDEBAR_TPL,
       sort_order: 3,
@@ -613,8 +613,8 @@ export async function seedModularThemes(): Promise<{ theme_id: number; files_see
       route_path: '/',
       layout_file_id: mainLayoutId,
       data_bindings: [
-        { as: 'notices', api: '/api/public/notices', filters: { limit: 6, sort: 'desc' }, single: false },
-        { as: 'courses', api: '/api/public/courses', filters: { limit: 6, sort: 'desc' }, single: false },
+        { as: 'notices', api: '/api/home/notices', filters: { limit: 6, sort: 'desc' }, single: false },
+        { as: 'courses', api: '/api/home/courses', filters: { limit: 6, sort: 'desc' }, single: false },
       ],
       content: HOME_PAGE_TPL,
       meta_title: 'Home',
@@ -631,7 +631,7 @@ export async function seedModularThemes(): Promise<{ theme_id: number; files_see
       route_path: '/notices',
       layout_file_id: mainLayoutId,
       data_bindings: [
-        { as: 'notices', api: '/api/public/notices', filters: { limit: 24, sort: 'desc' }, single: false },
+        { as: 'notices', api: '/api/home/notices', filters: { limit: 24, sort: 'desc' }, single: false },
       ],
       content: NOTICES_PAGE_TPL,
       meta_title: 'Notices',
@@ -648,7 +648,7 @@ export async function seedModularThemes(): Promise<{ theme_id: number; files_see
       route_path: '/notices/[slug]',
       layout_file_id: mainLayoutId,
       data_bindings: [
-        { as: 'notice', api: '/api/public/notices', filters: { slug: '{{ params.slug }}', limit: 1 }, single: true },
+        { as: 'notice', api: '/api/home/notices', filters: { slug: '{{ params.slug }}', limit: 1 }, single: true },
       ],
       content: NOTICE_DETAIL_PAGE_TPL,
       meta_title: 'Notice Circular',
@@ -665,7 +665,7 @@ export async function seedModularThemes(): Promise<{ theme_id: number; files_see
       route_path: '/courses',
       layout_file_id: mainLayoutId,
       data_bindings: [
-        { as: 'courses', api: '/api/public/courses', filters: { limit: 24, sort: 'desc' }, single: false },
+        { as: 'courses', api: '/api/home/courses', filters: { limit: 24, sort: 'desc' }, single: false },
       ],
       content: COURSES_PAGE_TPL,
       meta_title: 'Courses',
