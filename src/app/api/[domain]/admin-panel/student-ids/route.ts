@@ -17,6 +17,8 @@ export async function GET(request: any, context: any) {
         const { searchParams } = new URL(request.url);
         const id = searchParams.get('id');
         const studentId = searchParams.get('student_id');
+        const departmentId = searchParams.get('department_id');
+        const semesterId = searchParams.get('semester_id');
         const classId = searchParams.get('class_id');
         const sectionId = searchParams.get('section_id');
         const sessionId = searchParams.get('session_id');
@@ -83,6 +85,16 @@ export async function GET(request: any, context: any) {
             conditions.push(`sid.student_id = $${pIdx++}`);
             values.push(studentId);
         }
+        if (departmentId) {
+            conditions.push(`(sid.department_id = $${pIdx} OR (sid.department_id IS NULL AND s.department_id = $${pIdx}))`);
+            values.push(departmentId);
+            pIdx++;
+        }
+        if (semesterId) {
+            conditions.push(`(sid.semester_id = $${pIdx} OR (sid.semester_id IS NULL AND s.semester_id = $${pIdx}))`);
+            values.push(semesterId);
+            pIdx++;
+        }
         if (classId) {
             conditions.push(`(sid.class_id = $${pIdx} OR (sid.class_id IS NULL AND s.class_id = $${pIdx}))`);
             values.push(classId);
@@ -113,7 +125,7 @@ export async function GET(request: any, context: any) {
             pIdx++;
         }
         const whereClause = `WHERE ${conditions.join(' AND ')}`;
-        const cacheKey = JSON.stringify({ studentId, classId, sectionId, sessionId, status, search, page, limit });
+        const cacheKey = JSON.stringify({ studentId, departmentId, semesterId, classId, sectionId, sessionId, status, search, page, limit });
         const idsData = await fetchStudentIdsCache(website.id, cacheKey, async () => {
             const [countRes, listRes] = await Promise.all([
                 queryDb(`SELECT COUNT(*) AS total

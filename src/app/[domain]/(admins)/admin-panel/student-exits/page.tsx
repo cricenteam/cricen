@@ -178,6 +178,7 @@ export default function StudentExitsPage() {
     const formatScopeCell = (item: any) => {
         const parts: string[] = [];
         if ((academicConfig ? academicConfig.use_department : true) && item.department_name) parts.push(item.department_name);
+        if ((academicConfig ? academicConfig.use_semester : true) && item.semester_name) parts.push(item.semester_name);
         if ((academicConfig ? academicConfig.use_class : true) && item.class_name) parts.push(`${item.class_name}${item.section_name ? ` (${item.section_name})` : ''}`);
         else if ((academicConfig ? academicConfig.use_section : true) && item.section_name) parts.push(item.section_name);
         if ((academicConfig ? academicConfig.use_session : true) && item.session_name) parts.push(item.session_name);

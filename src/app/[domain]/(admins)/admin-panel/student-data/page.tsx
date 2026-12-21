@@ -163,6 +163,7 @@ export default function StudentDataPage() {
     const labels = academicConfig?.labels || {
         department: 'Department',
         session: 'Academic Year',
+        semester: 'Semester',
         class: 'Class',
         section: 'Section',
     };
@@ -170,6 +171,7 @@ export default function StudentDataPage() {
     const formatScopeCell = (s: any) => {
         const parts: string[] = [];
         if (academicConfig?.use_department && s.department_name) parts.push(s.department_name);
+        if (academicConfig?.use_semester && s.semester_name) parts.push(s.semester_name);
         if (academicConfig?.use_class && s.class_name) parts.push(`${s.class_name}${s.section_name ? ` (${s.section_name})` : ''}`);
         else if (academicConfig?.use_section && s.section_name) parts.push(s.section_name);
         if (academicConfig?.use_session && s.session_name) parts.push(s.session_name);
@@ -215,6 +217,11 @@ export default function StudentDataPage() {
                             {academicConfig?.use_session && (
                                 <span className="px-2 py-0.5 rounded text-[11px] font-mono bg-secondary/10 text-secondary dark:text-secondary-light border border-secondary/20">
                                     {filterInfo?.sessionName}
+                                </span>
+                            )}
+                            {academicConfig?.use_semester && (
+                                <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-surface-muted bg-surface-hover text-fg-muted border border-border">
+                                    {labels.semester || 'Semester'}: {filterInfo?.semesterName}
                                 </span>
                             )}
                             {academicConfig?.use_class && (
@@ -285,6 +292,12 @@ export default function StudentDataPage() {
                                             <div>
                                                 <span className="text-[10px] text-fg-subtle block uppercase font-semibold">{labels.session}</span>
                                                 <span className="text-fg">{selectedStudent.session_name || '—'}</span>
+                                            </div>
+                                        )}
+                                        {academicConfig?.use_semester && (
+                                            <div>
+                                                <span className="text-[10px] text-fg-subtle block uppercase font-semibold">{labels.semester || 'Semester'}</span>
+                                                <span className="text-fg">{selectedStudent.semester_name || '—'}</span>
                                             </div>
                                         )}
                                         {academicConfig?.use_class && (

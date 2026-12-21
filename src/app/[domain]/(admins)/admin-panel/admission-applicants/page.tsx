@@ -11,11 +11,13 @@ import useTranslation from 'next-translate/useTranslation';
 const DEFAULT_ACADEMIC_CONFIG = {
     use_department: false,
     use_session: true,
+    use_semester: false,
     use_class: true,
     use_section: true,
     labels: {
         department: 'Department',
         session: 'Academic Year',
+        semester: 'Semester',
         class: 'Class',
         section: 'Section',
     },
@@ -265,13 +267,15 @@ function ApplicantsContent() {
     const labels = academicConfig.labels || DEFAULT_ACADEMIC_CONFIG.labels;
     const deptLabel = labels.department || 'Department';
     const sessionLabel = labels.session || 'Academic Year';
+    const semesterLabel = labels.semester || 'Semester';
     const classLabel = labels.class || 'Class';
     const formatTargetSummary = (item: any) => {
         const parts: string[] = [];
         if (academicConfig.use_department && item?.department_name) parts.push(`${deptLabel}: ${item.department_name}`);
+        if (academicConfig.use_semester && item?.semester_name) parts.push(`${semesterLabel}: ${item.semester_name}`);
         if (academicConfig.use_class && item?.class_name) parts.push(`${classLabel}: ${item.class_name}`);
         if (academicConfig.use_session && item?.session_name) parts.push(`${sessionLabel}: ${item.session_name}`);
-        return parts.join(' • ') || item?.class_name || item?.department_name || 'General';
+        return parts.join(' • ') || item?.class_name || item?.semester_name || item?.department_name || 'General';
     };
     const handleDeleteApplicant = async (applicantId: any) => {
         setActionLoadingId(applicantId);
@@ -345,6 +349,7 @@ function ApplicantsContent() {
             'Selection Method': a.selection_method ? a.selection_method.toUpperCase() : 'MANUAL',
             ...(academicConfig.use_department ? { [deptLabel]: a.department_name || 'N/A' } : {}),
             ...(academicConfig.use_session ? { [sessionLabel]: a.session_name || 'N/A' } : {}),
+            ...(academicConfig.use_semester ? { [semesterLabel]: a.semester_name || 'N/A' } : {}),
             ...(academicConfig.use_class ? { [classLabel]: a.class_name || 'N/A' } : {}),
             'Father Name': a.father_name || 'N/A',
             'Father Phone': a.father_phone || 'N/A',

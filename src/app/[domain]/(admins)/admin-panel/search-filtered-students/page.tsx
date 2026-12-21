@@ -15,10 +15,10 @@ export default function SearchFilteredStudentsPage() {
     const [students, setStudents] = useState<any>([]);
     const [searchTerm, setSearchTerm] = useState<any>('');
     const [statusFilter, setStatusFilter] = useState<any>('all');
-    const loadData = async ({ departmentId, sessionId, semesterId, classId, sectionId, departmentName, sessionName, className, sectionName, academicConfig: barCfg }: any) => {
+    const loadData = async ({ departmentId, sessionId, semesterId, classId, sectionId, departmentName, sessionName, semesterName, className, sectionName, academicConfig: barCfg }: any) => {
         if (barCfg) setAcademicConfig(barCfg);
         setLoading(true);
-        setFilterInfo({ departmentId, sessionId, semesterId, classId, sectionId, departmentName, sessionName, className, sectionName });
+        setFilterInfo({ departmentId, sessionId, semesterId, classId, sectionId, departmentName, sessionName, semesterName, className, sectionName });
         try {
             const params = new URLSearchParams();
             if (departmentId) params.set('department_id', departmentId);
@@ -64,10 +64,11 @@ export default function SearchFilteredStudentsPage() {
             s.name?.toLowerCase().includes(term) ||
             s.student_unique_id?.toLowerCase().includes(term));
     });
-    const labels = academicConfig?.labels || { department: 'Department', session: 'Academic Year', class: 'Class', section: 'Section' };
+    const labels = academicConfig?.labels || { department: 'Department', session: 'Academic Year', semester: 'Semester', class: 'Class', section: 'Section' };
     const formatScopeCell = (s: any) => {
         const parts: string[] = [];
         if (academicConfig?.use_department && s.department_name) parts.push(s.department_name);
+        if (academicConfig?.use_semester && s.semester_name) parts.push(s.semester_name);
         if (academicConfig?.use_class && s.class_name) parts.push(`${s.class_name}${s.section_name ? ` (${s.section_name})` : ''}`);
         else if (academicConfig?.use_section && s.section_name) parts.push(s.section_name);
         if (academicConfig?.use_session && s.session_name) parts.push(s.session_name);
@@ -93,6 +94,9 @@ export default function SearchFilteredStudentsPage() {
               </span>)}
               {academicConfig?.use_session && (<span className="px-2 py-0.5 rounded text-[11px] font-mono bg-secondary/10 text-secondary dark:text-secondary-light border border-secondary/20">
                 {filterInfo?.sessionName}
+              </span>)}
+              {academicConfig?.use_semester && (<span className="px-2 py-0.5 rounded text-[11px] font-medium bg-surface-muted bg-surface-hover text-fg-muted border border-border">
+                {labels.semester || 'Semester'}: {filterInfo?.semesterName}
               </span>)}
               {academicConfig?.use_class && (<span className="px-2 py-0.5 rounded text-[11px] font-medium bg-surface-muted bg-surface-hover text-fg-muted">
                 {labels.class}: {filterInfo?.className}

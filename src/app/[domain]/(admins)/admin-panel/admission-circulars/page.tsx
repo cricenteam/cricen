@@ -83,6 +83,7 @@ export default function AdmissionCircularsPage() {
     const [searchTerm, setSearchTerm] = useState<any>('');
     const [statusFilter, setStatusFilter] = useState<any>('all');
     const [departmentFilter, setDepartmentFilter] = useState<any>('all');
+    const [semesterFilter, setSemesterFilter] = useState<any>('all');
     const [selectionMethodFilter, setSelectionMethodFilter] = useState<any>('all');
     const [isFormOpen, setIsFormOpen] = useState<any>(false);
     const [editingCircular, setEditingCircular] = useState<any>(null);
@@ -153,6 +154,7 @@ export default function AdmissionCircularsPage() {
                     setConfigLoaded(true);
                     setDepartments(data.departments || []);
                     setSessions(data.sessions || []);
+                    setSemesters(data.semesters || []);
                     setClasses(data.classes || []);
                 }
             }
@@ -171,6 +173,7 @@ export default function AdmissionCircularsPage() {
     const labels = academicConfig.labels || DEFAULT_ACADEMIC_CONFIG.labels;
     const deptLabel = labels.department || 'Department';
     const sessionLabel = labels.session || 'Academic Session';
+    const semesterLabel = labels.semester || 'Semester';
     const classLabel = labels.class || 'Class';
     const availableClassesForForm = classes;
     const selectedClass = useMemo(() => {
@@ -305,6 +308,10 @@ export default function AdmissionCircularsPage() {
             toast.error(`${sessionLabel} selection is required.`);
             return;
         }
+        if (academicConfig.use_semester && academicConfig.require_semester && !form.semester_id) {
+            toast.error(`${semesterLabel} selection is required.`);
+            return;
+        }
         if (academicConfig.use_class && academicConfig.require_class && !form.class_id) {
             toast.error(`Target ${classLabel} selection is required.`);
             return;
@@ -337,6 +344,7 @@ export default function AdmissionCircularsPage() {
                 id: editingCircular?.id,
                 department_id: academicConfig.use_department && form.department_id ? parseInt(form.department_id, 10) : null,
                 session_id: academicConfig.use_session && form.session_id ? parseInt(form.session_id, 10) : null,
+                semester_id: academicConfig.use_semester && form.semester_id ? parseInt(form.semester_id, 10) : null,
                 class_id: academicConfig.use_class && form.class_id ? parseInt(form.class_id, 10) : null,
                 min_age: form.min_age ? parseInt(form.min_age, 10) : null,
                 max_age: form.max_age ? parseInt(form.max_age, 10) : null,
@@ -404,13 +412,14 @@ export default function AdmissionCircularsPage() {
     const filteredCirculars = useMemo(() => {
         return circulars.filter((circ: any) => {
             const q = searchTerm.toLowerCase();
-            const matchesSearch = circ.title.toLowerCase().includes(q) || circ.class_name && circ.class_name.toLowerCase().includes(q) || circ.department_name && circ.department_name.toLowerCase().includes(q);
+            const matchesSearch = circ.title.toLowerCase().includes(q) || (circ.class_name && circ.class_name.toLowerCase().includes(q)) || (circ.department_name && circ.department_name.toLowerCase().includes(q)) || (circ.semester_name && circ.semester_name.toLowerCase().includes(q));
             const matchesStatus = statusFilter === 'all' || circ.status === statusFilter;
             const matchesDept = departmentFilter === 'all' || String(circ.department_id) === String(departmentFilter);
+            const matchesSemester = semesterFilter === 'all' || String(circ.semester_id) === String(semesterFilter);
             const matchesMethod = selectionMethodFilter === 'all' || circ.selection_method === selectionMethodFilter;
-            return matchesSearch && matchesStatus && matchesDept && matchesMethod;
+            return matchesSearch && matchesStatus && matchesDept && matchesSemester && matchesMethod;
         });
-    }, [circulars, searchTerm, statusFilter, departmentFilter, selectionMethodFilter]);
+    }, [circulars, searchTerm, statusFilter, departmentFilter, semesterFilter, selectionMethodFilter]);
     if (loading && !configLoaded) {
         return (<div className="w-full p-16 flex justify-center items-center">
             <div className="loader loader-md"/>
@@ -819,6 +828,13 @@ export default function AdmissionCircularsPage() {
               </option>)}
           </select>)}
 
+          {academicConfig.use_semester && (<select value={semesterFilter} onChange={(e: any) => setSemesterFilter(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden cursor-pointer">
+            <option value="all">{t("All")}{' '}{semesterLabel}s</option>
+            {semesters.map((sem: any) => <option key={sem.id} value={sem.id}>
+                {sem.name} {sem.code ? `(${sem.code})` : ''}
+              </option>)}
+          </select>)}
+
           <select value={selectionMethodFilter} onChange={(e: any) => setSelectionMethodFilter(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden cursor-pointer">
             <option value="all">{t("All Selection Methods")}</option>
             <option value="exam">{t("Exam Based")}</option>
@@ -852,8 +868,8 @@ export default function AdmissionCircularsPage() {
               <tr className="bg-bg-subtle bg-surface-hover border-b border-border text-fg-subtle font-semibold uppercase text-[10px] tracking-wider">
                 <th className="py-2.5 px-3">{t("Title & Method")}</th>
                 {academicConfig.use_department && <th className="py-2.5 px-3">{deptLabel}</th>}
-                {(academicConfig.use_session || academicConfig.use_class) && <th className="py-2.5 px-3">
-                    {[academicConfig.use_session ? sessionLabel : '', academicConfig.use_class ? classLabel : ''].filter(Boolean).join(' & ')}
+                {(academicConfig.use_session || academicConfig.use_semester || academicConfig.use_class) && <th className="py-2.5 px-3">
+                    {[academicConfig.use_session ? sessionLabel : '', academicConfig.use_semester ? semesterLabel : '', academicConfig.use_class ? classLabel : ''].filter(Boolean).join(' • ')}
                   </th>}
                 <th className="py-2.5 px-3">{t("Capacity / Max")}</th>
                 <th className="py-2.5 px-3">{t("Application Window")}</th>
@@ -897,12 +913,14 @@ export default function AdmissionCircularsPage() {
                         </span> : <span className="text-fg-subtle italic">{t("None")}</span>}
                     </td>)}
 
-                    {(academicConfig.use_session || academicConfig.use_class) && (<td className="py-2.5 px-3 text-fg-muted">
-                      <div className="flex items-center gap-1.5 font-mono text-[11px]">
+                    {(academicConfig.use_session || academicConfig.use_semester || academicConfig.use_class) && (<td className="py-2.5 px-3 text-fg-muted">
+                      <div className="flex items-center gap-1.5 font-mono text-[11px] flex-wrap">
                         {academicConfig.use_session && (<span className="bg-surface-muted bg-surface-hover px-1.5 py-0.5 rounded text-fg-muted">
                             {circ.session_name || 'N/A'}
                           </span>)}
-                        {academicConfig.use_session && academicConfig.use_class && <span className="text-fg-subtle">{t("&bull")}{";"}</span>}
+                        {academicConfig.use_semester && (<span className="bg-surface-muted bg-surface-hover px-1.5 py-0.5 rounded text-secondary dark:text-secondary-light font-semibold">
+                            {circ.semester_name || 'N/A'}
+                          </span>)}
                         {academicConfig.use_class && (<span className="font-semibold text-primary dark:text-primary-light">
                             {circ.class_name || 'N/A'}
                           </span>)}

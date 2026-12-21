@@ -22,6 +22,7 @@ export async function GET(request: any, context: any) {
         const classId = searchParams.get('class_id');
         const sectionId = searchParams.get('section_id');
         const sessionId = searchParams.get('session_id');
+        const semesterId = searchParams.get('semester_id');
         const search = searchParams.get('search')?.trim();
         const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10));
         const limit = Math.min(100, Math.max(1, parseInt(searchParams.get('limit') || '50', 10)));
@@ -36,6 +37,10 @@ export async function GET(request: any, context: any) {
         if (sessionId) {
             scopeConditions.push(`s.session_id = $${scopeIdx++}`);
             scopeValues.push(sessionId);
+        }
+        if (semesterId) {
+            scopeConditions.push(`s.semester_id = $${scopeIdx++}`);
+            scopeValues.push(semesterId);
         }
         if (classId) {
             scopeConditions.push(`s.class_id = $${scopeIdx++}`);
@@ -62,13 +67,13 @@ export async function GET(request: any, context: any) {
         const whereClause = conditions.join(' AND ');
         const academicConfig = await getWebsiteAcademicConfig(website);
         const enabledDimensions = getEnabledAcademicDimensions(academicConfig);
-        const cacheKey = JSON.stringify({ status, departmentId, classId, sectionId, sessionId, search, page, limit });
+        const cacheKey = JSON.stringify({ status, departmentId, classId, sectionId, sessionId, semesterId, search, page, limit });
         const cachedPayload = await fetchStudentVerifyCache(website.id, cacheKey, async () => {
             const countRes = await queryDb(`SELECT COUNT(*)::int AS total FROM website_students s LEFT JOIN website_student_info i ON s.id = i.student_id WHERE ${whereClause}`, values);
             const totalCount = countRes.rows[0]?.total || 0;
             const query = `
       SELECT s.id, s.website_id, s.registration_no, s.roll_no, s.is_completed,
-             s.department_id, s.class_id, s.section_id, s.session_id,
+             s.department_id, s.class_id, s.section_id, s.session_id, s.semester_id,
              s.created_at, s.updated_at,
              i.student_unique_id, COALESCE(i.is_active, FALSE) AS is_active,
              COALESCE(i.name, i.data->>'name') AS name,
@@ -88,6 +93,7 @@ export async function GET(request: any, context: any) {
              c.name AS class_name, c.code AS class_code,
              sec.name AS section_name,
              ses.name AS session_name,
+             sem.name AS semester_name,
              st.name AS verified_by_admin_name,
              -- Address
              addr.data AS address_data,
@@ -116,6 +122,7 @@ export async function GET(request: any, context: any) {
       LEFT JOIN website_classes c ON s.class_id = c.id
       LEFT JOIN website_sections sec ON s.section_id = sec.id
       LEFT JOIN website_sessions ses ON s.session_id = ses.id
+      LEFT JOIN website_semesters sem ON s.semester_id = sem.id
       LEFT JOIN website_admins st ON i.verified_by_admin_id = st.id
       LEFT JOIN website_student_addresses addr ON s.id = addr.student_id
       LEFT JOIN website_student_guardians g ON s.id = g.student_id

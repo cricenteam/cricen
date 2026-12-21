@@ -41,7 +41,7 @@ export default function NoticesAdminPage() {
     canEdit: true,
     canDelete: true,
   });
-  const [meta, setMeta] = useState<any>({ departments: [], sessions: [], classes: [], sections: [] });
+  const [meta, setMeta] = useState<any>({ departments: [], sessions: [], semesters: [], classes: [], sections: [] });
 
   const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
@@ -60,6 +60,7 @@ export default function NoticesAdminPage() {
   const [formAudience, setFormAudience] = useState<string>('All');
   const [formDepartmentId, setFormDepartmentId] = useState<string>('');
   const [formSessionId, setFormSessionId] = useState<string>('');
+  const [formSemesterId, setFormSemesterId] = useState<string>('');
   const [formClassId, setFormClassId] = useState<string>('');
   const [formSectionId, setFormSectionId] = useState<string>('');
   const [formPublishedDate, setFormPublishedDate] = useState<string>('');
@@ -123,6 +124,7 @@ export default function NoticesAdminPage() {
   const labels = academicConfig?.labels || {};
   const deptLabel = labels.department || 'Department';
   const sessionLabel = labels.session || 'Academic Year';
+  const semesterLabel = labels.semester || 'Semester';
   const classLabel = labels.class || 'Class';
   const sectionLabel = labels.section || 'Section';
 
@@ -132,6 +134,7 @@ export default function NoticesAdminPage() {
     setFormAudience('All');
     setFormDepartmentId('');
     setFormSessionId('');
+    setFormSemesterId('');
     setFormClassId('');
     setFormSectionId('');
     setFormPublishedDate(new Date().toISOString().split('T')[0]);
@@ -155,6 +158,7 @@ export default function NoticesAdminPage() {
     setFormAudience(notice.target_audience || 'All');
     setFormDepartmentId(notice.department_id ? String(notice.department_id) : '');
     setFormSessionId(notice.session_id ? String(notice.session_id) : '');
+    setFormSemesterId(notice.semester_id ? String(notice.semester_id) : '');
     setFormClassId(notice.class_id ? String(notice.class_id) : '');
     setFormSectionId(notice.section_id ? String(notice.section_id) : '');
     setFormPublishedDate(
@@ -222,6 +226,7 @@ export default function NoticesAdminPage() {
         formData.append('is_active', formIsActive ? 'true' : 'false');
         formData.append('department_id', formDepartmentId || '');
         formData.append('session_id', formSessionId || '');
+        formData.append('semester_id', formSemesterId || '');
         formData.append('class_id', formClassId || '');
         formData.append('section_id', formSectionId || '');
         if (selectedPdfFile) formData.append('pdf', selectedPdfFile);
@@ -243,6 +248,7 @@ export default function NoticesAdminPage() {
           is_active: formIsActive,
           department_id: formDepartmentId || null,
           session_id: formSessionId || null,
+          semester_id: formSemesterId || null,
           class_id: formClassId || null,
           section_id: formSectionId || null,
         };
@@ -492,9 +498,10 @@ export default function NoticesAdminPage() {
 
             {(academicConfig?.use_department ||
               academicConfig?.use_session ||
+              academicConfig?.use_semester ||
               academicConfig?.use_class ||
               academicConfig?.use_section) && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-1">
                 {academicConfig?.use_department && (
                   <div className="space-y-1">
                     <label className="text-[11px] font-medium text-fg-muted text-fg-subtle">
@@ -528,6 +535,25 @@ export default function NoticesAdminPage() {
                       {(meta.sessions || []).map((s: any) => (
                         <option key={s.id} value={s.id}>
                           {s.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                {academicConfig?.use_semester && (
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-medium text-fg-muted text-fg-subtle">
+                      {semesterLabel} {"("}{t("Optional")}{")"}</label>
+                    <select
+                      value={formSemesterId}
+                      onChange={(e) => setFormSemesterId(e.target.value)}
+                      className="w-full px-2.5 py-1.5 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg cursor-pointer"
+                    >
+                      <option value="">{t("All")}{' '}{semesterLabel}s</option>
+                      {(meta.semesters || []).map((sem: any) => (
+                        <option key={sem.id} value={sem.id}>
+                          {sem.name} {sem.code ? `(${sem.code})` : ''}
                         </option>
                       ))}
                     </select>
@@ -803,9 +829,9 @@ export default function NoticesAdminPage() {
                           <span className="text-[11px] font-medium text-fg-muted">
                             {n.target_audience || 'All'}
                           </span>
-                          {(n.department_name || n.class_name || n.session_name) && (
+                          {(n.department_name || n.semester_name || n.class_name || n.session_name) && (
                             <span className="text-[10px] text-fg-subtle">
-                              {[n.department_name, n.class_name, n.session_name].filter(Boolean).join(' / ')}
+                              {[n.department_name, n.semester_name, n.class_name, n.session_name].filter(Boolean).join(' / ')}
                             </span>
                           )}
                         </div>

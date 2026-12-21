@@ -9,7 +9,7 @@ import { resolvePageBatchData } from 'src/lib/themes/dataBatchResolver';
 import { sanitizeSafeUrl } from 'src/lib/themes/validation';
 import { getWebsiteUrl } from 'src/lib/database/secret';
 import { getActiveTenantModularFiles } from 'src/lib/themes/engine/themeFilesService';
-import { matchThemeRoute, normalizeStorefrontPath } from 'src/lib/themes/engine/routeMatcher';
+import { hasPublishedModularHomepage, matchThemeRoute, normalizeStorefrontPath } from 'src/lib/themes/engine/routeMatcher';
 import { resolveDynamicBindings } from 'src/lib/themes/engine/dynamicDataBinder';
 import { renderModularPage } from 'src/lib/themes/engine/templateEngine';
 
@@ -43,8 +43,8 @@ async function resolveStorefrontContext(paramsInput: any) {
         ).catch(() => []),
     ]);
 
-    const publishedModularPages = modularFiles.filter((f) => f.file_kind === 'page' && f.is_published !== false);
-    if (publishedModularPages.length > 0) {
+    const hasModularHomepage = hasPublishedModularHomepage(modularFiles);
+    if (hasModularHomepage) {
         const modularMatch = matchThemeRoute(modularFiles, requestPath);
         if (modularMatch) {
             return {
@@ -81,6 +81,20 @@ async function resolveStorefrontContext(paramsInput: any) {
             website,
             activeTheme,
             legacyMatch,
+            requestPath,
+            pageSlug,
+            domain: String(resolvedParams?.domain || ''),
+        };
+    }
+
+    const fallbackModularMatch = matchThemeRoute(modularFiles, requestPath);
+    if (fallbackModularMatch) {
+        return {
+            mode: 'modular' as const,
+            website,
+            activeTheme,
+            modularFiles,
+            modularMatch: fallbackModularMatch,
             requestPath,
             pageSlug,
             domain: String(resolvedParams?.domain || ''),

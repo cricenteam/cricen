@@ -99,10 +99,10 @@ export default function StudentIdCardDownloadPage() {
             fetchIssuedArchive();
         }
     }, [activeTab, fetchIssuedArchive]);
-    const loadData = async ({ departmentId, sessionId, semesterId, classId, sectionId, departmentName, sessionName, className, sectionName, academicConfig: barCfg }: any) => {
+    const loadData = async ({ departmentId, sessionId, semesterId, classId, sectionId, departmentName, sessionName, semesterName, className, sectionName, academicConfig: barCfg }: any) => {
         if (barCfg) setAcademicConfig(barCfg);
         setLoading(true);
-        setFilterInfo({ departmentId, sessionId, semesterId, classId, sectionId, departmentName, sessionName, className, sectionName });
+        setFilterInfo({ departmentId, sessionId, semesterId, classId, sectionId, departmentName, sessionName, semesterName, className, sectionName });
         setSelectedIds([]);
         try {
             const params = new URLSearchParams();
@@ -223,6 +223,7 @@ export default function StudentIdCardDownloadPage() {
             '{{class_name}}': student.class_name || filterInfo?.className || 'Class',
             '{{section_name}}': student.section_name || filterInfo?.sectionName || 'Sec A',
             '{{session_name}}': student.session_name || filterInfo?.sessionName || '2026-2027',
+            '{{semester_name}}': student.semester_name || filterInfo?.semesterName || '—',
             '{{department_name}}': student.department_name || student.department || 'Science',
             '{{admission_date}}': student.admission_date ? new Date(student.admission_date).toLocaleDateString() : '—',
             '{{card_number}}': student.card_number || `STU-${student.registration_no || student.id}`,
@@ -355,10 +356,11 @@ export default function StudentIdCardDownloadPage() {
         }
     };
     const selectedStudents = students.filter((s: any) => selectedIds.includes(s.id));
-    const labels = academicConfig?.labels || { department: 'Department', session: 'Academic Year', class: 'Class', section: 'Section' };
+    const labels = academicConfig?.labels || { department: 'Department', session: 'Academic Year', semester: 'Semester', class: 'Class', section: 'Section' };
     const formatScopeCell = (s: any) => {
         const parts: string[] = [];
         if ((academicConfig ? academicConfig.use_department : true) && s.department_name) parts.push(s.department_name);
+        if ((academicConfig ? academicConfig.use_semester : true) && s.semester_name) parts.push(s.semester_name);
         if ((academicConfig ? academicConfig.use_class : true) && s.class_name) parts.push(`${s.class_name}${s.section_name ? ` (${s.section_name})` : ''}`);
         else if ((academicConfig ? academicConfig.use_section : true) && s.section_name) parts.push(s.section_name);
         if ((academicConfig ? academicConfig.use_session : true) && s.session_name) parts.push(s.session_name);
@@ -483,6 +485,9 @@ export default function StudentIdCardDownloadPage() {
                   </span>)}
                   {academicConfig?.use_session && (<span className="px-2 py-0.5 rounded text-[11px] font-mono bg-secondary/10 text-secondary dark:text-secondary-light border border-secondary/20">
                     {filterInfo?.sessionName}
+                  </span>)}
+                  {academicConfig?.use_semester && (<span className="px-2 py-0.5 rounded text-[11px] font-medium bg-surface-muted bg-surface-hover text-fg-muted border border-border">
+                    {labels.semester || 'Semester'}: {filterInfo?.semesterName}
                   </span>)}
                   {academicConfig?.use_class && (<span className="px-2 py-0.5 rounded text-[11px] font-medium bg-surface-muted bg-surface-hover text-fg-muted">
                     {labels.class}: {filterInfo?.className}

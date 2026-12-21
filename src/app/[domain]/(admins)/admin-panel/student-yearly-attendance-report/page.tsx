@@ -23,13 +23,20 @@ export default function StudentYearlyAttendanceReportPage() {
     const [activeTab, setActiveTab] = useState<any>('students');
     const currentYear = new Date().getFullYear();
     const yearOptions = [currentYear + 1, currentYear, currentYear - 1, currentYear - 2, currentYear - 3, currentYear - 4];
-    const loadData = async ({ sessionId, classId, sectionId, sessionName, className, sectionName }: any) => {
+    const loadData = async ({ departmentId, sessionId, semesterId, classId, sectionId, departmentName, sessionName, semesterName, className, sectionName, academicConfig }: any) => {
         setLoading(true);
-        setFilterInfo({ sessionId, classId, sectionId, sessionName, className, sectionName });
+        setFilterInfo({ departmentId, sessionId, semesterId, classId, sectionId, departmentName, sessionName, semesterName, className, sectionName, academicConfig });
         try {
+            const attParams = new URLSearchParams({ year: targetYear });
+            const stuParams = new URLSearchParams();
+            if (departmentId) { attParams.set('department_id', departmentId); stuParams.set('department_id', departmentId); }
+            if (sessionId) { attParams.set('session_id', sessionId); stuParams.set('session_id', sessionId); }
+            if (semesterId) { attParams.set('semester_id', semesterId); stuParams.set('semester_id', semesterId); }
+            if (classId) { attParams.set('class_id', classId); stuParams.set('class_id', classId); }
+            if (sectionId) { attParams.set('section_id', sectionId); stuParams.set('section_id', sectionId); }
             const [attRes, stuRes] = await Promise.all([
-                fetch(getApiEndpoint(`admin-panel/students/attendance?year=${targetYear}&session_id=${sessionId}&class_id=${classId}${sectionId ? `&section_id=${sectionId}` : ''}`)).then((r: any) => r.json()).catch(() => ({})),
-                fetch(getApiEndpoint(`admin-panel/students?session_id=${sessionId}&class_id=${classId}${sectionId ? `&section_id=${sectionId}` : ''}`)).then((r: any) => r.json()).catch(() => ({})),
+                fetch(getApiEndpoint(`admin-panel/students/attendance?${attParams.toString()}`)).then((r: any) => r.json()).catch(() => ({})),
+                fetch(getApiEndpoint(`admin-panel/students?${stuParams.toString()}`)).then((r: any) => r.json()).catch(() => ({})),
             ]);
             const stuList = stuRes?.payload?.students || [];
             const sumList = attRes?.payload?.summary || [];
@@ -135,9 +142,9 @@ export default function StudentYearlyAttendanceReportPage() {
             {t("🖨️ Print Annual Report")}</button>)}
       </div>
 
-      <StudentFilterBar onFilter={loadData} onReset={handleReset} loading={loading} extraFilters={extraYearFilter} submitLabel="Generate Annual Report" title={t("Annual Attendance Filter")} description="Select session, class, section, and academic year to compile annual report"/>
+      <StudentFilterBar onFilter={loadData} onReset={handleReset} loading={loading} extraFilters={extraYearFilter} submitLabel="Generate Annual Report" title={t("Annual Attendance Filter")} description="Select configured academic hierarchy and academic year to compile annual report"/>
 
-      {!hasFiltered ? (<StudentFilterEmptyState icon="📊" title={t("Filter by Session, Class & Section to View Annual Report")} description="Please select the Academic Session, Class, Section, and Year in the filter above, then click 'Generate Annual Report' to inspect results."/>) : (<div className="space-y-4">
+      {!hasFiltered ? (<StudentFilterEmptyState icon="📊" title={t("Filter by Academic Hierarchy to View Annual Report")} description="Please select the configured academic filters and Year above, then click 'Generate Annual Report' to inspect results."/>) : (<div className="space-y-4">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="bg-surface border border-border rounded-lg p-3.5">
               <span className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider block">{t("Academic Year")}</span>
@@ -174,7 +181,13 @@ export default function StudentYearlyAttendanceReportPage() {
           {activeTab === 'students' && (<div className="bg-surface border border-border rounded-lg p-4 space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-fg">
-                  {t("Annual Attendance Summary")}{":"}{' '}{filterInfo?.className} ({filterInfo?.sectionName}) - Year {targetYear}
+                  {t("Annual Attendance Summary")}{":"}{' '}
+                  {[
+                    filterInfo?.academicConfig?.use_department ? filterInfo?.departmentName : null,
+                    filterInfo?.academicConfig?.use_semester ? filterInfo?.semesterName : null,
+                    filterInfo?.academicConfig?.use_class ? filterInfo?.className : null,
+                    filterInfo?.academicConfig?.use_section ? filterInfo?.sectionName : null,
+                  ].filter(Boolean).join(' • ') || 'Selected Filter'} - Year {targetYear}
                 </h3>
                 <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} className="text-xs px-3 py-1.5 rounded border border-border bg-bg-subtle bg-surface text-fg outline-none w-full sm:w-64"/>
               </div>

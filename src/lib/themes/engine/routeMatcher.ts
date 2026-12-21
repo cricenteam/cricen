@@ -18,9 +18,21 @@ function splitPathSegments(pathStr: string): string[] {
     return cleaned.split('/').filter(Boolean);
 }
 
+export function hasPublishedModularHomepage(files: ThemeFileRecord[]): boolean {
+    return (files || []).some(
+        (f) =>
+            f &&
+            f.file_kind === 'page' &&
+            f.is_published !== false &&
+            ((Boolean(f.route_path) && normalizeStorefrontPath(f.route_path || '') === '/') ||
+                Boolean(f.is_homepage) ||
+                ['home.tpl', 'index.tpl'].includes(String(f.file_name || '').toLowerCase()))
+    );
+}
+
 /**
  * Matches incoming storefront pathnames against active modular `page` files (`route_path`).
- * Supports static paths, `[param]` dynamic segments, and homepage `/` fallback.
+ * Supports static paths, `[param]` dynamic segments, and homepage `/` matching.
  */
 export function matchThemeRoute(
     files: ThemeFileRecord[],
@@ -36,10 +48,9 @@ export function matchThemeRoute(
 
     if (normalizedPath === '/') {
         const exactHome =
-            publishedPages.find((f) => normalizeStorefrontPath(f.route_path || '') === '/' && f.route_path) ||
+            publishedPages.find((f) => Boolean(f.route_path) && normalizeStorefrontPath(f.route_path || '') === '/') ||
             publishedPages.find((f) => f.is_homepage) ||
-            publishedPages.find((f) => f.file_name.toLowerCase() === 'home.tpl') ||
-            publishedPages[0];
+            publishedPages.find((f) => ['home.tpl', 'index.tpl'].includes(String(f.file_name || '').toLowerCase()));
         return exactHome ? { file: exactHome, params: {} } : null;
     }
 

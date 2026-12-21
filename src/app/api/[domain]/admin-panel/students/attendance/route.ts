@@ -9,7 +9,9 @@ export async function GET(request: any, context: any) {
         }
         const { website } = auth;
         const { searchParams } = new URL(request.url);
+        const departmentId = searchParams.get('department_id');
         const sessionId = searchParams.get('session_id');
+        const semesterId = searchParams.get('semester_id');
         const classId = searchParams.get('class_id');
         const sectionId = searchParams.get('section_id');
         const date = searchParams.get('date');
@@ -18,9 +20,17 @@ export async function GET(request: any, context: any) {
         const conditions = ['s.website_id = $1'];
         const values = [website.id];
         let pIdx = 2;
+        if (departmentId) {
+            conditions.push(`s.department_id = $${pIdx++}`);
+            values.push(departmentId);
+        }
         if (sessionId) {
             conditions.push(`s.session_id = $${pIdx++}`);
             values.push(sessionId);
+        }
+        if (semesterId) {
+            conditions.push(`s.semester_id = $${pIdx++}`);
+            values.push(semesterId);
         }
         if (classId) {
             conditions.push(`s.class_id = $${pIdx++}`);
@@ -35,16 +45,18 @@ export async function GET(request: any, context: any) {
             const attDate = date.trim();
             const rosterQuery = `
         SELECT s.id AS student_id, s.registration_no, s.roll_no, COALESCE(i.name, i.data->>'name') AS name,
-               s.class_id, s.section_id, s.session_id,
-               c.name AS class_name, sec.name AS section_name, ses.name AS session_name,
+               s.department_id, s.class_id, s.section_id, s.session_id, s.semester_id,
+               dept.name AS department_name, c.name AS class_name, sec.name AS section_name, ses.name AS session_name, sem.name AS semester_name,
                a.id AS attendance_id,
                COALESCE(a.status, 'present') AS status,
                a.in_time, a.out_time, a.remark, a.date AS attendance_date
         FROM website_students s
         LEFT JOIN website_student_info i ON i.student_id = s.id
+        LEFT JOIN website_departments dept ON s.department_id = dept.id
         LEFT JOIN website_classes c ON s.class_id = c.id
         LEFT JOIN website_sections sec ON s.section_id = sec.id
         LEFT JOIN website_sessions ses ON s.session_id = ses.id
+        LEFT JOIN website_semesters sem ON s.semester_id = sem.id
         LEFT JOIN website_student_attendances a ON a.student_id = s.id AND a.date = $${pIdx++}
         WHERE ${whereStudents} AND COALESCE(i.is_active, FALSE) = TRUE
         ORDER BY s.roll_no ASC NULLS LAST, s.id ASC
@@ -61,12 +73,24 @@ export async function GET(request: any, context: any) {
         const attConditions = ['a.website_id = $1'];
         const attValues = [website.id];
         let aIdx = 2;
+        if (departmentId) {
+            attConditions.push(`COALESCE(a.department_id, s_att.department_id) = $${aIdx++}`);
+            attValues.push(departmentId);
+        }
+        if (sessionId) {
+            attConditions.push(`COALESCE(a.session_id, s_att.session_id) = $${aIdx++}`);
+            attValues.push(sessionId);
+        }
+        if (semesterId) {
+            attConditions.push(`COALESCE(a.semester_id, s_att.semester_id) = $${aIdx++}`);
+            attValues.push(semesterId);
+        }
         if (classId) {
-            attConditions.push(`a.class_id = $${aIdx++}`);
+            attConditions.push(`COALESCE(a.class_id, s_att.class_id) = $${aIdx++}`);
             attValues.push(classId);
         }
         if (sectionId) {
-            attConditions.push(`a.section_id = $${aIdx++}`);
+            attConditions.push(`COALESCE(a.section_id, s_att.section_id) = $${aIdx++}`);
             attValues.push(sectionId);
         }
         if (month) {
@@ -80,6 +104,7 @@ export async function GET(request: any, context: any) {
         const summaryQuery = `
       SELECT a.date, a.status, COUNT(*)::int AS count
       FROM website_student_attendances a
+      LEFT JOIN website_students s_att ON s_att.id = a.student_id
       WHERE ${attConditions.join(' AND ')}
       GROUP BY a.date, a.status
       ORDER BY a.date DESC
@@ -96,6 +121,7 @@ export async function GET(request: any, context: any) {
                  COUNT(*) FILTER (WHERE a.status = 'leave')::int AS leave_count,
                  COUNT(*)::int AS total_days
           FROM website_student_attendances a
+          LEFT JOIN website_students s_att ON s_att.id = a.student_id
           WHERE ${attConditions.join(' AND ')}
           GROUP BY a.student_id
         `;
@@ -127,7 +153,7 @@ export async function POST(request: any, context: any) {
         }
         const { website } = auth;
         const body = await request.json();
-        const { date, records, class_id, section_id, session_id } = body;
+        const { date, records, department_id, class_id, section_id, session_id, semester_id } = body;
         if (!date) {
             return NextResponse.json({ success: false, error: 'Attendance date is required.' }, { status: 400 });
         }
@@ -139,23 +165,27 @@ export async function POST(request: any, context: any) {
             if (!rec.student_id)
                 continue;
             await queryDb(`INSERT INTO website_student_attendances (
-            website_id, student_id, class_id, section_id, session_id,
+            website_id, student_id, department_id, class_id, section_id, session_id, semester_id,
             date, status, remark, updated_at
          )
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, CURRENT_TIMESTAMP)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, CURRENT_TIMESTAMP)
          ON CONFLICT (student_id, date)
          DO UPDATE SET
             status = EXCLUDED.status,
             remark = EXCLUDED.remark,
+            department_id = COALESCE(EXCLUDED.department_id, website_student_attendances.department_id),
             class_id = COALESCE(EXCLUDED.class_id, website_student_attendances.class_id),
             section_id = COALESCE(EXCLUDED.section_id, website_student_attendances.section_id),
             session_id = COALESCE(EXCLUDED.session_id, website_student_attendances.session_id),
+            semester_id = COALESCE(EXCLUDED.semester_id, website_student_attendances.semester_id),
             updated_at = CURRENT_TIMESTAMP`, [
                 website.id,
                 rec.student_id,
+                department_id || null,
                 class_id || null,
                 section_id || null,
                 session_id || null,
+                semester_id || null,
                 date,
                 rec.status || 'present',
                 rec.remark || null,

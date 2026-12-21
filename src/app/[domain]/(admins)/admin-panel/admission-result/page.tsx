@@ -8,10 +8,12 @@ import useTranslation from 'next-translate/useTranslation';
 const DEFAULT_ACADEMIC_CONFIG = {
     use_department: false,
     use_session: true,
+    use_semester: false,
     use_class: true,
     labels: {
         department: 'Department',
         session: 'Academic Year',
+        semester: 'Semester',
         class: 'Class',
     },
 };
@@ -104,6 +106,7 @@ function ResultsContent() {
     const labels = academicConfig.labels || DEFAULT_ACADEMIC_CONFIG.labels;
     const deptLabel = labels.department || 'Department';
     const sessionLabel = labels.session || 'Academic Year';
+    const semesterLabel = labels.semester || 'Semester';
     const classLabel = labels.class || 'Class';
     const handleAutoPublish = async () => {
         if (!selectedCircularId) {
@@ -201,7 +204,7 @@ function ResultsContent() {
           <select value={selectedCircularId} onChange={(e: any) => setSelectedCircularId(e.target.value)} className="flex-1 text-xs px-3 py-2 rounded border border-border bg-surface bg-surface-hover text-fg font-medium focus:outline-hidden">
             <option value="">{t("All Admission Circulars")}</option>
             {circulars.map((c: any) => <option key={c.id} value={c.id}>
-                {c.title} ({[academicConfig.use_department ? c.department_name : '', academicConfig.use_class ? c.class_name : '', academicConfig.use_session ? c.session_name : ''].filter(Boolean).join(' • ') || 'Circular'})
+                {c.title} ({[academicConfig.use_department ? c.department_name : '', academicConfig.use_semester ? c.semester_name : '', academicConfig.use_class ? c.class_name : '', academicConfig.use_session ? c.session_name : ''].filter(Boolean).join(' • ') || 'Circular'})
               </option>)}
           </select>
         </div>
@@ -257,9 +260,10 @@ function ResultsContent() {
                     </td>
                     <td className="py-3 px-4">
                       {academicConfig.use_department && resItem.department_name && <div className="font-medium text-fg">{deptLabel}: {resItem.department_name}</div>}
+                      {academicConfig.use_semester && resItem.semester_name && <div className="font-medium text-fg">{semesterLabel}: {resItem.semester_name}</div>}
                       {academicConfig.use_class && resItem.class_name && <div className="font-medium text-fg">{classLabel}: {resItem.class_name}</div>}
                       {academicConfig.use_session && resItem.session_name && <div className="text-[10px] text-fg-subtle">{sessionLabel}: {resItem.session_name}</div>}
-                      {(!academicConfig.use_department || !resItem.department_name) && (!academicConfig.use_class || !resItem.class_name) && (!academicConfig.use_session || !resItem.session_name) && <span className="text-fg-subtle">—</span>}
+                      {(!academicConfig.use_department || !resItem.department_name) && (!academicConfig.use_semester || !resItem.semester_name) && (!academicConfig.use_class || !resItem.class_name) && (!academicConfig.use_session || !resItem.session_name) && <span className="text-fg-subtle">—</span>}
                     </td>
                     <td className="py-3 px-4 font-mono font-bold text-primary dark:text-primary-light">
                       {resItem.score !== null && resItem.score !== undefined ? `${resItem.score} pts` : (resItem.merit_score !== null && resItem.merit_score !== undefined ? `${resItem.merit_score} pts` : 'Qualified')}

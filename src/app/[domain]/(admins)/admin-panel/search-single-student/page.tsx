@@ -16,10 +16,10 @@ export default function SearchSingleStudentPage() {
     const [selectedStudent, setSelectedStudent] = useState<any>(null);
     const [fullDetail, setFullDetail] = useState<any>(null);
     const [detailLoading, setDetailLoading] = useState<any>(false);
-    const loadData = async ({ departmentId, sessionId, semesterId, classId, sectionId, departmentName, sessionName, className, sectionName, academicConfig: barCfg }: any) => {
+    const loadData = async ({ departmentId, sessionId, semesterId, classId, sectionId, departmentName, sessionName, semesterName, className, sectionName, academicConfig: barCfg }: any) => {
         if (barCfg) setAcademicConfig(barCfg);
         setLoading(true);
-        setFilterInfo({ departmentId, sessionId, semesterId, classId, sectionId, departmentName, sessionName, className, sectionName });
+        setFilterInfo({ departmentId, sessionId, semesterId, classId, sectionId, departmentName, sessionName, semesterName, className, sectionName });
         setSelectedStudent(null);
         setFullDetail(null);
         try {
@@ -79,6 +79,7 @@ export default function SearchSingleStudentPage() {
     };
     const activeFilterLabel = [
         academicConfig?.use_department ? filterInfo?.departmentName : null,
+        academicConfig?.use_semester ? filterInfo?.semesterName : null,
         academicConfig?.use_session ? filterInfo?.sessionName : null,
         academicConfig?.use_class ? filterInfo?.className : null,
         academicConfig?.use_section ? filterInfo?.sectionName : null,
@@ -86,6 +87,7 @@ export default function SearchSingleStudentPage() {
     const formatScopeCell = (s: any) => {
         const parts: string[] = [];
         if (academicConfig?.use_department && s.department_name) parts.push(s.department_name);
+        if (academicConfig?.use_semester && s.semester_name) parts.push(s.semester_name);
         if (academicConfig?.use_class && s.class_name) parts.push(`${s.class_name}${s.section_name ? ` (${s.section_name})` : ''}`);
         else if (academicConfig?.use_section && s.section_name) parts.push(s.section_name);
         if (academicConfig?.use_session && s.session_name) parts.push(s.session_name);

@@ -35,10 +35,12 @@ export async function GET(request: any, context: any) {
              adm.capacity AS circular_capacity,
              adm.department_id,
              adm.session_id,
+             adm.semester_id,
              adm.class_id,
              c.name AS class_name,
              c.max_seats AS class_max_seats,
              ses.name AS session_name,
+             sem.name AS semester_name,
              dept.name AS department_name,
              COALESCE(p.payment_status, 'unpaid') AS payment_status,
              COALESCE(p.amount, af.amount, 0.00) AS fee_amount,
@@ -65,6 +67,7 @@ export async function GET(request: any, context: any) {
       JOIN website_admissions adm ON adm.id = a.admission_id
       LEFT JOIN website_classes c ON c.id = adm.class_id
       LEFT JOIN website_sessions ses ON ses.id = adm.session_id
+      LEFT JOIN website_semesters sem ON sem.id = adm.semester_id
       LEFT JOIN website_departments dept ON dept.id = adm.department_id
       LEFT JOIN website_admission_fees af ON af.admission_id = adm.id AND af.status = 'active'
       LEFT JOIN website_admission_fee_payments p ON p.applicant_id = a.id

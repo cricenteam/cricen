@@ -13,15 +13,21 @@ export default function StudentDailyAttendanceReportPage() {
     const [loading, setLoading] = useState<any>(false);
     const [reportDate, setReportDate] = useState<any>(new Date().toISOString().substring(0, 10));
     const [records, setRecords] = useState<any>([]);
-    const loadData = async ({ sessionId, classId, sectionId, sessionName, className, sectionName }: any) => {
+    const loadData = async ({ departmentId, sessionId, semesterId, classId, sectionId, departmentName, sessionName, semesterName, className, sectionName, academicConfig }: any) => {
         setLoading(true);
-        setFilterInfo({ sessionId, classId, sectionId, sessionName, className, sectionName });
+        setFilterInfo({ departmentId, sessionId, semesterId, classId, sectionId, departmentName, sessionName, semesterName, className, sectionName, academicConfig });
         try {
             const params = new URLSearchParams({
                 date: reportDate,
-                session_id: sessionId,
-                class_id: classId,
             });
+            if (departmentId)
+                params.set('department_id', departmentId);
+            if (sessionId)
+                params.set('session_id', sessionId);
+            if (semesterId)
+                params.set('semester_id', semesterId);
+            if (classId)
+                params.set('class_id', classId);
             if (sectionId)
                 params.set('section_id', sectionId);
             const res = await fetch(getApiEndpoint(`admin-panel/students/attendance?${params.toString()}`));
@@ -73,15 +79,22 @@ export default function StudentDailyAttendanceReportPage() {
       </div>
 
       <div className="print:hidden">
-        <StudentFilterBar onFilter={loadData} onReset={handleReset} loading={loading} extraFilters={extraDateFilter} submitLabel="Generate Report" title={t("Daily Attendance Report Filter")} description="Select session, class, section, and date to produce report"/>
+        <StudentFilterBar onFilter={loadData} onReset={handleReset} loading={loading} extraFilters={extraDateFilter} submitLabel="Generate Report" title={t("Daily Attendance Report Filter")} description="Select configured academic hierarchy and date to produce report"/>
       </div>
 
-      {!hasFiltered ? (<StudentFilterEmptyState icon="📊" title={t("Filter by Session, Class & Section to Generate Daily Report")} description="Please select Academic Session, Class, Section, and Date above, then click 'Generate Report' to view attendance metrics."/>) : (<div className="space-y-4">
+      {!hasFiltered ? (<StudentFilterEmptyState icon="📊" title={t("Filter by Academic Hierarchy to Generate Daily Report")} description="Please select configured academic filters and Date above, then click 'Generate Report' to view attendance metrics."/>) : (<div className="space-y-4">
           <div className="hidden print:block text-center border-b pb-3 mb-3">
             <h2 className="text-lg font-bold uppercase">{website?.name || 'Institutional Portal'}</h2>
             <p className="text-xs text-fg-muted">{t("Daily Student Attendance Audit Report")}</p>
             <p className="text-[11px] font-mono text-fg-subtle mt-1">
-              {t("Date")}{":"}{' '}{reportDate} {"| "}{t("Class")}{":"}{' '}{filterInfo?.className} {"| "}{t("Section")}{":"}{' '}{filterInfo?.sectionName} {"| "}{t("Session")}{":"}{' '}{filterInfo?.sessionName}
+              {t("Date")}{":"}{' '}{reportDate} {"| "}
+              {[
+                filterInfo?.academicConfig?.use_department ? filterInfo?.departmentName : null,
+                filterInfo?.academicConfig?.use_semester ? filterInfo?.semesterName : null,
+                filterInfo?.academicConfig?.use_class ? filterInfo?.className : null,
+                filterInfo?.academicConfig?.use_section ? filterInfo?.sectionName : null,
+                filterInfo?.academicConfig?.use_session ? filterInfo?.sessionName : null,
+              ].filter(Boolean).join(' | ')}
             </p>
           </div>
 

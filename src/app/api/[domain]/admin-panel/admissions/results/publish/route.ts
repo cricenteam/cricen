@@ -149,6 +149,7 @@ export async function GET(request: any, context: any) {
              d.name AS department_name,
              c.name AS class_name,
              ses.name AS session_name,
+             sem.name AS semester_name,
              img.photo_url
       FROM website_admission_results r
       JOIN website_admission_applicants a ON a.id = r.applicant_id
@@ -156,6 +157,7 @@ export async function GET(request: any, context: any) {
       LEFT JOIN website_departments d ON d.id = adm.department_id
       LEFT JOIN website_classes c ON c.id = adm.class_id
       LEFT JOIN website_sessions ses ON ses.id = adm.session_id
+      LEFT JOIN website_semesters sem ON sem.id = adm.semester_id
       LEFT JOIN website_admission_applicant_images img ON img.applicant_id = a.id
       WHERE r.website_id = $1
     `;

@@ -14,15 +14,21 @@ export default function StudentAttendanceUpdatePage() {
     const [saving, setSaving] = useState<any>(false);
     const [targetDate, setTargetDate] = useState<any>(new Date().toISOString().substring(0, 10));
     const [attendanceRecords, setAttendanceRecords] = useState<any>([]);
-    const loadData = async ({ sessionId, classId, sectionId, sessionName, className, sectionName }: any) => {
+    const loadData = async ({ departmentId, sessionId, semesterId, classId, sectionId, departmentName, sessionName, semesterName, className, sectionName, academicConfig }: any) => {
         setLoading(true);
-        setFilterInfo({ sessionId, classId, sectionId, sessionName, className, sectionName });
+        setFilterInfo({ departmentId, sessionId, semesterId, classId, sectionId, departmentName, sessionName, semesterName, className, sectionName, academicConfig });
         try {
             const params = new URLSearchParams({
                 date: targetDate,
-                session_id: sessionId,
-                class_id: classId,
             });
+            if (departmentId)
+                params.set('department_id', departmentId);
+            if (sessionId)
+                params.set('session_id', sessionId);
+            if (semesterId)
+                params.set('semester_id', semesterId);
+            if (classId)
+                params.set('class_id', classId);
             if (sectionId)
                 params.set('section_id', sectionId);
             const res = await fetch(getApiEndpoint(`admin-panel/students/attendance?${params.toString()}`));
@@ -69,9 +75,11 @@ export default function StudentAttendanceUpdatePage() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     date: targetDate,
-                    class_id: filterInfo.classId,
+                    department_id: filterInfo.departmentId || null,
+                    class_id: filterInfo.classId || null,
                     section_id: filterInfo.sectionId || null,
                     session_id: filterInfo.sessionId || null,
+                    semester_id: filterInfo.semesterId || null,
                     records: attendanceRecords.map((r: any) => ({
                         student_id: r.student_id,
                         status: r.status,
@@ -105,16 +113,22 @@ export default function StudentAttendanceUpdatePage() {
           {t("Filter by session, class, and section to edit past attendance entries and rectify absent or late marks.")}</p>
       </div>
 
-      <StudentFilterBar onFilter={loadData} onReset={handleReset} loading={loading} extraFilters={extraDateFilter} submitLabel="Load Log for Date" title={t("Filter Attendance Log")} description="Select session, class, section, and date to modify attendance"/>
+      <StudentFilterBar onFilter={loadData} onReset={handleReset} loading={loading} extraFilters={extraDateFilter} submitLabel="Load Log for Date" title={t("Filter Attendance Log")} description="Select configured academic hierarchy and date to modify attendance"/>
 
-      {!hasFiltered ? (<StudentFilterEmptyState icon="✏️" title={t("Filter by Session, Class & Section to Update Attendance")} description="Please select Academic Session, Class, Section, and Target Date above, then click 'Load Log for Date' to edit attendance records."/>) : (<div className="space-y-4">
+      {!hasFiltered ? (<StudentFilterEmptyState icon="✏️" title={t("Filter by Academic Hierarchy to Update Attendance")} description="Please select configured academic filters and Target Date above, then click 'Load Log for Date' to edit attendance records."/>) : (<div className="space-y-4">
           <div className="bg-surface border border-border rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <span className="font-semibold text-fg">
                 {t("Log for")}{' '}{targetDate}:
               </span>
               <span className="text-fg-subtle">
-                {attendanceRecords.length} student records found in {filterInfo?.className} ({filterInfo?.sectionName})
+                {attendanceRecords.length} student records found in {[
+                  filterInfo?.academicConfig?.use_department ? filterInfo?.departmentName : null,
+                  filterInfo?.academicConfig?.use_semester ? filterInfo?.semesterName : null,
+                  filterInfo?.academicConfig?.use_class ? filterInfo?.className : null,
+                  filterInfo?.academicConfig?.use_section ? filterInfo?.sectionName : null,
+                  filterInfo?.academicConfig?.use_session ? filterInfo?.sessionName : null,
+                ].filter(Boolean).join(' • ') || 'Selected Filter'}
               </span>
             </div>
 

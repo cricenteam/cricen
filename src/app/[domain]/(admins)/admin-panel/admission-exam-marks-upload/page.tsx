@@ -9,10 +9,12 @@ import useTranslation from 'next-translate/useTranslation';
 const DEFAULT_ACADEMIC_CONFIG = {
     use_department: false,
     use_session: true,
+    use_semester: false,
     use_class: true,
     labels: {
         department: 'Department',
         session: 'Academic Year',
+        semester: 'Semester',
         class: 'Class',
     },
 };
@@ -279,6 +281,7 @@ function ExamMarksUploadContent() {
         if (academicConfig.use_department && item?.department_name) parts.push(`${labels.department || 'Department'}: ${item.department_name}`);
         if (academicConfig.use_class && item?.class_name) parts.push(`${labels.class || 'Class'}: ${item.class_name}`);
         if (academicConfig.use_session && item?.session_name) parts.push(`${labels.session || 'Academic Year'}: ${item.session_name}`);
+        if (academicConfig.use_semester && item?.semester_name) parts.push(`${labels.semester || 'Semester'}: ${item.semester_name}`);
         return parts.join(' • ') || item?.class_name || item?.department_name || 'Circular';
     };
     if (loadingCirculars) {

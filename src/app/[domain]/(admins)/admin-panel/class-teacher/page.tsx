@@ -14,6 +14,7 @@ export default function ClassTeacherPage() {
   const [classes, setClasses] = useState<any>([]);
   const [sections, setSections] = useState<any>([]);
   const [sessions, setSessions] = useState<any>([]);
+  const [semesters, setSemesters] = useState<any>([]);
   const [academicConfig, setAcademicConfig] = useState<any>(null);
   const [permissions, setPermissions] = useState<any>({ canCreate: true, canEdit: true, canDelete: true });
   const [hasFetched, setHasFetched] = useState<boolean>(false);
@@ -22,6 +23,7 @@ export default function ClassTeacherPage() {
   const [departmentFilter, setDepartmentFilter] = useState<any>('all');
   const [classFilter, setClassFilter] = useState<any>('all');
   const [sessionFilter, setSessionFilter] = useState<any>('all');
+  const [semesterFilter, setSemesterFilter] = useState<any>('all');
   const [isFormOpen, setIsFormOpen] = useState<any>(false);
   const [editingItem, setEditingItem] = useState<any>(null);
   const [formData, setFormData] = useState<any>({
@@ -30,6 +32,7 @@ export default function ClassTeacherPage() {
     class_id: '',
     section_id: '',
     session_id: '',
+    semester_id: '',
     role: 'Class Teacher',
     is_primary: true,
     remarks: '',
@@ -48,6 +51,7 @@ export default function ClassTeacherPage() {
       if (departmentFilter !== 'all') qs.set('department_id', departmentFilter);
       if (classFilter !== 'all') qs.set('class_id', classFilter);
       if (sessionFilter !== 'all') qs.set('session_id', sessionFilter);
+      if (semesterFilter !== 'all') qs.set('semester_id', semesterFilter);
       const res = await fetch(`/api/${domain}/admin-panel/class-teacher?${qs.toString()}`);
       const data = await res.json();
       if (data.success) {
@@ -57,6 +61,7 @@ export default function ClassTeacherPage() {
         setClasses(data.available_classes || []);
         setSections(data.available_sections || []);
         setSessions(data.available_sessions || []);
+        setSemesters(data.available_semesters || []);
         setAcademicConfig(data.academicConfig || null);
         if (data.permissions) setPermissions(data.permissions);
       } else {
@@ -68,7 +73,7 @@ export default function ClassTeacherPage() {
       setHasFetched(true);
       setLoading(false);
     }
-  }, [domain, departmentFilter, classFilter, sessionFilter]);
+  }, [domain, departmentFilter, classFilter, sessionFilter, semesterFilter]);
 
   useEffect(() => {
     fetchData(false);
@@ -78,14 +83,17 @@ export default function ClassTeacherPage() {
   const useClass = Boolean(academicConfig?.use_class);
   const useSection = Boolean(academicConfig?.use_section);
   const useSession = Boolean(academicConfig?.use_session);
+  const useSemester = Boolean(academicConfig?.use_semester);
   const requireDepartment = useDepartment && Boolean(academicConfig?.require_department);
   const requireClass = useClass && Boolean(academicConfig?.require_class);
   const requireSection = useSection && Boolean(academicConfig?.require_section);
   const requireSession = useSession && Boolean(academicConfig?.require_session);
+  const requireSemester = useSemester && Boolean(academicConfig?.require_semester);
   const departmentLabel = academicConfig?.labels?.department || 'Department';
   const classLabel = academicConfig?.labels?.class || 'Class';
   const sectionLabel = academicConfig?.labels?.section || 'Section';
   const sessionLabel = academicConfig?.labels?.session || 'Academic Year';
+  const semesterLabel = academicConfig?.labels?.semester || 'Semester';
 
   const filteredAssignments = useMemo(() => {
     const q = searchTerm.toLowerCase().trim();
@@ -97,6 +105,7 @@ export default function ClassTeacherPage() {
       String(a.class_name || '').toLowerCase().includes(q) ||
       String(a.section_name || '').toLowerCase().includes(q) ||
       String(a.session_name || '').toLowerCase().includes(q) ||
+      String(a.semester_name || '').toLowerCase().includes(q) ||
       String(a.role || '').toLowerCase().includes(q)
     );
   }, [assignments, searchTerm]);
@@ -109,6 +118,7 @@ export default function ClassTeacherPage() {
       class_id: useClass && classes[0]?.id ? String(classes[0].id) : '',
       section_id: '',
       session_id: useSession && sessions[0]?.id ? String(sessions[0].id) : '',
+      semester_id: useSemester && semesters[0]?.id ? String(semesters[0].id) : '',
       role: 'Class Teacher',
       is_primary: true,
       remarks: '',
@@ -127,6 +137,7 @@ export default function ClassTeacherPage() {
       class_id: item.class_id ? String(item.class_id) : '',
       section_id: item.section_id ? String(item.section_id) : '',
       session_id: item.session_id ? String(item.session_id) : '',
+      semester_id: item.semester_id ? String(item.semester_id) : '',
       role: item.role || 'Class Teacher',
       is_primary: Boolean(item.is_primary),
       remarks: item.remarks || '',
@@ -159,6 +170,10 @@ export default function ClassTeacherPage() {
       setErrorMsg(`${sessionLabel} is required.`);
       return;
     }
+    if (requireSemester && !formData.semester_id) {
+      setErrorMsg(`${semesterLabel} is required.`);
+      return;
+    }
     try {
       setSubmitting(true);
       setErrorMsg('');
@@ -173,6 +188,7 @@ export default function ClassTeacherPage() {
           class_id: payload.class_id || null,
           section_id: payload.section_id || null,
           session_id: payload.session_id || null,
+          semester_id: payload.semester_id || null,
         }),
       });
       const data = await res.json();
@@ -412,6 +428,22 @@ export default function ClassTeacherPage() {
                   </select>
                 </div>
               )}
+
+              {useSemester && (
+                <div>
+                  <label className="block text-[11px] font-medium text-fg-muted mb-1">
+                    {semesterLabel} {requireSemester && <span className="text-primary">*</span>}
+                  </label>
+                  <select required={requireSemester} aria-label={semesterLabel} value={formData.semester_id} onChange={(e: any) => setFormData({ ...formData, semester_id: e.target.value })} className="w-full text-xs px-3 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:border-primary cursor-pointer">
+                    <option value="">{requireSemester ? `Select ${semesterLabel}...` : 'All / General'}</option>
+                    {semesters.map((sem: any) => (
+                      <option key={sem.id} value={sem.id}>
+                        {sem.name} {sem.code ? `(${sem.code})` : ''}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-center">
@@ -479,6 +511,14 @@ export default function ClassTeacherPage() {
                 ))}
               </select>
             )}
+            {useSemester && semesters.length > 0 && (
+              <select aria-label={`Filter by ${semesterLabel}`} value={semesterFilter} onChange={(e: any) => setSemesterFilter(e.target.value)} className="text-xs px-2.5 py-1.5 rounded border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:border-primary cursor-pointer">
+                <option value="all">{__t("All")}{' '}{semesterLabel}s</option>
+                {semesters.map((sem: any) => (
+                  <option key={sem.id} value={sem.id}>{sem.name}</option>
+                ))}
+              </select>
+            )}
           </div>
         </div>
 
@@ -504,6 +544,7 @@ export default function ClassTeacherPage() {
                   {useClass && <th className="py-2.5 px-3">{classLabel}</th>}
                   {useSection && <th className="py-2.5 px-3">{sectionLabel}</th>}
                   {useSession && <th className="py-2.5 px-3">{sessionLabel}</th>}
+                  {useSemester && <th className="py-2.5 px-3">{semesterLabel}</th>}
                   <th className="py-2.5 px-3">{__t("Role")}</th>
                   <th className="py-2.5 px-3 text-right">{__t("Actions")}</th>
                 </tr>
@@ -533,6 +574,11 @@ export default function ClassTeacherPage() {
                     {useSession && (
                       <td className="py-3 px-3 font-mono text-fg-muted text-fg-subtle">
                         {item.session_name || 'All'}
+                      </td>
+                    )}
+                    {useSemester && (
+                      <td className="py-3 px-3 font-mono text-fg-muted text-fg-subtle">
+                        {item.semester_name || 'All'}
                       </td>
                     )}
                     <td className="py-3 px-3">

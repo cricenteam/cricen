@@ -168,6 +168,7 @@ export async function GET(request: any, context: any) {
     const departmentId = searchParams.get('department_id') || '';
     const classId = searchParams.get('class_id') || '';
     const sessionId = searchParams.get('session_id') || '';
+    const semesterId = searchParams.get('semester_id') || '';
 
     const academicConfig = await getWebsiteAcademicConfig(websiteId);
     const enabledDimensions = getEnabledAcademicDimensions(academicConfig);
@@ -186,7 +187,7 @@ export async function GET(request: any, context: any) {
       };
     }
 
-    const cacheKey = `admin:st=${status}:aud=${audience.toLowerCase()}:d=${departmentId || 'all'}:c=${classId || 'all'}:s=${sessionId || 'all'}:q=${search.toLowerCase()}`;
+    const cacheKey = `admin:st=${status}:aud=${audience.toLowerCase()}:d=${departmentId || 'all'}:c=${classId || 'all'}:s=${sessionId || 'all'}:sem=${semesterId || 'all'}:q=${search.toLowerCase()}`;
     const data = await fetchNoticesCache(websiteId, cacheKey, async () => {
       const conditions = ['n.website_id = $1'];
       const params: any[] = [websiteId];
@@ -216,24 +217,30 @@ export async function GET(request: any, context: any) {
         params.push(sessionId);
         conditions.push(`n.session_id = $${params.length}`);
       }
+      if (semesterId && semesterId !== 'all') {
+        params.push(semesterId);
+        conditions.push(`n.semester_id = $${params.length}`);
+      }
 
       if (search) {
         params.push(`%${search}%`);
         conditions.push(`(n.title ILIKE $${params.length} OR n.slug ILIKE $${params.length} OR COALESCE(n.description, '') ILIKE $${params.length})`);
       }
 
-      const [noticesRes, deptsRes, sessRes, clsRes, secRes] = await Promise.all([
+      const [noticesRes, deptsRes, sessRes, clsRes, secRes, semRes] = await Promise.all([
         queryDb(
           `SELECT n.*,
                   COALESCE(n.pdf_url, n.drive_url) AS file_url,
                   wd.name AS department_name,
                   wses.name AS session_name,
+                  wsem.name AS semester_name,
                   wc.name AS class_name,
                   wsec.name AS section_name,
                   COALESCE(ws.name, wo.name) AS author_name
            FROM website_notices n
            LEFT JOIN website_departments wd ON wd.id = n.department_id
            LEFT JOIN website_sessions wses ON wses.id = n.session_id
+           LEFT JOIN website_semesters wsem ON wsem.id = n.semester_id
            LEFT JOIN website_classes wc ON wc.id = n.class_id
            LEFT JOIN website_sections wsec ON wsec.id = n.section_id
            LEFT JOIN website_admins ws ON ws.id = n.created_by_admin_id
@@ -246,6 +253,7 @@ export async function GET(request: any, context: any) {
         queryDb(`SELECT id, name, (status = 'active') AS is_current FROM website_sessions WHERE website_id = $1 ORDER BY (status = 'active') DESC, id DESC`, [websiteId]),
         queryDb(`SELECT id, name FROM website_classes WHERE website_id = $1 ORDER BY name ASC`, [websiteId]),
         queryDb(`SELECT id, name FROM website_sections WHERE website_id = $1 ORDER BY name ASC`, [websiteId]),
+        queryDb(`SELECT id, name, code FROM website_semesters WHERE website_id = $1 ORDER BY order_no ASC, name ASC, id DESC`, [websiteId]),
       ]);
 
       return {
@@ -256,6 +264,7 @@ export async function GET(request: any, context: any) {
           sessions: sessRes.rows,
           classes: clsRes.rows,
           sections: secRes.rows,
+          semesters: semRes.rows,
         },
       };
     });
@@ -302,6 +311,7 @@ export async function POST(request: any, context: any) {
 
     const departmentId = config.use_department ? parseNullableId(payload.department_id) : null;
     const sessionId = config.use_session ? parseNullableId(payload.session_id) : null;
+    const semesterId = config.use_semester ? parseNullableId(payload.semester_id) : null;
     const classId = config.use_class ? parseNullableId(payload.class_id) : null;
     const sectionId = config.use_section ? parseNullableId(payload.section_id) : null;
 
@@ -343,10 +353,10 @@ export async function POST(request: any, context: any) {
     const insertResult = await queryDb(
       `INSERT INTO website_notices (
          website_id, title, slug, pdf_url, pdf_id, file_name, file_size, drive_url,
-         description, target_audience, is_pinned, department_id, session_id, class_id, section_id,
+         description, target_audience, is_pinned, department_id, session_id, semester_id, class_id, section_id,
          published_date, expiry_date, is_active, created_by_admin_id, created_by_officer_id
        )
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, COALESCE($16::DATE, CURRENT_DATE), $17::DATE, $18, $19, $20)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, COALESCE($17::DATE, CURRENT_DATE), $18::DATE, $19, $20, $21)
        RETURNING *`,
       [
         websiteId,
@@ -362,6 +372,7 @@ export async function POST(request: any, context: any) {
         Boolean(is_pinned === true || is_pinned === 'true' || is_pinned === 1 || is_pinned === '1'),
         departmentId,
         sessionId,
+        semesterId,
         classId,
         sectionId,
         published_date || null,
@@ -475,6 +486,11 @@ export async function PUT(request: any, context: any) {
         ? parseNullableId(payload.session_id)
         : null
       : existingNotice.session_id;
+    const resolvedSemesterId = Object.prototype.hasOwnProperty.call(payload, 'semester_id')
+      ? config.use_semester
+        ? parseNullableId(payload.semester_id)
+        : null
+      : existingNotice.semester_id;
     const resolvedClassId = Object.prototype.hasOwnProperty.call(payload, 'class_id')
       ? config.use_class
         ? parseNullableId(payload.class_id)
@@ -518,10 +534,11 @@ export async function PUT(request: any, context: any) {
            is_active = COALESCE($13, is_active),
            department_id = $14,
            session_id = $15,
-           class_id = $16,
-           section_id = $17,
+           semester_id = $16,
+           class_id = $17,
+           section_id = $18,
            updated_at = CURRENT_TIMESTAMP
-       WHERE id = $18 AND website_id = $19
+       WHERE id = $19 AND website_id = $20
        RETURNING *`,
       [
         title ? String(title).trim() : null,
@@ -539,6 +556,7 @@ export async function PUT(request: any, context: any) {
         is_active !== undefined ? Boolean(is_active === true || is_active === 'true' || is_active === 1 || is_active === '1') : null,
         resolvedDepartmentId,
         resolvedSessionId,
+        resolvedSemesterId,
         resolvedClassId,
         resolvedSectionId,
         id,

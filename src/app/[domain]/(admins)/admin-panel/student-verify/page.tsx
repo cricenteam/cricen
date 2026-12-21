@@ -53,6 +53,7 @@ export default function StudentVerifyPage() {
             if (appliedSearch.trim()) params.set('search', appliedSearch.trim());
             if (filterParams.departmentId) params.set('department_id', filterParams.departmentId);
             if (filterParams.sessionId) params.set('session_id', filterParams.sessionId);
+            if (filterParams.semesterId) params.set('semester_id', filterParams.semesterId);
             if (filterParams.classId) params.set('class_id', filterParams.classId);
             if (filterParams.sectionId) params.set('section_id', filterParams.sectionId);
 
@@ -118,6 +119,7 @@ export default function StudentVerifyPage() {
     const labels = academicConfig?.labels || {
         department: 'Department',
         session: 'Academic Year',
+        semester: 'Semester',
         class: 'Class',
         section: 'Section',
     };
@@ -125,6 +127,7 @@ export default function StudentVerifyPage() {
     const formatScopeText = (st: any) => {
         const parts: string[] = [];
         if (academicConfig?.use_department && st.department_name) parts.push(st.department_name);
+        if (academicConfig?.use_semester && st.semester_name) parts.push(st.semester_name);
         if (academicConfig?.use_class && st.class_name) parts.push(`${st.class_name}${st.section_name ? ` (${st.section_name})` : ''}`);
         else if (academicConfig?.use_section && st.section_name) parts.push(st.section_name);
         return parts.length > 0 ? parts.join(' • ') : '—';

@@ -14,13 +14,20 @@ export default function StudentMonthlyAttendanceReportPage() {
     const [targetMonth, setTargetMonth] = useState<any>(new Date().toISOString().substring(0, 7));
     const [summaryData, setSummaryData] = useState<any>([]);
     const [students, setStudents] = useState<any>([]);
-    const loadData = async ({ sessionId, classId, sectionId, sessionName, className, sectionName }: any) => {
+    const loadData = async ({ departmentId, sessionId, semesterId, classId, sectionId, departmentName, sessionName, semesterName, className, sectionName, academicConfig }: any) => {
         setLoading(true);
-        setFilterInfo({ sessionId, classId, sectionId, sessionName, className, sectionName });
+        setFilterInfo({ departmentId, sessionId, semesterId, classId, sectionId, departmentName, sessionName, semesterName, className, sectionName, academicConfig });
         try {
+            const attParams = new URLSearchParams({ month: targetMonth });
+            const stuParams = new URLSearchParams();
+            if (departmentId) { attParams.set('department_id', departmentId); stuParams.set('department_id', departmentId); }
+            if (sessionId) { attParams.set('session_id', sessionId); stuParams.set('session_id', sessionId); }
+            if (semesterId) { attParams.set('semester_id', semesterId); stuParams.set('semester_id', semesterId); }
+            if (classId) { attParams.set('class_id', classId); stuParams.set('class_id', classId); }
+            if (sectionId) { attParams.set('section_id', sectionId); stuParams.set('section_id', sectionId); }
             const [sumRes, stuRes] = await Promise.all([
-                fetch(getApiEndpoint(`admin-panel/students/attendance?month=${targetMonth}&session_id=${sessionId}&class_id=${classId}${sectionId ? `&section_id=${sectionId}` : ''}`)).then((r: any) => r.json()).catch(() => ({})),
-                fetch(getApiEndpoint(`admin-panel/students?session_id=${sessionId}&class_id=${classId}${sectionId ? `&section_id=${sectionId}` : ''}`)).then((r: any) => r.json()).catch(() => ({})),
+                fetch(getApiEndpoint(`admin-panel/students/attendance?${attParams.toString()}`)).then((r: any) => r.json()).catch(() => ({})),
+                fetch(getApiEndpoint(`admin-panel/students?${stuParams.toString()}`)).then((r: any) => r.json()).catch(() => ({})),
             ]);
             const sumList = sumRes?.payload?.summary || [];
             const stuList = stuRes?.payload?.students || [];
@@ -77,9 +84,9 @@ export default function StudentMonthlyAttendanceReportPage() {
           {t("Filter by session, class, section, and month to evaluate attendance consistency and monthly attendance rates.")}</p>
       </div>
 
-      <StudentFilterBar onFilter={loadData} onReset={handleReset} loading={loading} extraFilters={extraMonthFilter} submitLabel="Generate Monthly Summary" title={t("Monthly Attendance Filter")} description="Select session, class, section, and month to generate analytics"/>
+      <StudentFilterBar onFilter={loadData} onReset={handleReset} loading={loading} extraFilters={extraMonthFilter} submitLabel="Generate Monthly Summary" title={t("Monthly Attendance Filter")} description="Select configured academic hierarchy and month to generate analytics"/>
 
-      {!hasFiltered ? (<StudentFilterEmptyState icon="🗓️" title={t("Filter by Session, Class & Section to View Monthly Report")} description="Please select Academic Session, Class, Section, and Month above, then click 'Generate Monthly Summary' to display attendance data."/>) : (<div className="space-y-4">
+      {!hasFiltered ? (<StudentFilterEmptyState icon="🗓️" title={t("Filter by Academic Hierarchy to View Monthly Report")} description="Please select configured academic filters and Month above, then click 'Generate Monthly Summary' to display attendance data."/>) : (<div className="space-y-4">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="bg-surface border border-border rounded-lg p-3.5">
               <span className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider block">{t("Month Target")}</span>
@@ -101,7 +108,13 @@ export default function StudentMonthlyAttendanceReportPage() {
 
           <div className="bg-surface border border-border rounded-lg p-4 space-y-3">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-fg">
-              {t("Daily Breakdown for")}{' '}{filterInfo?.className} ({filterInfo?.sectionName}) - {targetMonth}
+              {t("Daily Breakdown for")}{' '}
+              {[
+                filterInfo?.academicConfig?.use_department ? filterInfo?.departmentName : null,
+                filterInfo?.academicConfig?.use_semester ? filterInfo?.semesterName : null,
+                filterInfo?.academicConfig?.use_class ? filterInfo?.className : null,
+                filterInfo?.academicConfig?.use_section ? filterInfo?.sectionName : null,
+              ].filter(Boolean).join(' • ') || 'Selected Filter'} - {targetMonth}
             </h3>
 
             {dateRows.length === 0 ? (<div className="p-8 text-center text-xs text-fg-subtle">

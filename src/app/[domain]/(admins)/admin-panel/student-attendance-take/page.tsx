@@ -14,15 +14,21 @@ export default function StudentAttendanceTakePage() {
     const [saving, setSaving] = useState<any>(false);
     const [attendanceDate, setAttendanceDate] = useState<any>(new Date().toISOString().substring(0, 10));
     const [attendanceRecords, setAttendanceRecords] = useState<any>([]);
-    const loadData = async ({ sessionId, classId, sectionId, sessionName, className, sectionName }: any) => {
+    const loadData = async ({ departmentId, sessionId, semesterId, classId, sectionId, departmentName, sessionName, semesterName, className, sectionName }: any) => {
         setLoading(true);
-        setFilterInfo({ sessionId, classId, sectionId, sessionName, className, sectionName });
+        setFilterInfo({ departmentId, sessionId, semesterId, classId, sectionId, departmentName, sessionName, semesterName, className, sectionName });
         try {
             const params = new URLSearchParams({
                 date: attendanceDate,
-                session_id: sessionId,
-                class_id: classId,
             });
+            if (departmentId)
+                params.set('department_id', departmentId);
+            if (sessionId)
+                params.set('session_id', sessionId);
+            if (semesterId)
+                params.set('semester_id', semesterId);
+            if (classId)
+                params.set('class_id', classId);
             if (sectionId)
                 params.set('section_id', sectionId);
             const res = await fetch(getApiEndpoint(`admin-panel/students/attendance?${params.toString()}`));
@@ -75,9 +81,11 @@ export default function StudentAttendanceTakePage() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     date: attendanceDate,
-                    class_id: filterInfo.classId,
+                    department_id: filterInfo.departmentId || null,
+                    class_id: filterInfo.classId || null,
                     section_id: filterInfo.sectionId || null,
                     session_id: filterInfo.sessionId || null,
+                    semester_id: filterInfo.semesterId || null,
                     records: attendanceRecords.map((r: any) => ({
                         student_id: r.student_id,
                         status: r.status,
@@ -115,9 +123,9 @@ export default function StudentAttendanceTakePage() {
           {t("Filter by session, class, and section to record daily classroom attendance and roll calls.")}</p>
       </div>
 
-      <StudentFilterBar onFilter={loadData} onReset={handleReset} loading={loading} extraFilters={extraDateFilter} submitLabel="Load Roll Call" title={t("Classroom Roll Call Filter")} description="Select session, class, section, and date to take attendance"/>
+      <StudentFilterBar onFilter={loadData} onReset={handleReset} loading={loading} extraFilters={extraDateFilter} submitLabel="Load Roll Call" title={t("Classroom Roll Call Filter")} description="Select configured academic hierarchy and date to take attendance"/>
 
-      {!hasFiltered ? (<StudentFilterEmptyState icon="📅" title={t("Filter by Session, Class & Section to Take Attendance")} description="Please select Academic Session, Class, Section, and Attendance Date above, then click 'Load Roll Call' to record attendance."/>) : (<div className="space-y-4">
+      {!hasFiltered ? (<StudentFilterEmptyState icon="📅" title={t("Filter by Academic Hierarchy to Take Attendance")} description="Please select the configured academic filters and Attendance Date above, then click 'Load Roll Call' to record attendance."/>) : (<div className="space-y-4">
           <div className="bg-surface border border-border rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <span className="font-semibold text-fg">

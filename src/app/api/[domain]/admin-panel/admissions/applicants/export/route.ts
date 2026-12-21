@@ -14,6 +14,7 @@ export async function GET(request: any, context: any) {
         const academicConfig = await getWebsiteAcademicConfig(auth.website);
         const deptLabel = academicConfig.labels?.department || 'Department';
         const sessionLabel = academicConfig.labels?.session || 'Academic Year';
+        const semesterLabel = academicConfig.labels?.semester || 'Semester';
         const classLabel = academicConfig.labels?.class || 'Target Class';
         let sql = `
       SELECT a.application_no, a.exam_roll, a.applicant_name, a.email, a.phone,
@@ -26,6 +27,7 @@ export async function GET(request: any, context: any) {
              adm.title AS circular_title,
              d.name AS department_name,
              ses.name AS session_name,
+             sem.name AS semester_name,
              c.name AS class_name,
              g.data->>'father_name' AS father_name,
              g.data->>'father_phone' AS father_phone,
@@ -37,6 +39,7 @@ export async function GET(request: any, context: any) {
       JOIN website_admissions adm ON adm.id = a.admission_id
       LEFT JOIN website_departments d ON d.id = adm.department_id
       LEFT JOIN website_sessions ses ON ses.id = adm.session_id
+      LEFT JOIN website_semesters sem ON sem.id = adm.semester_id
       LEFT JOIN website_classes c ON c.id = adm.class_id
       LEFT JOIN website_admission_fee_payments p ON p.applicant_id = a.id
       LEFT JOIN website_admission_applicant_info inf ON inf.applicant_id = a.id
@@ -74,6 +77,7 @@ export async function GET(request: any, context: any) {
             'Circular',
             ...(academicConfig.use_department ? [deptLabel] : []),
             ...(academicConfig.use_session ? [sessionLabel] : []),
+            ...(academicConfig.use_semester ? [semesterLabel] : []),
             ...(academicConfig.use_class ? [classLabel] : []),
             'Father Name',
             'Father Phone',
@@ -108,6 +112,7 @@ export async function GET(request: any, context: any) {
                 escapeCsv(row.circular_title),
                 ...(academicConfig.use_department ? [escapeCsv(row.department_name || 'N/A')] : []),
                 ...(academicConfig.use_session ? [escapeCsv(row.session_name || 'N/A')] : []),
+                ...(academicConfig.use_semester ? [escapeCsv(row.semester_name || 'N/A')] : []),
                 ...(academicConfig.use_class ? [escapeCsv(row.class_name || 'N/A')] : []),
                 escapeCsv(row.father_name || ''),
                 escapeCsv(row.father_phone || ''),

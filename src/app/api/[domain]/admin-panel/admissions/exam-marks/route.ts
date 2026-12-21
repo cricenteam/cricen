@@ -18,14 +18,17 @@ export async function GET(request: any, context: any) {
             const circulars = await fetchAdmissionApplicantsCache(auth.website.id, 'exam-circulars', async () => {
                 const circularsRes = await queryDb(`
         SELECT a.id, a.title, a.start_date, a.end_date, a.capacity,
+               a.department_id, a.class_id, a.session_id, a.semester_id,
                d.name AS department_name,
                c.name AS class_name, c.max_seats AS class_max_seats,
                ses.name AS session_name,
+               sem.name AS semester_name,
                ex.exam_date, ex.admit_publish_date, ex.venue AS exam_venue
         FROM website_admissions a
         LEFT JOIN website_departments d ON d.id = a.department_id
         LEFT JOIN website_classes c ON c.id = a.class_id
         LEFT JOIN website_sessions ses ON ses.id = a.session_id
+        LEFT JOIN website_semesters sem ON sem.id = a.semester_id
         LEFT JOIN website_admission_exams ex ON ex.admission_id = a.id
         WHERE a.website_id = $1 AND a.selection_method = 'exam'
         ORDER BY a.created_at DESC
@@ -45,15 +48,17 @@ export async function GET(request: any, context: any) {
         const payload = await fetchAdmissionApplicantsCache(auth.website.id, `exam-marks:${admId}:${statusParam || 'eligible'}`, async () => {
             const circularRes = await queryDb(`
       SELECT a.id, a.title, a.capacity, a.selection_method, a.result_date,
-             a.department_id, a.class_id, a.session_id,
+             a.department_id, a.class_id, a.session_id, a.semester_id,
              d.name AS department_name,
              c.name AS class_name, c.max_seats AS class_max_seats,
              ses.name AS session_name,
+             sem.name AS semester_name,
              ex.id AS exam_id, ex.exam_date, ex.admit_publish_date, ex.venue, ex.instructions
       FROM website_admissions a
       LEFT JOIN website_departments d ON d.id = a.department_id
       LEFT JOIN website_classes c ON c.id = a.class_id
       LEFT JOIN website_sessions ses ON ses.id = a.session_id
+      LEFT JOIN website_semesters sem ON sem.id = a.semester_id
       LEFT JOIN website_admission_exams ex ON ex.admission_id = a.id
       WHERE a.id = $1 AND a.website_id = $2
     `, [admId, auth.website.id]);

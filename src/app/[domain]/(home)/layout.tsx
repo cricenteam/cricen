@@ -7,6 +7,7 @@ import { TenantThemeProvider } from 'src/component/themes/TenantThemeContext';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/websiteResolver';
 import { getActiveTenantFrontendTheme } from 'src/lib/themes/themeService';
 import { getActiveTenantModularFiles } from 'src/lib/themes/engine/themeFilesService';
+import { hasPublishedModularHomepage } from 'src/lib/themes/engine/routeMatcher';
 import { calculateColorShades } from 'src/lib/utils/colors';
 import { getWebsiteFontStack, NORMAL_SYSTEM_SANS_STACK } from 'src/lib/themes/fonts';
 import { sanitizeCustomCss } from 'src/lib/themes/validation';
@@ -34,9 +35,7 @@ const HomeLayout = async ({ children, params }: any) => {
       ])
     : [null, []];
 
-  const hasModularPages = Array.isArray(modularFiles)
-    ? modularFiles.some((f) => f.file_kind === 'page' && f.is_published !== false)
-    : false;
+  const hasModularPages = hasPublishedModularHomepage(modularFiles);
 
   const tokens = (activeTheme?.design_tokens || {}) as Record<string, any>;
   const primaryShades = calculateColorShades(tokens.primaryColor || tokens.primary || website?.primary_color, '#1e40af');
