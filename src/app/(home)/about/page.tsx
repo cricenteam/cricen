@@ -48,7 +48,7 @@ const AboutPage = () => {
     { icon: <FiActivity className="w-5 h-5 text-primary shrink-0 mt-1" />, title: 'Observability Metrics', desc: 'Live memory utilization and response latency dashboards mapping exceptions in production instantly.' }
   ];
 
-  return (<div className="text-fg bg-bg w-full antialiased pt-6">
+  return (<div className="text-fg bg-bg w-full antialiased">
     <section className="w-full p-4 md:p-10 lg:p-20 bg-bg-subtle magic-grid-bg border-b border-border">
       <motion.div initial="hidden" animate="visible" variants={stagger} className="w-full max-w-6xl mx-auto">
         <motion.span variants={fadeUp} className="magic-pill uppercase tracking-[0.2em] text-xs font-semibold text-fg-muted mb-6">
