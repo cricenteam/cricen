@@ -3,7 +3,6 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { BiMessageRoundedDots, BiX, BiMinus, BiSend, BiSupport, BiPowerOff, BiTime } from 'react-icons/bi';
 import { useSocketRooms } from 'src/lib/realtime/useSocket';
 import useTranslation from 'next-translate/useTranslation';
-import { homeFetchLiveChat, homePostLiveChat } from 'src/app/(home)/api';
 const COOKIE_EXPIRY_MS = 24 * 60 * 60 * 1000;
 
 /** Deduplicate chat messages by stringified ID while preserving chronological order. */
@@ -230,12 +229,17 @@ export default function LiveChatPopup() {
                         : 'Browser',
         };
         try {
-            const data = await homePostLiveChat({
-                action: 'start_chat',
-                visitor_name: visitorName.trim(),
-                visitor_email: visitorEmail.trim() || null,
-                device,
+            const res = await fetch('/api/home/live_chats', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    action: 'start_chat',
+                    visitor_name: visitorName.trim(),
+                    visitor_email: visitorEmail.trim() || null,
+                    device,
+                }),
             });
+            const data = await res.json();
             if (data.success && data.chat) {
                 const deduped = dedupeMessages(data.messages || []);
                 setChatSession(data.chat);
@@ -285,12 +289,17 @@ export default function LiveChatPopup() {
         setMessages((prev: any) => [...prev, tempMsg]);
         lastMessageCountRef.current += 1;
         try {
-            const data = await homePostLiveChat({
-                action: 'send_message',
-                chat_id: chatSession.id,
-                sender_name: chatSession.visitor_name,
-                message: text,
+            const res = await fetch('/api/home/live_chats', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    action: 'send_message',
+                    chat_id: chatSession.id,
+                    sender_name: chatSession.visitor_name,
+                    message: text,
+                }),
             });
+            const data = await res.json();
             if (data.success && data.message) {
                 setMessages((prev: any[]) => {
                     const alreadyHasReal = prev.some((m: any) => String(m.id) === String(data.message.id));
@@ -328,9 +337,13 @@ export default function LiveChatPopup() {
     const handleEndChat = async () => {
         setChatError('');
         try {
-            await homePostLiveChat({
-                action: 'end_chat',
-                chat_id: chatSession?.id,
+            await fetch('/api/home/live_chats', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    action: 'end_chat',
+                    chat_id: chatSession?.id,
+                }),
             });
         }
         catch (_: any) { }

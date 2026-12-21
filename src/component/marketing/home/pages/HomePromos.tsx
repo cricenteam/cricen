@@ -12,7 +12,6 @@ import {
   BiRightArrowAlt,
 } from 'react-icons/bi';
 import useTranslation from 'next-translate/useTranslation';
-import { homeFetchPromos } from 'src/app/(home)/api';
 
 export default function HomePromos() {
   const { t, lang } = useTranslation('common');
@@ -23,7 +22,8 @@ export default function HomePromos() {
   const timerRef = useRef<any>(null);
 
   useEffect(() => {
-    homeFetchPromos()
+    fetch('/api/home/promos')
+      .then((res) => res.json())
       .then((data) => {
         if (data.success && Array.isArray(data.promos)) {
           setPromos(data.promos);

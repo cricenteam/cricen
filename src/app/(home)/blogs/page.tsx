@@ -5,7 +5,6 @@ import { BiSearch, BiBookOpen, BiRefresh, BiRightArrowAlt } from 'react-icons/bi
 import HomeBlogCard from 'src/component/marketing/home/cards/BlogCard';
 import LoadingScreen from 'src/component/common/LoadingScreen';
 import useTranslation from 'next-translate/useTranslation';
-import { homeFetchBlogs } from 'src/app/(home)/api';
 
 export default function BlogsPage() {
   const { t } = useTranslation('common');
@@ -18,7 +17,8 @@ export default function BlogsPage() {
     setLoading(true);
     setError('');
     try {
-      const data = await homeFetchBlogs();
+      const res = await fetch('/api/home/blogs');
+      const data = await res.json();
       if (data?.success && Array.isArray(data?.blogs)) {
         setBlogs(data.blogs);
       } else {
@@ -33,7 +33,8 @@ export default function BlogsPage() {
 
   useEffect(() => {
     let isMounted = true;
-    homeFetchBlogs()
+    fetch('/api/home/blogs')
+      .then((res: any) => res.json())
       .then((data: any) => {
         if (!isMounted) return;
         if (data?.success && Array.isArray(data?.blogs)) {

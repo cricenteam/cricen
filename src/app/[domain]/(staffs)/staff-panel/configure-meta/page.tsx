@@ -381,7 +381,7 @@ export default function ConfigureMetaPage() {
               <label className="block text-[11px] uppercase font-semibold text-fg-subtle tracking-wider mb-1">
                 {t("Callback URL")}</label>
               <div className="flex items-center gap-1.5">
-                <input type="text" readOnly value={webhookCallbackUrl || `https://${domain}/api/marketing/meta/webhook`} className="w-full text-[11px] font-mono px-3 py-2 rounded-xl border border-border bg-surface-hover text-fg-muted select-all"/>
+                <input type="text" readOnly value={webhookCallbackUrl || `https://${domain}/api/webhooks/meta`} className="w-full text-[11px] font-mono px-3 py-2 rounded-xl border border-border bg-surface-hover text-fg-muted select-all"/>
                 <button type="button" onClick={copyWebhookUrl} className="p-2.5 rounded-xl border border-border text-fg-muted hover:bg-surface-muted hover:bg-surface-hover cursor-pointer transition" title={t("Copy URL")}>
                   {copiedWebhook ? <FiCheck className="text-secondary"/> : <FiCopy />}
                 </button>

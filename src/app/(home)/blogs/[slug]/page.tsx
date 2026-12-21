@@ -6,7 +6,6 @@ import { BiArrowBack, BiCalendar, BiBookOpen, BiShareAlt, BiCheck, BiCategory } 
 import LoadingScreen from 'src/component/common/LoadingScreen';
 import { sanitizeHtml } from 'src/lib/security/sanitizeHtml';
 import useTranslation from 'next-translate/useTranslation';
-import { homeFetchBlogs } from 'src/app/(home)/api';
 
 function splitContentByImages(content: any, imageCount: any) {
   if (!content) return [];
@@ -70,7 +69,8 @@ export default function SingleBlogPage({ params }: any) {
       setLoading(true);
       setError('');
       try {
-        const data = await homeFetchBlogs(slug);
+        const res = await fetch(`/api/home/blogs?slug=${encodeURIComponent(slug)}`);
+        const data = await res.json();
         if (data?.success && data.blog) {
           setBlog(data.blog);
         } else {

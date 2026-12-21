@@ -6,7 +6,6 @@ import { BiStar, BiMessageSquareDetail, BiChevronLeft, BiChevronRight } from 're
 import { SITE_NAME } from 'src/lib/database/secret';
 import LoadingScreen from 'src/component/common/LoadingScreen';
 import useTranslation from 'next-translate/useTranslation';
-import { homeFetchReviews } from 'src/app/(home)/api';
 
 export default function PublicReviewsPage() {
   const { t } = useTranslation('common');
@@ -38,7 +37,8 @@ export default function PublicReviewsPage() {
     if (starFilter && starFilter !== 'ALL') {
       params.set('rating', starFilter);
     }
-    homeFetchReviews(params)
+    fetch(`/api/home/reviews?${params.toString()}`)
+      .then((res: any) => res.json())
       .then((data: any) => {
         if (!ignore && data?.success) {
           setReviews(data.reviews || []);

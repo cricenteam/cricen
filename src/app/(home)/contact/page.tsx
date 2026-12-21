@@ -7,7 +7,6 @@ import { SITE_ADDRESS, SITE_CONTACT, SITE_MAIL } from 'src/lib/database/secret';
 import { BiGlobe } from 'react-icons/bi';
 import { IoCall } from 'react-icons/io5';
 import useTranslation from 'next-translate/useTranslation';
-import { homeSubmitContact } from 'src/app/(home)/api';
 
 export default function ContactPage() {
   const { t } = useTranslation('common');
@@ -32,7 +31,13 @@ export default function ContactPage() {
     setSubmitting(true);
     setError(null);
     try {
-      const { ok, data } = await homeSubmitContact({ name, email, subject, message });
+      const res = await fetch('/api/home/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, subject, message }),
+      });
+      const ok = res.ok;
+      const data = await res.json();
       if (ok && data.success) {
         setSubmitted(true);
         setName('');

@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { BiSearch, BiVideo, BiRefresh, BiRightArrowAlt, BiPlayCircle, BiCalendar, BiLinkExternal } from 'react-icons/bi';
 import LoadingScreen from 'src/component/common/LoadingScreen';
 import useTranslation from 'next-translate/useTranslation';
-import { homeFetchTutorials } from 'src/app/(home)/api';
 
 function extractYoutubeId(url: any) {
   if (!url) return null;
@@ -25,7 +24,8 @@ export default function TutorialsPage() {
     setLoading(true);
     setError('');
     try {
-      const data = await homeFetchTutorials();
+      const res = await fetch('/api/home/tutorials');
+      const data = await res.json();
       if (data?.success && Array.isArray(data?.tutorials)) setTutorials(data.tutorials);
       else setError(data?.error ? t(data.error) : t('Failed to load video tutorials.'));
     } catch (err: any) {
@@ -37,7 +37,8 @@ export default function TutorialsPage() {
 
   useEffect(() => {
     let isMounted = true;
-    homeFetchTutorials()
+    fetch('/api/home/tutorials')
+      .then((res: any) => res.json())
       .then((data: any) => {
         if (!isMounted) return;
         if (data?.success && Array.isArray(data?.tutorials)) setTutorials(data.tutorials);

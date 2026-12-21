@@ -1,7 +1,6 @@
 'use client';
 import { useState } from 'react';
 import useTranslation from 'next-translate/useTranslation';
-import { homeSubscribeNewsletter } from 'src/app/(home)/api';
 
 export default function SubscribeForm({ source = 'HOME_FOOTER' }: any) {
   const { t } = useTranslation('common');
@@ -24,7 +23,13 @@ export default function SubscribeForm({ source = 'HOME_FOOTER' }: any) {
     setLoading(true);
     setStatus({ type: '', message: '' });
     try {
-      const { ok, data } = await homeSubscribeNewsletter(cleanEmail, source);
+      const res = await fetch('/api/home/subscribers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: cleanEmail, source }),
+      });
+      const ok = res.ok;
+      const data = await res.json();
       if (ok && data.success) {
         if (data.alreadySubscribed) {
           setStatus({

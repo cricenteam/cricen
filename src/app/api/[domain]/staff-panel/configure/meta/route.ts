@@ -52,7 +52,7 @@ export async function GET(request: any, context: any) {
         const host = request.headers.get('x-forwarded-host') || request.headers.get('host') || 'localhost:3000';
         const forwardedProto = request.headers.get('x-forwarded-proto');
         const protocol = forwardedProto ? forwardedProto.split(',')[0].trim() : (host.includes('localhost') || host.includes('127.0.0.1') ? 'http' : 'https');
-        const webhookCallbackUrl = `${protocol}://${host}/api/marketing/meta/webhook`;
+        const webhookCallbackUrl = `${protocol}://${host}/api/webhooks/meta`;
         if (result.rows.length === 0) {
             return NextResponse.json({
                 success: true,

@@ -4,17 +4,19 @@ import Link from 'next/link';
 import Review from '../cards/Review';
 import { BiChevronLeft, BiChevronRight } from 'react-icons/bi';
 import useTranslation from 'next-translate/useTranslation';
-import { homeFetchHomeReviews } from 'src/app/(home)/api';
 
 export default function Reviews() {
   const { t } = useTranslation('common');
   const [reviews, setReviews] = useState<any>([]);
   const [loading, setLoading] = useState<any>(true);
-  const scrollRef = useRef<any>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const dragStateRef = useRef({ active: false, startX: 0, startScrollLeft: 0, moved: false });
 
   useEffect(() => {
     let active = true;
-    homeFetchHomeReviews(12)
+    fetch('/api/home/reviews/home?limit=12')
+      .then((res: any) => res.json())
       .then((data: any) => {
         if (active && data?.success && Array.isArray(data.reviews)) {
           setReviews(data.reviews);
@@ -35,6 +37,33 @@ export default function Reviews() {
       const scrollAmount = direction === 'left' ? -380 : 380;
       scrollRef.current.scrollBy({ left: scrollAmount, behavior: 'smooth' });
     }
+  };
+
+  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!scrollRef.current) return;
+    dragStateRef.current = {
+      active: true,
+      startX: e.pageX,
+      startScrollLeft: scrollRef.current.scrollLeft,
+      moved: false,
+    };
+    setIsDragging(true);
+  };
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!dragStateRef.current.active || !scrollRef.current) return;
+    const dx = e.pageX - dragStateRef.current.startX;
+    if (Math.abs(dx) > 4) {
+      dragStateRef.current.moved = true;
+      e.preventDefault();
+    }
+    scrollRef.current.scrollLeft = dragStateRef.current.startScrollLeft - dx;
+  };
+
+  const stopDragging = () => {
+    if (!dragStateRef.current.active) return;
+    dragStateRef.current.active = false;
+    setIsDragging(false);
   };
 
   return (<section className="w-full py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-bg-subtle border-b border-border transition-colors">
@@ -59,9 +88,24 @@ export default function Reviews() {
         </div>)}
       </div>
 
-      {loading ? (<div className="w-full overflow-x-auto pb-2 flex flex-row gap-4 justify-start">
+      {loading ? (<div className="w-full overflow-x-auto pb-2 flex flex-row gap-4 justify-start [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
         {[1, 2, 3, 4].map((n: any) => (<div key={n} className="w-[320px] sm:w-[380px] h-[210px] bg-surface-muted border border-border rounded-xl animate-pulse shrink-0" />))}
-      </div>) : totalReviews > 0 ? (<div ref={scrollRef} className="w-full overflow-x-auto pb-2 flex flex-row gap-4 justify-start scroll-smooth">
+      </div>) : totalReviews > 0 ? (<div
+        ref={scrollRef}
+        onMouseDown={handleMouseDown}
+        onMouseMove={handleMouseMove}
+        onMouseUp={stopDragging}
+        onMouseLeave={stopDragging}
+        onClickCapture={(e) => {
+          if (dragStateRef.current.moved) {
+            e.preventDefault();
+            e.stopPropagation();
+            dragStateRef.current.moved = false;
+          }
+        }}
+        className={`w-full overflow-x-auto pb-2 flex flex-row gap-4 justify-start overscroll-x-contain touch-pan-x select-none scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden ${isDragging ? 'cursor-grabbing scroll-auto' : 'cursor-grab scroll-smooth'}`}
+        style={{ WebkitOverflowScrolling: 'touch' }}
+      >
         {reviews.map((r: any) => (<Review key={r.id} review={r} />))}
       </div>) : (<div className="py-8 text-center w-full">
         <p className="text-xs font-medium text-fg-muted">

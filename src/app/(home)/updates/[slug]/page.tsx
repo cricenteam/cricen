@@ -5,7 +5,6 @@ import { SITE_NAME } from 'src/lib/database/secret';
 import { BiArrowBack, BiCalendar, BiBell, BiCheckCircle, BiTag, BiListCheck } from 'react-icons/bi';
 import LoadingScreen from 'src/component/common/LoadingScreen';
 import useTranslation from 'next-translate/useTranslation';
-import { homeFetchUpdates } from 'src/app/(home)/api';
 
 export default function SingleUpdatePage({ params }: any) {
   const { t, lang } = useTranslation('common');
@@ -22,7 +21,8 @@ export default function SingleUpdatePage({ params }: any) {
       setLoading(true);
       setError('');
       try {
-        const data = await homeFetchUpdates(slug);
+        const res = await fetch(`/api/home/updates/${encodeURIComponent(slug)}`);
+        const data = await res.json();
         if (data?.success && data.update) {
           setUpdate(data.update);
           setRecentUpdates(data.recentUpdates || []);

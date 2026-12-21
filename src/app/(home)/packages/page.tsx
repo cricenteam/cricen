@@ -9,7 +9,6 @@ import LoadingScreen from 'src/component/common/LoadingScreen';
 import { Context } from 'src/component/helper/Context';
 import useTranslation from 'next-translate/useTranslation';
 import { getPackageMonthlyRate } from 'src/lib/paystation/currencies';
-import { homeFetchPackages, homeFetchSession, homeFetchWishlist, homeToggleWishlist } from 'src/app/(home)/api';
 
 export default function PackagesPage() {
   const { t } = useTranslation('common');
@@ -27,7 +26,8 @@ export default function PackagesPage() {
   const fetchPackages = async () => {
     try {
       setLoading(true);
-      const data = await homeFetchPackages();
+      const res = await fetch('/api/home/packages');
+      const data = await res.json();
       if (data.success && Array.isArray(data.packages)) {
         setPackages(data.packages.filter((p: any) => p.is_public !== false && p.is_active !== false));
       } else {
@@ -43,7 +43,8 @@ export default function PackagesPage() {
 
   const fetchWishlist = async () => {
     try {
-      const data = await homeFetchWishlist();
+      const res = await fetch('/api/home/wishlist');
+      const data = await res.json();
       if (data.success && Array.isArray(data.package_ids)) {
         setWishlistIds(data.package_ids);
       }
@@ -52,7 +53,8 @@ export default function PackagesPage() {
 
   useEffect(() => {
     fetchPackages();
-    homeFetchSession()
+    fetch('/api/home/session')
+      .then((res: any) => res.json())
       .then((data: any) => {
         if (data.success && data.creator) {
           setCreator(data.creator);
@@ -69,7 +71,12 @@ export default function PackagesPage() {
     }
     setWishlistLoadingId(Number(packageId));
     try {
-      const data = await homeToggleWishlist(Number(packageId), Number(creator.id));
+      const res = await fetch('/api/home/wishlist', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ packageId: Number(packageId), creatorId: Number(creator.id), action: 'toggle' }),
+      });
+      const data = await res.json();
       if (data.success) {
         setWishlistIds(data.isWishlisted ? [Number(packageId)] : []);
         setWishlistToast(data.message ? t(data.message) : (data.isWishlisted ? t('Package saved to wishlist!') : t('Removed from wishlist.')));

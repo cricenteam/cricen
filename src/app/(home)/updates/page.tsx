@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { BiSearch, BiBell, BiRefresh, BiRightArrowAlt, BiCalendar } from 'react-icons/bi';
 import LoadingScreen from 'src/component/common/LoadingScreen';
 import useTranslation from 'next-translate/useTranslation';
-import { homeFetchUpdates } from 'src/app/(home)/api';
 
 function stripHtml(html: any) {
   if (!html) return '';
@@ -22,7 +21,8 @@ export default function UpdatesPage() {
     setLoading(true);
     setError('');
     try {
-      const data = await homeFetchUpdates();
+      const res = await fetch('/api/home/updates');
+      const data = await res.json();
       if (data?.success && Array.isArray(data?.updates)) setUpdates(data.updates);
       else setError(data?.error ? t(data.error) : t('Failed to load platform updates.'));
     } catch (err: any) {
@@ -34,7 +34,8 @@ export default function UpdatesPage() {
 
   useEffect(() => {
     let isMounted = true;
-    homeFetchUpdates()
+    fetch('/api/home/updates')
+      .then((res: any) => res.json())
       .then((data: any) => {
         if (!isMounted) return;
         if (data?.success && Array.isArray(data?.updates)) setUpdates(data.updates);

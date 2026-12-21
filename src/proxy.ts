@@ -196,7 +196,6 @@ export function proxy(request: any) {
 
     if (pathname.startsWith('/api')) {
       if (
-        !pathname.startsWith('/api/marketing') &&
         !pathname.startsWith('/api/home') &&
         !pathname.startsWith('/api/developer') &&
         !pathname.startsWith('/api/creator') &&
@@ -323,7 +322,7 @@ export function proxy(request: any) {
   requestHeaders.set('x-domain', tenantDomain);
 
   if (pathname.startsWith('/api')) {
-    if (pathname.startsWith('/api/marketing') || pathname.startsWith('/api/auth') || pathname.startsWith('/api/payment') || pathname.startsWith('/api/seed')) {
+    if (pathname.startsWith('/api/webhooks') || pathname.startsWith('/api/home') || pathname.startsWith('/api/developer') || pathname.startsWith('/api/creator') || pathname.startsWith('/api/auth') || pathname.startsWith('/api/payment') || pathname.startsWith('/api/seed')) {
       return NextResponse.next({ request: { headers: requestHeaders } });
     }
 

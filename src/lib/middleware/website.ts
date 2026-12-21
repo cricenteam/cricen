@@ -89,7 +89,7 @@ export function handleWebsiteMiddleware(request: any): any {
   requestHeaders.set('x-domain', tenantDomain);
 
   if (pathname.startsWith('/api')) {
-    if (pathname.startsWith('/api/marketing') || pathname.startsWith('/api/auth')) {
+    if (pathname.startsWith('/api/webhooks') || pathname.startsWith('/api/home') || pathname.startsWith('/api/developer') || pathname.startsWith('/api/creator') || pathname.startsWith('/api/auth')) {
       return NextResponse.next({ request: { headers: requestHeaders } });
     }
 

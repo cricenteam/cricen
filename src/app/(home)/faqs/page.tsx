@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { BiSearch, BiHelpCircle, BiRefresh, BiChevronDown, BiRightArrowAlt, BiEnvelope } from 'react-icons/bi';
 import LoadingScreen from 'src/component/common/LoadingScreen';
 import useTranslation from 'next-translate/useTranslation';
-import { homeFetchFaqs } from 'src/app/(home)/api';
 
 export default function FaqsPage() {
   const { t } = useTranslation('common');
@@ -18,7 +17,8 @@ export default function FaqsPage() {
     setLoading(true);
     setError('');
     try {
-      const data = await homeFetchFaqs();
+      const res = await fetch('/api/home/faqs');
+      const data = await res.json();
       if (data?.success && Array.isArray(data?.faqs)) {
         setFaqs(data.faqs);
       } else {
@@ -33,7 +33,8 @@ export default function FaqsPage() {
 
   useEffect(() => {
     let isMounted = true;
-    homeFetchFaqs()
+    fetch('/api/home/faqs')
+      .then((res: any) => res.json())
       .then((data: any) => {
         if (!isMounted) return;
         if (data?.success && Array.isArray(data?.faqs)) setFaqs(data.faqs);

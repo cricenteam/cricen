@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { BiFile, BiSearch, BiTime, BiCheck, BiCheckShield, BiChevronDown, BiCopy, BiRefresh } from 'react-icons/bi';
 import LoadingScreen from 'src/component/common/LoadingScreen';
 import useTranslation from 'next-translate/useTranslation';
-import { homeFetchPolicies } from 'src/app/(home)/api';
 
 export default function PoliciesPage() {
   const { t, lang } = useTranslation('common');
@@ -17,7 +16,8 @@ export default function PoliciesPage() {
   const fetchPolicies = async () => {
     try {
       setLoading(true);
-      const data = await homeFetchPolicies();
+      const res = await fetch('/api/home/policies');
+      const data = await res.json();
       if (data?.success && Array.isArray(data.policies)) {
         setPolicies(data.policies);
       }
@@ -30,7 +30,8 @@ export default function PoliciesPage() {
 
   useEffect(() => {
     let active = true;
-    homeFetchPolicies()
+    fetch('/api/home/policies')
+      .then((res: any) => res.json())
       .then((data: any) => {
         if (!active) return;
         if (data?.success && Array.isArray(data.policies)) setPolicies(data.policies);
