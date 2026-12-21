@@ -774,6 +774,11 @@ export const adminNavData = [
         "path": "/notices"
     },
     {
+        "title": "Announcements",
+        "module": "announcements",
+        "path": "/announcements"
+    },
+    {
         "title": "Clubs",
         "module": "clubs",
         "children": [
@@ -930,6 +935,11 @@ export const adminNavData = [
                 "title": "Hub",
                 "module": "website-builder",
                 "path": "/institutional"
+            },
+            {
+                "title": "Theme & Page Builder",
+                "module": "website-builder",
+                "path": "/page-builder"
             }
         ]
     },
@@ -1229,6 +1239,11 @@ export const adminNavData = [
                         "title": "Payment Gateways",
                         "module": "configure-payments",
                         "path": "/configure-payments"
+                    },
+                    {
+                        "title": "Transaction Fee",
+                        "module": "fees",
+                        "path": "/transaction-fee"
                     }
                 ]
             },

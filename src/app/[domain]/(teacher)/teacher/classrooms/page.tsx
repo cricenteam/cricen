@@ -111,13 +111,13 @@ export default function TeacherClassroomsPage() {
 
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="relative w-full sm:w-60">
-            <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-subtle text-xs" />
+            <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-subtle text-xs pointer-events-none" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t("Filter subject or classroom...")}
-              className="input-style pl-8 pr-3 py-2 text-xs"
+              className="input-style pl-9 pr-3 py-2 text-xs"
             />
           </div>
           {creatableSubjects.length > 0 && (

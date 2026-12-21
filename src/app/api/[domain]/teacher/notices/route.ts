@@ -28,7 +28,7 @@ export async function GET(request: any, context: any) {
 
     const teacherId = session.id || session.teacherId || session.teacher?.id;
     const teaRes = await queryDb(
-      `SELECT id, department_id, is_active FROM website_teachers WHERE id = $1 AND website_id = $2 LIMIT 1`,
+      `SELECT id, is_active FROM website_teachers WHERE id = $1 AND website_id = $2 LIMIT 1`,
       [teacherId, website.id]
     );
     if (teaRes.rows.length === 0 || !teaRes.rows[0].is_active) {

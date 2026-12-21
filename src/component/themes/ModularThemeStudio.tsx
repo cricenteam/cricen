@@ -136,7 +136,7 @@ export default function ModularThemeStudio({
                 setMetaCategory(th.category || 'Academic');
                 setMetaDescription(th.description || '');
                 setMetaStatus(th.status || (th.is_published ? 'published' : 'draft'));
-                const img = th.cover_image || th.image || th.preview_image || '';
+                const img = th.cover_image || th.image || '';
                 const imgId = th.cover_image_id || th.image_id || '';
                 setMetaImage(img);
                 setMetaImageId(imgId);
@@ -177,7 +177,7 @@ export default function ModularThemeStudio({
             setMetaCategory(themeMeta.category || 'Academic');
             setMetaDescription(themeMeta.description || '');
             setMetaStatus(themeMeta.status || (themeMeta.is_published ? 'published' : 'draft'));
-            const img = themeMeta.cover_image || themeMeta.image || themeMeta.preview_image || '';
+            const img = themeMeta.cover_image || themeMeta.image || '';
             const imgId = themeMeta.cover_image_id || themeMeta.image_id || '';
             setMetaImage(img);
             setMetaImageId(imgId);
@@ -246,7 +246,6 @@ export default function ModularThemeStudio({
                     is_published: finalStatus === 'published',
                     image: metaImage || null,
                     image_id: metaImageId || null,
-                    preview_image: metaImage || null,
                     design_tokens: nextTokens,
                 }),
             });

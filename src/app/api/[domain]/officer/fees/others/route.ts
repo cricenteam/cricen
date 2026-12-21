@@ -125,6 +125,18 @@ export async function POST(request: any, context: any) {
       if (!title || amount === undefined || Number(amount) < 0) {
         return NextResponse.json({ success: false, error: 'Title and non-negative amount are required.' }, { status: 400 });
       }
+      if (class_id) {
+        const clsCheck = await queryDb(`SELECT id FROM website_classes WHERE id = $1 AND website_id = $2 LIMIT 1`, [Number(class_id), websiteId]);
+        if (clsCheck.rows.length === 0) {
+          return NextResponse.json({ success: false, error: 'Selected class not found for this institution.' }, { status: 404 });
+        }
+      }
+      if (session_id) {
+        const sesCheck = await queryDb(`SELECT id FROM website_sessions WHERE id = $1 AND website_id = $2 LIMIT 1`, [Number(session_id), websiteId]);
+        if (sesCheck.rows.length === 0) {
+          return NextResponse.json({ success: false, error: 'Selected session not found for this institution.' }, { status: 404 });
+        }
+      }
       const res = await queryDb(
         `INSERT INTO website_other_fees (
            website_id, title, fee_category, class_id, session_id, amount, late_fee, currency, due_date, description,

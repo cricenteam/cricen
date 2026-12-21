@@ -126,7 +126,11 @@ export async function GET(request: any, context: any) {
          LEFT JOIN website_classes cl ON cl.id = s.class_id
          LEFT JOIN website_sessions ses ON ses.id = s.session_id
          WHERE s.website_id = $1
-           AND LOWER(COALESCE(s.status, 'active')) NOT IN ('suspended', 'expelled', 'rejected', 'dropped', 'inactive')
+           AND COALESCE(i.is_active, TRUE) = TRUE
+           AND NOT EXISTS (
+             SELECT 1 FROM website_student_exits wse
+             WHERE wse.student_id = s.id AND wse.website_id = s.website_id
+           )
          ORDER BY name ASC LIMIT 120`,
         [website.id]
       ),

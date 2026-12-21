@@ -305,6 +305,11 @@ export async function activateZeroBalancePackageOrder({
         }
 
         let subscription: any = null;
+        const smsPerMonth = limitsSnapshot.is_sms_allowed ? limitsSnapshot.monthly_sms_limit : 0;
+        const emailPerMonth = limitsSnapshot.monthly_mail_limit;
+        const nextReset = new Date(now.getTime());
+        nextReset.setMonth(nextReset.getMonth() + 1);
+
         if (!trialPkg && subscriptionId) {
             const subRes = await txQuery(
                 `SELECT * FROM subscriptions WHERE id = $1 AND creator_id = $2 FOR UPDATE`,
@@ -321,32 +326,54 @@ export async function activateZeroBalancePackageOrder({
                      SET package_id = $1,
                          purchase_id = $2,
                          payment_id = $3,
+                         subscription_id = COALESCE(subscription_id, 'SUB-' || id::text),
                          package_name_snapshot = $7,
                          price_paid = 0.00,
                          currency = 'BDT',
                          limits_snapshot = $8::jsonb,
+                         sms_credits_per_month = $9,
+                         sms_credits_used = 0,
+                         email_credits_per_month = $10,
+                         email_credits_used = 0,
+                         credits_reset_at = $11,
                          status = 'active',
                          billing_cycle = $4,
                          is_trial = FALSE,
+                         current_period_start = $12,
                          current_period_end = $5,
                          cancel_at_period_end = FALSE,
                          updated_at = CURRENT_TIMESTAMP
                      WHERE id = $6
                      RETURNING *`,
-                    [packageId, purchase.id, payment.id, resolvedCycle, newEnd, existingSub.id, pkg.name, limitsSnapshotJson]
+                    [
+                        packageId,
+                        purchase.id,
+                        payment.id,
+                        resolvedCycle,
+                        newEnd,
+                        existingSub.id,
+                        pkg.name,
+                        limitsSnapshotJson,
+                        smsPerMonth,
+                        emailPerMonth,
+                        nextReset,
+                        now,
+                    ]
                 );
                 subscription = upd.rows[0];
             }
         }
 
         if (!subscription) {
+            const subRef = `SUB-${creatorId}-${Date.now().toString(36).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`;
             const insSub = await txQuery(
                 `INSERT INTO subscriptions (
-                    creator_id, package_id, website_id, purchase_id, payment_id,
+                    subscription_id, creator_id, package_id, website_id, purchase_id, payment_id,
                     package_name_snapshot, price_paid, currency, limits_snapshot,
+                    sms_credits_per_month, sms_credits_used, email_credits_per_month, email_credits_used, credits_reset_at,
                     status, billing_cycle, is_trial,
                     current_period_start, current_period_end, cancel_at_period_end
-                 ) VALUES ($1, $2, $3, $4, $5, $10, 0.00, 'BDT', $11::jsonb, 'active', $6, $7, $8, $9, FALSE)
+                 ) VALUES ($12, $1, $2, $3, $4, $5, $10, 0.00, 'BDT', $11::jsonb, $13, 0, $14, 0, $15, 'active', $6, $7, $8, $9, FALSE)
                  RETURNING *`,
                 [
                     creatorId,
@@ -360,6 +387,10 @@ export async function activateZeroBalancePackageOrder({
                     periodEnd,
                     pkg.name,
                     limitsSnapshotJson,
+                    subRef,
+                    smsPerMonth,
+                    emailPerMonth,
+                    nextReset,
                 ]
             );
             subscription = insSub.rows[0];
@@ -369,11 +400,12 @@ export async function activateZeroBalancePackageOrder({
             await txQuery(
                 `UPDATE websites
                  SET subscription_id = $1,
-                     status = CASE WHEN status IN ('maintenance', 'suspended', 'pending_payment') THEN 'active' ELSE status END,
-                     is_active = TRUE,
+                     subscription_expires_at = $4,
+                     status = CASE WHEN status IN ('inactive', 'suspended', 'expired') THEN 'active' ELSE status END,
+                     is_maintenance_mode = CASE WHEN status IN ('inactive', 'suspended', 'expired') THEN FALSE ELSE is_maintenance_mode END,
                      updated_at = CURRENT_TIMESTAMP
                  WHERE id = $2 AND creator_id = $3`,
-                [subscription.id, websiteId, creatorId]
+                [subscription.id, websiteId, creatorId, periodEnd]
             );
         }
 

@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
-import { getTeacherSession, requireTeacher } from 'src/lib/middleware/teacher';
+import { getTeacherSession, requireTeacher, comparePassword, hashPassword } from 'src/lib/middleware/teacher';
 import { getAcademicHeadScope } from 'src/lib/academic/academicHeadScope';
+import { uploadImage, deleteImage, validateProfilePhotoInput, PROFILE_PHOTO_TRANSFORMATION } from 'src/lib/database/cloudinary';
 export async function GET(request: any, context: any) {
     try {
         const website = await resolveWebsiteFromRequest(request, context);
@@ -13,10 +14,10 @@ export async function GET(request: any, context: any) {
         if (!session || !session.id) {
             return NextResponse.json({ success: false, error: 'Teacher authentication required.' }, { status: 401 });
         }
-        const teacherRes = await queryDb(`SELECT wt.id, wt.website_id, wt.designation_id, wt.name, wt.email, wt.number,
-              wt.emergency_contact, wt.gender, wt.blood_group, wt.date_of_birth, wt.religion,
+        const teacherRes = await queryDb(`SELECT wt.id, wt.website_id, wt.designation_id, wt.name, wt.username, wt.email, wt.number,
+              COALESCE(wt.phone, wt.number) AS phone, wt.emergency_contact, wt.gender, wt.blood_group, wt.date_of_birth, wt.religion,
               wt.address, wt.permanent_address, wt.joining_date, wt.salary, wt.photo_url,
-              wt.photo_id, wt.is_active, wt.is_registered, wt.created_at, wt.updated_at,
+              wt.photo_url AS image, wt.photo_id, wt.is_active, wt.is_registered, wt.is_two_factor_enabled, wt.created_at, wt.updated_at,
               wd.title AS designation_title, wd.display_order AS designation_order,
               (
                 SELECT dept.name
@@ -34,7 +35,7 @@ export async function GET(request: any, context: any) {
             return NextResponse.json({ success: false, error: 'Teacher profile not found.' }, { status: 404 });
         }
         const teacher = teacherRes.rows[0];
-        const [statsRes, qualRes, acadRes, headScope] = await Promise.all([
+        const [statsRes, qualRes, expRes, acadRes, headScope] = await Promise.all([
             queryDb(`SELECT 
            (SELECT COUNT(*)::int FROM website_teacher_academics WHERE website_id = $1 AND teacher_id = $2 AND subject_id IS NOT NULL) AS subjects_count,
            (SELECT COUNT(*)::int FROM website_routines wr
@@ -59,10 +60,14 @@ export async function GET(request: any, context: any) {
               )
             )) AS periods_count,
            (SELECT COUNT(*)::int FROM website_teacher_attendance WHERE website_id = $1 AND teacher_id = $2 AND status = 'present') AS days_present`, [website.id, teacher.id]),
-            queryDb(`SELECT id, degree, institute, board, passing_year, result, certificate_url
+            queryDb(`SELECT id, degree, institute, institute AS institution, board, passing_year, result, certificate_url
          FROM website_teacher_qualifications
          WHERE website_id = $1 AND teacher_id = $2
          ORDER BY passing_year DESC NULLS LAST`, [website.id, teacher.id]),
+            queryDb(`SELECT id, title, organization, start_date, end_date, is_current, description
+         FROM website_teacher_experiences
+         WHERE website_id = $1 AND teacher_id = $2
+         ORDER BY is_current DESC, start_date DESC NULLS LAST, id DESC`, [website.id, teacher.id]).catch(() => ({ rows: [] })),
             queryDb(`SELECT wta.*, wd.name AS department_name, wses.name AS session_name, wc.name AS class_name, wsec.name AS section_name, ws.name AS subject_name, ws.code AS subject_code
          FROM website_teacher_academics wta
          LEFT JOIN website_departments wd ON wd.id = wta.department_id
@@ -76,6 +81,7 @@ export async function GET(request: any, context: any) {
         ]);
         const stats = statsRes.rows[0] || {};
         teacher.qualifications = qualRes.rows || [];
+        teacher.experiences = expRes.rows || [];
         teacher.academics = acadRes.rows || [];
         teacher.stats = stats;
         teacher.designation = teacher.designation_title || 'Faculty Member';
@@ -115,35 +121,95 @@ export async function PUT(request: any, context: any) {
         }
         const teacherId = auth.teacher.id;
         const body = await request.json().catch(() => ({}));
-        const { name, number, emergency_contact, blood_group, religion, address, permanent_address, photo_url, photo_id, } = body;
+        const {
+            name,
+            number,
+            emergency_contact,
+            blood_group,
+            gender,
+            date_of_birth,
+            religion,
+            address,
+            permanent_address,
+            image,
+            current_password,
+            new_password,
+            is_two_factor_enabled,
+        } = body;
+
+        if (current_password !== undefined || new_password !== undefined) {
+            if (!current_password || !new_password || String(new_password).length < 6) {
+                return NextResponse.json({ success: false, error: 'Valid current password and new password (min 6 chars) are required.' }, { status: 400 });
+            }
+            const curRes = await queryDb(`SELECT password FROM website_teachers WHERE id = $1 AND website_id = $2 LIMIT 1`, [teacherId, website.id]);
+            const ok = curRes.rows[0] && (await comparePassword(String(current_password), String(curRes.rows[0].password || '')));
+            if (!ok) {
+                return NextResponse.json({ success: false, error: 'Current password is incorrect.' }, { status: 400 });
+            }
+            const nextHash = await hashPassword(String(new_password));
+            await queryDb(`UPDATE website_teachers SET password = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2 AND website_id = $3`, [nextHash, teacherId, website.id]);
+        }
+
+        let uploadedPhotoUrl: string | null = null;
+        let uploadedPhotoId: string | null = null;
+        if (typeof image === 'string' && image.startsWith('data:')) {
+            const check = validateProfilePhotoInput(image);
+            if (!check.valid) {
+                return NextResponse.json({ success: false, error: check.error || 'Invalid image.' }, { status: 400 });
+            }
+            const prevRes = await queryDb(`SELECT photo_id FROM website_teachers WHERE id = $1 AND website_id = $2 LIMIT 1`, [teacherId, website.id]);
+            if (prevRes.rows[0]?.photo_id) {
+                await deleteImage(prevRes.rows[0].photo_id).catch(() => {});
+            }
+            const up = await uploadImage(image, `school/${website.id}/teachers`, { transformation: PROFILE_PHOTO_TRANSFORMATION });
+            uploadedPhotoUrl = up?.secure_url || up?.url || null;
+            uploadedPhotoId = up?.publicId || null;
+        }
+
+        const cleanGender = gender ? String(gender).trim().toLowerCase() : null;
+        const normalizedGender = cleanGender && ['male', 'female', 'other'].includes(cleanGender) ? cleanGender : null;
+
         const updateRes = await queryDb(`UPDATE website_teachers
        SET name = COALESCE($1, name),
            number = COALESCE($2, number),
+           phone = COALESCE($2, phone),
            emergency_contact = COALESCE($3, emergency_contact),
            blood_group = COALESCE($4, blood_group),
-           religion = COALESCE($5, religion),
-           address = COALESCE($6, address),
-           permanent_address = COALESCE($7, permanent_address),
-           photo_url = COALESCE($8, photo_url),
-           photo_id = COALESCE($9, photo_id),
+           gender = COALESCE($5, gender),
+           date_of_birth = COALESCE($6::date, date_of_birth),
+           religion = COALESCE($7, religion),
+           address = COALESCE($8, address),
+           permanent_address = COALESCE($9, permanent_address),
+           photo_url = COALESCE($10, photo_url),
+           photo_id = COALESCE($11, photo_id),
+           is_two_factor_enabled = COALESCE($12, is_two_factor_enabled),
            updated_at = CURRENT_TIMESTAMP
-       WHERE id = $10 AND website_id = $11
-       RETURNING id, name, email, number, address, photo_url`, [
+       WHERE id = $13 AND website_id = $14
+       RETURNING id, website_id, designation_id, name, username, email, number, phone,
+                 emergency_contact, gender, blood_group, date_of_birth, religion,
+                 address, permanent_address, joining_date, salary, photo_url, photo_url AS image,
+                 photo_id, is_active, is_registered, is_two_factor_enabled`, [
             name?.trim() || null,
             number?.trim() || null,
             emergency_contact?.trim() || null,
             blood_group?.trim() || null,
+            normalizedGender,
+            date_of_birth ? String(date_of_birth).trim() : null,
             religion?.trim() || null,
             address?.trim() || null,
             permanent_address?.trim() || null,
-            photo_url?.trim() || null,
-            photo_id?.trim() || null,
+            uploadedPhotoUrl,
+            uploadedPhotoId,
+            is_two_factor_enabled !== undefined ? Boolean(is_two_factor_enabled) : null,
             teacherId,
             website.id,
         ]);
+        const updated = updateRes.rows[0];
         return NextResponse.json({
             success: true,
-            teacher: updateRes.rows[0],
+            teacher: updated,
+            payload: { teacher: updated },
+            paylod: { teacher: updated },
             message: 'Profile updated successfully.',
         });
     }

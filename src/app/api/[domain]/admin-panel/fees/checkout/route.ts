@@ -123,7 +123,8 @@ export async function POST(request: any, context: any) {
             invoiceRef: invoice_ref,
             studentId: scopedStudentId,
             payer,
-            returnUrl: return_url || ''
+            returnUrl: return_url || '',
+            applyTransactionFee: !isPrivilegeActor,
         });
         return NextResponse.json({
             success: true,
@@ -154,6 +155,14 @@ export async function GET(request: any, context: any) {
         const website = await resolveWebsiteFromRequest(request, context);
         if (!website) {
             return NextResponse.json({ success: false, error: 'Educational institution portal not found.' }, { status: 404 });
+        }
+        const [admin, officer, creator] = await Promise.all([
+            getAdminSession(request).catch(() => null),
+            getOfficerSession(request).catch(() => null),
+            getCreatorSession(request).catch(() => null),
+        ]);
+        if (!admin && !officer && !creator) {
+            return NextResponse.json({ success: false, error: 'Unauthorized: Admin, officer, or creator access required.' }, { status: 401 });
         }
         if (website.is_payment_gateway_allowed === false) {
             return NextResponse.json({

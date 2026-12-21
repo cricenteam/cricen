@@ -145,7 +145,11 @@ export async function GET(request: any, context: any) {
          LEFT JOIN website_classes cls ON cls.id = stu.class_id
          LEFT JOIN website_sessions ses ON ses.id = stu.session_id
          WHERE stu.website_id = $1
-           AND LOWER(COALESCE(stu.status, 'active')) NOT IN ('suspended', 'expelled', 'rejected', 'dropped', 'inactive')
+           AND COALESCE(info.is_active, TRUE) = TRUE
+           AND NOT EXISTS (
+             SELECT 1 FROM website_student_exits wse
+             WHERE wse.student_id = stu.id AND wse.website_id = stu.website_id
+           )
            AND NOT EXISTS (
              SELECT 1 FROM website_hall_seat_allocations a
              WHERE a.website_id = stu.website_id AND a.student_id = stu.id AND a.status = 'active'

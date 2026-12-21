@@ -1,8 +1,27 @@
 import { NextResponse } from 'next/server';
 import { listPublicShowcaseThemes } from 'src/lib/themes/themeService';
+import { resolveWebsiteFromRequest } from 'src/lib/middleware/websiteResolver';
+import { getAdminSession } from 'src/lib/middleware/admin';
 
-export async function GET(request: any) {
+export async function GET(request: any, context: any) {
     try {
+        const website = await resolveWebsiteFromRequest(request, context);
+        if (!website) {
+            return NextResponse.json({ success: false, error: 'Educational institution portal not found.' }, { status: 404 });
+        }
+        const adminSession = await getAdminSession(request);
+        if (!adminSession) {
+            return NextResponse.json({ success: false, error: 'Unauthorized: Admin access required.' }, { status: 401 });
+        }
+        const adminWebsiteId =
+            adminSession?.website_id ||
+            adminSession?.websiteId ||
+            adminSession?.admin?.websiteId ||
+            adminSession?.admin?.website_id;
+        if (adminWebsiteId && String(adminWebsiteId) !== String(website.id)) {
+            return NextResponse.json({ success: false, error: 'Forbidden: Cross-tenant access denied.' }, { status: 403 });
+        }
+
         const { searchParams } = new URL(request.url);
         const search = (searchParams.get('search') || '').trim().toLowerCase();
         const category = (searchParams.get('category') || '').trim().toLowerCase();

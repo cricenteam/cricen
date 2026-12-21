@@ -55,7 +55,8 @@ export async function POST(request: any) {
     }
 
     const packageId = rawPackageId ? Number(rawPackageId) : null;
-    const websiteId = rawWebsiteId ? Number(rawWebsiteId) : null;
+    const targetSubId = subscriptionId ? Number(subscriptionId) : null;
+    let websiteId = rawWebsiteId ? Number(rawWebsiteId) : null;
     const normalizedAddonReq: { addonPackageId: number; quantity: number }[] = Array.isArray(rawAddonItems)
       ? rawAddonItems
           .map((it: any) => ({
@@ -71,6 +72,22 @@ export async function POST(request: any) {
 
     const psConfig = getPaystationConfig();
 
+    if (targetSubId) {
+      const subCheck = await queryDb(
+        `SELECT s.id, COALESCE(s.website_id, (SELECT w.id FROM websites w WHERE w.subscription_id = s.id ORDER BY w.id DESC LIMIT 1)) AS resolved_website_id
+         FROM subscriptions s WHERE s.id = $1 AND s.creator_id = $2 LIMIT 1`,
+        [targetSubId, creatorId]
+      );
+      if (subCheck.rows.length === 0) {
+        return NextResponse.json({ error: 'Selected subscription was not found on your creator account.' }, { status: 404 });
+      }
+      if (!websiteId && subCheck.rows[0].resolved_website_id) {
+        websiteId = Number(subCheck.rows[0].resolved_website_id);
+      }
+    } else if (!packageId && normalizedAddonReq.length > 0) {
+      return NextResponse.json({ error: 'subscriptionId is required when purchasing standalone add-ons.' }, { status: 400 });
+    }
+
     if (websiteId) {
       const siteCheck = await queryDb(
         `SELECT id FROM websites WHERE id = $1 AND creator_id = $2 LIMIT 1`,
@@ -79,8 +96,6 @@ export async function POST(request: any) {
       if (siteCheck.rows.length === 0) {
         return NextResponse.json({ error: 'Selected website was not found on your creator account.' }, { status: 404 });
       }
-    } else if (!packageId && normalizedAddonReq.length > 0) {
-      return NextResponse.json({ error: 'websiteId is required when purchasing standalone add-ons.' }, { status: 400 });
     }
 
     let pkg: any = null;

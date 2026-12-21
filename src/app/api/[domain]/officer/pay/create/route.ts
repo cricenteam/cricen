@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import pool from '@/lib/database/db';
-import { resolveWebsiteFromRequest } from '@/lib/middleware/creator';
+import { resolveWebsiteFromRequest, getCreatorSession } from '@/lib/middleware/creator';
+import { getAdminSession } from '@/lib/middleware/admin';
+import { getOfficerSession } from '@/lib/middleware/officer';
 import { initiatePayment } from '@/lib/tenant-gateways/dispatcher';
 
 export const dynamic = 'force-dynamic';
@@ -188,6 +190,15 @@ export async function POST(request: any, context: any) {
     if (!website) {
       return NextResponse.json({ success: false, error: 'Institution not found.' }, { status: 404 });
     }
+    const [officerSession, adminSession, creatorSession] = await Promise.all([
+      getOfficerSession(request).catch(() => null),
+      getAdminSession(request).catch(() => null),
+      getCreatorSession(request).catch(() => null),
+    ]);
+    const isCreatorOwner = creatorSession && (String(creatorSession.id || creatorSession.creator?.id) === String(website.creator_id) || creatorSession.isDeveloper);
+    if (!officerSession && !adminSession && !isCreatorOwner) {
+      return NextResponse.json({ success: false, error: 'Unauthorized: Officer or Admin access required.' }, { status: 401 });
+    }
     if (website.is_payment_gateway_allowed === false) {
       return NextResponse.json(
         {
@@ -260,7 +271,8 @@ export async function POST(request: any, context: any) {
       hostelId: hostelId ? Number(hostelId) : null,
       preferredGateway: preferredGateway || gateway || null,
       gatewayAccountId: gatewayAccountId ? Number(gatewayAccountId) : null,
-      isPublicCheckout: true,
+      isPublicCheckout: false,
+      applyTransactionFee: false,
       callbackUrl: callbackUrl || defaultCallback,
       cancelUrl: cancelUrl || defaultCallback,
       clientIp,

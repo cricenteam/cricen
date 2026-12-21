@@ -15,7 +15,6 @@ export interface ThemeSwitcherTheme {
   description?: string;
   cover_image?: string | null;
   image?: string | null;
-  preview_image?: string | null;
   is_default?: boolean;
   is_featured?: boolean;
   is_active?: boolean;
@@ -253,7 +252,7 @@ export default function ThemeSwitcher({
                 Boolean(ct.is_active && Number(ct.website_id) === Number(websiteId));
               const pCol = ct.design_tokens?.primaryColor || 'var(--primary)';
               const sCol = ct.design_tokens?.secondaryColor || 'var(--secondary-dark)';
-              const safeThumb = ct.cover_image || ct.image || ct.preview_image;
+              const safeThumb = ct.cover_image || ct.image;
               const thumbSrc = safeThumb
                 ? sanitizeSafeUrl(safeThumb, '', { allowDataImage: true })
                 : '';
@@ -359,7 +358,7 @@ export default function ThemeSwitcher({
             const pCol = pt.design_tokens?.primaryColor || 'var(--primary)';
             const sCol = pt.design_tokens?.secondaryColor || 'var(--secondary-dark)';
             const aCol = pt.design_tokens?.accentColor || 'var(--secondary)';
-            const rawThumb = pt.cover_image || pt.image || pt.preview_image;
+            const rawThumb = pt.cover_image || pt.image;
             const thumbSrc = rawThumb
               ? sanitizeSafeUrl(rawThumb, '', { allowDataImage: true })
               : '';

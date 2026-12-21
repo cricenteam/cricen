@@ -39,7 +39,7 @@ export default function PaymentExamUnpaidPage() {
             const qParams = new URLSearchParams({
                 page: page.toString(),
                 limit: '10',
-                payment_status: 'pending'
+                payment_status: 'unpaid_all'
             });
             if (searchTerm)
                 qParams.append('search', searchTerm as any);

@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: any) {
     if (!theme) {
         return { title: `Theme Not Found | ${SITE_NAME}` };
     }
-    const rawImage = theme.cover_image || theme.preview_image || '';
+    const rawImage = theme.cover_image || '';
     const ogImage = rawImage ? sanitizeSafeUrl(rawImage, '', { allowDataImage: false }) : '';
     const description =
         theme.description ||

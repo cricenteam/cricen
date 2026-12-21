@@ -162,7 +162,6 @@ export default function DeveloperThemesPage() {
                     starterKey,
                     image: newImage,
                     image_id: newImageId,
-                    preview_image: newImage,
                 }),
             });
             const json = await res.json();
@@ -190,7 +189,7 @@ export default function DeveloperThemesPage() {
         setEditStatus(theme.status || (theme.is_published ? 'published' : 'draft'));
         setEditIsActive(theme.is_active !== false);
         setEditIsFeatured(Boolean(theme.is_featured));
-        const img = theme.cover_image || theme.image || theme.preview_image || '';
+        const img = theme.cover_image || theme.image || '';
         const imgId = theme.cover_image_id || theme.image_id || '';
         setEditImage(img);
         setEditImageId(imgId);
@@ -268,7 +267,6 @@ export default function DeveloperThemesPage() {
                     is_featured: editIsFeatured,
                     image: editImage || null,
                     image_id: editImageId || null,
-                    preview_image: editImage || null,
                 }),
             });
             const json = await res.json();
@@ -565,10 +563,10 @@ export default function DeveloperThemesPage() {
                                         className="relative h-36 rounded-lg overflow-hidden border border-border p-3 flex flex-col justify-between text-light"
                                         style={{ background: `linear-gradient(135deg, ${tokens.primaryColor || '#A6192E'}, ${tokens.secondaryColor || '#279989'})` }}
                                     >
-                                        {(t.image || t.preview_image) && (
+                                        {(t.cover_image || t.image) && (
                                             <>
                                                 <img
-                                                    src={t.image || t.preview_image}
+                                                    src={t.cover_image || t.image}
                                                     alt={t.name}
                                                     className="absolute inset-0 w-full h-full object-cover"
                                                 />
@@ -591,7 +589,7 @@ export default function DeveloperThemesPage() {
                                         </div>
                                         <div className="relative z-10 flex items-center justify-between gap-2">
                                             <div className="font-semibold text-sm truncate text-light">{t.name}</div>
-                                            {!(t.image || t.preview_image) && (
+                                            {!(t.cover_image || t.image) && (
                                                 <FiImage className="w-3.5 h-3.5 text-light/70 shrink-0" title={__t("No cover image")} />
                                             )}
                                         </div>

@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server';
-import { queryDb } from 'src/lib/database/db';
+import { queryDb, withTransaction } from 'src/lib/database/db';
 import { hasModulePermission } from 'src/lib/middleware/developer';
 import { ALL_SUBSCRIPTION_STATUSES, ensureLifecycleSynced, enforceSubscriptionMaintenanceForWebsite, scheduleWebsiteDeletion, cancelWebsiteDeletion } from 'src/lib/database/websiteLifecycle';
 import { invalidateWebsiteCache } from 'src/lib/middleware/websiteResolver';
 import { ensureWebsiteCustomThemeExtracted } from 'src/lib/themes/themeService';
 import { normalizeLocale } from 'src/lib/i18n/dictionaries';
+import { notifyCreator } from 'src/lib/notifications/service';
 async function fetchFullWebsite(websiteId: any) {
     const res = await queryDb(`SELECT w.*,
             (CASE WHEN w.status = 'active' AND NOT COALESCE(w.is_maintenance_mode, FALSE) THEN true ELSE false END) AS is_published,
@@ -258,58 +259,126 @@ export async function PUT(request: any, { params }: any) {
         }
         if (rawData.website_information) {
             const wi = rawData.website_information;
-            const validStatuses = ['pending', 'approved', 'rejected'];
+            const validStatuses = ['pending', 'approved', 'rejected', 'suspended'];
             const vStatus = validStatuses.includes(String(wi.verification_status).toLowerCase())
                 ? String(wi.verification_status).toLowerCase()
                 : 'pending';
-            await queryDb(`INSERT INTO website_information (
-          website_id, creator_nid, creator_nid_url,
-          creator_nid_front_image, creator_nid_front_image_id,
-          creator_nid_back_image, creator_nid_back_image_id,
-          eiin_certificate, eiin_certificate_url,
-          eiin_certificate_image, eiin_certificate_image_id,
-          ugc_certificate, ugc_certificate_id,
-          additional_certificate, additional_certificate_id,
-          address, other_details, verification_status
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17::jsonb, $18)
-        ON CONFLICT (website_id) DO UPDATE SET
-          creator_nid = COALESCE(EXCLUDED.creator_nid, website_information.creator_nid),
-          creator_nid_url = COALESCE(EXCLUDED.creator_nid_url, website_information.creator_nid_url),
-          creator_nid_front_image = COALESCE(EXCLUDED.creator_nid_front_image, website_information.creator_nid_front_image),
-          creator_nid_front_image_id = COALESCE(EXCLUDED.creator_nid_front_image_id, website_information.creator_nid_front_image_id),
-          creator_nid_back_image = COALESCE(EXCLUDED.creator_nid_back_image, website_information.creator_nid_back_image),
-          creator_nid_back_image_id = COALESCE(EXCLUDED.creator_nid_back_image_id, website_information.creator_nid_back_image_id),
-          eiin_certificate = COALESCE(EXCLUDED.eiin_certificate, website_information.eiin_certificate),
-          eiin_certificate_url = COALESCE(EXCLUDED.eiin_certificate_url, website_information.eiin_certificate_url),
-          eiin_certificate_image = COALESCE(EXCLUDED.eiin_certificate_image, website_information.eiin_certificate_image),
-          eiin_certificate_image_id = COALESCE(EXCLUDED.eiin_certificate_image_id, website_information.eiin_certificate_image_id),
-          ugc_certificate = COALESCE(EXCLUDED.ugc_certificate, website_information.ugc_certificate),
-          ugc_certificate_id = COALESCE(EXCLUDED.ugc_certificate_id, website_information.ugc_certificate_id),
-          additional_certificate = COALESCE(EXCLUDED.additional_certificate, website_information.additional_certificate),
-          additional_certificate_id = COALESCE(EXCLUDED.additional_certificate_id, website_information.additional_certificate_id),
-          address = COALESCE(EXCLUDED.address, website_information.address),
-          other_details = COALESCE(EXCLUDED.other_details, website_information.other_details),
-          verification_status = EXCLUDED.verification_status,
-          updated_at = CURRENT_TIMESTAMP`, [
-                websiteId,
-                wi.creator_nid || null,
-                wi.creator_nid_url || wi.creator_nid_front_image || null,
-                wi.creator_nid_front_image || null,
-                wi.creator_nid_front_image_id || null,
-                wi.creator_nid_back_image || null,
-                wi.creator_nid_back_image_id || null,
-                wi.eiin_certificate || null,
-                wi.eiin_certificate_url || wi.eiin_certificate_image || null,
-                wi.eiin_certificate_image || null,
-                wi.eiin_certificate_image_id || null,
-                wi.ugc_certificate || null,
-                wi.ugc_certificate_id || null,
-                wi.additional_certificate || null,
-                wi.additional_certificate_id || null,
-                wi.address || null,
-                typeof wi.other_details === 'object' && wi.other_details !== null ? JSON.stringify(wi.other_details) : '{}',
-                vStatus
-            ]).catch((e: any) => console.error(e));
+            const rejectionReason = wi.rejection_reason ?? wi.verification_notes ?? null;
+            const devId = auth.developer?.id ? Number(auth.developer.id) : null;
+
+            await withTransaction(async (txQuery) => {
+                await txQuery(`INSERT INTO website_information (
+              website_id, creator_nid, creator_nid_url,
+              creator_nid_front_image, creator_nid_front_image_id,
+              creator_nid_back_image, creator_nid_back_image_id,
+              eiin_certificate, eiin_certificate_url,
+              eiin_certificate_image, eiin_certificate_image_id,
+              ugc_certificate, ugc_certificate_id,
+              additional_certificate, additional_certificate_id,
+              address, other_details, verification_status,
+              rejection_reason, reviewed_by_developer_id, reviewed_at
+            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17::jsonb, $18, $19, $20, CURRENT_TIMESTAMP)
+            ON CONFLICT (website_id) DO UPDATE SET
+              creator_nid = COALESCE(EXCLUDED.creator_nid, website_information.creator_nid),
+              creator_nid_url = COALESCE(EXCLUDED.creator_nid_url, website_information.creator_nid_url),
+              creator_nid_front_image = COALESCE(EXCLUDED.creator_nid_front_image, website_information.creator_nid_front_image),
+              creator_nid_front_image_id = COALESCE(EXCLUDED.creator_nid_front_image_id, website_information.creator_nid_front_image_id),
+              creator_nid_back_image = COALESCE(EXCLUDED.creator_nid_back_image, website_information.creator_nid_back_image),
+              creator_nid_back_image_id = COALESCE(EXCLUDED.creator_nid_back_image_id, website_information.creator_nid_back_image_id),
+              eiin_certificate = COALESCE(EXCLUDED.eiin_certificate, website_information.eiin_certificate),
+              eiin_certificate_url = COALESCE(EXCLUDED.eiin_certificate_url, website_information.eiin_certificate_url),
+              eiin_certificate_image = COALESCE(EXCLUDED.eiin_certificate_image, website_information.eiin_certificate_image),
+              eiin_certificate_image_id = COALESCE(EXCLUDED.eiin_certificate_image_id, website_information.eiin_certificate_image_id),
+              ugc_certificate = COALESCE(EXCLUDED.ugc_certificate, website_information.ugc_certificate),
+              ugc_certificate_id = COALESCE(EXCLUDED.ugc_certificate_id, website_information.ugc_certificate_id),
+              additional_certificate = COALESCE(EXCLUDED.additional_certificate, website_information.additional_certificate),
+              additional_certificate_id = COALESCE(EXCLUDED.additional_certificate_id, website_information.additional_certificate_id),
+              address = COALESCE(EXCLUDED.address, website_information.address),
+              other_details = COALESCE(EXCLUDED.other_details, website_information.other_details),
+              verification_status = EXCLUDED.verification_status,
+              rejection_reason = CASE WHEN EXCLUDED.verification_status = 'approved' THEN NULL ELSE EXCLUDED.rejection_reason END,
+              reviewed_by_developer_id = EXCLUDED.reviewed_by_developer_id,
+              reviewed_at = CURRENT_TIMESTAMP,
+              updated_at = CURRENT_TIMESTAMP`, [
+                    websiteId,
+                    wi.creator_nid || null,
+                    wi.creator_nid_url || wi.creator_nid_front_image || null,
+                    wi.creator_nid_front_image || null,
+                    wi.creator_nid_front_image_id || null,
+                    wi.creator_nid_back_image || null,
+                    wi.creator_nid_back_image_id || null,
+                    wi.eiin_certificate || null,
+                    wi.eiin_certificate_url || wi.eiin_certificate_image || null,
+                    wi.eiin_certificate_image || null,
+                    wi.eiin_certificate_image_id || null,
+                    wi.ugc_certificate || null,
+                    wi.ugc_certificate_id || null,
+                    wi.additional_certificate || null,
+                    wi.additional_certificate_id || null,
+                    wi.address || null,
+                    typeof wi.other_details === 'object' && wi.other_details !== null ? JSON.stringify(wi.other_details) : '{}',
+                    vStatus,
+                    rejectionReason,
+                    devId,
+                ]);
+
+                if (vStatus === 'approved') {
+                    await txQuery(
+                        `UPDATE websites
+                         SET is_verified = TRUE,
+                             verified_by_developer_id = $1,
+                             verified_at = CURRENT_TIMESTAMP,
+                             verification_notes = NULL,
+                             status = 'active',
+                             is_maintenance_mode = FALSE,
+                             updated_at = CURRENT_TIMESTAMP
+                         WHERE id = $2`,
+                        [devId, websiteId]
+                    );
+                    await txQuery(
+                        `UPDATE subscriptions
+                         SET status = 'active', updated_at = CURRENT_TIMESTAMP
+                         WHERE (id = $1 OR website_id = $2)
+                           AND LOWER(COALESCE(status, '')) IN ('suspended', 'inactive')
+                           AND (current_period_end IS NULL OR current_period_end > CURRENT_TIMESTAMP)`,
+                        [currentWebsite.subscription_id || 0, websiteId]
+                    );
+                } else if (vStatus === 'rejected' || vStatus === 'suspended') {
+                    await txQuery(
+                        `UPDATE websites
+                         SET is_verified = FALSE,
+                             verified_by_developer_id = $1,
+                             verified_at = CURRENT_TIMESTAMP,
+                             verification_notes = $2,
+                             status = 'inactive',
+                             is_maintenance_mode = TRUE,
+                             updated_at = CURRENT_TIMESTAMP
+                         WHERE id = $3`,
+                        [devId, rejectionReason, websiteId]
+                    );
+                    await txQuery(
+                        `UPDATE subscriptions
+                         SET status = 'suspended', updated_at = CURRENT_TIMESTAMP
+                         WHERE id = $1 OR website_id = $2`,
+                        [currentWebsite.subscription_id || 0, websiteId]
+                    );
+                }
+            });
+
+            if (vStatus === 'approved' || vStatus === 'rejected' || vStatus === 'suspended') {
+                await notifyCreator({
+                    creatorId: Number(currentWebsite.creator_id),
+                    websiteId,
+                    type: `website_verification_${vStatus}`,
+                    title: vStatus === 'approved' ? `Website Approved: ${currentWebsite.name}` : `Website Verification ${vStatus === 'suspended' ? 'Suspended' : 'Rejected'}: ${currentWebsite.name}`,
+                    message: vStatus === 'approved'
+                        ? `Your institution website "${currentWebsite.name}" has been verified and activated.`
+                        : `Verification for "${currentWebsite.name}" was marked ${vStatus}${rejectionReason ? `: ${rejectionReason}` : '. Please update documents and resubmit.'}`,
+                    link: `/creator/{creatorId}/workspace/${currentWebsite.slug}`,
+                    referenceType: 'website_verification',
+                    referenceId: `${websiteId}:${vStatus}`,
+                }).catch(() => {});
+            }
         }
         const websiteData = { ...rawData };
         delete websiteData.creator_data;
@@ -322,16 +391,21 @@ export async function PUT(request: any, { params }: any) {
             const targetSubId = websiteData.subscription_id ? Number(websiteData.subscription_id) : null;
             if (targetSubId) {
                 const subRes = await queryDb(`SELECT * FROM subscriptions WHERE id = $1`, [targetSubId]);
-                if (subRes.rows.length > 0) {
-                    const sub = subRes.rows[0];
-                    websiteData.subscription_id = targetSubId;
-                    if (sub.current_period_end) {
-                        websiteData.subscription_expires_at = sub.current_period_end;
-                    }
-                    await queryDb(`UPDATE websites SET subscription_id = NULL WHERE subscription_id = $1 AND id != $2`, [targetSubId, websiteId]);
-                    await queryDb(`UPDATE subscriptions SET website_id = NULL WHERE website_id = $1 AND id != $2`, [websiteId, targetSubId]);
-                    await queryDb(`UPDATE subscriptions SET website_id = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2`, [websiteId, targetSubId]);
+                if (subRes.rows.length === 0) {
+                    return NextResponse.json({ success: false, error: 'Selected subscription not found.' }, { status: 404 });
                 }
+                const sub = subRes.rows[0];
+                const expectedCreatorId = Number(websiteData.creator_id || currentWebsite.creator_id);
+                if (Number(sub.creator_id) !== expectedCreatorId) {
+                    return NextResponse.json({ success: false, error: 'Selected subscription belongs to a different creator.' }, { status: 400 });
+                }
+                websiteData.subscription_id = targetSubId;
+                if (sub.current_period_end) {
+                    websiteData.subscription_expires_at = sub.current_period_end;
+                }
+                await queryDb(`UPDATE websites SET subscription_id = NULL WHERE subscription_id = $1 AND id != $2`, [targetSubId, websiteId]);
+                await queryDb(`UPDATE subscriptions SET website_id = NULL WHERE website_id = $1 AND id != $2`, [websiteId, targetSubId]);
+                await queryDb(`UPDATE subscriptions SET website_id = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2`, [websiteId, targetSubId]);
             }
             else {
                 websiteData.subscription_id = null;
@@ -392,11 +466,45 @@ export async function PUT(request: any, { params }: any) {
         const allowedWebsiteKeys = [
             'creator_id', 'subscription_id', 'name', 'slug',
             'institution_type', 'eiin_number', 'currency', 'default_language', 'font_family', 'heading_font',
-            'status', 'theme_id', 'active_custom_theme_id', 'primary_color', 'secondary_color', 'logo', 'logo_id', 'favicon', 'favicon_id',
+            'status', 'is_verified', 'verification_notes', 'theme_id', 'active_custom_theme_id', 'primary_color', 'secondary_color', 'logo', 'logo_id', 'favicon', 'favicon_id',
             'contact_email', 'contact_phone', 'address', 'subscription_expires_at',
             'storage_used_mb', 'is_maintenance_mode', 'maintenance_message',
             'facebook_url', 'twitter_url', 'instagram_url', 'youtube_url', 'linkedin_url'
         ];
+        if (websiteData.creator_id !== undefined && Number(websiteData.creator_id) !== Number(currentWebsite.creator_id)) {
+            const newCreatorId = Number(websiteData.creator_id);
+            await withTransaction(async (txQuery) => {
+                const targetCreatorRes = await txQuery(
+                    `SELECT id, is_active FROM creators WHERE id = $1 FOR UPDATE`,
+                    [newCreatorId]
+                );
+                if (targetCreatorRes.rows.length === 0) {
+                    throw new Error('Target creator account not found for ownership transfer.');
+                }
+                const siteLockRes = await txQuery(
+                    `SELECT id, subscription_id FROM websites WHERE id = $1 FOR UPDATE`,
+                    [websiteId]
+                );
+                const linkedSubId = siteLockRes.rows[0]?.subscription_id ? Number(siteLockRes.rows[0].subscription_id) : null;
+                await txQuery(
+                    `UPDATE websites SET creator_id = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2`,
+                    [newCreatorId, websiteId]
+                );
+                await txQuery(
+                    `UPDATE subscriptions SET creator_id = $1, updated_at = CURRENT_TIMESTAMP WHERE website_id = $2 OR ($3::bigint IS NOT NULL AND id = $3::bigint)`,
+                    [newCreatorId, websiteId, linkedSubId]
+                );
+                await txQuery(
+                    `UPDATE custom_themes SET creator_id = $1, updated_at = CURRENT_TIMESTAMP WHERE website_id = $2`,
+                    [newCreatorId, websiteId]
+                );
+                await txQuery(
+                    `UPDATE purchases SET creator_id = $1, updated_at = CURRENT_TIMESTAMP WHERE website_id = $2`,
+                    [newCreatorId, websiteId]
+                );
+            });
+            delete websiteData.creator_id;
+        }
         const keys = Object.keys(websiteData).filter((k: any) => allowedWebsiteKeys.includes(k));
         if (keys.length > 0) {
             const values = keys.map((k: any) => (typeof websiteData[k] === 'object' && websiteData[k] !== null ? JSON.stringify(websiteData[k]) : websiteData[k]));

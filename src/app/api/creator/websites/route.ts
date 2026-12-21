@@ -25,6 +25,7 @@ import { setWebsiteContextCache } from "src/lib/redis/redisClient";
 import { normalizeWebsiteFont } from "src/lib/themes/fonts";
 import { ensureWebsiteCustomThemeExtracted } from "src/lib/themes/themeService";
 import { normalizeLocale } from "src/lib/i18n/dictionaries";
+import { notifyDeveloperAllowed } from "src/lib/notifications/service";
 
 export const dynamic = "force-dynamic";
 
@@ -182,7 +183,8 @@ async function resolveAssetUrlAndId(
   idVal: any,
   folder: string,
   isPdfFallback: boolean = false,
-  rollbackTracker?: string[]
+  rollbackTracker?: string[],
+  cloudinaryOnly: boolean = false
 ): Promise<{ url: string | null; publicId: string | null }> {
   const isBlobLike =
     fileOrUrlVal &&
@@ -213,6 +215,11 @@ async function resolveAssetUrlAndId(
       url: up.secure_url || up.url || null,
       publicId: pubId,
     };
+  }
+  if (cloudinaryOnly) {
+    const err: any = new Error("Logo and favicon must be uploaded directly via Cloudinary. Raw external image URLs are not permitted.");
+    err.status = 400;
+    throw err;
   }
   return { url: rawUrl, publicId: rawId || null };
 }
@@ -888,14 +895,16 @@ export async function handleWebsitesAction(body: any, sessionCreator: any, reque
         body.logo_id,
         "website_logos",
         false,
-        uploadedPublicIdsToRollback
+        uploadedPublicIdsToRollback,
+        true
       );
       faviconAsset = await resolveAssetUrlAndId(
         body.favicon_file || body.favicon,
         body.favicon_id,
         "website_favicons",
         false,
-        uploadedPublicIdsToRollback
+        uploadedPublicIdsToRollback,
+        true
       );
       nidFrontAsset = await resolveAssetUrlAndId(
         rawNidFront,
@@ -939,8 +948,8 @@ export async function handleWebsitesAction(body: any, sessionCreator: any, reque
     } catch (uploadErr: any) {
       await Promise.allSettled(uploadedPublicIdsToRollback.map((pid) => deleteImage(pid)));
       return NextResponse.json(
-        { success: false, error: `Failed to upload verification files: ${uploadErr?.message || "Upload error"}` },
-        { status: 500 }
+        { success: false, error: `Failed to upload verification or branding files: ${uploadErr?.message || "Upload error"}` },
+        { status: uploadErr?.status || 500 }
       );
     }
 
@@ -966,7 +975,7 @@ export async function handleWebsitesAction(body: any, sessionCreator: any, reque
       const siteInsert = await client.query(
         `INSERT INTO websites (
            creator_id, subscription_id, name, slug, institution_type, eiin_number,
-           status, theme_id, default_language, font_family, heading_font,
+           status, is_verified, theme_id, default_language, font_family, heading_font,
            primary_color, secondary_color,
            contact_email, contact_phone, address,
            facebook_url, twitter_url, instagram_url, youtube_url, linkedin_url,
@@ -974,7 +983,7 @@ export async function handleWebsitesAction(body: any, sessionCreator: any, reque
            storage_used_mb, is_maintenance_mode, maintenance_message, subscription_expires_at
          ) VALUES (
            $1, $2, $3, $4, $5, $6,
-           'active', $7, $8, $9, $10,
+           'active', FALSE, $7, $8, $9, $10,
            $11, $12,
            $13, $14, $15,
            $16, $17, $18, $19, $20,
@@ -1396,11 +1405,19 @@ export async function handleWebsitesAction(body: any, sessionCreator: any, reque
 
   if (action === "upload_branding") {
     const websiteId = Number(body.websiteId || body.id);
-    const type = body.type;
+    const type = String(body.type || "").toLowerCase().trim();
     const imageInput = body.image || body.file || body.data;
-    if (!websiteId || !type || !imageInput) {
+    if (!websiteId || !["logo", "favicon"].includes(type) || !imageInput) {
       return NextResponse.json(
-        { success: false, error: "websiteId, type (logo or favicon), and image data are required." },
+        { success: false, error: "websiteId, type (logo or favicon), and image upload data are required." },
+        { status: 400 }
+      );
+    }
+    const isBlobInput = typeof imageInput === "object" && typeof imageInput.arrayBuffer === "function";
+    const isDataUriInput = typeof imageInput === "string" && imageInput.trim().startsWith("data:image");
+    if (!isBlobInput && !isDataUriInput) {
+      return NextResponse.json(
+        { success: false, error: "Logo and favicon must be uploaded as image files via Cloudinary. External image URLs are not allowed." },
         { status: 400 }
       );
     }
@@ -1765,6 +1782,9 @@ export async function handleWebsitesAction(body: any, sessionCreator: any, reque
       }
 
       const vAddr = body.verification_address ?? body.verificationAddress;
+      const shouldResetReview =
+        hasKycUpdate &&
+        ["rejected", "suspended"].includes(String(existingInfo.verification_status || "").toLowerCase());
 
       await queryDb(
         `INSERT INTO website_information (
@@ -1775,8 +1795,8 @@ export async function handleWebsitesAction(body: any, sessionCreator: any, reque
            eiin_certificate_image, eiin_certificate_image_id,
            ugc_certificate, ugc_certificate_id,
            additional_certificate, additional_certificate_id,
-           address, other_details
-         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17::jsonb)
+           address, other_details, verification_status, rejection_reason
+         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17::jsonb, 'pending', NULL)
          ON CONFLICT (website_id) DO UPDATE SET
            creator_nid = COALESCE(EXCLUDED.creator_nid, website_information.creator_nid),
            creator_nid_url = COALESCE(EXCLUDED.creator_nid_url, website_information.creator_nid_url),
@@ -1794,6 +1814,8 @@ export async function handleWebsitesAction(body: any, sessionCreator: any, reque
            additional_certificate_id = COALESCE(EXCLUDED.additional_certificate_id, website_information.additional_certificate_id),
            address = COALESCE(EXCLUDED.address, website_information.address),
            other_details = EXCLUDED.other_details,
+           verification_status = CASE WHEN $18::boolean THEN 'pending' ELSE website_information.verification_status END,
+           rejection_reason = CASE WHEN $18::boolean THEN NULL ELSE website_information.rejection_reason END,
            updated_at = CURRENT_TIMESTAMP`,
         [
           id,
@@ -1813,8 +1835,22 @@ export async function handleWebsitesAction(body: any, sessionCreator: any, reque
           addUp.publicId,
           vAddr !== undefined ? (String(vAddr).trim() || null) : null,
           JSON.stringify(mergedOther),
+          shouldResetReview,
         ]
       ).catch(() => {});
+
+      if (shouldResetReview) {
+        updates.push(`is_verified = FALSE`);
+        await notifyDeveloperAllowed({
+          moduleSlug: 'websites',
+          type: 'website_resubmission',
+          title: `KYC Resubmitted: ${currentSite.name}`,
+          message: `Creator #${creatorId} resubmitted verification documents for "${currentSite.name}" (#${id}).`,
+          link: `/developer/websites/${id}`,
+          referenceType: 'website',
+          referenceId: id,
+        }).catch(() => {});
+      }
     }
 
     const finalPrimaryColor =
@@ -1858,17 +1894,16 @@ export async function handleWebsitesAction(body: any, sessionCreator: any, reque
           values.push(uploadRes.publicId);
         } catch (logoErr: any) {
           console.error("Cloudinary logo upload error during website update:", logoErr);
+          return NextResponse.json(
+            { success: false, error: "Failed to upload logo via Cloudinary." },
+            { status: 500 }
+          );
         }
-      } else if (logoInput) {
-        if (body.logo_id !== undefined && body.logo_id !== currentSite.logo_id && currentSite.logo_id) {
-          await deleteImage(currentSite.logo_id).catch(() => {});
-        }
-        updates.push(`logo = $${idx++}`);
-        values.push(logoInput);
-        if (body.logo_id !== undefined) {
-          updates.push(`logo_id = $${idx++}`);
-          values.push(body.logo_id);
-        }
+      } else if (logoInput && logoInput !== String(currentSite.logo || "").trim()) {
+        return NextResponse.json(
+          { success: false, error: "Logo must be uploaded via Cloudinary. Raw external image URLs are not accepted." },
+          { status: 400 }
+        );
       }
     }
 
@@ -1892,17 +1927,16 @@ export async function handleWebsitesAction(body: any, sessionCreator: any, reque
           values.push(uploadRes.publicId);
         } catch (favErr: any) {
           console.error("Cloudinary favicon upload error during website update:", favErr);
+          return NextResponse.json(
+            { success: false, error: "Failed to upload favicon via Cloudinary." },
+            { status: 500 }
+          );
         }
-      } else if (faviconInput) {
-        if (body.favicon_id !== undefined && body.favicon_id !== currentSite.favicon_id && currentSite.favicon_id) {
-          await deleteImage(currentSite.favicon_id).catch(() => {});
-        }
-        updates.push(`favicon = $${idx++}`);
-        values.push(faviconInput);
-        if (body.favicon_id !== undefined) {
-          updates.push(`favicon_id = $${idx++}`);
-          values.push(body.favicon_id);
-        }
+      } else if (faviconInput && faviconInput !== String(currentSite.favicon || "").trim()) {
+        return NextResponse.json(
+          { success: false, error: "Favicon must be uploaded via Cloudinary. Raw external image URLs are not accepted." },
+          { status: 400 }
+        );
       }
     }
 

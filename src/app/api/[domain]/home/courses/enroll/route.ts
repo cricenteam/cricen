@@ -433,6 +433,9 @@ export async function POST(request: any, context: any) {
       payerPhone: learner.phone,
       preferredGateway: resolvedGatewayAccountId ? null : preferred_gateway,
       gatewayAccountId: resolvedGatewayAccountId,
+      isStudentPortal: isVerifiedStudent,
+      isPublicCheckout: !isVerifiedStudent,
+      applyTransactionFee: true,
       callbackUrl: `${appOrigin}/api/${domain}/home/pay/callback`,
       cancelUrl: `${appOrigin}/${domain}/courses/${course.slug}?payment=cancelled`,
     });

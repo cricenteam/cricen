@@ -89,7 +89,7 @@ function hydrateCardList(rawCards: any): ThemeCardRecord[] {
 
 function hydrateThemeRow(row: any): ThemeRecord {
     const rawCardStyles = row.card_styles && typeof row.card_styles === 'object' ? row.card_styles : {};
-    const coverImg = row.cover_image || row.image || row.preview_image || null;
+    const coverImg = row.cover_image || row.image || null;
     const coverImgId = row.cover_image_id || row.image_id || null;
     const cards = hydrateCardList(rawCardStyles.cards);
     return {
@@ -99,7 +99,6 @@ function hydrateThemeRow(row: any): ThemeRecord {
         cover_image_id: coverImgId,
         image: coverImg,
         image_id: coverImgId,
-        preview_image: row.preview_image || coverImg,
         created_by_developer_id: row.created_by_developer_id ? Number(row.created_by_developer_id) : null,
         updated_by_developer_id: row.updated_by_developer_id ? Number(row.updated_by_developer_id) : null,
         pages_count: row.pages_count !== undefined ? Number(row.pages_count) : undefined,
@@ -108,6 +107,7 @@ function hydrateThemeRow(row: any): ThemeRecord {
         footer_data: migrateLegacyZonesToSlots(row.footer_data),
         sidebar_data: migrateLegacyZonesToSlots(row.sidebar_data),
         card_styles: { ...DEFAULT_CARD_STYLES, ...rawCardStyles },
+        announcement_card: row.announcement_card && typeof row.announcement_card === 'object' ? row.announcement_card : {},
         cards,
         cards_count: cards.length,
     };
@@ -115,7 +115,7 @@ function hydrateThemeRow(row: any): ThemeRecord {
 
 function hydrateCreatorThemeRow(row: any): CreatorThemeRecord {
     const rawCardStyles = row.card_styles && typeof row.card_styles === 'object' ? row.card_styles : {};
-    const coverImg = row.cover_image || row.image || row.preview_image || null;
+    const coverImg = row.cover_image || row.image || null;
     const coverImgId = row.cover_image_id || row.image_id || null;
     const srcThemeId = row.theme_id ? Number(row.theme_id) : (row.source_theme_id ? Number(row.source_theme_id) : null);
     const cards = hydrateCardList(rawCardStyles.cards);
@@ -130,16 +130,120 @@ function hydrateCreatorThemeRow(row: any): CreatorThemeRecord {
         cover_image_id: coverImgId,
         image: coverImg,
         image_id: coverImgId,
-        preview_image: row.preview_image || coverImg,
         pages_count: row.pages_count !== undefined ? Number(row.pages_count) : undefined,
         design_tokens: { ...DEFAULT_DESIGN_TOKENS, ...(row.design_tokens || {}) },
         navbar_data: migrateLegacyZonesToSlots(row.navbar_data),
         footer_data: migrateLegacyZonesToSlots(row.footer_data),
         sidebar_data: migrateLegacyZonesToSlots(row.sidebar_data),
         card_styles: { ...DEFAULT_CARD_STYLES, ...rawCardStyles },
+        announcement_card: row.announcement_card && typeof row.announcement_card === 'object' ? row.announcement_card : {},
         cards,
         cards_count: cards.length,
     };
+}
+
+async function clearWebsiteExtractedThemeTables(txQuery: any, websiteId: number) {
+    await Promise.all([
+        txQuery(`DELETE FROM website_theme_styles WHERE website_id = $1`, [websiteId]),
+        txQuery(`DELETE FROM website_theme_navbars WHERE website_id = $1`, [websiteId]),
+        txQuery(`DELETE FROM website_theme_sidebars WHERE website_id = $1`, [websiteId]),
+        txQuery(`DELETE FROM website_theme_footers WHERE website_id = $1`, [websiteId]),
+        txQuery(`DELETE FROM website_theme_cards WHERE website_id = $1`, [websiteId]),
+        txQuery(`DELETE FROM website_theme_announcement_cards WHERE website_id = $1`, [websiteId]),
+    ]);
+}
+
+async function syncWebsiteExtractedThemeTables(
+    txQuery: any,
+    params: {
+        websiteId: number;
+        customThemeId?: number | null;
+        sourceThemeId?: number | null;
+        designTokens: any;
+        customCss?: string | null;
+        navbarData: any;
+        sidebarData: any;
+        footerData: any;
+        cardStyles: any;
+        announcementCard: any;
+    }
+) {
+    const {
+        websiteId,
+        customThemeId = null,
+        sourceThemeId = null,
+        designTokens,
+        customCss = '',
+        navbarData,
+        sidebarData,
+        footerData,
+        cardStyles,
+        announcementCard,
+    } = params;
+
+    await Promise.all([
+        txQuery(
+            `INSERT INTO website_theme_styles (website_id, custom_theme_id, source_theme_id, design_tokens, custom_css)
+             VALUES ($1, $2, $3, $4::jsonb, $5)
+             ON CONFLICT (website_id) DO UPDATE SET
+               custom_theme_id = EXCLUDED.custom_theme_id,
+               source_theme_id = EXCLUDED.source_theme_id,
+               design_tokens = EXCLUDED.design_tokens,
+               custom_css = COALESCE(EXCLUDED.custom_css, website_theme_styles.custom_css),
+               updated_at = CURRENT_TIMESTAMP`,
+            [websiteId, customThemeId, sourceThemeId, JSON.stringify(designTokens || {}), customCss || '']
+        ),
+        txQuery(
+            `INSERT INTO website_theme_navbars (website_id, custom_theme_id, source_theme_id, navbar_data)
+             VALUES ($1, $2, $3, $4::jsonb)
+             ON CONFLICT (website_id) DO UPDATE SET
+               custom_theme_id = EXCLUDED.custom_theme_id,
+               source_theme_id = EXCLUDED.source_theme_id,
+               navbar_data = EXCLUDED.navbar_data,
+               updated_at = CURRENT_TIMESTAMP`,
+            [websiteId, customThemeId, sourceThemeId, JSON.stringify(navbarData || {})]
+        ),
+        txQuery(
+            `INSERT INTO website_theme_sidebars (website_id, custom_theme_id, source_theme_id, sidebar_data)
+             VALUES ($1, $2, $3, $4::jsonb)
+             ON CONFLICT (website_id) DO UPDATE SET
+               custom_theme_id = EXCLUDED.custom_theme_id,
+               source_theme_id = EXCLUDED.source_theme_id,
+               sidebar_data = EXCLUDED.sidebar_data,
+               updated_at = CURRENT_TIMESTAMP`,
+            [websiteId, customThemeId, sourceThemeId, JSON.stringify(sidebarData || {})]
+        ),
+        txQuery(
+            `INSERT INTO website_theme_footers (website_id, custom_theme_id, source_theme_id, footer_data)
+             VALUES ($1, $2, $3, $4::jsonb)
+             ON CONFLICT (website_id) DO UPDATE SET
+               custom_theme_id = EXCLUDED.custom_theme_id,
+               source_theme_id = EXCLUDED.source_theme_id,
+               footer_data = EXCLUDED.footer_data,
+               updated_at = CURRENT_TIMESTAMP`,
+            [websiteId, customThemeId, sourceThemeId, JSON.stringify(footerData || {})]
+        ),
+        txQuery(
+            `INSERT INTO website_theme_cards (website_id, custom_theme_id, source_theme_id, card_styles)
+             VALUES ($1, $2, $3, $4::jsonb)
+             ON CONFLICT (website_id) DO UPDATE SET
+               custom_theme_id = EXCLUDED.custom_theme_id,
+               source_theme_id = EXCLUDED.source_theme_id,
+               card_styles = EXCLUDED.card_styles,
+               updated_at = CURRENT_TIMESTAMP`,
+            [websiteId, customThemeId, sourceThemeId, JSON.stringify(cardStyles || {})]
+        ),
+        txQuery(
+            `INSERT INTO website_theme_announcement_cards (website_id, custom_theme_id, source_theme_id, announcement_card)
+             VALUES ($1, $2, $3, $4::jsonb)
+             ON CONFLICT (website_id) DO UPDATE SET
+               custom_theme_id = EXCLUDED.custom_theme_id,
+               source_theme_id = EXCLUDED.source_theme_id,
+               announcement_card = EXCLUDED.announcement_card,
+               updated_at = CURRENT_TIMESTAMP`,
+            [websiteId, customThemeId, sourceThemeId, JSON.stringify(announcementCard || {})]
+        ),
+    ]);
 }
 
 function hydratePageRow(row: any): ThemePageRecord {
@@ -235,7 +339,7 @@ export async function createDeveloperTheme(input: {
     cover_image_id?: string | null;
     image?: string | null;
     image_id?: string | null;
-    preview_image?: string | null;
+    announcement_card?: Record<string, any> | null;
     starterKey?: string;
     developerId?: number | null;
 }): Promise<ThemeRecord> {
@@ -287,19 +391,22 @@ export async function createDeveloperTheme(input: {
     const footerData = useBlank ? DEFAULT_STARTER_FOOTER_DATA : sourceTemplate.footer_data;
     const sidebarData = useBlank ? DEFAULT_STARTER_SIDEBAR_DATA : sourceTemplate.sidebar_data;
 
-    const coverImage = (input.cover_image || input.image || input.preview_image || '').trim() || null;
+    const coverImage = (input.cover_image || input.image || '').trim() || null;
     const coverImageId = (input.cover_image_id || input.image_id || '').trim() || null;
+    const announcementCard = input.announcement_card && typeof input.announcement_card === 'object'
+        ? input.announcement_card
+        : (defaultSourceTheme?.announcement_card || {});
 
     const client = await pool.connect();
     try {
         await client.query('BEGIN');
         const insertTheme = await client.query(
             `INSERT INTO website_themes (
-                name, slug, category, description, cover_image, cover_image_id, preview_image,
+                name, slug, category, description, cover_image, cover_image_id,
                 status, is_published, is_active, is_default,
                 created_by_developer_id, updated_by_developer_id,
-                design_tokens, navbar_data, footer_data, sidebar_data, card_styles
-            ) VALUES ($1,$2,$3,$4,$5,$6,$7,'draft',FALSE,TRUE,FALSE,$8,$8,$9,$10,$11,$12,$13)
+                design_tokens, navbar_data, footer_data, sidebar_data, card_styles, announcement_card
+            ) VALUES ($1,$2,$3,$4,$5,$6,'draft',FALSE,TRUE,FALSE,$7,$7,$8,$9,$10,$11,$12,$13)
             RETURNING *`,
             [
                 input.name.trim(),
@@ -308,13 +415,13 @@ export async function createDeveloperTheme(input: {
                 input.description?.trim() || sourceTemplate.description || '',
                 coverImage,
                 coverImageId,
-                coverImage,
                 input.developerId || null,
                 JSON.stringify(designTokens),
                 JSON.stringify(navbarData),
                 JSON.stringify(footerData),
                 JSON.stringify(sidebarData),
                 JSON.stringify(cardStyles),
+                JSON.stringify(announcementCard),
             ]
         );
         const created = insertTheme.rows[0];
@@ -370,7 +477,6 @@ export async function updateDeveloperTheme(
         cover_image_id?: string | null;
         image?: string | null;
         image_id?: string | null;
-        preview_image?: string | null;
         status?: 'draft' | 'published' | 'archived';
         is_published?: boolean;
         is_active?: boolean;
@@ -381,6 +487,7 @@ export async function updateDeveloperTheme(
         footer_data?: any;
         sidebar_data?: any;
         card_styles?: ThemeCardStyles;
+        announcement_card?: Record<string, any>;
         developerId?: number | null;
     }
 ): Promise<ThemeRecord | null> {
@@ -415,10 +522,9 @@ export async function updateDeveloperTheme(
     if (updates.description !== undefined) pushField('description', updates.description);
     const resolvedCover = updates.cover_image !== undefined
         ? updates.cover_image
-        : (updates.image !== undefined ? updates.image : updates.preview_image);
+        : updates.image;
     if (resolvedCover !== undefined) {
         pushField('cover_image', resolvedCover);
-        pushField('preview_image', resolvedCover);
     }
     const resolvedCoverId = updates.cover_image_id !== undefined ? updates.cover_image_id : updates.image_id;
     if (resolvedCoverId !== undefined) pushField('cover_image_id', resolvedCoverId);
@@ -431,6 +537,9 @@ export async function updateDeveloperTheme(
     if (updates.card_styles !== undefined) {
         const mergedCards = updates.card_styles.cards !== undefined ? updates.card_styles.cards : prevCardStyles.cards;
         pushField('card_styles', sanitizePuckDataUrls({ ...updates.card_styles, ...(mergedCards ? { cards: mergedCards } : {}) }), true);
+    }
+    if (updates.announcement_card !== undefined) {
+        pushField('announcement_card', sanitizePuckDataUrls(updates.announcement_card), true);
     }
     if (updates.developerId) pushField('updated_by_developer_id', updates.developerId);
 
@@ -743,13 +852,14 @@ export async function extractDeveloperThemeForCreator(params: {
         }
 
         if (shouldActivate) {
+            await clearWebsiteExtractedThemeTables(client.query.bind(client), params.websiteId);
             await client.query(
                 `UPDATE custom_themes SET is_active = FALSE WHERE creator_id = $1 AND website_id = $2`,
                 [params.creatorId, params.websiteId]
             );
         }
 
-        const coverImg = source.cover_image || source.image || source.preview_image || null;
+        const coverImg = source.cover_image || source.image || null;
         const coverImgId = source.cover_image_id || source.image_id || null;
         const mergedCards = source.cards && source.cards.length > 0 ? source.cards : buildDefaultThemeCards();
         const cardStyles = sanitizePuckDataUrls({
@@ -766,12 +876,17 @@ export async function extractDeveloperThemeForCreator(params: {
                 sort_order: sc.sort_order ?? idx,
             })),
         });
+        const designTokensPayload = sanitizePuckDataUrls(source.design_tokens || DEFAULT_DESIGN_TOKENS);
+        const navbarPayload = sanitizePuckDataUrls(normalizePuckData(source.navbar_data));
+        const footerPayload = sanitizePuckDataUrls(normalizePuckData(source.footer_data));
+        const sidebarPayload = sanitizePuckDataUrls(normalizePuckData(source.sidebar_data));
+        const announcementCardPayload = sanitizePuckDataUrls(source.announcement_card || {});
 
         const insertRes = await client.query(
             `INSERT INTO custom_themes (
                 creator_id, website_id, theme_id,
-                name, slug, category, description, cover_image, cover_image_id, preview_image,
-                design_tokens, navbar_data, footer_data, sidebar_data, card_styles,
+                name, slug, category, description, cover_image, cover_image_id,
+                design_tokens, navbar_data, footer_data, sidebar_data, card_styles, announcement_card,
                 is_active
             ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)
             RETURNING id`,
@@ -785,17 +900,32 @@ export async function extractDeveloperThemeForCreator(params: {
                 source.description || '',
                 coverImg,
                 coverImgId,
-                coverImg,
-                JSON.stringify(sanitizePuckDataUrls(source.design_tokens || DEFAULT_DESIGN_TOKENS)),
-                JSON.stringify(sanitizePuckDataUrls(normalizePuckData(source.navbar_data))),
-                JSON.stringify(sanitizePuckDataUrls(normalizePuckData(source.footer_data))),
-                JSON.stringify(sanitizePuckDataUrls(normalizePuckData(source.sidebar_data))),
+                JSON.stringify(designTokensPayload),
+                JSON.stringify(navbarPayload),
+                JSON.stringify(footerPayload),
+                JSON.stringify(sidebarPayload),
                 JSON.stringify(cardStyles),
+                JSON.stringify(announcementCardPayload),
                 shouldActivate,
             ]
         );
 
         const newId = Number(insertRes.rows[0].id);
+
+        if (shouldActivate) {
+            await syncWebsiteExtractedThemeTables(client.query.bind(client), {
+                websiteId: params.websiteId,
+                customThemeId: newId,
+                sourceThemeId: source.id,
+                designTokens: designTokensPayload,
+                customCss: designTokensPayload?.customCss || '',
+                navbarData: navbarPayload,
+                sidebarData: sidebarPayload,
+                footerData: footerPayload,
+                cardStyles,
+                announcementCard: announcementCardPayload,
+            });
+        }
         const sourcePages = source.pages || [];
         const insertedSlugs = new Set<string>();
         for (let i = 0; i < sourcePages.length; i++) {
@@ -888,7 +1018,7 @@ export async function extractDeveloperThemeForCreator(params: {
         for (const tf of sourceFilesRes.rows || []) {
             const fileKey = `${tf.folder_path || 'pages'}::${tf.file_name}`;
             insertedFileKeys.add(fileKey);
-            const isContentPreservable = tf.file_type === 'page' || tf.file_type === 'partial';
+            const isContentPreservable = tf.file_kind === 'page' || tf.file_kind === 'partial';
             const preserved =
                 params.preserveContent && isContentPreservable
                     ? preservedFilesByKey.get(fileKey) ||
@@ -898,7 +1028,7 @@ export async function extractDeveloperThemeForCreator(params: {
             const insertedFileRes = await client.query(
                 `INSERT INTO custom_theme_files (
                     website_id, custom_theme_id, source_file_id,
-                    folder_path, file_name, file_type, route_path,
+                    folder_path, file_name, file_kind, route_path,
                     content, data_bindings, layout_file_id,
                     meta_title, meta_description, is_homepage, is_published, sort_order
                 ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10,$11,$12,$13,$14,$15)
@@ -909,7 +1039,7 @@ export async function extractDeveloperThemeForCreator(params: {
                     tf.id,
                     tf.folder_path,
                     tf.file_name,
-                    tf.file_type,
+                    tf.file_kind,
                     tf.route_path ?? null,
                     preserved ? preserved.content : tf.content || '',
                     JSON.stringify(preserved ? preserved.data_bindings || [] : tf.data_bindings || []),
@@ -945,18 +1075,18 @@ export async function extractDeveloperThemeForCreator(params: {
             let extraFileOrder = (sourceFilesRes.rows || []).length;
             const defaultMainLayoutId = (() => {
                 const match = (sourceFilesRes.rows || []).find(
-                    (r: any) => r.file_type === 'layout' && r.file_name === 'main.tpl'
+                    (r: any) => r.file_kind === 'layout' && r.file_name === 'main.tpl'
                 );
                 return match ? sourceFileIdToCustomFileId.get(Number(match.id)) || null : null;
             })();
 
             for (const [fileKey, prevFile] of preservedFilesByKey.entries()) {
                 if (insertedFileKeys.has(fileKey)) continue;
-                if (prevFile.file_type !== 'page' && prevFile.file_type !== 'partial') continue;
+                if (prevFile.file_kind !== 'page' && prevFile.file_kind !== 'partial') continue;
                 await client.query(
                     `INSERT INTO custom_theme_files (
                         website_id, custom_theme_id, source_file_id,
-                        folder_path, file_name, file_type, route_path,
+                        folder_path, file_name, file_kind, route_path,
                         content, data_bindings, layout_file_id,
                         meta_title, meta_description, is_homepage, is_published, sort_order
                     ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10,$11,$12,$13,$14,$15)
@@ -967,11 +1097,11 @@ export async function extractDeveloperThemeForCreator(params: {
                         null,
                         prevFile.folder_path,
                         prevFile.file_name,
-                        prevFile.file_type,
+                        prevFile.file_kind,
                         prevFile.route_path ?? null,
                         prevFile.content || '',
                         JSON.stringify(prevFile.data_bindings || []),
-                        prevFile.file_type === 'page' ? defaultMainLayoutId : null,
+                        prevFile.file_kind === 'page' ? defaultMainLayoutId : null,
                         prevFile.meta_title ?? null,
                         prevFile.meta_description ?? null,
                         false,
@@ -983,6 +1113,10 @@ export async function extractDeveloperThemeForCreator(params: {
         }
 
         if (shouldActivate) {
+            if (!params.preserveContent && previousActiveCustomThemeId && previousActiveCustomThemeId !== newId) {
+                await client.query(`DELETE FROM custom_pages WHERE website_id = $1 AND custom_theme_id = $2`, [params.websiteId, previousActiveCustomThemeId]);
+                await client.query(`DELETE FROM custom_theme_files WHERE website_id = $1 AND custom_theme_id = $2`, [params.websiteId, previousActiveCustomThemeId]);
+            }
             await client.query(
                 `UPDATE websites SET theme_id = $1, active_custom_theme_id = $2, updated_at = CURRENT_TIMESTAMP WHERE id = $3`,
                 [source.id, newId, params.websiteId]
@@ -1090,13 +1224,13 @@ export async function updateCreatorTheme(
         cover_image_id?: string | null;
         image?: string | null;
         image_id?: string | null;
-        preview_image?: string | null;
         website_id?: number | null;
         design_tokens?: ThemeDesignTokens;
         navbar_data?: any;
         footer_data?: any;
         sidebar_data?: any;
         card_styles?: ThemeCardStyles;
+        announcement_card?: Record<string, any>;
     }
 ): Promise<CreatorThemeRecord | null> {
     const existing = await getCreatorThemeWithPages(customThemeId, creatorId);
@@ -1129,10 +1263,9 @@ export async function updateCreatorTheme(
     if (updates.description !== undefined) pushField('description', updates.description);
     const resolvedCover = updates.cover_image !== undefined
         ? updates.cover_image
-        : (updates.image !== undefined ? updates.image : updates.preview_image);
+        : updates.image;
     if (resolvedCover !== undefined) {
         pushField('cover_image', resolvedCover);
-        pushField('preview_image', resolvedCover);
     }
     const resolvedCoverId = updates.cover_image_id !== undefined ? updates.cover_image_id : updates.image_id;
     if (resolvedCoverId !== undefined) pushField('cover_image_id', resolvedCoverId);
@@ -1146,6 +1279,9 @@ export async function updateCreatorTheme(
         const nextCards = updates.card_styles.cards !== undefined ? updates.card_styles.cards : prevCards;
         pushField('card_styles', sanitizePuckDataUrls({ ...updates.card_styles, ...(nextCards ? { cards: nextCards } : {}) }), true);
     }
+    if (updates.announcement_card !== undefined) {
+        pushField('announcement_card', sanitizePuckDataUrls(updates.announcement_card), true);
+    }
 
     if (fields.length > 0) {
         values.push(customThemeId, creatorId);
@@ -1153,6 +1289,24 @@ export async function updateCreatorTheme(
             `UPDATE custom_themes SET ${fields.join(', ')}, updated_at = CURRENT_TIMESTAMP WHERE id = $${values.length - 1} AND creator_id = $${values.length}`,
             values
         );
+        if (existing.is_active && existing.website_id) {
+            const refreshed = await queryDb(`SELECT * FROM custom_themes WHERE id = $1 LIMIT 1`, [customThemeId]);
+            const r = refreshed.rows[0];
+            if (r) {
+                await syncWebsiteExtractedThemeTables(queryDb, {
+                    websiteId: Number(existing.website_id),
+                    customThemeId,
+                    sourceThemeId: r.theme_id ? Number(r.theme_id) : null,
+                    designTokens: r.design_tokens,
+                    customCss: r.custom_css || r.design_tokens?.customCss || '',
+                    navbarData: r.navbar_data,
+                    sidebarData: r.sidebar_data,
+                    footerData: r.footer_data,
+                    cardStyles: r.card_styles,
+                    announcementCard: r.announcement_card,
+                }).catch(() => {});
+            }
+        }
         const prevImgId = existing.cover_image_id || existing.image_id;
         if (resolvedCoverId !== undefined && prevImgId && prevImgId !== resolvedCoverId) {
             const [tRef, cRef] = await Promise.all([
@@ -1349,6 +1503,9 @@ export async function applyCreatorThemeToWebsite(params: {
     if (!theme) {
         throw new Error('Custom theme not found');
     }
+    if (theme.website_id && Number(theme.website_id) !== Number(params.websiteId)) {
+        throw new Error('Cross-website theme assignment is not allowed.');
+    }
 
     const client = await pool.connect();
     try {
@@ -1367,6 +1524,8 @@ export async function applyCreatorThemeToWebsite(params: {
         const previousActiveCustomThemeId = wLockRes.rows[0].active_custom_theme_id
             ? Number(wLockRes.rows[0].active_custom_theme_id)
             : null;
+
+        await clearWebsiteExtractedThemeTables(client.query.bind(client), params.websiteId);
 
         if (
             params.preserveContent &&
@@ -1401,13 +1560,13 @@ export async function applyCreatorThemeToWebsite(params: {
             }
 
             const prevFilesRes = await client.query(
-                `SELECT folder_path, file_name, file_type, route_path, content, data_bindings, meta_title, meta_description
+                `SELECT folder_path, file_name, file_kind, route_path, content, data_bindings, meta_title, meta_description
                  FROM custom_theme_files
                  WHERE website_id = $1 AND custom_theme_id = $2`,
                 [params.websiteId, previousActiveCustomThemeId]
             );
             for (const prevFile of prevFilesRes.rows || []) {
-                if (prevFile.file_type !== 'page' && prevFile.file_type !== 'partial') continue;
+                if (prevFile.file_kind !== 'page' && prevFile.file_kind !== 'partial') continue;
                 await client.query(
                     `UPDATE custom_theme_files
                      SET content = $1,
@@ -1438,6 +1597,18 @@ export async function applyCreatorThemeToWebsite(params: {
             `UPDATE custom_themes SET website_id = $1, is_active = TRUE, updated_at = CURRENT_TIMESTAMP WHERE id = $2 AND creator_id = $3`,
             [params.websiteId, params.creatorThemeId, params.creatorId]
         );
+        await syncWebsiteExtractedThemeTables(client.query.bind(client), {
+            websiteId: params.websiteId,
+            customThemeId: params.creatorThemeId,
+            sourceThemeId: theme.theme_id || theme.source_theme_id || null,
+            designTokens: theme.design_tokens || DEFAULT_DESIGN_TOKENS,
+            customCss: theme.design_tokens?.customCss || '',
+            navbarData: theme.navbar_data || DEFAULT_STARTER_NAVBAR_DATA,
+            sidebarData: theme.sidebar_data || DEFAULT_STARTER_SIDEBAR_DATA,
+            footerData: theme.footer_data || DEFAULT_STARTER_FOOTER_DATA,
+            cardStyles: theme.card_styles || DEFAULT_CARD_STYLES,
+            announcementCard: theme.announcement_card || {},
+        });
         await client.query(
             `UPDATE websites
              SET active_custom_theme_id = $1,
@@ -1689,11 +1860,11 @@ export interface PublicShowcaseThemeSummary {
     category: string;
     description: string;
     cover_image: string | null;
-    preview_image: string | null;
     is_featured: boolean;
     is_default: boolean;
     design_tokens: ThemeDesignTokens;
     card_styles: ThemeCardStyles;
+    announcement_card: Record<string, any>;
     pages_count: number;
     created_at?: string;
     published_at?: string | null;
@@ -1733,15 +1904,15 @@ export async function listPublicShowcaseThemes(): Promise<PublicShowcaseThemeSum
     return fetchPublicThemesShowcaseCache('list', async () => {
         const res = await queryDb(
             `SELECT t.id, t.name, t.slug, t.category, t.description,
-                    t.cover_image, t.preview_image, t.is_featured, t.is_default,
-                    t.design_tokens, t.card_styles, t.created_at, t.published_at,
+                    t.cover_image, t.is_featured, t.is_default,
+                    t.design_tokens, t.card_styles, t.announcement_card, t.created_at, t.published_at,
                     (SELECT COUNT(*)::int FROM themes_pages tp WHERE tp.theme_id = t.id AND tp.is_published = TRUE) AS pages_count
              FROM website_themes t
              WHERE t.is_published = TRUE AND t.status = 'published' AND t.is_active = TRUE
              ORDER BY t.is_featured DESC, t.is_default DESC, t.published_at DESC NULLS LAST, t.id DESC`
         );
         return (res.rows || []).map((row: any) => {
-            const rawThumb = row.cover_image || row.preview_image || '';
+            const rawThumb = row.cover_image || '';
             const safeThumb = rawThumb ? sanitizeSafeUrl(rawThumb, '', { allowDataImage: false }) || null : null;
             return {
                 id: Number(row.id),
@@ -1750,11 +1921,11 @@ export async function listPublicShowcaseThemes(): Promise<PublicShowcaseThemeSum
                 category: String(row.category || 'Academic'),
                 description: String(row.description || ''),
                 cover_image: safeThumb,
-                preview_image: safeThumb,
                 is_featured: Boolean(row.is_featured),
                 is_default: Boolean(row.is_default),
                 design_tokens: toPublicSanitizedTokens(row.design_tokens),
                 card_styles: toPublicSanitizedCardStyles(row.card_styles),
+                announcement_card: row.announcement_card && typeof row.announcement_card === 'object' ? row.announcement_card : {},
                 pages_count: Number(row.pages_count || 0),
                 created_at: row.created_at,
                 published_at: row.published_at ?? null,
@@ -1777,8 +1948,8 @@ export async function getPublicShowcaseThemeBySlugOrId(slugOrId: string): Promis
         const isNum = /^\d+$/.test(cleanKey);
         const res = await queryDb(
             `SELECT t.id, t.name, t.slug, t.category, t.description,
-                    t.cover_image, t.preview_image, t.is_featured, t.is_default,
-                    t.design_tokens, t.card_styles, t.navbar_data, t.footer_data, t.sidebar_data,
+                    t.cover_image, t.is_featured, t.is_default,
+                    t.design_tokens, t.card_styles, t.announcement_card, t.navbar_data, t.footer_data, t.sidebar_data,
                     t.created_at, t.published_at
              FROM website_themes t
              WHERE (LOWER(t.slug) = $1 OR ($2 = TRUE AND t.id = $3::bigint))
@@ -1803,7 +1974,7 @@ export async function getPublicShowcaseThemeBySlugOrId(slugOrId: string): Promis
             listThemeImagesByThemeId(themeId),
         ]);
 
-        const rawThumb = row.cover_image || row.preview_image || '';
+        const rawThumb = row.cover_image || '';
         const safeThumb = rawThumb ? sanitizeSafeUrl(rawThumb, '', { allowDataImage: false }) || null : null;
         const hydratedPages = (pagesRes.rows || []).map((pRow: any) => {
             const hydrated = hydratePageRow(pRow);
@@ -1818,11 +1989,11 @@ export async function getPublicShowcaseThemeBySlugOrId(slugOrId: string): Promis
             category: String(row.category || 'Academic'),
             description: String(row.description || ''),
             cover_image: safeThumb,
-            preview_image: safeThumb,
             is_featured: Boolean(row.is_featured),
             is_default: Boolean(row.is_default),
             design_tokens: toPublicSanitizedTokens(row.design_tokens),
             card_styles: toPublicSanitizedCardStyles(row.card_styles),
+            announcement_card: row.announcement_card && typeof row.announcement_card === 'object' ? row.announcement_card : {},
             navbar_data: sanitizePuckDataUrls(migrateLegacyZonesToSlots(row.navbar_data || DEFAULT_STARTER_NAVBAR_DATA)),
             footer_data: sanitizePuckDataUrls(migrateLegacyZonesToSlots(row.footer_data || DEFAULT_STARTER_FOOTER_DATA)),
             sidebar_data: sanitizePuckDataUrls(migrateLegacyZonesToSlots(row.sidebar_data || DEFAULT_STARTER_SIDEBAR_DATA)),
@@ -1927,14 +2098,30 @@ export async function getActiveTenantFrontendTheme(websiteId: number): Promise<C
             return getDefaultDeveloperThemeForWebsite(websiteId, wRow?.theme_id || null);
         }
 
-        const [pagesRes, themeImages] = await Promise.all([
+        const [pagesRes, themeImages, stylesRes, navRes, sideRes, footRes, cardsRes, annCardRes] = await Promise.all([
             queryDb(
                 `SELECT * FROM custom_pages WHERE custom_theme_id = $1 AND is_published = TRUE ORDER BY is_homepage DESC, sort_order ASC, id ASC`,
                 [row.id]
             ),
             row.theme_id ? listThemeImagesByThemeId(Number(row.theme_id)) : Promise.resolve([]),
+            queryDb(`SELECT design_tokens, custom_css FROM website_theme_styles WHERE website_id = $1 LIMIT 1`, [websiteId]).catch(() => ({ rows: [] as any[] })),
+            queryDb(`SELECT navbar_data FROM website_theme_navbars WHERE website_id = $1 LIMIT 1`, [websiteId]).catch(() => ({ rows: [] as any[] })),
+            queryDb(`SELECT sidebar_data FROM website_theme_sidebars WHERE website_id = $1 LIMIT 1`, [websiteId]).catch(() => ({ rows: [] as any[] })),
+            queryDb(`SELECT footer_data FROM website_theme_footers WHERE website_id = $1 LIMIT 1`, [websiteId]).catch(() => ({ rows: [] as any[] })),
+            queryDb(`SELECT card_styles FROM website_theme_cards WHERE website_id = $1 LIMIT 1`, [websiteId]).catch(() => ({ rows: [] as any[] })),
+            queryDb(`SELECT announcement_card FROM website_theme_announcement_cards WHERE website_id = $1 LIMIT 1`, [websiteId]).catch(() => ({ rows: [] as any[] })),
         ]);
-        const theme = hydrateCreatorThemeRow(row);
+        const mergedRow = {
+            ...row,
+            design_tokens: stylesRes.rows[0]?.design_tokens ?? row.design_tokens,
+            custom_css: stylesRes.rows[0]?.custom_css ?? row.custom_css,
+            navbar_data: navRes.rows[0]?.navbar_data ?? row.navbar_data,
+            sidebar_data: sideRes.rows[0]?.sidebar_data ?? row.sidebar_data,
+            footer_data: footRes.rows[0]?.footer_data ?? row.footer_data,
+            card_styles: cardsRes.rows[0]?.card_styles ?? row.card_styles,
+            announcement_card: annCardRes.rows[0]?.announcement_card ?? row.announcement_card,
+        };
+        const theme = hydrateCreatorThemeRow(mergedRow);
         theme.pages = (pagesRes.rows || []).map(hydratePageRow);
         theme.pages_count = theme.pages.length;
         theme.images = themeImages;

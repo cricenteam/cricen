@@ -162,7 +162,7 @@ export async function handlePurchasesAction(body: any, sessionCreator: any) {
     if (action === 'create_order' || !action) {
         const packageId = body.packageId ? Number(body.packageId) : null;
         const subscriptionId = body.subscriptionId ? Number(body.subscriptionId) : null;
-        const websiteId = body.websiteId ? Number(body.websiteId) : null;
+        let websiteId = body.websiteId ? Number(body.websiteId) : null;
         const rawAddonItems = Array.isArray(body.addonItems) ? body.addonItems : [];
         const normalizedAddonReq: { addonPackageId: number; quantity: number }[] = rawAddonItems
             .map((it: any) => ({
@@ -180,13 +180,26 @@ export async function handlePurchasesAction(body: any, sessionCreator: any) {
         if (!packageId && normalizedAddonReq.length === 0) {
             return NextResponse.json({ success: false, error: 'Package ID or add-on items are required' }, { status: 400 });
         }
+        if (subscriptionId) {
+            const subRes = await queryDb(
+                `SELECT s.id, COALESCE(s.website_id, (SELECT w.id FROM websites w WHERE w.subscription_id = s.id ORDER BY w.id DESC LIMIT 1)) AS resolved_website_id
+                 FROM subscriptions s WHERE s.id = $1 AND s.creator_id = $2 LIMIT 1`,
+                [subscriptionId, creatorId]
+            );
+            if (subRes.rows.length === 0) {
+                return NextResponse.json({ success: false, error: 'Selected subscription was not found on your creator account' }, { status: 404 });
+            }
+            if (!websiteId && subRes.rows[0].resolved_website_id) {
+                websiteId = Number(subRes.rows[0].resolved_website_id);
+            }
+        } else if (!packageId && normalizedAddonReq.length > 0) {
+            return NextResponse.json({ success: false, error: 'Subscription ID is required when purchasing standalone add-ons' }, { status: 400 });
+        }
         if (websiteId) {
             const siteRes = await queryDb('SELECT id FROM websites WHERE id = $1 AND creator_id = $2 LIMIT 1', [websiteId, creatorId]);
             if (siteRes.rows.length === 0) {
                 return NextResponse.json({ success: false, error: 'Selected website was not found on your creator account' }, { status: 404 });
             }
-        } else if (!packageId && normalizedAddonReq.length > 0) {
-            return NextResponse.json({ success: false, error: 'Website ID is required for standalone add-on purchases' }, { status: 400 });
         }
         let pkg: any = null;
         let trialPkg = false;

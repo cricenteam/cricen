@@ -629,13 +629,13 @@ export default function TeacherHallProvostPage() {
 
         <div className="flex items-center gap-2 px-1">
           <div className="relative">
-            <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-subtle text-xs" />
+            <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-subtle text-xs pointer-events-none" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t("Search student, room, seat...")}
-              className="input-style pl-8 pr-3 py-1.5 text-xs"
+              className="input-style pl-9 pr-3 py-1.5 text-xs"
             />
           </div>
           <button

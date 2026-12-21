@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import { query, queryDb } from '../database/db';
 import { JWT_SECRET, getStudentToken } from '../database/secret';
 import { getCookieStore, resolveTenantCookieName } from './tenantCookie';
+import { resolveWebsiteFromRequest } from './websiteResolver';
 import {
   fetchPanelSession,
   invalidatePanelSessionByToken,
@@ -436,7 +437,7 @@ export async function getStudentSession(request?: any): Promise<any> {
     const tags = [`student:${decoded.id}`];
     if (decoded.websiteId) tags.push(`web:${decoded.websiteId}`);
 
-    return await fetchPanelSession<any>(
+    const sessionPayload = await fetchPanelSession<any>(
       'student',
       token,
       tags,
@@ -551,6 +552,14 @@ export async function getStudentSession(request?: any): Promise<any> {
       },
       180
     );
+    if (!sessionPayload) return null;
+    if (request && typeof request !== 'string') {
+      const reqWebsite = await resolveWebsiteFromRequest(request).catch(() => null);
+      if (reqWebsite?.id && String(reqWebsite.id) !== String(sessionPayload.website_id || sessionPayload.websiteId)) {
+        return null;
+      }
+    }
+    return sessionPayload;
   } catch (error) {
     return null;
   }

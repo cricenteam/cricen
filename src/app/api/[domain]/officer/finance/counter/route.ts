@@ -503,7 +503,7 @@ export async function POST(request: any, context: any) {
         `INSERT INTO website_merchant_payout_ledger (
            website_id, gateway_account_id, entry_type, category, amount, balance_after,
            currency, reference_type, reference_id, description, created_by_type, created_by_id
-         ) VALUES ($1,$2,'credit','counter_collection',$3,$4,$5,'website_payment_transaction',$6,$7,$8,$9)`,
+         ) VALUES ($1,$2,'credit','student_fee_collection',$3,$4,$5,'website_payment_transaction',$6,$7,$8,$9)`,
         [
           websiteId,
           targetFund.id,

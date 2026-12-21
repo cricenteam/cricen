@@ -184,7 +184,8 @@ export const MODULE_GROUP_SLUGS: Record<string, string[]> = {
   ],
   hall: ['residence-list', 'residence-room', 'residence-allocations', 'management-hall'],
   residence: ['residence-list', 'residence-room', 'residence-allocations', 'residence-applicants'],
-  notices: ['notices'],
+  notices: ['notices', 'announcements'],
+  announcements: ['announcements', 'notices'],
   events: ['events'],
   clubs: [
     'club-category',
@@ -260,6 +261,7 @@ export const MODULE_GROUP_SLUGS: Record<string, string[]> = {
     'transactions',
     'finance-withdraw',
     'finance-withdraw-transactions',
+    'transaction-fee',
   ],
   finance: [
     'fees',
@@ -282,6 +284,7 @@ export const MODULE_GROUP_SLUGS: Record<string, string[]> = {
     'transactions',
     'finance-withdraw',
     'finance-withdraw-transactions',
+    'transaction-fee',
   ],
   'finance-counter': ['finance-counter', 'fees', 'accounting'],
   'finance-withdraw': ['finance-withdraw', 'finance-withdraw-transactions', 'fees', 'transactions'],

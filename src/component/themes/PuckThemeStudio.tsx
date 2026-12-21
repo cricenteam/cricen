@@ -294,7 +294,7 @@ export default function PuckThemeStudio({
             setThemeSlug(t.slug || '');
             setThemeCategory(t.category || 'Academic');
             setThemeDescription(t.description || '');
-            setThemeImage(t.image || t.preview_image || '');
+            setThemeImage(t.cover_image || t.image || '');
             setThemeImageId(t.image_id || '');
             setStatus(t.status || (t.is_published ? 'published' : 'draft'));
             setIsPublished(Boolean(t.is_published));
@@ -545,7 +545,6 @@ export default function PuckThemeStudio({
                     description: themeDescription,
                     image: themeImage || null,
                     image_id: themeImageId || null,
-                    preview_image: themeImage || null,
                     design_tokens: designTokens,
                     card_styles: cardStyles,
                     navbar_data: navbarData,
@@ -1736,7 +1735,7 @@ export default function PuckThemeStudio({
                                                 setThemeImage(upJson.image);
                                                 setThemeImageId(upJson.image_id);
                                                 await saveThemePayload(
-                                                    { image: upJson.image, image_id: upJson.image_id, preview_image: upJson.image },
+                                                    { image: upJson.image, image_id: upJson.image_id },
                                                     'Cover image uploaded and saved.'
                                                 );
                                             } catch (err: any) {
@@ -1755,7 +1754,7 @@ export default function PuckThemeStudio({
                                             setThemeImage('');
                                             setThemeImageId('');
                                             await saveThemePayload(
-                                                { image: null, image_id: null, preview_image: null },
+                                                { image: null, image_id: null },
                                                 'Cover image removed from theme.'
                                             );
                                         }}

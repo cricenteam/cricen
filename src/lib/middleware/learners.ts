@@ -4,6 +4,7 @@ import jwt from 'jsonwebtoken';
 import { queryDb } from '../database/db';
 import { JWT_SECRET, getLearnerToken, getWebsiteUrl } from '../database/secret';
 import { getCookieStore, resolveTenantCookieName } from './tenantCookie';
+import { resolveWebsiteFromRequest } from './websiteResolver';
 import { sendEmail, buildStyledEmail } from '../database/mailer';
 import { checkRateLimit, extractClientIp } from '../security/shield';
 import {
@@ -307,6 +308,12 @@ export async function getLearnerSession(request?: any): Promise<any> {
 
     if (!cached) {
       return null;
+    }
+    if (request && typeof request !== 'string') {
+      const reqWebsite = await resolveWebsiteFromRequest(request).catch(() => null);
+      if (reqWebsite?.id && String(reqWebsite.id) !== String(cached.website_id)) {
+        return null;
+      }
     }
 
     if (cached.session_id && (await shouldTouchSessionActivity('learner', token, 300))) {

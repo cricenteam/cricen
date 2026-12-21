@@ -73,8 +73,10 @@ export async function POST(request: any, context: any) {
             };
             if (theme.website_id) {
                 const wRes = await queryDb(
-                    `SELECT id, name, domain, contact_email, contact_phone, address, logo
-                     FROM websites WHERE id = $1 AND creator_id = $2 LIMIT 1`,
+                    `SELECT w.id, w.name, w.slug,
+                            COALESCE((SELECT wd.domain FROM website_domains wd WHERE wd.website_id = w.id AND wd.is_primary = TRUE LIMIT 1), w.slug) AS domain,
+                            w.contact_email, w.contact_phone, w.address, w.logo
+                     FROM websites w WHERE w.id = $1 AND w.creator_id = $2 LIMIT 1`,
                     [theme.website_id, creator.id]
                 );
                 if (wRes.rows[0]) {

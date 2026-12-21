@@ -259,10 +259,10 @@ export default function CreatorThemesPage() {
                           background: `linear-gradient(135deg, ${tokens.primaryColor || '#1e40af'}, ${tokens.secondaryColor || '#0f172a'})`,
                         }}
                       >
-                        {(ct.image || ct.preview_image) && (
+                        {(ct.cover_image || ct.image) && (
                           <>
                             <img
-                              src={ct.image || ct.preview_image}
+                              src={ct.cover_image || ct.image}
                               alt={ct.name}
                               className="absolute inset-0 w-full h-full object-cover"
                             />
@@ -381,10 +381,10 @@ export default function CreatorThemesPage() {
                           background: `linear-gradient(135deg, ${tokens.primaryColor || '#1e40af'}, ${tokens.secondaryColor || '#0f172a'})`,
                         }}
                       >
-                        {(t.image || t.preview_image) && (
+                        {(t.cover_image || t.image) && (
                           <>
                             <img
-                              src={t.image || t.preview_image}
+                              src={t.cover_image || t.image}
                               alt={t.name}
                               className="absolute inset-0 w-full h-full object-cover"
                             />

@@ -40,12 +40,13 @@ export async function GET(request: any, context: any) {
       [website.id]
     );
 
-    const studentDedSum = await client.query(
-      `SELECT COALESCE(SUM(total_deducted_amount) FILTER (WHERE deduction_type != 'per_transaction_split' AND status = 'completed'), 0)::numeric(14,2) AS total_student_headcount_deductions
-       FROM website_platform_fee_deductions
-       WHERE website_id = $1`,
+    const txFeeRes = await client.query(
+      `SELECT id, fee_type, amount, is_active, updated_at
+       FROM website_transaction_fee
+       WHERE website_id = $1
+       LIMIT 1`,
       [website.id]
-    );
+    ).catch(() => ({ rows: [] }));
 
     const accountsBal = await client.query(
       `SELECT id, account_name, gateway_code, account_number, currency, available_balance, total_platform_fees_paid
@@ -104,20 +105,6 @@ export async function GET(request: any, context: any) {
       values
     );
 
-    const deductionsRes = await client.query(
-      `SELECT
-         d.id, d.deduction_type, d.active_student_count, d.fee_per_student,
-         d.currency, d.total_deducted_amount, d.deduction_method,
-         d.reference_tx_id, d.status, d.notes, d.created_at,
-         ga.account_name
-       FROM website_platform_fee_deductions d
-       LEFT JOIN website_payment_gateway_accounts ga ON ga.id = d.gateway_account_id
-       WHERE d.website_id = $1
-       ORDER BY d.created_at DESC
-       LIMIT 50`,
-      [website.id]
-    );
-
     const balanceOverview = await getWebsiteFinanceBalances(website.id, client, website.currency || "BDT");
 
     const ledgerRes = await client.query(
@@ -141,12 +128,12 @@ export async function GET(request: any, context: any) {
       },
       summary: {
         ...summaryRes.rows[0],
-        total_student_headcount_deductions: studentDedSum.rows[0].total_student_headcount_deductions,
+        transaction_fee_rule: txFeeRes.rows[0] || null,
       },
       merchantAccounts: balanceOverview.accounts,
       balancesByCurrency: balanceOverview.balancesByCurrency,
       transactions: txRes.rows,
-      platformFeeDeductions: deductionsRes.rows,
+      transactionFee: txFeeRes.rows[0] || null,
       merchantLedger: ledgerRes.rows,
     });
   } catch (error: any) {

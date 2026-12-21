@@ -74,13 +74,13 @@ export default function PortalNoticesView({
 
         <div className="flex items-center gap-2 shrink-0">
           <div className="relative">
-            <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-subtle text-xs" />
+            <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-subtle text-xs pointer-events-none" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t("Search notices...")}
-              className="pl-8 pr-3 py-1.5 bg-bg-subtle bg-surface-hover border border-border rounded-xl text-xs text-fg focus:outline-hidden focus:border-primary"
+              className="pl-9 pr-3 py-1.5 bg-surface border border-border rounded-xl text-xs text-fg focus:outline-hidden focus:border-primary"
             />
           </div>
           <button

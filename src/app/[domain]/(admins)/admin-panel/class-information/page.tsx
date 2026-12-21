@@ -400,10 +400,10 @@ export default function ClassInformationPage() {
                   Expected Cost per Academic Year (৳)
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-fg-subtle">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-fg-subtle pointer-events-none">
                     ৳
                   </span>
-                  <input type="number" step="0.01" min="0" value={formExpectedCost} onChange={(e: any) => setFormExpectedCost(e.target.value)} className="w-full pl-7 pr-3 py-2 text-xs rounded border border-border bg-surface bg-surface-hover text-fg placeholder:text-fg-subtle focus:outline-hidden focus:border-primary font-mono"/>
+                  <input type="number" step="0.01" min="0" value={formExpectedCost} onChange={(e: any) => setFormExpectedCost(e.target.value)} className="w-full pl-9 pr-3 py-2 text-xs rounded border border-border bg-surface text-fg placeholder:text-fg-subtle focus:outline-hidden focus:border-primary font-mono"/>
                 </div>
               </div>
             </div>

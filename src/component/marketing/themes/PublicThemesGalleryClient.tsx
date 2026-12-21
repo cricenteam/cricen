@@ -27,7 +27,7 @@ function ThemeGalleryCard({
     __t: (key: string) => string;
 }) {
     const tokens = t.design_tokens || {};
-    const rawCover = String(t.cover_image || t.preview_image || '').trim();
+    const rawCover = String(t.cover_image || '').trim();
     const coverSrc = rawCover ? sanitizeSafeUrl(rawCover, '', { allowDataImage: false }) : '';
     const [imgFailed, setImgFailed] = useState(false);
 

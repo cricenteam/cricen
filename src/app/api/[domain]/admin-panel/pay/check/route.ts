@@ -32,12 +32,15 @@ async function handleCheck(request: any, context: any, bodyParams: Record<string
     return NextResponse.json({ success: false, error: 'Institution not found.' }, { status: 404 });
   }
 
-  const [admin, officer, creator] = await Promise.all([
+  const [admin, creator] = await Promise.all([
     getAdminSession(request).catch(() => null),
-    getOfficerSession(request).catch(() => null),
     getCreatorSession(request).catch(() => null),
   ]);
-  const isAdminOrAdmin = Boolean(admin || officer || creator);
+  const isCreatorOwner = creator && (String(creator.id || creator.creator?.id) === String(website.creator_id) || creator.isDeveloper);
+  if (!admin && !isCreatorOwner) {
+    return NextResponse.json({ success: false, error: 'Unauthorized: Admin access required.' }, { status: 401 });
+  }
+  const isAdminOrAdmin = true;
 
   const { searchParams } = new URL(request.url);
   const txId = bodyParams.txId ?? bodyParams.tx ?? searchParams.get('txId') ?? searchParams.get('tx');

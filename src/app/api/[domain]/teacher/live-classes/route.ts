@@ -180,7 +180,7 @@ export async function POST(request: any, context: any) {
       if (!Number.isInteger(classroomId) || classroomId <= 0) {
         return NextResponse.json({ success: false, error: 'Valid classroom ID is required.' }, { status: 400 });
       }
-      const clsAuth = await verifyTeacherClassroomAccess(request, context, String(classroomId));
+      const clsAuth = await verifyTeacherClassroomAccess(request, context, 'edit', String(classroomId));
       if (clsAuth.error) {
         return NextResponse.json({ success: false, error: clsAuth.error }, { status: clsAuth.status || 403 });
       }

@@ -61,6 +61,7 @@ export default function AcademicHeadOverviewPage() {
     { label: 'Exams', count: counts?.exams ?? 0, href: '/teacher/academic-head/exams', hint: 'Schedules & exam subjects' },
     { label: 'Results & Mark Sheets', count: counts?.results ?? 0, href: '/teacher/academic-head/results', hint: 'Processed grades & GPA tables' },
     { label: 'Fee Payments', count: counts?.feePayments ?? 0, href: '/teacher/academic-head/payments', hint: 'Education, exam, admission & invoices' },
+    { label: 'Announcements', count: counts?.announcements ?? 0, href: '/teacher/academic-head/announcements', hint: 'Scoped popup notices & card styles' },
   ];
 
   return (

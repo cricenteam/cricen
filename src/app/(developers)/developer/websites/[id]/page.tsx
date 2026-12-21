@@ -1297,6 +1297,10 @@ export default function WebsiteDetailsPage({ params }: any) {
                 setVerificationForm({ ...verificationForm, verification_status: 'rejected' });
             }} className="px-3 py-1 rounded bg-secondary hover:bg-secondary text-light text-xs font-semibold cursor-pointer">
                 {t("Set Rejected")}</button>
+              <button type="button" onClick={() => {
+                setVerificationForm({ ...verificationForm, verification_status: 'suspended' });
+            }} className="px-3 py-1 rounded border border-primary text-primary hover:bg-primary-soft text-xs font-semibold cursor-pointer">
+                {t("Suspend Website")}</button>
             </div>
           </div>
 
@@ -1309,6 +1313,7 @@ export default function WebsiteDetailsPage({ params }: any) {
                   <option value="pending">{t("Pending Review")}</option>
                   <option value="approved">{t("Approved / Verified")}</option>
                   <option value="rejected">{t("Rejected / Needs Correction")}</option>
+                  <option value="suspended">{t("Suspended (Subscription & Portal Suspended)")}</option>
                 </select>
               </div>
 

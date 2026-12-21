@@ -35,9 +35,13 @@ export async function GET(request: any) {
        WHERE pu.creator_id = $1 AND pu.status = 'completed'
          AND pu.package_id IS NOT NULL
          AND NOT EXISTS (SELECT 1 FROM subscriptions s WHERE s.purchase_id = pu.id)`, [creatorId]).catch(() => { });
-        const subsRes = await queryDb(`SELECT s.id, s.creator_id, s.package_id, s.purchase_id, s.website_id, s.status,
+        const subsRes = await queryDb(`SELECT s.id, s.subscription_id AS subscription_ref, s.creator_id, s.package_id, s.purchase_id, s.website_id, s.status,
               COALESCE(s.is_trial, FALSE) AS is_trial,
               s.package_name_snapshot, s.price_paid, s.currency AS subscription_currency, s.limits_snapshot,
+              s.sms_credits_per_month, s.sms_credits_used,
+              s.email_credits_per_month, s.email_credits_used,
+              s.credits_reset_at,
+              s.addon_sms_balance, s.addon_mail_balance, s.addon_storage_mb, s.addon_students,
               s.current_period_start, s.current_period_end,
               s.current_period_start AS period_start,
               s.current_period_end AS period_end,
@@ -60,10 +64,10 @@ export async function GET(request: any) {
               COALESCE(NULLIF(s.currency, ''), pu.currency, 'BDT') AS currency, 
               1 AS max_websites,
               COALESCE((s.limits_snapshot->>'max_teachers')::int, p.max_teachers, 0) AS max_teachers,
-              COALESCE((s.limits_snapshot->>'max_students')::int, p.max_students, 0) AS max_students,
+              COALESCE((s.limits_snapshot->>'max_students')::int, p.max_students, 0) + COALESCE(s.addon_students, 0) AS max_students,
               COALESCE((s.limits_snapshot->>'max_admins')::int, p.max_admins, 0) AS max_admins,
               COALESCE((s.limits_snapshot->>'max_officers')::int, p.max_officers, 10) AS max_officers,
-              COALESCE((s.limits_snapshot->>'max_storage_mb')::int, p.max_storage_mb, 5120) AS max_storage_mb,
+              COALESCE((s.limits_snapshot->>'max_storage_mb')::int, p.max_storage_mb, 5120) + COALESCE(s.addon_storage_mb, 0) AS max_storage_mb,
               pu.purchase_code,
               pu.total_amount,
               pu.status AS purchase_status,

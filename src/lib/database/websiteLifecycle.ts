@@ -38,7 +38,7 @@ export async function syncExpiredSubscriptionsAndMaintenance() {
   try {
     const expiredRes = await queryDb(
       `UPDATE subscriptions s
-       SET status = 'inactive', updated_at = CURRENT_TIMESTAMP
+       SET status = 'expired', updated_at = CURRENT_TIMESTAMP
        FROM packages p
        WHERE p.id = s.package_id
          AND LOWER(COALESCE(s.status, '')) IN ('active', 'trailing')
@@ -46,6 +46,20 @@ export async function syncExpiredSubscriptionsAndMaintenance() {
          AND (s.current_period_end + (COALESCE(p.grace_period, 0) * INTERVAL '1 day')) <= CURRENT_TIMESTAMP
        RETURNING s.id, s.creator_id, s.website_id, s.package_id, s.billing_cycle, s.current_period_end`
     );
+
+    if (expiredRes.rows.length > 0) {
+      const subIds = expiredRes.rows.map((r: any) => Number(r.id));
+      await queryDb(
+        `UPDATE websites
+         SET status = 'inactive',
+             is_maintenance_mode = TRUE,
+             updated_at = CURRENT_TIMESTAMP
+         WHERE (subscription_id = ANY($1::bigint[])
+                OR id IN (SELECT website_id FROM subscriptions WHERE id = ANY($1::bigint[]) AND website_id IS NOT NULL))
+           AND LOWER(COALESCE(status, 'active')) IN ('active', 'pending')`,
+        [subIds]
+      ).catch(() => {});
+    }
 
     await queryDb(
       `UPDATE package_trials pt
@@ -116,7 +130,8 @@ export async function syncExpiredSubscriptionsAndMaintenance() {
 
     const lockedSites = await queryDb(
       `UPDATE websites w
-       SET is_maintenance_mode = TRUE,
+       SET status = CASE WHEN LOWER(COALESCE(w.status, 'active')) = 'active' THEN 'inactive' ELSE w.status END,
+           is_maintenance_mode = TRUE,
            updated_at = CURRENT_TIMESTAMP
        WHERE NOT COALESCE(w.is_maintenance_mode, FALSE)
          AND (

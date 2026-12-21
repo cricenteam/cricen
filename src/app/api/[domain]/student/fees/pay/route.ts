@@ -92,6 +92,7 @@ export async function POST(request: any, context: any) {
       preferredGateway: payment_method || null,
       gatewayAccountId: gateway_account_id ? Number(gateway_account_id) : null,
       isStudentPortal: true,
+      applyTransactionFee: true,
       callbackUrl: `${origin}/api/${tenantDomain}/home/pay/callback`,
       cancelUrl: `${origin}/${tenantDomain}/student/fees?payment=cancelled`,
     });

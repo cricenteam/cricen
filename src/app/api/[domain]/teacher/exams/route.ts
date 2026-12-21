@@ -82,6 +82,10 @@ export async function GET(request: any, context: any) {
       if (!detail) {
         return NextResponse.json({ success: false, error: 'Exam paper not found.' }, { status: 404 });
       }
+      const paperTeacherId = detail.paper?.teacher_id ? Number(detail.paper.teacher_id) : null;
+      if (paperTeacherId && paperTeacherId !== Number(session.id)) {
+        return NextResponse.json({ success: false, error: 'Forbidden: You do not own this exam paper.' }, { status: 403 });
+      }
       return NextResponse.json({
         success: true,
         academic_config: academicConfig,
@@ -334,11 +338,12 @@ export async function POST(request: any, context: any) {
         return NextResponse.json({ success: false, error: 'Paper ID and question text are required.' }, { status: 400 });
       }
       const ownCheck = await queryDb(
-        `SELECT id FROM website_exam_papers WHERE id = $1 AND website_id = $2 AND (teacher_id = $3 OR teacher_id IS NULL)`,
-        [paper_id, websiteId, session.id]
+        `SELECT id, teacher_id, subject_id, class_id FROM website_exam_papers WHERE id = $1 AND website_id = $2`,
+        [paper_id, websiteId]
       );
-      if (ownCheck.rows.length === 0) {
-        return NextResponse.json({ success: false, error: 'Paper not found or unauthorized.' }, { status: 404 });
+      const paperRow = ownCheck.rows[0];
+      if (!paperRow || (paperRow.teacher_id && Number(paperRow.teacher_id) !== Number(session.id))) {
+        return NextResponse.json({ success: false, error: 'Paper not found or unauthorized.' }, { status: 403 });
       }
       const nextOrderRes = await queryDb(
         `SELECT COALESCE(MAX(order_no), 0)::int + 1 AS next_order FROM website_questions WHERE paper_id = $1`,
@@ -415,6 +420,9 @@ export async function PUT(request: any, context: any) {
         return NextResponse.json({ success: false, error: 'Attempt not found.' }, { status: 404 });
       }
       const attempt = attRes.rows[0];
+      if (attempt.teacher_id && Number(attempt.teacher_id) !== Number(session.id)) {
+        return NextResponse.json({ success: false, error: 'Forbidden: Only the owning teacher can evaluate this attempt.' }, { status: 403 });
+      }
       const details = { ...(attempt.evaluation_details || {}) };
       let totalScore = 0;
       for (const qKey of Object.keys(details)) {
@@ -493,7 +501,10 @@ export async function PUT(request: any, context: any) {
            end_time = $22,
            status = COALESCE($23, status),
            updated_at = CURRENT_TIMESTAMP
-       WHERE id = $1 AND website_id = $2 AND (teacher_id = $3 OR teacher_id IS NULL)
+       WHERE id = $1 AND website_id = $2 AND (teacher_id = $3 OR (teacher_id IS NULL AND EXISTS (
+         SELECT 1 FROM website_teacher_academics wta
+         WHERE wta.website_id = $2 AND wta.teacher_id = $3 AND (subject_id IS NULL OR wta.subject_id = website_exam_papers.subject_id)
+       )))
        RETURNING *`,
       [
         id,
@@ -503,10 +514,10 @@ export async function PUT(request: any, context: any) {
         description !== undefined ? description?.trim() || null : null,
         instructions !== undefined ? instructions?.trim() || null : null,
         exam_id ? Number(exam_id) : null,
-        academicConfig.department_enabled && department_id ? Number(department_id) : null,
-        academicConfig.session_enabled && session_id ? Number(session_id) : null,
-        academicConfig.class_enabled && class_id ? Number(class_id) : null,
-        academicConfig.section_enabled && section_id ? Number(section_id) : null,
+        academicConfig.use_department && department_id ? Number(department_id) : null,
+        academicConfig.use_session && session_id ? Number(session_id) : null,
+        academicConfig.use_class && class_id ? Number(class_id) : null,
+        academicConfig.use_section && section_id ? Number(section_id) : null,
         subject_id ? Number(subject_id) : null,
         exam_category === 'online' ? 'online' : exam_category === 'offline' ? 'offline' : null,
         visibility === 'public' ? 'public' : visibility === 'private' ? 'private' : null,
@@ -546,14 +557,14 @@ export async function DELETE(request: any, context: any) {
       await queryDb(
         `DELETE FROM website_questions q
          USING website_exam_papers ep
-         WHERE q.id = $1 AND q.paper_id = ep.id AND q.website_id = $2 AND (ep.teacher_id = $3 OR ep.teacher_id IS NULL)`,
+         WHERE q.id = $1 AND q.paper_id = ep.id AND q.website_id = $2 AND ep.teacher_id = $3`,
         [questionId, website.id, session.id]
       );
       return NextResponse.json({ success: true, message: 'Question deleted.' });
     }
     if (paperId) {
       await queryDb(
-        `DELETE FROM website_exam_papers WHERE id = $1 AND website_id = $2 AND (teacher_id = $3 OR teacher_id IS NULL)`,
+        `DELETE FROM website_exam_papers WHERE id = $1 AND website_id = $2 AND teacher_id = $3`,
         [paperId, website.id, session.id]
       );
       return NextResponse.json({ success: true, message: 'Exam paper deleted.' });

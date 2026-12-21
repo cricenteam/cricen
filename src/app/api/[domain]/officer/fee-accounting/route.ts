@@ -76,6 +76,22 @@ export async function POST(request: any, context: any) {
             if (!head_id || !amount) {
                 return NextResponse.json({ success: false, error: 'Head ID and amount are required' }, { status: 400 });
             }
+            const headOk = await queryDb(`SELECT id FROM website_fee_heads WHERE id = $1 AND website_id = $2 LIMIT 1`, [Number(head_id), websiteId]);
+            if (headOk.rows.length === 0) {
+                return NextResponse.json({ success: false, error: 'Fee head not found for this institution.' }, { status: 404 });
+            }
+            if (class_id) {
+                const clsOk = await queryDb(`SELECT id FROM website_classes WHERE id = $1 AND website_id = $2 LIMIT 1`, [Number(class_id), websiteId]);
+                if (clsOk.rows.length === 0) {
+                    return NextResponse.json({ success: false, error: 'Class not found for this institution.' }, { status: 404 });
+                }
+            }
+            if (session_id) {
+                const sesOk = await queryDb(`SELECT id FROM website_sessions WHERE id = $1 AND website_id = $2 LIMIT 1`, [Number(session_id), websiteId]);
+                if (sesOk.rows.length === 0) {
+                    return NextResponse.json({ success: false, error: 'Session not found for this institution.' }, { status: 404 });
+                }
+            }
             const res = await queryDb(`INSERT INTO website_fee_structures (website_id, head_id, class_id, session_id, amount, frequency, due_day, fine_rule)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
          RETURNING *`, [websiteId, head_id, class_id || null, session_id || null, parseFloat(amount), frequency || 'monthly', parseInt(due_day || 10, 10), JSON.stringify(fine_rule || {})]);
@@ -85,6 +101,16 @@ export async function POST(request: any, context: any) {
             const { student_id, head_id, waiver_type, waiver_value, reason } = body;
             if (!student_id || !waiver_value) {
                 return NextResponse.json({ success: false, error: 'Student ID and waiver value required' }, { status: 400 });
+            }
+            const stuOk = await queryDb(`SELECT id FROM website_students WHERE id = $1 AND website_id = $2 LIMIT 1`, [Number(student_id), websiteId]);
+            if (stuOk.rows.length === 0) {
+                return NextResponse.json({ success: false, error: 'Student not found for this institution.' }, { status: 404 });
+            }
+            if (head_id) {
+                const headOk = await queryDb(`SELECT id FROM website_fee_heads WHERE id = $1 AND website_id = $2 LIMIT 1`, [Number(head_id), websiteId]);
+                if (headOk.rows.length === 0) {
+                    return NextResponse.json({ success: false, error: 'Fee head not found for this institution.' }, { status: 404 });
+                }
             }
             const res = await queryDb(`INSERT INTO website_fee_waivers (website_id, student_id, head_id, waiver_type, waiver_value, reason)
          VALUES ($1, $2, $3, $4, $5, $6)

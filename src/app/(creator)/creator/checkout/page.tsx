@@ -53,6 +53,8 @@ function CheckoutContent() {
   const [savedCurrency, setSavedCurrency] = useState<string>('BDT');
 
   const [addonsCatalog, setAddonsCatalog] = useState<any[]>([]);
+  const [creatorSubscriptions, setCreatorSubscriptions] = useState<any[]>([]);
+  const [selectedSubscriptionId, setSelectedSubscriptionId] = useState<number | null>(null);
   const [creatorWebsites, setCreatorWebsites] = useState<any[]>([]);
   const [selectedWebsiteId, setSelectedWebsiteId] = useState<number | null>(null);
   const [addonQuantities, setAddonQuantities] = useState<Record<number, number>>({});
@@ -74,6 +76,10 @@ function CheckoutContent() {
       const errMsg = sp.get('error') || sp.get('message') || '';
       const modeParam = sp.get('mode') || '';
       const wsParam = sp.get('websiteId');
+      const subParam = sp.get('subscriptionId');
+      if (subParam && Number(subParam) > 0) {
+        setSelectedSubscriptionId(Number(subParam));
+      }
       if (wsParam && Number(wsParam) > 0) {
         setSelectedWebsiteId(Number(wsParam));
       }
@@ -147,6 +153,20 @@ function CheckoutContent() {
             }
             if (Array.isArray(addonData.addons)) {
               setAddonsCatalog(addonData.addons);
+            }
+            if (Array.isArray(addonData.subscriptions)) {
+              setCreatorSubscriptions(addonData.subscriptions);
+              if (addonData.subscriptions.length > 0) {
+                setSelectedSubscriptionId((prev) => {
+                  const chosen = prev
+                    ? addonData.subscriptions.find((s: any) => Number(s.id) === prev)
+                    : addonData.subscriptions[0];
+                  if (chosen?.website_id) {
+                    setSelectedWebsiteId((wPrev) => wPrev || Number(chosen.website_id));
+                  }
+                  return chosen ? Number(chosen.id) : Number(addonData.subscriptions[0].id);
+                });
+              }
             }
             if (Array.isArray(addonData.websites)) {
               setCreatorWebsites(addonData.websites);
@@ -334,8 +354,8 @@ function CheckoutContent() {
       setError('Select a subscription package or at least one add-on pack to checkout.');
       return;
     }
-    if (needsWebsiteForAddon && !selectedWebsiteId) {
-      setError('Please select a target website to credit your standalone add-on pack.');
+    if (needsWebsiteForAddon && !selectedSubscriptionId) {
+      setError('Please select a target subscription to credit your standalone add-on pack.');
       return;
     }
 
@@ -349,6 +369,7 @@ function CheckoutContent() {
         body: JSON.stringify({
           creatorId: creator.id,
           packageId: selectedPkg ? Number(selectedPkg.package_id || selectedPkg.id) : null,
+          subscriptionId: selectedSubscriptionId || null,
           websiteId: selectedWebsiteId || null,
           addonItems: selectedAddons.map((a) => ({
             addonPackageId: a.addonPackageId,
@@ -614,21 +635,28 @@ function CheckoutContent() {
                     )}
                   </div>
 
-                  {creatorWebsites.length > 0 && (
+                  {creatorSubscriptions.length > 0 && (
                     <div className="space-y-1.5">
                       <label className="block text-[11px] font-medium text-fg-muted">
-                        {t('Target Website for Credits / Quota')} {needsWebsiteForAddon ? '*' : '(Optional for Bundle)'}
+                        {t('Select Subscription')} {needsWebsiteForAddon ? '*' : '(Optional for Bundle)'}
                       </label>
                       <select
-                        value={selectedWebsiteId || ''}
-                        onChange={(e) => setSelectedWebsiteId(e.target.value ? Number(e.target.value) : null)}
+                        value={selectedSubscriptionId || ''}
+                        onChange={(e) => {
+                          const nextSubId = e.target.value ? Number(e.target.value) : null;
+                          setSelectedSubscriptionId(nextSubId);
+                          const matchedSub = creatorSubscriptions.find((s: any) => Number(s.id) === nextSubId);
+                          setSelectedWebsiteId(matchedSub?.website_id ? Number(matchedSub.website_id) : null);
+                        }}
                         className="input-style w-full text-xs"
                       >
-                        {!needsWebsiteForAddon && <option value="">{t('Apply later / Unlinked')}</option>}
-                        {creatorWebsites.map((ws: any) => (
-                          <option key={ws.id} value={ws.id}>
-                            {ws.name} ({ws.primary_domain || ws.slug}) — SMS: {Number(ws.addon_sms_balance || 0).toLocaleString()} | Mail:{' '}
-                            {Number(ws.addon_mail_balance || 0).toLocaleString()}
+                        {!needsWebsiteForAddon && <option value="">{t('Apply to new / current plan order')}</option>}
+                        {creatorSubscriptions.map((sub: any) => (
+                          <option key={sub.id} value={sub.id}>
+                            #{sub.id} ({sub.subscription_ref}) — {sub.package_name || 'Plan'}
+                            {sub.website_name ? ` [${sub.website_name}]` : ' [Unlinked]'}
+                            {` (${sub.status})`} — Add-on SMS: {Number(sub.addon_sms_balance || 0).toLocaleString()} | Mail:{' '}
+                            {Number(sub.addon_mail_balance || 0).toLocaleString()}
                           </option>
                         ))}
                       </select>
@@ -697,9 +725,9 @@ function CheckoutContent() {
                     </div>
                   )}
 
-                  {needsWebsiteForAddon && creatorWebsites.length === 0 && (
+                  {needsWebsiteForAddon && creatorSubscriptions.length === 0 && (
                     <div className="p-3 rounded-lg bg-primary-soft border border-primary-border text-[11px] text-primary">
-                      {t('You need at least one provisioned website before buying standalone add-ons. Include a base package above to create a website.')}
+                      {t('You need an active subscription before buying standalone add-ons. Include a base package above first.')}
                     </div>
                   )}
                 </div>

@@ -75,7 +75,7 @@ export async function PATCH(request: any, context: any) {
                     rawBody[boolKey] = rawBody[boolKey] === true || String(rawBody[boolKey]).toLowerCase() === 'true';
                 }
             }
-            for (const nullKey of ['image', 'image_id', 'preview_image', 'description'] as const) {
+            for (const nullKey of ['image', 'image_id', 'description'] as const) {
                 if (rawBody[nullKey] === '' || rawBody[nullKey] === 'null') {
                     rawBody[nullKey] = null;
                 }
@@ -92,7 +92,7 @@ export async function PATCH(request: any, context: any) {
             );
         }
         const body = parsed.data;
-        let nextImage = body.image !== undefined ? body.image : body.preview_image;
+        let nextImage = body.image;
         let nextImageId = body.image_id;
 
         if (uploadedFile) {
@@ -112,7 +112,6 @@ export async function PATCH(request: any, context: any) {
             description: body.description !== undefined ? body.description : undefined,
             image: nextImage,
             image_id: nextImageId,
-            preview_image: nextImage,
             status: body.status,
             is_published: body.is_published,
             is_active: body.is_active,
@@ -123,6 +122,7 @@ export async function PATCH(request: any, context: any) {
             footer_data: body.footer_data ? sanitizePuckDataUrls(body.footer_data) : undefined,
             sidebar_data: body.sidebar_data ? sanitizePuckDataUrls(body.sidebar_data) : undefined,
             card_styles: body.card_styles ? sanitizePuckDataUrls(body.card_styles) : undefined,
+            announcement_card: body.announcement_card ? sanitizePuckDataUrls(body.announcement_card) : undefined,
             developerId: auth.user?.id || null,
         });
         if (!theme) {

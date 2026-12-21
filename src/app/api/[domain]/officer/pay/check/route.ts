@@ -37,7 +37,11 @@ async function handleCheck(request: any, context: any, bodyParams: Record<string
     getOfficerSession(request).catch(() => null),
     getCreatorSession(request).catch(() => null),
   ]);
-  const isAdminOrAdmin = Boolean(admin || officer || creator);
+  const isCreatorOwner = creator && (String(creator.id || creator.creator?.id) === String(website.creator_id) || creator.isDeveloper);
+  if (!officer && !admin && !isCreatorOwner) {
+    return NextResponse.json({ success: false, error: 'Unauthorized: Officer or Admin access required.' }, { status: 401 });
+  }
+  const isAdminOrAdmin = true;
 
   const { searchParams } = new URL(request.url);
   const txId = bodyParams.txId ?? bodyParams.tx ?? searchParams.get('txId') ?? searchParams.get('tx');

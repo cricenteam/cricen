@@ -2808,33 +2808,7 @@ CREATE OR REPLACE TRIGGER update_website_storage_usages_updated_at
     BEFORE UPDATE ON website_storage_usages
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
--- ----------------------------------------------------------------------------
--- 3. WEBSITE USAGE QUOTAS TABLE
--- Tenant limits based on purchased SaaS package (storage, SMS, emails, seats)
--- ----------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS website_usage_quotas (
-    id BIGSERIAL PRIMARY KEY,
-    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
-    max_storage_bytes BIGINT DEFAULT 5368709120,
-    sms_credits_total INT DEFAULT 0,
-    sms_credits_used INT DEFAULT 0,
-    email_credits_total INT DEFAULT 0,
-    email_credits_used INT DEFAULT 0,
-    addon_sms_balance INT NOT NULL DEFAULT 0 CHECK (addon_sms_balance >= 0),
-    addon_mail_balance INT NOT NULL DEFAULT 0 CHECK (addon_mail_balance >= 0),
-    max_students INT DEFAULT 500,
-    max_teachers INT DEFAULT 30,
-    max_admins INT DEFAULT 50,
-    max_officers INT DEFAULT 10,
-    max_custom_domains INT DEFAULT 1,
-    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT uq_website_usage_quotas UNIQUE (website_id)
-);
-CREATE INDEX IF NOT EXISTS idx_website_usage_quotas_website_id ON website_usage_quotas(website_id);
-CREATE OR REPLACE TRIGGER update_website_usage_quotas_updated_at
-    BEFORE UPDATE ON website_usage_quotas
-    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+-- (Quota tracking consolidated directly into subscriptions table; website_usage_quotas removed)
 
 -- ----------------------------------------------------------------------------
 -- 4. WEBSITE FEATURE FLAGS TABLE
@@ -3191,7 +3165,6 @@ CREATE TABLE IF NOT EXISTS website_themes (
     description TEXT,
     cover_image TEXT,
     cover_image_id VARCHAR(255),
-    preview_image TEXT,
     status VARCHAR(30) NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'published', 'archived')),
     is_published BOOLEAN DEFAULT FALSE,
     is_active BOOLEAN DEFAULT TRUE,
@@ -3205,9 +3178,9 @@ CREATE TABLE IF NOT EXISTS website_themes (
     sidebar_data JSONB NOT NULL DEFAULT '{"root":{"props":{}},"content":[],"zones":{}}'::jsonb,
     footer_data JSONB NOT NULL DEFAULT '{"root":{"props":{}},"content":[],"zones":{}}'::jsonb,
     card_styles JSONB NOT NULL DEFAULT '{}'::jsonb,
+    announcement_card JSONB NOT NULL DEFAULT '{}'::jsonb,
     config JSONB NOT NULL DEFAULT '{}'::jsonb,
     preview_url VARCHAR(500),
-    price NUMERIC(10, 2) DEFAULT 0,
     features JSONB DEFAULT '[]'::jsonb,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
@@ -3266,12 +3239,12 @@ CREATE TABLE IF NOT EXISTS custom_themes (
     description TEXT,
     cover_image TEXT,
     cover_image_id VARCHAR(255),
-    preview_image TEXT,
     design_tokens JSONB NOT NULL DEFAULT '{}'::jsonb,
     navbar_data JSONB NOT NULL DEFAULT '{"root":{"props":{}},"content":[],"zones":{}}'::jsonb,
     sidebar_data JSONB NOT NULL DEFAULT '{"root":{"props":{}},"content":[],"zones":{}}'::jsonb,
     footer_data JSONB NOT NULL DEFAULT '{"root":{"props":{}},"content":[],"zones":{}}'::jsonb,
     card_styles JSONB NOT NULL DEFAULT '{}'::jsonb,
+    announcement_card JSONB NOT NULL DEFAULT '{}'::jsonb,
     custom_css TEXT,
     is_active BOOLEAN DEFAULT TRUE,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
@@ -3385,26 +3358,131 @@ CREATE OR REPLACE TRIGGER update_custom_theme_files_updated_at
     BEFORE UPDATE ON custom_theme_files
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
--- 16C. Platform Fee Deductions & Merchant Payout Ledger (queried by Transactions & Balance audit)
-CREATE TABLE IF NOT EXISTS website_platform_fee_deductions (
+-- ============================================================================
+-- EXTRACTED PER-WEBSITE THEME DATA GROUP TABLES (Admin Editable Per Website)
+-- Cleaned & re-extracted atomically inside BEGIN...COMMIT when switching themes
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS website_theme_styles (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL UNIQUE REFERENCES websites(id) ON DELETE CASCADE,
+    custom_theme_id BIGINT REFERENCES custom_themes(id) ON DELETE CASCADE,
+    source_theme_id BIGINT REFERENCES website_themes(id) ON DELETE SET NULL,
+    design_tokens JSONB NOT NULL DEFAULT '{}'::jsonb,
+    custom_css TEXT DEFAULT '',
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE OR REPLACE TRIGGER update_website_theme_styles_updated_at
+    BEFORE UPDATE ON website_theme_styles
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE TABLE IF NOT EXISTS website_theme_navbars (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL UNIQUE REFERENCES websites(id) ON DELETE CASCADE,
+    custom_theme_id BIGINT REFERENCES custom_themes(id) ON DELETE CASCADE,
+    source_theme_id BIGINT REFERENCES website_themes(id) ON DELETE SET NULL,
+    navbar_data JSONB NOT NULL DEFAULT '{"root":{"props":{}},"content":[],"zones":{}}'::jsonb,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE OR REPLACE TRIGGER update_website_theme_navbars_updated_at
+    BEFORE UPDATE ON website_theme_navbars
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE TABLE IF NOT EXISTS website_theme_sidebars (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL UNIQUE REFERENCES websites(id) ON DELETE CASCADE,
+    custom_theme_id BIGINT REFERENCES custom_themes(id) ON DELETE CASCADE,
+    source_theme_id BIGINT REFERENCES website_themes(id) ON DELETE SET NULL,
+    sidebar_data JSONB NOT NULL DEFAULT '{"root":{"props":{}},"content":[],"zones":{}}'::jsonb,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE OR REPLACE TRIGGER update_website_theme_sidebars_updated_at
+    BEFORE UPDATE ON website_theme_sidebars
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE TABLE IF NOT EXISTS website_theme_footers (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL UNIQUE REFERENCES websites(id) ON DELETE CASCADE,
+    custom_theme_id BIGINT REFERENCES custom_themes(id) ON DELETE CASCADE,
+    source_theme_id BIGINT REFERENCES website_themes(id) ON DELETE SET NULL,
+    footer_data JSONB NOT NULL DEFAULT '{"root":{"props":{}},"content":[],"zones":{}}'::jsonb,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE OR REPLACE TRIGGER update_website_theme_footers_updated_at
+    BEFORE UPDATE ON website_theme_footers
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE TABLE IF NOT EXISTS website_theme_cards (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL UNIQUE REFERENCES websites(id) ON DELETE CASCADE,
+    custom_theme_id BIGINT REFERENCES custom_themes(id) ON DELETE CASCADE,
+    source_theme_id BIGINT REFERENCES website_themes(id) ON DELETE SET NULL,
+    card_styles JSONB NOT NULL DEFAULT '{}'::jsonb,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE OR REPLACE TRIGGER update_website_theme_cards_updated_at
+    BEFORE UPDATE ON website_theme_cards
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE TABLE IF NOT EXISTS website_theme_announcement_cards (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL UNIQUE REFERENCES websites(id) ON DELETE CASCADE,
+    custom_theme_id BIGINT REFERENCES custom_themes(id) ON DELETE CASCADE,
+    source_theme_id BIGINT REFERENCES website_themes(id) ON DELETE SET NULL,
+    announcement_card JSONB NOT NULL DEFAULT '{}'::jsonb,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE OR REPLACE TRIGGER update_website_theme_announcement_cards_updated_at
+    BEFORE UPDATE ON website_theme_announcement_cards
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- 16C. Website Transaction Fee Configuration & Merchant Payout Ledger
+CREATE TABLE IF NOT EXISTS website_transaction_fee (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL UNIQUE REFERENCES websites(id) ON DELETE CASCADE,
+    fee_type VARCHAR(20) NOT NULL DEFAULT 'fixed' CHECK (fee_type IN ('fixed', 'percentage')),
+    amount NUMERIC(12, 2) NOT NULL DEFAULT 0.00 CHECK (amount >= 0),
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    updated_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_ws_transaction_fee_web ON website_transaction_fee(website_id, is_active);
+CREATE OR REPLACE TRIGGER update_website_transaction_fee_updated_at
+    BEFORE UPDATE ON website_transaction_fee
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- 16C2. Institutional Announcements Table (Home Popups with Admin & Academic Head Management)
+CREATE TABLE IF NOT EXISTS website_announcements (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
-    gateway_account_id BIGINT REFERENCES website_payment_gateway_accounts(id) ON DELETE SET NULL,
-    deduction_type VARCHAR(60) NOT NULL DEFAULT 'per_transaction_split',
-    active_student_count INT DEFAULT 0,
-    fee_per_student NUMERIC(12, 2) DEFAULT 0.00,
-    currency VARCHAR(10) NOT NULL DEFAULT 'BDT',
-    total_deducted_amount NUMERIC(14, 2) NOT NULL DEFAULT 0.00,
-    deduction_method VARCHAR(50) DEFAULT 'gateway_split',
-    reference_tx_id VARCHAR(150),
-    status VARCHAR(30) NOT NULL DEFAULT 'completed',
-    notes TEXT,
+    title VARCHAR(255) NOT NULL,
+    expire_date TIMESTAMPTZ,
+    description TEXT,
+    image TEXT,
+    image_id VARCHAR(255),
+    style_config JSONB NOT NULL DEFAULT '{}'::jsonb,
+    show_title BOOLEAN NOT NULL DEFAULT TRUE,
+    show_description BOOLEAN NOT NULL DEFAULT TRUE,
+    created_by BIGINT,
+    created_by_role VARCHAR(40) NOT NULL DEFAULT 'admin' CHECK (created_by_role IN ('admin', 'academic_head')),
+    scope_column VARCHAR(40),
+    scope_id BIGINT,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    subscription_id BIGINT,
-    billing_period_start TIMESTAMPTZ,
-    billing_period_end TIMESTAMPTZ
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-CREATE INDEX IF NOT EXISTS idx_ws_plat_ded_web ON website_platform_fee_deductions(website_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_ws_announcements_web_active ON website_announcements(website_id, is_active, expire_date);
+CREATE OR REPLACE TRIGGER update_website_announcements_updated_at
+    BEFORE UPDATE ON website_announcements
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE OR REPLACE VIEW announcements AS SELECT * FROM website_announcements;
 
 CREATE TABLE IF NOT EXISTS website_merchant_payout_ledger (
     id BIGSERIAL PRIMARY KEY,
@@ -6774,7 +6852,9 @@ CREATE OR REPLACE TRIGGER update_website_educational_expenses_updated_at
 -- 17F. Control Module Registration for Educational Expenses
 INSERT INTO website_control_modules (name, slug, path, category, description, icon, is_active, display_order)
 VALUES
-    ('Educational Expenses', 'educational-expenses', '/admin-panel/educational-expenses', 'Class & Routine', 'Publish public tuition and academic fee schedules by department, class, section, session, and semester', 'BiDollar', TRUE, 14)
+    ('Educational Expenses', 'educational-expenses', '/admin-panel/educational-expenses', 'Class & Routine', 'Publish public tuition and academic fee schedules by department, class, section, session, and semester', 'BiDollar', TRUE, 14),
+    ('Announcements & Popups', 'announcements', '/admin-panel/announcements', 'Communications & Notices', 'Create and style scheduled popup announcements for the campus homepage', 'BiBroadcast', TRUE, 211),
+    ('Transaction Fee Rules', 'transaction-fee', '/admin-panel/transaction-fee', 'Finance', 'Configure institutional gateway transaction fees per website', 'BiSlider', TRUE, 212)
 ON CONFLICT (slug) DO UPDATE SET
     name = EXCLUDED.name,
     path = EXCLUDED.path,
@@ -6788,5 +6868,12 @@ SELECT DISTINCT pcm.package_id, cm.id
 FROM package_control_modules pcm
 JOIN website_control_modules ref ON ref.id = pcm.control_module_id AND ref.slug IN ('academic-year', 'class-setup', 'departments', 'routine')
 JOIN website_control_modules cm ON cm.slug = 'educational-expenses'
+ON CONFLICT (package_id, control_module_id) DO NOTHING;
+
+INSERT INTO package_control_modules (package_id, control_module_id)
+SELECT p.id, cm.id
+FROM packages p
+CROSS JOIN website_control_modules cm
+WHERE cm.slug IN ('announcements', 'transaction-fee')
 ON CONFLICT (package_id, control_module_id) DO NOTHING;
 

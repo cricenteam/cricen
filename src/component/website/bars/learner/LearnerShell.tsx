@@ -50,10 +50,10 @@ export default function LearnerShell({ children }: { children: React.ReactNode }
   };
 
   const links = [
-    { label: 'Courses', href: '/learner' },
+    { label: 'My Courses', href: '/learner' },
     { label: 'Payments', href: '/learner/payments' },
     { label: 'Discussions', href: '/learner/course-chat' },
-    { label: 'Courses', href: '/courses' },
+    { label: 'Browse Courses', href: '/courses' },
     { label: 'Profile', href: '/learner/profile' },
   ];
 
@@ -77,39 +77,39 @@ export default function LearnerShell({ children }: { children: React.ReactNode }
 
   return (
     <div className="min-h-screen bg-bg-subtle text-fg flex flex-col transition-colors">
-      <nav className="fixed top-0 left-0 right-0 h-14 glass border-b border-border flex items-center justify-between px-4 md:px-6 z-40">
-        <div className="flex items-center gap-3">
+      <nav className="fixed top-0 left-0 right-0 h-14 bg-surface/95 backdrop-blur-md border-b border-border flex items-center justify-between gap-2 px-4 md:px-6 z-40 transition-colors">
+        <div className="flex items-center gap-3 min-w-0 flex-1">
           <button
             type="button"
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="px-2.5 py-1 text-xs font-medium rounded-md border border-border bg-surface text-fg-muted hover:bg-surface-hover hover:text-fg md:hidden cursor-pointer transition-colors"
+            className="inline-flex items-center justify-center h-8 px-2.5 text-xs font-medium rounded-md border border-border bg-surface text-fg-muted hover:bg-surface-hover hover:text-fg md:hidden shrink-0 cursor-pointer transition-colors"
           >
             {t("Menu")}</button>
-          <Link href={tenantUrl('/learner')} className="font-semibold tracking-tight text-fg text-xs sm:text-sm flex items-center gap-2">
+          <Link href={tenantUrl('/learner')} className="font-semibold tracking-tight text-fg text-xs sm:text-sm flex items-center gap-2 min-w-0">
             <span className="h-2 w-2 rounded-full bg-primary inline-block shrink-0" />
-            <span>{website?.name ? `${website.name} — Learner Portal` : 'Course Learner Portal'}</span>
+            <span className="truncate">{website?.name ? `${website.name} — Learner Portal` : 'Course Learner Portal'}</span>
           </Link>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <LanguageSwitcher scope="website" variant="compact" />
           <button
             type="button"
             onClick={toggleTheme}
-            className="px-2.5 py-1 rounded-md border border-border bg-surface text-fg-muted hover:bg-surface-hover hover:text-fg text-xs font-medium cursor-pointer transition-colors"
+            className="inline-flex items-center justify-center h-8 px-2.5 rounded-md border border-border bg-surface text-fg-muted hover:bg-surface-hover hover:text-fg text-xs font-medium cursor-pointer transition-colors"
           >
             {isDark ? t('controls.light') : t('controls.dark')}
           </button>
           <Link
             href={tenantUrl('/learner/profile')}
-            className="px-2.5 py-1 rounded-md border border-border bg-surface text-fg hover:bg-surface-hover text-xs font-medium transition-colors"
+            className="inline-flex items-center h-8 px-2.5 rounded-md border border-border bg-surface text-fg hover:bg-surface-hover text-xs font-medium transition-colors max-w-[130px] truncate"
           >
-            {learner?.name || 'Profile'}
+            <span className="truncate">{learner?.name || 'Profile'}</span>
           </Link>
           <button
             type="button"
             onClick={handleLogout}
             disabled={loggingOut}
-            className="px-2.5 py-1 min-w-[68px] flex items-center justify-center rounded-md border border-secondary-border bg-secondary-soft text-secondary text-xs font-medium cursor-pointer disabled:opacity-50 hover:opacity-90 transition-opacity"
+            className="inline-flex items-center justify-center h-8 px-2.5 min-w-[68px] rounded-md border border-secondary-border bg-secondary-soft text-secondary text-xs font-medium cursor-pointer disabled:opacity-50 hover:opacity-90 transition-opacity"
           >
             {loggingOut ? <div className="loader loader-sm" /> : 'Sign Out'}
           </button>

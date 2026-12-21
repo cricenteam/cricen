@@ -91,6 +91,7 @@ const Sidebar = () => {
         { label: 'Exams', href: '/teacher/academic-head/exams' },
         { label: 'Results & Mark Sheets', href: '/teacher/academic-head/results' },
         { label: 'Fee Payments', href: '/teacher/academic-head/payments' },
+        { label: 'Announcements', href: '/teacher/academic-head/announcements' },
     ];
     useEffect(() => {
         setTeacherSidebar(false);
@@ -120,10 +121,11 @@ const Sidebar = () => {
           <nav className="flex flex-col space-y-0.5">
             {teacherLinks.map((link: any) => {
             const target = tenantUrl(link.href);
-            const isActive = pathname === target || pathname === link.href;
-            return (<Link key={link.href} href={target} onClick={() => setTeacherSidebar(false)} className={`px-2.5 py-1.5 rounded-md text-xs transition-colors flex items-center justify-between ${isActive
-                    ? 'bg-primary-soft text-primary border border-primary-border font-semibold'
-                    : 'text-fg-muted hover:bg-surface-hover hover:text-fg font-medium'}`}>
+            const isRoot = link.href === '/teacher';
+            const isActive = pathname === target || pathname === link.href || (!isRoot && (pathname?.startsWith(`${target}/`) || pathname?.startsWith(`${link.href}/`)));
+            return (<Link key={link.href} href={target} onClick={() => setTeacherSidebar(false)} className={`px-2.5 py-1.5 rounded-md text-xs transition-colors flex items-center justify-between border ${isActive
+                    ? 'bg-primary-soft text-primary border-primary-border font-semibold'
+                    : 'text-fg-muted border-transparent hover:bg-surface-hover hover:text-fg font-medium'}`}>
                   <span>{t(link.label)}</span>
                 </Link>);
         })}
@@ -139,7 +141,7 @@ const Sidebar = () => {
                 {clubDropdownOpen && (<div className="flex flex-col space-y-0.5 pl-3 border-l border-border ml-2 py-0.5">
                     {clubSubLinks.map((sub: any) => {
                     const target = tenantUrl(sub.href);
-                    const isSubActive = pathname === target || pathname === sub.href;
+                    const isSubActive = pathname === target || pathname === sub.href || (sub.href !== '/teacher/clubs' && pathname?.startsWith(`${target}/`));
                     return (<Link key={sub.href} href={target} onClick={() => setTeacherSidebar(false)} className={`px-2 py-1 rounded-md text-xs transition-colors ${isSubActive
                             ? 'bg-primary-soft text-primary font-semibold'
                             : 'text-fg-muted hover:text-fg hover:bg-surface-hover'}`}>
@@ -160,7 +162,7 @@ const Sidebar = () => {
                 {headDropdownOpen && (<div className="flex flex-col space-y-0.5 pl-3 border-l border-border ml-2 py-0.5">
                     {academicHeadSubLinks.map((sub: any) => {
                     const target = tenantUrl(sub.href);
-                    const isSubActive = pathname === target || pathname === sub.href;
+                    const isSubActive = pathname === target || pathname === sub.href || (sub.href !== '/teacher/academic-head' && pathname?.startsWith(`${target}/`));
                     return (<Link key={sub.href} href={target} onClick={() => setTeacherSidebar(false)} className={`px-2 py-1 rounded-md text-xs transition-colors ${isSubActive
                             ? 'bg-primary-soft text-primary font-semibold'
                             : 'text-fg-muted hover:text-fg hover:bg-surface-hover'}`}>
@@ -173,7 +175,7 @@ const Sidebar = () => {
         </div>
 
         <div className="p-3 border-t border-border bg-bg-subtle">
-          <Link href={tenantUrl('/')} className="magic-btn-secondary w-full block text-center text-xs">
+          <Link href={tenantUrl('/')} className="inline-flex items-center justify-center w-full h-8 rounded-md border border-border bg-surface text-fg hover:bg-surface-hover text-xs font-medium transition-colors">
             {t('Portal')}
           </Link>
         </div>

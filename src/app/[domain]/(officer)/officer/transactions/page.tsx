@@ -249,9 +249,13 @@ export default function TenantTransactionsAndAccountsPage() {
           </p>
         </div>
         <div className="rounded-xl bg-surface p-4 border border-border">
-          <p className="text-[11px] font-medium text-fg-subtle">{t("Student Deductions")}</p>
-          <p className="mt-1 text-lg font-bold text-secondary font-mono">
-            - {cur} {Number(data.summary?.total_student_headcount_deductions || 0).toLocaleString()}
+          <p className="text-[11px] font-medium text-fg-subtle">{t("Transaction Fee Rule")}</p>
+          <p className="mt-1 text-lg font-bold text-fg font-mono">
+            {data.summary?.transaction_fee_rule?.is_active
+              ? data.summary.transaction_fee_rule.fee_type === "percentage"
+                ? `${Number(data.summary.transaction_fee_rule.amount || 0)}%`
+                : `${cur} ${Number(data.summary.transaction_fee_rule.amount || 0).toFixed(2)}`
+              : t("Disabled")}
           </p>
         </div>
         <div className="rounded-xl bg-surface p-4 border border-primary/30">
@@ -297,7 +301,6 @@ export default function TenantTransactionsAndAccountsPage() {
       <div className="flex flex-wrap gap-2">
         {[
           { id: "transactions", label: "Transactions" },
-          { id: "deductions", label: "Fee Deductions" },
           { id: "ledger", label: "Merchant Ledger" },
           { id: "accounts", label: "Payout Accounts" },
         ].map((tab) => (
@@ -486,40 +489,6 @@ export default function TenantTransactionsAndAccountsPage() {
               </tbody>
             </table>
           </div>
-        </div>
-      )}
-
-      {activeTab === "deductions" && (
-        <div className="rounded-xl bg-surface p-5 border border-border overflow-x-auto">
-          <h2 className="mb-3 text-sm font-bold text-fg">{t("Platform Fee Deductions Audit Log")}</h2>
-          <table className="w-full text-left text-xs">
-            <thead className="border-b border-border bg-surface-hover text-[11px] uppercase text-fg-subtle">
-              <tr>
-                <th className="p-3">{t("Date")}</th>
-                <th className="p-3">{t("Deduction Type")}</th>
-                <th className="p-3">{t("Merchant Account")}</th>
-                <th className="p-3">{t("Student Count")}</th>
-                <th className="p-3 text-right">{t("Total Deducted")}</th>
-                <th className="p-3">{t("Notes")}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {data.platformFeeDeductions.map((d: any) => (
-                <tr key={d.id}>
-                  <td className="p-3 text-fg-subtle">{new Date(d.created_at).toLocaleString()}</td>
-                  <td className="p-3 font-semibold text-fg">{d.deduction_type}</td>
-                  <td className="p-3 text-fg-muted text-fg-subtle">{d.account_name || "Master Balance"}</td>
-                  <td className="p-3 text-fg-muted text-fg-subtle">
-                    {d.active_student_count > 0 ? `${d.active_student_count} × ${d.fee_per_student} ${d.currency}` : "Transaction Split"}
-                  </td>
-                  <td className="p-3 text-right font-bold text-secondary font-mono">
-                    -{d.currency} {Number(d.total_deducted_amount).toFixed(2)}
-                  </td>
-                  <td className="p-3 text-fg-subtle">{d.notes}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
         </div>
       )}
 

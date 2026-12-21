@@ -425,7 +425,7 @@ export async function POST(request: any, context: any) {
       if (existingRes.rows.length === 0) throw new Error("Gateway account not found.");
 
       const existing = existingRes.rows[0];
-      const mergedPlainCreds = mergeCredentials(existing.credentials, credentials);
+      const mergedPlainCreds = mergeCredentials(decryptCredentials(existing.credentials), credentials);
       const encryptedCreds = encryptCredentials(mergedPlainCreds);
 
       if (isDefault) {
@@ -554,6 +554,32 @@ export async function POST(request: any, context: any) {
 
       if (!purpose || !gatewayAccountId) {
         throw new Error("Both purpose and gatewayAccountId are required.");
+      }
+
+      const accCheck = await client.query(
+        `SELECT id FROM website_payment_gateway_accounts WHERE id = $1 AND website_id = $2 LIMIT 1`,
+        [Number(gatewayAccountId), website.id]
+      );
+      if (accCheck.rows.length === 0) {
+        throw new Error("Selected payment gateway account does not belong to this institution.");
+      }
+      if (fallbackGatewayAccountId) {
+        const fbCheck = await client.query(
+          `SELECT id FROM website_payment_gateway_accounts WHERE id = $1 AND website_id = $2 LIMIT 1`,
+          [Number(fallbackGatewayAccountId), website.id]
+        );
+        if (fbCheck.rows.length === 0) {
+          throw new Error("Fallback payment gateway account does not belong to this institution.");
+        }
+      }
+      if (hostelId) {
+        const hallCheck = await client.query(
+          `SELECT id FROM website_halls WHERE id = $1 AND website_id = $2 LIMIT 1`,
+          [Number(hostelId), website.id]
+        );
+        if (hallCheck.rows.length === 0) {
+          throw new Error("Selected hostel does not belong to this institution.");
+        }
       }
 
       const row = await upsertAccountPurposeRoute(client, {

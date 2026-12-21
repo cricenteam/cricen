@@ -43,7 +43,7 @@ export async function verifyTeacherProvostAccess(
   }
 
   const teacherRes = await queryDb(
-    `SELECT t.id, t.website_id, t.name, t.email, t.employee_id, t.designation_id, t.is_active,
+    `SELECT t.id, t.website_id, t.name, t.email, t.designation_id, t.is_active,
             d.title AS designation_title
      FROM website_teachers t
      LEFT JOIN website_teacher_designation d ON d.id = t.designation_id

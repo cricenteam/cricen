@@ -77,7 +77,7 @@ export async function verifyTeacherClassroomAccess(
   }
 
   const teacherRes = await queryDb(
-    `SELECT id, website_id, name, email, employee_id, designation_id, is_active
+    `SELECT id, website_id, name, email, designation_id, is_active
      FROM website_teachers
      WHERE id = $1 AND website_id = $2
      LIMIT 1`,

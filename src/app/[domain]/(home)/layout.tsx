@@ -2,6 +2,7 @@ import Footer from 'src/component/website/bars/Footer';
 import Navbar from 'src/component/website/bars/Navbar';
 import Sidebar from 'src/component/website/bars/Sidebar';
 import CampusHomeWrapper from 'src/component/website/CampusHomeWrapper';
+import CampusAnnouncementPopup from 'src/component/website/CampusAnnouncementPopup';
 import { TenantThemeProvider } from 'src/component/themes/TenantThemeContext';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/websiteResolver';
 import { getActiveTenantFrontendTheme } from 'src/lib/themes/themeService';
@@ -83,6 +84,7 @@ const HomeLayout = async ({ children, params }: any) => {
               <Footer />
             </>
           )}
+          <CampusAnnouncementPopup />
         </div>
       </TenantThemeProvider>
     </CampusHomeWrapper>

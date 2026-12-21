@@ -15,14 +15,24 @@ export interface PackageLimitsSnapshot {
   max_courses: number;
   is_sms_allowed: boolean;
   is_course_allowed: boolean;
+  is_payment_gateway_allowed: boolean;
+  is_available_student_panel: boolean;
+  is_available_teacher_panel: boolean;
+  is_available_admin_panel: boolean;
+  is_available_officer_panel: boolean;
+  is_available_applicant_panel: boolean;
+  is_available_learner_panel: boolean;
   is_available_custom_domain: boolean;
+  trial_days: number;
+  grace_period: number;
+  features: any[];
 }
 
 export function buildPackageLimitsSnapshot(pkg: any): PackageLimitsSnapshot {
   return {
     max_students: Math.max(0, Number(pkg?.max_students ?? 500) || 0),
     max_teachers: Math.max(0, Number(pkg?.max_teachers ?? 30) || 0),
-    max_admins: Math.max(0, Number(pkg?.max_admins ?? pkg?.max_admins ?? 20) || 0),
+    max_admins: Math.max(0, Number(pkg?.max_admins ?? 20) || 0),
     max_officers: Math.max(0, Number(pkg?.max_officers ?? 10) || 0),
     max_storage_mb: Math.max(0, Number(pkg?.max_storage_mb ?? 5120) || 0),
     monthly_sms_limit: Math.max(0, Number(pkg?.monthly_sms_limit ?? 200) || 0),
@@ -30,7 +40,17 @@ export function buildPackageLimitsSnapshot(pkg: any): PackageLimitsSnapshot {
     max_courses: Math.max(0, Number(pkg?.max_courses ?? 0) || 0),
     is_sms_allowed: pkg?.is_sms_allowed !== false,
     is_course_allowed: Boolean(pkg?.is_course_allowed),
+    is_payment_gateway_allowed: pkg?.is_payment_gateway_allowed !== false,
+    is_available_student_panel: pkg?.is_available_student_panel !== false,
+    is_available_teacher_panel: pkg?.is_available_teacher_panel !== false,
+    is_available_admin_panel: pkg?.is_available_admin_panel !== false,
+    is_available_officer_panel: pkg?.is_available_officer_panel !== false,
+    is_available_applicant_panel: pkg?.is_available_applicant_panel !== false,
+    is_available_learner_panel: pkg?.is_available_learner_panel !== false,
     is_available_custom_domain: Boolean(pkg?.is_available_custom_domain),
+    trial_days: Math.max(0, Number(pkg?.trial_days ?? 0) || 0),
+    grace_period: Math.max(0, Number(pkg?.grace_period ?? 0) || 0),
+    features: Array.isArray(pkg?.features) ? pkg.features : [],
   };
 }
 

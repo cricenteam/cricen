@@ -238,6 +238,7 @@ export async function initiatePayment({
   isStudentPortal = false,
   isPublicCheckout = false,
   allowUnassignedDefault = false,
+  applyTransactionFee,
   callbackUrl,
   cancelUrl,
   clientIp = '',
@@ -278,7 +279,27 @@ export async function initiatePayment({
 
   const appOrigin = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
   const orderRef = invoiceRef || `INV-${websiteId}-${Date.now().toString(36).toUpperCase()}`;
-  const grossAmount = Number(Number(amount).toFixed(2));
+  const baseAmount = Number(Number(amount).toFixed(2));
+  const shouldApplyTxFee =
+    typeof applyTransactionFee === 'boolean'
+      ? applyTransactionFee
+      : Boolean(isStudentPortal || isPublicCheckout);
+  let hiddenTransactionFee = 0;
+  if (shouldApplyTxFee && baseAmount > 0) {
+    const feeRes = await db.query(
+      `SELECT fee_type, amount FROM website_transaction_fee WHERE website_id = $1 AND is_active = TRUE LIMIT 1`,
+      [websiteId]
+    ).catch(() => ({ rows: [] }));
+    const feeRow = feeRes.rows[0];
+    if (feeRow && Number(feeRow.amount) > 0) {
+      hiddenTransactionFee =
+        String(feeRow.fee_type).toLowerCase() === 'percentage'
+          ? Number(((baseAmount * Number(feeRow.amount)) / 100).toFixed(2))
+          : Number(Number(feeRow.amount).toFixed(2));
+    }
+  }
+  const gatewayChargeAmount = Number((baseAmount + hiddenTransactionFee).toFixed(2));
+
   const requestedCurrency = currency ? String(currency).toUpperCase().trim() : '';
   const accountCurrency = account.account_currency ? String(account.account_currency).toUpperCase().trim() : '';
   if (requestedCurrency && accountCurrency && requestedCurrency !== accountCurrency) {
@@ -292,7 +313,7 @@ export async function initiatePayment({
        website_id, gateway_account_id, gateway_code, purpose, invoice_ref,
        student_id, payer_name, payer_email, payer_phone,
        gross_amount, amount, currency, environment, status, raw_request
-     ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$10,$11,$12,'initiated',$13::jsonb)
+     ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,'initiated',$14::jsonb)
      RETURNING id`,
     [
       websiteId,
@@ -304,10 +325,19 @@ export async function initiatePayment({
       payerName || 'Student / Guardian',
       payerEmail || null,
       payerPhone || null,
-      grossAmount,
+      gatewayChargeAmount,
+      baseAmount,
       effectiveCurrency,
       account.environment,
-      JSON.stringify({ purpose, orderRef, amount: grossAmount, currency: effectiveCurrency, gatewayAccountId: account.account_id }),
+      JSON.stringify({
+        purpose,
+        orderRef,
+        baseAmount,
+        gatewayChargeAmount,
+        hiddenTransactionFee,
+        currency: effectiveCurrency,
+        gatewayAccountId: account.account_id,
+      }),
     ]
   );
 
@@ -322,7 +352,7 @@ export async function initiatePayment({
   const paymentInit = await driver.createPayment({
     credentials: account.credentials,
     environment: account.environment,
-    amount: grossAmount,
+    amount: gatewayChargeAmount,
     currency: effectiveCurrency,
     invoiceRef: orderRef,
     callbackUrl: defaultCallback,
@@ -373,7 +403,7 @@ export async function initiatePayment({
     accountName: account.account_name,
     environment: account.environment,
     currency: effectiveCurrency,
-    amount: grossAmount,
+    amount: baseAmount,
     gatewayReference: gatewayRef,
     checkoutUrl: paymentInit.checkoutUrl,
     isSimulated: false,

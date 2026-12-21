@@ -2,7 +2,10 @@ import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
 import { getAdminSession } from 'src/lib/middleware/admin';
-import { getWebsiteHeadcountUsageAndLimits } from 'src/lib/database/usageLimiter';
+import {
+    getWebsiteHeadcountUsageAndLimits,
+    getWebsiteMonthlyUsageAndLimits,
+} from 'src/lib/database/usageLimiter';
 async function verifyAdminAccess(request: any, context: any) {
     const website = await resolveWebsiteFromRequest(request, context);
     if (!website) {
@@ -27,29 +30,47 @@ export async function GET(request: any, context: any) {
         if (auth.error)
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         const websiteId = auth.website.id;
-        const domainsRes = await queryDb(`SELECT * FROM website_domains WHERE website_id = $1 ORDER BY is_primary DESC, created_at DESC`, [websiteId]);
-        const storageRes = await queryDb(`SELECT * FROM website_storage_usages WHERE website_id = $1 ORDER BY storage_type ASC`, [websiteId]);
-        let quotasRes = await queryDb(`SELECT * FROM website_usage_quotas WHERE website_id = $1`, [websiteId]);
-        if (quotasRes.rows.length === 0) {
-            const initQuota = await queryDb(`INSERT INTO website_usage_quotas (website_id, max_storage_bytes, sms_credits_total, sms_credits_used, email_credits_total, max_students, max_admins, max_custom_domains)
-         VALUES ($1, 5368709120, 1000, 0, 5000, 500, 50, 2)
-         RETURNING *`, [websiteId]);
-            quotasRes = initQuota;
-        }
-        const [flagsRes, headcount] = await Promise.all([
+        const [domainsRes, storageRes, flagsRes, headcount, monthlyLimits, subRes] = await Promise.all([
+            queryDb(`SELECT * FROM website_domains WHERE website_id = $1 ORDER BY is_primary DESC, created_at DESC`, [websiteId]),
+            queryDb(`SELECT * FROM website_storage_usages WHERE website_id = $1 ORDER BY storage_type ASC`, [websiteId]),
             queryDb(`SELECT * FROM website_feature_flags WHERE website_id = $1 ORDER BY feature_key ASC`, [websiteId]),
             getWebsiteHeadcountUsageAndLimits(websiteId),
+            getWebsiteMonthlyUsageAndLimits(websiteId),
+            queryDb(
+                `SELECT s.id, COALESCE(s.subscription_id, 'SUB-' || s.id::text) AS subscription_ref,
+                        s.limits_snapshot, s.addon_storage_mb, s.addon_students,
+                        COALESCE(p.max_storage_mb, 5120) AS pkg_max_storage_mb
+                 FROM websites w
+                 LEFT JOIN subscriptions s ON (s.id = w.subscription_id OR s.website_id = w.id)
+                 LEFT JOIN packages p ON p.id = s.package_id
+                 WHERE w.id = $1
+                 ORDER BY s.id DESC LIMIT 1`,
+                [websiteId]
+            ).catch(() => ({ rows: [] as any[] })),
         ]);
+        const subRow = subRes.rows[0] || {};
+        const maxStorageMb = Number(subRow.limits_snapshot?.max_storage_mb ?? subRow.pkg_max_storage_mb ?? 5120) + Number(subRow.addon_storage_mb ?? 0);
         return NextResponse.json({
             success: true,
             domains: domainsRes.rows || [],
             storage_usages: storageRes.rows || [],
             quotas: {
-                ...(quotasRes.rows[0] || {}),
+                website_id: websiteId,
+                subscription_id: monthlyLimits.subscriptionId,
+                subscription_ref: subRow.subscription_ref || null,
+                max_storage_bytes: maxStorageMb * 1024 * 1024,
+                sms_credits_total: monthlyLimits.monthlySms,
+                sms_credits_used: monthlyLimits.smsCount,
+                email_credits_total: monthlyLimits.monthlyMail,
+                email_credits_used: monthlyLimits.mailCount,
+                addon_sms_balance: monthlyLimits.addonSmsBalance,
+                addon_mail_balance: monthlyLimits.addonMailBalance,
+                credits_reset_at: monthlyLimits.creditsResetAt,
                 max_students: headcount.maxStudents,
                 max_teachers: headcount.maxTeachers,
                 max_admins: headcount.maxAdmins,
                 max_officers: headcount.maxOfficers,
+                max_custom_domains: 1,
                 active_students: headcount.activeStudents,
                 total_students: headcount.totalStudents,
                 exited_students: headcount.exitedStudents,
@@ -58,6 +79,7 @@ export async function GET(request: any, context: any) {
                 active_officers: headcount.activeOfficers,
             },
             headcount,
+            monthly_limits: monthlyLimits,
             feature_flags: flagsRes.rows || [],
         });
     }

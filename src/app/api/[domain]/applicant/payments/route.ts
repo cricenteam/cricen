@@ -28,9 +28,12 @@ export async function GET(request: any, context: any) {
         [websiteId, auth.applicant.id, auth.applicant.email]
       ),
       queryDb(
-        `SELECT ef.*, st.registration_no, st.name AS student_name, st.admission_fee_paid
+        `SELECT ef.*, st.registration_no,
+                COALESCE(si.name, si.data->>'name', ap.applicant_name) AS student_name,
+                st.admission_fee_paid
          FROM website_education_fee_payments ef
          JOIN website_students st ON st.id = ef.student_id AND st.website_id = ef.website_id
+         LEFT JOIN website_student_info si ON si.student_id = st.id
          JOIN website_admission_applicants ap ON ap.enrolled_student_id = st.id AND ap.website_id = st.website_id
          WHERE ef.website_id = $1
            AND LOWER(COALESCE(ef.fee_type, '')) = 'admission'

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import pool from '@/lib/database/db';
 import { resolveWebsiteFromRequest } from '@/lib/middleware/creator';
+import { getStudentSession } from '@/lib/middleware/students';
 import { initiatePayment } from '@/lib/tenant-gateways/dispatcher';
 
 export const dynamic = 'force-dynamic';
@@ -188,6 +189,10 @@ export async function POST(request: any, context: any) {
     if (!website) {
       return NextResponse.json({ success: false, error: 'Institution not found.' }, { status: 404 });
     }
+    const studentSession = await getStudentSession(request).catch(() => null);
+    if (!studentSession || !studentSession.isActive || !studentSession.isVerified) {
+      return NextResponse.json({ success: false, error: 'Unauthorized: Verified student session required.' }, { status: 401 });
+    }
     if (website.is_payment_gateway_allowed === false) {
       return NextResponse.json(
         {
@@ -220,7 +225,7 @@ export async function POST(request: any, context: any) {
       website.id,
       String(purpose || 'education_fees'),
       invoiceRef ? String(invoiceRef) : null,
-      studentId ? Number(studentId) : null
+      Number(studentSession.id)
     );
 
     if (!resolvedDue.found || resolvedDue.amount <= 0) {
@@ -251,16 +256,17 @@ export async function POST(request: any, context: any) {
       domain: institutionDomain,
       purpose,
       invoiceRef,
-      studentId: studentId ? Number(studentId) : null,
+      studentId: Number(studentSession.id),
       amount: resolvedDue.amount,
       currency: resolvedDue.currency,
-      payerName,
-      payerEmail,
-      payerPhone,
+      payerName: payerName || studentSession.name || '',
+      payerEmail: payerEmail || studentSession.email || '',
+      payerPhone: payerPhone || studentSession.phone || '',
       hostelId: hostelId ? Number(hostelId) : null,
       preferredGateway: preferredGateway || gateway || null,
       gatewayAccountId: gatewayAccountId ? Number(gatewayAccountId) : null,
-      isPublicCheckout: true,
+      isStudentPortal: true,
+      applyTransactionFee: true,
       callbackUrl: callbackUrl || defaultCallback,
       cancelUrl: cancelUrl || defaultCallback,
       clientIp,

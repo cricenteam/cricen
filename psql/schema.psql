@@ -465,7 +465,11 @@ CREATE TABLE IF NOT EXISTS websites (
     slug VARCHAR(100) UNIQUE NOT NULL,
     institution_type VARCHAR(100) DEFAULT 'School',
     eiin_number VARCHAR(100),
-    status VARCHAR(50) NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'pending', 'suspended', 'expired', 'archived')),
+    status VARCHAR(50) NOT NULL DEFAULT 'pending' CHECK (status IN ('active', 'inactive', 'pending', 'suspended', 'expired', 'archived')),
+    is_verified BOOLEAN NOT NULL DEFAULT FALSE,
+    verified_by_developer_id BIGINT REFERENCES developers(id) ON DELETE SET NULL,
+    verified_at TIMESTAMPTZ,
+    verification_notes TEXT,
     theme_id BIGINT,
     active_custom_theme_id BIGINT,
     font_family VARCHAR(120) NOT NULL DEFAULT 'Inter',
@@ -576,7 +580,10 @@ CREATE TABLE IF NOT EXISTS website_information (
     additional_certificate_id VARCHAR(255),
     address TEXT,
     other_details JSONB DEFAULT '{}'::jsonb,
-    verification_status VARCHAR(50) DEFAULT 'pending' CHECK (verification_status IN ('pending', 'approved', 'rejected')),
+    verification_status VARCHAR(50) DEFAULT 'pending' CHECK (verification_status IN ('pending', 'approved', 'rejected', 'suspended')),
+    rejection_reason TEXT,
+    reviewed_by_developer_id BIGINT REFERENCES developers(id) ON DELETE SET NULL,
+    reviewed_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
@@ -644,6 +651,7 @@ CREATE TABLE IF NOT EXISTS purchases (
     id BIGSERIAL PRIMARY KEY,
     creator_id BIGINT NOT NULL REFERENCES creators(id) ON DELETE CASCADE,
     website_id BIGINT REFERENCES websites(id) ON DELETE CASCADE,
+    subscription_id BIGINT,
     package_id BIGINT REFERENCES packages(id) ON DELETE SET NULL,
     promo_id BIGINT REFERENCES promos(id) ON DELETE SET NULL,
     purchase_type VARCHAR(30) NOT NULL DEFAULT 'package' CHECK (purchase_type IN ('package', 'addon', 'bundle')),
@@ -672,6 +680,7 @@ CREATE OR REPLACE TRIGGER update_purchases_updated_at
 CREATE TABLE IF NOT EXISTS purchase_items (
     id BIGSERIAL PRIMARY KEY,
     purchase_id BIGINT NOT NULL REFERENCES purchases(id) ON DELETE CASCADE,
+    subscription_id BIGINT,
     item_type VARCHAR(20) NOT NULL CHECK (item_type IN ('package', 'addon')),
     package_id BIGINT REFERENCES packages(id) ON DELETE SET NULL,
     addon_package_id BIGINT REFERENCES addon_packages(id) ON DELETE SET NULL,
@@ -781,6 +790,7 @@ CREATE OR REPLACE TRIGGER update_wishlists_updated_at
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS subscriptions (
     id BIGSERIAL PRIMARY KEY,
+    subscription_id VARCHAR(120) UNIQUE,
     creator_id BIGINT NOT NULL REFERENCES creators(id) ON DELETE CASCADE,
     website_id BIGINT REFERENCES websites(id) ON DELETE CASCADE,
     package_id BIGINT NOT NULL REFERENCES packages(id) ON DELETE CASCADE,
@@ -790,6 +800,15 @@ CREATE TABLE IF NOT EXISTS subscriptions (
     price_paid NUMERIC(12, 2) NOT NULL DEFAULT 0.00,
     currency VARCHAR(10) NOT NULL DEFAULT 'BDT',
     limits_snapshot JSONB NOT NULL DEFAULT '{}'::jsonb,
+    sms_credits_per_month INT NOT NULL DEFAULT 0 CHECK (sms_credits_per_month >= 0),
+    sms_credits_used INT NOT NULL DEFAULT 0 CHECK (sms_credits_used >= 0),
+    email_credits_per_month INT NOT NULL DEFAULT 0 CHECK (email_credits_per_month >= 0),
+    email_credits_used INT NOT NULL DEFAULT 0 CHECK (email_credits_used >= 0),
+    credits_reset_at TIMESTAMPTZ,
+    addon_sms_balance INT NOT NULL DEFAULT 0 CHECK (addon_sms_balance >= 0),
+    addon_mail_balance INT NOT NULL DEFAULT 0 CHECK (addon_mail_balance >= 0),
+    addon_storage_mb INT NOT NULL DEFAULT 0 CHECK (addon_storage_mb >= 0),
+    addon_students INT NOT NULL DEFAULT 0 CHECK (addon_students >= 0),
     status VARCHAR(50) NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'inactive', 'suspended', 'trailing', 'past_due', 'cancelled', 'expired')),
     billing_cycle VARCHAR(50) NOT NULL DEFAULT 'monthly' CHECK (billing_cycle IN ('monthly', 'yearly', 'lifetime', 'trial', 'custom')),
     is_trial BOOLEAN NOT NULL DEFAULT FALSE,
@@ -797,15 +816,13 @@ CREATE TABLE IF NOT EXISTS subscriptions (
     current_period_end TIMESTAMPTZ,
     cancel_at_period_end BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    next_student_fee_deduction_at TIMESTAMPTZ,
-    last_student_fee_deduction_at TIMESTAMPTZ,
-    accumulated_student_fee_due NUMERIC(12, 2) NOT NULL DEFAULT 0.00
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS idx_subscriptions_creator ON subscriptions(creator_id);
 CREATE INDEX IF NOT EXISTS idx_subscriptions_website ON subscriptions(website_id);
 CREATE INDEX IF NOT EXISTS idx_subscriptions_package ON subscriptions(package_id);
 CREATE INDEX IF NOT EXISTS idx_subscriptions_status ON subscriptions(status);
+CREATE INDEX IF NOT EXISTS idx_subscriptions_external_id ON subscriptions(subscription_id);
 CREATE OR REPLACE TRIGGER update_subscriptions_updated_at
     BEFORE UPDATE ON subscriptions
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -816,9 +833,10 @@ CREATE OR REPLACE TRIGGER update_subscriptions_updated_at
 CREATE TABLE IF NOT EXISTS website_credit_ledger (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
-    metric VARCHAR(20) NOT NULL CHECK (metric IN ('sms', 'mail')),
+    subscription_id BIGINT REFERENCES subscriptions(id) ON DELETE SET NULL,
+    metric VARCHAR(20) NOT NULL CHECK (metric IN ('sms', 'mail', 'storage_mb', 'students')),
     delta INT NOT NULL,
-    reason VARCHAR(40) NOT NULL CHECK (reason IN ('addon_purchase', 'sms_sent', 'mail_sent', 'refund', 'manual_adjustment', 'expired')),
+    reason VARCHAR(40) NOT NULL CHECK (reason IN ('addon_purchase', 'sms_sent', 'mail_sent', 'refund', 'manual_adjustment', 'expired', 'monthly_reset')),
     purchase_id BIGINT REFERENCES purchases(id) ON DELETE SET NULL,
     payment_id BIGINT REFERENCES payments(id) ON DELETE SET NULL,
     reference_id VARCHAR(120),
@@ -1855,7 +1873,9 @@ VALUES
     ('Transactions & Accounts', 'transactions', '/admin-panel/transactions', 'Fees & Accounting', 'Inspect payment gateway settlements, merchant accounts, and fee transactions', 'BiTransfer', TRUE, 207),
     ('Graduated Students', 'graduated-students', '/admin-panel/graduated-students', 'Student Management', 'Mark graduated students, manage post-graduation login time limits, and sync alumni profiles', 'BiSolidGraduation', TRUE, 208),
     ('Transferred Students', 'student-transferred', '/admin-panel/student-transferred', 'Student Management', 'Record transferred students, manage login allowance duration, and verify TC eligibility', 'BiTransfer', TRUE, 209),
-    ('Rusticated Students', 'student-rusticated', '/admin-panel/student-rusticated', 'Student Management', 'Record rusticated students and manage post-rustication portal login allowance duration', 'BiShieldX', TRUE, 210)
+    ('Rusticated Students', 'student-rusticated', '/admin-panel/student-rusticated', 'Student Management', 'Record rusticated students and manage post-rustication portal login allowance duration', 'BiShieldX', TRUE, 210),
+    ('Announcements & Popups', 'announcements', '/admin-panel/announcements', 'Communications & Notices', 'Create and style scheduled popup announcements for the campus homepage', 'BiBroadcast', TRUE, 211),
+    ('Transaction Fee Rules', 'transaction-fee', '/admin-panel/transaction-fee', 'Finance', 'Configure institutional gateway transaction fees per website', 'BiSlider', TRUE, 212)
 ON CONFLICT (slug) DO UPDATE SET
     name = EXCLUDED.name,
     path = EXCLUDED.path,
@@ -1863,6 +1883,13 @@ ON CONFLICT (slug) DO UPDATE SET
     description = EXCLUDED.description,
     icon = EXCLUDED.icon,
     is_active = TRUE;
+
+INSERT INTO package_control_modules (package_id, control_module_id)
+SELECT p.id, cm.id
+FROM packages p
+CROSS JOIN website_control_modules cm
+WHERE cm.slug IN ('announcements', 'transaction-fee')
+ON CONFLICT (package_id, control_module_id) DO NOTHING;
 
 INSERT INTO package_control_modules (package_id, control_module_id)
 SELECT DISTINCT pcm.package_id, cm.id

@@ -12,6 +12,16 @@ async function handleVerify(request: any, context: any, rawBody: string | null =
     return NextResponse.json({ success: false, error: 'Institution not found.' }, { status: 404 });
   }
 
+  const [admin, officer, creator] = await Promise.all([
+    getAdminSession(request).catch(() => null),
+    getOfficerSession(request).catch(() => null),
+    getCreatorSession(request).catch(() => null),
+  ]);
+  const isCreatorOwner = creator && (String(creator.id || creator.creator?.id) === String(website.creator_id) || creator.isDeveloper);
+  if (!officer && !admin && !isCreatorOwner) {
+    return NextResponse.json({ success: false, error: 'Unauthorized: Officer or Admin access required.' }, { status: 401 });
+  }
+
   let body: Record<string, any> = {};
   if (rawBody) {
     try {
@@ -56,12 +66,7 @@ async function handleVerify(request: any, context: any, rawBody: string | null =
     return NextResponse.json({ success: false, error: result.error || 'Transaction not found.' }, { status: 404 });
   }
 
-  const [admin, officer, creator] = await Promise.all([
-    getAdminSession(request).catch(() => null),
-    getOfficerSession(request).catch(() => null),
-    getCreatorSession(request).catch(() => null),
-  ]);
-  const isPrivilegeActor = Boolean(admin || officer || creator);
+  const isPrivilegeActor = true;
 
   const safeTx = (tx: any) => {
     if (!tx || isPrivilegeActor) return tx;

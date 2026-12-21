@@ -159,7 +159,6 @@ export const ThemeUpdateSchema = z
     description: z.string().trim().max(2000).optional().nullable(),
     image: z.string().trim().max(2048).optional().nullable(),
     image_id: z.string().trim().max(255).optional().nullable(),
-    preview_image: z.string().trim().max(2048).optional().nullable(),
     imageFile: z.string().max(12_000_000).optional().nullable(),
     status: z.enum(['draft', 'published', 'archived']).optional(),
     is_published: z.boolean().optional(),
@@ -172,9 +171,10 @@ export const ThemeUpdateSchema = z
     footer_data: PuckDataSchema.optional(),
     sidebar_data: PuckDataSchema.optional(),
     card_styles: z.record(z.string(), z.any()).optional(),
+    announcement_card: z.record(z.string(), z.any()).optional(),
   })
   .superRefine((data, ctx) => {
-    for (const field of ['image', 'preview_image'] as const) {
+    for (const field of ['image'] as const) {
       const val = data[field];
       if (typeof val === 'string' && val.trim() && !isSafeUrl(val, { allowDataImage: false })) {
         ctx.addIssue({

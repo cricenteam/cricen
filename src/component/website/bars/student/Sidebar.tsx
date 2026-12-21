@@ -78,7 +78,8 @@ const Sidebar = () => {
           <nav className="flex flex-col space-y-0.5">
             {studentLinks.map((link: any) => {
             const target = tenantUrl(link.href);
-            const isActive = pathname === target || pathname === link.href;
+            const isRoot = link.href === '/student';
+            const isActive = pathname === target || pathname === link.href || (!isRoot && (pathname?.startsWith(`${target}/`) || pathname?.startsWith(`${link.href}/`)));
             return (<Link key={link.href} href={target} onClick={() => setStudentSidebar(false)} className={`px-2.5 py-1.5 rounded-md text-xs transition-colors flex items-center justify-between border ${isActive
                     ? 'bg-primary-soft text-primary border-primary-border font-semibold'
                     : 'text-fg-muted border-transparent hover:bg-surface-hover hover:text-fg font-medium'}`}>
@@ -89,7 +90,7 @@ const Sidebar = () => {
         </div>
 
         <div className="p-3 border-t border-border bg-bg-subtle">
-          <Link href={tenantUrl('/')} className="magic-btn-secondary w-full text-xs py-1.5">
+          <Link href={tenantUrl('/')} className="inline-flex items-center justify-center w-full h-8 rounded-md border border-border bg-surface text-fg hover:bg-surface-hover text-xs font-medium transition-colors">
             {t('Portal')}
           </Link>
         </div>

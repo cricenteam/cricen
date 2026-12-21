@@ -1,5 +1,6 @@
 import { queryDb } from './db';
 import { ensureRedisReady, isRedisConnected } from '../redis/redisClient';
+import { computeNextCreditsResetAt } from './creditLedger';
 export { consumeWebsiteCreditOrQuota } from './creditLedger';
 
 export function getCurrentYearMonth(date: Date | string | number = new Date()): string {
@@ -11,6 +12,7 @@ export function getCurrentYearMonth(date: Date | string | number = new Date()): 
 
 export interface WebsiteUsageLimits {
   websiteId: string | number | null;
+  subscriptionId: number | null;
   yearMonth: string;
   packageName: string;
   isSmsAllowed: boolean;
@@ -23,6 +25,7 @@ export interface WebsiteUsageLimits {
   smsCount: number;
   addonMailBalance: number;
   addonSmsBalance: number;
+  creditsResetAt: string | null;
   mailRemaining: number;
   smsRemaining: number;
   totalMailRemaining: number;
@@ -35,6 +38,7 @@ export async function getWebsiteMonthlyUsageAndLimits(websiteId: string | number
   if (!websiteId) {
     return {
       websiteId: null,
+      subscriptionId: null,
       yearMonth: getCurrentYearMonth(),
       packageName: 'Platform Default',
       isSmsAllowed: true,
@@ -47,6 +51,7 @@ export async function getWebsiteMonthlyUsageAndLimits(websiteId: string | number
       smsCount: 0,
       addonMailBalance: 0,
       addonSmsBalance: 0,
+      creditsResetAt: null,
       mailRemaining: 1000,
       smsRemaining: 200,
       totalMailRemaining: 1000,
@@ -58,8 +63,11 @@ export async function getWebsiteMonthlyUsageAndLimits(websiteId: string | number
 
   const yearMonth = getCurrentYearMonth();
 
+  let subscriptionId: number | null = null;
   let monthlyMail = 1000;
   let monthlySms = 200;
+  let mailCount = 0;
+  let smsCount = 0;
   let isSmsAllowed = true;
   let isCourseAllowed = false;
   let isPaymentGatewayAllowed = true;
@@ -67,12 +75,19 @@ export async function getWebsiteMonthlyUsageAndLimits(websiteId: string | number
   let packageName = 'Standard Academy';
   let addonSmsBalance = 0;
   let addonMailBalance = 0;
+  let creditsResetAt: string | null = null;
 
   try {
     const pkgRes = await queryDb(
-      `SELECT p.id AS package_id,
+      `SELECT s.id AS sub_id,
+              p.id AS package_id,
               COALESCE(NULLIF(s.package_name_snapshot, ''), p.name) AS package_name,
               s.limits_snapshot,
+              s.sms_credits_per_month, s.sms_credits_used,
+              s.email_credits_per_month, s.email_credits_used,
+              s.credits_reset_at,
+              COALESCE(s.addon_sms_balance, 0) AS addon_sms_balance,
+              COALESCE(s.addon_mail_balance, 0) AS addon_mail_balance,
               p.is_sms_allowed, p.monthly_sms_limit, p.monthly_mail_limit,
               p.is_course_allowed, p.max_courses,
               COALESCE(p.is_payment_gateway_allowed, TRUE) AS is_payment_gateway_allowed
@@ -87,107 +102,86 @@ export async function getWebsiteMonthlyUsageAndLimits(websiteId: string | number
       [websiteId]
     );
 
-    const quotaRes = await queryDb(
-      `SELECT sms_credits_total, email_credits_total,
-              COALESCE(addon_sms_balance, 0) AS addon_sms_balance,
-              COALESCE(addon_mail_balance, 0) AS addon_mail_balance
-       FROM website_usage_quotas
-       WHERE website_id = $1
-       LIMIT 1`,
-      [websiteId]
-    ).catch(() => ({ rows: [] as any[] }));
-
-    if (quotaRes.rows[0]) {
-      addonSmsBalance = Math.max(0, parseInt(String(quotaRes.rows[0].addon_sms_balance ?? 0), 10) || 0);
-      addonMailBalance = Math.max(0, parseInt(String(quotaRes.rows[0].addon_mail_balance ?? 0), 10) || 0);
-    }
-
-    const pkgRow = pkgRes.rows[0]?.package_id || pkgRes.rows[0]?.limits_snapshot ? pkgRes.rows[0] : null;
-    if (pkgRow) {
-      const snap = pkgRow.limits_snapshot && typeof pkgRow.limits_snapshot === 'object' ? pkgRow.limits_snapshot : {};
-      packageName = pkgRow.package_name || packageName;
-      isSmsAllowed = snap.is_sms_allowed !== undefined ? Boolean(snap.is_sms_allowed) : pkgRow.is_sms_allowed !== false;
-      const snapSms = snap.monthly_sms_limit ?? pkgRow.monthly_sms_limit;
-      const snapMail = snap.monthly_mail_limit ?? pkgRow.monthly_mail_limit;
-      monthlySms = snapSms !== null && snapSms !== undefined
-        ? Math.max(0, parseInt(String(snapSms), 10) || 0)
-        : 200;
-      monthlyMail = snapMail !== null && snapMail !== undefined
-        ? Math.max(0, parseInt(String(snapMail), 10) || 0)
-        : 1000;
-      isCourseAllowed = snap.is_course_allowed !== undefined ? Boolean(snap.is_course_allowed) : Boolean(pkgRow.is_course_allowed);
-      isPaymentGatewayAllowed = pkgRow.is_payment_gateway_allowed !== false;
-      const snapCourses = snap.max_courses ?? pkgRow.max_courses;
+    const row = pkgRes.rows[0] || null;
+    if (row && (row.sub_id || row.package_id || row.limits_snapshot)) {
+      subscriptionId = row.sub_id ? Number(row.sub_id) : null;
+      const snap = row.limits_snapshot && typeof row.limits_snapshot === 'object' ? row.limits_snapshot : {};
+      packageName = row.package_name || packageName;
+      isSmsAllowed = snap.is_sms_allowed !== undefined ? Boolean(snap.is_sms_allowed) : row.is_sms_allowed !== false;
+      const snapSms = snap.monthly_sms_limit ?? row.monthly_sms_limit;
+      const snapMail = snap.monthly_mail_limit ?? row.monthly_mail_limit;
+      monthlySms = row.sms_credits_per_month !== null && row.sms_credits_per_month !== undefined && Number(row.sms_credits_per_month) > 0
+        ? Math.max(0, parseInt(String(row.sms_credits_per_month), 10) || 0)
+        : (snapSms !== null && snapSms !== undefined ? Math.max(0, parseInt(String(snapSms), 10) || 0) : 200);
+      monthlyMail = row.email_credits_per_month !== null && row.email_credits_per_month !== undefined && Number(row.email_credits_per_month) > 0
+        ? Math.max(0, parseInt(String(row.email_credits_per_month), 10) || 0)
+        : (snapMail !== null && snapMail !== undefined ? Math.max(0, parseInt(String(snapMail), 10) || 0) : 1000);
+      isCourseAllowed = snap.is_course_allowed !== undefined ? Boolean(snap.is_course_allowed) : Boolean(row.is_course_allowed);
+      isPaymentGatewayAllowed = snap.is_payment_gateway_allowed !== undefined
+        ? Boolean(snap.is_payment_gateway_allowed)
+        : row.is_payment_gateway_allowed !== false;
+      const snapCourses = snap.max_courses ?? row.max_courses;
       maxCourses = Math.max(0, parseInt(String(snapCourses ?? 0), 10) || 0);
-    } else if (quotaRes.rows.length > 0) {
-      const qSms = parseInt(String(quotaRes.rows[0].sms_credits_total ?? 0), 10);
-      const qMail = parseInt(String(quotaRes.rows[0].email_credits_total ?? 0), 10);
-      if (Number.isFinite(qSms) && qSms >= 0) {
-        monthlySms = qSms;
-        isSmsAllowed = qSms > 0;
+      addonSmsBalance = Math.max(0, parseInt(String(row.addon_sms_balance ?? 0), 10) || 0);
+      addonMailBalance = Math.max(0, parseInt(String(row.addon_mail_balance ?? 0), 10) || 0);
+
+      if (subscriptionId) {
+        const resetAt = row.credits_reset_at ? new Date(row.credits_reset_at) : null;
+        if (!resetAt || Number.isNaN(resetAt.getTime()) || resetAt.getTime() <= Date.now()) {
+          const nextReset = computeNextCreditsResetAt(resetAt);
+          await queryDb(
+            `UPDATE subscriptions
+             SET sms_credits_used = 0,
+                 email_credits_used = 0,
+                 credits_reset_at = $1,
+                 updated_at = CURRENT_TIMESTAMP
+             WHERE id = $2`,
+            [nextReset, subscriptionId]
+          ).catch(() => {});
+          smsCount = 0;
+          mailCount = 0;
+          creditsResetAt = nextReset.toISOString();
+        } else {
+          smsCount = Math.max(0, parseInt(String(row.sms_credits_used ?? 0), 10) || 0);
+          mailCount = Math.max(0, parseInt(String(row.email_credits_used ?? 0), 10) || 0);
+          creditsResetAt = resetAt.toISOString();
+        }
       }
-      if (Number.isFinite(qMail) && qMail > 0) {
-        monthlyMail = qMail;
-      }
-    }
-  } catch (err: any) {
-    console.warn(`[UsageLimiter] Error resolving package limits for website ${websiteId}:`, err.message);
-  }
-
-  let mailCount: number | null = null;
-  let smsCount: number | null = null;
-
-  try {
-    const client = await ensureRedisReady();
-    if (client && isRedisConnected()) {
-      const [rMail, rSms] = await Promise.all([
-        client.get(`tenant:${websiteId}:mail:${yearMonth}`),
-        client.get(`tenant:${websiteId}:sms:${yearMonth}`),
-      ]);
-      if (rMail !== null) mailCount = parseInt(rMail, 10) || 0;
-      if (rSms !== null) smsCount = parseInt(rSms, 10) || 0;
-    }
-  } catch { }
-
-  if (mailCount === null || smsCount === null) {
-    try {
+    } else {
       const usageRes = await queryDb(
         `SELECT mail_count, sms_count
          FROM website_monthly_usages
          WHERE website_id = $1 AND year_month = $2
          LIMIT 1`,
         [websiteId, yearMonth]
-      );
-      const dbMail = usageRes.rows.length > 0 ? parseInt(usageRes.rows[0].mail_count, 10) || 0 : 0;
-      const dbSms = usageRes.rows.length > 0 ? parseInt(usageRes.rows[0].sms_count, 10) || 0 : 0;
-      if (mailCount === null) mailCount = dbMail;
-      if (smsCount === null) smsCount = dbSms;
-
-      try {
-        const client = await ensureRedisReady();
-        if (client && isRedisConnected()) {
-          await Promise.all([
-            client.set(`tenant:${websiteId}:mail:${yearMonth}`, String(mailCount), 'EX', 60 * 24 * 60 * 60, 'NX'),
-            client.set(`tenant:${websiteId}:sms:${yearMonth}`, String(smsCount), 'EX', 60 * 24 * 60 * 60, 'NX'),
-          ]);
-        }
-      } catch { }
-    } catch (err: any) {
-      console.warn(`[UsageLimiter] Error querying monthly usage for website ${websiteId}:`, err.message);
-      mailCount = mailCount ?? 0;
-      smsCount = smsCount ?? 0;
+      ).catch(() => ({ rows: [] as any[] }));
+      if (usageRes.rows[0]) {
+        mailCount = parseInt(String(usageRes.rows[0].mail_count ?? 0), 10) || 0;
+        smsCount = parseInt(String(usageRes.rows[0].sms_count ?? 0), 10) || 0;
+      }
     }
+
+    try {
+      const client = await ensureRedisReady();
+      if (client && isRedisConnected()) {
+        await Promise.all([
+          client.set(`tenant:${websiteId}:mail:${yearMonth}`, String(mailCount), 'EX', 60 * 24 * 60 * 60),
+          client.set(`tenant:${websiteId}:sms:${yearMonth}`, String(smsCount), 'EX', 60 * 24 * 60 * 60),
+        ]);
+      }
+    } catch { }
+  } catch (err: any) {
+    console.warn(`[UsageLimiter] Error resolving package limits for website ${websiteId}:`, err.message);
   }
 
-  const finalMail = mailCount || 0;
-  const finalSms = smsCount || 0;
-  const mailRemaining = Math.max(0, monthlyMail - finalMail);
-  const smsRemaining = isSmsAllowed ? Math.max(0, monthlySms - finalSms) : 0;
+  const mailRemaining = Math.max(0, monthlyMail - mailCount);
+  const smsRemaining = isSmsAllowed ? Math.max(0, monthlySms - smsCount) : 0;
   const totalMailRemaining = mailRemaining + addonMailBalance;
   const totalSmsRemaining = smsRemaining + addonSmsBalance;
 
   return {
     websiteId,
+    subscriptionId,
     yearMonth,
     packageName,
     isSmsAllowed,
@@ -196,10 +190,11 @@ export async function getWebsiteMonthlyUsageAndLimits(websiteId: string | number
     maxCourses,
     monthlyMail,
     monthlySms,
-    mailCount: finalMail,
-    smsCount: finalSms,
+    mailCount,
+    smsCount,
     addonMailBalance,
     addonSmsBalance,
+    creditsResetAt,
     mailRemaining,
     smsRemaining,
     totalMailRemaining,
@@ -337,11 +332,14 @@ export async function getWebsiteHeadcountUsageAndLimits(
 
   try {
     const pkgRes = await queryDb(
-      `SELECT p.id AS package_id, p.name AS package_name,
+      `SELECT p.id AS package_id,
+              COALESCE(NULLIF(s.package_name_snapshot, ''), p.name) AS package_name,
+              s.limits_snapshot,
+              COALESCE(s.addon_students, 0) AS addon_students,
               p.max_students, p.max_teachers, p.max_admins, COALESCE(p.max_officers, 10) AS max_officers
        FROM websites w
        LEFT JOIN subscriptions s ON (s.id = w.subscription_id OR s.website_id = w.id OR (s.creator_id = w.creator_id AND s.website_id IS NULL))
-         AND LOWER(COALESCE(s.status, '')) IN ('active', 'trailing')
+         AND LOWER(COALESCE(s.status, '')) IN ('active', 'trailing', 'completed')
        LEFT JOIN packages p ON p.id = s.package_id
        WHERE w.id = $1
        ORDER BY (CASE WHEN s.website_id = w.id THEN 0 WHEN s.id = w.subscription_id THEN 1 ELSE 2 END) ASC, s.id DESC
@@ -349,32 +347,26 @@ export async function getWebsiteHeadcountUsageAndLimits(
       [websiteId]
     );
 
-    const pkgRow = pkgRes.rows[0]?.package_id ? pkgRes.rows[0] : null;
+    const pkgRow = pkgRes.rows[0] && (pkgRes.rows[0].package_id || pkgRes.rows[0].limits_snapshot) ? pkgRes.rows[0] : null;
     if (pkgRow) {
+      const snap = pkgRow.limits_snapshot && typeof pkgRow.limits_snapshot === 'object' ? pkgRow.limits_snapshot : {};
       packageName = pkgRow.package_name || packageName;
-      if (pkgRow.max_students !== null && pkgRow.max_students !== undefined) {
-        maxStudents = Math.max(0, parseInt(String(pkgRow.max_students), 10) || 0);
+      const baseStudents = snap.max_students ?? pkgRow.max_students;
+      const addonStudents = Math.max(0, parseInt(String(pkgRow.addon_students ?? 0), 10) || 0);
+      if (baseStudents !== null && baseStudents !== undefined) {
+        maxStudents = Math.max(0, (parseInt(String(baseStudents), 10) || 0) + addonStudents);
       }
-      if (pkgRow.max_teachers !== null && pkgRow.max_teachers !== undefined) {
-        maxTeachers = Math.max(0, parseInt(String(pkgRow.max_teachers), 10) || 0);
+      const rawTeachers = snap.max_teachers ?? pkgRow.max_teachers;
+      if (rawTeachers !== null && rawTeachers !== undefined) {
+        maxTeachers = Math.max(0, parseInt(String(rawTeachers), 10) || 0);
       }
-      if (pkgRow.max_admins !== null && pkgRow.max_admins !== undefined) {
-        maxAdmins = Math.max(0, parseInt(String(pkgRow.max_admins), 10) || 0);
+      const rawAdmins = snap.max_admins ?? pkgRow.max_admins;
+      if (rawAdmins !== null && rawAdmins !== undefined) {
+        maxAdmins = Math.max(0, parseInt(String(rawAdmins), 10) || 0);
       }
-      if (pkgRow.max_officers !== null && pkgRow.max_officers !== undefined) {
-        maxOfficers = Math.max(0, parseInt(String(pkgRow.max_officers), 10) || 0);
-      }
-    } else {
-      const qRes = await queryDb(
-        `SELECT max_students, max_teachers, max_admins, max_officers FROM website_usage_quotas WHERE website_id = $1 LIMIT 1`,
-        [websiteId]
-      ).catch(() => ({ rows: [] as any[] }));
-      if (qRes.rows.length > 0) {
-        const q = qRes.rows[0];
-        if (q.max_students !== null && q.max_students !== undefined) maxStudents = Math.max(0, parseInt(String(q.max_students), 10) || 0);
-        if (q.max_teachers !== null && q.max_teachers !== undefined) maxTeachers = Math.max(0, parseInt(String(q.max_teachers), 10) || 0);
-        if (q.max_admins !== null && q.max_admins !== undefined) maxAdmins = Math.max(0, parseInt(String(q.max_admins), 10) || 0);
-        if (q.max_officers !== null && q.max_officers !== undefined) maxOfficers = Math.max(0, parseInt(String(q.max_officers), 10) || 0);
+      const rawOfficers = snap.max_officers ?? pkgRow.max_officers;
+      if (rawOfficers !== null && rawOfficers !== undefined) {
+        maxOfficers = Math.max(0, parseInt(String(rawOfficers), 10) || 0);
       }
     }
   } catch (err: any) {

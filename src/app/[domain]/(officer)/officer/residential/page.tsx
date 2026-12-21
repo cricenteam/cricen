@@ -62,9 +62,9 @@ export default function OfficerResidentialPage() {
       const hallsPerms = hallsRes?.permissions || hallsRes?.payload?.permissions || {};
       const officerDept = String(meRes?.officer?.department || meRes?.payload?.officer?.department || '').toLowerCase();
       const allowedEdit =
-        Boolean(hallsPerms?.can_edit || hallsPerms?.can_create) ||
+        Boolean(hallsPerms?.can_edit || hallsPerms?.canEdit || hallsPerms?.can_create || hallsPerms?.canCreate) ||
         ['hall', 'hostel', 'residence'].includes(officerDept) ||
-        ['hostel', 'residence', 'hall', 'management-hall', 'management_hall', 'all'].some((k) => Boolean(perms[k]?.can_edit || perms[k]?.can_create));
+        ['hostel', 'residence', 'hall', 'management-hall', 'management_hall', 'all'].some((k) => Boolean(perms[k]?.can_edit || perms[k]?.canEdit || perms[k]?.can_create || perms[k]?.canCreate));
       setCanEditHall(allowedEdit);
 
       if (!repRes.success && repRes.error) {

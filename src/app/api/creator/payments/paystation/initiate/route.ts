@@ -163,7 +163,7 @@ export async function POST(request: any) {
     } else {
       const packageId = body.packageId ? Number(body.packageId) : null;
       const subscriptionId = body.subscriptionId ? Number(body.subscriptionId) : null;
-      const websiteId = body.websiteId ? Number(body.websiteId) : null;
+      let websiteId = body.websiteId ? Number(body.websiteId) : null;
       const rawAddonItems = Array.isArray(body.addonItems) ? body.addonItems : [];
       const billingCycle: 'monthly' | 'yearly' | 'trial' =
         String(body.billingCycle || 'monthly').toLowerCase() === 'yearly' ? 'yearly' : 'monthly';
@@ -182,6 +182,30 @@ export async function POST(request: any) {
         );
       }
 
+      if (subscriptionId) {
+        const subCheck = await queryDb(
+          `SELECT s.id, COALESCE(s.website_id, (SELECT w.id FROM websites w WHERE w.subscription_id = s.id ORDER BY w.id DESC LIMIT 1)) AS resolved_website_id
+           FROM subscriptions s
+           WHERE s.id = $1 AND s.creator_id = $2
+           LIMIT 1`,
+          [subscriptionId, creatorId]
+        );
+        if (subCheck.rows.length === 0) {
+          return NextResponse.json(
+            { success: false, error: 'Selected subscription was not found on your creator account.' },
+            { status: 404 }
+          );
+        }
+        if (!websiteId && subCheck.rows[0].resolved_website_id) {
+          websiteId = Number(subCheck.rows[0].resolved_website_id);
+        }
+      } else if (!packageId && normalizedAddonReq.length > 0) {
+        return NextResponse.json(
+          { success: false, error: 'Please select a target subscription to apply add-on credits.' },
+          { status: 400 }
+        );
+      }
+
       if (websiteId) {
         const siteCheck = await queryDb(
           `SELECT id FROM websites WHERE id = $1 AND creator_id = $2 LIMIT 1`,
@@ -193,11 +217,6 @@ export async function POST(request: any) {
             { status: 404 }
           );
         }
-      } else if (!packageId && normalizedAddonReq.length > 0) {
-        return NextResponse.json(
-          { success: false, error: 'Please select an active website to apply add-on credits.' },
-          { status: 400 }
-        );
       }
 
       if (packageId) {

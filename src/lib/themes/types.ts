@@ -105,7 +105,6 @@ export interface ThemeRecord {
     cover_image_id?: string | null;
     image?: string | null;
     image_id?: string | null;
-    preview_image?: string | null;
     status: 'draft' | 'published' | 'archived';
     is_published: boolean;
     is_active: boolean;
@@ -120,6 +119,7 @@ export interface ThemeRecord {
     footer_data: PuckDataShape;
     sidebar_data: PuckDataShape;
     card_styles: ThemeCardStyles;
+    announcement_card?: Record<string, any>;
     config?: Record<string, any>;
     pages?: ThemePageRecord[];
     pages_count?: number;
@@ -147,12 +147,12 @@ export interface CreatorThemeRecord {
     cover_image_id?: string | null;
     image?: string | null;
     image_id?: string | null;
-    preview_image?: string | null;
     design_tokens: ThemeDesignTokens;
     navbar_data: PuckDataShape;
     footer_data: PuckDataShape;
     sidebar_data: PuckDataShape;
     card_styles: ThemeCardStyles;
+    announcement_card?: Record<string, any>;
     is_active: boolean;
     is_default_theme?: boolean;
     pages?: ThemePageRecord[];

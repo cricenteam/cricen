@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import { queryDb } from '../database/db';
 import { JWT_SECRET, getOfficerToken } from '../database/secret';
 import { getCookieStore, resolveTenantCookieName } from './tenantCookie';
+import { resolveWebsiteFromRequest } from './websiteResolver';
 
 const DEFAULT_JWT_SECRET = JWT_SECRET || 'developer_superadmin_jwt_secret_key_2026';
 
@@ -227,6 +228,12 @@ export async function getOfficerSession(request?: any): Promise<any> {
     );
 
     if (!cached || !cached.row) return null;
+    if (request && typeof request !== 'string') {
+      const reqWebsite = await resolveWebsiteFromRequest(request).catch(() => null);
+      if (reqWebsite?.id && String(reqWebsite.id) !== String(cached.row.website_id)) {
+        return null;
+      }
+    }
     const { row, permissions, allowedModules } = cached;
 
     if (await shouldTouchSessionActivity('officer', token, 300)) {

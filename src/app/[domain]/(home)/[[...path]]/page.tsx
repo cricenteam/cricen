@@ -124,7 +124,7 @@ export async function generateMetadata({ params }: any) {
         if (lp.meta_description) description = lp.meta_description;
     }
 
-    const rawImg = activeTheme?.cover_image || activeTheme?.preview_image || website?.logo || '';
+    const rawImg = activeTheme?.cover_image || website?.logo || '';
     const ogImage = rawImg ? sanitizeSafeUrl(rawImg, '', { allowDataImage: false }) : '';
 
     return {

@@ -170,7 +170,7 @@ export default function OfficerSidebar({ isOpen, onClose }: any) {
       >
         <div className="p-3 space-y-3">
           {officer && (
-            <div className="px-2.5 py-2 bg-bg-subtle bg-surface-hover border border-border rounded space-y-0.5">
+            <div className="px-2.5 py-2 bg-surface-muted border border-border rounded space-y-0.5">
               <div className="text-xs font-semibold text-fg truncate">{officer.name}</div>
               <div className="text-[10px] text-fg-subtle truncate">
                 {officer.designation || 'Officer'} • {officer.department || 'General'}
@@ -185,16 +185,17 @@ export default function OfficerSidebar({ isOpen, onClose }: any) {
             <nav className="flex flex-col space-y-0.5">
               {coreLinks.map((link: any) => {
                 const target = tenantUrl(link.href);
-                const isActive = pathname === target || pathname === link.href;
+                const isRoot = link.href === '/officer';
+                const isActive = pathname === target || pathname === link.href || (!isRoot && (pathname?.startsWith(`${target}/`) || pathname?.startsWith(`${link.href}/`)));
                 return (
                   <Link
                     key={link.href}
                     href={target}
                     onClick={onClose}
-                    className={`px-2.5 py-1.5 rounded text-xs transition-colors flex items-center justify-between ${
+                    className={`px-2.5 py-1.5 rounded text-xs transition-colors flex items-center justify-between border ${
                       isActive
-                        ? 'bg-primary/10 text-primary dark:text-primary-light font-semibold'
-                        : 'text-fg-muted hover:bg-bg-subtle hover:bg-surface-hover font-medium'
+                        ? 'bg-primary-soft text-primary border-primary-border font-semibold'
+                        : 'text-fg-muted border-transparent hover:bg-surface-hover hover:text-fg font-medium'
                     }`}
                   >
                     <span>{t(link.label)}</span>
@@ -212,16 +213,16 @@ export default function OfficerSidebar({ isOpen, onClose }: any) {
               <nav className="flex flex-col space-y-0.5">
                 {moduleLinks.map((link: any) => {
                   const target = tenantUrl(link.href);
-                  const isActive = pathname === target || pathname === link.href;
+                  const isActive = pathname === target || pathname === link.href || pathname?.startsWith(`${target}/`) || pathname?.startsWith(`${link.href}/`);
                   return (
                     <Link
                       key={link.href}
                       href={target}
                       onClick={onClose}
-                      className={`px-2.5 py-1.5 rounded text-xs transition-colors flex items-center justify-between ${
+                      className={`px-2.5 py-1.5 rounded text-xs transition-colors flex items-center justify-between border ${
                         isActive
-                          ? 'bg-primary/10 text-primary dark:text-primary-light font-semibold'
-                          : 'text-fg-muted hover:bg-bg-subtle hover:bg-surface-hover font-medium'
+                          ? 'bg-primary-soft text-primary border-primary-border font-semibold'
+                          : 'text-fg-muted border-transparent hover:bg-surface-hover hover:text-fg font-medium'
                       }`}
                     >
                       <span>{t(link.label)}</span>
@@ -237,7 +238,7 @@ export default function OfficerSidebar({ isOpen, onClose }: any) {
               <button
                 type="button"
                 onClick={() => setFinanceOpen((v) => !v)}
-                className="flex items-center justify-between w-full px-2.5 py-1.5 rounded text-xs font-semibold text-fg bg-bg-subtle bg-surface-hover cursor-pointer"
+                className="flex items-center justify-between w-full px-2.5 py-1.5 rounded text-xs font-semibold text-fg bg-surface-muted hover:bg-surface-hover cursor-pointer"
               >
                 <span className="flex items-center gap-1.5">
                   <FiDollarSign className="w-3.5 h-3.5 text-primary" />
@@ -260,8 +261,8 @@ export default function OfficerSidebar({ isOpen, onClose }: any) {
                           onClick={() => setOpenCat((prev) => ({ ...prev, [cat.key]: !catExpanded }))}
                           className={`flex items-center justify-between w-full px-2 py-1 rounded text-[11px] font-semibold cursor-pointer ${
                             hasActiveInCat
-                              ? 'text-primary dark:text-primary-light bg-primary/5'
-                              : 'text-fg-muted text-fg-subtle hover:bg-bg-subtle hover:bg-surface-hover'
+                              ? 'text-primary bg-primary/5'
+                              : 'text-fg-muted hover:bg-surface-hover hover:text-fg'
                           }`}
                         >
                           <span className="truncate">{t(cat.label)}</span>
@@ -271,7 +272,7 @@ export default function OfficerSidebar({ isOpen, onClose }: any) {
                           <div className="pl-2 border-l border-border ml-1.5 flex flex-col space-y-0.5">
                             {cat.items.map((it) => {
                               const target = tenantUrl(it.href);
-                              const active = pathname === target || pathname === it.href;
+                              const active = pathname === target || pathname === it.href || pathname?.startsWith(`${target}/`);
                               return (
                                 <Link
                                   key={it.href}
@@ -279,8 +280,8 @@ export default function OfficerSidebar({ isOpen, onClose }: any) {
                                   onClick={onClose}
                                   className={`px-2 py-1 rounded text-[11px] truncate transition-colors ${
                                     active
-                                      ? 'bg-primary/10 text-primary dark:text-primary-light font-semibold'
-                                      : 'text-fg-muted text-fg-subtle hover:text-fg'
+                                      ? 'bg-primary/10 text-primary font-semibold'
+                                      : 'text-fg-muted hover:text-fg hover:bg-surface-hover'
                                   }`}
                                 >
                                   {t(it.label)}

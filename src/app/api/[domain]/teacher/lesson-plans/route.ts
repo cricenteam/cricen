@@ -22,13 +22,21 @@ async function resolveClassroomForAcademicSubject(websiteId: number, teacherId: 
   );
   const title = subj.rows[0]?.subject_name ? `${subj.rows[0].subject_name} Classroom` : 'Subject Classroom';
   const ins = await queryDb(
-    `INSERT INTO website_classrooms (website_id, academic_subject_id, teacher_id, title)
-     VALUES ($1, $2, $3, $4)
-     ON CONFLICT (website_id, academic_subject_id) DO UPDATE SET updated_at = CURRENT_TIMESTAMP
+    `INSERT INTO website_classrooms (website_id, academic_subject_id, subject_id, department_id, session_id, class_id, section_id, semester_id, name, is_active)
+     SELECT $1, id, subject_id, department_id, session_id, class_id, section_id, semester_id, $3, TRUE
+     FROM website_academic_subject
+     WHERE website_id = $1 AND id = $2
      RETURNING id`,
-    [websiteId, academicSubjectId, teacherId, title]
+    [websiteId, academicSubjectId, title]
   );
-  return ins.rows[0]?.id;
+  if (ins.rows[0]?.id) return ins.rows[0].id;
+  const fallback = await queryDb(
+    `INSERT INTO website_classrooms (website_id, academic_subject_id, name, is_active)
+     VALUES ($1, $2, $3, TRUE)
+     RETURNING id`,
+    [websiteId, academicSubjectId, title]
+  );
+  return fallback.rows[0]?.id;
 }
 
 export async function GET(request: any, context: any) {
@@ -48,13 +56,27 @@ export async function GET(request: any, context: any) {
       return NextResponse.json({ success: true, lesson_plans: [], paylod: { lesson_plans: [] } });
     }
 
+    const assignCheck = await queryDb(
+      `SELECT 1 FROM website_teacher_academics wta
+       JOIN website_academic_subject was ON was.website_id = wta.website_id AND (
+         wta.academic_subject_id = was.id
+         OR (wta.subject_id = was.subject_id AND (wta.class_id IS NULL OR was.class_id IS NULL OR wta.class_id = was.class_id))
+       )
+       WHERE wta.website_id = $1 AND wta.teacher_id = $2 AND was.id = $3
+       LIMIT 1`,
+      [website.id, session.id, classSubjectId]
+    );
+    if (assignCheck.rows.length === 0) {
+      return NextResponse.json({ success: false, error: 'Forbidden: Subject is not assigned to you.' }, { status: 403 });
+    }
+
     const res = await queryDb(
-      `SELECT t.id, t.title, t.description, t.created_at::date AS date,
+      `SELECT t.id, t.title, t.content AS description, t.created_at::date AS date,
               CASE WHEN COALESCE(t.is_published, TRUE) THEN 'Published' ELSE 'Draft' END AS status
        FROM website_classroom_topics t
        JOIN website_classrooms c ON c.id = t.classroom_id AND c.website_id = t.website_id
        WHERE t.website_id = $1 AND c.academic_subject_id = $2
-       ORDER BY t.sort_order ASC, t.id DESC`,
+       ORDER BY t.topic_order ASC, t.id DESC`,
       [website.id, classSubjectId]
     );
 
@@ -91,11 +113,25 @@ export async function POST(request: any, context: any) {
       return NextResponse.json({ success: false, error: 'Subject ID and title are required.' }, { status: 400 });
     }
 
+    const assignCheck = await queryDb(
+      `SELECT 1 FROM website_teacher_academics wta
+       JOIN website_academic_subject was ON was.website_id = wta.website_id AND (
+         wta.academic_subject_id = was.id
+         OR (wta.subject_id = was.subject_id AND (wta.class_id IS NULL OR was.class_id IS NULL OR wta.class_id = was.class_id))
+       )
+       WHERE wta.website_id = $1 AND wta.teacher_id = $2 AND was.id = $3
+       LIMIT 1`,
+      [website.id, session.id, classSubjectId]
+    );
+    if (assignCheck.rows.length === 0) {
+      return NextResponse.json({ success: false, error: 'Forbidden: Subject is not assigned to you.' }, { status: 403 });
+    }
+
     const classroomId = await resolveClassroomForAcademicSubject(website.id, session.id, classSubjectId);
     const ins = await queryDb(
-      `INSERT INTO website_classroom_topics (website_id, classroom_id, teacher_id, title, description, is_published)
+      `INSERT INTO website_classroom_topics (website_id, classroom_id, created_by_teacher_id, title, content, is_published)
        VALUES ($1, $2, $3, $4, $5, $6)
-       RETURNING id, title, description, created_at::date AS date`,
+       RETURNING id, title, content AS description, created_at::date AS date`,
       [website.id, classroomId, session.id, title, description, isPublished]
     );
 

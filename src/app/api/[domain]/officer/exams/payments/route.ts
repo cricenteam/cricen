@@ -35,8 +35,16 @@ export async function GET(request: any, context: any) {
             whereClause += ` AND p.student_id = $${params.length}`;
         }
         if (paymentStatus && paymentStatus !== 'all') {
-            params.push(paymentStatus);
-            whereClause += ` AND p.payment_status = $${params.length}`;
+            if (paymentStatus === 'unpaid_all') {
+                whereClause += ` AND p.payment_status IN ('pending', 'unpaid', 'partially_paid', 'failed')`;
+            } else if (paymentStatus.includes(',')) {
+                const list = paymentStatus.split(',').map((s: string) => s.trim()).filter(Boolean);
+                params.push(list as any);
+                whereClause += ` AND p.payment_status = ANY($${params.length}::text[])`;
+            } else {
+                params.push(paymentStatus);
+                whereClause += ` AND p.payment_status = $${params.length}`;
+            }
         }
         const countRes = await queryDb(`SELECT COUNT(*)::int AS total 
        FROM website_exam_fee_payments p
@@ -97,6 +105,19 @@ export async function POST(request: any, context: any) {
         const { exam_id, fee_id, student_id, candidate_id, amount, paid_amount = 0, fine_amount = 0, payment_status = 'pending', payment_method = 'cash', transaction_id, notes = '' } = body;
         if (!exam_id || !student_id || amount === undefined) {
             return NextResponse.json({ success: false, error: 'Exam ID, Student ID, and amount are required.' }, { status: 400 });
+        }
+        const [exCheck, stCheck] = await Promise.all([
+            queryDb(`SELECT id FROM website_exams WHERE id = $1 AND website_id = $2 LIMIT 1`, [Number(exam_id), auth.website.id]),
+            queryDb(`SELECT id FROM website_students WHERE id = $1 AND website_id = $2 LIMIT 1`, [Number(student_id), auth.website.id]),
+        ]);
+        if (exCheck.rows.length === 0 || stCheck.rows.length === 0) {
+            return NextResponse.json({ success: false, error: 'Exam or student not found for this institution.' }, { status: 404 });
+        }
+        if (fee_id) {
+            const feeCheck = await queryDb(`SELECT id FROM website_exam_fees WHERE id = $1 AND website_id = $2 LIMIT 1`, [Number(fee_id), auth.website.id]);
+            if (feeCheck.rows.length === 0) {
+                return NextResponse.json({ success: false, error: 'Exam fee configuration not found.' }, { status: 404 });
+            }
         }
         const numAmount = parseFloat(amount);
         const numPaid = parseFloat(paid_amount || 0);

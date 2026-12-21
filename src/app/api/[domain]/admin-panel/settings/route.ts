@@ -4,6 +4,8 @@ import { resolveWebsiteFromRequest, getCreatorSession, invalidateWebsiteCache } 
 import { getAdminSession, hasAdminModulePermission } from 'src/lib/middleware/admin';
 import { uploadImage, deleteImage } from 'src/lib/database/cloudinary';
 import { ensureWebsiteCurrencies, setWebsiteBaseCurrency, getGatewaysForCurrency } from 'src/lib/database/paymentGateways';
+import { ensureWebsiteCustomThemeExtracted } from 'src/lib/themes/themeService';
+import { invalidateWebsiteThemeAndPagesCache } from 'src/lib/redis/redisClient';
 async function authorizeSettingsAccess(request: any, website: any, action: any = 'view') {
     const adminSession = await getAdminSession(request);
     if (adminSession) {
@@ -265,6 +267,15 @@ export async function PUT(request: any, context: any) {
             website.id,
         ]);
         const updatedWebsite = webRes.rows[0];
+        if (cleanThemeId && updatedWebsite?.creator_id) {
+            await ensureWebsiteCustomThemeExtracted({
+                websiteId: website.id,
+                creatorId: Number(updatedWebsite.creator_id),
+                themeId: cleanThemeId,
+                syncColors: false,
+            }).catch(() => null);
+        }
+        await invalidateWebsiteThemeAndPagesCache(website.id).catch(() => {});
         const updatedCurrency = updatedWebsite.currency || 'BDT';
         const updatedCurrencies = await ensureWebsiteCurrencies(website.id, updatedCurrency);
         const compatibleGateways = await getGatewaysForCurrency(updatedCurrency);

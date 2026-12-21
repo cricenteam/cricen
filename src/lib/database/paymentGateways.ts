@@ -718,6 +718,7 @@ export interface InitiatePaymentParams {
     phone?: string;
   };
   returnUrl?: string;
+  applyTransactionFee?: boolean;
 }
 
 export async function initiatePaymentForPurpose({
@@ -731,7 +732,8 @@ export async function initiatePaymentForPurpose({
   invoiceRef,
   studentId = null,
   payer = {},
-  returnUrl = ''
+  returnUrl = '',
+  applyTransactionFee = false,
 }: InitiatePaymentParams): Promise<any> {
   const webRes = await queryDb(
     `SELECT w.currency, w.name, w.subdomain, w.domain,
@@ -760,6 +762,7 @@ export async function initiatePaymentForPurpose({
     payerPhone: payer.phone || '',
     hostelId,
     gatewayAccountId,
+    applyTransactionFee,
     callbackUrl: returnUrl || undefined,
     cancelUrl: returnUrl || undefined,
   });

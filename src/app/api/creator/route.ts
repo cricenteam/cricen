@@ -128,14 +128,18 @@ export async function GET(request: any) {
                 (SELECT wd.domain FROM website_domains wd WHERE wd.website_id = w.id AND wd.domain_type = 'custom_domain' LIMIT 1) AS custom_domain,
                 w.status,
                 (CASE WHEN w.status = 'active' AND w.is_maintenance_mode = false THEN true ELSE false END) AS is_published,
-                w.is_maintenance_mode, w.logo, w.theme, w.primary_color, w.secondary_color,
+                w.is_maintenance_mode, w.logo, w.theme_id, w.active_custom_theme_id, w.is_verified,
+                w.primary_color, w.secondary_color,
                 w.subscription_id,
-                p.name AS package_name,
-                COALESCE(uq.addon_sms_balance, 0) AS addon_sms_balance,
-                COALESCE(uq.addon_mail_balance, 0) AS addon_mail_balance
+                COALESCE(NULLIF(sub.package_name_snapshot, ''), p.name) AS package_name,
+                COALESCE(sub.sms_credits_per_month, 0) AS sms_credits_per_month,
+                COALESCE(sub.sms_credits_used, 0) AS sms_credits_used,
+                COALESCE(sub.email_credits_per_month, 0) AS email_credits_per_month,
+                COALESCE(sub.email_credits_used, 0) AS email_credits_used,
+                COALESCE(sub.addon_sms_balance, 0) AS addon_sms_balance,
+                COALESCE(sub.addon_mail_balance, 0) AS addon_mail_balance
          FROM websites w
          LEFT JOIN subscriptions sub ON w.subscription_id = sub.id LEFT JOIN packages p ON sub.package_id = p.id
-         LEFT JOIN website_usage_quotas uq ON uq.website_id = w.id
          WHERE w.creator_id = $1
          ORDER BY w.id DESC LIMIT 50`, [creatorId]).catch(() => ({ rows: [] })),
             queryDb(`SELECT pay.id, pay.purchase_id, pay.creator_id,

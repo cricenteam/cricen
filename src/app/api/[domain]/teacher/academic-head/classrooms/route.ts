@@ -66,21 +66,21 @@ export async function GET(request: any, context: any) {
           [website.id, classroomId]
         ).catch(() => ({ rows: [] })),
         queryDb(
-          `SELECT id, title, description, video_url, created_at
+          `SELECT id, title, description, pdf_url, links, created_at
            FROM website_classroom_lectures
            WHERE website_id = $1 AND classroom_id = $2
            ORDER BY id DESC`,
           [website.id, classroomId]
         ).catch(() => ({ rows: [] })),
         queryDb(
-          `SELECT id, title, content, file_url, created_at
+          `SELECT id, title, description, pdf_url AS file_url, links, created_at
            FROM website_classroom_notes
            WHERE website_id = $1 AND classroom_id = $2
            ORDER BY id DESC`,
           [website.id, classroomId]
         ).catch(() => ({ rows: [] })),
         queryDb(
-          `SELECT id, title, description, due_date, total_marks, created_at
+          `SELECT id, topic_name AS title, description, submission_date AS due_date, pdf_url, links, created_at
            FROM website_classroom_assignments
            WHERE website_id = $1 AND classroom_id = $2
            ORDER BY id DESC`,

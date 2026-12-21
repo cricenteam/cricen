@@ -55,7 +55,7 @@ export async function PATCH(request: any, context: any) {
             );
         }
         const body = parsed.data;
-        let nextImage = body.image !== undefined ? body.image : body.preview_image;
+        let nextImage = body.image;
         let nextImageId = body.image_id;
 
         if (typeof body.imageFile === 'string' && body.imageFile.startsWith('data:image/')) {
@@ -70,13 +70,13 @@ export async function PATCH(request: any, context: any) {
             description: body.description ?? undefined,
             image: nextImage,
             image_id: nextImageId,
-            preview_image: nextImage,
             website_id: body.website_id !== undefined ? (body.website_id ? Number(body.website_id) : null) : undefined,
             design_tokens: body.design_tokens ? sanitizePuckDataUrls(body.design_tokens) : undefined,
             navbar_data: body.navbar_data ? sanitizePuckDataUrls(body.navbar_data) : undefined,
             footer_data: body.footer_data ? sanitizePuckDataUrls(body.footer_data) : undefined,
             sidebar_data: body.sidebar_data ? sanitizePuckDataUrls(body.sidebar_data) : undefined,
             card_styles: body.card_styles ? sanitizePuckDataUrls(body.card_styles) : undefined,
+            announcement_card: body.announcement_card ? sanitizePuckDataUrls(body.announcement_card) : undefined,
         });
         if (!theme) {
             return NextResponse.json({ success: false, error: 'Creator theme not found' }, { status: 404 });

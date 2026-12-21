@@ -232,8 +232,17 @@ export async function POST(request: any, context: any) {
       return NextResponse.json({ success: false, error: 'Please select at least one student to enroll.' }, { status: 400 });
     }
 
+    const validStRes = await queryDb(
+      `SELECT id FROM website_students WHERE website_id = $1 AND id = ANY($2::bigint[])`,
+      [website.id, studentIds]
+    );
+    const validIds = (validStRes.rows || []).map((r: any) => Number(r.id));
+    if (validIds.length === 0) {
+      return NextResponse.json({ success: false, error: 'No valid students from this institution found.' }, { status: 404 });
+    }
+
     let enrolledCount = 0;
-    for (const sid of studentIds) {
+    for (const sid of validIds) {
       await queryDb(
         `INSERT INTO website_student_club_members (
            website_id, club_id, student_id, role, status, can_access_chat, joined_date

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import pool from '@/lib/database/db';
 import { resolveWebsiteFromRequest } from '@/lib/middleware/creator';
+import { authenticateApplicant } from '@/lib/middleware/applicant';
 import { initiatePayment } from '@/lib/tenant-gateways/dispatcher';
 
 export const dynamic = 'force-dynamic';
@@ -188,6 +189,10 @@ export async function POST(request: any, context: any) {
     if (!website) {
       return NextResponse.json({ success: false, error: 'Institution not found.' }, { status: 404 });
     }
+    const applicantSession = await authenticateApplicant(request, website.id).catch(() => null);
+    if (!applicantSession) {
+      return NextResponse.json({ success: false, error: 'Unauthorized: Applicant session required.' }, { status: 401 });
+    }
     if (website.is_payment_gateway_allowed === false) {
       return NextResponse.json(
         {
@@ -254,13 +259,14 @@ export async function POST(request: any, context: any) {
       studentId: studentId ? Number(studentId) : null,
       amount: resolvedDue.amount,
       currency: resolvedDue.currency,
-      payerName,
-      payerEmail,
-      payerPhone,
+      payerName: payerName || applicantSession.name || '',
+      payerEmail: payerEmail || applicantSession.email || '',
+      payerPhone: payerPhone || applicantSession.phone || '',
       hostelId: hostelId ? Number(hostelId) : null,
       preferredGateway: preferredGateway || gateway || null,
       gatewayAccountId: gatewayAccountId ? Number(gatewayAccountId) : null,
       isPublicCheckout: true,
+      applyTransactionFee: true,
       callbackUrl: callbackUrl || defaultCallback,
       cancelUrl: cancelUrl || defaultCallback,
       clientIp,

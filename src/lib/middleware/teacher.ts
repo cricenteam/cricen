@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import { query, queryDb } from '../database/db';
 import { JWT_SECRET, getTeacherToken } from '../database/secret';
 import { getCookieStore, resolveTenantCookieName } from './tenantCookie';
+import { resolveWebsiteFromRequest } from './websiteResolver';
 import {
   fetchPanelSession,
   invalidatePanelSessionsByTag,
@@ -465,7 +466,7 @@ export async function getTeacherSession(request?: any): Promise<any> {
     const tags = [`teacher:${decoded.id}`];
     if (decoded.websiteId) tags.push(`web:${decoded.websiteId}`);
 
-    return await fetchPanelSession<any>(
+    const sessionPayload = await fetchPanelSession<any>(
       'teacher',
       token,
       tags,
@@ -538,7 +539,7 @@ export async function getTeacherSession(request?: any): Promise<any> {
           websiteCustomDomain: teacher.website_custom_domain,
         };
 
-        return {
+        const payload = {
           teacher: teacherData,
           user: teacherData,
           id: teacher.id,
@@ -550,9 +551,18 @@ export async function getTeacherSession(request?: any): Promise<any> {
           isRegistered: Boolean(teacher.is_registered),
           token,
         };
+        return payload;
       },
       180
     );
+    if (!sessionPayload) return null;
+    if (request && typeof request !== 'string') {
+      const reqWebsite = await resolveWebsiteFromRequest(request).catch(() => null);
+      if (reqWebsite?.id && String(reqWebsite.id) !== String(sessionPayload.website_id || sessionPayload.websiteId)) {
+        return null;
+      }
+    }
+    return sessionPayload;
   } catch (error) {
     return null;
   }

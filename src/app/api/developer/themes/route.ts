@@ -50,7 +50,7 @@ export async function POST(request: any) {
                 starterKey: formData.get('starterKey'),
                 image: formData.get('image'),
                 image_id: formData.get('image_id'),
-                preview_image: formData.get('preview_image'),
+                cover_image: formData.get('cover_image'),
             };
             const maybeFile = formData.get('file') || formData.get('cover') || formData.get('imageFile');
             if (maybeFile && typeof maybeFile !== 'string' && typeof maybeFile.arrayBuffer === 'function') {
@@ -65,7 +65,7 @@ export async function POST(request: any) {
             return NextResponse.json({ success: false, error: 'Theme name is required' }, { status: 400 });
         }
 
-        let imageUrl = String(body.image || body.preview_image || '').trim();
+        let imageUrl = String(body.image || body.cover_image || '').trim();
         let imageId = String(body.image_id || '').trim();
 
         const rawBase64 = typeof body.imageFile === 'string' && body.imageFile.startsWith('data:image/')
@@ -92,7 +92,7 @@ export async function POST(request: any) {
             description: body.description ? String(body.description) : undefined,
             image: imageUrl,
             image_id: imageId,
-            preview_image: imageUrl,
+            announcement_card: body.announcement_card && typeof body.announcement_card === 'object' ? body.announcement_card : undefined,
             starterKey: body.starterKey ? String(body.starterKey) : undefined,
             developerId: auth.user?.id || null,
         });

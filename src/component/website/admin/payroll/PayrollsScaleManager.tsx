@@ -306,8 +306,8 @@ export default function PayrollsScaleManager({ roleType = 'teacher', title, subt
                 Basic Monthly Salary (৳) *
               </label>
               <div className="relative max-w-sm">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-subtle font-bold">৳</span>
-                <input type="number" step="0.01" required value={formData.basic_salary} onChange={(e: any) => setFormData({ ...formData, basic_salary: e.target.value })} aria-label={t("Basic Monthly Salary")} className="w-full bg-surface bg-surface-hover border border-border rounded pl-7 pr-3 py-2 focus:outline-none focus:ring-1 focus:ring-border text-fg font-mono font-bold text-sm"/>
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-subtle font-bold pointer-events-none">৳</span>
+                <input type="number" step="0.01" required value={formData.basic_salary} onChange={(e: any) => setFormData({ ...formData, basic_salary: e.target.value })} aria-label={t("Basic Monthly Salary")} className="w-full bg-surface border border-border rounded pl-9 pr-3 py-2 focus:outline-none focus:ring-1 focus:ring-border text-fg font-mono font-bold text-sm"/>
               </div>
             </div>
 

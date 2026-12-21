@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import { queryDb } from '../database/db';
 import { JWT_SECRET, getAdminToken } from '../database/secret';
 import { getCookieStore, resolveTenantCookieName } from './tenantCookie';
+import { resolveWebsiteFromRequest } from './websiteResolver';
 import {
   checkAccountLockout,
   recordFailedLogin,
@@ -353,6 +354,13 @@ export async function getAdminSession(request?: any): Promise<any> {
     );
 
     if (!sessionPayload) return null;
+
+    if (request && typeof request !== 'string') {
+      const reqWebsite = await resolveWebsiteFromRequest(request).catch(() => null);
+      if (reqWebsite?.id && String(reqWebsite.id) !== String(sessionPayload.website_id || sessionPayload.websiteId)) {
+        return null;
+      }
+    }
 
     if (sessionPayload?.session?.id && await shouldTouchSessionActivity('admin', token, 300)) {
       queryDb(

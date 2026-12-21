@@ -95,22 +95,24 @@ const ProfilePage = () => {
             const res = await fetch(getApiEndpoint('teacher/me'));
             if (res.ok) {
                 const data = await res.json();
-                const teacher = data.paylod.teacher;
-                setProfile(teacher);
-                setProfileData({
-                    name: teacher.name || '',
-                    number: teacher.number || '',
-                    address: teacher.address || '',
-                    date_of_birth: teacher.date_of_birth ? teacher.date_of_birth.split('T')[0] : '',
-                    nationality: teacher.nationality || '',
-                    blood_group: teacher.blood_group || '',
-                    gender: teacher.gender || '',
-                    nid_number: teacher.nid_number || '',
-                    bio: teacher.bio || ''
-                });
-                setIsTwoFactorEnabled(Boolean(teacher.is_two_factor_enabled));
-                setExperiences(teacher.experiences || []);
-                fetchQualifications(teacher.id);
+                const teacher = (data.payload || data.paylod || data)?.teacher;
+                if (teacher) {
+                    setProfile(teacher);
+                    setProfileData({
+                        name: teacher.name || '',
+                        number: teacher.number || '',
+                        address: teacher.address || '',
+                        date_of_birth: teacher.date_of_birth ? String(teacher.date_of_birth).split('T')[0] : '',
+                        nationality: teacher.nationality || '',
+                        blood_group: teacher.blood_group || '',
+                        gender: teacher.gender || '',
+                        nid_number: teacher.nid_number || '',
+                        bio: teacher.bio || ''
+                    });
+                    setIsTwoFactorEnabled(Boolean(teacher.is_two_factor_enabled));
+                    setExperiences(teacher.experiences || []);
+                    fetchQualifications(teacher.id);
+                }
             }
         }
         catch (error: any) {
@@ -148,7 +150,8 @@ const ProfilePage = () => {
                 const res = await axios.put(getApiEndpoint('teacher/me'), { image: reader.result });
                 toast.dismiss(toastId);
                 toast.success('Profile picture updated!');
-                setProfile(res.data.paylod.teacher);
+                const updatedTeacher = res.data?.payload?.teacher || res.data?.paylod?.teacher || res.data?.teacher;
+                if (updatedTeacher) setProfile((prev: any) => ({ ...prev, ...updatedTeacher }));
             }
             catch (err: any) {
                 toast.dismiss(toastId);
@@ -163,7 +166,8 @@ const ProfilePage = () => {
         try {
             const res = await axios.put(getApiEndpoint('teacher/me'), profileData);
             toast.success('Profile updated successfully.');
-            setProfile(res.data.paylod.teacher);
+            const updatedTeacher = res.data?.payload?.teacher || res.data?.paylod?.teacher || res.data?.teacher;
+            if (updatedTeacher) setProfile((prev: any) => ({ ...prev, ...updatedTeacher }));
             setIsEditing(false);
         }
         catch (err: any) {
@@ -204,7 +208,8 @@ const ProfilePage = () => {
         try {
             const res = await axios.put(getApiEndpoint('teacher/me'), { is_two_factor_enabled: newValue });
             setIsTwoFactorEnabled(newValue);
-            setProfile(res.data.paylod.teacher);
+            const updatedTeacher = res.data?.payload?.teacher || res.data?.paylod?.teacher || res.data?.teacher;
+            if (updatedTeacher) setProfile((prev: any) => ({ ...prev, ...updatedTeacher }));
             toast.success(newValue ? '2FA Enabled!' : '2FA Disabled!');
         }
         catch (err: any) {
