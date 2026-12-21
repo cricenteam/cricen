@@ -340,7 +340,7 @@ const AdmissionApplyForm = ({ circulars, selectedCircular, onCircularChange, onS
         }
         setCheckingEmail(true);
         try {
-            const res = await fetch(`${apiBase}/admissions/lookup`, {
+            const res = await fetch(`${apiBase}/home/admissions/lookup`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -408,7 +408,7 @@ const AdmissionApplyForm = ({ circulars, selectedCircular, onCircularChange, onS
         }
         setSendingOtp(true);
         try {
-            const res = await fetch(`${apiBase}/admissions/send-otp`, {
+            const res = await fetch(`${apiBase}/home/admissions/send-otp`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email: emailToVerify.trim() }),
@@ -436,7 +436,7 @@ const AdmissionApplyForm = ({ circulars, selectedCircular, onCircularChange, onS
         }
         setVerifyingOtp(true);
         try {
-            const res = await fetch(`${apiBase}/admissions/verify-otp`, {
+            const res = await fetch(`${apiBase}/home/admissions/verify-otp`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({

@@ -356,12 +356,12 @@ export default function AdminPackagesPage() {
                             : `${Number(pkg.max_storage_mb ?? 0)} MB`}
                         </div>
                         <div className="text-[10px] text-fg-subtle tabular-nums">
-                          {Number(pkg.max_teachers ?? 0).toLocaleString()} {t("Teachers")} {"•"} {Number(pkg.max_staff ?? 0).toLocaleString()} {t("Staff")} {"•"} {Number(pkg.max_officers ?? 10).toLocaleString()} {t("Officers")} {"•"} {pkg.grace_period ?? 0}{t("d Grace")}</div>
+                          {Number(pkg.max_teachers ?? 0).toLocaleString()} {t("Teachers")} {"•"} {Number(pkg.max_admins ?? 0).toLocaleString()} {t("Staff")} {"•"} {Number(pkg.max_officers ?? 10).toLocaleString()} {t("Officers")} {"•"} {pkg.grace_period ?? 0}{t("d Grace")}</div>
                       </td>
 
                       <td className="py-2.5">
                         <div className="flex flex-wrap items-center gap-1 max-w-xs">
-                          <span className={`magic-pill text-[9px] font-medium ${pkg.is_available_staff_panel !== false
+                          <span className={`magic-pill text-[9px] font-medium ${pkg.is_available_admin_panel !== false
                     ? 'magic-pill-secondary'
                     : ''}`}>
                             {t("Staff")}</span>

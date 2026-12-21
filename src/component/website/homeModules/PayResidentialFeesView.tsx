@@ -32,8 +32,8 @@ export default function ResidentialFeesPayPage() {
         setData(null);
         try {
             const endpoint = domain
-                ? `/api/${domain}/pay/residential-fees?identifier=${encodeURIComponent(studentId.trim())}`
-                : `/api/pay/residential-fees?identifier=${encodeURIComponent(studentId.trim())}`;
+                ? `/api/${domain}/home/pay/residential-fees?identifier=${encodeURIComponent(studentId.trim())}`
+                : `/api/home/pay/residential-fees?identifier=${encodeURIComponent(studentId.trim())}`;
             const res = await fetch(endpoint);
             const resJson = await res.json();
             if (!res.ok || !resJson.success) {
@@ -72,7 +72,7 @@ export default function ResidentialFeesPayPage() {
         setPaying(true);
         setCheckoutError('');
         try {
-            const createUrl = domain ? `/api/${domain}/pay/create` : '/api/pay/create';
+            const createUrl = domain ? `/api/${domain}/home/pay/create` : '/api/home/pay/create';
             const res = await fetch(createUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },

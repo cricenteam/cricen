@@ -80,7 +80,7 @@ const Sidebar = () => {
         if (!website) return true;
         if (path === '/auth/student') return website.is_available_student_panel !== false;
         if (path === '/auth/access') {
-            return website.is_available_teacher_panel !== false || website.is_available_staff_panel !== false || website.is_available_officer_panel !== false;
+            return website.is_available_teacher_panel !== false || website.is_available_admin_panel !== false || website.is_available_officer_panel !== false;
         }
         return true;
     };
@@ -189,7 +189,7 @@ const Sidebar = () => {
                   )}
                   {checkAllowed('/auth/access') && (
                     <Link href={tenantUrl('/auth/access')} onClick={closeSidebar} className="px-3 py-2 rounded-xl bg-primary hover:bg-primary-dark hover:bg-surface text-light text-fg text-xs font-semibold transition-all text-center">
-                      {t('nav.staffPortal')}
+                      {t('nav.adminPortal')}
                     </Link>
                   )}
                 </div>

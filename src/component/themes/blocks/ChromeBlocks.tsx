@@ -91,7 +91,7 @@ function useSafeTenantNav() {
         if (clean === '/auth/access') {
             return (
                 ctx.website.is_available_teacher_panel !== false ||
-                ctx.website.is_available_staff_panel !== false ||
+                ctx.website.is_available_admin_panel !== false ||
                 ctx.website.is_available_officer_panel !== false
             );
         }

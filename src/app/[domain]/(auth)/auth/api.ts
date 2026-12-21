@@ -1,7 +1,6 @@
 export function authEndpoint(domain: string | undefined | null, path: string): string {
   const clean = String(path || '').replace(/^\/+/, '');
-  const sub = clean.startsWith('auth/') ? clean : `auth/${clean}`;
-  return domain ? `/api/${encodeURIComponent(domain)}/${sub}` : `/api/${sub}`;
+  return domain ? `/api/${encodeURIComponent(domain)}/${clean}` : `/api/${clean}`;
 }
 
 export async function authFetch(
@@ -10,6 +9,5 @@ export async function authFetch(
   init: RequestInit = {}
 ) {
   const clean = String(path || '').replace(/^\/+/, '');
-  const sub = clean.startsWith('auth/') ? clean : `auth/${clean}`;
-  return fetch(getApiEndpoint(sub), init);
+  return fetch(getApiEndpoint(clean), init);
 }

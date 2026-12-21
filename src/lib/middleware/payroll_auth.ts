@@ -1,8 +1,8 @@
 import { resolveWebsiteFromRequest, hasTenantModuleAllowance } from './websiteResolver';
-import { getStaffSession, hasStaffModulePermission } from './staff';
+import { getAdminSession, hasAdminModulePermission } from './admin';
 import { getCreatorSession } from './creator';
 
-export async function verifyPayrollStaffAccess(
+export async function verifyPayrollAdminAccess(
   request: any,
   context?: any,
   action = 'view',
@@ -24,10 +24,10 @@ export async function verifyPayrollStaffAccess(
 
   const allowanceSlugs =
     roleScope === 'officer'
-      ? ['officers', 'officer-payroll', 'salary-officers', 'salary-officer-payments', 'staff-payroll', 'management-payrolls', 'all']
+      ? ['officers', 'officer-payroll', 'salary-officers', 'salary-officer-payments', 'admin-payroll', 'management-payrolls', 'all']
       : roleScope === 'teacher'
-      ? ['staff-payroll', 'teachers', 'teacher-management', 'teacher-payroll', 'salary-teacher', 'salary-teacher-payments', 'all']
-      : ['staff-payroll', 'teachers', 'teacher-management', 'officers', 'officer-payroll', 'all'];
+      ? ['admin-payroll', 'teachers', 'teacher-management', 'teacher-payroll', 'salary-teacher', 'salary-teacher-payments', 'all']
+      : ['admin-payroll', 'teachers', 'teacher-management', 'officers', 'officer-payroll', 'all'];
 
   let hasAllowance = false;
   for (const slug of allowanceSlugs) {
@@ -46,18 +46,18 @@ export async function verifyPayrollStaffAccess(
     };
   }
 
-  const staffSession = await getStaffSession(request);
-  if (!staffSession) {
-    return { error: 'Unauthorized: Staff credentials required.', status: 401, code: 'UNAUTHORIZED' };
+  const adminSession = await getAdminSession(request);
+  if (!adminSession) {
+    return { error: 'Unauthorized: Admin credentials required.', status: 401, code: 'UNAUTHORIZED' };
   }
 
-  const staffWebsiteId =
-    staffSession?.website_id ||
-    staffSession?.websiteId ||
-    staffSession?.staff?.websiteId ||
-    staffSession?.staff?.website_id;
+  const adminWebsiteId =
+    adminSession?.website_id ||
+    adminSession?.websiteId ||
+    adminSession?.admin?.websiteId ||
+    adminSession?.admin?.website_id;
 
-  if (staffSession && staffWebsiteId && String(staffWebsiteId) !== String(website.id)) {
+  if (adminSession && adminWebsiteId && String(adminWebsiteId) !== String(website.id)) {
     return { error: 'Forbidden: Cross-tenant access denied.', status: 403, code: 'FORBIDDEN_CROSS_TENANT' };
   }
 
@@ -69,11 +69,11 @@ export async function verifyPayrollStaffAccess(
     'salary-officer-payments',
     'salary-payrolls',
     'management-payrolls',
-    'staff-payroll',
+    'admin-payroll',
     'all',
   ];
   const teacherSlugs = [
-    'staff-payroll',
+    'admin-payroll',
     'teachers',
     'teacher-management',
     'teacher-payroll',
@@ -91,14 +91,14 @@ export async function verifyPayrollStaffAccess(
       ? teacherSlugs
       : Array.from(new Set([...teacherSlugs, ...officerSlugs]));
 
-  const hasPerm = candidateSlugs.some((slug) => hasStaffModulePermission(staffSession, slug, action));
+  const hasPerm = candidateSlugs.some((slug) => hasAdminModulePermission(adminSession, slug, action));
   const hasViewFallback =
     action === 'view' &&
     candidateSlugs.some(
       (slug) =>
-        hasStaffModulePermission(staffSession, slug, 'view') ||
-        hasStaffModulePermission(staffSession, slug, 'create') ||
-        hasStaffModulePermission(staffSession, slug, 'edit')
+        hasAdminModulePermission(adminSession, slug, 'view') ||
+        hasAdminModulePermission(adminSession, slug, 'create') ||
+        hasAdminModulePermission(adminSession, slug, 'edit')
     );
 
   if (!hasPerm && !hasViewFallback) {
@@ -107,14 +107,14 @@ export async function verifyPayrollStaffAccess(
       status: 403,
       code: 'PERMISSION_DENIED',
       website,
-      staffSession,
+      adminSession,
     };
   }
 
   return {
     website,
-    staffSession,
-    staff: staffSession.staff || staffSession.user,
+    adminSession,
+    admin: adminSession.admin || adminSession.user,
     allowed: true,
   };
 }

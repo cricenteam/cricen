@@ -30,7 +30,7 @@ function OfficerVerifyContent() {
             setValidating(true);
             setErrorMsg('');
             try {
-                const res = await authFetch(getApiEndpoint, 'auth/officer/verify', {
+                const res = await authFetch(getApiEndpoint, 'officer/verify', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ token: tokenParam.trim() }),
@@ -64,7 +64,7 @@ function OfficerVerifyContent() {
         setValidating(true);
         setErrorMsg('');
         try {
-            const res = await authFetch(getApiEndpoint, 'auth/officer/verify', {
+            const res = await authFetch(getApiEndpoint, 'officer/verify', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ token: token.trim() }),
@@ -101,7 +101,7 @@ function OfficerVerifyContent() {
         setSubmitting(true);
         try {
             const activeToken = tokenParam || token;
-            const res = await authFetch(getApiEndpoint, 'auth/officer/verify', {
+            const res = await authFetch(getApiEndpoint, 'officer/verify', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -153,7 +153,7 @@ function OfficerVerifyContent() {
               {errorMsg}
             </div>
             <p className="text-xs text-fg-muted">
-              {t("If your verification link has expired, please request the campus administration staff to resend your invitation.")}</p>
+              {t("If your verification link has expired, please request the campus administration admin to resend your invitation.")}</p>
             <div className="pt-2 flex justify-between items-center text-xs">
               <Link href={tenantUrl('/auth/access/officer/login')} className="text-fg font-medium hover:text-primary hover:underline transition-colors">
                 {t("Return to Login")}</Link>

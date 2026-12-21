@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
 import { pool, queryDb } from 'src/lib/database/db';
-import { getResidenceActionPermissions, verifyResidenceStaffAccess } from 'src/lib/middleware/residence-auth';
+import { getResidenceActionPermissions, verifyResidenceAdminAccess } from 'src/lib/middleware/residence-auth';
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
 import { fetchResidenceFeesCache, invalidateResidenceCache } from 'src/lib/redis/redisClient';
 
 export async function GET(request: any, context: any) {
   try {
-    const auth = await verifyResidenceStaffAccess(request, context, 'view');
+    const auth = await verifyResidenceAdminAccess(request, context, 'view');
     if (auth.error) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
     }
@@ -126,7 +126,7 @@ export async function POST(request: any, context: any) {
     const body = await request.json().catch(() => ({}));
     const action = body.action || 'generate';
     const perm = action === 'generate' || action === 'create_single' ? 'create' : 'edit';
-    const auth = await verifyResidenceStaffAccess(request, context, perm);
+    const auth = await verifyResidenceAdminAccess(request, context, perm);
     if (auth.error) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
     }
@@ -365,7 +365,7 @@ export async function POST(request: any, context: any) {
 
 export async function DELETE(request: any, context: any) {
   try {
-    const auth = await verifyResidenceStaffAccess(request, context, 'delete');
+    const auth = await verifyResidenceAdminAccess(request, context, 'delete');
     if (auth.error) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
     }

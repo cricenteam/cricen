@@ -89,7 +89,7 @@ export default function OfficerCoursePaymentsPage() {
           action: 'collect_payment',
           course_payment_id: coursePaymentId,
           payment_method: 'cash_desk',
-          notes: 'Collected by campus staff desk',
+          notes: 'Collected by campus admin desk',
         }),
       });
       const data = await res.json();

@@ -4,7 +4,7 @@ import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
 import { getStudentSession } from 'src/lib/middleware/students';
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
 import { isStudentMatchingAcademicScope } from 'src/lib/exams/examHelpers';
-import { notifyStaffAllowed } from 'src/lib/notifications/service';
+import { notifyAdminAllowed } from 'src/lib/notifications/service';
 
 export async function POST(request: any, context: any) {
   try {
@@ -242,13 +242,13 @@ export async function POST(request: any, context: any) {
       createdPayments.push(payRes.rows[0]);
     }
 
-    await notifyStaffAllowed({
+    await notifyAdminAllowed({
       websiteId: website.id,
       moduleSlugs: ['exam-attendance-list', 'exams', 'exam-admit-cards'],
       type: 'exam_application',
       title: `New Exam Application: ${exam.name}`,
       message: `${session.name || 'Student'} applied for "${exam.name}".`,
-      link: '/staff-panel/exam-admit-cards',
+      link: '/admin-panel/exam-admit-cards',
       referenceType: 'exam_candidate',
       referenceId: candidate?.id,
     });

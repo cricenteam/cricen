@@ -42,7 +42,7 @@ function RecoveryForm() {
     }
     setLoading(true);
     try {
-      const res = await authFetch(getApiEndpoint, 'auth/learner/recovery', {
+      const res = await authFetch(getApiEndpoint, 'learner/recovery', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ identifier: identifier.trim() }),
@@ -74,7 +74,7 @@ function RecoveryForm() {
     }
     setLoading(true);
     try {
-      const res = await authFetch(getApiEndpoint, 'auth/learner/recovery', {
+      const res = await authFetch(getApiEndpoint, 'learner/recovery', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

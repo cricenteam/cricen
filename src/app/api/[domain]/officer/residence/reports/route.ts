@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { getResidenceActionPermissions, verifyResidenceStaffAccess } from 'src/lib/middleware/residence-auth';
+import { getResidenceActionPermissions, verifyResidenceAdminAccess } from 'src/lib/middleware/residence-auth';
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
 import { fetchResidenceReportsCache } from 'src/lib/redis/redisClient';
 
 export async function GET(request: any, context: any) {
   try {
-    const auth = await verifyResidenceStaffAccess(request, context, 'view');
+    const auth = await verifyResidenceAdminAccess(request, context, 'view');
     if (auth.error) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
     }

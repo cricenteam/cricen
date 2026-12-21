@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest, hasTenantModuleAllowance } from 'src/lib/middleware/websiteResolver';
 import { getStudentSession } from 'src/lib/middleware/students';
-import { notifyStaffAllowed } from 'src/lib/notifications/service';
+import { notifyAdminAllowed } from 'src/lib/notifications/service';
 import { invalidateResidenceCache } from 'src/lib/redis/redisClient';
 
 export async function GET(request: any, context: any) {
@@ -205,13 +205,13 @@ export async function POST(request: any, context: any) {
 
     await invalidateResidenceCache(website.id);
 
-    await notifyStaffAllowed({
+    await notifyAdminAllowed({
       websiteId: website.id,
       moduleSlugs: ['residence-applicants', 'hostel', 'hall', 'management-hall'],
       type: 'residence_application',
       title: 'New Residence Application',
       message: `${session.name || 'Student'} submitted an accommodation application.`,
-      link: '/staff-panel/residence-applicants',
+      link: '/admin-panel/residence-applicants',
       referenceType: 'hall_application',
       referenceId: newApp.rows[0]?.id,
     });

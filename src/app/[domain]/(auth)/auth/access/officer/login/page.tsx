@@ -23,7 +23,7 @@ export default function OfficerLoginPage() {
         }
         setLoading(true);
         try {
-            const response = await authFetch(getApiEndpoint, 'auth/officer/login', {
+            const response = await authFetch(getApiEndpoint, 'officer/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email: email.trim(), password }),
@@ -57,7 +57,7 @@ export default function OfficerLoginPage() {
         }
         setLoading(true);
         try {
-            const response = await authFetch(getApiEndpoint, 'auth/officer/login', {
+            const response = await authFetch(getApiEndpoint, 'officer/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email: email.trim(), password, code: otpCode.trim() }),
@@ -147,8 +147,8 @@ export default function OfficerLoginPage() {
               {t("Verify Officer Account")}</Link>
           </p>
           <div className="flex items-center justify-center gap-3 text-[11px] text-fg-subtle pt-1">
-            <Link href={tenantUrl('/auth/access/staff/login')} className="hover:text-fg transition-colors">
-              {t("Staff Portal")}</Link>
+            <Link href={tenantUrl('/auth/access/admin/login')} className="hover:text-fg transition-colors">
+              {t("Admin Portal")}</Link>
             <span>•</span>
             <Link href={tenantUrl('/auth/access/teacher/login')} className="hover:text-fg transition-colors">
               {t("Faculty Portal")}</Link>

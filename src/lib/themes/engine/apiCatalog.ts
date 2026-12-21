@@ -11,7 +11,7 @@ export interface ApiCatalogEndpointSpec {
 export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
     // Bulletins
     {
-        api: 'notices',
+        api: 'home/notices',
         label: 'Notices List',
         category: 'Bulletins',
         supportedFilters: ['limit', 'offset', 'sort', 'search', 'audience', 'home'],
@@ -42,7 +42,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         },
     },
     {
-        api: 'notices/[slug]',
+        api: 'home/notices/[slug]',
         label: 'Single Notice Detail',
         category: 'Bulletins',
         single: true,
@@ -59,7 +59,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         },
     },
     {
-        api: 'announcements',
+        api: 'home/announcements',
         label: 'Campus Announcements',
         category: 'Bulletins',
         supportedFilters: ['limit', 'sort'],
@@ -67,7 +67,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         samplePayload: { data: [{ id: 1, title: 'Admissions Open for 2027 Session', message: 'Apply online before January 31.' }] },
     },
     {
-        api: 'events',
+        api: 'home/events',
         label: 'Campus Events',
         category: 'Bulletins',
         supportedFilters: ['limit', 'offset', 'sort', 'search', 'home'],
@@ -80,7 +80,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         },
     },
     {
-        api: 'events/[slug]',
+        api: 'home/events/[slug]',
         label: 'Single Event Detail',
         category: 'Bulletins',
         single: true,
@@ -89,7 +89,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         samplePayload: { id: 1, title: 'Annual Science & Robotics Expo', slug: 'science-expo', location: 'Central Auditorium', description: 'Live showcase of autonomous robotics.', event_date: '2026-12-28T10:00:00Z' },
     },
     {
-        api: 'news',
+        api: 'home/news',
         label: 'Campus News & Press',
         category: 'Bulletins',
         supportedFilters: ['limit', 'offset', 'sort', 'search', 'home'],
@@ -101,7 +101,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         },
     },
     {
-        api: 'news/[slug]',
+        api: 'home/news/[slug]',
         label: 'Single News Article Detail',
         category: 'Bulletins',
         single: true,
@@ -110,7 +110,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         samplePayload: { id: 1, title: 'New AI Research Studio Opens', slug: 'ai-studio-opens', content: 'Detailed article content here.', category: 'Infrastructure' },
     },
     {
-        api: 'contact',
+        api: 'home/contact',
         label: 'Campus Contact Directory',
         category: 'Bulletins',
         single: true,
@@ -121,7 +121,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
 
     // Academics & Courses
     {
-        api: 'academic-config',
+        api: 'home/academic-config',
         label: 'Academic Config & Hierarchy',
         category: 'Academics & Courses',
         single: true,
@@ -130,7 +130,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         samplePayload: { hierarchy_type: 'DEPT_CLASS', labels: { department: 'Department', class: 'Class', session: 'Session', semester: 'Semester' } },
     },
     {
-        api: 'departments',
+        api: 'home/departments',
         label: 'Departments List',
         category: 'Academics & Courses',
         supportedFilters: ['limit', 'search'],
@@ -138,7 +138,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         samplePayload: { data: [{ id: 1, name: 'Computer Science & Engineering', slug: 'cse', code: 'CSE' }] },
     },
     {
-        api: 'departments/[slug]',
+        api: 'home/departments/[slug]',
         label: 'Single Department Detail',
         category: 'Academics & Courses',
         single: true,
@@ -147,7 +147,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         samplePayload: { id: 1, name: 'Computer Science & Engineering', slug: 'cse', code: 'CSE', description: 'Undergraduate and research programs.' },
     },
     {
-        api: 'classes',
+        api: 'home/classes',
         label: 'Classes / Grade Programs',
         category: 'Academics & Courses',
         supportedFilters: ['limit', 'search'],
@@ -155,7 +155,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         samplePayload: { data: [{ id: 1, name: 'Grade XI — Science', code: 'G11' }] },
     },
     {
-        api: 'classes/[id]',
+        api: 'home/classes/[id]',
         label: 'Single Class Detail',
         category: 'Academics & Courses',
         single: true,
@@ -164,7 +164,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         samplePayload: { id: 1, name: 'Grade XI — Science', code: 'G11' },
     },
     {
-        api: 'academic-subject',
+        api: 'home/academic-subject',
         label: 'Academic Subjects Catalog',
         category: 'Academics & Courses',
         supportedFilters: ['limit', 'search'],
@@ -172,7 +172,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         samplePayload: { data: [{ id: 1, name: 'Higher Mathematics', code: 'MATH-101' }] },
     },
     {
-        api: 'academic-subject-teachers',
+        api: 'home/academic-subject-teachers',
         label: 'Subject Teachers Assignment',
         category: 'Academics & Courses',
         supportedFilters: ['limit'],
@@ -180,7 +180,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         samplePayload: { data: [{ id: 1, subject_name: 'Physics', teacher_name: 'Dr. Farhana Rahman' }] },
     },
     {
-        api: 'teachers',
+        api: 'home/teachers',
         label: 'Faculty & Teachers Directory',
         category: 'Academics & Courses',
         supportedFilters: ['limit', 'offset', 'sort', 'search'],
@@ -188,7 +188,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         samplePayload: { data: [{ id: 1, name: 'Dr. Farhana Rahman', designation: 'Professor, Physics', username: 'farhana-rahman' }] },
     },
     {
-        api: 'teachers/[username]',
+        api: 'home/teachers/[username]',
         label: 'Single Teacher Profile',
         category: 'Academics & Courses',
         single: true,
@@ -197,7 +197,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         samplePayload: { id: 1, name: 'Dr. Farhana Rahman', designation: 'Professor, Physics', username: 'farhana-rahman' },
     },
     {
-        api: 'designations',
+        api: 'home/designations',
         label: 'Faculty Designations',
         category: 'Academics & Courses',
         supportedFilters: ['limit'],
@@ -205,7 +205,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         samplePayload: { data: [{ id: 1, title: 'Professor' }, { id: 2, title: 'Lecturer' }] },
     },
     {
-        api: 'educational-expenses',
+        api: 'home/educational-expenses',
         label: 'Educational Fee Schedule',
         category: 'Academics & Courses',
         supportedFilters: ['limit'],
@@ -213,7 +213,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         samplePayload: { data: [{ id: 1, title: 'Annual Tuition Fee', amount: 18000, currency: 'BDT' }] },
     },
     {
-        api: 'courses',
+        api: 'home/courses',
         label: 'Courses Catalog',
         category: 'Academics & Courses',
         supportedFilters: ['limit', 'offset', 'sort', 'search', 'categoryId', 'scope', 'slug', 'promo'],
@@ -228,7 +228,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
 
     // Admissions
     {
-        api: 'public/admission-status',
+        api: 'home/public/admission-status',
         label: 'Admission Status & Open Circulars',
         category: 'Admissions',
         supportedFilters: ['limit', 'offset', 'sort', 'search'],
@@ -241,7 +241,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         },
     },
     {
-        api: 'admissions/results',
+        api: 'home/admissions/results',
         label: 'Published Admission Merit Results',
         category: 'Admissions',
         supportedFilters: ['limit', 'search'],
@@ -251,7 +251,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
 
     // Campus Life & Profile
     {
-        api: 'clubs',
+        api: 'home/clubs',
         label: 'Student Clubs & Societies',
         category: 'Campus Life & Profile',
         supportedFilters: ['limit'],
@@ -259,7 +259,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         samplePayload: { data: [{ id: 1, name: 'Robotics & AI Society', slug: 'robotics', motto: 'Build for Tomorrow' }] },
     },
     {
-        api: 'clubs/[slug]',
+        api: 'home/clubs/[slug]',
         label: 'Single Club Detail',
         category: 'Campus Life & Profile',
         single: true,
@@ -268,7 +268,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         samplePayload: { id: 1, name: 'Robotics & AI Society', slug: 'robotics', motto: 'Build for Tomorrow' },
     },
     {
-        api: 'club-news',
+        api: 'home/club-news',
         label: 'Club News & Announcements',
         category: 'Campus Life & Profile',
         supportedFilters: ['limit'],
@@ -276,7 +276,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         samplePayload: { data: [{ id: 1, title: 'Autonomous Bot Workshop', slug: 'bot-workshop' }] },
     },
     {
-        api: 'club-news/[slug]',
+        api: 'home/club-news/[slug]',
         label: 'Single Club News Detail',
         category: 'Campus Life & Profile',
         single: true,
@@ -285,7 +285,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         samplePayload: { id: 1, title: 'Autonomous Bot Workshop', slug: 'bot-workshop' },
     },
     {
-        api: 'awards',
+        api: 'home/awards',
         label: 'Awards & Accreditations',
         category: 'Campus Life & Profile',
         supportedFilters: ['limit', 'search', 'year'],
@@ -293,7 +293,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         samplePayload: { data: [{ id: 1, title: 'Best STEM Institution Award', issuer: 'Education Council', year: 2026 }] },
     },
     {
-        api: 'awards/[slug]',
+        api: 'home/awards/[slug]',
         label: 'Single Award Detail',
         category: 'Campus Life & Profile',
         single: true,
@@ -302,7 +302,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         samplePayload: { id: 1, title: 'Best STEM Institution Award', issuer: 'Education Council', year: 2026 },
     },
     {
-        api: 'facilities',
+        api: 'home/facilities',
         label: 'Campus Facilities & Labs',
         category: 'Campus Life & Profile',
         supportedFilters: ['limit'],
@@ -310,7 +310,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         samplePayload: { data: [{ id: 1, title: 'Central Computing Lab', category: 'Laboratory' }] },
     },
     {
-        api: 'hostels',
+        api: 'home/hostels',
         label: 'Residential Hostels',
         category: 'Campus Life & Profile',
         supportedFilters: ['limit', 'id'],
@@ -318,7 +318,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         samplePayload: { data: [{ id: 1, name: 'Scholars Hall', capacity: 240 }] },
     },
     {
-        api: 'infrastructure',
+        api: 'home/infrastructure',
         label: 'Campus Infrastructure',
         category: 'Campus Life & Profile',
         supportedFilters: ['limit'],
@@ -326,7 +326,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         samplePayload: { data: [{ id: 1, title: 'Main Academic Building' }] },
     },
     {
-        api: 'campus-data',
+        api: 'home/campus-data',
         label: 'Campus Overview Data',
         category: 'Campus Life & Profile',
         supportedFilters: ['limit'],
@@ -334,7 +334,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         samplePayload: { data: [{ id: 1, title: 'Main Campus Grounds' }] },
     },
     {
-        api: 'collaborations',
+        api: 'home/collaborations',
         label: 'Partners & Collaborations',
         category: 'Campus Life & Profile',
         supportedFilters: ['limit'],
@@ -342,7 +342,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         samplePayload: { data: [{ id: 1, title: 'STEM Research Consortium' }] },
     },
     {
-        api: 'abouts',
+        api: 'home/abouts',
         label: 'About Institutional Sections',
         category: 'Campus Life & Profile',
         supportedFilters: ['limit'],
@@ -350,7 +350,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         samplePayload: { data: [{ id: 1, title: 'About Our Campus', description: 'Committed to inclusive quality education.' }] },
     },
     {
-        api: 'histories',
+        api: 'home/histories',
         label: 'Institutional History',
         category: 'Campus Life & Profile',
         supportedFilters: ['limit'],
@@ -358,7 +358,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         samplePayload: { data: [{ id: 1, title: 'Founded in 1998' }] },
     },
     {
-        api: 'missions',
+        api: 'home/missions',
         label: 'Mission Statements',
         category: 'Campus Life & Profile',
         supportedFilters: ['limit'],
@@ -366,7 +366,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         samplePayload: { data: [{ id: 1, title: 'Our Mission', description: 'Empower scholars through inquiry.' }] },
     },
     {
-        api: 'visions',
+        api: 'home/visions',
         label: 'Vision Statements',
         category: 'Campus Life & Profile',
         supportedFilters: ['limit'],
@@ -374,7 +374,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         samplePayload: { data: [{ id: 1, title: 'Our Vision', description: 'Global leadership in science and humanities.' }] },
     },
     {
-        api: 'milestones',
+        api: 'home/milestones',
         label: 'Milestones',
         category: 'Campus Life & Profile',
         supportedFilters: ['limit'],
@@ -382,7 +382,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         samplePayload: { data: [{ id: 1, year: 2025, title: 'Digital Campus Transformation' }] },
     },
     {
-        api: 'board-members',
+        api: 'home/board-members',
         label: 'Governing Board Members',
         category: 'Campus Life & Profile',
         supportedFilters: ['limit'],
@@ -390,7 +390,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         samplePayload: { data: [{ id: 1, name: 'Justice M. Rahman (Retd.)', role: 'Chair' }] },
     },
     {
-        api: 'alumni',
+        api: 'home/alumni',
         label: 'Alumni Directory',
         category: 'Campus Life & Profile',
         supportedFilters: ['limit'],
@@ -398,7 +398,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         samplePayload: { data: [{ id: 1, name: 'Tasnim Kabir', department: 'CSE', batch: '2022' }] },
     },
     {
-        api: 'institutional',
+        api: 'home/institutional',
         label: 'Institutional Registry Summary',
         category: 'Campus Life & Profile',
         supportedFilters: [],
@@ -406,7 +406,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         samplePayload: { data: [{ eiin: '108452', institution_type: 'College' }] },
     },
     {
-        api: 'gallery',
+        api: 'home/gallery',
         label: 'Campus Photo Gallery',
         category: 'Campus Life & Profile',
         supportedFilters: ['limit'],
@@ -422,7 +422,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         samplePayload: { data: [{ id: 1, title: 'Campus Library Wing' }] },
     },
     {
-        api: 'faqs',
+        api: 'home/faqs',
         label: 'Frequently Asked Questions',
         category: 'Campus Life & Profile',
         supportedFilters: ['limit'],
@@ -430,7 +430,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         samplePayload: { data: [{ id: 1, question: 'How do students apply online?', answer: 'Visit /admission/apply to submit an application.' }] },
     },
     {
-        api: 'policies',
+        api: 'home/policies',
         label: 'Campus Policies',
         category: 'Campus Life & Profile',
         supportedFilters: ['limit'],
@@ -438,7 +438,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         samplePayload: { data: [{ id: 1, title: 'Academic Integrity Code' }] },
     },
     {
-        api: 'stats',
+        api: 'home/stats',
         label: 'Live Campus Statistics',
         category: 'Campus Life & Profile',
         single: true,
@@ -447,7 +447,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         samplePayload: { totalStudents: 1240, totalTeachers: 68, totalClasses: 24, totalDepartments: 6 },
     },
     {
-        api: 'website-settings',
+        api: 'home/website-settings',
         label: 'Website Profile Settings',
         category: 'Campus Life & Profile',
         single: true,

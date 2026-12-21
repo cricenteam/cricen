@@ -27,7 +27,7 @@ function OfficerForgetPasswordContent() {
         }
         setRequestLoading(true);
         try {
-            const res = await authFetch(getApiEndpoint, 'auth/officer/recovery', {
+            const res = await authFetch(getApiEndpoint, 'officer/recovery', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email: email.trim() }),
@@ -63,7 +63,7 @@ function OfficerForgetPasswordContent() {
         }
         setResetLoading(true);
         try {
-            const res = await authFetch(getApiEndpoint, 'auth/officer/recovery', {
+            const res = await authFetch(getApiEndpoint, 'officer/recovery', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({

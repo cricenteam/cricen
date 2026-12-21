@@ -167,7 +167,7 @@ export function proxy(request: any) {
     const resolvedTenant = pathTenant || tenantDomain || request.cookies.get('x-website-domain')?.value;
     if (resolvedTenant) {
       const targetUrl = request.nextUrl.clone();
-      targetUrl.pathname = `/api/${resolvedTenant}/pay/admission-fees`;
+      targetUrl.pathname = `/api/${resolvedTenant}/home/pay/admission-fees`;
       return NextResponse.rewrite(targetUrl);
     }
   }
@@ -184,14 +184,7 @@ export function proxy(request: any) {
     }
 
     const KNOWN_TENANT_API_SEGMENTS = new Set([
-      'abouts', 'admissions', 'applicant', 'auth', 'authorities', 'awards', 'board-members',
-      'academic-config', 'academic-subject', 'academic-subject-teachers',
-      'campus-data', 'classes', 'club-news',
-      'clubs', 'collaborations', 'contact', 'courses', 'departments', 'designations', 'educational-expenses', 'events',
-      'exams', 'facilities', 'faqs', 'fees', 'finance', 'gallery', 'histories', 'home', 'hostels',
-      'infrastructure', 'institutional', 'learner', 'library', 'milestones', 'missions', 'modules',
-      'news', 'notices', 'officer', 'pay', 'policies', 'public', 'semesters', 'staff', 'staff-panel', 'stats',
-      'student', 'teacher', 'teachers', 'visions', 'website-settings', 'zoom'
+      'admin-panel', 'applicant', 'home', 'learner', 'officer', 'student', 'teacher'
     ]);
 
     if (pathname.startsWith('/api')) {
@@ -290,7 +283,7 @@ export function proxy(request: any) {
 
     if (
       candidateTenant &&
-      (pathname === '/staff-panel' || pathname.startsWith('/staff-panel/') ||
+      (pathname === '/admin-panel' || pathname.startsWith('/admin-panel/') ||
        pathname === '/student' || pathname.startsWith('/student/') ||
        pathname === '/applicant' || pathname.startsWith('/applicant/') ||
        pathname === '/learner' || pathname.startsWith('/learner/') ||
@@ -308,7 +301,7 @@ export function proxy(request: any) {
       requestHeaders.set('x-domain', candidateTenant);
       const targetPath = pathname.startsWith('/officer-panel')
         ? pathname.replace('/officer-panel', '/officer')
-        : (pathname.startsWith('/student-verify') ? `/staff-panel/student-verify` : pathname);
+        : (pathname.startsWith('/student-verify') ? `/admin-panel/student-verify` : pathname);
       url.pathname = `/${candidateTenant}${targetPath}`;
       return NextResponse.rewrite(url, { request: { headers: requestHeaders } });
     }
@@ -353,7 +346,7 @@ export function proxy(request: any) {
   }
 
   if (pathname === '/student-verify' || pathname.startsWith('/student-verify/')) {
-    url.pathname = `/${tenantDomain}/staff-panel/student-verify`;
+    url.pathname = `/${tenantDomain}/admin-panel/student-verify`;
     return NextResponse.rewrite(url, { request: { headers: requestHeaders } });
   }
 

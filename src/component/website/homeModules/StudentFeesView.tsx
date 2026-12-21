@@ -16,7 +16,7 @@ const PublicMonthlyFeesPage = () => {
   useEffect(() => {
     const fetchPublicExpenses = async () => {
       try {
-        const res = await fetch(getApiEndpoint('educational-expenses'));
+        const res = await fetch(getApiEndpoint('home/educational-expenses'));
         const data = await res.json();
         if (res.ok && data.success) {
           setExpenses(data.expenses || data.payload?.expenses || []);

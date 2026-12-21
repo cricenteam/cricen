@@ -12,12 +12,12 @@ const PANELS = [
     points: [
       'Provision custom institutional subdomains and DNS records',
       'Customize themes, brand colors, and homepage layout modules',
-      'Manage subscriptions, billing invoices, and staff access grants',
+      'Manage subscriptions, billing invoices, and admin access grants',
     ],
   },
   {
     icon: BiUserCheck,
-    title: 'Staff Control Panel',
+    title: 'Admin Control Panel',
     audience: 'Registrars & Operations Teams',
     points: [
       'Configure academic years, departments, classes, sessions, and semesters',

@@ -290,7 +290,7 @@ export function TenantWebsiteProvider({ children, initialWebsite = null, slug: p
     }, [activeSlug]);
     const fetchWebsiteSettings = useCallback(async () => {
         try {
-            const res = await fetch(getApiEndpoint('website-settings'));
+            const res = await fetch(getApiEndpoint('home/website-settings'));
             if (res.ok) {
                 const data = await res.json();
                 const settings = data.payload?.settings || data.paylod?.settings || data.settings;
@@ -305,7 +305,7 @@ export function TenantWebsiteProvider({ children, initialWebsite = null, slug: p
     }, [getApiEndpoint]);
     const fetchDesignations = useCallback(async () => {
         try {
-            const designationsRes = await fetch(getApiEndpoint('designations'));
+            const designationsRes = await fetch(getApiEndpoint('home/designations'));
             if (designationsRes.ok) {
                 const data = await designationsRes.json();
                 setDesignations(data.payload?.designations || data.paylod?.designations || []);
@@ -317,7 +317,7 @@ export function TenantWebsiteProvider({ children, initialWebsite = null, slug: p
     }, [getApiEndpoint]);
     const fetchDepartments = useCallback(async () => {
         try {
-            const deptRes = await fetch(getApiEndpoint('departments'));
+            const deptRes = await fetch(getApiEndpoint('home/departments'));
             if (deptRes.ok) {
                 const data = await deptRes.json();
                 setDepartments(data.payload?.departments || data.paylod?.departments || data.departments || []);
@@ -329,7 +329,7 @@ export function TenantWebsiteProvider({ children, initialWebsite = null, slug: p
     }, [getApiEndpoint]);
     const fetchClasses = useCallback(async () => {
         try {
-            const classesRes = await fetch(getApiEndpoint('classes'));
+            const classesRes = await fetch(getApiEndpoint('home/classes'));
             if (classesRes.ok) {
                 const data = await classesRes.json();
                 setClasses(data.payload?.classes || data.paylod?.classes || []);
@@ -341,7 +341,7 @@ export function TenantWebsiteProvider({ children, initialWebsite = null, slug: p
     }, [getApiEndpoint]);
     const fetchClubs = useCallback(async () => {
         try {
-            const clubsRes = await fetch(getApiEndpoint('clubs'));
+            const clubsRes = await fetch(getApiEndpoint('home/clubs'));
             if (clubsRes.ok) {
                 const data = await clubsRes.json();
                 setClubs(data.payload?.clubs || data.paylod?.clubs || []);
@@ -355,7 +355,7 @@ export function TenantWebsiteProvider({ children, initialWebsite = null, slug: p
         if (!activeSlug)
             return;
         try {
-            const res = await fetch(getApiEndpoint('academic-config'));
+            const res = await fetch(getApiEndpoint('home/academic-config'));
             if (res.ok) {
                 const data = await res.json();
                 if (data.success) {
@@ -473,7 +473,7 @@ export function TenantWebsiteProvider({ children, initialWebsite = null, slug: p
         allowedControlModulePaths: website?.allowed_control_module_paths || [],
         isAvailableStudentPanel: website?.is_available_student_panel ?? true,
         isAvailableTeacherPanel: website?.is_available_teacher_panel ?? true,
-        isAvailableStaffPanel: website?.is_available_staff_panel ?? true,
+        isAvailableAdminPanel: website?.is_available_admin_panel ?? true,
         isAvailableOfficerPanel: website?.is_available_officer_panel ?? true,
         isAvailableApplicantPanel: website?.is_available_applicant_panel ?? true,
         isAvailableLearnerPanel: website?.is_available_learner_panel ?? true,

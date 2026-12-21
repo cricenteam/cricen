@@ -20,9 +20,9 @@ import { printExamPaper } from 'src/lib/receipts/examPaperPrint';
 import useTranslation from 'next-translate/useTranslation';
 
 export default function ExamPapersRoutinesManager({
-  mode = 'staff',
+  mode = 'admin',
 }: {
-  mode: 'staff' | 'teacher';
+  mode: 'admin' | 'teacher';
 }) {
   const { t } = useTranslation('common');
   const { getApiEndpoint, website } = useTenantWebsite();
@@ -90,7 +90,7 @@ export default function ExamPapersRoutinesManager({
   const [gradingAttempt, setGradingAttempt] = useState<any>(null);
   const [manualScores, setManualScores] = useState<Record<string, string>>({});
 
-  // Routine Form (staff)
+  // Routine Form (admin)
   const [routineExamId, setRoutineExamId] = useState('');
   const [routineForm, setRoutineForm] = useState<any>({
     academic_subject_id: '',
@@ -103,15 +103,15 @@ export default function ExamPapersRoutinesManager({
     pass_marks: 33,
   });
 
-  const apiBase = mode === 'teacher' ? getApiEndpoint('teacher/exams') : getApiEndpoint('staff-panel/cbt-exams');
+  const apiBase = mode === 'teacher' ? getApiEndpoint('teacher/exams') : getApiEndpoint('admin-panel/cbt-exams');
 
   const loadOverview = useCallback(async () => {
     setLoading(true);
     try {
       const requests: Promise<Response>[] = [fetch(apiBase)];
-      if (mode === 'staff') {
-        requests.push(fetch(getApiEndpoint('staff-panel/exams/routines')));
-        requests.push(fetch(getApiEndpoint('staff-panel/exams/meta')));
+      if (mode === 'admin') {
+        requests.push(fetch(getApiEndpoint('admin-panel/exams/routines')));
+        requests.push(fetch(getApiEndpoint('admin-panel/exams/meta')));
       }
       const [mainRes, rtRes, metaRes] = await Promise.all(requests);
       if (mainRes.ok) {
@@ -348,7 +348,7 @@ export default function ExamPapersRoutinesManager({
       toast.error('Select both exam and academic subject.');
       return;
     }
-    const res = await fetch(getApiEndpoint('staff-panel/exams/routines'), {
+    const res = await fetch(getApiEndpoint('admin-panel/exams/routines'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...routineForm, exam_id: routineExamId }),
@@ -363,7 +363,7 @@ export default function ExamPapersRoutinesManager({
   };
 
   const handleDeleteRoutine = async (id: number) => {
-    const res = await fetch(`${getApiEndpoint('staff-panel/exams/routines')}?id=${id}`, { method: 'DELETE' });
+    const res = await fetch(`${getApiEndpoint('admin-panel/exams/routines')}?id=${id}`, { method: 'DELETE' });
     if (res.ok) {
       toast.success('Routine entry removed.');
       loadOverview();
@@ -788,7 +788,7 @@ export default function ExamPapersRoutinesManager({
               </select>
             </div>
 
-            {mode === 'staff' && (
+            {mode === 'admin' && (
               <form onSubmit={handleSaveRoutine} className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 pt-2 border-t border-border">
                 <select
                   required
@@ -870,13 +870,13 @@ export default function ExamPapersRoutinesManager({
                   <th className="px-4 py-2.5">{t("Time")}</th>
                   <th className="px-4 py-2.5">{t("Room / Hall")}</th>
                   <th className="px-4 py-2.5">{t("Full / Pass Marks")}</th>
-                  {mode === 'staff' && <th className="px-4 py-2.5 text-right">{t("Action")}</th>}
+                  {mode === 'admin' && <th className="px-4 py-2.5 text-right">{t("Action")}</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {filteredRoutines.length === 0 ? (
                   <tr>
-                    <td colSpan={mode === 'staff' ? 7 : 6} className="px-4 py-10 text-center text-fg-subtle">
+                    <td colSpan={mode === 'admin' ? 7 : 6} className="px-4 py-10 text-center text-fg-subtle">
                       {t("No exam routine schedules found.")}</td>
                   </tr>
                 ) : (
@@ -897,7 +897,7 @@ export default function ExamPapersRoutinesManager({
                       <td className="px-4 py-2.5 font-mono">{rt.start_time} – {rt.end_time}</td>
                       <td className="px-4 py-2.5">{rt.room_number || 'Exam Hall'}</td>
                       <td className="px-4 py-2.5 font-mono">{rt.full_marks} / {rt.pass_marks}</td>
-                      {mode === 'staff' && (
+                      {mode === 'admin' && (
                         <td className="px-4 py-2.5 text-right">
                           <button onClick={() => handleDeleteRoutine(rt.id)} className="text-fg-subtle hover:text-primary-dark cursor-pointer">
                             <FiTrash2 className="text-xs" />

@@ -17,7 +17,7 @@ const Contact = () => {
     const email = website?.email || 'office@institution.edu';
     const phone = website?.phone || '+880 1700-000000';
     const domain = params?.domain || website?.slug || website?.subdomain || '';
-    const apiEndpoint = domain ? `/api/${domain}/contact` : getApiEndpoint('contact');
+    const apiEndpoint = domain ? `/api/${domain}/home/contact` : getApiEndpoint('home/contact');
     const handleSubmit = async (e: any) => {
         e.preventDefault();
         setFeedback(null);
@@ -207,7 +207,7 @@ const Contact = () => {
 
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-2">
                 <span className="text-[11px] text-fg-subtle">
-                  {t("All communications are reviewed by administrative staff.")}</span>
+                  {t("All communications are reviewed by administrative admin.")}</span>
                 <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} type="submit" disabled={submitting} className="px-6 py-2.5 bg-primary hover:bg-primary-dark text-light rounded-xl text-xs sm:text-sm font-medium transition-all hover:shadow-primary/20 cursor-pointer disabled:opacity-60">
                   {submitting ? 'Sending...' : 'Transmit Inquiry'}
                 </motion.button>

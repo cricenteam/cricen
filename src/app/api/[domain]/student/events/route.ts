@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/websiteResolver';
 import { getStudentSession } from 'src/lib/middleware/students';
-import { notifyStaffAllowed } from 'src/lib/notifications/service';
+import { notifyAdminAllowed } from 'src/lib/notifications/service';
 import { fetchEventsCache, invalidateEventsCache } from 'src/lib/redis/redisClient';
 
 export async function GET(request: any, context: any) {
@@ -151,13 +151,13 @@ export async function POST(request: any, context: any) {
        ) VALUES ($1, $2, $3, 'registered', $4)
        RETURNING *`, [website.id, parsedEventId, studentId, notes || null]);
         await invalidateEventsCache(website.id);
-        await notifyStaffAllowed({
+        await notifyAdminAllowed({
             websiteId: website.id,
             moduleSlugs: ['events', 'website-builder'],
             type: 'event_participation',
             title: `New Event Participant: ${event.title}`,
             message: `${session.name || 'Student'} registered to participate in "${event.title}".`,
-            link: '/staff-panel/events',
+            link: '/admin-panel/events',
             referenceType: 'event_applicant',
             referenceId: insertRes.rows[0]?.id || parsedEventId,
         });

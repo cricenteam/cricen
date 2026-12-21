@@ -4,7 +4,7 @@ import {
   hashLearnerPassword,
   sendLearnerCredentialsEmail,
 } from '@/lib/middleware/learners';
-import { notifyStaffAllowed } from '@/lib/notifications/service';
+import { notifyAdminAllowed } from '@/lib/notifications/service';
 import { invalidateCoursesCache } from '@/lib/redis/redisClient';
 
 export function calculateDiscountAmount(discount: any, grossAmount: number) {
@@ -266,13 +266,13 @@ export async function dispatchCourseSettlementNotifications(
       });
     }
 
-    await notifyStaffAllowed({
+    await notifyAdminAllowed({
       websiteId,
       moduleSlugs: ['courses', 'lms', 'lms-courses', 'transactions', 'fees'],
       type: 'student_payment',
       title: `Course Enrollment Settled (${settlement.course.title})`,
       message: `${settlement.learner.name} enrolled in ${settlement.course.title} (${settlement.enrollment.enrollment_code}).`,
-      link: '/staff-panel/courses',
+      link: '/admin-panel/courses',
       referenceType: 'website_course_enrollment',
       referenceId: settlement.enrollment.id,
     }).catch(() => {});

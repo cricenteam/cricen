@@ -1,13 +1,13 @@
 import { NextResponse } from 'next/server';
 import pool, { queryDb } from 'src/lib/database/db';
-import { verifyStaffPaymentAccess } from 'src/lib/database/paymentGateways';
+import { verifyAdminPaymentAccess } from 'src/lib/database/paymentGateways';
 import { invalidateAdmissionsCache } from 'src/lib/redis/redisClient';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: any, context: any) {
   try {
-    const auth = await verifyStaffPaymentAccess(request, context, 'fees', 'view');
+    const auth = await verifyAdminPaymentAccess(request, context, 'fees', 'view');
     if (!auth.allowed) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status || 401 });
     }
@@ -134,7 +134,7 @@ export async function GET(request: any, context: any) {
 }
 
 export async function POST(request: any, context: any) {
-  const auth = await verifyStaffPaymentAccess(request, context, 'fees', 'create');
+  const auth = await verifyAdminPaymentAccess(request, context, 'fees', 'create');
   if (!auth.allowed) {
     return NextResponse.json({ success: false, error: auth.error }, { status: auth.status || 401 });
   }
@@ -145,7 +145,7 @@ export async function POST(request: any, context: any) {
     const action = body.action || 'create_fee';
 
     if (action === 'collect_payment') {
-      const editAuth = await verifyStaffPaymentAccess(request, context, 'fees', 'edit');
+      const editAuth = await verifyAdminPaymentAccess(request, context, 'fees', 'edit');
       if (!editAuth.allowed) {
         return NextResponse.json({ success: false, error: editAuth.error }, { status: editAuth.status || 403 });
       }
@@ -183,7 +183,7 @@ export async function POST(request: any, context: any) {
         const invNo = `INV-ADM-${app.application_no}`;
         const txnId = `CTR-ADM-${Date.now()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
         const receiptNo = `RCPT-${Date.now().toString(36).toUpperCase()}`;
-        const actor = editAuth.actor || { type: 'staff', id: null, name: 'Authorized Staff' };
+        const actor = editAuth.actor || { type: 'admin', id: null, name: 'Authorized Admin' };
         const channel =
           payment_method === 'bank_deposit'
             ? 'counter_bank'
@@ -285,7 +285,7 @@ export async function POST(request: any, context: any) {
 }
 
 export async function PUT(request: any, context: any) {
-  const auth = await verifyStaffPaymentAccess(request, context, 'fees', 'edit');
+  const auth = await verifyAdminPaymentAccess(request, context, 'fees', 'edit');
   if (!auth.allowed) {
     return NextResponse.json({ success: false, error: auth.error }, { status: auth.status || 401 });
   }
@@ -326,7 +326,7 @@ export async function PUT(request: any, context: any) {
 }
 
 export async function DELETE(request: any, context: any) {
-  const auth = await verifyStaffPaymentAccess(request, context, 'fees', 'delete');
+  const auth = await verifyAdminPaymentAccess(request, context, 'fees', 'delete');
   if (!auth.allowed) {
     return NextResponse.json({ success: false, error: auth.error }, { status: auth.status || 401 });
   }

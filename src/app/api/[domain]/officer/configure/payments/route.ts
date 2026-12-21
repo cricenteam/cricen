@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import pool from "@/lib/database/db";
-import { verifyStaffPaymentAccess } from "@/lib/database/paymentGateways";
+import { verifyAdminPaymentAccess } from "@/lib/database/paymentGateways";
 import { encryptCredentials, decryptCredentials, maskCredentials, mergeCredentials } from "@/lib/tenant-gateways/crypto";
 import { testGatewayAccount } from "@/lib/tenant-gateways/dispatcher";
 import { invalidateWebsiteCache } from "@/lib/middleware/creator";
@@ -117,7 +117,7 @@ async function upsertAccountPurposeRoute(
 }
 
 export async function GET(request: any, context: any) {
-  const auth = await verifyStaffPaymentAccess(request, context, "configure-payments", "view");
+  const auth = await verifyAdminPaymentAccess(request, context, "configure-payments", "view");
   if (!auth.allowed) {
     return NextResponse.json({ success: false, error: auth.error, code: auth.code }, { status: auth.status || 401 });
   }
@@ -253,7 +253,7 @@ export async function GET(request: any, context: any) {
 }
 
 export async function POST(request: any, context: any) {
-  const auth = await verifyStaffPaymentAccess(request, context, "configure-payments", "edit");
+  const auth = await verifyAdminPaymentAccess(request, context, "configure-payments", "edit");
   if (!auth.allowed) {
     return NextResponse.json({ success: false, error: auth.error, code: auth.code }, { status: auth.status || 401 });
   }
@@ -346,14 +346,14 @@ export async function POST(request: any, context: any) {
         await client.query(`UPDATE website_payment_gateway_accounts SET is_default = FALSE WHERE website_id = $1`, [website.id]);
       }
 
-      const staffId = auth.role === "staff"
-        ? (auth.staffSession?.staff_id || auth.staffSession?.id || auth.user?.id || null)
+      const adminId = auth.role === "admin"
+        ? (auth.adminSession?.admin_id || auth.adminSession?.id || auth.user?.id || null)
         : null;
       const encryptedCreds = encryptCredentials(credentials);
       const accInsert = await client.query(
         `INSERT INTO website_payment_gateway_accounts (
            website_id, gateway_code, account_name, account_number, account_type,
-           environment, currency, payout_details, credentials, is_active, is_default, is_verified, notes, created_by_staff_id
+           environment, currency, payout_details, credentials, is_active, is_default, is_verified, notes, created_by_admin_id
          ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, TRUE, $10, TRUE, $11, $12)
          RETURNING *`,
         [
@@ -368,7 +368,7 @@ export async function POST(request: any, context: any) {
           JSON.stringify(encryptedCreds),
           Boolean(isDefault),
           notes || null,
-          staffId,
+          adminId,
         ]
       );
 

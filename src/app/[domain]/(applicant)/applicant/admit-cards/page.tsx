@@ -47,7 +47,7 @@ export default function ApplicantAdmitCardsPage() {
         <div>
           <h1 className="text-xl font-semibold tracking-tight text-fg">{t("Admission Admit Cards")}</h1>
           <p className="text-xs text-fg-muted mt-0.5">
-            {t("Print your official admission admit card once application fees are cleared and issued by staff.")}</p>
+            {t("Print your official admission admit card once application fees are cleared and issued by admin.")}</p>
         </div>
         {cards.some((c) => c.eligible) && (
           <button

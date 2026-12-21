@@ -1,4 +1,4 @@
-import { verifyStaffModuleAccess, getStaffModuleActionPermissions } from 'src/lib/middleware/staff';
+import { verifyAdminModuleAccess, getAdminModuleActionPermissions } from 'src/lib/middleware/admin';
 
 export const INSTITUTION_MODULES = [
     'website-builder',
@@ -21,15 +21,15 @@ export const INSTITUTION_MODULES = [
     'infrastructure',
 ];
 
-export async function verifyInstitutionStaffAccess(request: any, context: any, action: string = 'view') {
-    const auth = await verifyStaffModuleAccess(request, context, INSTITUTION_MODULES, action);
+export async function verifyInstitutionAdminAccess(request: any, context: any, action: string = 'view') {
+    const auth = await verifyAdminModuleAccess(request, context, INSTITUTION_MODULES, action);
     if (auth.error) return auth;
     return {
         ...auth,
-        permissions: getStaffModuleActionPermissions(auth, INSTITUTION_MODULES),
-        staffId: auth.isCreator
+        permissions: getAdminModuleActionPermissions(auth, INSTITUTION_MODULES),
+        adminId: auth.isCreator
             ? null
-            : Number(auth.staff?.id || auth.staffSession?.staff_id || auth.staffSession?.id) || null,
+            : Number(auth.admin?.id || auth.adminSession?.admin_id || auth.adminSession?.id) || null,
     };
 }
 

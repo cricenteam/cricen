@@ -67,12 +67,12 @@ function buildInitialFormData(initialData: any) {
             : '15.00',
         max_students: initialData?.max_students ?? 500,
         max_teachers: initialData?.max_teachers ?? 30,
-        max_staff: initialData?.max_staff ?? 20,
+        max_admins: initialData?.max_admins ?? 20,
         max_officers: initialData?.max_officers ?? 10,
         max_storage_mb: initialData?.max_storage_mb ?? 5120,
         is_available_student_panel: initialData?.is_available_student_panel !== false,
         is_available_teacher_panel: initialData?.is_available_teacher_panel !== false,
-        is_available_staff_panel: initialData?.is_available_staff_panel !== false,
+        is_available_admin_panel: initialData?.is_available_admin_panel !== false,
         is_available_officer_panel: initialData?.is_available_officer_panel !== false,
         is_available_applicant_panel: initialData?.is_available_applicant_panel !== false,
         is_available_learner_panel: initialData?.is_available_learner_panel !== false,
@@ -239,7 +239,7 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
             discount_percentage: Math.min(100, Math.max(0, parseFloat(formData.discount_percentage) || 0)),
             max_students: Math.max(1, parseInt(formData.max_students, 10) || 500),
             max_teachers: Math.max(1, parseInt(formData.max_teachers, 10) || 30),
-            max_staff: Math.max(1, parseInt(formData.max_staff, 10) || 20),
+            max_admins: Math.max(1, parseInt(formData.max_admins, 10) || 20),
             max_storage_mb: maxStorageMb,
             package_features: (formData.package_features || [])
                 .map((f: any, idx: number) => ({
@@ -250,7 +250,7 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
                 .filter((f: any) => Boolean(f.title)),
             is_available_student_panel: Boolean(formData.is_available_student_panel),
             is_available_teacher_panel: Boolean(formData.is_available_teacher_panel),
-            is_available_staff_panel: Boolean(formData.is_available_staff_panel),
+            is_available_admin_panel: Boolean(formData.is_available_admin_panel),
             is_available_officer_panel: Boolean(formData.is_available_officer_panel),
             is_available_applicant_panel: Boolean(formData.is_available_applicant_panel),
             is_available_learner_panel: Boolean(formData.is_available_learner_panel),
@@ -461,8 +461,8 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
 
             <div>
               <label className="block text-xs font-medium text-fg mb-1">
-                {t("Max Staff")}</label>
-              <input type="number" min={0} required value={formData.max_staff} onChange={(e: any) => setFormData({ ...formData, max_staff: e.target.value })} className="input-style text-xs font-mono font-medium tabular-nums"/>
+                {t("Max Admins")}</label>
+              <input type="number" min={0} required value={formData.max_admins} onChange={(e: any) => setFormData({ ...formData, max_admins: e.target.value })} className="input-style text-xs font-mono font-medium tabular-nums"/>
               <span className="text-[10px] text-fg-subtle mt-0.5 block">{t("Admin personnel")}</span>
             </div>
 
@@ -553,7 +553,7 @@ export default function PackageForm({ initialData = null, onSuccess, onCancel, a
             </label>
 
             <label className="flex items-start gap-2.5 p-3 rounded-lg bg-surface border border-border hover:border-border-hover cursor-pointer transition-colors">
-              <input type="checkbox" checked={Boolean(formData.is_available_staff_panel)} onChange={(e: any) => setFormData({ ...formData, is_available_staff_panel: e.target.checked })} className="mt-0.5 rounded accent-primary w-4 h-4 cursor-pointer"/>
+              <input type="checkbox" checked={Boolean(formData.is_available_admin_panel)} onChange={(e: any) => setFormData({ ...formData, is_available_admin_panel: e.target.checked })} className="mt-0.5 rounded accent-primary w-4 h-4 cursor-pointer"/>
               <div>
                 <span className="text-xs font-semibold text-fg block">
                   {t("Staff Admin Panel Access")}</span>

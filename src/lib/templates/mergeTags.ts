@@ -71,7 +71,7 @@ export const COMPREHENSIVE_TEACHER_TAGS: TemplateMergeTag[] = [
   { tag: '{{teacher_name}}', label: 'Faculty Full Name', category: 'academic', sample: 'Dr. Michael Vance' },
   { tag: '{{designation}}', label: 'Academic Designation', category: 'academic', sample: 'Senior Lecturer' },
   { tag: '{{department}}', label: 'Department / Faculty', category: 'academic', sample: 'Computer Science & Engineering' },
-  { tag: '{{teacher_id}}', label: 'Faculty / Staff ID', category: 'academic', sample: 'FAC-8021' },
+  { tag: '{{teacher_id}}', label: 'Faculty / Admin ID', category: 'academic', sample: 'FAC-8021' },
   { tag: '{{employee_id}}', label: 'Employee Code', category: 'academic', sample: 'EMP-T-8021' },
   { tag: '{{joining_date}}', label: 'Joining / Appointment Date', category: 'academic', sample: '15 Aug 2021' },
   { tag: '{{card_number}}', label: 'Card Serial Number', category: 'academic', sample: 'TCH-2026-044' },
@@ -105,7 +105,7 @@ export const COMPREHENSIVE_OFFICER_TAGS: TemplateMergeTag[] = [
   { tag: '{{officer_name}}', label: 'Officer Full Name', category: 'academic', sample: 'Sarah Jenkins' },
   { tag: '{{designation}}', label: 'Official Designation', category: 'academic', sample: 'Head Registrar' },
   { tag: '{{department}}', label: 'Administration / Department', category: 'academic', sample: 'Administration & Admissions' },
-  { tag: '{{employee_id}}', label: 'Staff / Officer ID', category: 'academic', sample: 'ADM-1092' },
+  { tag: '{{employee_id}}', label: 'Admin / Officer ID', category: 'academic', sample: 'ADM-1092' },
   { tag: '{{officer_id}}', label: 'Officer Code', category: 'academic', sample: 'OFF-1092' },
   { tag: '{{nid_number}}', label: 'National ID / NID Number', category: 'academic', sample: '1991261890987' },
   { tag: '{{joining_date}}', label: 'Appointment / Joining Date', category: 'academic', sample: '01 Feb 2020' },
@@ -121,8 +121,8 @@ export const COMPREHENSIVE_OFFICER_TAGS: TemplateMergeTag[] = [
   { tag: '{{officer_photo}}', label: 'Officer Photo (URL / Frame)', category: 'personal', sample: '/default-avatar.png' },
   { tag: '{{bio}}', label: 'Officer Bio / Summary', category: 'personal', sample: 'Senior Administration Specialist' },
 
-  { tag: '{{email}}', label: 'Official Staff Email', category: 'contact', sample: 'registrar@alpha.edu' },
-  { tag: '{{phone}}', label: 'Staff Contact Phone', category: 'contact', sample: '+880 1900-445566' },
+  { tag: '{{email}}', label: 'Official Admin Email', category: 'contact', sample: 'registrar@alpha.edu' },
+  { tag: '{{phone}}', label: 'Admin Contact Phone', category: 'contact', sample: '+880 1900-445566' },
   { tag: '{{emergency_contact}}', label: 'Emergency Administration Desk', category: 'contact', sample: '+880 1900-000000' },
 
   { tag: '{{address}}', label: 'Residential Address', category: 'address', sample: 'Sector 7, Uttara, Dhaka' },

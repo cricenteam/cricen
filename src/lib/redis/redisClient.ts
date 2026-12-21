@@ -272,18 +272,20 @@ export async function recordSentSms({
 
   const isCountableSuccess = String(status || '').toLowerCase() === 'sent';
   if (isCountableSuccess) {
+    let monthlyBurn = count;
     try {
-      await queryDb(
-        `INSERT INTO website_monthly_usages (website_id, year_month, mail_count, sms_count)
-         VALUES ($1, $2, 0, $3)
-         ON CONFLICT (website_id, year_month)
-         DO UPDATE SET
-           sms_count = website_monthly_usages.sms_count + EXCLUDED.sms_count,
-           updated_at = CURRENT_TIMESTAMP`,
-        [websiteId, yearMonth, count]
-      );
+      const { consumeWebsiteCreditOrQuota } = await import('../database/creditLedger');
+      const consumed = await consumeWebsiteCreditOrQuota({
+        websiteId,
+        metric: 'sms',
+        count,
+        yearMonth,
+        referenceId: insertedRow?.id ? `sms:${insertedRow.id}` : null,
+        notes: `${normalizedType} (${normalizedRole})`,
+      });
+      monthlyBurn = consumed.monthlyBurn;
     } catch (err: any) {
-      console.error('Error updating monthly usage for SMS:', err.message);
+      console.error('Error consuming SMS quota/credits:', err.message);
     }
 
     try {
@@ -293,14 +295,16 @@ export async function recordSentSms({
         const roleKey = `tenant:${websiteId}:sms:${yearMonth}:roles`;
         const typeKey = `tenant:${websiteId}:sms:${yearMonth}:types`;
 
-        await Promise.all([
-          client.incrby(monthKey, count),
+        const redisOps: Promise<any>[] = [
           client.hincrby(roleKey, normalizedRole, count),
           client.hincrby(typeKey, normalizedType, count),
-          client.expire(monthKey, 60 * 24 * 60 * 60),
           client.expire(roleKey, 60 * 24 * 60 * 60),
           client.expire(typeKey, 60 * 24 * 60 * 60),
-        ]);
+        ];
+        if (monthlyBurn > 0) {
+          redisOps.push(client.incrby(monthKey, monthlyBurn), client.expire(monthKey, 60 * 24 * 60 * 60));
+        }
+        await Promise.all(redisOps);
       }
     } catch { }
   }
@@ -372,18 +376,20 @@ export async function recordSentMail({
 
   const isCountableMailSuccess = String(status || '').toLowerCase() === 'sent';
   if (isCountableMailSuccess) {
+    let monthlyBurn = 1;
     try {
-      await queryDb(
-        `INSERT INTO website_monthly_usages (website_id, year_month, mail_count, sms_count)
-         VALUES ($1, $2, 1, 0)
-         ON CONFLICT (website_id, year_month)
-         DO UPDATE SET
-           mail_count = website_monthly_usages.mail_count + EXCLUDED.mail_count,
-           updated_at = CURRENT_TIMESTAMP`,
-        [websiteId, yearMonth]
-      );
+      const { consumeWebsiteCreditOrQuota } = await import('../database/creditLedger');
+      const consumed = await consumeWebsiteCreditOrQuota({
+        websiteId,
+        metric: 'mail',
+        count: 1,
+        yearMonth,
+        referenceId: insertedRow?.id ? `mail:${insertedRow.id}` : null,
+        notes: `${normalizedType} (${normalizedRole})`,
+      });
+      monthlyBurn = consumed.monthlyBurn;
     } catch (err: any) {
-      console.error('Error updating monthly usage for Mail:', err.message);
+      console.error('Error consuming Mail quota/credits:', err.message);
     }
 
     try {
@@ -393,14 +399,16 @@ export async function recordSentMail({
         const roleKey = `tenant:${websiteId}:mail:${yearMonth}:roles`;
         const typeKey = `tenant:${websiteId}:mail:${yearMonth}:types`;
 
-        await Promise.all([
-          client.incrby(monthKey, 1),
+        const redisOps: Promise<any>[] = [
           client.hincrby(roleKey, normalizedRole, 1),
           client.hincrby(typeKey, normalizedType, 1),
-          client.expire(monthKey, 60 * 24 * 60 * 60),
           client.expire(roleKey, 60 * 24 * 60 * 60),
           client.expire(typeKey, 60 * 24 * 60 * 60),
-        ]);
+        ];
+        if (monthlyBurn > 0) {
+          redisOps.push(client.incrby(monthKey, monthlyBurn), client.expire(monthKey, 60 * 24 * 60 * 60));
+        }
+        await Promise.all(redisOps);
       }
     } catch { }
   }
@@ -415,7 +423,7 @@ export async function getMonthlySmsAnalytics(websiteId: string | number, targetY
   const packageName = limits.packageName || 'Standard';
 
   let usedSms = 0;
-  let roleBreakdown: Record<string, number> = { student: 0, teacher: 0, officer: 0, staff: 0, applicant: 0, other: 0 };
+  let roleBreakdown: Record<string, number> = { student: 0, teacher: 0, officer: 0, admin: 0, applicant: 0, other: 0 };
   let typeBreakdown: Record<string, number> = {};
   let redisUsed = false;
 
@@ -530,7 +538,7 @@ export async function getMonthlyMailAnalytics(websiteId: string | number, target
   const packageName = limits.packageName || 'Standard';
 
   let usedMail = 0;
-  let roleBreakdown: Record<string, number> = { student: 0, teacher: 0, officer: 0, staff: 0, applicant: 0, other: 0 };
+  let roleBreakdown: Record<string, number> = { student: 0, teacher: 0, officer: 0, admin: 0, applicant: 0, other: 0 };
   let typeBreakdown: Record<string, number> = {};
   let redisUsed = false;
 
@@ -767,7 +775,7 @@ function registerL1Tag(tagKey: string, sessionKey: string): void {
 }
 
 export async function fetchPanelSession<T>(
-  panel: 'developer' | 'creator' | 'staff' | 'teacher' | 'student' | 'officer' | 'learner' | 'applicant',
+  panel: 'developer' | 'creator' | 'admin' | 'teacher' | 'student' | 'officer' | 'learner' | 'applicant',
   token: string,
   indexTags: string[],
   fetcher: () => Promise<T | null>,
@@ -795,7 +803,7 @@ export async function fetchPanelSession<T>(
 }
 
 export async function invalidatePanelSessionByToken(
-  panel: 'developer' | 'creator' | 'staff' | 'teacher' | 'student' | 'officer' | 'learner' | 'applicant',
+  panel: 'developer' | 'creator' | 'admin' | 'teacher' | 'student' | 'officer' | 'learner' | 'applicant',
   token: string
 ): Promise<void> {
   if (!token) return;
@@ -804,7 +812,7 @@ export async function invalidatePanelSessionByToken(
 }
 
 export async function invalidatePanelSessionsByTag(
-  panel: 'developer' | 'creator' | 'staff' | 'teacher' | 'student' | 'officer' | 'learner' | 'applicant',
+  panel: 'developer' | 'creator' | 'admin' | 'teacher' | 'student' | 'officer' | 'learner' | 'applicant',
   tag: string
 ): Promise<void> {
   if (!tag) return;
@@ -834,7 +842,7 @@ export async function invalidatePanelSessionsByTag(
 }
 
 export async function clearPanelSessions(
-  panel: 'developer' | 'creator' | 'staff' | 'teacher' | 'student' | 'officer' | 'learner'
+  panel: 'developer' | 'creator' | 'admin' | 'teacher' | 'student' | 'officer' | 'learner'
 ): Promise<void> {
   await invalidateCache(`auth:panel:${panel}:*`);
 }
@@ -1040,7 +1048,7 @@ export async function invalidateModulesCache(): Promise<void> {
     invalidateCache('package:modules:*'),
     invalidateCache('subscription:modules:*'),
     invalidateCache('website:modules:*'),
-    invalidateCache('staff:modules:*'),
+    invalidateCache('admin:modules:*'),
   ]);
 }
 
@@ -1060,14 +1068,14 @@ export async function invalidatePackageModulesCache(packageId?: number | string)
       invalidateCache(`package:modules:${cleanId}`),
       invalidateCache('subscription:modules:*'),
       invalidateCache('website:modules:*'),
-      invalidateCache('staff:modules:*'),
+      invalidateCache('admin:modules:*'),
     ]);
   } else {
     await Promise.all([
       invalidateCache('package:modules:*'),
       invalidateCache('subscription:modules:*'),
       invalidateCache('website:modules:*'),
-      invalidateCache('staff:modules:*'),
+      invalidateCache('admin:modules:*'),
     ]);
   }
 }
@@ -1103,38 +1111,38 @@ export async function invalidateWebsiteModulesCache(websiteId?: number | string)
     const cleanId = String(websiteId).trim();
     await Promise.all([
       invalidateCache(`website:modules:${cleanId}`),
-      invalidateCache(`staff:modules:${cleanId}:*`),
+      invalidateCache(`admin:modules:${cleanId}:*`),
     ]);
   } else {
     await Promise.all([
       invalidateCache('website:modules:*'),
-      invalidateCache('staff:modules:*'),
+      invalidateCache('admin:modules:*'),
     ]);
   }
 }
 
-export async function fetchStaffModulesCache<T = any>(
+export async function fetchAdminModulesCache<T = any>(
   websiteId: number | string,
-  staffId: number | string,
+  adminId: number | string,
   fetcher: () => Promise<T>
 ): Promise<T> {
   const wId = String(websiteId || '').trim();
-  const sId = String(staffId || '').trim();
-  const cacheKey = `staff:modules:${wId}:${sId}`;
+  const sId = String(adminId || '').trim();
+  const cacheKey = `admin:modules:${wId}:${sId}`;
   return fetchWithCache(cacheKey, fetcher, 300);
 }
 
-export async function invalidateStaffModulesCache(
+export async function invalidateAdminModulesCache(
   websiteId: number | string,
-  staffId?: number | string
+  adminId?: number | string
 ): Promise<void> {
   const wId = String(websiteId || '').trim();
-  if (wId && staffId) {
-    await invalidateCache(`staff:modules:${wId}:${String(staffId).trim()}`);
+  if (wId && adminId) {
+    await invalidateCache(`admin:modules:${wId}:${String(adminId).trim()}`);
   } else if (wId) {
-    await invalidateCache(`staff:modules:${wId}:*`);
+    await invalidateCache(`admin:modules:${wId}:*`);
   } else {
-    await invalidateCache('staff:modules:*');
+    await invalidateCache('admin:modules:*');
   }
 }
 
@@ -1155,7 +1163,7 @@ export async function invalidatePackagesCache(): Promise<void> {
     invalidateCache('package:modules:*'),
     invalidateCache('subscription:modules:*'),
     invalidateCache('website:modules:*'),
-    invalidateCache('staff:modules:*'),
+    invalidateCache('admin:modules:*'),
   ]);
 }
 

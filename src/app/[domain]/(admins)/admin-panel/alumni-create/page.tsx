@@ -1,0 +1,237 @@
+'use client';
+import React, { useState } from 'react';
+import { useParams, useRouter } from 'next/navigation';
+import Link from 'next/link';
+import Loader from 'src/component/common/Loader';
+import useTranslation from 'next-translate/useTranslation';
+
+export default function AlumniCreatePage() {
+  const { t } = useTranslation('common');
+    const params: any = useParams();
+    const router = useRouter();
+    const domain = params?.domain || '';
+    const [form, setForm] = useState({
+        name: '',
+        graduation_year: String(new Date().getFullYear()),
+        passing_class: '',
+        email: '',
+        phone: '',
+        current_profession: '',
+        company_name: '',
+        higher_study_institute: '',
+        photo_url: '',
+        achievements: '',
+    });
+    const [submitting, setSubmitting] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const [successMsg, setSuccessMsg] = useState<string | null>(null);
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!form.name.trim()) {
+            setError('Alumni full name is required.');
+            return;
+        }
+        setSubmitting(true);
+        setError(null);
+        setSuccessMsg(null);
+        try {
+            const res = await fetch(`/api/${domain}/admin-panel/alumni`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(form),
+            });
+            const data = await res.json();
+            if (data.success) {
+                setSuccessMsg('Alumni profile saved successfully.');
+                setTimeout(() => {
+                    router.push(`/${domain}/admin-panel/alumni-list`);
+                }, 600);
+            } else {
+                setError(data.error || 'Failed to add alumni profile.');
+                setSubmitting(false);
+            }
+        } catch (err) {
+            console.error('Create alumni error:', err);
+            setError('Network error while creating alumni record.');
+            setSubmitting(false);
+        }
+    };
+
+    return (
+        <div className="w-full max-w-3xl mx-auto py-2 space-y-4">
+            <div className="flex items-center justify-between">
+                <Link
+                    href={`/${domain}/admin-panel/alumni-list`}
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-fg-muted hover:text-fg text-fg-subtle transition-colors"
+                >
+                    <span>{"← "}{t("Back to Alumni Directory")}</span>
+                </Link>
+            </div>
+
+            <div className="bg-surface border border-border rounded-md overflow-hidden">
+                <div className="p-4 border-b border-border bg-bg-subtle bg-surface-hover">
+                    <h2 className="text-sm font-semibold text-fg">
+                        {t("Register Alumni Profile")}</h2>
+                    <p className="text-xs text-fg-subtle mt-0.5">
+                        {t("Record a graduate's cohort details, career placement, higher education, and achievements.")}</p>
+                </div>
+
+                <form onSubmit={handleSubmit} className="p-4 space-y-4">
+                    {error && (
+                        <div className="p-3 rounded-md bg-secondary/10 border border-secondary/20 text-secondary text-xs font-medium">
+                            {error}
+                        </div>
+                    )}
+                    {successMsg && (
+                        <div className="p-3 rounded-md bg-primary/10 border border-primary/20 text-primary text-xs font-medium">
+                            {successMsg}
+                        </div>
+                    )}
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div className="space-y-1 sm:col-span-2">
+                            <label className="text-xs font-medium text-fg-muted">
+                                {t("Full Name")}{' '}<span className="text-secondary">*</span>
+                            </label>
+                            <input
+                                type="text"
+                                required
+                                value={form.name}
+                                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                                placeholder={t("e.g. Ayesha Rahman")}
+                                className="w-full px-3 py-2 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg placeholder:text-fg-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
+                            />
+                        </div>
+
+                        <div className="space-y-1">
+                            <label className="text-xs font-medium text-fg-muted">
+                                {t("Graduation Year")}</label>
+                            <input
+                                type="number"
+                                min="1950"
+                                max="2100"
+                                value={form.graduation_year}
+                                onChange={(e) => setForm({ ...form, graduation_year: e.target.value })}
+                                placeholder="e.g. 2024"
+                                className="w-full px-3 py-2 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg font-mono placeholder:text-fg-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
+                            />
+                        </div>
+
+                        <div className="space-y-1">
+                            <label className="text-xs font-medium text-fg-muted">
+                                {t("Passing Class / Department")}</label>
+                            <input
+                                type="text"
+                                value={form.passing_class}
+                                onChange={(e) => setForm({ ...form, passing_class: e.target.value })}
+                                placeholder="e.g. Class XII (Science)"
+                                className="w-full px-3 py-2 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg placeholder:text-fg-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
+                            />
+                        </div>
+
+                        <div className="space-y-1">
+                            <label className="text-xs font-medium text-fg-muted">
+                                {t("Email Address")}</label>
+                            <input
+                                type="email"
+                                value={form.email}
+                                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                                placeholder={t("graduate@example.com")}
+                                className="w-full px-3 py-2 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg placeholder:text-fg-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
+                            />
+                        </div>
+
+                        <div className="space-y-1">
+                            <label className="text-xs font-medium text-fg-muted">
+                                {t("Contact Phone")}</label>
+                            <input
+                                type="text"
+                                value={form.phone}
+                                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                                placeholder="+880..."
+                                className="w-full px-3 py-2 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg placeholder:text-fg-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
+                            />
+                        </div>
+
+                        <div className="space-y-1">
+                            <label className="text-xs font-medium text-fg-muted">
+                                {t("Current Profession / Role")}</label>
+                            <input
+                                type="text"
+                                value={form.current_profession}
+                                onChange={(e) => setForm({ ...form, current_profession: e.target.value })}
+                                placeholder={t("e.g. Research Associate")}
+                                className="w-full px-3 py-2 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg placeholder:text-fg-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
+                            />
+                        </div>
+
+                        <div className="space-y-1">
+                            <label className="text-xs font-medium text-fg-muted">
+                                {t("Organization / Company")}</label>
+                            <input
+                                type="text"
+                                value={form.company_name}
+                                onChange={(e) => setForm({ ...form, company_name: e.target.value })}
+                                placeholder="e.g. Bangladesh Academy of Sciences"
+                                className="w-full px-3 py-2 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg placeholder:text-fg-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
+                            />
+                        </div>
+
+                        <div className="space-y-1">
+                            <label className="text-xs font-medium text-fg-muted">
+                                {t("Higher Study Institute")}</label>
+                            <input
+                                type="text"
+                                value={form.higher_study_institute}
+                                onChange={(e) => setForm({ ...form, higher_study_institute: e.target.value })}
+                                placeholder="e.g. BUET / University of Dhaka"
+                                className="w-full px-3 py-2 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg placeholder:text-fg-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
+                            />
+                        </div>
+
+                        <div className="space-y-1">
+                            <label className="text-xs font-medium text-fg-muted">
+                                Photo URL (Optional)
+                            </label>
+                            <input
+                                type="url"
+                                value={form.photo_url}
+                                onChange={(e) => setForm({ ...form, photo_url: e.target.value })}
+                                placeholder={t("https://...")}
+                                className="w-full px-3 py-2 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg placeholder:text-fg-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
+                            />
+                        </div>
+
+                        <div className="space-y-1 sm:col-span-2">
+                            <label className="text-xs font-medium text-fg-muted">
+                                {t("Notable Achievements")}</label>
+                            <textarea
+                                rows={3}
+                                value={form.achievements}
+                                onChange={(e) => setForm({ ...form, achievements: e.target.value })}
+                                placeholder={t("National scholarships, distinctions, or alumni highlights...")}
+                                className="w-full px-3 py-2 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg placeholder:text-fg-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
+                            />
+                        </div>
+                    </div>
+
+                    <div className="pt-3 border-t border-border flex items-center justify-end gap-2">
+                        <Link
+                            href={`/${domain}/admin-panel/alumni-list`}
+                            className="px-3.5 py-1.5 rounded-md text-xs font-medium border border-border hover:bg-surface-muted hover:bg-surface-hover text-fg-muted transition"
+                        >
+                            {t("Cancel")}</Link>
+                        <button
+                            type="submit"
+                            disabled={submitting}
+                            className="px-4 py-1.5 rounded-md text-xs font-medium bg-primary hover:bg-primary-dark text-light transition cursor-pointer disabled:opacity-50 flex items-center justify-center min-w-[140px]"
+                        >
+                            {submitting ? <Loader size="sm" variant="white" /> : <span>{t("Save Alumni Profile")}</span>}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    );
+}

@@ -2,8 +2,8 @@ import { NextResponse } from 'next/server';
 import { pool, queryDb } from 'src/lib/database/db';
 import {
   getResidenceActionPermissions,
-  resolveResidenceStaffActorId,
-  verifyResidenceStaffAccess,
+  resolveResidenceAdminActorId,
+  verifyResidenceAdminAccess,
 } from 'src/lib/middleware/residence-auth';
 import { getEnabledAcademicDimensions, getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
 import { fetchResidenceAllocationsCache, invalidateResidenceCache } from 'src/lib/redis/redisClient';
@@ -19,7 +19,7 @@ function normalizeGender(raw: any): 'male' | 'female' | 'co-ed' | '' {
 
 export async function GET(request: any, context: any) {
   try {
-    const auth = await verifyResidenceStaffAccess(request, context, 'view');
+    const auth = await verifyResidenceAdminAccess(request, context, 'view');
     if (auth.error) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
     }
@@ -143,12 +143,12 @@ export async function GET(request: any, context: any) {
 export async function POST(request: any, context: any) {
   const client = await pool.connect();
   try {
-    const auth = await verifyResidenceStaffAccess(request, context, 'create');
+    const auth = await verifyResidenceAdminAccess(request, context, 'create');
     if (auth.error) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
     }
     const { website } = auth;
-    const staffId = resolveResidenceStaffActorId(auth);
+    const adminId = resolveResidenceAdminActorId(auth);
     const body = await request.json().catch(() => ({}));
     const {
       seat_id,
@@ -260,7 +260,7 @@ export async function POST(request: any, context: any) {
       `INSERT INTO website_hall_seat_allocations (
          website_id, hall_id, room_id, seat_id, student_id, session_id,
          allocated_date, end_date, status, fee_monthly, remarks,
-         allocated_by_staff_id, currency
+         allocated_by_admin_id, currency
        )
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'active', $9, $10, $11, $12)
        RETURNING *`,
@@ -275,7 +275,7 @@ export async function POST(request: any, context: any) {
         end_date || null,
         finalFee,
         remarks?.trim() || null,
-        staffId,
+        adminId,
         website.currency || 'BDT',
       ]
     );
@@ -314,12 +314,12 @@ export async function POST(request: any, context: any) {
 export async function PUT(request: any, context: any) {
   const client = await pool.connect();
   try {
-    const auth = await verifyResidenceStaffAccess(request, context, 'update');
+    const auth = await verifyResidenceAdminAccess(request, context, 'update');
     if (auth.error) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
     }
     const { website } = auth;
-    const staffId = resolveResidenceStaffActorId(auth);
+    const adminId = resolveResidenceAdminActorId(auth);
     const body = await request.json().catch(() => ({}));
     const {
       id,
@@ -370,7 +370,7 @@ export async function PUT(request: any, context: any) {
         `UPDATE website_hall_seat_allocations
          SET status = $1,
              vacated_date = $2,
-             vacated_by_staff_id = $3,
+             vacated_by_admin_id = $3,
              vacate_reason = $4,
              updated_at = CURRENT_TIMESTAMP
          WHERE id = $5 AND website_id = $6
@@ -378,7 +378,7 @@ export async function PUT(request: any, context: any) {
         [
           nextStatus,
           vacated_date || new Date().toISOString().split('T')[0],
-          staffId,
+          adminId,
           vacate_reason?.trim() || 'Student vacated seat.',
           id,
           website.id,
@@ -514,7 +514,7 @@ export async function PUT(request: any, context: any) {
 export async function DELETE(request: any, context: any) {
   const client = await pool.connect();
   try {
-    const auth = await verifyResidenceStaffAccess(request, context, 'delete');
+    const auth = await verifyResidenceAdminAccess(request, context, 'delete');
     if (auth.error) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
     }

@@ -15,7 +15,7 @@ export default function HostelDetailPage() {
 
   useEffect(() => {
     if (!hallId) return;
-    fetch(getApiEndpoint(`hostels?id=${encodeURIComponent(hallId)}`))
+    fetch(getApiEndpoint(`home/hostels?id=${encodeURIComponent(hallId)}`))
       .then((r) => r.json())
       .then((data) => {
         const list = data.hostels || data.halls || data.payload?.hostels || [];

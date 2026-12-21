@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { queryDb, withTransaction } from 'src/lib/database/db';
 import { requireApplicant } from 'src/lib/middleware/applicant';
 import { validateSubmissionPayload } from '@/lib/form-criteria-engine';
-import { notifyStaffAllowed } from 'src/lib/notifications/service';
+import { notifyAdminAllowed } from 'src/lib/notifications/service';
 
 export const dynamic = 'force-dynamic';
 
@@ -343,13 +343,13 @@ export async function POST(request: any, context: any) {
       return { applicant: applicantRow, appNumber, feeAmount, feeCurrency, invoiceRef };
     });
 
-    await notifyStaffAllowed({
+    await notifyAdminAllowed({
       websiteId: website.id,
       moduleSlugs: ['admission-applicants', 'admissions'],
       type: 'admission_application',
       title: `New Admission Application (${result.appNumber})`,
       message: `${result.applicant.applicant_name} applied for ${circular.title || 'Admission'}.`,
-      link: '/staff-panel/admission-applicants',
+      link: '/admin-panel/admission-applicants',
       referenceType: 'admission_applicant',
       referenceId: result.applicant.id,
     }).catch(() => {});

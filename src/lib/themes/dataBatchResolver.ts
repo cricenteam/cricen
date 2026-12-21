@@ -1,6 +1,6 @@
 import { queryDb } from 'src/lib/database/db';
 import { getApiSourceSpec } from './apiDataSources';
-import { buildCanonicalFeedEndpoint } from './liveApiFetchCache';
+import { buildCanonicalFeedEndpoint, normalizeHomeApiEndpoint } from './liveApiFetchCache';
 import { sanitizeSafeUrl } from './validation';
 
 type SupportedBatchResource =
@@ -22,24 +22,32 @@ interface BatchSpec {
 }
 
 const FEED_BLOCK_DEFAULTS: Record<string, { resource: SupportedBatchResource; baseEndpoint: string; defaultLimit: number; maxLimit?: number }> = {
-    DynamicNoticesBlock: { resource: 'notices', baseEndpoint: 'notices?home=true', defaultLimit: 4 },
-    DynamicEventsBlock: { resource: 'events', baseEndpoint: 'events?home=true&limit=6', defaultLimit: 3 },
-    DynamicNewsBlock: { resource: 'news', baseEndpoint: 'news?home=true', defaultLimit: 3 },
-    DynamicCoursesBlock: { resource: 'courses', baseEndpoint: 'courses?scope=public', defaultLimit: 6, maxLimit: 50 },
-    DynamicTeachersBlock: { resource: 'teachers', baseEndpoint: 'teachers', defaultLimit: 4 },
-    DynamicAwardsBlock: { resource: 'awards', baseEndpoint: 'awards', defaultLimit: 4 },
-    DynamicClubsBlock: { resource: 'clubs', baseEndpoint: 'clubs', defaultLimit: 3 },
+    DynamicNoticesBlock: { resource: 'notices', baseEndpoint: 'home/notices?home=true', defaultLimit: 4 },
+    DynamicEventsBlock: { resource: 'events', baseEndpoint: 'home/events?home=true&limit=6', defaultLimit: 3 },
+    DynamicNewsBlock: { resource: 'news', baseEndpoint: 'home/news?home=true', defaultLimit: 3 },
+    DynamicCoursesBlock: { resource: 'courses', baseEndpoint: 'home/courses?scope=public', defaultLimit: 6, maxLimit: 50 },
+    DynamicTeachersBlock: { resource: 'teachers', baseEndpoint: 'home/teachers', defaultLimit: 4 },
+    DynamicAwardsBlock: { resource: 'awards', baseEndpoint: 'home/awards', defaultLimit: 4 },
+    DynamicClubsBlock: { resource: 'clubs', baseEndpoint: 'home/clubs', defaultLimit: 3 },
 };
 
 const RESOURCE_ALIAS_MAP: Record<string, SupportedBatchResource> = {
     notices: 'notices',
+    'home/notices': 'notices',
     events: 'events',
+    'home/events': 'events',
     news: 'news',
+    'home/news': 'news',
     courses: 'courses',
+    'home/courses': 'courses',
     teachers: 'teachers',
+    'home/teachers': 'teachers',
     awards: 'awards',
+    'home/awards': 'awards',
     clubs: 'clubs',
+    'home/clubs': 'clubs',
     'public/admission-status': 'admission-status',
+    'home/public/admission-status': 'admission-status',
 };
 
 function clampLimit(val: unknown, fallback: number, maxCap = 100): number {
@@ -81,7 +89,7 @@ function collectBatchSpecs(node: any, out: Map<string, BatchSpec>, depth = 0): v
 
     if (blockType && props) {
         if (blockType === 'AdmissionCtaBlock') {
-            const endpointKey = 'public/admission-status';
+            const endpointKey = 'home/public/admission-status';
             if (!out.has(endpointKey)) {
                 out.set(endpointKey, {
                     resource: 'admission-status',
@@ -108,10 +116,11 @@ function collectBatchSpecs(node: any, out: Map<string, BatchSpec>, depth = 0): v
             }
         } else if (blockType === 'DynamicApiCollectionBlock') {
             const spec = getApiSourceSpec(props.sourceKey);
-            const rawEp =
+            const rawEp = normalizeHomeApiEndpoint(
                 props.sourceKey === 'custom'
-                    ? String(props.customEndpoint || 'notices')
-                    : String(spec?.endpoint || 'notices');
+                    ? String(props.customEndpoint || 'home/notices')
+                    : String(spec?.endpoint || 'home/notices')
+            );
             const limit = clampLimit(props.limit, 24);
             const sort = normalizeSort(props.sort);
             const endpointKey = buildCanonicalFeedEndpoint(rawEp, null, { limit, sort });

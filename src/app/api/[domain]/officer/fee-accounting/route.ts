@@ -1,17 +1,17 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { verifyStaffPaymentAccess } from 'src/lib/database/paymentGateways';
+import { verifyAdminPaymentAccess } from 'src/lib/database/paymentGateways';
 
-async function verifyStaffAccess(request: any, context: any, action = 'view') {
-    const auth = await verifyStaffPaymentAccess(request, context, 'fee-accounting', action);
+async function verifyAdminAccess(request: any, context: any, action = 'view') {
+    const auth = await verifyAdminPaymentAccess(request, context, 'fee-accounting', action);
     if (!auth.allowed) {
         return { error: auth.error, status: auth.status || 401 };
     }
-    return { website: auth.website, staffSession: auth.staffSession || auth.user, actor: auth.actor };
+    return { website: auth.website, adminSession: auth.adminSession || auth.user, actor: auth.actor };
 }
 export async function GET(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context);
+        const auth = await verifyAdminAccess(request, context);
         if (auth.error)
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         const websiteId = auth.website.id;
@@ -55,7 +55,7 @@ export async function GET(request: any, context: any) {
 }
 export async function POST(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context, 'create');
+        const auth = await verifyAdminAccess(request, context, 'create');
         if (auth.error)
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         const body = await request.json();
@@ -100,7 +100,7 @@ export async function POST(request: any, context: any) {
 }
 export async function DELETE(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context, 'delete');
+        const auth = await verifyAdminAccess(request, context, 'delete');
         if (auth.error)
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         const { searchParams } = new URL(request.url);

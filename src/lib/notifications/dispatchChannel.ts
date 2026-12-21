@@ -9,7 +9,7 @@ export interface SmartNotifyParams {
   phone?: string | null;
   email?: string | null;
   recipientName?: string | null;
-  recipientType?: 'student' | 'applicant' | 'teacher' | 'officer' | 'staff' | 'other';
+  recipientType?: 'student' | 'applicant' | 'teacher' | 'officer' | 'admin' | 'other';
   recipientId?: number | string | null;
   purpose: string;
   smsMessage: string;

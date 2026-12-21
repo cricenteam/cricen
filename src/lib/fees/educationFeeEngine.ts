@@ -214,7 +214,7 @@ export async function applyEducationFeeRuleToStudents(options: {
     customAmount,
     fineAmount,
     notes,
-    actorName = 'Staff',
+    actorName = 'Admin',
     overrideScope = {},
   } = options;
 

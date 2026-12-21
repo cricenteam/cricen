@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { getStaffModuleActionPermissions, verifyStaffModuleAccess } from 'src/lib/middleware/staff';
+import { getAdminModuleActionPermissions, verifyAdminModuleAccess } from 'src/lib/middleware/admin';
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
 const DAY_MODULES = ['routine', 'class-setup', 'settings', 'class-days'];
-async function verifyStaffAccess(request: any, context: any, action: any = 'view') {
-    return verifyStaffModuleAccess(request, context, DAY_MODULES, action);
+async function verifyAdminAccess(request: any, context: any, action: any = 'view') {
+    return verifyAdminModuleAccess(request, context, DAY_MODULES, action);
 }
 const DEFAULT_DAYS = [
     { name: 'Sunday', order: 1, status: 'on' },
@@ -17,7 +17,7 @@ const DEFAULT_DAYS = [
 ];
 export async function GET(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context, 'view');
+        const auth = await verifyAdminAccess(request, context, 'view');
         if (auth.error)
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         const academicConfig = await getWebsiteAcademicConfig(auth.website);
@@ -41,7 +41,7 @@ export async function GET(request: any, context: any) {
         return NextResponse.json({
             success: true,
             academicConfig,
-            permissions: getStaffModuleActionPermissions(auth, DAY_MODULES),
+            permissions: getAdminModuleActionPermissions(auth, DAY_MODULES),
             days: result.rows,
             payload: { days: result.rows }
         });
@@ -53,7 +53,7 @@ export async function GET(request: any, context: any) {
 }
 export async function POST(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context, 'create');
+        const auth = await verifyAdminAccess(request, context, 'create');
         if (auth.error)
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         const body = await request.json().catch(() => ({}));
@@ -97,7 +97,7 @@ export async function POST(request: any, context: any) {
 }
 export async function PUT(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context, 'edit');
+        const auth = await verifyAdminAccess(request, context, 'edit');
         if (auth.error)
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         const body = await request.json().catch(() => ({}));
@@ -138,7 +138,7 @@ export async function PUT(request: any, context: any) {
 }
 export async function DELETE(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context, 'delete');
+        const auth = await verifyAdminAccess(request, context, 'delete');
         if (auth.error)
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         const { searchParams } = new URL(request.url);

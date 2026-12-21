@@ -10,13 +10,17 @@ const Sidebar = () => {
     const { teacherSidebar, setTeacherSidebar, tenantUrl, getApiEndpoint } = useContext<any>(TenantWebsiteContext);
     const [isClubAdmin, setIsClubAdmin] = useState<any>(false);
     const [isHallProvost, setIsHallProvost] = useState<boolean>(false);
+    const [isAcademicHead, setIsAcademicHead] = useState<boolean>(false);
+    const [academicHeadLabel, setAcademicHeadLabel] = useState<string>('');
     const [clubDropdownOpen, setClubDropdownOpen] = useState<any>(false);
+    const [headDropdownOpen, setHeadDropdownOpen] = useState<boolean>(false);
     useEffect(() => {
         async function checkRoles() {
             try {
-                const [clubRes, provostRes] = await Promise.all([
+                const [clubRes, provostRes, headRes] = await Promise.all([
                     fetch(getApiEndpoint('teacher/clubs')).catch(() => null),
                     fetch(getApiEndpoint('teacher/residence?check=1')).catch(() => null),
+                    fetch(getApiEndpoint('teacher/me')).catch(() => null),
                 ]);
                 if (clubRes && clubRes.ok) {
                     const cData = await clubRes.json().catch(() => ({}));
@@ -28,6 +32,14 @@ const Sidebar = () => {
                     const pData = await provostRes.json().catch(() => ({}));
                     if (pData?.isProvost) setIsHallProvost(true);
                 }
+                if (headRes && headRes.ok) {
+                    const hData = await headRes.json().catch(() => ({}));
+                    if (hData?.isAcademicHead) {
+                        setIsAcademicHead(true);
+                        const lbl = hData?.academicHeadScope?.primaryLabel || '';
+                        setAcademicHeadLabel(lbl);
+                    }
+                }
             } catch {
                 // Ignore background navigation role check errors
             }
@@ -37,6 +49,9 @@ const Sidebar = () => {
     useEffect(() => {
         if (pathname.includes('/teacher/clubs')) {
             setClubDropdownOpen(true);
+        }
+        if (pathname.includes('/teacher/academic-head')) {
+            setHeadDropdownOpen(true);
         }
     }, [pathname]);
     const teacherLinks = [
@@ -65,6 +80,17 @@ const Sidebar = () => {
         { label: 'Notices', href: '/teacher/clubs/notice' },
         { label: 'Members', href: '/teacher/clubs/members' },
         { label: 'News', href: '/teacher/clubs/news' },
+    ];
+    const academicHeadSubLinks = [
+        { label: 'Overview', href: '/teacher/academic-head' },
+        { label: 'Class Routines', href: '/teacher/academic-head/routines' },
+        { label: 'Classrooms', href: '/teacher/academic-head/classrooms' },
+        { label: 'Students Info', href: '/teacher/academic-head/students' },
+        { label: 'Student Enrollment', href: '/teacher/academic-head/enrollment' },
+        { label: 'Admission Modules', href: '/teacher/academic-head/admissions' },
+        { label: 'Exams', href: '/teacher/academic-head/exams' },
+        { label: 'Results & Mark Sheets', href: '/teacher/academic-head/results' },
+        { label: 'Fee Payments', href: '/teacher/academic-head/payments' },
     ];
     useEffect(() => {
         setTeacherSidebar(false);
@@ -112,6 +138,27 @@ const Sidebar = () => {
 
                 {clubDropdownOpen && (<div className="flex flex-col space-y-0.5 pl-3 border-l border-border ml-2 py-0.5">
                     {clubSubLinks.map((sub: any) => {
+                    const target = tenantUrl(sub.href);
+                    const isSubActive = pathname === target || pathname === sub.href;
+                    return (<Link key={sub.href} href={target} onClick={() => setTeacherSidebar(false)} className={`px-2 py-1 rounded-md text-xs transition-colors ${isSubActive
+                            ? 'bg-primary-soft text-primary font-semibold'
+                            : 'text-fg-muted hover:text-fg hover:bg-surface-hover'}`}>
+                          {t(sub.label)}
+                        </Link>);
+                })}
+                  </div>)}
+              </div>)}
+
+            {isAcademicHead && (<div className="flex flex-col space-y-0.5 pt-1">
+                <button type="button" onClick={() => setHeadDropdownOpen(!headDropdownOpen)} className="flex items-center justify-between w-full px-2.5 py-1.5 rounded-md text-xs font-medium text-fg-muted hover:bg-surface-hover hover:text-fg transition-colors cursor-pointer">
+                  <span>{academicHeadLabel ? `${academicHeadLabel} ${t('Head')}` : t('Academic Head')}</span>
+                  <span className="text-[10px] text-fg-subtle font-mono">
+                    {headDropdownOpen ? '−' : '+'}
+                  </span>
+                </button>
+
+                {headDropdownOpen && (<div className="flex flex-col space-y-0.5 pl-3 border-l border-border ml-2 py-0.5">
+                    {academicHeadSubLinks.map((sub: any) => {
                     const target = tenantUrl(sub.href);
                     const isSubActive = pathname === target || pathname === sub.href;
                     return (<Link key={sub.href} href={target} onClick={() => setTeacherSidebar(false)} className={`px-2 py-1 rounded-md text-xs transition-colors ${isSubActive

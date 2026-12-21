@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { getStaffModuleActionPermissions, verifyStaffModuleAccess } from 'src/lib/middleware/staff';
+import { getAdminModuleActionPermissions, verifyAdminModuleAccess } from 'src/lib/middleware/admin';
 import { getWebsiteAcademicConfig, getEnabledAcademicDimensions } from 'src/lib/modules/academicConfig';
 import {
     fetchAcademicSubjectCache,
@@ -13,8 +13,8 @@ import { ensureClassroomForAcademicSubject } from 'src/lib/classrooms/classroomH
 
 const ACADEMIC_SUBJECT_MODULES = ['subjects', 'academic-subject', 'class-routine', 'routine', 'class-setup'];
 
-async function verifyStaffAccess(request: Request, context: any, action: string = 'view') {
-    return verifyStaffModuleAccess(request, context, ACADEMIC_SUBJECT_MODULES, action);
+async function verifyAdminAccess(request: Request, context: any, action: string = 'view') {
+    return verifyAdminModuleAccess(request, context, ACADEMIC_SUBJECT_MODULES, action);
 }
 
 function parseNullableId(val: any): number | null {
@@ -209,7 +209,7 @@ async function syncPrimaryTeacherAllocation(
 
 export async function GET(request: Request, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context, 'view');
+        const auth = await verifyAdminAccess(request, context, 'view');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -323,7 +323,7 @@ export async function GET(request: Request, context: any) {
         const payload = {
             academicConfig: config,
             enabledDimensions,
-            permissions: getStaffModuleActionPermissions(auth, ACADEMIC_SUBJECT_MODULES),
+            permissions: getAdminModuleActionPermissions(auth, ACADEMIC_SUBJECT_MODULES),
             ...dataPayload,
         };
 
@@ -339,7 +339,7 @@ export async function GET(request: Request, context: any) {
 
 export async function POST(request: Request, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context, 'create');
+        const auth = await verifyAdminAccess(request, context, 'create');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -428,7 +428,7 @@ export async function POST(request: Request, context: any) {
             });
         }
 
-        await ensureClassroomForAcademicSubject(websiteId, createdId, auth.staff?.id || null);
+        await ensureClassroomForAcademicSubject(websiteId, createdId, auth.admin?.id || null);
 
         const enriched = await queryDb(`${ENRICHED_ACADEMIC_SUBJECT_SELECT} WHERE was.id = $1`, [createdId]);
         await Promise.all([
@@ -452,7 +452,7 @@ export async function POST(request: Request, context: any) {
 
 export async function PUT(request: Request, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context, 'edit');
+        const auth = await verifyAdminAccess(request, context, 'edit');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -580,7 +580,7 @@ export async function PUT(request: Request, context: any) {
             });
         }
 
-        await ensureClassroomForAcademicSubject(websiteId, id, auth.staff?.id || null);
+        await ensureClassroomForAcademicSubject(websiteId, id, auth.admin?.id || null);
 
         const enriched = await queryDb(`${ENRICHED_ACADEMIC_SUBJECT_SELECT} WHERE was.id = $1`, [id]);
         await Promise.all([
@@ -604,7 +604,7 @@ export async function PUT(request: Request, context: any) {
 
 export async function DELETE(request: Request, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context, 'delete');
+        const auth = await verifyAdminAccess(request, context, 'delete');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }

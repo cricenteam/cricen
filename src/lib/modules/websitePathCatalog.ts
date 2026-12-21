@@ -68,7 +68,7 @@ export const WEBSITE_PATH_CATALOG: WebsitePathItem[] = [
 
     // Portals
     { label: 'Student Portal', path: '/auth/student', category: 'Portals', isPortal: true },
-    { label: 'Staff / Teacher Login', path: '/auth/access', category: 'Portals', isPortal: true },
+    { label: 'Admin / Teacher Login', path: '/auth/access', category: 'Portals', isPortal: true },
     { label: 'Applicant Portal', path: '/auth/applicant', category: 'Portals', isPortal: true },
     { label: 'Learner Portal', path: '/auth/learner', category: 'Portals', isPortal: true },
 ];

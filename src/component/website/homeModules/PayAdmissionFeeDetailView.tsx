@@ -29,8 +29,8 @@ export default function CandidateAdmissionPaymentPage() {
         setLoading(true);
         try {
             const endpoint = domain
-                ? `/api/${domain}/pay/admission-fees/${encodeURIComponent(id)}`
-                : `/api/pay/admission-fees/${encodeURIComponent(id)}`;
+                ? `/api/${domain}/home/pay/admission-fees/${encodeURIComponent(id)}`
+                : `/api/home/pay/admission-fees/${encodeURIComponent(id)}`;
             const res = await fetch(endpoint);
             const data = await res.json();
             if (!res.ok || !data.success || !data.applicant) {
@@ -103,7 +103,7 @@ export default function CandidateAdmissionPaymentPage() {
         setPaying(true);
         setCheckoutError('');
         try {
-            const createUrl = domain ? `/api/${domain}/pay/create` : '/api/pay/create';
+            const createUrl = domain ? `/api/${domain}/home/pay/create` : '/api/home/pay/create';
             const res = await fetch(createUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },

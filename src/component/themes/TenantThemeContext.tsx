@@ -174,7 +174,7 @@ export function TenantThemeProvider({
     const refreshTheme = useCallback(async () => {
         if (!domainSlug) return;
         try {
-            const res = await fetch(`/api/${encodeURIComponent(domainSlug)}/theme`, { cache: 'no-store' });
+            const res = await fetch(`/api/${encodeURIComponent(domainSlug)}/home/theme`, { cache: 'no-store' });
             if (res.ok) {
                 const json = await res.json();
                 if (json.success) {

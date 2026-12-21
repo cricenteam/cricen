@@ -358,13 +358,13 @@ function getFixtureResponse(resource: string, limit: number, sort: 'asc' | 'desc
 }
 
 const PREVIEW_BLOCK_DEFAULTS: Record<string, { resource: string; baseEndpoint: string; defaultLimit: number }> = {
-    DynamicNoticesBlock: { resource: 'notices', baseEndpoint: 'notices?home=true', defaultLimit: 4 },
-    DynamicEventsBlock: { resource: 'events', baseEndpoint: 'events?home=true&limit=6', defaultLimit: 3 },
-    DynamicNewsBlock: { resource: 'news', baseEndpoint: 'news?home=true', defaultLimit: 3 },
-    DynamicCoursesBlock: { resource: 'courses', baseEndpoint: 'courses?scope=public', defaultLimit: 6 },
-    DynamicTeachersBlock: { resource: 'teachers', baseEndpoint: 'teachers', defaultLimit: 4 },
-    DynamicAwardsBlock: { resource: 'awards', baseEndpoint: 'awards', defaultLimit: 4 },
-    DynamicClubsBlock: { resource: 'clubs', baseEndpoint: 'clubs', defaultLimit: 3 },
+    DynamicNoticesBlock: { resource: 'notices', baseEndpoint: 'home/notices?home=true', defaultLimit: 4 },
+    DynamicEventsBlock: { resource: 'events', baseEndpoint: 'home/events?home=true&limit=6', defaultLimit: 3 },
+    DynamicNewsBlock: { resource: 'news', baseEndpoint: 'home/news?home=true', defaultLimit: 3 },
+    DynamicCoursesBlock: { resource: 'courses', baseEndpoint: 'home/courses?scope=public', defaultLimit: 6 },
+    DynamicTeachersBlock: { resource: 'teachers', baseEndpoint: 'home/teachers', defaultLimit: 4 },
+    DynamicAwardsBlock: { resource: 'awards', baseEndpoint: 'home/awards', defaultLimit: 4 },
+    DynamicClubsBlock: { resource: 'clubs', baseEndpoint: 'home/clubs', defaultLimit: 3 },
 };
 
 /**
@@ -388,6 +388,7 @@ export function buildPreviewInitialDataMap(puckData: any): Record<string, any> {
 
         if (blockType && props) {
             if (blockType === 'AdmissionCtaBlock') {
+                out['/api/preview/home/public/admission-status'] = DEMO_ADMISSION_STATUS;
                 out['/api/preview/public/admission-status'] = DEMO_ADMISSION_STATUS;
             } else if (PREVIEW_BLOCK_DEFAULTS[blockType]) {
                 const def = PREVIEW_BLOCK_DEFAULTS[blockType];
@@ -404,8 +405,8 @@ export function buildPreviewInitialDataMap(puckData: any): Record<string, any> {
                 }
             } else if (blockType === 'DynamicApiCollectionBlock') {
                 const spec = getApiSourceSpec(props.sourceKey);
-                const rawEp = props.sourceKey === 'custom' ? String(props.customEndpoint || 'notices') : String(spec?.endpoint || 'notices');
-                const resource = rawEp.replace(/^\/+/, '').split('?')[0].toLowerCase();
+                const rawEp = props.sourceKey === 'custom' ? String(props.customEndpoint || 'home/notices') : String(spec?.endpoint || 'home/notices');
+                const resource = rawEp.replace(/^\/+/, '').split('?')[0].toLowerCase().replace(/^home\//, '');
                 const limit = Math.min(50, Math.max(1, Number(props.limit) || 24));
                 const sort: 'asc' | 'desc' = String(props.sort || '').toLowerCase() === 'asc' ? 'asc' : 'desc';
                 const canonical = buildCanonicalFeedEndpoint(rawEp, null, { limit, sort });

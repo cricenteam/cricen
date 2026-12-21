@@ -35,7 +35,7 @@ function AdmitCardContent() {
         setActiveTemplate(null);
         setHasSearched(true);
         try {
-            const res = await fetch(`${apiBase}/admissions/admit-card?query=${encodeURIComponent(queryVal.trim())}`);
+            const res = await fetch(`${apiBase}/home/admissions/admit-card?query=${encodeURIComponent(queryVal.trim())}`);
             const data = await res.json();
             if (res.ok && data.success && data.admit_card) {
                 setAdmitCard(data.admit_card);
@@ -64,7 +64,7 @@ function AdmitCardContent() {
         let isMounted = true;
         (async () => {
             try {
-                const res = await fetch(`${apiBase}/admissions/admit-card?query=${encodeURIComponent(initialQuery.trim())}`);
+                const res = await fetch(`${apiBase}/home/admissions/admit-card?query=${encodeURIComponent(initialQuery.trim())}`);
                 const data = await res.json();
                 if (isMounted) {
                     if (res.ok && data.success && data.admit_card) {

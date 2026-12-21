@@ -8,48 +8,48 @@ import useTranslation from 'next-translate/useTranslation';
 import LanguageSwitcher from 'src/component/common/LanguageSwitcher';
 import NotificationBellControl from 'src/component/common/NotificationBellControl';
 import { FiLayout, FiLogOut, FiMenu, FiMoon, FiSearch, FiSun, FiUser } from 'react-icons/fi';
-const Navbar = ({ staffUser = null, isCreatorAdmin = false, websiteId = null }: any) => {
+const Navbar = ({ adminUser = null, isCreatorAdmin = false, websiteId = null }: any) => {
     const router = useRouter();
     const { t } = useTranslation('common');
-    const { adminSidebar, setAdminSidebar, setStaffSidebar, website, tenantUrl, getApiEndpoint, theme, toggleTheme } = useContext<any>(TenantWebsiteContext);
+    const { adminSidebar, setAdminSidebar, website, tenantUrl, getApiEndpoint, theme, toggleTheme } = useContext<any>(TenantWebsiteContext);
     const isDark = theme === 'dark';
-    const [staff, setStaff] = useState<any>(staffUser);
+    const [admin, setAdmin] = useState<any>(adminUser);
     useEffect(() => {
-        if (staffUser)
+        if (adminUser)
             return;
-        const fetchStaffProfile = async () => {
+        const fetchAdminProfile = async () => {
             try {
-                const response = await fetch(getApiEndpoint('staff-panel/me'));
+                const response = await fetch(getApiEndpoint('admin-panel/me'));
                 if (response.ok) {
                     const data = await response.json();
-                    setStaff(data.payload?.staff || data.paylod?.staff || data.staff);
+                    setAdmin(data.payload?.admin || data.paylod?.admin || data.admin);
                 }
             }
             catch (error: any) {
-                console.error('Failed to fetch staff profile:', error);
+                console.error('Failed to fetch admin profile:', error);
             }
         };
-        fetchStaffProfile();
-    }, [staffUser, getApiEndpoint]);
+        fetchAdminProfile();
+    }, [adminUser, getApiEndpoint]);
     const handleFocusSidebarSearch = () => {
         if (typeof window !== 'undefined') {
             if (window.innerWidth < 768) {
                 if (typeof setAdminSidebar === 'function')
                     setAdminSidebar(true);
-                if (typeof setStaffSidebar === 'function')
-                    setStaffSidebar(true);
+                if (typeof setAdminSidebar === 'function')
+                    setAdminSidebar(true);
             }
-            window.dispatchEvent(new CustomEvent('focus-staff-sidebar-search'));
+            window.dispatchEvent(new CustomEvent('focus-admin-sidebar-search'));
         }
     };
     const handleLogout = async () => {
         try {
-            const response = await fetch(getApiEndpoint('staff-panel/logout'), {
+            const response = await fetch(getApiEndpoint('admin-panel/logout'), {
                 method: 'POST',
             });
             if (response.ok) {
                 toast.success('Logged out successfully.');
-                router.push(tenantUrl('/auth/access/staff/login'));
+                router.push(tenantUrl('/auth/access/admin/login'));
             }
             else {
                 toast.error('Failed to log out.');
@@ -66,7 +66,7 @@ const Navbar = ({ staffUser = null, isCreatorAdmin = false, websiteId = null }: 
         </button>
 
         <div className="flex items-center gap-2">
-          <Link href={typeof tenantUrl === 'function' ? tenantUrl('/staff-panel') : '/staff-panel'} className="flex items-center gap-2 text-fg hover:text-primary dark:hover:text-primary-light transition-colors">
+          <Link href={typeof tenantUrl === 'function' ? tenantUrl('/admin-panel') : '/admin-panel'} className="flex items-center gap-2 text-fg hover:text-primary dark:hover:text-primary-light transition-colors">
             <span className="w-7 h-7 rounded bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
               <FiLayout className="w-3.5 h-3.5"/>
             </span>
@@ -86,17 +86,17 @@ const Navbar = ({ staffUser = null, isCreatorAdmin = false, websiteId = null }: 
         </button>
 
         <NotificationBellControl
-          apiUrl={typeof getApiEndpoint === 'function' ? getApiEndpoint('staff-panel/notifications') : null}
-          room={(websiteId || website?.id) ? (isCreatorAdmin ? `staff:${websiteId || website?.id}:admin` : (staff?.staff_id || staff?.id) ? `staff:${websiteId || website?.id}:${staff?.staff_id || staff?.id}` : null) : null}
-          socketEvent="staff:notification"
-          storageKey={`staff_${websiteId || website?.id || 'web'}_${isCreatorAdmin ? 'admin' : staff?.staff_id || staff?.id || 'staff'}`}
-          pageHref={typeof tenantUrl === 'function' ? tenantUrl('/staff-panel/notifications') : '/staff-panel/notifications'}
+          apiUrl={typeof getApiEndpoint === 'function' ? getApiEndpoint('admin-panel/notifications') : null}
+          room={(websiteId || website?.id) ? (isCreatorAdmin ? `admin:${websiteId || website?.id}:admin` : (admin?.admin_id || admin?.id) ? `admin:${websiteId || website?.id}:${admin?.admin_id || admin?.id}` : null) : null}
+          socketEvent="admin:notification"
+          storageKey={`admin_${websiteId || website?.id || 'web'}_${isCreatorAdmin ? 'admin' : admin?.admin_id || admin?.id || 'admin'}`}
+          pageHref={typeof tenantUrl === 'function' ? tenantUrl('/admin-panel/notifications') : '/admin-panel/notifications'}
           resolveLink={(raw) => (raw && typeof tenantUrl === 'function' ? tenantUrl(raw) : raw || null)}
         />
 
-        <Link href={typeof tenantUrl === 'function' ? tenantUrl('/staff-panel/staff-profile') : '/staff-panel/staff-profile'} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-border text-fg-muted text-fg hover:bg-bg-subtle hover:bg-surface-hover text-xs font-medium transition-colors">
+        <Link href={typeof tenantUrl === 'function' ? tenantUrl('/admin-panel/admin-profile') : '/admin-panel/admin-profile'} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-border text-fg-muted text-fg hover:bg-bg-subtle hover:bg-surface-hover text-xs font-medium transition-colors">
           <FiUser className="w-3.5 h-3.5 text-primary"/>
-          <span className="max-w-[120px] truncate">{staff ? staff.name : 'Staff Profile'}</span>
+          <span className="max-w-[120px] truncate">{admin ? admin.name : 'Admin Profile'}</span>
         </Link>
 
         <button type="button" onClick={handleLogout} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-secondary/30 bg-secondary/10 text-secondary hover:bg-secondary/20 text-xs font-medium transition-colors cursor-pointer">

@@ -26,6 +26,7 @@ import { getApiSourceSpec } from 'src/lib/themes/apiDataSources';
 import {
     fetchTenantPublicApiCached,
     formatBoundValue,
+    normalizeHomeApiEndpoint,
     resolveJsonPath,
 } from 'src/lib/themes/liveApiFetchCache';
 import { createShapeBlockConfig } from 'src/component/puck/ShapeBlock';
@@ -87,7 +88,7 @@ function useSafeTenantSiteHelpers() {
         if (clean === '/auth/access') {
             return (
                 ctx.website.is_available_teacher_panel !== false ||
-                ctx.website.is_available_staff_panel !== false ||
+                ctx.website.is_available_admin_panel !== false ||
                 ctx.website.is_available_officer_panel !== false
             );
         }
@@ -137,10 +138,11 @@ function useBoundApiValue(
     const sourceKey = String(apiSourceKey || '').trim();
     const fieldPath = String(apiFieldPath || '').trim();
     const spec = sourceKey && sourceKey !== 'custom' ? getApiSourceSpec(sourceKey) : undefined;
-    const endpoint =
+    const endpoint = normalizeHomeApiEndpoint(
         sourceKey === 'custom'
             ? String(customApiEndpoint || '').trim().replace(/^\/+/, '')
-            : spec?.endpoint || '';
+            : spec?.endpoint || ''
+    );
 
     useEffect(() => {
         if (!sourceKey || !endpoint) {
@@ -984,7 +986,7 @@ export const TailwindLiveStatCard: ComponentConfig<any> = {
         useEffect(() => {
             if (!site.isLive || !site.getApiEndpoint || props.metricKey === 'custom' || props.metricKey === 'api_custom') return;
             let cancelled = false;
-            fetchTenantPublicApiCached(site.getApiEndpoint('stats'))
+            fetchTenantPublicApiCached(site.getApiEndpoint('home/stats'))
                 .then((data) => {
                     const payload = data?.stats || data?.payload || data?.paylod;
                     if (!cancelled && data?.success && payload && props.metricKey in payload) {

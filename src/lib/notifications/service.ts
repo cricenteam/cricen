@@ -4,7 +4,7 @@ import { expandModuleKeys } from '../modules/moduleMappings';
 import {
   emitCreatorNotification,
   emitDeveloperNotification,
-  emitStaffNotification,
+  emitAdminNotification,
 } from '../realtime/socketServer';
 
 const OWNER_EMAIL = 'tanvir004006@gmail.com';
@@ -36,11 +36,11 @@ export interface CreatorNotifyParams {
   dedupeByRef?: boolean;
 }
 
-export interface StaffNotifyParams {
+export interface AdminNotifyParams {
   websiteId: number | string;
   moduleSlug?: string;
   moduleSlugs?: string[];
-  excludeStaffId?: number | string | null;
+  excludeAdminId?: number | string | null;
   type: string;
   title: string;
   message: string;
@@ -185,7 +185,7 @@ export async function notifyCreator(params: CreatorNotifyParams): Promise<void> 
   }
 }
 
-export async function notifyStaffAllowed(params: StaffNotifyParams): Promise<void> {
+export async function notifyAdminAllowed(params: AdminNotifyParams): Promise<void> {
   try {
     const websiteId = Number(params.websiteId);
     if (!websiteId || Number.isNaN(websiteId)) return;
@@ -198,12 +198,12 @@ export async function notifyStaffAllowed(params: StaffNotifyParams): Promise<voi
 
     const expandedSlugs = expandModuleKeys(rawInputs);
     const primaryModuleSlug = String(params.moduleSlug || rawInputs[0]).toLowerCase().trim();
-    const excludeId = params.excludeStaffId ? Number(params.excludeStaffId) : null;
+    const excludeId = params.excludeAdminId ? Number(params.excludeAdminId) : null;
 
-    const staffRes = await queryDb(
+    const adminRes = await queryDb(
       `SELECT DISTINCT ws.id
-       FROM website_staffs ws
-       JOIN website_modules_permissions wmp ON wmp.staff_id = ws.id AND wmp.website_id = $1 AND wmp.can_view = TRUE
+       FROM website_admins ws
+       JOIN website_modules_permissions wmp ON wmp.admin_id = ws.id AND wmp.website_id = $1 AND wmp.can_view = TRUE
        JOIN website_control_modules wcm ON wcm.id = COALESCE(wmp.control_module_id, wmp.website_module_id)
        WHERE ws.website_id = $1
          AND ws.is_active = TRUE
@@ -211,18 +211,18 @@ export async function notifyStaffAllowed(params: StaffNotifyParams): Promise<voi
       [websiteId, expandedSlugs]
     );
 
-    let staffIds: number[] = (staffRes.rows || []).map((r: any) => Number(r.id)).filter(Boolean);
+    let adminIds: number[] = (adminRes.rows || []).map((r: any) => Number(r.id)).filter(Boolean);
     if (excludeId) {
-      staffIds = staffIds.filter((id) => id !== excludeId);
+      adminIds = adminIds.filter((id) => id !== excludeId);
     }
 
     const refIdStr = params.referenceId !== undefined && params.referenceId !== null ? String(params.referenceId) : null;
     const metaJson = JSON.stringify(params.metadata || {});
 
-    const targets: Array<number | null> = [...staffIds, null];
+    const targets: Array<number | null> = [...adminIds, null];
     const insertRes = await queryDb(
-      `INSERT INTO staff_notifications (
-         website_id, staff_id, module_slug, type, title, message, link, reference_type, reference_id, metadata
+      `INSERT INTO admin_notifications (
+         website_id, admin_id, module_slug, type, title, message, link, reference_type, reference_id, metadata
        )
        SELECT $1, sid, $3, $4, $5, $6, $7, $8, $9, $10::jsonb
        FROM UNNEST($2::bigint[]) AS sid
@@ -242,13 +242,13 @@ export async function notifyStaffAllowed(params: StaffNotifyParams): Promise<voi
     );
 
     for (const row of insertRes.rows || []) {
-      emitStaffNotification({
+      emitAdminNotification({
         websiteId,
-        staffId: row.staff_id,
+        adminId: row.admin_id,
         notification: row,
       });
     }
   } catch (err: any) {
-    console.warn('Staff notification dispatch notice:', err?.message || err);
+    console.warn('Admin notification dispatch notice:', err?.message || err);
   }
 }

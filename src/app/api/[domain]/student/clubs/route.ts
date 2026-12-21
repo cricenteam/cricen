@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest, hasTenantModuleAllowance } from 'src/lib/middleware/websiteResolver';
 import { getStudentSession } from 'src/lib/middleware/students';
-import { notifyStaffAllowed } from 'src/lib/notifications/service';
+import { notifyAdminAllowed } from 'src/lib/notifications/service';
 import { invalidateClubsCache } from 'src/lib/redis/redisClient';
 
 export async function GET(request: any, context: any) {
@@ -187,13 +187,13 @@ export async function POST(request: any, context: any) {
       [website.id, parsedClubId, session.id]
     );
 
-    await notifyStaffAllowed({
+    await notifyAdminAllowed({
       websiteId: website.id,
       moduleSlugs: ['club-members', 'clubs'],
       type: 'club_application',
       title: 'New Club Member Joined',
       message: `${session.name || 'Student'} joined ${clubCheck.rows[0].name}.`,
-      link: '/staff-panel/club-members',
+      link: '/admin-panel/club-members',
       referenceType: 'club_member',
       referenceId: memberRes.rows[0]?.id,
     });

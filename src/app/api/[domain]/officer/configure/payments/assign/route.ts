@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { verifyStaffPaymentAccess, FEE_PURPOSES } from 'src/lib/database/paymentGateways';
+import { verifyAdminPaymentAccess, FEE_PURPOSES } from 'src/lib/database/paymentGateways';
 export async function GET(request: any, context: any) {
     try {
-        const auth = await verifyStaffPaymentAccess(request, context, null, 'view');
+        const auth = await verifyAdminPaymentAccess(request, context, null, 'view');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -58,7 +58,7 @@ export async function PUT(request: any, context: any) {
 }
 export async function DELETE(request: any, context: any) {
     try {
-        const auth = await verifyStaffPaymentAccess(request, context, null, 'delete');
+        const auth = await verifyAdminPaymentAccess(request, context, null, 'delete');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -87,7 +87,7 @@ export async function DELETE(request: any, context: any) {
 }
 async function handleAssignRoute(request: any, context: any) {
     try {
-        const auth = await verifyStaffPaymentAccess(request, context, null, 'edit');
+        const auth = await verifyAdminPaymentAccess(request, context, null, 'edit');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -157,8 +157,8 @@ async function handleAssignRoute(request: any, context: any) {
             }
         }
         const finalDesc = description !== undefined ? (description ? description.trim() : null) : (purposeMeta ? purposeMeta.description : null);
-        const staffId = auth.role === 'staff'
-            ? (auth.staffSession?.staff_id || auth.staffSession?.id || auth.user?.id || null)
+        const adminId = auth.role === 'admin'
+            ? (auth.adminSession?.admin_id || auth.adminSession?.id || auth.user?.id || null)
             : null;
         if (Boolean(is_primary)) {
             await queryDb(`UPDATE website_payment_purpose_assignments
@@ -171,7 +171,7 @@ async function handleAssignRoute(request: any, context: any) {
         gateway_account_id, fallback_gateway_account_id,
         is_primary, priority,
         is_active, allow_student_portal, allow_public_checkout,
-        assigned_by_staff_id, updated_at
+        assigned_by_admin_id, updated_at
       ) VALUES (
         $1, $2, $3, $4, $5,
         $6, $7,
@@ -188,7 +188,7 @@ async function handleAssignRoute(request: any, context: any) {
           is_active = EXCLUDED.is_active,
           allow_student_portal = EXCLUDED.allow_student_portal,
           allow_public_checkout = EXCLUDED.allow_public_checkout,
-          assigned_by_staff_id = COALESCE(EXCLUDED.assigned_by_staff_id, website_payment_purpose_assignments.assigned_by_staff_id),
+          assigned_by_admin_id = COALESCE(EXCLUDED.assigned_by_admin_id, website_payment_purpose_assignments.assigned_by_admin_id),
           updated_at = CURRENT_TIMESTAMP
       RETURNING *
     `, [
@@ -204,7 +204,7 @@ async function handleAssignRoute(request: any, context: any) {
             Boolean(is_active),
             Boolean(allow_student_portal),
             Boolean(allow_public_checkout),
-            staffId
+            adminId
         ]);
         return NextResponse.json({
             success: true,

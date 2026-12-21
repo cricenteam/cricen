@@ -302,7 +302,7 @@ export async function checkAccountLockout({ table, id, identifier, websiteId = n
             [id]
           );
         }
-      } else if (websiteId && (table === 'website_staffs' || table === 'website_teachers')) {
+      } else if (websiteId && (table === 'website_admins' || table === 'website_teachers')) {
         res = await queryDb(
           `SELECT id, failed_login_attempts, locked_until FROM ${table} WHERE id = $1 AND website_id = $2 LIMIT 1`,
           [id, websiteId]
@@ -317,7 +317,7 @@ export async function checkAccountLockout({ table, id, identifier, websiteId = n
       const cleanEmail = identifier.toLowerCase().trim();
       const raw = identifier.trim();
       const phoneDigits = raw.replace(/\D/g, '');
-      if (table === 'website_staffs' || table === 'website_teachers') {
+      if (table === 'website_admins' || table === 'website_teachers') {
         if (websiteId) {
           res = await queryDb(
             `SELECT id, failed_login_attempts, locked_until FROM ${table} 
@@ -451,9 +451,9 @@ export async function recordFailedLogin({
     if (table === 'creators') {
       activityTable = 'creator_login_activities';
       fkColumn = 'creator_id';
-    } else if (table === 'website_staffs') {
-      activityTable = 'website_staff_login_activities';
-      fkColumn = 'staff_id';
+    } else if (table === 'website_admins') {
+      activityTable = 'website_admin_login_activities';
+      fkColumn = 'admin_id';
     } else if (table === 'website_teachers') {
       activityTable = 'website_teacher_login_activities';
       fkColumn = 'teacher_id';
@@ -493,7 +493,7 @@ export async function recordFailedLogin({
     const attempts = updateRes.rows[0]?.failed_login_attempts || 1;
     const isLockedNow = attempts >= maxFailedAttempts;
 
-    if (websiteId && (table === 'website_staffs' || table === 'website_teachers' || table === 'website_students')) {
+    if (websiteId && (table === 'website_admins' || table === 'website_teachers' || table === 'website_students')) {
       await queryDb(
         `INSERT INTO ${activityTable} (website_id, ${fkColumn}, ip_address, user_agent, status, failure_reason)
          VALUES ($1, $2, $3, $4, 'Failed', $5)`,
@@ -553,9 +553,9 @@ export async function recordSuccessfulLogin({
     if (table === 'creators') {
       activityTable = 'creator_login_activities';
       fkColumn = 'creator_id';
-    } else if (table === 'website_staffs') {
-      activityTable = 'website_staff_login_activities';
-      fkColumn = 'staff_id';
+    } else if (table === 'website_admins') {
+      activityTable = 'website_admin_login_activities';
+      fkColumn = 'admin_id';
     } else if (table === 'website_teachers') {
       activityTable = 'website_teacher_login_activities';
       fkColumn = 'teacher_id';
@@ -585,7 +585,7 @@ export async function recordSuccessfulLogin({
       );
     }
 
-    if (websiteId && (table === 'website_staffs' || table === 'website_teachers' || table === 'website_students')) {
+    if (websiteId && (table === 'website_admins' || table === 'website_teachers' || table === 'website_students')) {
       await queryDb(
         `INSERT INTO ${activityTable} (website_id, ${fkColumn}, ip_address, user_agent, status)
          VALUES ($1, $2, $3, $4, 'Success')`,

@@ -1,4 +1,4 @@
-import { getStaffModuleActionPermissions, verifyStaffModuleAccess } from './staff';
+import { getAdminModuleActionPermissions, verifyAdminModuleAccess } from './admin';
 
 export const ADMISSION_SECTION_MODULES = [
   'admissions',
@@ -18,21 +18,21 @@ export const ADMISSION_SECTION_MODULES = [
   'admission-spam',
 ];
 
-export async function verifyAdmissionStaffAccess(
+export async function verifyAdmissionAdminAccess(
   request: any,
   context?: any,
   action: string = 'view'
 ): Promise<any> {
   const normalizedAction = action === 'update' ? 'edit' : action;
-  return verifyStaffModuleAccess(request, context, ADMISSION_SECTION_MODULES, normalizedAction);
+  return verifyAdminModuleAccess(request, context, ADMISSION_SECTION_MODULES, normalizedAction);
 }
 
 export function getAdmissionActionPermissions(auth: any) {
-  return getStaffModuleActionPermissions(auth, ADMISSION_SECTION_MODULES);
+  return getAdminModuleActionPermissions(auth, ADMISSION_SECTION_MODULES);
 }
 
-export function resolveStaffActorId(auth: any): number | null {
+export function resolveAdminActorId(auth: any): number | null {
   if (!auth || auth.isCreator) return null;
-  const candidate = Number(auth.staff?.id || auth.staffSession?.staff_id || auth.staffSession?.id);
+  const candidate = Number(auth.admin?.id || auth.adminSession?.admin_id || auth.adminSession?.id);
   return Number.isFinite(candidate) && candidate > 0 ? candidate : null;
 }

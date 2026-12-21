@@ -5,6 +5,7 @@ import { seedModules } from './modules.ts';
 import { seedDeveloper } from './developer.ts';
 import { seedThemes } from './themes.ts';
 import { seedModularThemes } from './modularThemes.ts';
+import { seedAddonPackages } from './addons.ts';
 import { pool } from './db.ts';
 
 export async function runAllSeeds(options: any = {}): Promise<{
@@ -22,6 +23,7 @@ export async function runAllSeeds(options: any = {}): Promise<{
   try {
     results.tables = await uploadTables();
     results.modules = await seedModules();
+    results.addons = await seedAddonPackages();
     results.themes = await seedThemes();
     results.modularThemes = await seedModularThemes();
     results.developer = await seedDeveloper(options);

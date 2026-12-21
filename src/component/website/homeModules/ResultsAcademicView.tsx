@@ -19,7 +19,7 @@ function AcademicResultsContent() {
     useEffect(() => {
         const loadExams = async () => {
             try {
-                const endpoint = getApiEndpoint ? getApiEndpoint('public/results') : '/api/public/results';
+                const endpoint = getApiEndpoint ? getApiEndpoint('home/public/results') : '/api/home/public/results';
                 const res = await fetch(endpoint);
                 const resData = await res.json();
                 const exams = resData?.paylod?.publishedExams || resData?.payload?.publishedExams || [];
@@ -43,7 +43,7 @@ function AcademicResultsContent() {
         setHasSearched(true);
         try {
             const examToUse = targetExamId || selectedExamId;
-            const endpoint = getApiEndpoint ? getApiEndpoint('public/results') : '/api/public/results';
+            const endpoint = getApiEndpoint ? getApiEndpoint('home/public/results') : '/api/home/public/results';
             let url = `${endpoint}?reg_no=${encodeURIComponent(targetRegNo.trim())}`;
             if (examToUse) {
                 url += `&exam_id=${examToUse}`;

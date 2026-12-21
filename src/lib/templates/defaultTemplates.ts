@@ -372,10 +372,10 @@ export const DEFAULT_TEMPLATES: DefaultTemplateItem[] = [
   },
 
   {
-    name: 'Corporate Navy Officer & Staff ID',
-    slug: 'corporate-navy-officer-staff-id',
+    name: 'Corporate Navy Officer & Admin ID',
+    slug: 'corporate-navy-officer-admin-id',
     category: 'officer_id_card',
-    description: 'Executive administrative pass for campus provosts, librarians, club officers, accountants, and general staff.',
+    description: 'Executive administrative pass for campus provosts, librarians, club officers, accountants, and general admin.',
     dimension_width: 86,
     dimension_height: 54,
     dimension_unit: 'mm',
@@ -413,14 +413,14 @@ export const DEFAULT_TEMPLATES: DefaultTemplateItem[] = [
       <p class="officer-designation">{{designation}}</p>
       <div class="officer-grid">
         <div class="item"><span class="k">Dept:</span> <span class="v">{{department}}</span></div>
-        <div class="item"><span class="k">Staff ID:</span> <span class="v font-mono">{{employee_id}}</span></div>
+        <div class="item"><span class="k">Admin ID:</span> <span class="v font-mono">{{employee_id}}</span></div>
         <div class="item"><span class="k">Phone:</span> <span class="v">{{phone}}</span></div>
       </div>
     </div>
   </div>
 
   <div class="card-bottom">
-    <span class="auth-notice">Valid Thru: <strong>{{valid_upto}}</strong> • Official Staff Pass</span>
+    <span class="auth-notice">Valid Thru: <strong>{{valid_upto}}</strong> • Official Admin Pass</span>
     <span class="sign-block">Authorized Signatory</span>
   </div>
 </div>`,

@@ -8,6 +8,7 @@ import {
   getPaystationConfig,
   getPublicMerchantGatewayStatus,
   initiatePaystationPayment,
+  resolveAuthoritativeCheckoutPricing,
   resolveAuthoritativePackagePricing,
 } from 'src/lib/paystation/gateway';
 import { getCreatorTrialState, isTrialPackage, activateZeroBalancePackageOrder } from 'src/lib/packages/trialService';
@@ -37,7 +38,38 @@ export async function GET(request: any) {
             pay.status, pay.payment_date, pay.created_at, pay.updated_at,
             (pay.amount * 100)::bigint AS amount_in_cents,
             COALESCE(pay.package_id, pu.package_id) AS package_id,
-            p.name AS package_name, 
+            COALESCE(pu.purchase_type, CASE WHEN COALESCE(pay.package_id, pu.package_id) IS NOT NULL THEN 'package' ELSE 'addon' END) AS purchase_type,
+            pu.website_id,
+            COALESCE(p.name, CASE WHEN pu.purchase_type = 'addon' THEN 'Add-On Credits Pack' END) AS package_name,
+            COALESCE(
+              (
+                SELECT json_agg(
+                  json_build_object(
+                    'id', pi.id,
+                    'item_type', pi.item_type,
+                    'package_id', pi.package_id,
+                    'addon_package_id', pi.addon_package_id,
+                    'quantity', pi.quantity,
+                    'unit_price', pi.unit_price,
+                    'subtotal', pi.subtotal,
+                    'name', COALESCE(pk.name, ap.name),
+                    'addon_type', ap.addon_type,
+                    'addon_quantity', ap.quantity,
+                    'bdt_price', ap.bdt_price,
+                    'usd_price', ap.usd_price,
+                    'eur_price', ap.eur_price,
+                    'gbp_price', ap.gbp_price,
+                    'aud_price', ap.aud_price,
+                    'cad_price', ap.cad_price
+                  ) ORDER BY pi.id ASC
+                )
+                FROM purchase_items pi
+                LEFT JOIN packages pk ON pk.id = pi.package_id
+                LEFT JOIN addon_packages ap ON ap.id = pi.addon_package_id
+                WHERE pi.purchase_id = pay.purchase_id
+              ),
+              '[]'::json
+            ) AS items,
             p.slug AS package_slug, 
             p.tagline AS package_tagline,
             p.description AS package_description,
@@ -52,7 +84,7 @@ export async function GET(request: any) {
             1 AS max_websites,
             COALESCE(p.max_teachers, 0) AS max_teachers,
             COALESCE(p.max_students, 0) AS max_students,
-            COALESCE(p.max_staff, 0) AS max_staff,
+            COALESCE(p.max_admins, 0) AS max_admins,
             COALESCE(p.max_officers, 10) AS max_officers,
             COALESCE(p.max_storage_mb, 5120) AS max_storage_mb,
             COALESCE(pay.billing_cycle, pu.billing_cycle, 'monthly') AS billing_interval,
@@ -94,7 +126,32 @@ export async function GET(request: any) {
           pay.invoice_no, pay.transaction_id, pay.billing_cycle, pay.amount, pay.base_amount, pay.discount_amount,
           pay.currency, pay.payment_method, pay.payment_gateway, pay.payer_email, pay.payer_phone,
           pay.status, pay.payment_date, pay.created_at, pay.updated_at,
-          p.name AS package_name, 
+          COALESCE(pay.package_id, pu.package_id) AS package_id,
+          COALESCE(pu.purchase_type, CASE WHEN COALESCE(pay.package_id, pu.package_id) IS NOT NULL THEN 'package' ELSE 'addon' END) AS purchase_type,
+          pu.website_id,
+          COALESCE(p.name, CASE WHEN pu.purchase_type = 'addon' THEN 'Add-On Credits Pack' END) AS package_name,
+          COALESCE(
+            (
+              SELECT json_agg(
+                json_build_object(
+                  'id', pi.id,
+                  'item_type', pi.item_type,
+                  'package_id', pi.package_id,
+                  'addon_package_id', pi.addon_package_id,
+                  'quantity', pi.quantity,
+                  'unit_price', pi.unit_price,
+                  'subtotal', pi.subtotal,
+                  'name', COALESCE(pk.name, ap.name),
+                  'addon_type', ap.addon_type
+                ) ORDER BY pi.id ASC
+              )
+              FROM purchase_items pi
+              LEFT JOIN packages pk ON pk.id = pi.package_id
+              LEFT JOIN addon_packages ap ON ap.id = pi.addon_package_id
+              WHERE pi.purchase_id = pay.purchase_id
+            ),
+            '[]'::json
+          ) AS items,
           p.slug AS package_slug,
           COALESCE(pay.billing_cycle, pu.billing_cycle, 'monthly') AS billing_interval
        FROM payments pay
@@ -205,19 +262,38 @@ export async function handlePaymentsAction(body: any, sessionCreator: any, reque
     let finalCurrency = targetCurrency;
 
     if (!isTrialOrder && requestedCurrRaw && targetCurrency !== invoiceCurrency) {
-      if (!payment.package_id) {
-        return NextResponse.json(
-          { success: false, error: `Cannot switch currency for non-package invoice #${payment.id}.` },
-          { status: 400 }
-        );
-      }
       let linkedPromo: any = null;
       if (payment.promo_id) {
         const promoRes = await queryDb(`SELECT * FROM promos WHERE id = $1 AND is_active = TRUE LIMIT 1`, [Number(payment.promo_id)]);
         linkedPromo = promoRes.rows[0] || null;
       }
-      const repriced = resolveAuthoritativePackagePricing({
-        pkg: payment,
+
+      let addonSelections: { addon: any; quantity: number }[] = [];
+      if (payment.purchase_id) {
+        const itemsRes = await queryDb(
+          `SELECT pi.id AS item_id, pi.item_type, pi.package_id, pi.addon_package_id, pi.quantity, ap.*
+           FROM purchase_items pi
+           LEFT JOIN addon_packages ap ON ap.id = pi.addon_package_id
+           WHERE pi.purchase_id = $1`,
+          [payment.purchase_id]
+        ).catch(() => ({ rows: [] }));
+        for (const r of itemsRes.rows || []) {
+          if (r.item_type === 'addon' && r.addon_package_id && r.name) {
+            addonSelections.push({ addon: r, quantity: Number(r.quantity || 1) });
+          }
+        }
+      }
+
+      if (!payment.package_id && addonSelections.length === 0) {
+        return NextResponse.json(
+          { success: false, error: `Cannot switch currency for non-catalog invoice #${payment.id}.` },
+          { status: 400 }
+        );
+      }
+
+      const repriced = resolveAuthoritativeCheckoutPricing({
+        pkg: payment.package_id ? payment : null,
+        addons: addonSelections,
         currency: targetCurrency,
         billingCycle: billingCycleNormalized,
         promo: linkedPromo,
@@ -238,6 +314,18 @@ export async function handlePaymentsAction(body: any, sessionCreator: any, reque
            WHERE id = $5 AND creator_id = $6 AND status != 'completed'`,
           [repriced.totalAmount, repriced.baseAmount, repriced.discountAmount, repriced.currency, payment.purchase_id, creatorId]
         ).catch(() => {});
+        if (payment.package_id) {
+          await queryDb(
+            `UPDATE purchase_items SET unit_price = $1, subtotal = $1 WHERE purchase_id = $2 AND item_type = 'package'`,
+            [repriced.packageBase, payment.purchase_id]
+          ).catch(() => {});
+        }
+        for (const aItem of repriced.addonItems) {
+          await queryDb(
+            `UPDATE purchase_items SET unit_price = $1, subtotal = $2 WHERE purchase_id = $3 AND item_type = 'addon' AND addon_package_id = $4`,
+            [aItem.unitPrice, aItem.subtotal, payment.purchase_id, aItem.addonPackageId]
+          ).catch(() => {});
+        }
       }
     }
 

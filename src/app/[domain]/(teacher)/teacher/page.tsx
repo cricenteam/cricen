@@ -3,8 +3,10 @@ import React, { useEffect, useState } from 'react';
 import { FiUser, FiBookOpen, FiCalendar, FiDollarSign, FiClock, FiAward, FiActivity } from 'react-icons/fi';
 import Link from 'next/link';
 import useTranslation from 'next-translate/useTranslation';
+import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 const TeacherHomePage = () => {
   const { t: __t } = useTranslation('common');
+    const { getApiEndpoint } = useTenantWebsite();
     const [profile, setProfile] = useState<any>(null);
     const [stats, setStats] = useState<any>(null);
     const [loading, setLoading] = useState<any>(true);
@@ -12,8 +14,8 @@ const TeacherHomePage = () => {
         const fetchDashboardData = async () => {
             try {
                 const [profileRes, statsRes] = await Promise.all([
-                    fetch('/api/teacher/me').catch(() => null),
-                    fetch('/api/teacher/dashboard').catch(() => null),
+                    fetch(getApiEndpoint('teacher/me')).catch(() => null),
+                    fetch(getApiEndpoint('teacher/dashboard')).catch(() => null),
                 ]);
                 if (profileRes && profileRes.ok) {
                     const profileData = await profileRes.json();

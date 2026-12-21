@@ -438,7 +438,7 @@ export default function TeacherHallProvostPage() {
         </div>
         <h2 className="text-base font-semibold tracking-tight text-fg">{t("Hall Provost Desk Restricted")}</h2>
         <p className="text-xs text-fg-muted max-w-md mx-auto">
-          {accessError || 'You are not currently assigned as the Provost of any residence hall. Once staff assigns you as Provost of a hall, you can manage rooms, seats, allocations, and seat applications here.'}
+          {accessError || 'You are not currently assigned as the Provost of any residence hall. Once admin assigns you as Provost of a hall, you can manage rooms, seats, allocations, and seat applications here.'}
         </p>
       </div>
     );

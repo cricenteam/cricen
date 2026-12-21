@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { getStaffModuleActionPermissions, verifyStaffModuleAccess } from 'src/lib/middleware/staff';
+import { getAdminModuleActionPermissions, verifyAdminModuleAccess } from 'src/lib/middleware/admin';
 import { verifyAcademicDimensionEnabled } from 'src/lib/modules/academicConfig';
 import { invalidateAcademicHeadsCache } from 'src/lib/redis/redisClient';
 import slugify from 'slugify';
@@ -10,8 +10,8 @@ function createSlug(text: any) {
     return slugify(String(text), { lower: true, strict: true, trim: true });
 }
 const DEPT_MODULES = ['departments', 'class-setup', 'routine'];
-async function verifyStaffAccess(request: any, context: any, action: any = 'view') {
-    const auth = await verifyStaffModuleAccess(request, context, DEPT_MODULES, action);
+async function verifyAdminAccess(request: any, context: any, action: any = 'view') {
+    const auth = await verifyAdminModuleAccess(request, context, DEPT_MODULES, action);
     if (auth.error)
         return auth;
     const dim = await verifyAcademicDimensionEnabled(auth.website, 'department');
@@ -22,7 +22,7 @@ async function verifyStaffAccess(request: any, context: any, action: any = 'view
 }
 export async function GET(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context, 'view');
+        const auth = await verifyAdminAccess(request, context, 'view');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error, locked: Boolean(auth.locked) }, { status: auth.status });
         }
@@ -77,7 +77,7 @@ export async function GET(request: any, context: any) {
             success: true,
             locked: Boolean(auth.academicDim?.locked),
             academicConfig: auth.academicDim?.config || null,
-            permissions: getStaffModuleActionPermissions(auth, DEPT_MODULES),
+            permissions: getAdminModuleActionPermissions(auth, DEPT_MODULES),
             departments: result.rows,
             total: result.rowCount,
         });
@@ -88,7 +88,7 @@ export async function GET(request: any, context: any) {
 }
 export async function POST(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context, 'create');
+        const auth = await verifyAdminAccess(request, context, 'create');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error, locked: Boolean(auth.locked) }, { status: auth.status });
         }
@@ -98,9 +98,9 @@ export async function POST(request: any, context: any) {
             return NextResponse.json({ success: false, error: 'Department name is required.' }, { status: 400 });
         }
         const deptSlug = slug ? createSlug(slug) : createSlug(name);
-        const staffId = auth.staffSession?.staff_id || auth.staffSession?.id || null;
+        const adminId = auth.adminSession?.admin_id || auth.adminSession?.id || null;
         const insertResult = await queryDb(`INSERT INTO website_departments (
-        website_id, name, slug, code, description, order_no, is_active, created_by_staff_id
+        website_id, name, slug, code, description, order_no, is_active, created_by_admin_id
       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
       RETURNING *`, [
             auth.website.id,
@@ -110,7 +110,7 @@ export async function POST(request: any, context: any) {
             description ? String(description).trim() : null,
             parseInt(order_no, 10) || 0,
             Boolean(is_active),
-            staffId,
+            adminId,
         ]);
         const savedDept = insertResult.rows[0];
         await invalidateAcademicHeadsCache(auth.website.id);
@@ -134,7 +134,7 @@ export async function POST(request: any, context: any) {
 }
 export async function PUT(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context, 'edit');
+        const auth = await verifyAdminAccess(request, context, 'edit');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error, locked: Boolean(auth.locked) }, { status: auth.status });
         }
@@ -209,7 +209,7 @@ export async function PUT(request: any, context: any) {
 }
 export async function DELETE(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context, 'delete');
+        const auth = await verifyAdminAccess(request, context, 'delete');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error, locked: Boolean(auth.locked) }, { status: auth.status });
         }

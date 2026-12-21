@@ -39,7 +39,7 @@ function RecoveryForm() {
     }
     setLoading(true);
     try {
-      const res = await authFetch(getApiEndpoint, 'auth/applicant/auth', {
+      const res = await authFetch(getApiEndpoint, 'applicant/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'recover', email: email.trim().toLowerCase() }),
@@ -67,7 +67,7 @@ function RecoveryForm() {
     }
     setLoading(true);
     try {
-      const res = await authFetch(getApiEndpoint, 'auth/applicant/auth', {
+      const res = await authFetch(getApiEndpoint, 'applicant/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

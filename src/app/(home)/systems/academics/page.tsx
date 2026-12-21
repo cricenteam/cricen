@@ -66,7 +66,7 @@ const CORE_PILLARS = [
   {
     icon: <FiShield className="w-6 h-6 text-primary" />,
     title: 'Strict Role & Tenant Isolation',
-    desc: 'Every request verifies campus ownership, package module entitlements, and fine-grained staff, faculty, student, and guardian permissions.',
+    desc: 'Every request verifies campus ownership, package module entitlements, and fine-grained admin, faculty, student, and guardian permissions.',
   },
 ];
 
@@ -105,7 +105,7 @@ const ACADEMIC_DOMAINS = [
 
 const PORTAL_EXPERIENCES = [
   {
-    role: 'Staff Administration Studio',
+    role: 'Admin Administration Studio',
     sub: 'Principals, Registrars & Coordinators',
     points: [
       'System & Architecture Studio to select hierarchy modes, toggle structural layers, and customize institutional vocabulary',
@@ -159,7 +159,7 @@ const BACKEND_SERVICES = [
   },
   {
     title: 'Role-Scoped Portal Delivery Services',
-    desc: 'Enforces staff module permissions alongside student and faculty session checks so every role receives accurate, privacy-isolated academic feeds.',
+    desc: 'Enforces admin module permissions alongside student and faculty session checks so every role receives accurate, privacy-isolated academic feeds.',
   },
 ];
 
@@ -235,7 +235,7 @@ export default function AcademicsPage() {
               {t("Four Institutional")}<br />{t("Structure Models")}
             </h2>
             <p className="text-base text-fg-muted leading-relaxed">
-              {t("Institutions select their structure inside the Staff System & Architecture Studio. Every registration form, class roster, timetable, and exam filters automatically to match the chosen model.")}
+              {t("Institutions select their structure inside the Admin System & Architecture Studio. Every registration form, class roster, timetable, and exam filters automatically to match the chosen model.")}
             </p>
           </motion.div>
 

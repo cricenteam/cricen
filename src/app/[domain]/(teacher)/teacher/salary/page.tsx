@@ -2,14 +2,16 @@
 import React, { useEffect, useState } from 'react';
 import { FiDollarSign, FiCheck, FiClock } from 'react-icons/fi';
 import useTranslation from 'next-translate/useTranslation';
+import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 const SalaryHistoryPage = () => {
   const { t } = useTranslation('common');
+    const { getApiEndpoint } = useTenantWebsite();
     const [salaries, setSalaries] = useState<any>([]);
     const [loading, setLoading] = useState<any>(true);
     useEffect(() => {
         const fetchSalary = async () => {
             try {
-                const res = await fetch('/api/teacher/salary');
+                const res = await fetch(getApiEndpoint('teacher/salary'));
                 if (res.ok) {
                     const data = await res.json();
                     setSalaries(data.paylod.salaries || []);
@@ -23,7 +25,7 @@ const SalaryHistoryPage = () => {
             }
         };
         fetchSalary();
-    }, []);
+    }, [getApiEndpoint]);
     const paidSalaries = salaries.filter((s: any) => s.status === 'Paid');
     const totalEarned = paidSalaries.reduce((sum: any, s: any) => sum + parseFloat(s.basic) + parseFloat(s.allowance) - parseFloat(s.deductions), 0);
     const totalPending = salaries.filter((s: any) => s.status !== 'Paid').length;

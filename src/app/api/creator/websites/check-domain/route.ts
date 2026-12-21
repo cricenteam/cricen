@@ -9,7 +9,7 @@ const RESERVED_DOMAINS = new Set([
     'imap', 'internal', 'live', 'login', 'logout', 'mail', 'manage', 'management',
     'meta', 'my', 'news', 'ns', 'ns1', 'ns2', 'official', 'portal', 'pop',
     'production', 'root', 'security', 'server', 'sii', 'site', 'sites', 'smtp',
-    'staff', 'stage', 'staging', 'status', 'store', 'student', 'students', 'subdomain',
+    'admin', 'stage', 'staging', 'status', 'store', 'student', 'students', 'subdomain',
     'superadmin', 'support', 'system', 'teacher', 'teachers', 'test', 'user', 'users',
     'webmail', 'website', 'websites', 'workspace', 'www'
 ]);

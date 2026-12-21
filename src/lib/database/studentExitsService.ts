@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { queryDb, pool } from 'src/lib/database/db';
-import { getStudentActionPermissions, verifyStudentStaffAccess } from 'src/lib/middleware/student-auth';
+import { getStudentActionPermissions, verifyStudentAdminAccess } from 'src/lib/middleware/student-auth';
 import { revokeAllStudentSessions } from 'src/lib/middleware/students';
 import { checkStudentQuota } from 'src/lib/database/usageLimiter';
 import { getEnabledAcademicDimensions, getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
@@ -73,7 +73,7 @@ export async function handleStudentExitsGet(
   fixedExitType: StudentExitType | null = null
 ) {
   try {
-    const auth = await verifyStudentStaffAccess(request, context, 'view');
+    const auth = await verifyStudentAdminAccess(request, context, 'view');
     if (auth.error) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
     }
@@ -108,7 +108,7 @@ export async function handleStudentExitsGet(
              e.tc_id,
              e.is_login_allowed, e.login_allowed_until, COALESCE(e.login_limit_label, '1 Year') AS login_limit_label,
              e.financial_clearance, e.library_clearance, e.hall_clearance,
-             e.clearance_notes, e.remarks, e.recorded_by_staff_id,
+             e.clearance_notes, e.remarks, e.recorded_by_admin_id,
              e.created_at, e.updated_at,
              s.registration_no, s.roll_no, i.student_unique_id,
              COALESCE(i.is_active, FALSE) AS student_is_active,
@@ -126,8 +126,8 @@ export async function handleStudentExitsGet(
              sec.name AS section_name,
              ses.name AS session_name,
              sem.name AS semester_name,
-             st.name AS recorded_by_staff_name,
-             st.name AS marked_by_staff_name,
+             st.name AS recorded_by_admin_name,
+             st.name AS marked_by_admin_name,
              tc.tc_number,
              tm_doc.id AS latest_testimonial_id,
              COALESCE(tm_doc.testimonial_no, tm_doc.certificate_number) AS testimonial_no,
@@ -143,7 +143,7 @@ export async function handleStudentExitsGet(
       LEFT JOIN website_sections sec ON COALESCE(e.last_section_id, s.section_id) = sec.id
       LEFT JOIN website_sessions ses ON COALESCE(e.last_session_id, s.session_id) = ses.id
       LEFT JOIN website_semesters sem ON COALESCE(e.last_semester_id, s.semester_id) = sem.id
-      LEFT JOIN website_staffs st ON e.recorded_by_staff_id = st.id
+      LEFT JOIN website_admins st ON e.recorded_by_admin_id = st.id
       LEFT JOIN LATERAL (
         SELECT id, tc_number FROM website_student_tcs
         WHERE website_id = e.website_id AND student_id = e.student_id AND status <> 'cancelled'
@@ -312,13 +312,13 @@ export async function handleStudentExitsPost(
 ) {
   const client = await pool.connect();
   try {
-    const auth = await verifyStudentStaffAccess(request, context, 'create');
+    const auth = await verifyStudentAdminAccess(request, context, 'create');
     if (auth.error) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
     }
-    const { website, staffSession } = auth;
+    const { website, adminSession } = auth;
     const body = await request.json().catch(() => ({}));
-    const staffId = auth.isCreator ? null : (Number(auth.staff?.id || staffSession?.staff_id || staffSession?.id) || null);
+    const adminId = auth.isCreator ? null : (Number(auth.admin?.id || adminSession?.admin_id || adminSession?.id) || null);
 
     const exitType = (fixedExitType || String(body.exit_type || '').trim()) as StudentExitType;
     if (!VALID_EXIT_TYPES.includes(exitType)) {
@@ -391,7 +391,7 @@ export async function handleStudentExitsPost(
            last_department_id, last_class_id, last_section_id, last_session_id, last_semester_id,
            tc_id, is_login_allowed, login_allowed_until, login_limit_label,
            financial_clearance, library_clearance, hall_clearance,
-           clearance_notes, remarks, recorded_by_staff_id
+           clearance_notes, remarks, recorded_by_admin_id
          ) VALUES (
            $1,$2,$3,$4,$5,
            $6,$7,$8,
@@ -422,7 +422,7 @@ export async function handleStudentExitsPost(
            hall_clearance = EXCLUDED.hall_clearance,
            clearance_notes = COALESCE(NULLIF(EXCLUDED.clearance_notes, ''), website_student_exits.clearance_notes),
            remarks = COALESCE(NULLIF(EXCLUDED.remarks, ''), website_student_exits.remarks),
-           recorded_by_staff_id = COALESCE(EXCLUDED.recorded_by_staff_id, website_student_exits.recorded_by_staff_id),
+           recorded_by_admin_id = COALESCE(EXCLUDED.recorded_by_admin_id, website_student_exits.recorded_by_admin_id),
            updated_at = CURRENT_TIMESTAMP
          RETURNING *`,
         [
@@ -448,7 +448,7 @@ export async function handleStudentExitsPost(
           body.hall_clearance !== undefined ? Boolean(body.hall_clearance) : true,
           body.clearance_notes?.trim() || '',
           body.remarks?.trim() || reason,
-          staffId,
+          adminId,
         ]
       );
       savedRows.push(upRes.rows[0]);
@@ -462,7 +462,7 @@ export async function handleStudentExitsPost(
              from_semester_id, to_semester_id,
              from_class_id, to_class_id,
              from_section_id, to_section_id,
-             previous_roll, new_roll, promotion_status, promotion_type, remarks, promoted_by_staff_id
+             previous_roll, new_roll, promotion_status, promotion_type, remarks, promoted_by_admin_id
            ) VALUES ($1,$2,$3,$3,$4,$4,$5,$5,$6,$6,$7,$7,$8,$8,'graduated','general',$9,$10)`,
           [
             website.id,
@@ -474,7 +474,7 @@ export async function handleStudentExitsPost(
             s.section_id || null,
             s.roll_no || null,
             body.remarks?.trim() || `Graduated (${graduationYear || new Date(exitDate).getFullYear()})`,
-            staffId,
+            adminId,
           ]
         ).catch(() => {});
       }
@@ -528,7 +528,7 @@ export async function handleStudentExitsPut(
   fixedExitType: StudentExitType | null = null
 ) {
   try {
-    const auth = await verifyStudentStaffAccess(request, context, 'update');
+    const auth = await verifyStudentAdminAccess(request, context, 'update');
     if (auth.error) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
     }
@@ -666,7 +666,7 @@ export async function handleStudentExitsDelete(
 ) {
   const client = await pool.connect();
   try {
-    const auth = await verifyStudentStaffAccess(request, context, 'delete');
+    const auth = await verifyStudentAdminAccess(request, context, 'delete');
     if (auth.error) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
     }

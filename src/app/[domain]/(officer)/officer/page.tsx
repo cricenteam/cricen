@@ -105,7 +105,7 @@ export default function OfficerDashboardPage() {
           <h2 className="text-sm font-semibold text-fg">
             {t("Assigned Operations Modules")}</h2>
           <p className="text-xs text-fg-subtle mt-0.5">
-            {t("Module privileges configured for your officer ID by institution staff.")}</p>
+            {t("Module privileges configured for your officer ID by institution admin.")}</p>
         </div>
 
         {loading ? (<div className="py-12 flex justify-center items-center">
@@ -236,7 +236,7 @@ export default function OfficerDashboardPage() {
           <p>
             {"• "}{t("Ensure two-factor authentication is kept active under Officer Profile for higher administrative integrity")}{"."}</p>
           <p>
-            {"• "}{t("If you require access to additional school modules, request your staff administrator to update your package permissions matrix")}{"."}</p>
+            {"• "}{t("If you require access to additional school modules, request your admin administrator to update your package permissions matrix")}{"."}</p>
         </div>
       </div>
     </div>);

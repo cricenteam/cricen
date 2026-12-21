@@ -593,8 +593,8 @@ export default function SubscriptionDetailsPage({ params }: any) {
                       <div className="font-semibold text-fg tabular-nums">{pkg?.max_teachers ?? '30'}</div>
                     </div>
                     <div>
-                      <span className="text-fg-subtle text-[10px]">{t("Max Staff")}{":"}</span>
-                      <div className="font-semibold text-fg tabular-nums">{pkg?.max_staff ?? '20'}</div>
+                      <span className="text-fg-subtle text-[10px]">{t("Max Admins")}{":"}</span>
+                      <div className="font-semibold text-fg tabular-nums">{pkg?.max_admins ?? '20'}</div>
                     </div>
                     <div>
                       <span className="text-fg-subtle text-[10px]">{t("Storage MB")}{":"}</span>

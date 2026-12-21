@@ -37,7 +37,7 @@ export function normalizeClassroomLinks(input: any): ClassroomLinkItem[] {
 export async function ensureClassroomForAcademicSubject(
   websiteId: number | string,
   academicSubjectId: number | string,
-  staffId: number | string | null = null
+  adminId: number | string | null = null
 ) {
   const asRes = await queryDb(
     `SELECT was.id, was.website_id, was.subject_id, was.department_id, was.session_id, was.semester_id, was.class_id, was.section_id,
@@ -95,7 +95,7 @@ export async function ensureClassroomForAcademicSubject(
     const ins = await queryDb(
       `INSERT INTO website_classrooms (
          website_id, academic_subject_id, subject_id, department_id, session_id, semester_id, class_id, section_id,
-         name, description, is_active, created_by_staff_id
+         name, description, is_active, created_by_admin_id
        )
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, TRUE, $11)
        RETURNING *`,
@@ -110,7 +110,7 @@ export async function ensureClassroomForAcademicSubject(
         row.section_id || null,
         defaultName,
         'Subject classroom workspace for topics, learning materials, and assignments.',
-        staffId || null,
+        adminId || null,
       ]
     );
     saved = ins.rows[0];
@@ -122,12 +122,12 @@ export async function ensureClassroomForAcademicSubject(
 
 export async function ensureAllAcademicSubjectClassrooms(
   websiteId: number | string,
-  staffId: number | string | null = null
+  adminId: number | string | null = null
 ): Promise<number> {
   const res = await queryDb(
     `INSERT INTO website_classrooms (
        website_id, academic_subject_id, subject_id, department_id, session_id, semester_id, class_id, section_id,
-       name, description, is_active, created_by_staff_id
+       name, description, is_active, created_by_admin_id
      )
      SELECT
        was.website_id,
@@ -158,7 +158,7 @@ export async function ensureAllAcademicSubjectClassrooms(
          WHERE cr.website_id = was.website_id AND cr.academic_subject_id = was.id
        )
      RETURNING id`,
-    [websiteId, staffId || null]
+    [websiteId, adminId || null]
   );
 
   if ((res.rowCount || 0) > 0) {

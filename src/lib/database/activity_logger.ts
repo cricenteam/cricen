@@ -277,7 +277,7 @@ export interface LogActivityParams {
   details?: Record<string, any>;
 }
 
-export async function logActivity({ userId, userType = 'staff', action, details = {} }: LogActivityParams): Promise<void> {
+export async function logActivity({ userId, userType = 'admin', action, details = {} }: LogActivityParams): Promise<void> {
   try {
     await query(
       `INSERT INTO activity_logs (user_id, user_type, action, details)

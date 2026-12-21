@@ -8,6 +8,7 @@ import { getPackageModulesBundle } from 'src/lib/modules/packageModulesService';
 import { invalidateWebsiteCache } from 'src/lib/middleware/websiteResolver';
 import { invalidateSubscriptionModulesCache, invalidateWebsiteModulesCache } from 'src/lib/redis/redisClient';
 import { processSuccessfulPayment } from 'src/lib/paystation/gateway';
+import { buildPackageLimitsSnapshot } from 'src/lib/packages/packageSnapshot';
 import { withTransaction } from 'src/lib/database/db';
 export async function GET(request: any) {
     try {
@@ -179,11 +180,11 @@ export async function POST(request: any) {
         const actorDevId = auth.developer?.id || auth.user?.id || auth.staff?.id || null;
 
         const puRes = await queryDb(`INSERT INTO purchases (
-        creator_id, website_id, package_id, purchase_code, billing_cycle,
+        creator_id, website_id, package_id, purchase_type, purchase_code, billing_cycle,
         currency, base_amount, discount_amount, tax_amount, total_amount,
         status, period_start, period_end, notes
       ) VALUES (
-        $1, $2, $3, $4, $5,
+        $1, $2, $3, 'package', $4, $5,
         $6, $7, 0.00, 0.00, $7,
         'pending', $8, $9, $10
       )
@@ -192,16 +193,28 @@ export async function POST(request: any) {
             currency, calculatedAmount, periodStart, periodEnd, notes
         ]);
         const purchase = puRes.rows[0];
+        await queryDb(
+            `INSERT INTO purchase_items (purchase_id, item_type, package_id, quantity, unit_price, subtotal)
+             VALUES ($1, 'package', $2, 1, $3, $3)`,
+            [purchase.id, packageId, calculatedAmount]
+        ).catch(() => {});
+        const limitsSnapshot = buildPackageLimitsSnapshot(pkg);
         let subscription = null;
         try {
             const subRes = await queryDb(`INSERT INTO subscriptions (
           creator_id, package_id, website_id, purchase_id, status, billing_cycle,
+          package_name_snapshot, price_paid, currency, limits_snapshot,
           current_period_start, current_period_end, cancel_at_period_end
         ) VALUES (
           $1, $2, $3, $4, 'past_due', $5,
-          $6, $7, FALSE
+          $6, $7, $8, $9::jsonb,
+          $10, $11, FALSE
         )
-        RETURNING *`, [creatorId, packageId, websiteIdInput, purchase.id, billingCycle, periodStart, periodEnd]);
+        RETURNING *`, [
+                creatorId, packageId, websiteIdInput, purchase.id, billingCycle,
+                pkg.name || null, calculatedAmount, currency, JSON.stringify(limitsSnapshot),
+                periodStart, periodEnd
+            ]);
             subscription = subRes.rows[0];
         }
         catch (subErr: any) {

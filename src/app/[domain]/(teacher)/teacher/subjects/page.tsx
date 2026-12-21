@@ -3,16 +3,18 @@ import React, { useEffect, useState } from 'react';
 import { FiBook, FiLayers } from 'react-icons/fi';
 import Link from 'next/link';
 import useTranslation from 'next-translate/useTranslation';
+import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 
 const SubjectsPage = () => {
   const { t } = useTranslation('common');
+    const { getApiEndpoint } = useTenantWebsite();
     const [subjects, setSubjects] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const fetchSubjects = async () => {
             try {
-                const res = await fetch('/api/teacher/subjects');
+                const res = await fetch(getApiEndpoint('teacher/subjects'));
                 if (res.ok) {
                     const data = await res.json();
                     setSubjects(data.subjects || data.payload?.subjects || data.paylod?.subjects || []);
@@ -24,7 +26,7 @@ const SubjectsPage = () => {
             }
         };
         fetchSubjects();
-    }, []);
+    }, [getApiEndpoint]);
 
     return (
         <div className="w-full space-y-5">

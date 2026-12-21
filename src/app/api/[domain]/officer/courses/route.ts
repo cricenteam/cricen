@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import pool, { queryDb } from '@/lib/database/db';
-import { verifyCourseStaffAccess } from '@/lib/middleware/course_auth';
+import { verifyCourseAdminAccess } from '@/lib/middleware/course_auth';
 import { invalidateCoursesCache } from '@/lib/redis/redisClient';
 import { getWebsiteMonthlyUsageAndLimits } from '@/lib/database/usageLimiter';
 import {
@@ -47,7 +47,7 @@ function parseOptionalPositiveInt(val: any): number | null {
 
 export async function GET(request: any, context: any) {
   try {
-    const auth = await verifyCourseStaffAccess(request, context, 'view');
+    const auth = await verifyCourseAdminAccess(request, context, 'view');
     if (auth.error) {
       return NextResponse.json({ error: auth.error, code: auth.code }, { status: auth.status || 401 });
     }
@@ -220,7 +220,7 @@ export async function GET(request: any, context: any) {
       transactions: transactionsRes.rows,
     });
   } catch (err: any) {
-    console.error('Staff courses GET error:', err);
+    console.error('Admin courses GET error:', err);
     return NextResponse.json({ error: 'Failed to load course management workspace.' }, { status: 500 });
   }
 }
@@ -228,7 +228,7 @@ export async function GET(request: any, context: any) {
 export async function POST(request: any, context: any) {
   const client = await pool.connect();
   try {
-    const auth = await verifyCourseStaffAccess(request, context, 'create');
+    const auth = await verifyCourseAdminAccess(request, context, 'create');
     if (auth.error) {
       return NextResponse.json({ error: auth.error }, { status: auth.status || 401 });
     }
@@ -421,7 +421,7 @@ export async function POST(request: any, context: any) {
            website_id, title, slug, subject_id, academic_subject_id, class_id, instructor_id,
            description, syllabus, currency_id, currency_code, price, is_free,
            seat_limit, payment_gateway_account_id,
-           audience, level, duration_label, thumbnail_url, is_published, created_by_staff_id
+           audience, level, duration_label, thumbnail_url, is_published, created_by_admin_id
          ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)
          RETURNING *`,
         [
@@ -445,7 +445,7 @@ export async function POST(request: any, context: any) {
           duration_label || null,
           thumbnail_url || null,
           Boolean(is_published),
-          auth.actor?.type === 'staff' && !auth.isCreator ? auth.actor.id : null,
+          auth.actor?.type === 'admin' && !auth.isCreator ? auth.actor.id : null,
         ]
       );
       const course = courseRes.rows[0];
@@ -523,7 +523,7 @@ export async function POST(request: any, context: any) {
     }
 
     if (action === 'collect_payment') {
-      const { course_payment_id, payment_method = 'cash', paid_amount = null, notes = 'Collected by staff' } = body;
+      const { course_payment_id, payment_method = 'cash', paid_amount = null, notes = 'Collected by admin' } = body;
       const payId = Number(course_payment_id);
       if (!Number.isInteger(payId) || payId <= 0) {
         return NextResponse.json({ error: 'Valid Payment ID is required.' }, { status: 400 });
@@ -590,7 +590,7 @@ export async function POST(request: any, context: any) {
     return NextResponse.json({ error: 'Unsupported action.' }, { status: 400 });
   } catch (err: any) {
     await client.query('ROLLBACK').catch(() => {});
-    console.error('Staff courses POST error:', err);
+    console.error('Admin courses POST error:', err);
     return NextResponse.json({ error: err?.message || 'Failed to save course data.' }, { status: 500 });
   } finally {
     client.release();
@@ -600,7 +600,7 @@ export async function POST(request: any, context: any) {
 export async function PUT(request: any, context: any) {
   const client = await pool.connect();
   try {
-    const auth = await verifyCourseStaffAccess(request, context, 'edit');
+    const auth = await verifyCourseAdminAccess(request, context, 'edit');
     if (auth.error) {
       return NextResponse.json({ error: auth.error }, { status: auth.status || 401 });
     }
@@ -897,7 +897,7 @@ export async function PUT(request: any, context: any) {
     return NextResponse.json({ error: 'Unsupported action.' }, { status: 400 });
   } catch (err: any) {
     await client.query('ROLLBACK').catch(() => {});
-    console.error('Staff courses PUT error:', err);
+    console.error('Admin courses PUT error:', err);
     return NextResponse.json({ error: err?.message || 'Failed to update course.' }, { status: 500 });
   } finally {
     client.release();
@@ -906,7 +906,7 @@ export async function PUT(request: any, context: any) {
 
 export async function DELETE(request: any, context: any) {
   try {
-    const auth = await verifyCourseStaffAccess(request, context, 'delete');
+    const auth = await verifyCourseAdminAccess(request, context, 'delete');
     if (auth.error) {
       return NextResponse.json({ error: auth.error }, { status: auth.status || 401 });
     }
@@ -932,7 +932,7 @@ export async function DELETE(request: any, context: any) {
     await invalidateCoursesCache(websiteId);
     return NextResponse.json({ success: true });
   } catch (err: any) {
-    console.error('Staff courses DELETE error:', err);
+    console.error('Admin courses DELETE error:', err);
     return NextResponse.json({ error: 'Failed to delete record.' }, { status: 500 });
   }
 }

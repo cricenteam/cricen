@@ -24,7 +24,7 @@ function AdmissionResultsContent() {
         if (showLoader)
             setLoading(true);
         try {
-            let url = getApiEndpoint ? getApiEndpoint('admissions/results') : `${apiBase}/admissions/results`;
+            let url = getApiEndpoint ? getApiEndpoint('home/admissions/results') : `${apiBase}/home/admissions/results`;
             const queryParams = new URLSearchParams();
             if (searchParam.trim())
                 queryParams.append('query', searchParam.trim() as any);

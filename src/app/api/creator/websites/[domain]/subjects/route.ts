@@ -1,16 +1,16 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { getStaffModuleActionPermissions, verifyStaffModuleAccess } from 'src/lib/middleware/staff';
+import { getAdminModuleActionPermissions, verifyAdminModuleAccess } from 'src/lib/middleware/admin';
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
 
 const SUBJECT_MODULES = ['subjects', 'academic-subject', 'class-routine', 'routine'];
-async function verifyStaffAccess(request: any, context: any, action: any = 'view') {
-    return verifyStaffModuleAccess(request, context, SUBJECT_MODULES, action);
+async function verifyAdminAccess(request: any, context: any, action: any = 'view') {
+    return verifyAdminModuleAccess(request, context, SUBJECT_MODULES, action);
 }
 
 export async function GET(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context, 'view');
+        const auth = await verifyAdminAccess(request, context, 'view');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -37,7 +37,7 @@ export async function GET(request: any, context: any) {
         return NextResponse.json({
             success: true,
             academicConfig,
-            permissions: getStaffModuleActionPermissions(auth, SUBJECT_MODULES),
+            permissions: getAdminModuleActionPermissions(auth, SUBJECT_MODULES),
             subjects: result.rows,
             payload: {
                 subjects: result.rows,
@@ -50,7 +50,7 @@ export async function GET(request: any, context: any) {
 
 export async function POST(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context, 'create');
+        const auth = await verifyAdminAccess(request, context, 'create');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -97,7 +97,7 @@ export async function POST(request: any, context: any) {
 
 export async function PUT(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context, 'edit');
+        const auth = await verifyAdminAccess(request, context, 'edit');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -159,7 +159,7 @@ export async function PUT(request: any, context: any) {
 
 export async function DELETE(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context, 'delete');
+        const auth = await verifyAdminAccess(request, context, 'delete');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }

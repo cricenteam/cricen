@@ -47,7 +47,7 @@ const EventCard = ({ event, href, className = '', onInterestChange }: any) => {
             return;
         setInterestLoading(true);
         try {
-            const res = await axios.post(getApiEndpoint('events'), {
+            const res = await axios.post(getApiEndpoint('home/events'), {
                 event_id: id,
                 action: isInterested ? 'uninterest' : 'interest',
             });

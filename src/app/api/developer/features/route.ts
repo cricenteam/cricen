@@ -75,7 +75,7 @@ export async function POST(request: any) {
         const description = data.description || '';
         const icon = data.icon || 'BiCube';
         const category = data.category || 'General Management';
-        const path = data.path || `/staff-panel/${slug}`;
+        const path = data.path || `/admin-panel/${slug}`;
         const res = await queryDb(`INSERT INTO website_control_modules (name, slug, path, category, description, icon, is_active)
        VALUES ($1, $2, $3, $4, $5, $6, TRUE)
        RETURNING id, name, slug AS key, slug, path, category, description, icon, is_active`, [name, slug, path, category, description, icon]);

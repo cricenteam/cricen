@@ -5,8 +5,10 @@ import { FiCalendar, FiPlus, FiCheck, FiX, FiClock } from 'react-icons/fi';
 import TiptapEditor from 'src/component/helper/TiptapEditor';
 import RichTextDisplay from 'src/component/helper/RichTextDisplay';
 import useTranslation from 'next-translate/useTranslation';
+import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 const LeavesPage = () => {
   const { t } = useTranslation('common');
+    const { getApiEndpoint } = useTenantWebsite();
     const [applications, setApplications] = useState<any>([]);
     const [loading, setLoading] = useState<any>(true);
     const [reloadTrigger, setReloadTrigger] = useState<any>(0);
@@ -19,7 +21,7 @@ const LeavesPage = () => {
     useEffect(() => {
         const fetchLeaves = async () => {
             try {
-                const res = await fetch('/api/teacher/leaves');
+                const res = await fetch(getApiEndpoint('teacher/leaves'));
                 if (res.ok) {
                     const data = await res.json();
                     setApplications(data.paylod.applications || []);
@@ -43,7 +45,7 @@ const LeavesPage = () => {
         }
         setSubmitting(true);
         try {
-            const res = await fetch('/api/teacher/leaves', {
+            const res = await fetch(getApiEndpoint('teacher/leaves'), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ type, start_date: startDate, end_date: endDate, reason })

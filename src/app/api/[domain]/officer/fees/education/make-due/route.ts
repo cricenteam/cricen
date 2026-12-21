@@ -80,7 +80,7 @@ export async function POST(request: any, context: any) {
     if (body.action === 'run_auto_apply') {
       const syncResult = await syncAutoEducationFees(website.id, {
         force: true,
-        actorName: actor?.name || 'Staff Manual Sync',
+        actorName: actor?.name || 'Admin Manual Sync',
       });
       return NextResponse.json({
         success: true,
@@ -154,7 +154,7 @@ export async function POST(request: any, context: any) {
       customAmount: custom_amount,
       fineAmount: fine_amount,
       notes,
-      actorName: actor?.name || 'Staff',
+      actorName: actor?.name || 'Admin',
       overrideScope,
     });
 

@@ -1,6 +1,6 @@
 import { resolveWebsiteFromRequest, hasTenantModuleAllowance } from './websiteResolver';
 import { getCreatorSession } from './creator';
-import { getStaffSession, getStaffModuleActionPermissions, hasStaffModulePermission } from './staff';
+import { getAdminSession, getAdminModuleActionPermissions, hasAdminModulePermission } from './admin';
 import { getOfficerSession, hasOfficerModulePermission } from './officer';
 
 export const RESIDENCE_SECTION_MODULES = [
@@ -22,7 +22,7 @@ export const RESIDENCE_SECTION_MODULES = [
   'residence-report-fees',
 ];
 
-export async function verifyResidenceStaffAccess(request: any, context?: any, action = 'view'): Promise<any> {
+export async function verifyResidenceAdminAccess(request: any, context?: any, action = 'view'): Promise<any> {
   const website = await resolveWebsiteFromRequest(request, context);
   if (!website) {
     return { error: 'Educational institution portal not found.', status: 404, code: 'WEBSITE_NOT_FOUND' };
@@ -61,38 +61,38 @@ export async function verifyResidenceStaffAccess(request: any, context?: any, ac
 
   const normalizedAction = action === 'update' ? 'edit' : action;
 
-  const staffSession = await getStaffSession(request);
-  if (staffSession) {
-    const staffWebsiteId =
-      staffSession?.website_id ||
-      staffSession?.websiteId ||
-      staffSession?.staff?.websiteId ||
-      staffSession?.staff?.website_id;
+  const adminSession = await getAdminSession(request);
+  if (adminSession) {
+    const adminWebsiteId =
+      adminSession?.website_id ||
+      adminSession?.websiteId ||
+      adminSession?.admin?.websiteId ||
+      adminSession?.admin?.website_id;
 
-    if (staffWebsiteId && String(staffWebsiteId) !== String(website.id)) {
+    if (adminWebsiteId && String(adminWebsiteId) !== String(website.id)) {
       return { error: 'Forbidden: Cross-tenant access denied.', status: 403, code: 'FORBIDDEN_CROSS_TENANT' };
     }
 
-    const hasResidencePerm = hasStaffModulePermission(staffSession, RESIDENCE_SECTION_MODULES, normalizedAction);
+    const hasResidencePerm = hasAdminModulePermission(adminSession, RESIDENCE_SECTION_MODULES, normalizedAction);
     if (!hasResidencePerm) {
       return {
         error: `Forbidden: Insufficient privileges to ${normalizedAction} residence/hall records.`,
         status: 403,
         code: 'PERMISSION_DENIED',
         website,
-        staffSession,
+        adminSession,
       };
     }
 
-    const staffUser = staffSession.staff || staffSession.user || staffSession;
+    const adminUser = adminSession.admin || adminSession.user || adminSession;
     return {
       website,
-      staffSession,
-      staff: staffUser,
+      adminSession,
+      admin: adminUser,
       actor: {
-        type: 'staff',
-        id: staffUser.id || staffUser.staff_id || null,
-        name: staffUser.name || staffUser.full_name || 'Staff Member',
+        type: 'admin',
+        id: adminUser.id || adminUser.admin_id || null,
+        name: adminUser.name || adminUser.full_name || 'Admin Member',
       },
       allowed: true,
     };
@@ -128,7 +128,7 @@ export async function verifyResidenceStaffAccess(request: any, context?: any, ac
     return {
       website,
       officerSession,
-      staffSession: null,
+      adminSession: null,
       isHallOfficer: isHallDept,
       actor: {
         type: 'officer',
@@ -139,7 +139,7 @@ export async function verifyResidenceStaffAccess(request: any, context?: any, ac
     };
   }
 
-  return { error: 'Unauthorized: Staff or Hall Officer access required.', status: 401, code: 'UNAUTHORIZED' };
+  return { error: 'Unauthorized: Admin or Hall Officer access required.', status: 401, code: 'UNAUTHORIZED' };
 }
 
 export function getResidenceActionPermissions(auth: any) {
@@ -154,11 +154,11 @@ export function getResidenceActionPermissions(auth: any) {
       canDelete: RESIDENCE_SECTION_MODULES.some((slug) => hasOfficerModulePermission(auth.officerSession, slug, 'delete')),
     };
   }
-  return getStaffModuleActionPermissions(auth, RESIDENCE_SECTION_MODULES);
+  return getAdminModuleActionPermissions(auth, RESIDENCE_SECTION_MODULES);
 }
 
-export function resolveResidenceStaffActorId(auth: any): number | null {
-  if (!auth || auth.isCreator || auth.actor?.type !== 'staff') return null;
-  const candidate = Number(auth.actor?.id || auth.staff?.id || auth.staffSession?.staff_id);
+export function resolveResidenceAdminActorId(auth: any): number | null {
+  if (!auth || auth.isCreator || auth.actor?.type !== 'admin') return null;
+  const candidate = Number(auth.actor?.id || auth.admin?.id || auth.adminSession?.admin_id);
   return Number.isFinite(candidate) && candidate > 0 ? candidate : null;
 }

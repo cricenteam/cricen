@@ -13,7 +13,7 @@ interface CourseChatWorkstationProps {
 
 export default function CourseChatWorkstation({
   portalLabel,
-  apiEndpoint = 'courses/chat',
+  apiEndpoint = 'home/courses/chat',
 }: CourseChatWorkstationProps) {
   const { t } = useTranslation('common');
   const { getApiEndpoint } = useContext<any>(TenantWebsiteContext);
@@ -149,7 +149,7 @@ export default function CourseChatWorkstation({
     switch (type) {
       case 'teacher':
         return 'bg-primary/15 text-primary dark:bg-primary/25 dark:text-primary-light';
-      case 'staff':
+      case 'admin':
         return 'bg-secondary/15 text-secondary-dark dark:bg-secondary/25 dark:text-secondary-light';
       case 'student':
         return 'bg-surface-muted text-fg';

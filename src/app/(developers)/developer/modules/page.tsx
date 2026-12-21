@@ -211,7 +211,7 @@ export default function AdminDatabaseModulesPage() {
               <span className="text-[10px] font-medium uppercase tracking-wider text-fg-subtle block">
                 {t("Total Control Modules")}</span>
               <div className="text-xl font-semibold text-fg tabular-nums">{totalControlCount}</div>
-              <p className="text-[11px] text-fg-subtle">{t("Scanned from [domain]/staff-panel")}{"/*"}</p>
+              <p className="text-[11px] text-fg-subtle">{t("Scanned from [domain]/admin-panel")}{"/*"}</p>
             </div>
 
             <div className="magic-card p-4 space-y-1">

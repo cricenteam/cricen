@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
 import { getTeacherSession } from 'src/lib/middleware/teacher';
+import { getAcademicHeadScope } from 'src/lib/academic/academicHeadScope';
 
 export async function GET(request: any, context: any) {
     try {
@@ -15,7 +16,7 @@ export async function GET(request: any, context: any) {
         }
 
         const teacherId = session.id;
-        const [acadCountRes, periodsCountRes, studentsCountRes, salaryRes] = await Promise.all([
+        const [acadCountRes, periodsCountRes, studentsCountRes, salaryRes, headScope] = await Promise.all([
             queryDb(
                 `SELECT
                    COUNT(*) FILTER (WHERE subject_id IS NOT NULL)::int AS subjects_count,
@@ -71,6 +72,7 @@ export async function GET(request: any, context: any) {
                  WHERE website_id = $1 AND teacher_id = $2 AND payment_status IN ('Paid', 'Partially Paid')`,
                 [website.id, teacherId]
             ).catch(() => ({ rows: [{ salary_received: 0 }] })),
+            getAcademicHeadScope(website.id, teacherId).catch(() => null),
         ]);
 
         const stats = {
@@ -85,8 +87,18 @@ export async function GET(request: any, context: any) {
         return NextResponse.json({
             success: true,
             stats,
-            payload: { stats },
-            paylod: { stats },
+            isAcademicHead: Boolean(headScope?.isAcademicHead),
+            academicHeadScope: headScope,
+            payload: {
+                stats,
+                isAcademicHead: Boolean(headScope?.isAcademicHead),
+                academicHeadScope: headScope,
+            },
+            paylod: {
+                stats,
+                isAcademicHead: Boolean(headScope?.isAcademicHead),
+                academicHeadScope: headScope,
+            },
         });
     } catch (error: any) {
         return NextResponse.json({ success: false, error: error.message || 'Failed to load dashboard stats.' }, { status: 500 });

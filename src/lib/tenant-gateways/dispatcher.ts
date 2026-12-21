@@ -13,7 +13,7 @@ import * as pubaliGateway from './pubali';
 import * as stripeGateway from './stripe';
 import * as paypalGateway from './paypal';
 import * as paddleGateway from './paddle';
-import { notifyStaffAllowed } from '@/lib/notifications/service';
+import { notifyAdminAllowed } from '@/lib/notifications/service';
 import {
   finalizeCourseEnrollmentSettlement,
   dispatchCourseSettlementNotifications,
@@ -301,8 +301,8 @@ export async function initiatePayment({
   );
 
   const txId = txInsert.rows[0].id;
-  const defaultCallback = appendQueryParams(callbackUrl || `${appOrigin}/api/${domain}/pay/callback`, { tx: txId });
-  const defaultCancel = appendQueryParams(cancelUrl || `${appOrigin}/api/${domain}/pay/callback`, {
+  const defaultCallback = appendQueryParams(callbackUrl || `${appOrigin}/api/${domain}/home/pay/callback`, { tx: txId });
+  const defaultCancel = appendQueryParams(cancelUrl || `${appOrigin}/api/${domain}/home/pay/callback`, {
     tx: txId,
     status: 'cancelled',
     csig: signCancelToken(txId),
@@ -1020,13 +1020,13 @@ export async function verifyAndSettleTransaction({
       await dispatchCourseSettlementNotifications(updatedTx.website_id, courseSettlement, request);
     }
 
-    await notifyStaffAllowed({
+    await notifyAdminAllowed({
       websiteId: updatedTx.website_id,
       moduleSlugs: ['transactions', 'course-payments', 'payment-education-paid', 'payment-exam-paid', 'payment-residence-paid', 'fees', 'fee-accounting'],
       type: 'student_payment',
       title: `Payment Settled (${updatedTx.invoice_ref || updatedTx.purpose || 'Fee'})`,
       message: `${updatedTx.payer_name || 'Payer'} completed payment of ${updatedTx.currency || 'BDT'} ${updatedTx.gross_amount || updatedTx.amount || 0} via ${updatedTx.gateway_code}.`,
-      link: '/staff-panel/transactions',
+      link: '/admin-panel/transactions',
       referenceType: 'website_payment_transaction',
       referenceId: updatedTx.id,
     }).catch(() => {});

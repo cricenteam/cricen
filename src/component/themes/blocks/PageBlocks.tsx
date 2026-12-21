@@ -467,7 +467,7 @@ function HeroCampusRenderer({
     useEffect(() => {
         if (!site.isLive || !site.getApiEndpoint || !showLiveStats) return;
         let cancelled = false;
-        fetch(site.getApiEndpoint('stats'))
+        fetch(site.getApiEndpoint('home/stats'))
             .then((r) => (r.ok ? r.json() : null))
             .then((data) => {
                 const payload = data?.payload || data?.paylod;
@@ -966,7 +966,7 @@ function AdmissionCtaRenderer({
     const site = useSafeTenantSite();
     const cardStyleInfo = useThemeCardStyle();
     const boxStyle = resolveTailwindBoxStyle({ bgColor, textColor, borderColor, tailwindClasses });
-    const statusUrl = site.isLive && site.getApiEndpoint ? site.getApiEndpoint('public/admission-status') : '';
+    const statusUrl = site.isLive && site.getApiEndpoint ? site.getApiEndpoint('home/public/admission-status') : '';
     const preseeded = statusUrl ? getSyncedTenantPublicApiCache(statusUrl) : null;
     const [admissionState, setAdmissionState] = useState<any>(() => preseeded);
 
@@ -1388,7 +1388,7 @@ function createDynamicFeedBlock(opts: {
 
 export const DynamicNoticesBlock = createDynamicFeedBlock({
     label: 'Live Notices Feed',
-    endpoint: 'notices?home=true',
+    endpoint: 'home/notices?home=true',
     listKey: 'notices',
     viewAllHref: '/notices',
     viewAllText: 'All Notices',
@@ -1405,7 +1405,7 @@ export const DynamicNoticesBlock = createDynamicFeedBlock({
 
 export const DynamicEventsBlock = createDynamicFeedBlock({
     label: 'Live Events Grid',
-    endpoint: 'events?home=true&limit=6',
+    endpoint: 'home/events?home=true&limit=6',
     listKey: 'events',
     viewAllHref: '/events',
     viewAllText: 'Explore Events',
@@ -1423,7 +1423,7 @@ export const DynamicEventsBlock = createDynamicFeedBlock({
 
 export const DynamicNewsBlock = createDynamicFeedBlock({
     label: 'Live Campus News Grid',
-    endpoint: 'news?home=true',
+    endpoint: 'home/news?home=true',
     listKey: 'news',
     viewAllHref: '/news',
     viewAllText: 'All News',
@@ -1441,7 +1441,7 @@ export const DynamicNewsBlock = createDynamicFeedBlock({
 
 export const DynamicTeachersBlock = createDynamicFeedBlock({
     label: 'Live Faculty Directory Grid',
-    endpoint: 'teachers',
+    endpoint: 'home/teachers',
     listKey: 'teachers',
     viewAllHref: '/teachers',
     viewAllText: 'All Faculty',
@@ -1460,7 +1460,7 @@ export const DynamicTeachersBlock = createDynamicFeedBlock({
 
 export const DynamicAwardsBlock = createDynamicFeedBlock({
     label: 'Live Awards Showcase',
-    endpoint: 'awards',
+    endpoint: 'home/awards',
     listKey: 'awards',
     viewAllHref: '/awards',
     viewAllText: 'View Awards',
@@ -1479,7 +1479,7 @@ export const DynamicAwardsBlock = createDynamicFeedBlock({
 
 export const DynamicClubsBlock = createDynamicFeedBlock({
     label: 'Live Clubs & Societies Grid',
-    endpoint: 'clubs',
+    endpoint: 'home/clubs',
     listKey: 'clubs',
     viewAllHref: '/clubs',
     viewAllText: 'All Clubs',
@@ -1580,7 +1580,7 @@ function DynamicCourseItemCard({ course, site, cardStyleInfo, showPrice = true, 
 
 export const DynamicCoursesBlock = createDynamicFeedBlock({
     label: 'Live Courses Catalog Grid',
-    endpoint: 'courses?scope=public',
+    endpoint: 'home/courses?scope=public',
     listKey: 'courses',
     viewAllHref: '/courses',
     viewAllText: 'All Courses',
@@ -2128,7 +2128,7 @@ function DesktopAppDownloadRenderer({
 
     const buildDownloadHref = () => {
         if (!site.getApiEndpoint) return '#';
-        const base = site.getApiEndpoint('download-exe');
+        const base = site.getApiEndpoint('home/download-exe');
         const params = new URLSearchParams();
         if (customTargetUrl && customTargetUrl.trim()) {
             params.set('url', customTargetUrl.trim());

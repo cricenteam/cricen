@@ -252,7 +252,7 @@ function SubscriptionContent() {
           </div>
           <p className="text-fg-muted text-xs">
             {t(
-              'Review active tier terms, website limits, branding settings, and staff module permissions.'
+              'Review active tier terms, website limits, branding settings, and admin module permissions.'
             )}
           </p>
         </div>
@@ -489,13 +489,13 @@ function SubscriptionContent() {
 
                     <div className="space-y-0.5">
                       <span className="text-[10px] uppercase font-semibold text-fg-subtle block">
-                        {t('Staff Limit')}
+                        {t('Admin Limit')}
                       </span>
                       <div className="text-xs font-semibold text-fg font-mono tabular-nums">
-                        {Number(sub.max_staff ?? 0).toLocaleString()} {t('Max')}
+                        {Number(sub.max_admins ?? 0).toLocaleString()} {t('Max')}
                       </div>
                       <span className="text-[10px] text-fg-muted">
-                        {t('Administrative staff')}
+                        {t('Administrative admin')}
                       </span>
                     </div>
 
@@ -675,7 +675,7 @@ function SubscriptionContent() {
                       </div>
                       <span className="block text-[10px] text-fg-muted mt-1">
                         {pkg.max_students} {t('students ·')} {pkg.max_teachers}{' '}
-                        {t('teachers ·')} {pkg.max_staff} {t('staff')}
+                        {t('teachers ·')} {pkg.max_admins} {t('admin')}
                       </span>
                     </button>
                   );
@@ -762,7 +762,7 @@ function SubscriptionContent() {
             </h2>
             <p className="text-[11px] text-fg-muted">
               {t(
-                'Configure branding and manage staff module permissions for websites in your subscription.'
+                'Configure branding and manage admin module permissions for websites in your subscription.'
               )}
             </p>
           </div>
@@ -813,10 +813,10 @@ function SubscriptionContent() {
                       {t('Website Settings')}
                     </button>
                     <Link
-                      href={`/creator/${creatorId}/workspace/${w.subdomain || w.slug}?tab=staffs`}
+                      href={`/creator/${creatorId}/workspace/${w.subdomain || w.slug}?tab=admins`}
                       className="magic-btn-secondary px-2.5 py-1 text-xs"
                     >
-                      {t('Staff & Permissions')}
+                      {t('Admin & Permissions')}
                     </Link>
                     <a
                       href={`/sites/${cleanSub}`}

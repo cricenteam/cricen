@@ -135,7 +135,7 @@ export function generateSubscriptionReceiptHTML(payment: any = {}, creator: any 
   const maxWebsites = escapeHtml(packageInfo.max_websites ?? payment.max_websites ?? 1);
   const maxTeachers = escapeHtml(packageInfo.max_teachers ?? payment.max_teachers ?? 'Standard');
   const maxStudents = escapeHtml(packageInfo.max_students ?? payment.max_students ?? 'Standard');
-  const maxStaff = escapeHtml(packageInfo.max_staff ?? payment.max_staff ?? 'Standard');
+  const maxAdmins = escapeHtml(packageInfo.max_admins ?? payment.max_admins ?? 'Standard');
   const maxStorage = escapeHtml(packageInfo.max_storage_mb ?? payment.max_storage_mb ?? 5120);
 
   const creatorName = escapeHtml(creator.name || payment.creator_name || 'Valued Platform Creator');
@@ -591,7 +591,7 @@ export function generateSubscriptionReceiptHTML(payment: any = {}, creator: any 
                 <span class="quota-badge"><strong>${maxWebsites}</strong> Website(s) Allowed</span>
                 <span class="quota-badge"><strong>${maxTeachers}</strong> Teachers</span>
                 <span class="quota-badge"><strong>${maxStudents}</strong> Students</span>
-                <span class="quota-badge"><strong>${maxStaff}</strong> Staff</span>
+                <span class="quota-badge"><strong>${maxAdmins}</strong> Staff</span>
                 <span class="quota-badge"><strong>${maxStorage} MB</strong> Storage</span>
               </div>
             </td>

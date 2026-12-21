@@ -1,14 +1,14 @@
 import { NextResponse } from 'next/server';
 import { resolveWebsiteFromRequest, getCreatorSession } from '@/lib/middleware/creator';
-import { getStaffSession } from '@/lib/middleware/staff';
+import { getAdminSession } from '@/lib/middleware/admin';
 import { getOfficerSession } from '@/lib/middleware/officer';
 import { checkGatewayTransactionStatus } from '@/lib/tenant-gateways/dispatcher';
 
 export const dynamic = 'force-dynamic';
 
-function sanitizeTxForCaller(tx: any, isStaffOrAdmin: boolean) {
+function sanitizeTxForCaller(tx: any, isAdminOrAdmin: boolean) {
   if (!tx) return null;
-  if (isStaffOrAdmin) return tx;
+  if (isAdminOrAdmin) return tx;
   return {
     id: tx.id,
     website_id: tx.website_id,
@@ -32,18 +32,18 @@ async function handleCheck(request: any, context: any, bodyParams: Record<string
     return NextResponse.json({ success: false, error: 'Institution not found.' }, { status: 404 });
   }
 
-  const [staff, officer, creator] = await Promise.all([
-    getStaffSession(request).catch(() => null),
+  const [admin, officer, creator] = await Promise.all([
+    getAdminSession(request).catch(() => null),
     getOfficerSession(request).catch(() => null),
     getCreatorSession(request).catch(() => null),
   ]);
-  const isStaffOrAdmin = Boolean(staff || officer || creator);
+  const isAdminOrAdmin = Boolean(admin || officer || creator);
 
   const { searchParams } = new URL(request.url);
   const txId = bodyParams.txId ?? bodyParams.tx ?? searchParams.get('txId') ?? searchParams.get('tx');
   const invoiceRef = bodyParams.invoiceRef ?? bodyParams.invoice_ref ?? searchParams.get('invoiceRef') ?? searchParams.get('invoice_ref');
   const liveRaw = bodyParams.live ?? searchParams.get('live');
-  const live = isStaffOrAdmin && (liveRaw === true || liveRaw === 'true' || liveRaw === '1');
+  const live = isAdminOrAdmin && (liveRaw === true || liveRaw === 'true' || liveRaw === '1');
 
   if (!txId && !invoiceRef) {
     return NextResponse.json({ success: false, error: 'txId or invoiceRef is required.' }, { status: 400 });
@@ -61,14 +61,14 @@ async function handleCheck(request: any, context: any, bodyParams: Record<string
   }
 
   const safeLive = data.liveCheck
-    ? isStaffOrAdmin
+    ? isAdminOrAdmin
       ? data.liveCheck
       : { success: data.liveCheck.success, status: data.liveCheck.status }
     : null;
 
   return NextResponse.json({
     success: true,
-    transaction: sanitizeTxForCaller(data.transaction, isStaffOrAdmin),
+    transaction: sanitizeTxForCaller(data.transaction, isAdminOrAdmin),
     liveCheck: safeLive,
   });
 }

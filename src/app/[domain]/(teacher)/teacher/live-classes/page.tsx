@@ -151,7 +151,7 @@ export default function TeacherLiveClassesPage() {
           <div>
             <p className="font-semibold">{t("Institutional Zoom Account Not Configured")}</p>
             <p className="mt-0.5 text-fg-muted">
-              {t("Please ask institution staff to configure and verify Zoom credentials under Staff Panel → Settings → Zoom Integration before scheduling meetings.")}</p>
+              {t("Please ask institution admin to configure and verify Zoom credentials under Admin Panel → Settings → Zoom Integration before scheduling meetings.")}</p>
           </div>
         </div>
       )}

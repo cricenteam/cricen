@@ -1,5 +1,6 @@
 import { queryDb } from './db';
 import { ensureRedisReady, isRedisConnected } from '../redis/redisClient';
+export { consumeWebsiteCreditOrQuota } from './creditLedger';
 
 export function getCurrentYearMonth(date: Date | string | number = new Date()): string {
   const d = date instanceof Date ? date : new Date(date);
@@ -20,8 +21,12 @@ export interface WebsiteUsageLimits {
   monthlySms: number;
   mailCount: number;
   smsCount: number;
+  addonMailBalance: number;
+  addonSmsBalance: number;
   mailRemaining: number;
   smsRemaining: number;
+  totalMailRemaining: number;
+  totalSmsRemaining: number;
   canSendMail: boolean;
   canSendSms: boolean;
 }
@@ -40,8 +45,12 @@ export async function getWebsiteMonthlyUsageAndLimits(websiteId: string | number
       monthlySms: 200,
       mailCount: 0,
       smsCount: 0,
+      addonMailBalance: 0,
+      addonSmsBalance: 0,
       mailRemaining: 1000,
       smsRemaining: 200,
+      totalMailRemaining: 1000,
+      totalSmsRemaining: 200,
       canSendMail: true,
       canSendSms: true,
     };
@@ -56,69 +65,69 @@ export async function getWebsiteMonthlyUsageAndLimits(websiteId: string | number
   let isPaymentGatewayAllowed = true;
   let maxCourses = 0;
   let packageName = 'Standard Academy';
+  let addonSmsBalance = 0;
+  let addonMailBalance = 0;
 
   try {
     const pkgRes = await queryDb(
-      `SELECT p.id AS package_id, p.name AS package_name,
+      `SELECT p.id AS package_id,
+              COALESCE(NULLIF(s.package_name_snapshot, ''), p.name) AS package_name,
+              s.limits_snapshot,
               p.is_sms_allowed, p.monthly_sms_limit, p.monthly_mail_limit,
               p.is_course_allowed, p.max_courses,
               COALESCE(p.is_payment_gateway_allowed, TRUE) AS is_payment_gateway_allowed
        FROM websites w
-       LEFT JOIN subscriptions s ON s.website_id = w.id AND s.status = 'active'
+       LEFT JOIN subscriptions s
+         ON (s.id = w.subscription_id OR s.website_id = w.id OR (s.creator_id = w.creator_id AND s.website_id IS NULL))
+         AND LOWER(COALESCE(s.status, '')) IN ('active', 'trailing', 'completed')
        LEFT JOIN packages p ON p.id = s.package_id
        WHERE w.id = $1
-       ORDER BY s.id DESC
+       ORDER BY (CASE WHEN s.website_id = w.id THEN 0 WHEN s.id = w.subscription_id THEN 1 ELSE 2 END) ASC, s.id DESC
        LIMIT 1`,
       [websiteId]
     );
 
-    let pkgRow = pkgRes.rows[0]?.package_id ? pkgRes.rows[0] : null;
-    if (!pkgRow) {
-      const creatorSubRes = await queryDb(
-        `SELECT p.id AS package_id, p.name AS package_name,
-                p.is_sms_allowed, p.monthly_sms_limit, p.monthly_mail_limit,
-                p.is_course_allowed, p.max_courses,
-                COALESCE(p.is_payment_gateway_allowed, TRUE) AS is_payment_gateway_allowed
-         FROM websites w
-         JOIN subscriptions s ON s.creator_id = w.creator_id AND s.status = 'active'
-         JOIN packages p ON p.id = s.package_id
-         WHERE w.id = $1
-         ORDER BY s.id DESC
-         LIMIT 1`,
-        [websiteId]
-      );
-      if (creatorSubRes.rows[0]?.package_id) {
-        pkgRow = creatorSubRes.rows[0];
-      }
+    const quotaRes = await queryDb(
+      `SELECT sms_credits_total, email_credits_total,
+              COALESCE(addon_sms_balance, 0) AS addon_sms_balance,
+              COALESCE(addon_mail_balance, 0) AS addon_mail_balance
+       FROM website_usage_quotas
+       WHERE website_id = $1
+       LIMIT 1`,
+      [websiteId]
+    ).catch(() => ({ rows: [] as any[] }));
+
+    if (quotaRes.rows[0]) {
+      addonSmsBalance = Math.max(0, parseInt(String(quotaRes.rows[0].addon_sms_balance ?? 0), 10) || 0);
+      addonMailBalance = Math.max(0, parseInt(String(quotaRes.rows[0].addon_mail_balance ?? 0), 10) || 0);
     }
 
+    const pkgRow = pkgRes.rows[0]?.package_id || pkgRes.rows[0]?.limits_snapshot ? pkgRes.rows[0] : null;
     if (pkgRow) {
+      const snap = pkgRow.limits_snapshot && typeof pkgRow.limits_snapshot === 'object' ? pkgRow.limits_snapshot : {};
       packageName = pkgRow.package_name || packageName;
-      isSmsAllowed = pkgRow.is_sms_allowed !== false;
-      monthlySms = pkgRow.monthly_sms_limit !== null && pkgRow.monthly_sms_limit !== undefined
-        ? Math.max(0, parseInt(pkgRow.monthly_sms_limit, 10) || 0)
+      isSmsAllowed = snap.is_sms_allowed !== undefined ? Boolean(snap.is_sms_allowed) : pkgRow.is_sms_allowed !== false;
+      const snapSms = snap.monthly_sms_limit ?? pkgRow.monthly_sms_limit;
+      const snapMail = snap.monthly_mail_limit ?? pkgRow.monthly_mail_limit;
+      monthlySms = snapSms !== null && snapSms !== undefined
+        ? Math.max(0, parseInt(String(snapSms), 10) || 0)
         : 200;
-      monthlyMail = pkgRow.monthly_mail_limit !== null && pkgRow.monthly_mail_limit !== undefined
-        ? Math.max(0, parseInt(pkgRow.monthly_mail_limit, 10) || 0)
+      monthlyMail = snapMail !== null && snapMail !== undefined
+        ? Math.max(0, parseInt(String(snapMail), 10) || 0)
         : 1000;
-      isCourseAllowed = Boolean(pkgRow.is_course_allowed);
+      isCourseAllowed = snap.is_course_allowed !== undefined ? Boolean(snap.is_course_allowed) : Boolean(pkgRow.is_course_allowed);
       isPaymentGatewayAllowed = pkgRow.is_payment_gateway_allowed !== false;
-      maxCourses = Math.max(0, parseInt(pkgRow.max_courses, 10) || 0);
-    } else {
-      const quotaRes = await queryDb(
-        `SELECT sms_credits_total, email_credits_total FROM website_usage_quotas WHERE website_id = $1 LIMIT 1`,
-        [websiteId]
-      ).catch(() => ({ rows: [] as any[] }));
-      if (quotaRes.rows.length > 0) {
-        const qSms = parseInt(quotaRes.rows[0].sms_credits_total, 10);
-        const qMail = parseInt(quotaRes.rows[0].email_credits_total, 10);
-        if (Number.isFinite(qSms) && qSms >= 0) {
-          monthlySms = qSms;
-          isSmsAllowed = qSms > 0;
-        }
-        if (Number.isFinite(qMail) && qMail > 0) {
-          monthlyMail = qMail;
-        }
+      const snapCourses = snap.max_courses ?? pkgRow.max_courses;
+      maxCourses = Math.max(0, parseInt(String(snapCourses ?? 0), 10) || 0);
+    } else if (quotaRes.rows.length > 0) {
+      const qSms = parseInt(String(quotaRes.rows[0].sms_credits_total ?? 0), 10);
+      const qMail = parseInt(String(quotaRes.rows[0].email_credits_total ?? 0), 10);
+      if (Number.isFinite(qSms) && qSms >= 0) {
+        monthlySms = qSms;
+        isSmsAllowed = qSms > 0;
+      }
+      if (Number.isFinite(qMail) && qMail > 0) {
+        monthlyMail = qMail;
       }
     }
   } catch (err: any) {
@@ -172,6 +181,10 @@ export async function getWebsiteMonthlyUsageAndLimits(websiteId: string | number
 
   const finalMail = mailCount || 0;
   const finalSms = smsCount || 0;
+  const mailRemaining = Math.max(0, monthlyMail - finalMail);
+  const smsRemaining = isSmsAllowed ? Math.max(0, monthlySms - finalSms) : 0;
+  const totalMailRemaining = mailRemaining + addonMailBalance;
+  const totalSmsRemaining = smsRemaining + addonSmsBalance;
 
   return {
     websiteId,
@@ -185,10 +198,14 @@ export async function getWebsiteMonthlyUsageAndLimits(websiteId: string | number
     monthlySms,
     mailCount: finalMail,
     smsCount: finalSms,
-    mailRemaining: Math.max(0, monthlyMail - finalMail),
-    smsRemaining: isSmsAllowed ? Math.max(0, monthlySms - finalSms) : 0,
-    canSendMail: monthlyMail > 0 && finalMail < monthlyMail,
-    canSendSms: isSmsAllowed && monthlySms > 0 && finalSms < monthlySms,
+    addonMailBalance,
+    addonSmsBalance,
+    mailRemaining,
+    smsRemaining,
+    totalMailRemaining,
+    totalSmsRemaining,
+    canSendMail: totalMailRemaining > 0,
+    canSendSms: (isSmsAllowed && smsRemaining > 0) || addonSmsBalance > 0,
   };
 }
 
@@ -200,14 +217,15 @@ export async function checkMailQuota(websiteId: string | number | null, count: n
   const limits = await getWebsiteMonthlyUsageAndLimits(websiteId);
   const requested = Math.max(1, parseInt(String(count), 10) || 1);
 
-  if (limits.monthlyMail <= 0 || limits.mailCount + requested > limits.monthlyMail) {
+  if (limits.totalMailRemaining < requested) {
     const err: any = new Error(
-      `Monthly email quota exceeded (${limits.mailCount}/${limits.monthlyMail} emails used). Please upgrade your subscription package to send more emails.`
+      `Monthly email quota exceeded (${limits.mailCount}/${limits.monthlyMail} monthly used, ${limits.addonMailBalance} add-on credits remaining). Please upgrade your subscription or purchase an email add-on pack.`
     );
     err.isQuotaExceeded = true;
     err.type = 'mail';
     err.used = limits.mailCount;
     err.limit = limits.monthlyMail;
+    err.addonBalance = limits.addonMailBalance;
     throw err;
   }
 
@@ -216,7 +234,9 @@ export async function checkMailQuota(websiteId: string | number | null, count: n
     yearMonth: limits.yearMonth,
     mailCount: limits.mailCount,
     monthlyMail: limits.monthlyMail,
-    mailRemaining: Math.max(0, limits.monthlyMail - limits.mailCount),
+    addonMailBalance: limits.addonMailBalance,
+    mailRemaining: limits.mailRemaining,
+    totalMailRemaining: limits.totalMailRemaining,
   };
 }
 
@@ -228,9 +248,9 @@ export async function checkSmsQuota(websiteId: string | number | null, count: nu
   const limits = await getWebsiteMonthlyUsageAndLimits(websiteId);
   const requested = Math.max(1, parseInt(String(count), 10) || 1);
 
-  if (!limits.isSmsAllowed || limits.monthlySms <= 0) {
+  if ((!limits.isSmsAllowed || limits.monthlySms <= 0) && limits.addonSmsBalance <= 0) {
     const err: any = new Error(
-      `SMS sending is not enabled on the current "${limits.packageName}" package. Upgrade package to unlock SMS dispatch.`
+      `SMS sending is not enabled on the current "${limits.packageName}" package. Upgrade package or purchase an SMS add-on pack to unlock SMS dispatch.`
     );
     err.isQuotaExceeded = true;
     err.smsNotAllowed = true;
@@ -240,14 +260,15 @@ export async function checkSmsQuota(websiteId: string | number | null, count: nu
     throw err;
   }
 
-  if (limits.smsCount + requested > limits.monthlySms) {
+  if (limits.totalSmsRemaining < requested) {
     const err: any = new Error(
-      `Monthly SMS quota exceeded (${limits.smsCount}/${limits.monthlySms} SMS used). Please upgrade your subscription package to send more messages.`
+      `Monthly SMS quota exceeded (${limits.smsCount}/${limits.monthlySms} monthly used, ${limits.addonSmsBalance} add-on credits remaining). Please upgrade your package or purchase an SMS add-on pack.`
     );
     err.isQuotaExceeded = true;
     err.type = 'sms';
     err.used = limits.smsCount;
     err.limit = limits.monthlySms;
+    err.addonBalance = limits.addonSmsBalance;
     throw err;
   }
 
@@ -256,7 +277,9 @@ export async function checkSmsQuota(websiteId: string | number | null, count: nu
     yearMonth: limits.yearMonth,
     smsCount: limits.smsCount,
     monthlySms: limits.monthlySms,
-    smsRemaining: Math.max(0, limits.monthlySms - limits.smsCount),
+    addonSmsBalance: limits.addonSmsBalance,
+    smsRemaining: limits.smsRemaining,
+    totalSmsRemaining: limits.totalSmsRemaining,
   };
 }
 
@@ -268,17 +291,17 @@ export interface WebsiteHeadcountLimits {
   packageName: string;
   maxStudents: number;
   maxTeachers: number;
-  maxStaff: number;
+  maxAdmins: number;
   maxOfficers: number;
   totalStudents: number;
   exitedStudents: number;
   activeStudents: number;
   activeTeachers: number;
-  activeStaff: number;
+  activeAdmins: number;
   activeOfficers: number;
   studentsRemaining: number;
   teachersRemaining: number;
-  staffRemaining: number;
+  adminRemaining: number;
   officersRemaining: number;
 }
 
@@ -291,17 +314,17 @@ export async function getWebsiteHeadcountUsageAndLimits(
       packageName: 'Platform Default',
       maxStudents: 500,
       maxTeachers: 30,
-      maxStaff: 20,
+      maxAdmins: 20,
       maxOfficers: 10,
       totalStudents: 0,
       exitedStudents: 0,
       activeStudents: 0,
       activeTeachers: 0,
-      activeStaff: 0,
+      activeAdmins: 0,
       activeOfficers: 0,
       studentsRemaining: 500,
       teachersRemaining: 30,
-      staffRemaining: 20,
+      adminRemaining: 20,
       officersRemaining: 10,
     };
   }
@@ -309,13 +332,13 @@ export async function getWebsiteHeadcountUsageAndLimits(
   let packageName = 'Standard Academy';
   let maxStudents = 500;
   let maxTeachers = 30;
-  let maxStaff = 20;
+  let maxAdmins = 20;
   let maxOfficers = 10;
 
   try {
     const pkgRes = await queryDb(
       `SELECT p.id AS package_id, p.name AS package_name,
-              p.max_students, p.max_teachers, p.max_staff, COALESCE(p.max_officers, 10) AS max_officers
+              p.max_students, p.max_teachers, p.max_admins, COALESCE(p.max_officers, 10) AS max_officers
        FROM websites w
        LEFT JOIN subscriptions s ON (s.id = w.subscription_id OR s.website_id = w.id OR (s.creator_id = w.creator_id AND s.website_id IS NULL))
          AND LOWER(COALESCE(s.status, '')) IN ('active', 'trailing')
@@ -335,22 +358,22 @@ export async function getWebsiteHeadcountUsageAndLimits(
       if (pkgRow.max_teachers !== null && pkgRow.max_teachers !== undefined) {
         maxTeachers = Math.max(0, parseInt(String(pkgRow.max_teachers), 10) || 0);
       }
-      if (pkgRow.max_staff !== null && pkgRow.max_staff !== undefined) {
-        maxStaff = Math.max(0, parseInt(String(pkgRow.max_staff), 10) || 0);
+      if (pkgRow.max_admins !== null && pkgRow.max_admins !== undefined) {
+        maxAdmins = Math.max(0, parseInt(String(pkgRow.max_admins), 10) || 0);
       }
       if (pkgRow.max_officers !== null && pkgRow.max_officers !== undefined) {
         maxOfficers = Math.max(0, parseInt(String(pkgRow.max_officers), 10) || 0);
       }
     } else {
       const qRes = await queryDb(
-        `SELECT max_students, max_teachers, max_staff, max_officers FROM website_usage_quotas WHERE website_id = $1 LIMIT 1`,
+        `SELECT max_students, max_teachers, max_admins, max_officers FROM website_usage_quotas WHERE website_id = $1 LIMIT 1`,
         [websiteId]
       ).catch(() => ({ rows: [] as any[] }));
       if (qRes.rows.length > 0) {
         const q = qRes.rows[0];
         if (q.max_students !== null && q.max_students !== undefined) maxStudents = Math.max(0, parseInt(String(q.max_students), 10) || 0);
         if (q.max_teachers !== null && q.max_teachers !== undefined) maxTeachers = Math.max(0, parseInt(String(q.max_teachers), 10) || 0);
-        if (q.max_staff !== null && q.max_staff !== undefined) maxStaff = Math.max(0, parseInt(String(q.max_staff), 10) || 0);
+        if (q.max_admins !== null && q.max_admins !== undefined) maxAdmins = Math.max(0, parseInt(String(q.max_admins), 10) || 0);
         if (q.max_officers !== null && q.max_officers !== undefined) maxOfficers = Math.max(0, parseInt(String(q.max_officers), 10) || 0);
       }
     }
@@ -379,7 +402,7 @@ export async function getWebsiteHeadcountUsageAndLimits(
       [websiteId]
     ).catch(() => ({ rows: [{ total_students: 0, exited_students: 0, active_students: 0 }] })),
     queryDb(`SELECT COUNT(*)::int AS cnt FROM website_teachers WHERE website_id = $1`, [websiteId]).catch(() => ({ rows: [{ cnt: 0 }] })),
-    queryDb(`SELECT COUNT(*)::int AS cnt FROM website_staffs WHERE website_id = $1`, [websiteId]).catch(() => ({ rows: [{ cnt: 0 }] })),
+    queryDb(`SELECT COUNT(*)::int AS cnt FROM website_admins WHERE website_id = $1`, [websiteId]).catch(() => ({ rows: [{ cnt: 0 }] })),
     queryDb(`SELECT COUNT(*)::int AS cnt FROM website_officers WHERE website_id = $1`, [websiteId]).catch(() => ({ rows: [{ cnt: 0 }] })),
   ]);
 
@@ -387,7 +410,7 @@ export async function getWebsiteHeadcountUsageAndLimits(
   const exitedStudents = Number(stuRes.rows[0]?.exited_students || 0);
   const activeStudents = Math.max(0, Number(stuRes.rows[0]?.active_students ?? (totalStudents - exitedStudents)));
   const activeTeachers = Number(teaRes.rows[0]?.cnt || 0);
-  const activeStaff = Number(staRes.rows[0]?.cnt || 0);
+  const activeAdmins = Number(staRes.rows[0]?.cnt || 0);
   const activeOfficers = Number(offRes.rows[0]?.cnt || 0);
 
   return {
@@ -395,17 +418,17 @@ export async function getWebsiteHeadcountUsageAndLimits(
     packageName,
     maxStudents,
     maxTeachers,
-    maxStaff,
+    maxAdmins,
     maxOfficers,
     totalStudents,
     exitedStudents,
     activeStudents,
     activeTeachers,
-    activeStaff,
+    activeAdmins,
     activeOfficers,
     studentsRemaining: Math.max(0, maxStudents - activeStudents),
     teachersRemaining: Math.max(0, maxTeachers - activeTeachers),
-    staffRemaining: Math.max(0, maxStaff - activeStaff),
+    adminRemaining: Math.max(0, maxAdmins - activeAdmins),
     officersRemaining: Math.max(0, maxOfficers - activeOfficers),
   };
 }
@@ -442,11 +465,11 @@ export async function checkTeacherQuota(websiteId: string | number | null, addin
   return limits;
 }
 
-export async function checkStaffQuota(websiteId: string | number | null, addingCount = 1) {
+export async function checkAdminQuota(websiteId: string | number | null, addingCount = 1) {
   const limits = await getWebsiteHeadcountUsageAndLimits(websiteId);
   const adding = Math.max(1, parseInt(String(addingCount), 10) || 1);
-  if (limits.activeStaff + adding > limits.maxStaff) {
-    throw buildHeadcountError('Staff', limits.activeStaff, limits.maxStaff, adding, limits.packageName);
+  if (limits.activeAdmins + adding > limits.maxAdmins) {
+    throw buildHeadcountError('Admin', limits.activeAdmins, limits.maxAdmins, adding, limits.packageName);
   }
   return limits;
 }

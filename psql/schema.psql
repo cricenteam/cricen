@@ -198,7 +198,7 @@ CREATE TABLE IF NOT EXISTS packages (
     discount_percentage DECIMAL(5, 2) DEFAULT 0.00 CHECK (discount_percentage >= 0.00 AND discount_percentage <= 100.00),
     max_students INT DEFAULT 500,
     max_teachers INT DEFAULT 30,
-    max_staff INT DEFAULT 20,
+    max_admins INT DEFAULT 20,
     max_officers INT DEFAULT 10,
     max_storage_mb BIGINT DEFAULT 5120,
     is_sms_allowed BOOLEAN NOT NULL DEFAULT TRUE,
@@ -209,7 +209,7 @@ CREATE TABLE IF NOT EXISTS packages (
     is_payment_gateway_allowed BOOLEAN NOT NULL DEFAULT TRUE,
     is_available_student_panel BOOLEAN DEFAULT TRUE,
     is_available_teacher_panel BOOLEAN DEFAULT TRUE,
-    is_available_staff_panel BOOLEAN DEFAULT TRUE,
+    is_available_admin_panel BOOLEAN DEFAULT TRUE,
     is_available_officer_panel BOOLEAN DEFAULT TRUE,
     is_available_applicant_panel BOOLEAN DEFAULT TRUE,
     is_available_learner_panel BOOLEAN DEFAULT TRUE,
@@ -250,7 +250,7 @@ CREATE OR REPLACE TRIGGER update_package_features_updated_at
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ----------------------------------------------------------------------------
--- 9C. WEBSITE CONTROL MODULES TABLE (Administrative Staff Panel & Portal Workstations)
+-- 9C. WEBSITE CONTROL MODULES TABLE (Administrative Admin Panel & Portal Workstations)
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS website_control_modules (
     id BIGSERIAL PRIMARY KEY,
@@ -270,7 +270,7 @@ CREATE OR REPLACE TRIGGER update_website_control_modules_updated_at
     BEFORE UPDATE ON website_control_modules
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
--- 10B. PACKAGE CONTROL MODULES TABLE (Connects Package with Staff Workstation Control Modules)
+-- 10B. PACKAGE CONTROL MODULES TABLE (Connects Package with Admin Workstation Control Modules)
 CREATE TABLE IF NOT EXISTS package_control_modules (
     id BIGSERIAL PRIMARY KEY,
     package_id BIGINT NOT NULL REFERENCES packages(id) ON DELETE CASCADE,
@@ -595,6 +595,7 @@ CREATE TABLE IF NOT EXISTS currencies (
     name VARCHAR(100) NOT NULL,
     symbol VARCHAR(10) NOT NULL DEFAULT '',
     is_default BOOLEAN NOT NULL DEFAULT FALSE,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
@@ -617,12 +618,35 @@ CREATE TABLE IF NOT EXISTS promos (
 CREATE UNIQUE INDEX IF NOT EXISTS idx_promos_code_upper ON promos (UPPER(code));
 CREATE INDEX IF NOT EXISTS idx_promos_public_active ON promos(is_public, is_active);
 
+CREATE TABLE IF NOT EXISTS addon_packages (
+    id BIGSERIAL PRIMARY KEY,
+    name VARCHAR(150) NOT NULL,
+    slug VARCHAR(120) UNIQUE NOT NULL,
+    addon_type VARCHAR(30) NOT NULL CHECK (addon_type IN ('sms', 'mail', 'storage_mb', 'students')),
+    quantity INT NOT NULL CHECK (quantity > 0),
+    bdt_price NUMERIC(12, 2) NOT NULL DEFAULT 0.00 CHECK (bdt_price >= 0.00),
+    usd_price NUMERIC(12, 2) NOT NULL DEFAULT 0.00 CHECK (usd_price >= 0.00),
+    eur_price NUMERIC(12, 2) NOT NULL DEFAULT 0.00 CHECK (eur_price >= 0.00),
+    gbp_price NUMERIC(12, 2) NOT NULL DEFAULT 0.00 CHECK (gbp_price >= 0.00),
+    aud_price NUMERIC(12, 2) NOT NULL DEFAULT 0.00 CHECK (aud_price >= 0.00),
+    cad_price NUMERIC(12, 2) NOT NULL DEFAULT 0.00 CHECK (cad_price >= 0.00),
+    validity_days INT DEFAULT 30 CHECK (validity_days IS NULL OR validity_days > 0),
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_addon_packages_type_active ON addon_packages(addon_type, is_active);
+CREATE OR REPLACE TRIGGER update_addon_packages_updated_at
+    BEFORE UPDATE ON addon_packages
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
 CREATE TABLE IF NOT EXISTS purchases (
     id BIGSERIAL PRIMARY KEY,
     creator_id BIGINT NOT NULL REFERENCES creators(id) ON DELETE CASCADE,
     website_id BIGINT REFERENCES websites(id) ON DELETE CASCADE,
     package_id BIGINT REFERENCES packages(id) ON DELETE SET NULL,
     promo_id BIGINT REFERENCES promos(id) ON DELETE SET NULL,
+    purchase_type VARCHAR(30) NOT NULL DEFAULT 'package' CHECK (purchase_type IN ('package', 'addon', 'bundle')),
     purchase_code VARCHAR(100) UNIQUE NOT NULL,
     billing_cycle VARCHAR(50) NOT NULL DEFAULT 'monthly' CHECK (billing_cycle IN ('monthly', 'yearly', 'lifetime', 'trial', 'custom')),
     currency VARCHAR(10) NOT NULL DEFAULT 'BDT',
@@ -644,6 +668,21 @@ CREATE INDEX IF NOT EXISTS idx_purchases_website ON purchases(website_id);
 CREATE OR REPLACE TRIGGER update_purchases_updated_at
     BEFORE UPDATE ON purchases
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE TABLE IF NOT EXISTS purchase_items (
+    id BIGSERIAL PRIMARY KEY,
+    purchase_id BIGINT NOT NULL REFERENCES purchases(id) ON DELETE CASCADE,
+    item_type VARCHAR(20) NOT NULL CHECK (item_type IN ('package', 'addon')),
+    package_id BIGINT REFERENCES packages(id) ON DELETE SET NULL,
+    addon_package_id BIGINT REFERENCES addon_packages(id) ON DELETE SET NULL,
+    quantity INT NOT NULL DEFAULT 1 CHECK (quantity > 0),
+    unit_price NUMERIC(12, 2) NOT NULL DEFAULT 0.00 CHECK (unit_price >= 0.00),
+    subtotal NUMERIC(12, 2) NOT NULL DEFAULT 0.00 CHECK (subtotal >= 0.00),
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_purchase_items_purchase ON purchase_items(purchase_id);
+CREATE INDEX IF NOT EXISTS idx_purchase_items_pkg ON purchase_items(package_id);
+CREATE INDEX IF NOT EXISTS idx_purchase_items_addon ON purchase_items(addon_package_id);
 
 -- ----------------------------------------------------------------------------
 -- 16. PAYMENTS TABLE (Financial Transactions for SaaS Subscriptions)
@@ -747,6 +786,10 @@ CREATE TABLE IF NOT EXISTS subscriptions (
     package_id BIGINT NOT NULL REFERENCES packages(id) ON DELETE CASCADE,
     payment_id BIGINT REFERENCES payments(id) ON DELETE SET NULL,
     purchase_id BIGINT REFERENCES purchases(id) ON DELETE CASCADE,
+    package_name_snapshot VARCHAR(100),
+    price_paid NUMERIC(12, 2) NOT NULL DEFAULT 0.00,
+    currency VARCHAR(10) NOT NULL DEFAULT 'BDT',
+    limits_snapshot JSONB NOT NULL DEFAULT '{}'::jsonb,
     status VARCHAR(50) NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'inactive', 'suspended', 'trailing', 'past_due', 'cancelled', 'expired')),
     billing_cycle VARCHAR(50) NOT NULL DEFAULT 'monthly' CHECK (billing_cycle IN ('monthly', 'yearly', 'lifetime', 'trial', 'custom')),
     is_trial BOOLEAN NOT NULL DEFAULT FALSE,
@@ -766,6 +809,25 @@ CREATE INDEX IF NOT EXISTS idx_subscriptions_status ON subscriptions(status);
 CREATE OR REPLACE TRIGGER update_subscriptions_updated_at
     BEFORE UPDATE ON subscriptions
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- ----------------------------------------------------------------------------
+-- 16.2B. WEBSITE CREDIT LEDGER (Add-on Credit Grants & Consumption Audit)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_credit_ledger (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    metric VARCHAR(20) NOT NULL CHECK (metric IN ('sms', 'mail')),
+    delta INT NOT NULL,
+    reason VARCHAR(40) NOT NULL CHECK (reason IN ('addon_purchase', 'sms_sent', 'mail_sent', 'refund', 'manual_adjustment', 'expired')),
+    purchase_id BIGINT REFERENCES purchases(id) ON DELETE SET NULL,
+    payment_id BIGINT REFERENCES payments(id) ON DELETE SET NULL,
+    reference_id VARCHAR(120),
+    expires_at TIMESTAMPTZ,
+    notes TEXT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_website_credit_ledger_lookup ON website_credit_ledger(website_id, metric, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_website_credit_ledger_purchase ON website_credit_ledger(purchase_id);
 
 -- ----------------------------------------------------------------------------
 -- 16.3. PACKAGE TRIALS TABLE (One-Time Per Creator Free Trial Tracking)
@@ -1530,7 +1592,7 @@ CREATE INDEX IF NOT EXISTS idx_expense_transactions_date ON expense_transactions
 
 -- ----------------------------------------------------------------------------
 -- SECTION: ROLE-SCOPED PANEL NOTIFICATIONS
--- (developer_notifications, creator_notifications, staff_notifications)
+-- (developer_notifications, creator_notifications, admin_notifications)
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS developer_notifications (
     id BIGSERIAL PRIMARY KEY,
@@ -1576,10 +1638,10 @@ CREATE OR REPLACE TRIGGER update_creator_notifications_updated_at
     BEFORE UPDATE ON creator_notifications
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
-CREATE TABLE IF NOT EXISTS staff_notifications (
+CREATE TABLE IF NOT EXISTS admin_notifications (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
-    staff_id BIGINT,
+    admin_id BIGINT,
     module_slug VARCHAR(120) NOT NULL,
     type VARCHAR(80) NOT NULL DEFAULT 'general',
     title VARCHAR(255) NOT NULL,
@@ -1593,10 +1655,10 @@ CREATE TABLE IF NOT EXISTS staff_notifications (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-CREATE INDEX IF NOT EXISTS idx_staff_notifications_web_staff_read ON staff_notifications(website_id, staff_id, is_read, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_staff_notifications_module ON staff_notifications(website_id, module_slug);
-CREATE OR REPLACE TRIGGER update_staff_notifications_updated_at
-    BEFORE UPDATE ON staff_notifications
+CREATE INDEX IF NOT EXISTS idx_admin_notifications_web_admin_read ON admin_notifications(website_id, admin_id, is_read, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_admin_notifications_module ON admin_notifications(website_id, module_slug);
+CREATE OR REPLACE TRIGGER update_admin_notifications_updated_at
+    BEFORE UPDATE ON admin_notifications
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ----------------------------------------------------------------------------
@@ -1764,8 +1826,8 @@ INSERT INTO website_control_modules (name, slug, path, category, description, ic
 VALUES (
     'System & Architecture',
     'system',
-    '/staff-panel/system',
-    'Staff & System Settings',
+    '/admin-panel/system',
+    'Admin & System Settings',
     'Institutional profile, domain routing, academic hierarchy presets, appearance, and direct portals',
     'BiServer',
     TRUE,
@@ -1788,12 +1850,12 @@ ON CONFLICT (package_id, control_module_id) DO NOTHING;
 
 INSERT INTO website_control_modules (name, slug, path, category, description, icon, is_active, display_order)
 VALUES
-    ('SMS Balance', 'sms-balance', '/staff-panel/sms-balance', 'Communications & Gateways', 'Monitor monthly SMS quota usage, delivery logs, and recipient analytics', 'BiMessageDetail', TRUE, 205),
-    ('Mail Balance', 'mail-balance', '/staff-panel/mail-balance', 'Communications & Gateways', 'Track transactional and institutional email dispatches and quota usage', 'BiEnvelope', TRUE, 206),
-    ('Transactions & Accounts', 'transactions', '/staff-panel/transactions', 'Fees & Accounting', 'Inspect payment gateway settlements, merchant accounts, and fee transactions', 'BiTransfer', TRUE, 207),
-    ('Graduated Students', 'graduated-students', '/staff-panel/graduated-students', 'Student Management', 'Mark graduated students, manage post-graduation login time limits, and sync alumni profiles', 'BiSolidGraduation', TRUE, 208),
-    ('Transferred Students', 'student-transferred', '/staff-panel/student-transferred', 'Student Management', 'Record transferred students, manage login allowance duration, and verify TC eligibility', 'BiTransfer', TRUE, 209),
-    ('Rusticated Students', 'student-rusticated', '/staff-panel/student-rusticated', 'Student Management', 'Record rusticated students and manage post-rustication portal login allowance duration', 'BiShieldX', TRUE, 210)
+    ('SMS Balance', 'sms-balance', '/admin-panel/sms-balance', 'Communications & Gateways', 'Monitor monthly SMS quota usage, delivery logs, and recipient analytics', 'BiMessageDetail', TRUE, 205),
+    ('Mail Balance', 'mail-balance', '/admin-panel/mail-balance', 'Communications & Gateways', 'Track transactional and institutional email dispatches and quota usage', 'BiEnvelope', TRUE, 206),
+    ('Transactions & Accounts', 'transactions', '/admin-panel/transactions', 'Fees & Accounting', 'Inspect payment gateway settlements, merchant accounts, and fee transactions', 'BiTransfer', TRUE, 207),
+    ('Graduated Students', 'graduated-students', '/admin-panel/graduated-students', 'Student Management', 'Mark graduated students, manage post-graduation login time limits, and sync alumni profiles', 'BiSolidGraduation', TRUE, 208),
+    ('Transferred Students', 'student-transferred', '/admin-panel/student-transferred', 'Student Management', 'Record transferred students, manage login allowance duration, and verify TC eligibility', 'BiTransfer', TRUE, 209),
+    ('Rusticated Students', 'student-rusticated', '/admin-panel/student-rusticated', 'Student Management', 'Record rusticated students and manage post-rustication portal login allowance duration', 'BiShieldX', TRUE, 210)
 ON CONFLICT (slug) DO UPDATE SET
     name = EXCLUDED.name,
     path = EXCLUDED.path,

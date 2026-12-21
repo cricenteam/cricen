@@ -20,7 +20,7 @@ export default function VerifyTCPage() {
         setResult(null);
         setSearched(true);
         try {
-            const endpoint = getApiEndpoint(`public/verify/tc?q=${encodeURIComponent(queryStr.trim())}`);
+            const endpoint = getApiEndpoint(`home/public/verify/tc?q=${encodeURIComponent(queryStr.trim())}`);
             const res = await fetch(endpoint);
             const data = await res.json();
             if (res.ok && data.success) {

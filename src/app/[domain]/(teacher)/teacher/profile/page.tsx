@@ -6,6 +6,7 @@ import axios from 'axios';
 import TiptapEditor from 'src/component/helper/TiptapEditor';
 import RichTextDisplay from 'src/component/helper/RichTextDisplay';
 import useTranslation from 'next-translate/useTranslation';
+import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 const GENDERS = ['Male', 'Female', 'Other'];
 const ExperienceForm = ({ initial = {}, onSave, onCancel, loading }: any) => {
@@ -67,6 +68,7 @@ const ExperienceForm = ({ initial = {}, onSave, onCancel, loading }: any) => {
 };
 const ProfilePage = () => {
   const { t } = useTranslation('common');
+    const { getApiEndpoint } = useTenantWebsite();
     const [profile, setProfile] = useState<any>(null);
     const [loading, setLoading] = useState<any>(true);
     const [isEditing, setIsEditing] = useState<any>(false);
@@ -90,7 +92,7 @@ const ProfilePage = () => {
     const [expFormLoading, setExpFormLoading] = useState<any>(false);
     const fetchProfile = async () => {
         try {
-            const res = await fetch('/api/teacher/me');
+            const res = await fetch(getApiEndpoint('teacher/me'));
             if (res.ok) {
                 const data = await res.json();
                 const teacher = data.paylod.teacher;
@@ -121,7 +123,7 @@ const ProfilePage = () => {
     useEffect(() => { fetchProfile(); }, []);
     const fetchQualifications = async (teacherId: any) => {
         try {
-            const res = await fetch(`/api/teacher/qualifications?teacher_id=${teacherId}`);
+            const res = await fetch(getApiEndpoint(`teacher/qualifications?teacher_id=${teacherId}`));
             if (res.ok) {
                 const data = await res.json();
                 setQualifications(data.paylod.qualifications || []);
@@ -143,7 +145,7 @@ const ProfilePage = () => {
         reader.onloadend = async () => {
             const toastId = toast.loading('Uploading picture...');
             try {
-                const res = await axios.put('/api/teacher/me', { image: reader.result });
+                const res = await axios.put(getApiEndpoint('teacher/me'), { image: reader.result });
                 toast.dismiss(toastId);
                 toast.success('Profile picture updated!');
                 setProfile(res.data.paylod.teacher);
@@ -159,7 +161,7 @@ const ProfilePage = () => {
         e.preventDefault();
         setSavingProfile(true);
         try {
-            const res = await axios.put('/api/teacher/me', profileData);
+            const res = await axios.put(getApiEndpoint('teacher/me'), profileData);
             toast.success('Profile updated successfully.');
             setProfile(res.data.paylod.teacher);
             setIsEditing(false);
@@ -183,7 +185,7 @@ const ProfilePage = () => {
         }
         setSavingPassword(true);
         try {
-            await axios.put('/api/teacher/me', {
+            await axios.put(getApiEndpoint('teacher/me'), {
                 current_password: passwordForm.current_password,
                 new_password: passwordForm.new_password
             });
@@ -200,7 +202,7 @@ const ProfilePage = () => {
     const handleToggle2FA = async (newValue: any) => {
         setToggling2FA(true);
         try {
-            const res = await axios.put('/api/teacher/me', { is_two_factor_enabled: newValue });
+            const res = await axios.put(getApiEndpoint('teacher/me'), { is_two_factor_enabled: newValue });
             setIsTwoFactorEnabled(newValue);
             setProfile(res.data.paylod.teacher);
             toast.success(newValue ? '2FA Enabled!' : '2FA Disabled!');
@@ -221,12 +223,12 @@ const ProfilePage = () => {
         setQualFormLoading(true);
         try {
             if (editQualId) {
-                await axios.put(`/api/teacher/qualifications/${editQualId}`, qualFormData);
+                await axios.put(getApiEndpoint(`teacher/qualifications/${editQualId}`), qualFormData);
                 toast.success('Qualification updated.');
                 setEditQualId(null);
             }
             else {
-                await axios.post('/api/teacher/qualifications', { teacher_id: profile.id, ...qualFormData });
+                await axios.post(getApiEndpoint('teacher/qualifications'), { teacher_id: profile.id, ...qualFormData });
                 toast.success('Qualification added.');
             }
             setQualFormData({ degree: '', institution: '', passing_year: '', result: '' });
@@ -244,7 +246,7 @@ const ProfilePage = () => {
         if (!true)
             return;
         try {
-            await axios.delete(`/api/teacher/qualifications/${id}`);
+            await axios.delete(getApiEndpoint(`teacher/qualifications/${id}`));
             toast.success('Qualification removed.');
             fetchQualifications(profile.id);
         }
@@ -256,12 +258,12 @@ const ProfilePage = () => {
         setExpFormLoading(true);
         try {
             if (formData.id) {
-                const res = await axios.put('/api/teacher/experiences', formData);
+                const res = await axios.put(getApiEndpoint('teacher/experiences'), formData);
                 setExperiences((prev: any) => prev.map((e: any) => e.id === formData.id ? res.data.paylod.experience : e));
                 toast.success('Experience updated.');
             }
             else {
-                const res = await axios.post('/api/teacher/experiences', formData);
+                const res = await axios.post(getApiEndpoint('teacher/experiences'), formData);
                 setExperiences((prev: any) => [res.data.paylod.experience, ...prev]);
                 toast.success('Experience added.');
             }
@@ -279,7 +281,7 @@ const ProfilePage = () => {
         if (!true)
             return;
         try {
-            await axios.delete(`/api/teacher/experiences?id=${id}`);
+            await axios.delete(getApiEndpoint(`teacher/experiences?id=${id}`));
             setExperiences((prev: any) => prev.filter((e: any) => e.id !== id));
             toast.success('Experience removed.');
         }

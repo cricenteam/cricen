@@ -883,8 +883,8 @@ export default function WebsiteDetailsPage({ params }: any) {
                     <span className="text-sm font-semibold text-fg">{pkg.max_teachers ?? 30}</span>
                   </div>
                   <div className="p-3 rounded bg-bg-subtle bg-surface-hover border border-border">
-                    <span className="text-fg-subtle text-[10px] block">{t("Max Staff")}</span>
-                    <span className="text-sm font-semibold text-fg">{pkg.max_staff ?? 20}</span>
+                    <span className="text-fg-subtle text-[10px] block">{t("Max Admins")}</span>
+                    <span className="text-sm font-semibold text-fg">{pkg.max_admins ?? 20}</span>
                   </div>
                   <div className="p-3 rounded bg-bg-subtle bg-surface-hover border border-border">
                     <span className="text-fg-subtle text-[10px] block">{t("Storage Quota")}</span>

@@ -4,7 +4,7 @@ import {
   assertAllowedPaystationCurrency,
   getPaystationConfig,
   initiatePaystationPayment,
-  resolveAuthoritativePackagePricing,
+  resolveAuthoritativeCheckoutPricing,
   upsertUnpaidPackageOrder,
 } from 'src/lib/paystation/gateway';
 import { getCreatorSession } from 'src/lib/middleware/creator';
@@ -40,9 +40,10 @@ export async function POST(request: any) {
 
     const body = await request.json();
     const {
-      packageId,
+      packageId: rawPackageId = null,
+      addonItems: rawAddonItems = [],
       subscriptionId = null,
-      websiteId = null,
+      websiteId: rawWebsiteId = null,
       billingCycle = 'monthly',
       currency: requestedCurrency,
       promoCode,
@@ -53,40 +54,97 @@ export async function POST(request: any) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
-    if (!packageId) {
-      return NextResponse.json({ error: 'packageId is required' }, { status: 400 });
+    const packageId = rawPackageId ? Number(rawPackageId) : null;
+    const websiteId = rawWebsiteId ? Number(rawWebsiteId) : null;
+    const normalizedAddonReq: { addonPackageId: number; quantity: number }[] = Array.isArray(rawAddonItems)
+      ? rawAddonItems
+          .map((it: any) => ({
+            addonPackageId: Number(it?.addonPackageId ?? it?.id ?? 0),
+            quantity: Math.max(1, parseInt(String(it?.quantity ?? 1), 10) || 1),
+          }))
+          .filter((it: any) => Number.isFinite(it.addonPackageId) && it.addonPackageId > 0)
+      : [];
+
+    if (!packageId && normalizedAddonReq.length === 0) {
+      return NextResponse.json({ error: 'packageId or addonItems is required' }, { status: 400 });
     }
 
     const psConfig = getPaystationConfig();
 
-    const pkgRes = await queryDb(`SELECT * FROM packages WHERE id = $1 AND is_active = TRUE`, [packageId]);
-    if (pkgRes.rows.length === 0) {
-      return NextResponse.json({ error: 'Selected package not found or inactive.' }, { status: 404 });
-    }
-    const pkg = pkgRes.rows[0];
-    const trialPkg = isTrialPackage(pkg);
-
-    if (trialPkg) {
-      if (subscriptionId) {
-        return NextResponse.json(
-          {
-            success: false,
-            code: 'TRIAL_UPGRADE_ONLY',
-            error: 'Free trial packages cannot be renewed or selected when upgrading an existing plan.',
-          },
-          { status: 403 }
-        );
+    if (websiteId) {
+      const siteCheck = await queryDb(
+        `SELECT id FROM websites WHERE id = $1 AND creator_id = $2 LIMIT 1`,
+        [websiteId, creatorId]
+      );
+      if (siteCheck.rows.length === 0) {
+        return NextResponse.json({ error: 'Selected website was not found on your creator account.' }, { status: 404 });
       }
-      const trialState = await getCreatorTrialState(creatorId);
-      if (!trialState.isEligibleForTrial) {
-        return NextResponse.json(
-          {
-            success: false,
-            code: 'TRIAL_ALREADY_USED',
-            error: 'Your one-time free trial has already been used. Please upgrade to a paid plan.',
-          },
-          { status: 403 }
-        );
+    } else if (!packageId && normalizedAddonReq.length > 0) {
+      return NextResponse.json({ error: 'websiteId is required when purchasing standalone add-ons.' }, { status: 400 });
+    }
+
+    let pkg: any = null;
+    let trialPkg = false;
+    if (packageId) {
+      const pkgRes = await queryDb(`SELECT * FROM packages WHERE id = $1 AND is_active = TRUE`, [packageId]);
+      if (pkgRes.rows.length === 0) {
+        return NextResponse.json({ error: 'Selected package not found or inactive.' }, { status: 404 });
+      }
+      pkg = pkgRes.rows[0];
+      trialPkg = isTrialPackage(pkg);
+
+      if (trialPkg) {
+        if (normalizedAddonReq.length > 0) {
+          return NextResponse.json(
+            {
+              success: false,
+              error: 'Free trial packages cannot be bundled with paid add-ons.',
+            },
+            { status: 400 }
+          );
+        }
+        if (subscriptionId) {
+          return NextResponse.json(
+            {
+              success: false,
+              code: 'TRIAL_UPGRADE_ONLY',
+              error: 'Free trial packages cannot be renewed or selected when upgrading an existing plan.',
+            },
+            { status: 403 }
+          );
+        }
+        const trialState = await getCreatorTrialState(creatorId);
+        if (!trialState.isEligibleForTrial) {
+          return NextResponse.json(
+            {
+              success: false,
+              code: 'TRIAL_ALREADY_USED',
+              error: 'Your one-time free trial has already been used. Please upgrade to a paid plan.',
+            },
+            { status: 403 }
+          );
+        }
+      }
+    }
+
+    const addonSelections: { addon: any; quantity: number }[] = [];
+    if (normalizedAddonReq.length > 0) {
+      const ids = Array.from(new Set(normalizedAddonReq.map((x) => x.addonPackageId)));
+      const addonRes = await queryDb(
+        `SELECT * FROM addon_packages WHERE id = ANY($1::bigint[]) AND is_active = TRUE`,
+        [ids]
+      );
+      const addonMap = new Map<number, any>();
+      for (const r of addonRes.rows || []) addonMap.set(Number(r.id), r);
+      for (const reqItem of normalizedAddonReq) {
+        const found = addonMap.get(reqItem.addonPackageId);
+        if (!found) {
+          return NextResponse.json(
+            { error: `Add-on pack #${reqItem.addonPackageId} is unavailable or inactive.` },
+            { status: 404 }
+          );
+        }
+        addonSelections.push({ addon: found, quantity: reqItem.quantity });
       }
     }
 
@@ -107,8 +165,9 @@ export async function POST(request: any) {
     const { currency: finalCurrency } = trialPkg
       ? { currency: 'BDT' }
       : await assertAllowedPaystationCurrency(requestedCurrency || 'BDT');
-    const rawPricing = resolveAuthoritativePackagePricing({
+    const rawPricing = resolveAuthoritativeCheckoutPricing({
       pkg,
+      addons: addonSelections,
       currency: finalCurrency,
       billingCycle: normalizedCycle,
       promo: null,
@@ -166,7 +225,7 @@ export async function POST(request: any) {
     }
 
     const totalAmount = Math.max(0, Number((baseAmount - discountAmount).toFixed(2)));
-    if ((totalAmount === 0 || trialPkg) && !createOnly) {
+    if ((totalAmount === 0 || trialPkg) && packageId && addonSelections.length === 0 && !createOnly) {
       const activated = await activateZeroBalancePackageOrder({
         creatorId,
         packageId: Number(packageId),
@@ -208,11 +267,42 @@ export async function POST(request: any) {
       );
     }
 
+    const checkoutItems: any[] = [];
+    if (packageId && pkg) {
+      checkoutItems.push({
+        itemType: 'package',
+        packageId,
+        addonPackageId: null,
+        quantity: 1,
+        unitPrice: rawPricing.packageBase,
+        subtotal: rawPricing.packageBase,
+      });
+    }
+    for (const aItem of rawPricing.addonItems) {
+      checkoutItems.push({
+        itemType: 'addon',
+        packageId: null,
+        addonPackageId: aItem.addonPackageId,
+        quantity: aItem.quantity,
+        unitPrice: aItem.unitPrice,
+        subtotal: aItem.subtotal,
+      });
+    }
+    const addonSummary = addonSelections.map((a) => `${a.quantity}x ${a.addon.name}`).join(', ');
+    const orderTitle =
+      rawPricing.purchaseType === 'bundle'
+        ? `Bundle: ${pkg?.name} + ${addonSummary}`
+        : rawPricing.purchaseType === 'addon'
+          ? `Add-Ons: ${addonSummary}`
+          : `Checkout order for ${pkg?.name} (${normalizedCycle})`;
+
     const { purchase, payment } = await upsertUnpaidPackageOrder({
       creatorId,
-      packageId: Number(packageId),
+      packageId: packageId || null,
       subscriptionId: subscriptionId ? Number(subscriptionId) : null,
       websiteId: websiteId ? Number(websiteId) : null,
+      purchaseType: rawPricing.purchaseType,
+      items: checkoutItems,
       billingCycle: normalizedCycle,
       currency: finalCurrency,
       baseAmount,
@@ -222,7 +312,7 @@ export async function POST(request: any) {
       paymentMethod: totalAmount === 0 ? 'free' : 'paystation',
       payerEmail: creator.email || null,
       payerPhone: creator.phone || null,
-      notes: `Checkout order for ${pkg.name} (${normalizedCycle})`,
+      notes: orderTitle,
     });
 
     if (createOnly) {
@@ -245,14 +335,14 @@ export async function POST(request: any) {
       paymentId: payment.id,
       purchaseId: purchase.id,
       creatorId,
-      packageId: Number(packageId),
+      packageId: packageId || null,
       amount: totalAmount,
       currency: finalCurrency,
       customerName: creator.name,
       customerEmail: creator.email,
       customerPhone: creator.phone,
       customerAddress: creator.address,
-      productName: `${pkg.name} (${normalizedCycle}) Plan`,
+      productName: orderTitle,
       request,
     });
 

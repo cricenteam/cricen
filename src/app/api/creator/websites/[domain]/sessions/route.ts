@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { getStaffModuleActionPermissions, verifyStaffModuleAccess } from 'src/lib/middleware/staff';
+import { getAdminModuleActionPermissions, verifyAdminModuleAccess } from 'src/lib/middleware/admin';
 import { verifyAcademicDimensionEnabled } from 'src/lib/modules/academicConfig';
 import { invalidateAcademicHeadsCache } from 'src/lib/redis/redisClient';
 const SESSION_MODULES = ['academic-year', 'routine', 'class-setup'];
 const VALID_SESSION_STATUSES = ['active', 'inactive', 'archived', 'upcoming'];
-async function verifyStaffAccess(request: any, context: any, action: any = 'view') {
-    const auth = await verifyStaffModuleAccess(request, context, SESSION_MODULES, action);
+async function verifyAdminAccess(request: any, context: any, action: any = 'view') {
+    const auth = await verifyAdminModuleAccess(request, context, SESSION_MODULES, action);
     if (auth.error)
         return auth;
     const dim = await verifyAcademicDimensionEnabled(auth.website, 'session');
@@ -17,7 +17,7 @@ async function verifyStaffAccess(request: any, context: any, action: any = 'view
 }
 export async function GET(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context, 'view');
+        const auth = await verifyAdminAccess(request, context, 'view');
         if (auth.error)
             return NextResponse.json({ success: false, error: auth.error, locked: Boolean(auth.locked) }, { status: auth.status });
         const { searchParams } = new URL(request.url);
@@ -39,7 +39,7 @@ export async function GET(request: any, context: any) {
             success: true,
             locked: Boolean(auth.academicDim?.locked),
             academicConfig: auth.academicDim?.config || null,
-            permissions: getStaffModuleActionPermissions(auth, SESSION_MODULES),
+            permissions: getAdminModuleActionPermissions(auth, SESSION_MODULES),
             sessions: result.rows,
             payload: { sessions: result.rows }
         });
@@ -51,7 +51,7 @@ export async function GET(request: any, context: any) {
 }
 export async function POST(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context, 'create');
+        const auth = await verifyAdminAccess(request, context, 'create');
         if (auth.error)
             return NextResponse.json({ success: false, error: auth.error, locked: Boolean(auth.locked) }, { status: auth.status });
         const body = await request.json().catch(() => ({}));
@@ -86,7 +86,7 @@ export async function POST(request: any, context: any) {
 }
 export async function PUT(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context, 'edit');
+        const auth = await verifyAdminAccess(request, context, 'edit');
         if (auth.error)
             return NextResponse.json({ success: false, error: auth.error, locked: Boolean(auth.locked) }, { status: auth.status });
         const body = await request.json().catch(() => ({}));
@@ -126,7 +126,7 @@ export async function PUT(request: any, context: any) {
 }
 export async function DELETE(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context, 'delete');
+        const auth = await verifyAdminAccess(request, context, 'delete');
         if (auth.error)
             return NextResponse.json({ success: false, error: auth.error, locked: Boolean(auth.locked) }, { status: auth.status });
         const { searchParams } = new URL(request.url);

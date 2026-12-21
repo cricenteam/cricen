@@ -50,17 +50,17 @@ import {
     FiX,
 } from 'react-icons/fi';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
-import staffNavDataDefault, { staffNavData as staffNavDataNamed } from './staffNavData';
+import adminNavDataDefault, { adminNavData as adminNavDataNamed } from './adminNavData';
 import {
-    extractSlugFromStaffPath,
+    extractSlugFromAdminPath,
     getAcademicDimensionLockInfo,
-    getStaffModuleAccessLevel,
+    getAdminModuleAccessLevel,
     hasSlugOrPathInWebsite,
-    isStaffAuthorizedForNavItem,
-    normalizeStaffPath,
+    isAdminAuthorizedForNavItem,
+    normalizeAdminPath,
     PATH_ALIAS_SLUGS,
 } from 'src/lib/modules/moduleMappings';
-const staffNavData = staffNavDataDefault || staffNavDataNamed || [];
+const adminNavData = adminNavDataDefault || adminNavDataNamed || [];
 
 const TOP_SECTION_ICONS: Record<string, any> = {
     Class: FiBookOpen,
@@ -154,31 +154,31 @@ const normalizePath = (p: any) => {
     const clean = p.split('?')[0].split('#')[0].replace(/\/+$/, '');
     return clean || '/';
 };
-const getStaffUrl = (rawPath: any) => {
+const getAdminUrl = (rawPath: any) => {
     if (!rawPath)
         return '#';
     const clean = rawPath.startsWith('/') ? rawPath : `/${rawPath}`;
-    if (clean === '/' || clean === '/staff-panel')
-        return '/staff-panel';
-    return clean.startsWith('/staff-panel') ? clean : `/staff-panel${clean}`;
+    if (clean === '/' || clean === '/admin-panel')
+        return '/admin-panel';
+    return clean.startsWith('/admin-panel') ? clean : `/admin-panel${clean}`;
 };
 const checkIsActive = (itemPath: any, currentPathname: any) => {
     if (!itemPath)
         return false;
-    const target = normalizePath(getStaffUrl(itemPath));
+    const target = normalizePath(getAdminUrl(itemPath));
     const current = normalizePath(currentPathname);
     if (current === target)
         return true;
-    if (target !== '/staff-panel' && current.startsWith(`${target}/`)) {
+    if (target !== '/admin-panel' && current.startsWith(`${target}/`)) {
         return true;
     }
-    if (target === '/staff-panel/board-members' &&
-        (current === '/staff-panel/institutional-board-members' ||
-            current.startsWith('/staff-panel/institutional-board-members/'))) {
+    if (target === '/admin-panel/board-members' &&
+        (current === '/admin-panel/institutional-board-members' ||
+            current.startsWith('/admin-panel/institutional-board-members/'))) {
         return true;
     }
-    if (target === '/staff-panel/institutional-board-members' &&
-        (current === '/staff-panel/board-members' || current.startsWith('/staff-panel/board-members/'))) {
+    if (target === '/admin-panel/institutional-board-members' &&
+        (current === '/admin-panel/board-members' || current.startsWith('/admin-panel/board-members/'))) {
         return true;
     }
     return false;
@@ -232,7 +232,7 @@ const SubCollapsibleGroup = ({ group, pathname, onCloseMobile, forceOpenState = 
                 if (child.children && Array.isArray(child.children)) {
                     return (<SubCollapsibleGroup key={child.title || idx} group={child} pathname={pathname} onCloseMobile={onCloseMobile} forceOpenState={forceOpenState} parentIcon={GroupIcon}/>);
                 }
-                const target = getStaffUrl(child.path);
+                const target = getAdminUrl(child.path);
                 const isActive = checkIsActive(child.path, pathname);
                 const ChildIcon = getSidebarItemIcon(child, GroupIcon);
                 const label = t(child.displayTitle || child.title);
@@ -261,7 +261,7 @@ const NavModuleAccordion = ({ module, pathname, onCloseMobile, forceOpenState = 
     const isOpen = userToggled !== null ? userToggled : (forceOpenState !== null ? forceOpenState : isInitiallyActive);
     const ModuleIcon = getSidebarItemIcon(module, FiFolder);
     if (module.path && (!module.children || module.children.length === 0)) {
-        const target = getStaffUrl(module.path);
+        const target = getAdminUrl(module.path);
         const isActive = checkIsActive(module.path, pathname);
         const label = t(module.displayTitle || module.title);
         return (<Link href={target} onClick={onCloseMobile} className={`flex items-center justify-between gap-2 w-full px-2.5 py-1.5 rounded text-xs transition-colors cursor-pointer ${isActive
@@ -290,7 +290,7 @@ const NavModuleAccordion = ({ module, pathname, onCloseMobile, forceOpenState = 
                 if (item.children && Array.isArray(item.children)) {
                     return (<SubCollapsibleGroup key={item.title || idx} group={item} pathname={pathname} onCloseMobile={onCloseMobile} forceOpenState={forceOpenState} parentIcon={ModuleIcon}/>);
                 }
-                const target = getStaffUrl(item.path);
+                const target = getAdminUrl(item.path);
                 const isActive = checkIsActive(item.path, pathname);
                 const ItemIcon = getSidebarItemIcon(item, ModuleIcon);
                 const label = t(item.displayTitle || item.title);
@@ -307,12 +307,12 @@ const NavModuleAccordion = ({ module, pathname, onCloseMobile, forceOpenState = 
         </div>)}
     </div>);
 };
-const Sidebar = ({ allowedModules = null, allowedPaths = null, isDevAdmin = false, staffPermissions = null }: any) => {
+const Sidebar = ({ allowedModules = null, allowedPaths = null, isDevAdmin = false, adminPermissions = null }: any) => {
     const { t } = useTranslation('common');
     const pathname = usePathname();
     const router = useRouter();
     const context = useContext<any>(TenantWebsiteContext) || {};
-    const { adminSidebar, setAdminSidebar, staffSidebar, setStaffSidebar, tenantUrl, website } = context;
+    const { adminSidebar, setAdminSidebar, tenantUrl, website } = context;
     const [filterQuery, setFilterQuery] = useState<any>('');
     const [globalExpandState, setGlobalExpandState] = useState<any>(null);
     const [activeSearchIdx, setActiveSearchIdx] = useState<number>(0);
@@ -321,15 +321,13 @@ const Sidebar = ({ allowedModules = null, allowedPaths = null, isDevAdmin = fals
     const closeMobile = useCallback(() => {
         if (typeof setAdminSidebar === 'function')
             setAdminSidebar(false);
-        if (typeof setStaffSidebar === 'function')
-            setStaffSidebar(false);
-    }, [setAdminSidebar, setStaffSidebar]);
+    }, [setAdminSidebar]);
     const focusSearchInput = useCallback(() => {
         if (typeof window !== 'undefined' && window.innerWidth < 768) {
             if (typeof setAdminSidebar === 'function')
                 setAdminSidebar(true);
-            if (typeof setStaffSidebar === 'function')
-                setStaffSidebar(true);
+            if (typeof setAdminSidebar === 'function')
+                setAdminSidebar(true);
         }
         if (scrollContainerRef.current) {
             scrollContainerRef.current.scrollTo({ top: 0, behavior: 'smooth' });
@@ -338,7 +336,7 @@ const Sidebar = ({ allowedModules = null, allowedPaths = null, isDevAdmin = fals
             searchInputRef.current?.focus();
             searchInputRef.current?.select();
         });
-    }, [setAdminSidebar, setStaffSidebar]);
+    }, [setAdminSidebar, setAdminSidebar]);
     useEffect(() => {
         const handleGlobalKeyDown = (e: KeyboardEvent) => {
             if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -350,13 +348,13 @@ const Sidebar = ({ allowedModules = null, allowedPaths = null, isDevAdmin = fals
             focusSearchInput();
         };
         window.addEventListener('keydown', handleGlobalKeyDown);
-        window.addEventListener('focus-staff-sidebar-search', handleCustomFocus);
+        window.addEventListener('focus-admin-sidebar-search', handleCustomFocus);
         return () => {
             window.removeEventListener('keydown', handleGlobalKeyDown);
-            window.removeEventListener('focus-staff-sidebar-search', handleCustomFocus);
+            window.removeEventListener('focus-admin-sidebar-search', handleCustomFocus);
         };
     }, [focusSearchInput]);
-    const isMobileOpen = Boolean(adminSidebar || staffSidebar);
+    const isMobileOpen = Boolean(adminSidebar || adminSidebar);
     const websiteAllowedSlugs = useMemo(() => {
         if (Array.isArray(website?.allowed_control_module_slugs) && website.allowed_control_module_slugs.length > 0) {
             return website.allowed_control_module_slugs;
@@ -382,7 +380,7 @@ const Sidebar = ({ allowedModules = null, allowedPaths = null, isDevAdmin = fals
         for (const m of list) {
             if (!m)
                 continue;
-            const normP = normalizeStaffPath(m.path);
+            const normP = normalizeAdminPath(m.path);
             if (normP)
                 byPath.set(normP, m);
             if (m.slug)
@@ -393,16 +391,16 @@ const Sidebar = ({ allowedModules = null, allowedPaths = null, isDevAdmin = fals
     const academicConfig = website?.academic_config || website?.academicConfig || null;
     const filteredNavData = useMemo(() => {
         const hasWebsiteModuleFilter = websiteAllowedSlugs.length > 0 || websiteAllowedPaths.length > 0;
-        const staffAllowedSlugs = Array.isArray(allowedModules) ? allowedModules : [];
-        const staffAllowedPaths = Array.isArray(allowedPaths) ? allowedPaths : [];
-        const hasAllBypass = isDevAdmin || staffAllowedSlugs.some((m: any) => String(m).toLowerCase().trim() === 'all');
+        const adminAllowedSlugs = Array.isArray(allowedModules) ? allowedModules : [];
+        const adminAllowedPaths = Array.isArray(allowedPaths) ? allowedPaths : [];
+        const hasAllBypass = isDevAdmin || adminAllowedSlugs.some((m: any) => String(m).toLowerCase().trim() === 'all');
 
         const resolveModuleMeta = (item: any) => {
-            const normP = normalizeStaffPath(item.path);
+            const normP = normalizeAdminPath(item.path);
             if (normP && moduleMetadataMap.byPath.has(normP)) {
                 return moduleMetadataMap.byPath.get(normP);
             }
-            const slug = extractSlugFromStaffPath(normP);
+            const slug = extractSlugFromAdminPath(normP);
             if (slug && moduleMetadataMap.bySlug.has(slug)) {
                 return moduleMetadataMap.bySlug.get(slug);
             }
@@ -422,7 +420,7 @@ const Sidebar = ({ allowedModules = null, allowedPaths = null, isDevAdmin = fals
             if (hasWebsiteModuleFilter && !hasSlugOrPathInWebsite(item.path, websiteAllowedSlugs, websiteAllowedPaths, item.module)) {
                 return null;
             }
-            if (!hasAllBypass && !isStaffAuthorizedForNavItem(item.path, staffAllowedSlugs, staffAllowedPaths, item.module)) {
+            if (!hasAllBypass && !isAdminAuthorizedForNavItem(item.path, adminAllowedSlugs, adminAllowedPaths, item.module)) {
                 return null;
             }
             const meta = resolveModuleMeta(item);
@@ -430,7 +428,7 @@ const Sidebar = ({ allowedModules = null, allowedPaths = null, isDevAdmin = fals
             if (lockInfo.locked) {
                 return null;
             }
-            const accessLevel = getStaffModuleAccessLevel(item.path, staffPermissions, hasAllBypass, item.module);
+            const accessLevel = getAdminModuleAccessLevel(item.path, adminPermissions, hasAllBypass, item.module);
             return {
                 ...item,
                 displayTitle: item.title || meta?.name,
@@ -455,8 +453,8 @@ const Sidebar = ({ allowedModules = null, allowedPaths = null, isDevAdmin = fals
             }
             return decorateLeaf(item);
         };
-        return staffNavData.map(filterItem).filter(Boolean);
-    }, [allowedModules, allowedPaths, isDevAdmin, staffPermissions, websiteAllowedSlugs, websiteAllowedPaths, moduleMetadataMap, academicConfig]);
+        return adminNavData.map(filterItem).filter(Boolean);
+    }, [allowedModules, allowedPaths, isDevAdmin, adminPermissions, websiteAllowedSlugs, websiteAllowedPaths, moduleMetadataMap, academicConfig]);
     const flatSearchList = useMemo(() => {
         if (!filterQuery.trim())
             return [];
@@ -487,9 +485,9 @@ const Sidebar = ({ allowedModules = null, allowedPaths = null, isDevAdmin = fals
         recurse(filteredNavData);
         return results.slice(0, 20);
     }, [filterQuery, filteredNavData]);
-    const isDashboardActive = pathname === '/staff-panel' ||
-        pathname === '/staff-panel/' ||
-        normalizePath(pathname).endsWith('/staff-panel');
+    const isDashboardActive = pathname === '/admin-panel' ||
+        pathname === '/admin-panel/' ||
+        normalizePath(pathname).endsWith('/admin-panel');
     const safeSearchIdx = flatSearchList.length > 0 ? Math.min(activeSearchIdx, flatSearchList.length - 1) : 0;
     const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
         if (e.key === 'Escape') {
@@ -514,7 +512,7 @@ const Sidebar = ({ allowedModules = null, allowedPaths = null, isDevAdmin = fals
                 e.preventDefault();
                 closeMobile();
                 setFilterQuery('');
-                router.push(getStaffUrl(chosen.path));
+                router.push(getAdminUrl(chosen.path));
             }
         }
     };
@@ -550,7 +548,7 @@ const Sidebar = ({ allowedModules = null, allowedPaths = null, isDevAdmin = fals
                   {t("Clear")}</button>
               </div>
               {flatSearchList.length === 0 ? (<p className="text-xs text-fg-subtle py-4 text-center">{t("No matching modules found")}</p>) : (flatSearchList.map((res: any, idx: number) => {
-                const target = getStaffUrl(res.path);
+                const target = getAdminUrl(res.path);
                 const isActive = checkIsActive(res.path, pathname);
                 const isHighlighted = idx === safeSearchIdx;
                 const ResultIcon = res.icon || FiFolder;
@@ -575,7 +573,7 @@ const Sidebar = ({ allowedModules = null, allowedPaths = null, isDevAdmin = fals
             }))}
             </div>) : (<>
               <div className="pt-0.5">
-                <Link href={getStaffUrl('/staff-panel')} onClick={closeMobile} className={`flex items-center justify-between w-full px-2.5 py-1.5 rounded text-xs transition-colors cursor-pointer ${isDashboardActive
+                <Link href={getAdminUrl('/admin-panel')} onClick={closeMobile} className={`flex items-center justify-between w-full px-2.5 py-1.5 rounded text-xs transition-colors cursor-pointer ${isDashboardActive
                 ? 'bg-primary/10 text-primary dark:text-primary-light font-semibold border-l-2 border-primary'
                 : 'text-fg-muted hover:bg-surface-muted hover:bg-surface-hover font-medium'}`}>
                   <span className="flex items-center gap-2">

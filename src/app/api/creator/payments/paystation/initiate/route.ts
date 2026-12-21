@@ -6,6 +6,7 @@ import {
   assertAllowedPaystationCurrency,
   getPaystationConfig,
   initiatePaystationPayment,
+  resolveAuthoritativeCheckoutPricing,
   resolveAuthoritativePackagePricing,
   upsertUnpaidPackageOrder,
 } from 'src/lib/paystation/gateway';
@@ -160,46 +161,109 @@ export async function POST(request: any) {
         await assertAllowedPaystationCurrency(invoiceCurr);
       }
     } else {
-      const packageId = Number(body.packageId);
+      const packageId = body.packageId ? Number(body.packageId) : null;
       const subscriptionId = body.subscriptionId ? Number(body.subscriptionId) : null;
       const websiteId = body.websiteId ? Number(body.websiteId) : null;
+      const rawAddonItems = Array.isArray(body.addonItems) ? body.addonItems : [];
       const billingCycle: 'monthly' | 'yearly' | 'trial' =
         String(body.billingCycle || 'monthly').toLowerCase() === 'yearly' ? 'yearly' : 'monthly';
 
-      if (!packageId) {
-        return NextResponse.json({ success: false, error: 'packageId is required' }, { status: 400 });
+      const normalizedAddonReq: { addonPackageId: number; quantity: number }[] = rawAddonItems
+        .map((it: any) => ({
+          addonPackageId: Number(it?.addonPackageId ?? it?.id ?? 0),
+          quantity: Math.max(1, parseInt(String(it?.quantity ?? 1), 10) || 1),
+        }))
+        .filter((it: any) => Number.isFinite(it.addonPackageId) && it.addonPackageId > 0);
+
+      if (!packageId && normalizedAddonReq.length === 0) {
+        return NextResponse.json(
+          { success: false, error: 'Please select a package or at least one add-on pack.' },
+          { status: 400 }
+        );
       }
 
-      const pkgRes = await queryDb(
-        `SELECT * FROM packages WHERE id = $1 AND is_active = TRUE LIMIT 1`,
-        [packageId]
-      );
-      if (pkgRes.rows.length === 0) {
-        return NextResponse.json({ success: false, error: 'Subscription package not found or inactive' }, { status: 404 });
-      }
-      pkg = pkgRes.rows[0];
-      const trialPkg = isTrialPackage(pkg);
-      if (trialPkg) {
-        if (subscriptionId) {
+      if (websiteId) {
+        const siteCheck = await queryDb(
+          `SELECT id FROM websites WHERE id = $1 AND creator_id = $2 LIMIT 1`,
+          [websiteId, creatorId]
+        );
+        if (siteCheck.rows.length === 0) {
           return NextResponse.json(
-            {
-              success: false,
-              code: 'TRIAL_UPGRADE_ONLY',
-              error: 'Free trial packages cannot be renewed or selected when upgrading an existing plan.',
-            },
-            { status: 403 }
+            { success: false, error: 'Selected website was not found on your creator account.' },
+            { status: 404 }
           );
         }
-        const trialState = await getCreatorTrialState(creatorId);
-        if (!trialState.isEligibleForTrial) {
-          return NextResponse.json(
-            {
-              success: false,
-              code: 'TRIAL_ALREADY_USED',
-              error: 'Your one-time free trial has already been used. Please upgrade to a paid plan.',
-            },
-            { status: 403 }
-          );
+      } else if (!packageId && normalizedAddonReq.length > 0) {
+        return NextResponse.json(
+          { success: false, error: 'Please select an active website to apply add-on credits.' },
+          { status: 400 }
+        );
+      }
+
+      if (packageId) {
+        const pkgRes = await queryDb(
+          `SELECT * FROM packages WHERE id = $1 AND is_active = TRUE LIMIT 1`,
+          [packageId]
+        );
+        if (pkgRes.rows.length === 0) {
+          return NextResponse.json({ success: false, error: 'Subscription package not found or inactive' }, { status: 404 });
+        }
+        pkg = pkgRes.rows[0];
+        const trialPkg = isTrialPackage(pkg);
+        if (trialPkg) {
+          if (normalizedAddonReq.length > 0) {
+            return NextResponse.json(
+              {
+                success: false,
+                error: 'Free trial packages cannot be bundled with paid add-ons. Activate the trial first, then buy add-ons.',
+              },
+              { status: 400 }
+            );
+          }
+          if (subscriptionId) {
+            return NextResponse.json(
+              {
+                success: false,
+                code: 'TRIAL_UPGRADE_ONLY',
+                error: 'Free trial packages cannot be renewed or selected when upgrading an existing plan.',
+              },
+              { status: 403 }
+            );
+          }
+          const trialState = await getCreatorTrialState(creatorId);
+          if (!trialState.isEligibleForTrial) {
+            return NextResponse.json(
+              {
+                success: false,
+                code: 'TRIAL_ALREADY_USED',
+                error: 'Your one-time free trial has already been used. Please upgrade to a paid plan.',
+              },
+              { status: 403 }
+            );
+          }
+        }
+      }
+
+      let addonSelections: { addon: any; quantity: number }[] = [];
+      if (normalizedAddonReq.length > 0) {
+        const ids = Array.from(new Set(normalizedAddonReq.map((x) => x.addonPackageId)));
+        const addonRes = await queryDb(
+          `SELECT * FROM addon_packages WHERE id = ANY($1::bigint[]) AND is_active = TRUE`,
+          [ids]
+        );
+        const addonMap = new Map<number, any>();
+        for (const r of addonRes.rows || []) {
+          addonMap.set(Number(r.id), r);
+        }
+        for (const reqItem of normalizedAddonReq) {
+          const found = addonMap.get(reqItem.addonPackageId);
+          if (!found) {
+            return NextResponse.json(
+              { success: false, error: `Add-on pack #${reqItem.addonPackageId} is unavailable or inactive.` },
+              { status: 404 }
+            );
+          }
+          addonSelections.push({ addon: found, quantity: reqItem.quantity });
         }
       }
 
@@ -212,12 +276,14 @@ export async function POST(request: any) {
       }
       creator = creatorRes.rows[0];
 
-      const effectiveCycle: 'monthly' | 'yearly' | 'trial' = trialPkg ? 'trial' : billingCycle;
-      const { currency } = trialPkg
+      const trialPkgOnly = Boolean(pkg && isTrialPackage(pkg) && addonSelections.length === 0);
+      const effectiveCycle: 'monthly' | 'yearly' | 'trial' = trialPkgOnly ? 'trial' : billingCycle;
+      const { currency } = trialPkgOnly
         ? { currency: 'BDT' }
         : await assertAllowedPaystationCurrency(body.currency || 'BDT');
-      const rawPricing = resolveAuthoritativePackagePricing({
+      const rawPricing = resolveAuthoritativeCheckoutPricing({
         pkg,
+        addons: addonSelections,
         currency,
         billingCycle: effectiveCycle,
         promo: null,
@@ -275,7 +341,7 @@ export async function POST(request: any) {
       }
 
       const finalAmount = Math.max(0, Number((baseAmount - discountAmount).toFixed(2)));
-      if ((finalAmount === 0 || trialPkg) && !body.createOnly) {
+      if ((finalAmount === 0 || trialPkgOnly) && packageId && addonSelections.length === 0 && !body.createOnly) {
         const activated = await activateZeroBalancePackageOrder({
           creatorId,
           packageId,
@@ -285,28 +351,60 @@ export async function POST(request: any) {
           baseAmount,
           discountAmount,
           billingCycle: effectiveCycle,
-          notes: trialPkg ? `1-time free trial activated (${pkg.name})` : `Zero-balance package activated (${pkg.name})`,
+          notes: trialPkgOnly ? `1-time free trial activated (${pkg.name})` : `Zero-balance package activated (${pkg.name})`,
         });
         return NextResponse.json({
           success: true,
           settled: true,
           activated: true,
-          isTrial: trialPkg,
+          isTrial: trialPkgOnly,
           paymentId: activated.payment.id,
           purchaseId: activated.purchase.id,
           subscriptionId: activated.subscription?.id || null,
           amount: 0,
           currency,
           redirectUrl: `/creator/${creatorId}/subscription`,
-          message: trialPkg ? 'Your free trial has been activated!' : 'Your zero-balance subscription has been activated!',
+          message: trialPkgOnly ? 'Your free trial has been activated!' : 'Your zero-balance subscription has been activated!',
         });
       }
 
+      const checkoutItems: any[] = [];
+      if (packageId && pkg) {
+        checkoutItems.push({
+          itemType: 'package',
+          packageId,
+          addonPackageId: null,
+          quantity: 1,
+          unitPrice: rawPricing.packageBase,
+          subtotal: rawPricing.packageBase,
+        });
+      }
+      for (const aItem of rawPricing.addonItems) {
+        checkoutItems.push({
+          itemType: 'addon',
+          packageId: null,
+          addonPackageId: aItem.addonPackageId,
+          quantity: aItem.quantity,
+          unitPrice: aItem.unitPrice,
+          subtotal: aItem.subtotal,
+        });
+      }
+
+      const addonSummary = addonSelections.map((a) => `${a.quantity}x ${a.addon.name}`).join(', ');
+      const orderTitle =
+        rawPricing.purchaseType === 'bundle'
+          ? `Bundle: ${pkg.name} + ${addonSummary}`
+          : rawPricing.purchaseType === 'addon'
+            ? `Add-Ons: ${addonSummary}`
+            : `Checkout order for ${pkg.name} (${effectiveCycle})`;
+
       const upserted = await upsertUnpaidPackageOrder({
         creatorId,
-        packageId,
+        packageId: packageId || null,
         subscriptionId,
         websiteId,
+        purchaseType: rawPricing.purchaseType,
+        items: checkoutItems,
         billingCycle: effectiveCycle,
         currency,
         baseAmount,
@@ -316,11 +414,14 @@ export async function POST(request: any) {
         paymentMethod: finalAmount === 0 ? 'free' : 'paystation',
         payerEmail: creator.email || null,
         payerPhone: creator.phone || null,
-        notes: `Checkout order for ${pkg.name} (${effectiveCycle})`,
+        notes: orderTitle,
       });
       purchase = upserted.purchase;
       payment = upserted.payment;
       paymentId = Number(payment.id);
+      if (!pkg) {
+        pkg = { name: addonSummary || 'Add-On Credits Pack', is_trial: false };
+      }
     }
 
     const config = getPaystationConfig();

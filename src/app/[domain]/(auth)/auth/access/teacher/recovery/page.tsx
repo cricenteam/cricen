@@ -32,7 +32,7 @@ function TeacherRecoveryInner() {
     }
     setLoading(true);
     try {
-      const response = await authFetch(getApiEndpoint, 'auth/teacher/recovery', {
+      const response = await authFetch(getApiEndpoint, 'teacher/recovery', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -69,7 +69,7 @@ function TeacherRecoveryInner() {
     }
     setLoading(true);
     try {
-      const response = await authFetch(getApiEndpoint, 'auth/teacher/recovery', {
+      const response = await authFetch(getApiEndpoint, 'teacher/recovery', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

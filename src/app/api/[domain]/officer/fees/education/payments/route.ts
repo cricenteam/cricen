@@ -198,10 +198,10 @@ export async function POST(request: any, context: any) {
             newStatus,
             payment_method,
             txnId,
-            actor?.name || 'Staff Desk',
+            actor?.name || 'Admin Desk',
             notes ? String(notes).trim() : null,
             collection_channel || 'counter_cash',
-            actor?.type || 'staff',
+            actor?.type || 'admin',
             actor?.id || null,
             receiptNo,
             payment_id,
@@ -222,7 +222,7 @@ export async function POST(request: any, context: any) {
         });
     }
     catch (error: any) {
-        console.error('Error recording staff fee collection:', error);
+        console.error('Error recording admin fee collection:', error);
         return NextResponse.json({ success: false, error: error.message || 'Failed to record payment.' }, { status: 500 });
     }
 }
@@ -248,7 +248,7 @@ export async function PATCH(request: any, context: any) {
              notes = CONCAT(COALESCE(notes, ''), ' [Waived by ', $1::text, ' at ', CURRENT_TIMESTAMP::text, ']'),
              updated_at = CURRENT_TIMESTAMP
          WHERE id = $2 AND website_id = $3
-         RETURNING *`, [actor?.name || 'Staff', payment_id, website.id]);
+         RETURNING *`, [actor?.name || 'Admin', payment_id, website.id]);
             const waivedRow = updateRes.rows[0];
             if (waivedRow) {
                 await queryDb(
@@ -270,7 +270,7 @@ export async function PATCH(request: any, context: any) {
              notes = CONCAT(COALESCE(notes, ''), ' [Fine waived by ', $1::text, ']'),
              updated_at = CURRENT_TIMESTAMP
          WHERE id = $2 AND website_id = $3
-         RETURNING *`, [actor?.name || 'Staff', payment_id, website.id]);
+         RETURNING *`, [actor?.name || 'Admin', payment_id, website.id]);
             return NextResponse.json({
                 success: true,
                 message: 'Late fine has been waived.',

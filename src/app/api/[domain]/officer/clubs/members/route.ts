@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { verifyClubStaffAccess } from 'src/lib/middleware/clubAuth';
+import { verifyClubAdminAccess } from 'src/lib/middleware/clubAuth';
 import { getWebsiteAcademicConfig, getEnabledAcademicDimensions } from 'src/lib/modules/academicConfig';
 import { invalidateClubsCache } from 'src/lib/redis/redisClient';
 
@@ -19,7 +19,7 @@ const ALLOWED_MEMBER_STATUSES = new Set(['active', 'pending', 'inactive', 'rejec
 
 export async function GET(request: any, context: any) {
   try {
-    const auth = await verifyClubStaffAccess(request, context, 'view');
+    const auth = await verifyClubAdminAccess(request, context, 'view');
     if (auth.error) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
     }
@@ -194,7 +194,7 @@ export async function GET(request: any, context: any) {
 
 export async function POST(request: any, context: any) {
   try {
-    const auth = await verifyClubStaffAccess(request, context, 'create');
+    const auth = await verifyClubAdminAccess(request, context, 'create');
     if (auth.error) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
     }
@@ -263,7 +263,7 @@ export async function POST(request: any, context: any) {
 
 export async function PUT(request: any, context: any) {
   try {
-    const auth = await verifyClubStaffAccess(request, context, 'edit');
+    const auth = await verifyClubAdminAccess(request, context, 'edit');
     if (auth.error) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
     }
@@ -316,7 +316,7 @@ export async function PUT(request: any, context: any) {
 
 export async function DELETE(request: any, context: any) {
   try {
-    const auth = await verifyClubStaffAccess(request, context, 'delete');
+    const auth = await verifyClubAdminAccess(request, context, 'delete');
     if (auth.error) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
     }

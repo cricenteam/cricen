@@ -298,7 +298,7 @@ export function resolveTenantDomainIdentifier(requestOrDomain?: any, explicitDom
 }
 
 export function getTenantTokenKey(
-  role: 'teacher' | 'staff' | 'officer' | 'student' | 'learner' | 'applicant',
+  role: 'teacher' | 'admin' | 'officer' | 'student' | 'learner' | 'applicant',
   requestOrDomain?: any,
   explicitDomain?: string | null
 ): string {
@@ -310,8 +310,8 @@ export const DEVELOPER_TOKEN: string = cleanEnv(process.env.DEVELOPER_TOKEN) || 
 export const CREATOR_TOKEN: string = cleanEnv(process.env.CREATOR_TOKEN) || 'creator_token';
 export const getTeacherToken = (requestOrDomain?: any, explicitDomain?: string | null): string =>
   getTenantTokenKey('teacher', requestOrDomain, explicitDomain);
-export const getStaffToken = (requestOrDomain?: any, explicitDomain?: string | null): string =>
-  getTenantTokenKey('staff', requestOrDomain, explicitDomain);
+export const getAdminToken = (requestOrDomain?: any, explicitDomain?: string | null): string =>
+  getTenantTokenKey('admin', requestOrDomain, explicitDomain);
 export const getOfficerToken = (requestOrDomain?: any, explicitDomain?: string | null): string =>
   getTenantTokenKey('officer', requestOrDomain, explicitDomain);
 export const getStudentToken = (requestOrDomain?: any, explicitDomain?: string | null): string =>

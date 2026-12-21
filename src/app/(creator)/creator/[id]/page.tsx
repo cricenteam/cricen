@@ -360,10 +360,10 @@ export default function CreatorDashboardPage() {
               </div>
               <div className="p-3 rounded-lg border border-border bg-surface">
                 <span className="text-[10px] uppercase font-semibold text-fg-subtle block">
-                  {__t('Staff Quota')}
+                  {__t('Admin Quota')}
                 </span>
                 <span className="text-sm font-semibold font-mono text-fg tabular-nums">
-                  {Number(primarySub.max_staff ?? 0).toLocaleString()} {__t('Max')}
+                  {Number(primarySub.max_admins ?? 0).toLocaleString()} {__t('Max')}
                 </span>
               </div>
               <div className="p-3 rounded-lg border border-border bg-surface">
@@ -423,7 +423,7 @@ export default function CreatorDashboardPage() {
             </p>
             <p className="text-[11px] text-fg-muted">
               {hasActivePackage
-                ? 'Your subscription slot is ready. Provision your website to configure domains, staff, and academic hierarchy.'
+                ? 'Your subscription slot is ready. Provision your website to configure domains, admin, and academic hierarchy.'
                 : 'Purchase a subscription plan first to provision and launch your campus website.'}
             </p>
             <div className="pt-1">

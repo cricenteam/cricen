@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { verifyClubStaffAccess } from 'src/lib/middleware/clubAuth';
+import { verifyClubAdminAccess } from 'src/lib/middleware/clubAuth';
 import { uploadImage } from 'src/lib/database/cloudinary';
 import { fetchClubsCache, invalidateClubsCache } from 'src/lib/redis/redisClient';
 
@@ -34,7 +34,7 @@ async function parseClubRequest(request: any) {
 
 export async function GET(request: any, context: any) {
   try {
-    const auth = await verifyClubStaffAccess(request, context, 'view');
+    const auth = await verifyClubAdminAccess(request, context, 'view');
     if (auth.error) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
     }
@@ -46,7 +46,7 @@ export async function GET(request: any, context: any) {
     const category = searchParams.get('category') || 'all';
 
     if (id) {
-      const club = await fetchClubsCache(website.id, `staff-detail:${id}`, async () => {
+      const club = await fetchClubsCache(website.id, `admin-detail:${id}`, async () => {
         const singleRes = await queryDb(
           `SELECT c.*,
                   cat.name AS category_name,
@@ -78,7 +78,7 @@ export async function GET(request: any, context: any) {
       return NextResponse.json({ success: true, club, permissions });
     }
 
-    const cacheKey = `staff-list:q=${search.toLowerCase()}:st=${status}:cat=${category}`;
+    const cacheKey = `admin-list:q=${search.toLowerCase()}:st=${status}:cat=${category}`;
     const data = await fetchClubsCache(website.id, cacheKey, async () => {
       let queryStr = `
         SELECT c.*,
@@ -138,14 +138,14 @@ export async function GET(request: any, context: any) {
       ...data,
     });
   } catch (error: any) {
-    console.error('Error fetching clubs in staff panel:', error);
+    console.error('Error fetching clubs in admin panel:', error);
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
 }
 
 export async function POST(request: any, context: any) {
   try {
-    const auth = await verifyClubStaffAccess(request, context, 'create');
+    const auth = await verifyClubAdminAccess(request, context, 'create');
     if (auth.error) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
     }
@@ -229,7 +229,7 @@ export async function POST(request: any, context: any) {
 
 export async function PUT(request: any, context: any) {
   try {
-    const auth = await verifyClubStaffAccess(request, context, 'edit');
+    const auth = await verifyClubAdminAccess(request, context, 'edit');
     if (auth.error) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
     }
@@ -335,7 +335,7 @@ export async function PUT(request: any, context: any) {
 
 export async function DELETE(request: any, context: any) {
   try {
-    const auth = await verifyClubStaffAccess(request, context, 'delete');
+    const auth = await verifyClubAdminAccess(request, context, 'delete');
     if (auth.error) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
     }

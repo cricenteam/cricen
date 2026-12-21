@@ -180,20 +180,20 @@ export function emitCreatorNotification(params: {
   emitToRooms([`creator:${params.creatorId}`], 'creator:notification', params);
 }
 
-export function emitStaffNotification(params: {
+export function emitAdminNotification(params: {
   websiteId: string | number;
-  staffId?: string | number | null;
+  adminId?: string | number | null;
   notification: unknown;
 }): void {
-  const targetRoom = params.staffId
-    ? `staff:${params.websiteId}:${params.staffId}`
-    : `staff:${params.websiteId}:admin`;
-  emitToRooms([targetRoom], 'staff:notification', params);
+  const targetRoom = params.adminId
+    ? `admin:${params.websiteId}:${params.adminId}`
+    : `admin:${params.websiteId}:admin`;
+  emitToRooms([targetRoom], 'admin:notification', params);
 }
 
 export function emitNotificationsSync(params: {
   room: string;
-  event: 'developer:notification_sync' | 'creator:notification_sync' | 'staff:notification_sync';
+  event: 'developer:notification_sync' | 'creator:notification_sync' | 'admin:notification_sync';
   action: 'mark_read' | 'mark_all_read' | 'delete' | 'clear_read';
   id?: string | number | null;
   unreadCount?: number;

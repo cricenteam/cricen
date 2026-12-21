@@ -84,7 +84,7 @@ export async function POST(request: any) {
         const description = data.description || '';
         const icon = data.icon || 'BiGridAlt';
         const category = data.category || 'General Management';
-        const path = data.path || `/staff-panel/${slug}`;
+        const path = data.path || `/admin-panel/${slug}`;
         const isActive = data.is_active !== undefined ? Boolean(data.is_active) : true;
         const res = await queryDb(`INSERT INTO ${targetTable} (name, slug, path, category, description, icon, is_active)
        VALUES ($1, $2, $3, $4, $5, $6, $7)

@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { getStaffModuleActionPermissions, verifyStaffModuleAccess } from 'src/lib/middleware/staff';
+import { getAdminModuleActionPermissions, verifyAdminModuleAccess } from 'src/lib/middleware/admin';
 import { verifyAcademicDimensionEnabled } from 'src/lib/modules/academicConfig';
 const DEPT_INFO_MODULES = ['department-information', 'departments', 'class-setup', 'routine'];
-async function verifyStaffAccess(request: any, context: any, action: any = 'view') {
-    const auth = await verifyStaffModuleAccess(request, context, DEPT_INFO_MODULES, action);
+async function verifyAdminAccess(request: any, context: any, action: any = 'view') {
+    const auth = await verifyAdminModuleAccess(request, context, DEPT_INFO_MODULES, action);
     if (auth.error)
         return auth;
     const dim = await verifyAcademicDimensionEnabled(auth.website, 'department');
@@ -15,7 +15,7 @@ async function verifyStaffAccess(request: any, context: any, action: any = 'view
 }
 export async function GET(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context, 'view');
+        const auth = await verifyAdminAccess(request, context, 'view');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error, locked: Boolean(auth.locked) }, { status: auth.status });
         }
@@ -31,10 +31,10 @@ export async function GET(request: any, context: any) {
       SELECT di.*,
              d.name AS department_name,
              d.code AS department_code,
-             ws.name AS created_by_staff_name
+             ws.name AS created_by_admin_name
       FROM website_department_information di
       JOIN website_departments d ON d.id = di.department_id
-      LEFT JOIN website_staffs ws ON ws.id = di.created_by_staff_id
+      LEFT JOIN website_admins ws ON ws.id = di.created_by_admin_id
       WHERE di.website_id = $1
     `;
         const params = [auth.website.id];
@@ -62,7 +62,7 @@ export async function GET(request: any, context: any) {
             success: true,
             locked: Boolean(auth.academicDim?.locked),
             academicConfig: auth.academicDim?.config || null,
-            permissions: getStaffModuleActionPermissions(auth, DEPT_INFO_MODULES),
+            permissions: getAdminModuleActionPermissions(auth, DEPT_INFO_MODULES),
             department_information: result.rows,
             available_departments: departmentsResult.rows,
             total: result.rowCount,
@@ -75,7 +75,7 @@ export async function GET(request: any, context: any) {
 }
 export async function POST(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context, 'create');
+        const auth = await verifyAdminAccess(request, context, 'create');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error, locked: Boolean(auth.locked) }, { status: auth.status });
         }
@@ -88,12 +88,12 @@ export async function POST(request: any, context: any) {
         if (deptCheck.rowCount === 0) {
             return NextResponse.json({ success: false, error: 'Selected department does not exist or does not belong to this institution.' }, { status: 404 });
         }
-        const staffId = auth.staffSession?.staff_id || auth.staffSession?.id || null;
+        const adminId = auth.adminSession?.admin_id || auth.adminSession?.id || null;
         const parsedCost = expected_cost !== undefined && expected_cost !== null && String(expected_cost).trim() !== ''
             ? Math.max(0, parseFloat(expected_cost) || 0)
             : 0.00;
         const upsertResult = await queryDb(`INSERT INTO website_department_information (
-        website_id, department_id, motto, summary, description, expected_cost, created_by_staff_id
+        website_id, department_id, motto, summary, description, expected_cost, created_by_admin_id
       ) VALUES ($1, $2, $3, $4, $5, $6, $7)
       ON CONFLICT (website_id, department_id)
       DO UPDATE SET
@@ -109,16 +109,16 @@ export async function POST(request: any, context: any) {
             summary ? String(summary).trim() : null,
             description ? String(description).trim() : null,
             parsedCost,
-            staffId,
+            adminId,
         ]);
         const savedRow = upsertResult.rows[0];
         const enrichedResult = await queryDb(`SELECT di.*,
               d.name AS department_name,
               d.code AS department_code,
-              ws.name AS created_by_staff_name
+              ws.name AS created_by_admin_name
        FROM website_department_information di
        JOIN website_departments d ON d.id = di.department_id
-       LEFT JOIN website_staffs ws ON ws.id = di.created_by_staff_id
+       LEFT JOIN website_admins ws ON ws.id = di.created_by_admin_id
        WHERE di.id = $1 AND di.website_id = $2`, [savedRow.id, auth.website.id]);
         return NextResponse.json({
             success: true,
@@ -133,7 +133,7 @@ export async function POST(request: any, context: any) {
 }
 export async function PUT(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context, 'edit');
+        const auth = await verifyAdminAccess(request, context, 'edit');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error, locked: Boolean(auth.locked) }, { status: auth.status });
         }
@@ -169,10 +169,10 @@ export async function PUT(request: any, context: any) {
         const updatedResult = await queryDb(`SELECT di.*,
               d.name AS department_name,
               d.code AS department_code,
-              ws.name AS created_by_staff_name
+              ws.name AS created_by_admin_name
        FROM website_department_information di
        JOIN website_departments d ON d.id = di.department_id
-       LEFT JOIN website_staffs ws ON ws.id = di.created_by_staff_id
+       LEFT JOIN website_admins ws ON ws.id = di.created_by_admin_id
        WHERE di.id = $1 AND di.website_id = $2`, [recordId, auth.website.id]);
         return NextResponse.json({
             success: true,
@@ -187,7 +187,7 @@ export async function PUT(request: any, context: any) {
 }
 export async function DELETE(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context, 'delete');
+        const auth = await verifyAdminAccess(request, context, 'delete');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error, locked: Boolean(auth.locked) }, { status: auth.status });
         }

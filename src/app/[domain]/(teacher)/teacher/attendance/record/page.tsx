@@ -5,6 +5,7 @@ import { toast } from 'react-hot-toast';
 import { FiArrowLeft, FiCalendar, FiBook, FiClock, FiDownload, FiUploadCloud, FiSave, FiToggleLeft, FiToggleRight } from 'react-icons/fi';
 import * as XLSX from 'xlsx';
 import useTranslation from 'next-translate/useTranslation';
+import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const STATUS_CONFIG: any = {
     Present: { label: 'P', bg: 'bg-secondary-soft text-secondary border-secondary-border' },
@@ -28,6 +29,7 @@ const StatusToggle = ({ value, onChange }: any) => (<div className="flex gap-1">
   </div>);
 const AttendanceRecordPage = () => {
   const { t: __t } = useTranslation('common');
+    const { getApiEndpoint } = useTenantWebsite();
     const [tab, setTab] = useState<any>('manual');
     const [date, setDate] = useState<any>(() => new Date().toISOString().split('T')[0]);
     const [dayName, setDayName] = useState<any>('');
@@ -88,7 +90,7 @@ const AttendanceRecordPage = () => {
         setLoadingDropdowns(true);
         setDropdownError('');
         try {
-            const res = await fetch(`/api/teacher/attendance-dropdowns?date=${dateStr}`);
+            const res = await fetch(getApiEndpoint(`teacher/attendance-dropdowns?date=${dateStr}`));
             const data = await res.json();
             if (res.ok && data.success) {
                 setAssignments(data.paylod.assignments || []);
@@ -124,7 +126,7 @@ const AttendanceRecordPage = () => {
             const params = new URLSearchParams({ class_id: selectedClassObj.class_id });
             if (selectedClassObj.section_id)
                 params.append('section_id', selectedClassObj.section_id as any);
-            const res = await fetch(`/api/teacher/students-list?${params.toString()}`);
+            const res = await fetch(getApiEndpoint(`teacher/students-list?${params.toString()}`));
             const data = await res.json();
             if (res.ok && data.success) {
                 const students = data.paylod.students || [];
@@ -167,7 +169,7 @@ const AttendanceRecordPage = () => {
         }
         setSaving(true);
         try {
-            const res = await fetch('/api/teacher/attendance', {
+            const res = await fetch(getApiEndpoint('teacher/attendance'), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -206,7 +208,7 @@ const AttendanceRecordPage = () => {
             const params = new URLSearchParams({ class_id: selectedClassObj.class_id });
             if (selectedClassObj.section_id)
                 params.append('section_id', selectedClassObj.section_id as any);
-            const res = await fetch(`/api/teacher/students-list?${params.toString()}`);
+            const res = await fetch(getApiEndpoint(`teacher/students-list?${params.toString()}`));
             const data = await res.json();
             if (!res.ok || !data.success) {
                 toast.error(data.message || 'Failed to fetch student list.');
@@ -306,7 +308,7 @@ const AttendanceRecordPage = () => {
         }
         setSheetSaving(true);
         try {
-            const res = await fetch('/api/teacher/attendance', {
+            const res = await fetch(getApiEndpoint('teacher/attendance'), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({

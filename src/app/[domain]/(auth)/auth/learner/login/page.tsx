@@ -44,7 +44,7 @@ export default function LearnerLoginPage() {
     }
     setLoading(true);
     try {
-      const res = await authFetch(getApiEndpoint, 'auth/learner/login', {
+      const res = await authFetch(getApiEndpoint, 'learner/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ identifier: identifier.trim(), password }),

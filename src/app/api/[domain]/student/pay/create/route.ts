@@ -240,7 +240,7 @@ export async function POST(request: any, context: any) {
         : context.params
       : {};
     const institutionDomain = resolvedParams?.domain || website.domain || website.slug;
-    const defaultCallback = `${origin}/api/${institutionDomain}/pay/callback`;
+    const defaultCallback = `${origin}/api/${institutionDomain}/home/pay/callback`;
     const clientIp =
       request.headers?.get?.('x-forwarded-for')?.split(',')[0]?.trim() ||
       request.headers?.get?.('x-real-ip') ||

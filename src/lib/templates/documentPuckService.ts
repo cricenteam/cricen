@@ -10,7 +10,7 @@ export async function resolveWebsiteTemplateIdForTask(
     websiteId: number,
     taskKeyOrCategory: string,
     hintedTemplateId?: number | string | null,
-    staffId?: number | null,
+    adminId?: number | null,
     preferredSource?: 'website' | 'system' | null
 ): Promise<number | null> {
     const task = resolveTaskConfig(taskKeyOrCategory);
@@ -56,7 +56,7 @@ export async function resolveWebsiteTemplateIdForTask(
                 websiteId,
                 task,
                 systemTemplateId: Number(sys.id),
-                staffId: staffId || null,
+                adminId: adminId || null,
                 customName: sys.name,
                 setDefault: defaultWeb.rows.length === 0,
             });
@@ -73,7 +73,7 @@ export async function extractDocumentTemplateForWebsite(params: {
     websiteId: number;
     task: TaskTemplateConfig;
     systemTemplateId: number;
-    staffId?: number | null;
+    adminId?: number | null;
     customName?: string;
     setDefault?: boolean;
 }) {
@@ -123,7 +123,7 @@ export async function extractDocumentTemplateForWebsite(params: {
             custom_puck_data, custom_puck_back_data,
             custom_fabric_data, custom_fabric_back_data,
             custom_html, custom_html_back, custom_css,
-            created_by_staff_id
+            created_by_admin_id
         ) VALUES ($1,$2,$3,$4,TRUE,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)
         RETURNING *`,
         [
@@ -142,7 +142,7 @@ export async function extractDocumentTemplateForWebsite(params: {
             sys.html_content || '',
             sys.html_back_content || '',
             sys.css_content || '',
-            params.staffId || null,
+            params.adminId || null,
         ]
     );
     return ins.rows[0];

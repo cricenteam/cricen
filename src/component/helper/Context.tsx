@@ -10,6 +10,7 @@ import {
     SUPPORTED_LANGUAGES,
     SupportedLocale,
 } from "src/lib/i18n/dictionaries";
+import { CURRENCY_SYMBOL_MAP, normalizePaystationCurrency } from "src/lib/paystation/currencies";
 export const Context = createContext<any>(null);
 const PLATFORM_RESERVED = new Set([
     '',
@@ -43,7 +44,7 @@ const PLATFORM_RESERVED = new Set([
     'register',
 ]);
 const TENANT_DIRECT_PREFIXES = [
-    '/staff-panel',
+    '/admin-panel',
     '/student',
     '/teacher',
     '/officer',
@@ -119,20 +120,11 @@ export const ContextProvider = ({ children }: any) => {
     const [currency, setCurrencyState] = useState<string>('BDT');
     const [currencySymbol, setCurrencySymbol] = useState<string>('৳');
 
-    const CURRENCY_SYMBOLS: Record<string, string> = {
-        BDT: '৳',
-        USD: '$',
-        EUR: '€',
-        GBP: '£',
-        AUD: 'A$',
-        CAD: 'C$',
-    };
-
     const setCurrency = useCallback((newCode: string) => {
-        const requested = String(newCode || 'BDT').toUpperCase().trim();
-        const code = CURRENCY_SYMBOLS[requested] ? requested : 'BDT';
+        const requested = normalizePaystationCurrency(newCode, 'BDT');
+        const code = CURRENCY_SYMBOL_MAP[requested] ? requested : 'BDT';
         setCurrencyState(code);
-        setCurrencySymbol(CURRENCY_SYMBOLS[code] || '৳');
+        setCurrencySymbol(CURRENCY_SYMBOL_MAP[code] || '৳');
         try {
             localStorage.setItem('preferred_currency', code);
         } catch (_: any) {}
@@ -142,12 +134,12 @@ export const ContextProvider = ({ children }: any) => {
         let initialStored = 'BDT';
         try {
             const saved = String(localStorage.getItem('preferred_currency') || '').toUpperCase().trim();
-            if (CURRENCY_SYMBOLS[saved]) {
+            if (CURRENCY_SYMBOL_MAP[saved]) {
                 initialStored = saved;
             }
         } catch {}
         setCurrencyState(initialStored);
-        setCurrencySymbol(CURRENCY_SYMBOLS[initialStored] || '৳');
+        setCurrencySymbol(CURRENCY_SYMBOL_MAP[initialStored] || '৳');
 
         async function loadCurrencies() {
             try {
@@ -161,7 +153,7 @@ export const ContextProvider = ({ children }: any) => {
                     if (chosen) {
                         const code = String(chosen.code).toUpperCase();
                         setCurrencyState(code);
-                        setCurrencySymbol(chosen.symbol || CURRENCY_SYMBOLS[code] || '৳');
+                        setCurrencySymbol(chosen.symbol || CURRENCY_SYMBOL_MAP[code] || '৳');
                         try {
                             localStorage.setItem('preferred_currency', code);
                         } catch (_: any) {}
@@ -169,7 +161,7 @@ export const ContextProvider = ({ children }: any) => {
                 }
             } catch (_: any) {
                 setCurrencyState(initialStored);
-                setCurrencySymbol(CURRENCY_SYMBOLS[initialStored] || '৳');
+                setCurrencySymbol(CURRENCY_SYMBOL_MAP[initialStored] || '৳');
             }
         }
         loadCurrencies();

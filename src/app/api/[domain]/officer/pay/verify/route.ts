@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { resolveWebsiteFromRequest, getCreatorSession } from '@/lib/middleware/creator';
-import { getStaffSession } from '@/lib/middleware/staff';
+import { getAdminSession } from '@/lib/middleware/admin';
 import { getOfficerSession } from '@/lib/middleware/officer';
 import { verifyAndSettleTransaction } from '@/lib/tenant-gateways/dispatcher';
 
@@ -56,12 +56,12 @@ async function handleVerify(request: any, context: any, rawBody: string | null =
     return NextResponse.json({ success: false, error: result.error || 'Transaction not found.' }, { status: 404 });
   }
 
-  const [staff, officer, creator] = await Promise.all([
-    getStaffSession(request).catch(() => null),
+  const [admin, officer, creator] = await Promise.all([
+    getAdminSession(request).catch(() => null),
     getOfficerSession(request).catch(() => null),
     getCreatorSession(request).catch(() => null),
   ]);
-  const isPrivilegeActor = Boolean(staff || officer || creator);
+  const isPrivilegeActor = Boolean(admin || officer || creator);
 
   const safeTx = (tx: any) => {
     if (!tx || isPrivilegeActor) return tx;

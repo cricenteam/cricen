@@ -21,7 +21,7 @@ export default function VerifyStudentPage() {
         setStudent(null);
         setSearched(false);
         try {
-            const endpoint = getApiEndpoint(`verify-student?reg=${encodeURIComponent(regNumber.trim())}`);
+            const endpoint = getApiEndpoint(`home/verify-student?reg=${encodeURIComponent(regNumber.trim())}`);
             const res = await fetch(endpoint);
             const data = await res.json();
             if (res.ok && data.success) {

@@ -1,0 +1,45 @@
+'use client';
+import React from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { motion } from 'framer-motion';
+import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import { useThemeCardStyle } from 'src/component/themes/TenantThemeContext';
+import { useStoredThemeCard } from 'src/component/themes/cardBridge';
+const AdminCard = ({ admin, className = '' }: any) => {
+    const { tenantUrl } = useTenantWebsite();
+    const themeCard = useThemeCardStyle();
+    const storedCard = useStoredThemeCard('admin', admin, admin ? `/admins/${admin.username || admin.id}` : undefined, className);
+    if (!admin)
+        return null;
+    if (storedCard)
+        return <>{storedCard}</>;
+    const formatRole = (role: any) => {
+        if (!role)
+            return 'Admin Member';
+        return role.charAt(0).toUpperCase() + role.slice(1);
+    };
+    const targetUrl = tenantUrl(`/admins/${admin.username || admin.id}`);
+    return (<motion.div whileHover={{ y: -5, transition: { duration: 0.2 } }} className="h-full">
+      <Link href={targetUrl} style={themeCard.cardStyle} className={`group bg-surface rounded-2xl border border-border hover:shadow-primary/5 hover:border-primary/40 transition-colors duration-200 flex flex-col overflow-hidden h-full ${themeCard.cardClassName}${className}`}>
+      <div className="w-full aspect-square bg-surface-muted bg-surface-hover relative overflow-hidden flex items-center justify-center">
+        {admin.image ? (<Image src={admin.image} alt={admin.name} width={400} height={400} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" unoptimized={admin.image.startsWith('http')}/>) : (<div className="w-16 h-16 rounded-full bg-primary/10 text-primary border border-primary/20 text-base font-bold flex items-center justify-center">
+            {admin.name?.charAt(0) || 'S'}
+          </div>)}
+      </div>
+
+      <div className="p-3.5 flex flex-col gap-1.5 text-center items-center">
+        <h4 className="text-xs sm:text-sm font-semibold text-fg truncate w-full group-hover:text-primary transition-colors">
+          {admin.name}
+        </h4>
+        <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full border bg-surface-muted bg-surface-hover text-fg-muted border-border uppercase tracking-wider truncate max-w-full">
+          {formatRole(admin.role || admin.designation)}
+        </span>
+        {admin.email && (<span className="text-[10px] text-fg-subtle font-mono truncate max-w-full">
+            {admin.email}
+          </span>)}
+      </div>
+      </Link>
+    </motion.div>);
+};
+export default AdminCard;

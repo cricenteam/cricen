@@ -238,7 +238,7 @@ export default function OfficerProfilePage() {
               <h3 className="text-sm font-semibold text-fg">
                 {t("Authorized Package Modules Matrix")}</h3>
               <p className="text-xs text-fg-subtle">
-                {t("The modules below are assigned to your officer account by campus staff")}{":"}</p>
+                {t("The modules below are assigned to your officer account by campus admin")}{":"}</p>
 
               <div className="flex flex-wrap gap-2 pt-1">
                 {Object.keys(officer.permissions || {}).length === 0 ? (<span className="text-xs text-fg-subtle italic">{t("No modules granted")}</span>) : (Object.keys(officer.permissions || {}).map((slug: any) => {

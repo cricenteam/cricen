@@ -12,6 +12,7 @@ import {
   getPackageMonthlyRate,
   normalizePaystationCurrency,
 } from 'src/lib/paystation/currencies';
+import { getAddonPackageRate } from 'src/lib/packages/packageSnapshot';
 import { creatorFetch } from 'src/app/(creator)/creator/api';
 
 function formatStorageLimit(mb: number) {
@@ -21,6 +22,15 @@ function formatStorageLimit(mb: number) {
     return Number.isInteger(gb) ? `${gb} GB` : `${gb.toFixed(1)} GB`;
   }
   return `${mb} MB`;
+}
+
+function formatAddonLabel(addon: any) {
+  const qty = Number(addon?.quantity || 0);
+  if (addon?.addon_type === 'sms') return `${qty.toLocaleString()} SMS Credits`;
+  if (addon?.addon_type === 'mail') return `${qty.toLocaleString()} Email Credits`;
+  if (addon?.addon_type === 'storage_mb') return `+${formatStorageLimit(qty)} Storage`;
+  if (addon?.addon_type === 'students') return `+${qty.toLocaleString()} Student Seats`;
+  return `${qty}`;
 }
 
 function CheckoutContent() {
@@ -37,9 +47,15 @@ function CheckoutContent() {
   const [checkingAuth, setCheckingAuth] = useState<boolean>(true);
   const [wishlistPackages, setWishlistPackages] = useState<any[]>([]);
   const [loadingWishlist, setLoadingWishlist] = useState<boolean>(true);
+  const [includePackage, setIncludePackage] = useState<boolean>(true);
   const [selectedPkgId, setSelectedPkgId] = useState<number | null>(null);
   const [billingCycle, setBillingCycle] = useState<'MONTHLY' | 'YEARLY'>('MONTHLY');
   const [savedCurrency, setSavedCurrency] = useState<string>('BDT');
+
+  const [addonsCatalog, setAddonsCatalog] = useState<any[]>([]);
+  const [creatorWebsites, setCreatorWebsites] = useState<any[]>([]);
+  const [selectedWebsiteId, setSelectedWebsiteId] = useState<number | null>(null);
+  const [addonQuantities, setAddonQuantities] = useState<Record<number, number>>({});
 
   const [promoInput, setPromoInput] = useState<string>('');
   const [appliedPromo, setAppliedPromo] = useState<any>(null);
@@ -56,6 +72,14 @@ function CheckoutContent() {
       const sp = new URLSearchParams(window.location.search);
       const status = sp.get('status') || '';
       const errMsg = sp.get('error') || sp.get('message') || '';
+      const modeParam = sp.get('mode') || '';
+      const wsParam = sp.get('websiteId');
+      if (wsParam && Number(wsParam) > 0) {
+        setSelectedWebsiteId(Number(wsParam));
+      }
+      if (modeParam === 'addon') {
+        setIncludePackage(false);
+      }
       if (status === 'failed') {
         setError(
           errMsg || 'Payment verification failed. Please review your order and try again.'
@@ -110,14 +134,25 @@ function CheckoutContent() {
           setCreator(authData.creator);
 
           try {
-            const [wishRes, payMetaRes] = await Promise.all([
+            const [wishRes, payMetaRes, addonRes] = await Promise.all([
               creatorFetch(`wishlist?creatorId=${authData.creator.id}`),
               creatorFetch(`payments?creatorId=${authData.creator.id}`),
+              creatorFetch('addons'),
             ]);
             const wishData = wishRes.data;
             const payMeta = payMetaRes.data || {};
+            const addonData = addonRes.data || {};
             if (typeof payMeta.merchantConfigured === 'boolean') {
               setMerchantConfigured(payMeta.merchantConfigured);
+            }
+            if (Array.isArray(addonData.addons)) {
+              setAddonsCatalog(addonData.addons);
+            }
+            if (Array.isArray(addonData.websites)) {
+              setCreatorWebsites(addonData.websites);
+              if (addonData.websites.length > 0) {
+                setSelectedWebsiteId((prev) => prev || Number(addonData.websites[0].id));
+              }
             }
             if (
               wishData?.success &&
@@ -132,6 +167,7 @@ function CheckoutContent() {
             } else {
               setWishlistPackages([]);
               setSelectedPkgId(null);
+              setIncludePackage(false);
             }
           } catch {
             setWishlistPackages([]);
@@ -166,27 +202,68 @@ function CheckoutContent() {
   const currencySymbol = getCurrencySymbol(activeCurrency);
 
   const selectedPkg =
-    wishlistPackages.find((p: any) => Number(p.package_id || p.id) === selectedPkgId) ||
-    (wishlistPackages.length > 0 ? wishlistPackages[0] : null);
+    includePackage && wishlistPackages.length > 0
+      ? wishlistPackages.find((p: any) => Number(p.package_id || p.id) === selectedPkgId) ||
+        wishlistPackages[0]
+      : null;
+
+  const selectedAddons = addonsCatalog
+    .filter((a: any) => (addonQuantities[Number(a.id)] || 0) > 0)
+    .map((a: any) => {
+      const qty = addonQuantities[Number(a.id)] || 0;
+      const unitPrice = Number(getAddonPackageRate(a, activeCurrency).toFixed(2));
+      return {
+        addon: a,
+        addonPackageId: Number(a.id),
+        quantity: qty,
+        unitPrice,
+        subtotal: Number((unitPrice * qty).toFixed(2)),
+      };
+    });
+
+  const hasPackageSelected = Boolean(selectedPkg);
+  const hasAddonsSelected = selectedAddons.length > 0;
+  const purchaseModeLabel =
+    hasPackageSelected && hasAddonsSelected
+      ? 'Bundle (Plan + Add-Ons)'
+      : hasPackageSelected
+      ? 'Base Package'
+      : hasAddonsSelected
+      ? 'Standalone Add-Ons'
+      : 'No Items Selected';
 
   const isTrialPkg =
-    Boolean(selectedPkg?.is_trial) ||
-    (selectedPkg ? Number(selectedPkg.bdt_per_month ?? -1) === 0 : false);
+    Boolean(selectedPkg) &&
+    !hasAddonsSelected &&
+    (Boolean(selectedPkg?.is_trial) || Number(selectedPkg?.bdt_per_month ?? -1) === 0);
   const trialDays = Number(selectedPkg?.trial_days || 14);
   const trialAlreadyUsed = Boolean(creator?.has_used_trial);
-  const isYearly = !isTrialPkg && billingCycle === 'YEARLY';
-  const monthlyRate = isTrialPkg ? 0 : getPackageMonthlyRate(selectedPkg, activeCurrency);
-  const currencyUnconfiguredForPlan = Boolean(selectedPkg && !isTrialPkg && monthlyRate <= 0);
-  const baseAmount = Number((isYearly ? monthlyRate * 12 : monthlyRate).toFixed(2));
+  const isYearly = Boolean(selectedPkg) && !isTrialPkg && billingCycle === 'YEARLY';
+  const monthlyRate = selectedPkg && !isTrialPkg ? getPackageMonthlyRate(selectedPkg, activeCurrency) : 0;
+  const currencyUnconfiguredForAddons = selectedAddons.some((item) => item.unitPrice <= 0);
+  const currencyUnconfiguredForPlan =
+    Boolean(selectedPkg && !isTrialPkg && monthlyRate <= 0) || currencyUnconfiguredForAddons;
+  const packageSubtotal = selectedPkg ? Number((isYearly ? monthlyRate * 12 : monthlyRate).toFixed(2)) : 0;
+  const addonsSubtotal = Number(selectedAddons.reduce((acc, item) => acc + item.subtotal, 0).toFixed(2));
+  const baseAmount = Number((packageSubtotal + addonsSubtotal).toFixed(2));
 
-  const discountPercentage = appliedPromo
-    ? Number(appliedPromo.discount_percentage || 0)
-    : 0;
-  const discountAmount = appliedPromo
-    ? Number(((baseAmount * discountPercentage) / 100).toFixed(2))
-    : 0;
+  const discountPercentage = appliedPromo ? Number(appliedPromo.discount_percentage || 0) : 0;
+  const discountAmount = appliedPromo ? Number(((baseAmount * discountPercentage) / 100).toFixed(2)) : 0;
   const finalAmount = Math.max(0, Number((baseAmount - discountAmount).toFixed(2)));
-  const isZeroBalance = isTrialPkg || (!currencyUnconfiguredForPlan && finalAmount <= 0);
+  const isZeroBalance =
+    hasPackageSelected && !hasAddonsSelected && (isTrialPkg || (!currencyUnconfiguredForPlan && finalAmount <= 0));
+
+  const needsWebsiteForAddon = hasAddonsSelected && !hasPackageSelected;
+
+  const updateAddonQty = (addonId: number, delta: number) => {
+    setAddonQuantities((prev) => {
+      const nextVal = Math.max(0, Math.min(50, (prev[addonId] || 0) + delta));
+      const copy = { ...prev };
+      if (nextVal === 0) delete copy[addonId];
+      else copy[addonId] = nextVal;
+      return copy;
+    });
+  };
 
   const applyCode = async (rawCode: string) => {
     const cleanCode = rawCode.trim().toUpperCase();
@@ -212,7 +289,7 @@ function CheckoutContent() {
         body: JSON.stringify({
           code: cleanCode,
           creatorId: creator?.id || null,
-          packageId: selectedPkgId,
+          packageId: selectedPkg ? Number(selectedPkg.package_id || selectedPkg.id) : null,
           billingCycle: billingCycle.toLowerCase(),
           currency: activeCurrency,
         }),
@@ -222,8 +299,7 @@ function CheckoutContent() {
         setAppliedPromo(data.promo);
         setPromoInput(data.promo.code);
         setPromoMessage(
-          data.message ||
-            `${data.promo.code} applied (${data.promo.discount_percentage}% off).`
+          data.message || `${data.promo.code} applied (${data.promo.discount_percentage}% off).`
         );
         setPromoError('');
       } else {
@@ -254,8 +330,12 @@ function CheckoutContent() {
       router.push(`/creator/login?redirect=${encodeURIComponent('/creator/checkout')}`);
       return;
     }
-    if (!selectedPkg) {
-      setError('No saved package selected.');
+    if (!hasPackageSelected && !hasAddonsSelected) {
+      setError('Select a subscription package or at least one add-on pack to checkout.');
+      return;
+    }
+    if (needsWebsiteForAddon && !selectedWebsiteId) {
+      setError('Please select a target website to credit your standalone add-on pack.');
       return;
     }
 
@@ -268,7 +348,12 @@ function CheckoutContent() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           creatorId: creator.id,
-          packageId: Number(selectedPkg.package_id || selectedPkg.id),
+          packageId: selectedPkg ? Number(selectedPkg.package_id || selectedPkg.id) : null,
+          websiteId: selectedWebsiteId || null,
+          addonItems: selectedAddons.map((a) => ({
+            addonPackageId: a.addonPackageId,
+            quantity: a.quantity,
+          })),
           billingCycle: isTrialPkg ? 'trial' : billingCycle.toLowerCase(),
           currency: activeCurrency,
           promoCode: appliedPromo?.code || null,
@@ -302,7 +387,6 @@ function CheckoutContent() {
 
   return (
     <div className="min-h-screen bg-bg-subtle text-fg text-xs flex flex-col">
-      {/* Top Studio Bar matching CreatorNavbar */}
       <nav className="w-full glass border-b border-border px-4 sm:px-6 h-12 sticky top-0 z-30 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Link
@@ -320,10 +404,7 @@ function CheckoutContent() {
             {t('Browse Packages')}
           </Link>
           {creator?.id && (
-            <Link
-              href={`/creator/${creator.id}`}
-              className="magic-btn-primary px-2.5 py-1 text-xs"
-            >
+            <Link href={`/creator/${creator.id}`} className="magic-btn-primary px-2.5 py-1 text-xs">
               {t('Creator Panel')}
             </Link>
           )}
@@ -338,9 +419,7 @@ function CheckoutContent() {
                 {t('Sign In to Continue')}
               </h1>
               <p className="text-xs text-fg-muted leading-relaxed">
-                {t(
-                  'Sign in with your creator account to review your saved plan and complete checkout.'
-                )}
+                {t('Sign in with your creator account to review your plan, add-ons, and complete checkout.')}
               </p>
             </div>
             <div className="flex flex-col gap-2">
@@ -348,105 +427,39 @@ function CheckoutContent() {
                 href={`/creator/login?redirect=${encodeURIComponent('/creator/checkout')}`}
                 className="magic-btn-primary w-full py-2 px-4 text-xs"
               >
-                {t('Sign In to Creator Studio')}
-                {' →'}
+                {t('Sign In to Creator Studio')} {' →'}
               </Link>
-              <Link
-                href="/creator/register"
-                className="magic-btn-secondary w-full py-2 px-4 text-xs"
-              >
+              <Link href="/creator/register" className="magic-btn-secondary w-full py-2 px-4 text-xs">
                 {t('Create Account')}
               </Link>
             </div>
           </div>
-        ) : wishlistPackages.length === 0 ? (
-          <div className="space-y-4">
-            <div className="magic-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h1 className="text-base font-semibold tracking-tight text-fg">
-                  {t('Plan Checkout')}
-                </h1>
-                <p className="text-fg-muted text-xs mt-0.5">
-                  {t('Select an institutional package to start your subscription.')}
-                </p>
-              </div>
-              <Link
-                href={`/creator/${creator.id}/payments`}
-                className="magic-btn-secondary px-3 py-1.5 text-xs self-start sm:self-auto"
-              >
-                {t('View Invoices')}
-              </Link>
-            </div>
-
-            {error && (
-              <div className="p-3 rounded-lg bg-primary-soft border border-primary-border text-primary font-medium">
-                {error}
-              </div>
-            )}
-
-            <div className="magic-card p-8 text-center space-y-3">
-              <h2 className="text-sm font-semibold text-fg">
-                {t('No Package Selected Yet')}
-              </h2>
-              <p className="text-xs text-fg-muted max-w-md mx-auto leading-relaxed">
-                {t(
-                  'Your saved plan selection is empty. Browse our subscription packages and add a plan to your wishlist to proceed with checkout.'
-                )}
-              </p>
-              <div className="pt-1 flex items-center justify-center gap-2">
-                <Link href="/packages" className="magic-btn-primary px-4 py-2 text-xs">
-                  {t('Browse Packages')}
-                  {' →'}
-                </Link>
-                <Link
-                  href={`/creator/${creator.id}`}
-                  className="magic-btn-secondary px-4 py-2 text-xs"
-                >
-                  {t('Back to Panel')}
-                </Link>
-              </div>
-            </div>
-          </div>
         ) : (
           <form onSubmit={handleContinueToPay} className="space-y-4">
-            {/* Page Header */}
             <div className="magic-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <h1 className="text-base font-semibold tracking-tight text-fg">
-                    {t('Subscription Checkout')}
+                    {t('Unified Subscription & Add-On Checkout')}
                   </h1>
                   <span
                     className={`text-[10px] ${
-                      isZeroBalance || merchantConfigured
-                        ? 'magic-pill-secondary'
-                        : 'magic-pill-primary'
+                      isZeroBalance || merchantConfigured ? 'magic-pill-secondary' : 'magic-pill-primary'
                     }`}
                   >
-                    {isTrialPkg
-                      ? `${trialDays}-Day Free Trial`
-                      : isZeroBalance
-                      ? 'Free Activation'
-                      : merchantConfigured
-                      ? 'Online Payment Ready'
-                      : 'Support Assisted Settlement'}
+                    {purchaseModeLabel}
                   </span>
                 </div>
                 <p className="text-fg-muted text-xs mt-0.5">
-                  {t(
-                    'Review your selected plan, choose billing cycle and currency, and proceed to payment.'
-                  )}
+                  {t('Purchase a base package, standalone add-on credits for an active website, or both together in one transaction.')}
                 </p>
               </div>
 
               <div className="flex items-center gap-2">
                 <Link href="/packages" className="magic-btn-secondary px-3 py-1.5 text-xs">
-                  {t('Change Plan')}
+                  {t('Browse Plans')}
                 </Link>
-                <Link
-                  href={`/creator/${creator.id}/payments`}
-                  className="magic-btn-secondary px-3 py-1.5 text-xs"
-                >
+                <Link href={`/creator/${creator.id}/payments`} className="magic-btn-secondary px-3 py-1.5 text-xs">
                   {t('Past Invoices')}
                 </Link>
               </div>
@@ -459,190 +472,290 @@ function CheckoutContent() {
             )}
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
-              {/* Left 2 Columns: Plan Details, Billing Cycle, Currency, Promo */}
               <div className="lg:col-span-2 space-y-4">
-                {/* Selected Plan Card */}
+                {/* Base Package Section */}
                 <div className="magic-card p-4 space-y-3">
-                  <div className="flex items-center justify-between border-b border-border pb-2.5">
-                    <h2 className="text-sm font-semibold text-fg">
-                      {t('Selected Package')}
-                    </h2>
-                    <span className="magic-pill text-[10px]">
-                      {t('1 Website Slot Included')}
-                    </span>
+                  <div className="flex items-center justify-between border-b border-border pb-2.5 gap-2 flex-wrap">
+                    <div>
+                      <h2 className="text-sm font-semibold text-fg">{t('1. Base Subscription Package')}</h2>
+                      <p className="text-[11px] text-fg-muted">
+                        {wishlistPackages.length > 0
+                          ? t('Toggle off if you want to purchase add-ons only.')
+                          : t('No plan saved in wishlist — select add-ons below or pick a plan.')}
+                      </p>
+                    </div>
+                    {wishlistPackages.length > 0 && (
+                      <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-medium text-fg">
+                        <input
+                          type="checkbox"
+                          checked={includePackage}
+                          onChange={(e) => setIncludePackage(e.target.checked)}
+                          className="accent-primary cursor-pointer"
+                        />
+                        <span>{t('Include Plan')}</span>
+                      </label>
+                    )}
                   </div>
 
-                  <div className="space-y-2.5">
-                    {wishlistPackages.map((pkg: any) => {
-                      const pkgIdNumber = Number(pkg.package_id || pkg.id);
-                      const isSelected = selectedPkgId === pkgIdNumber;
-                      const itemIsTrial =
-                        Boolean(pkg.is_trial) || Number(pkg.bdt_per_month ?? -1) === 0;
-                      const itemMonthly = itemIsTrial
-                        ? 0
-                        : getPackageMonthlyRate(pkg, activeCurrency);
-                      const itemPrice = isYearly ? itemMonthly * 12 : itemMonthly;
+                  {wishlistPackages.length === 0 ? (
+                    <div className="p-4 rounded-lg bg-bg-subtle border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <p className="text-[11px] text-fg-muted">
+                        {t('No base package in wishlist. You can still purchase standalone add-on credits for an existing website below.')}
+                      </p>
+                      <Link href="/packages" className="magic-btn-secondary px-3 py-1.5 text-xs shrink-0">
+                        {t('Select Plan')}
+                      </Link>
+                    </div>
+                  ) : !includePackage ? (
+                    <div className="p-3 rounded-lg bg-bg-subtle border border-border text-[11px] text-fg-muted">
+                      {t('Base package excluded — checking out add-ons only.')}
+                    </div>
+                  ) : (
+                    <div className="space-y-2.5">
+                      {wishlistPackages.map((pkg: any) => {
+                        const pkgIdNumber = Number(pkg.package_id || pkg.id);
+                        const isSelected = selectedPkgId === pkgIdNumber;
+                        const itemIsTrial = Boolean(pkg.is_trial) || Number(pkg.bdt_per_month ?? -1) === 0;
+                        const itemMonthly = itemIsTrial ? 0 : getPackageMonthlyRate(pkg, activeCurrency);
+                        const itemPrice = billingCycle === 'YEARLY' && !itemIsTrial ? itemMonthly * 12 : itemMonthly;
 
-                      return (
-                        <label
-                          key={pkgIdNumber}
-                          className={`block p-3.5 rounded-lg border cursor-pointer transition-colors ${
-                            isSelected
-                              ? 'border-primary bg-primary-soft/30'
-                              : 'border-border hover:bg-surface-hover'
-                          }`}
-                        >
-                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                            <div className="flex items-start gap-2.5">
-                              {wishlistPackages.length > 1 && (
-                                <input
-                                  type="radio"
-                                  name="wishlistSelection"
-                                  checked={isSelected}
-                                  onChange={() => setSelectedPkgId(pkgIdNumber)}
-                                  className="mt-0.5 cursor-pointer accent-primary"
-                                />
-                              )}
-                              <div className="space-y-0.5">
-                                <div className="flex items-center gap-2">
-                                  <span className="text-sm font-semibold text-fg">
-                                    {pkg.name}
-                                  </span>
-                                  {pkg.is_popular && (
-                                    <span className="magic-pill-primary text-[10px]">
-                                      {t('Popular')}
-                                    </span>
-                                  )}
+                        return (
+                          <label
+                            key={pkgIdNumber}
+                            className={`block p-3.5 rounded-lg border cursor-pointer transition-colors ${
+                              isSelected ? 'border-primary bg-primary-soft/30' : 'border-border hover:bg-surface-hover'
+                            }`}
+                          >
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                              <div className="flex items-start gap-2.5">
+                                {wishlistPackages.length > 1 && (
+                                  <input
+                                    type="radio"
+                                    name="wishlistSelection"
+                                    checked={isSelected}
+                                    onChange={() => setSelectedPkgId(pkgIdNumber)}
+                                    className="mt-0.5 cursor-pointer accent-primary"
+                                  />
+                                )}
+                                <div className="space-y-0.5">
+                                  <div className="flex items-center gap-2">
+                                    <span className="text-sm font-semibold text-fg">{pkg.name}</span>
+                                    {pkg.is_popular && <span className="magic-pill-primary text-[10px]">{t('Popular')}</span>}
+                                  </div>
+                                  <p className="text-[11px] text-fg-muted">
+                                    {pkg.tagline || pkg.description || 'Institutional multi-tenant SaaS workspace'}
+                                  </p>
                                 </div>
-                                <p className="text-[11px] text-fg-muted">
-                                  {pkg.tagline ||
-                                    pkg.description ||
-                                    'Institutional multi-tenant SaaS workspace'}
-                                </p>
+                              </div>
+
+                              <div className="sm:text-right font-mono shrink-0 tabular-nums">
+                                <span className="text-sm font-semibold text-fg">
+                                  {currencySymbol}
+                                  {itemPrice.toLocaleString()} {activeCurrency}
+                                </span>
+                                <span className="block text-[10px] text-fg-muted">
+                                  {itemIsTrial ? `${trialDays} days` : isYearly ? 'per year (12 months)' : 'per month (30 days)'}
+                                </span>
                               </div>
                             </div>
 
-                            <div className="sm:text-right font-mono shrink-0 tabular-nums">
-                              <span className="text-sm font-semibold text-fg">
-                                {currencySymbol}
-                                {itemPrice.toLocaleString()} {activeCurrency}
-                              </span>
-                              <span className="block text-[10px] text-fg-muted">
-                                {t('per')}{' '}
-                                {isYearly ? 'year (12 months)' : 'month (30 days)'}
-                              </span>
+                            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-3 mt-3 border-t border-border text-[11px]">
+                              <div>
+                                <span className="text-[10px] uppercase font-semibold text-fg-subtle block">{t('Students')}</span>
+                                <span className="font-mono font-medium text-fg tabular-nums">
+                                  {Number(pkg.max_students ?? 0).toLocaleString()} {t('Max')}
+                                </span>
+                              </div>
+                              <div>
+                                <span className="text-[10px] uppercase font-semibold text-fg-subtle block">{t('Teachers')}</span>
+                                <span className="font-mono font-medium text-fg tabular-nums">
+                                  {Number(pkg.max_teachers ?? 0).toLocaleString()} {t('Max')}
+                                </span>
+                              </div>
+                              <div>
+                                <span className="text-[10px] uppercase font-semibold text-fg-subtle block">{t('Admins')}</span>
+                                <span className="font-mono font-medium text-fg tabular-nums">
+                                  {Number(pkg.max_admins ?? pkg.max_admins ?? 0).toLocaleString()} {t('Max')}
+                                </span>
+                              </div>
+                              <div>
+                                <span className="text-[10px] uppercase font-semibold text-fg-subtle block">{t('Officers')}</span>
+                                <span className="font-mono font-medium text-fg tabular-nums">
+                                  {Number(pkg.max_officers ?? 10).toLocaleString()} {t('Max')}
+                                </span>
+                              </div>
+                              <div>
+                                <span className="text-[10px] uppercase font-semibold text-fg-subtle block">{t('Storage')}</span>
+                                <span className="font-mono font-medium text-fg tabular-nums">
+                                  {formatStorageLimit(Number(pkg.max_storage_mb ?? 5120))}
+                                </span>
+                              </div>
                             </div>
-                          </div>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
 
-                          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-3 mt-3 border-t border-border text-[11px]">
-                            <div>
-                              <span className="text-[10px] uppercase font-semibold text-fg-subtle block">
-                                {t('Students')}
-                              </span>
-                              <span className="font-mono font-medium text-fg tabular-nums">
-                                {Number(pkg.max_students ?? 0).toLocaleString()} {t('Max')}
-                              </span>
+                {/* Add-On Packs Section */}
+                <div className="magic-card p-4 space-y-3">
+                  <div className="flex items-center justify-between border-b border-border pb-2.5 gap-2 flex-wrap">
+                    <div>
+                      <h2 className="text-sm font-semibold text-fg">{t('2. Add-On Packs (Optional or Standalone)')}</h2>
+                      <p className="text-[11px] text-fg-muted">
+                        {t('Boost SMS credits, email credits, storage capacity, or extra student seats.')}
+                      </p>
+                    </div>
+                    {hasAddonsSelected && (
+                      <span className="magic-pill-secondary text-[10px] tabular-nums">
+                        {selectedAddons.reduce((s, x) => s + x.quantity, 0)} {t('Pack(s) Selected')}
+                      </span>
+                    )}
+                  </div>
+
+                  {creatorWebsites.length > 0 && (
+                    <div className="space-y-1.5">
+                      <label className="block text-[11px] font-medium text-fg-muted">
+                        {t('Target Website for Credits / Quota')} {needsWebsiteForAddon ? '*' : '(Optional for Bundle)'}
+                      </label>
+                      <select
+                        value={selectedWebsiteId || ''}
+                        onChange={(e) => setSelectedWebsiteId(e.target.value ? Number(e.target.value) : null)}
+                        className="input-style w-full text-xs"
+                      >
+                        {!needsWebsiteForAddon && <option value="">{t('Apply later / Unlinked')}</option>}
+                        {creatorWebsites.map((ws: any) => (
+                          <option key={ws.id} value={ws.id}>
+                            {ws.name} ({ws.primary_domain || ws.slug}) — SMS: {Number(ws.addon_sms_balance || 0).toLocaleString()} | Mail:{' '}
+                            {Number(ws.addon_mail_balance || 0).toLocaleString()}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
+                  {addonsCatalog.length === 0 ? (
+                    <div className="p-4 rounded-lg bg-bg-subtle border border-border text-[11px] text-fg-muted">
+                      {t('No add-on packs are currently active.')}
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      {addonsCatalog.map((addon: any) => {
+                        const qty = addonQuantities[Number(addon.id)] || 0;
+                        const unitRate = getAddonPackageRate(addon, activeCurrency);
+                        return (
+                          <div
+                            key={addon.id}
+                            className={`p-3 rounded-lg border flex flex-col justify-between gap-2.5 transition-colors ${
+                              qty > 0 ? 'border-primary bg-primary-soft/20' : 'border-border bg-surface'
+                            }`}
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <div>
+                                <p className="text-xs font-semibold text-fg">{addon.name}</p>
+                                <p className="text-[11px] text-fg-muted">{formatAddonLabel(addon)}</p>
+                                {addon.validity_days && (
+                                  <span className="text-[10px] text-fg-subtle">
+                                    {t('Validity')}: {addon.validity_days} {t('days')}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="text-right font-mono tabular-nums shrink-0">
+                                <span className="text-xs font-semibold text-fg">
+                                  {currencySymbol}
+                                  {unitRate.toLocaleString()}
+                                </span>
+                                <span className="block text-[10px] text-fg-muted">{activeCurrency}</span>
+                              </div>
                             </div>
-                            <div>
-                              <span className="text-[10px] uppercase font-semibold text-fg-subtle block">
-                                {t('Teachers')}
-                              </span>
-                              <span className="font-mono font-medium text-fg tabular-nums">
-                                {Number(pkg.max_teachers ?? 0).toLocaleString()} {t('Max')}
-                              </span>
-                            </div>
-                            <div>
-                              <span className="text-[10px] uppercase font-semibold text-fg-subtle block">
-                                {t('Staff')}
-                              </span>
-                              <span className="font-mono font-medium text-fg tabular-nums">
-                                {Number(pkg.max_staff ?? 0).toLocaleString()} {t('Max')}
-                              </span>
-                            </div>
-                            <div>
-                              <span className="text-[10px] uppercase font-semibold text-fg-subtle block">
-                                {t('Officers')}
-                              </span>
-                              <span className="font-mono font-medium text-fg tabular-nums">
-                                {Number(pkg.max_officers ?? 10).toLocaleString()}{' '}
-                                {t('Max')}
-                              </span>
-                            </div>
-                            <div>
-                              <span className="text-[10px] uppercase font-semibold text-fg-subtle block">
-                                {t('Storage')}
-                              </span>
-                              <span className="font-mono font-medium text-fg tabular-nums">
-                                {formatStorageLimit(Number(pkg.max_storage_mb ?? 5120))}
-                              </span>
+
+                            <div className="flex items-center justify-between pt-2 border-t border-border">
+                              <span className="text-[10px] uppercase font-semibold text-fg-subtle">{addon.addon_type}</span>
+                              <div className="inline-flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => updateAddonQty(Number(addon.id), -1)}
+                                  disabled={qty === 0}
+                                  className="magic-btn-secondary px-2 py-0.5 text-xs cursor-pointer disabled:opacity-40"
+                                >
+                                  -
+                                </button>
+                                <span className="w-6 text-center font-mono font-semibold text-fg tabular-nums">{qty}</span>
+                                <button
+                                  type="button"
+                                  onClick={() => updateAddonQty(Number(addon.id), 1)}
+                                  className="magic-btn-primary px-2 py-0.5 text-xs cursor-pointer"
+                                >
+                                  +
+                                </button>
+                              </div>
                             </div>
                           </div>
-                        </label>
-                      );
-                    })}
-                  </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {needsWebsiteForAddon && creatorWebsites.length === 0 && (
+                    <div className="p-3 rounded-lg bg-primary-soft border border-primary-border text-[11px] text-primary">
+                      {t('You need at least one provisioned website before buying standalone add-ons. Include a base package above to create a website.')}
+                    </div>
+                  )}
                 </div>
 
                 {/* Billing Cycle & Currency */}
                 <div className="magic-card p-4 space-y-4">
                   <div className="border-b border-border pb-2.5">
-                    <h2 className="text-sm font-semibold text-fg">
-                      {t('Billing Preferences')}
-                    </h2>
+                    <h2 className="text-sm font-semibold text-fg">{t('3. Billing Preferences')}</h2>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-1.5">
-                      <label className="block text-[11px] font-medium text-fg-muted">
-                        {t('Billing Cycle')}
-                      </label>
-                      {isTrialPkg ? (
-                        <div className="p-2.5 rounded-lg border border-primary bg-primary-soft/30 text-fg font-semibold">
-                          <span className="block text-xs">
-                            {trialDays}-{t('Day Free Trial')}
-                          </span>
-                          <span className="block text-[10px] text-fg-muted mt-0.5 font-normal">
-                            {t('One-time trial period · upgrade to a paid plan afterward')}
-                          </span>
-                        </div>
-                      ) : (
-                        <div className="grid grid-cols-2 gap-2">
-                          <button
-                            type="button"
-                            onClick={() => setBillingCycle('MONTHLY')}
-                            className={`p-2.5 rounded-lg border text-left cursor-pointer transition-colors ${
-                              billingCycle === 'MONTHLY'
-                                ? 'border-primary bg-primary-soft text-fg font-semibold'
-                                : 'border-border bg-surface text-fg-muted hover:bg-surface-hover'
-                            }`}
-                          >
-                            <span className="block text-xs">{t('Monthly')}</span>
-                            <span className="block text-[10px] text-fg-muted mt-0.5 font-normal">
-                              {t('30 Days Term')}
+                    {hasPackageSelected && (
+                      <div className="space-y-1.5">
+                        <label className="block text-[11px] font-medium text-fg-muted">{t('Billing Cycle')}</label>
+                        {isTrialPkg ? (
+                          <div className="p-2.5 rounded-lg border border-primary bg-primary-soft/30 text-fg font-semibold">
+                            <span className="block text-xs">
+                              {trialDays}-{t('Day Free Trial')}
                             </span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setBillingCycle('YEARLY')}
-                            className={`p-2.5 rounded-lg border text-left cursor-pointer transition-colors ${
-                              billingCycle === 'YEARLY'
-                                ? 'border-primary bg-primary-soft text-fg font-semibold'
-                                : 'border-border bg-surface text-fg-muted hover:bg-surface-hover'
-                            }`}
-                          >
-                            <span className="block text-xs">{t('Yearly')}</span>
                             <span className="block text-[10px] text-fg-muted mt-0.5 font-normal">
-                              {t('365 Days Term')}
+                              {t('One-time trial period · upgrade to a paid plan afterward')}
                             </span>
-                          </button>
-                        </div>
-                      )}
-                    </div>
+                          </div>
+                        ) : (
+                          <div className="grid grid-cols-2 gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setBillingCycle('MONTHLY')}
+                              className={`p-2.5 rounded-lg border text-left cursor-pointer transition-colors ${
+                                billingCycle === 'MONTHLY'
+                                  ? 'border-primary bg-primary-soft text-fg font-semibold'
+                                  : 'border-border bg-surface text-fg-muted hover:bg-surface-hover'
+                              }`}
+                            >
+                              <span className="block text-xs">{t('Monthly')}</span>
+                              <span className="block text-[10px] text-fg-muted mt-0.5 font-normal">{t('30 Days Term')}</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setBillingCycle('YEARLY')}
+                              className={`p-2.5 rounded-lg border text-left cursor-pointer transition-colors ${
+                                billingCycle === 'YEARLY'
+                                  ? 'border-primary bg-primary-soft text-fg font-semibold'
+                                  : 'border-border bg-surface text-fg-muted hover:bg-surface-hover'
+                              }`}
+                            >
+                              <span className="block text-xs">{t('Yearly')}</span>
+                              <span className="block text-[10px] text-fg-muted mt-0.5 font-normal">{t('365 Days Term')}</span>
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
 
                     <div className="space-y-1.5">
-                      <label className="block text-[11px] font-medium text-fg-muted">
-                        {t('Billing Currency')}
-                      </label>
+                      <label className="block text-[11px] font-medium text-fg-muted">{t('Billing Currency')}</label>
                       <div className="flex flex-wrap gap-1.5">
                         {availableCurrencies.map((c: any) => {
                           const code = String(c.code || 'BDT').toUpperCase();
@@ -665,8 +778,7 @@ function CheckoutContent() {
                       </div>
                       {currencyUnconfiguredForPlan && (
                         <p className="text-[11px] text-primary font-medium pt-1">
-                          {t('This plan does not have a rate configured in')}{' '}
-                          {activeCurrency}. {t('Please choose another currency.')}
+                          {t('This plan does not have a rate configured in')} {activeCurrency}. {t('Please choose another currency.')}
                         </p>
                       )}
                     </div>
@@ -679,9 +791,7 @@ function CheckoutContent() {
                     <h2 className="text-sm font-semibold text-fg">{t('Promo Code')}</h2>
                     {appliedPromo && (
                       <span className="magic-pill-secondary text-[10px]">
-                        {appliedPromo.discount_percentage}
-                        {'% '}
-                        {t('Discount Applied')}
+                        {appliedPromo.discount_percentage}% {t('Discount Applied')}
                       </span>
                     )}
                   </div>
@@ -709,74 +819,62 @@ function CheckoutContent() {
                           {validatingPromo ? 'Checking...' : 'Apply Code'}
                         </button>
                       </div>
-                      {promoError && (
-                        <p className="text-[11px] font-medium text-primary">{promoError}</p>
-                      )}
+                      {promoError && <p className="text-[11px] font-medium text-primary">{promoError}</p>}
                     </div>
                   ) : (
                     <div className="flex items-center justify-between p-2.5 rounded-lg bg-secondary-soft border border-secondary-border text-fg">
                       <div>
                         <span className="font-mono font-semibold">{appliedPromo.code}</span>
                         <span className="text-[11px] text-secondary block">
-                          {appliedPromo.name} ({appliedPromo.discount_percentage}
-                          {'% '}
-                          {t('off')}
-                          {')'}
+                          {appliedPromo.name} ({appliedPromo.discount_percentage}% {t('off')})
                         </span>
                       </div>
-                      <button
-                        type="button"
-                        onClick={handleRemovePromo}
-                        className="magic-btn-secondary px-2.5 py-1 text-[11px] cursor-pointer"
-                      >
+                      <button type="button" onClick={handleRemovePromo} className="magic-btn-secondary px-2.5 py-1 text-[11px] cursor-pointer">
                         {t('Remove')}
                       </button>
                     </div>
                   )}
 
-                  {promoMessage && !promoError && (
-                    <p className="text-[11px] font-medium text-secondary">{promoMessage}</p>
-                  )}
+                  {promoMessage && !promoError && <p className="text-[11px] font-medium text-secondary">{promoMessage}</p>}
                 </div>
               </div>
 
-              {/* Right Column: Order Summary & Checkout Action */}
+              {/* Order Summary */}
               <div className="magic-card p-4 space-y-4">
                 <div className="border-b border-border pb-2.5">
                   <h2 className="text-sm font-semibold text-fg">{t('Order Summary')}</h2>
-                  <p className="text-[11px] text-fg-muted">
-                    {t('Invoice preview before payment')}
-                  </p>
+                  <p className="text-[11px] text-fg-muted">{t('Invoice preview before payment')}</p>
                 </div>
 
                 <div className="p-3 rounded-lg bg-bg-subtle border border-border space-y-2">
                   <div className="flex justify-between text-fg-muted">
                     <span>{t('Account')}</span>
-                    <span className="font-medium text-fg truncate max-w-[160px]">
-                      {creator.email}
-                    </span>
+                    <span className="font-medium text-fg truncate max-w-[160px]">{creator.email}</span>
                   </div>
                   <div className="flex justify-between text-fg-muted">
-                    <span>{t('Package')}</span>
-                    <span className="font-medium text-fg">
-                      {selectedPkg?.name || 'Standard'}
-                    </span>
+                    <span>{t('Order Type')}</span>
+                    <span className="font-medium text-fg">{purchaseModeLabel}</span>
                   </div>
-                  <div className="flex justify-between text-fg-muted">
-                    <span>{t('Term')}</span>
-                    <span className="font-medium text-fg capitalize">
-                      {isTrialPkg
-                        ? `${trialDays}-Day Free Trial`
-                        : isYearly
-                        ? 'Yearly (365 days)'
-                        : 'Monthly (30 days)'}
-                    </span>
-                  </div>
-                  <div className="flex justify-between text-fg-muted">
+                  {selectedPkg && (
+                    <div className="flex justify-between text-fg-muted">
+                      <span>{selectedPkg.name} ({isTrialPkg ? `${trialDays}d` : isYearly ? '1y' : '1m'})</span>
+                      <span className="font-mono font-medium text-fg tabular-nums">
+                        {currencySymbol}{packageSubtotal.toLocaleString()}
+                      </span>
+                    </div>
+                  )}
+                  {selectedAddons.map((item) => (
+                    <div key={item.addonPackageId} className="flex justify-between text-fg-muted gap-2">
+                      <span className="truncate">{item.quantity}x {item.addon.name}</span>
+                      <span className="font-mono font-medium text-fg tabular-nums shrink-0">
+                        {currencySymbol}{item.subtotal.toLocaleString()}
+                      </span>
+                    </div>
+                  ))}
+                  <div className="flex justify-between text-fg-muted border-t border-border pt-2">
                     <span>{t('Subtotal')}</span>
                     <span className="font-mono font-medium text-fg tabular-nums">
-                      {currencySymbol}
-                      {baseAmount.toLocaleString()} {activeCurrency}
+                      {currencySymbol}{baseAmount.toLocaleString()} {activeCurrency}
                     </span>
                   </div>
 
@@ -784,8 +882,7 @@ function CheckoutContent() {
                     <div className="flex justify-between text-secondary">
                       <span>Discount ({appliedPromo.discount_percentage}%)</span>
                       <span className="font-mono font-medium tabular-nums">
-                        -{currencySymbol}
-                        {discountAmount.toLocaleString()} {activeCurrency}
+                        -{currencySymbol}{discountAmount.toLocaleString()} {activeCurrency}
                       </span>
                     </div>
                   )}
@@ -793,93 +890,58 @@ function CheckoutContent() {
                   <div className="border-t border-border pt-2 flex justify-between items-baseline font-semibold text-fg">
                     <span>{t('Total Payable')}</span>
                     <span className="text-base font-mono tabular-nums">
-                      {currencySymbol}
-                      {finalAmount.toLocaleString()} {activeCurrency}
+                      {currencySymbol}{finalAmount.toLocaleString()} {activeCurrency}
                     </span>
                   </div>
                 </div>
 
-                {isTrialPkg && trialAlreadyUsed ? (
+                {!hasPackageSelected && !hasAddonsSelected ? (
+                  <p className="text-[11px] text-fg-muted text-center">{t('Choose a package or at least one add-on pack.')}</p>
+                ) : isTrialPkg && trialAlreadyUsed ? (
                   <div className="p-3.5 rounded-lg bg-primary-soft border border-primary-border space-y-2">
                     <p className="text-[11px] font-medium text-primary leading-relaxed">
-                      {t(
-                        'Your one-time free trial has already been used. Please choose a paid plan to upgrade your workspace.'
-                      )}
+                      {t('Your one-time free trial has already been used. Please choose a paid plan to upgrade your workspace.')}
                     </p>
-                    <Link
-                      href="/packages"
-                      className="magic-btn-primary w-full py-2 px-4 text-xs"
-                    >
+                    <Link href="/packages" className="magic-btn-primary w-full py-2 px-4 text-xs">
                       {t('Browse Paid Packages')}
                     </Link>
                   </div>
                 ) : isZeroBalance ? (
-                  <div className="space-y-2">
-                    <button
-                      type="submit"
-                      disabled={loading}
-                      className="magic-btn-primary w-full py-2.5 px-4 text-xs cursor-pointer disabled:opacity-50"
-                    >
-                      {loading
-                        ? t('Activating...')
-                        : isTrialPkg
-                        ? t('Activate {{days}}-Day Free Trial →', { days: trialDays })
-                        : t('Activate Free Plan Now →')}
-                    </button>
-                    <p className="text-[11px] text-fg-muted text-center leading-relaxed">
-                      {t(
-                        'Instant activation with zero payment due. Limited to one trial per creator account.'
-                      )}
-                    </p>
-                  </div>
+                  <button type="submit" disabled={loading} className="magic-btn-primary w-full py-2.5 px-4 text-xs cursor-pointer disabled:opacity-50">
+                    {loading ? t('Activating...') : isTrialPkg ? t('Activate {{days}}-Day Free Trial →', { days: trialDays }) : t('Activate Free Plan Now →')}
+                  </button>
                 ) : !merchantConfigured ? (
                   <div className="p-3.5 rounded-lg bg-primary-soft border border-primary-border space-y-2.5">
                     <div className="space-y-1">
-                      <h3 className="text-xs font-semibold text-fg">
-                        {t('Online Merchant Not Set Up')}
-                      </h3>
+                      <h3 className="text-xs font-semibold text-fg">{t('Online Merchant Not Set Up')}</h3>
                       <p className="text-[11px] text-fg-muted leading-relaxed">
-                        {t(
-                          'Direct online gateway checkout is currently offline. Save your invoice and contact the Support Panel so our team can assist with payment and activation.'
-                        )}
+                        {t('Direct online gateway checkout is currently offline. Save your invoice and contact the Support Panel so our team can assist with payment and activation.')}
                       </p>
                     </div>
                     <div className="flex flex-col gap-2">
                       <button
                         type="submit"
-                        disabled={loading || currencyUnconfiguredForPlan}
+                        disabled={loading || currencyUnconfiguredForPlan || (needsWebsiteForAddon && !selectedWebsiteId)}
                         className="magic-btn-primary w-full py-2 px-4 text-xs cursor-pointer disabled:opacity-50"
                       >
-                        {loading
-                          ? 'Creating Invoice...'
-                          : 'Generate Invoice & View Support Details →'}
+                        {loading ? 'Creating Invoice...' : 'Generate Invoice & View Support Details →'}
                       </button>
                       <Link
-                        href={`/creator/${creator.id}/tickets?subject=${encodeURIComponent(
-                          `Subscription Payment Inquiry - ${selectedPkg?.name || 'Package'}`
-                        )}`}
+                        href={`/creator/${creator.id}/tickets?subject=${encodeURIComponent(`Checkout Inquiry - ${purchaseModeLabel}`)}`}
                         className="magic-btn-secondary w-full py-2 px-4 text-xs"
                       >
-                        {t('Contact Support Panel Directly')}
-                        {' →'}
+                        {t('Contact Support Panel Directly')} {' →'}
                       </Link>
                     </div>
                   </div>
                 ) : (
-                  <div className="space-y-2">
-                    <button
-                      type="submit"
-                      disabled={loading || currencyUnconfiguredForPlan}
-                      className="magic-btn-primary w-full py-2.5 px-4 text-xs cursor-pointer disabled:opacity-50"
-                    >
-                      {loading ? 'Preparing Checkout...' : 'Proceed to Payment →'}
-                    </button>
-                    <p className="text-[11px] text-fg-muted text-center leading-relaxed">
-                      {t(
-                        'Supports bKash, Nagad, Rocket, Visa, Mastercard, and Internet Banking.'
-                      )}
-                    </p>
-                  </div>
+                  <button
+                    type="submit"
+                    disabled={loading || currencyUnconfiguredForPlan || (needsWebsiteForAddon && !selectedWebsiteId)}
+                    className="magic-btn-primary w-full py-2.5 px-4 text-xs cursor-pointer disabled:opacity-50"
+                  >
+                    {loading ? 'Preparing Checkout...' : 'Proceed to Payment →'}
+                  </button>
                 )}
               </div>
             </div>
@@ -892,9 +954,7 @@ function CheckoutContent() {
 
 export default function CreatorCheckoutPage() {
   return (
-    <Suspense
-      fallback={<LoadingScreen fullScreen={false} size="sm" label="Loading checkout..." />}
-    >
+    <Suspense fallback={<LoadingScreen fullScreen={false} size="sm" label="Loading checkout..." />}>
       <CheckoutContent />
     </Suspense>
   );

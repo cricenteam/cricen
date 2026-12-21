@@ -1,6 +1,6 @@
 import { resolveWebsiteFromRequest, hasTenantModuleAllowance } from './websiteResolver';
 import { getCreatorSession } from './creator';
-import { getStaffSession, hasStaffModulePermission } from './staff';
+import { getAdminSession, hasAdminModulePermission } from './admin';
 import { getOfficerSession, hasOfficerModulePermission } from './officer';
 
 export async function verifyEducationFeeAccess(request: any, context?: any, action = 'view'): Promise<any> {
@@ -35,40 +35,40 @@ export async function verifyEducationFeeAccess(request: any, context?: any, acti
 
   const normalizedAction = action === 'update' ? 'edit' : action;
 
-  const staffSession = await getStaffSession(request);
-  if (staffSession) {
-    const staffWebsiteId =
-      staffSession?.website_id ||
-      staffSession?.websiteId ||
-      staffSession?.staff?.websiteId ||
-      staffSession?.staff?.website_id;
+  const adminSession = await getAdminSession(request);
+  if (adminSession) {
+    const adminWebsiteId =
+      adminSession?.website_id ||
+      adminSession?.websiteId ||
+      adminSession?.admin?.websiteId ||
+      adminSession?.admin?.website_id;
 
-    if (staffWebsiteId && String(staffWebsiteId) !== String(website.id)) {
+    if (adminWebsiteId && String(adminWebsiteId) !== String(website.id)) {
       return { error: 'Forbidden: Cross-tenant access denied.', status: 403, code: 'FORBIDDEN_CROSS_TENANT' };
     }
 
     const hasFeePerm =
-      hasStaffModulePermission(staffSession, 'fees', normalizedAction) ||
-      hasStaffModulePermission(staffSession, 'fee', normalizedAction) ||
-      hasStaffModulePermission(staffSession, 'education-fee', normalizedAction) ||
-      hasStaffModulePermission(staffSession, 'fees-education', normalizedAction) ||
-      hasStaffModulePermission(staffSession, 'payment-education-list', normalizedAction) ||
-      hasStaffModulePermission(staffSession, 'finance-counter', normalizedAction) ||
-      hasStaffModulePermission(staffSession, 'accounts', normalizedAction) ||
-      hasStaffModulePermission(staffSession, 'accounting', normalizedAction);
+      hasAdminModulePermission(adminSession, 'fees', normalizedAction) ||
+      hasAdminModulePermission(adminSession, 'fee', normalizedAction) ||
+      hasAdminModulePermission(adminSession, 'education-fee', normalizedAction) ||
+      hasAdminModulePermission(adminSession, 'fees-education', normalizedAction) ||
+      hasAdminModulePermission(adminSession, 'payment-education-list', normalizedAction) ||
+      hasAdminModulePermission(adminSession, 'finance-counter', normalizedAction) ||
+      hasAdminModulePermission(adminSession, 'accounts', normalizedAction) ||
+      hasAdminModulePermission(adminSession, 'accounting', normalizedAction);
 
     if (hasFeePerm) {
-      const staffUser = staffSession.staff || staffSession.user || staffSession;
+      const adminUser = adminSession.admin || adminSession.user || adminSession;
       return {
         website,
         actor: {
-          type: 'staff',
-          id: staffUser?.id || staffSession?.id,
-          name: staffUser?.name || 'Staff Member',
-          email: staffUser?.email || null,
-          role: staffSession?.role || 'staff',
+          type: 'admin',
+          id: adminUser?.id || adminSession?.id,
+          name: adminUser?.name || 'Admin Member',
+          email: adminUser?.email || null,
+          role: adminSession?.role || 'admin',
         },
-        staffSession,
+        adminSession,
         allowed: true,
       };
     }
@@ -112,7 +112,7 @@ export async function verifyEducationFeeAccess(request: any, context?: any, acti
   }
 
   return {
-    error: `Forbidden: Insufficient privileges to ${action} education fees or payments. Staff or officer role required.`,
-    status: staffSession || officerSession ? 403 : 401,
+    error: `Forbidden: Insufficient privileges to ${action} education fees or payments. Admin or officer role required.`,
+    status: adminSession || officerSession ? 403 : 401,
   };
 }

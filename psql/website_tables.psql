@@ -1,11 +1,11 @@
 -- ============================================================================
--- TENANT WEBSITES SUBSCHEMA (STAFF, ACADEMIC, FINANCE & MODULE TABLES)
+-- TENANT WEBSITES SUBSCHEMA (ADMIN, ACADEMIC, FINANCE & MODULE TABLES)
 -- Isolated Schema Definition for Tenant Educational Websites
 -- Assumes schema.psql (core platform, websites, packages, modules, domains) is loaded first.
 -- ============================================================================
 
 -- ============================================================================
--- TENANT WEBSITES SUBSCHEMA (STAFF & MODULE SUBSETS ONLY)
+-- TENANT WEBSITES SUBSCHEMA (ADMIN & MODULE SUBSETS ONLY)
 -- Isolated Schema Definition for Tenant Educational Websites
 -- Scoped by website_id & prefixed with website_
 -- Parent Table: websites (id, creator_id, name, slug, currency, logo, logo_id, favicon, favicon_id, is_maintenance_mode, maintenance_message)
@@ -28,13 +28,13 @@ END;
 $$ LANGUAGE plpgsql;
 
 -- ============================================================================
--- SECTION 2: STAFF TABLES
+-- SECTION 2: ADMIN TABLES
 -- ============================================================================
 
 -- ----------------------------------------------------------------------------
--- 2. WEBSITE STAFF PAY SCALE TABLE (Staff Salary Grade / Scale)
+-- 2. WEBSITE ADMIN PAY SCALE TABLE (Admin Salary Grade / Scale)
 -- ----------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS website_staff_pay_scale (
+CREATE TABLE IF NOT EXISTS website_admin_pay_scale (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     name VARCHAR(100) NOT NULL,
@@ -44,14 +44,14 @@ CREATE TABLE IF NOT EXISTS website_staff_pay_scale (
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     UNIQUE(website_id, name)
 );
-CREATE OR REPLACE TRIGGER update_website_staff_pay_scale_updated_at
-    BEFORE UPDATE ON website_staff_pay_scale
+CREATE OR REPLACE TRIGGER update_website_admin_pay_scale_updated_at
+    BEFORE UPDATE ON website_admin_pay_scale
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ----------------------------------------------------------------------------
--- 3. WEBSITE STAFFS TABLE (Admins, Registrars, Cashiers, General Staff)
+-- 3. WEBSITE ADMINS TABLE (Admins, Registrars, Cashiers, General Staff)
 -- ----------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS website_staffs (
+CREATE TABLE IF NOT EXISTS website_admins (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     name VARCHAR(255) NOT NULL,
@@ -72,7 +72,7 @@ CREATE TABLE IF NOT EXISTS website_staffs (
     last_login_at TIMESTAMPTZ,
     verification_token VARCHAR(255),
     verification_token_expires TIMESTAMPTZ,
-    grade_id BIGINT REFERENCES website_staff_pay_scale(id) ON DELETE SET NULL,
+    grade_id BIGINT REFERENCES website_admin_pay_scale(id) ON DELETE SET NULL,
     image TEXT,
     image_id VARCHAR(255),
     date_of_birth DATE,
@@ -88,18 +88,18 @@ CREATE TABLE IF NOT EXISTS website_staffs (
     UNIQUE(website_id, number),
     UNIQUE(website_id, username)
 );
-CREATE INDEX IF NOT EXISTS idx_ws_staffs_website ON website_staffs(website_id);
-CREATE OR REPLACE TRIGGER update_website_staffs_updated_at
-    BEFORE UPDATE ON website_staffs
+CREATE INDEX IF NOT EXISTS idx_ws_admins_website ON website_admins(website_id);
+CREATE OR REPLACE TRIGGER update_website_admins_updated_at
+    BEFORE UPDATE ON website_admins
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ----------------------------------------------------------------------------
--- 4. WEBSITE STAFF EXPERIENCES TABLE
+-- 4. WEBSITE ADMIN EXPERIENCES TABLE
 -- ----------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS website_staff_experiences (
+CREATE TABLE IF NOT EXISTS website_admin_experiences (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
-    staff_id BIGINT NOT NULL REFERENCES website_staffs(id) ON DELETE CASCADE,
+    admin_id BIGINT NOT NULL REFERENCES website_admins(id) ON DELETE CASCADE,
     title VARCHAR(255) NOT NULL,
     organization VARCHAR(255) NOT NULL,
     start_date DATE,
@@ -109,17 +109,17 @@ CREATE TABLE IF NOT EXISTS website_staff_experiences (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-CREATE OR REPLACE TRIGGER update_website_staff_experiences_updated_at
-    BEFORE UPDATE ON website_staff_experiences
+CREATE OR REPLACE TRIGGER update_website_admin_experiences_updated_at
+    BEFORE UPDATE ON website_admin_experiences
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ----------------------------------------------------------------------------
--- 5. WEBSITE MODULES PERMISSIONS TABLE (Granular Module Access for Tenant Staff)
+-- 5. WEBSITE MODULES PERMISSIONS TABLE (Granular Module Access for Tenant Admin)
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS website_modules_permissions (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
-    staff_id BIGINT NOT NULL REFERENCES website_staffs(id) ON DELETE CASCADE,
+    admin_id BIGINT NOT NULL REFERENCES website_admins(id) ON DELETE CASCADE,
     control_module_id BIGINT NOT NULL REFERENCES website_control_modules(id) ON DELETE CASCADE,
     website_module_id BIGINT REFERENCES website_control_modules(id) ON DELETE CASCADE,
     can_view BOOLEAN DEFAULT TRUE,
@@ -128,9 +128,9 @@ CREATE TABLE IF NOT EXISTS website_modules_permissions (
     can_delete BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE(staff_id, control_module_id)
+    UNIQUE(admin_id, control_module_id)
 );
-CREATE INDEX IF NOT EXISTS idx_website_modules_permissions_staff_id ON website_modules_permissions(staff_id);
+CREATE INDEX IF NOT EXISTS idx_website_modules_permissions_admin_id ON website_modules_permissions(admin_id);
 CREATE INDEX IF NOT EXISTS idx_website_modules_permissions_website_id ON website_modules_permissions(website_id);
 CREATE INDEX IF NOT EXISTS idx_website_modules_permissions_ctrl_id ON website_modules_permissions(control_module_id);
 CREATE OR REPLACE TRIGGER update_website_modules_permissions_updated_at
@@ -138,12 +138,12 @@ CREATE OR REPLACE TRIGGER update_website_modules_permissions_updated_at
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ----------------------------------------------------------------------------
--- 6. STAFF SESSIONS TABLE (Active Multi-Device Sessions for Tenant Staff)
+-- 6. ADMIN SESSIONS TABLE (Active Multi-Device Sessions for Tenant Admin)
 -- ----------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS staff_sessions (
+CREATE TABLE IF NOT EXISTS admin_sessions (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
-    staff_id BIGINT NOT NULL REFERENCES website_staffs(id) ON DELETE CASCADE,
+    admin_id BIGINT NOT NULL REFERENCES website_admins(id) ON DELETE CASCADE,
     token TEXT UNIQUE NOT NULL,
     ip_address VARCHAR(45),
     user_agent TEXT,
@@ -154,36 +154,36 @@ CREATE TABLE IF NOT EXISTS staff_sessions (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-CREATE INDEX IF NOT EXISTS idx_staff_sessions_staff_id ON staff_sessions(staff_id);
-CREATE INDEX IF NOT EXISTS idx_staff_sessions_website_id ON staff_sessions(website_id);
-CREATE INDEX IF NOT EXISTS idx_staff_sessions_token ON staff_sessions(token);
-CREATE OR REPLACE TRIGGER update_staff_sessions_updated_at
-    BEFORE UPDATE ON staff_sessions
+CREATE INDEX IF NOT EXISTS idx_admin_sessions_admin_id ON admin_sessions(admin_id);
+CREATE INDEX IF NOT EXISTS idx_admin_sessions_website_id ON admin_sessions(website_id);
+CREATE INDEX IF NOT EXISTS idx_admin_sessions_token ON admin_sessions(token);
+CREATE OR REPLACE TRIGGER update_admin_sessions_updated_at
+    BEFORE UPDATE ON admin_sessions
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ----------------------------------------------------------------------------
--- 6B. WEBSITE STAFF LOGIN ACTIVITIES TABLE (Security Audit Trail for Staff Logins)
+-- 6B. WEBSITE ADMIN LOGIN ACTIVITIES TABLE (Security Audit Trail for Admin Logins)
 -- ----------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS website_staff_login_activities (
+CREATE TABLE IF NOT EXISTS website_admin_login_activities (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
-    staff_id BIGINT NOT NULL REFERENCES website_staffs(id) ON DELETE CASCADE,
+    admin_id BIGINT NOT NULL REFERENCES website_admins(id) ON DELETE CASCADE,
     ip_address VARCHAR(45),
     user_agent TEXT,
     status VARCHAR(50) NOT NULL DEFAULT 'Success',
     failure_reason TEXT,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-CREATE INDEX IF NOT EXISTS idx_website_staff_login_activities_staff_id ON website_staff_login_activities(staff_id);
-CREATE INDEX IF NOT EXISTS idx_website_staff_login_activities_website_id ON website_staff_login_activities(website_id);
+CREATE INDEX IF NOT EXISTS idx_website_admin_login_activities_admin_id ON website_admin_login_activities(admin_id);
+CREATE INDEX IF NOT EXISTS idx_website_admin_login_activities_website_id ON website_admin_login_activities(website_id);
 
 -- ----------------------------------------------------------------------------
--- 7. WEBSITE STAFF SALARIES TABLE (Staff Payroll Ledger)
+-- 7. WEBSITE ADMIN SALARIES TABLE (Admin Payroll Ledger)
 -- ----------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS website_staff_salaries (
+CREATE TABLE IF NOT EXISTS website_admin_salaries (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
-    staff_id BIGINT REFERENCES website_staffs(id) ON DELETE CASCADE,
+    admin_id BIGINT REFERENCES website_admins(id) ON DELETE CASCADE,
     month VARCHAR(50) NOT NULL,
     basic DECIMAL(10, 2) NOT NULL DEFAULT 0.00 CHECK (basic >= 0.00),
     allowance DECIMAL(10, 2) NOT NULL DEFAULT 0.00 CHECK (allowance >= 0.00),
@@ -192,18 +192,18 @@ CREATE TABLE IF NOT EXISTS website_staff_salaries (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-CREATE INDEX IF NOT EXISTS idx_ws_staff_salaries_website ON website_staff_salaries(website_id, staff_id);
-CREATE OR REPLACE TRIGGER update_website_staff_salaries_updated_at
-    BEFORE UPDATE ON website_staff_salaries
+CREATE INDEX IF NOT EXISTS idx_ws_admin_salaries_website ON website_admin_salaries(website_id, admin_id);
+CREATE OR REPLACE TRIGGER update_website_admin_salaries_updated_at
+    BEFORE UPDATE ON website_admin_salaries
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ----------------------------------------------------------------------------
--- 8. WEBSITE STAFF SALARY PAYMENTS TABLE
+-- 8. WEBSITE ADMIN SALARY PAYMENTS TABLE
 -- ----------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS website_staff_salary_payments (
+CREATE TABLE IF NOT EXISTS website_admin_salary_payments (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
-    staff_salary_id BIGINT NOT NULL REFERENCES website_staff_salaries(id) ON DELETE CASCADE,
+    admin_salary_id BIGINT NOT NULL REFERENCES website_admin_salaries(id) ON DELETE CASCADE,
     amount_paid DECIMAL(10, 2) NOT NULL DEFAULT 0.00 CHECK (amount_paid >= 0.00),
     payment_method VARCHAR(50) NOT NULL DEFAULT 'Bank Transfer',
     transaction_id VARCHAR(100),
@@ -212,37 +212,37 @@ CREATE TABLE IF NOT EXISTS website_staff_salary_payments (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-CREATE OR REPLACE TRIGGER update_website_staff_salary_payments_updated_at
-    BEFORE UPDATE ON website_staff_salary_payments
+CREATE OR REPLACE TRIGGER update_website_admin_salary_payments_updated_at
+    BEFORE UPDATE ON website_admin_salary_payments
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ----------------------------------------------------------------------------
--- 9. WEBSITE STAFF ATTENDANCE TABLE
+-- 9. WEBSITE ADMIN ATTENDANCE TABLE
 -- ----------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS website_staff_attendance (
+CREATE TABLE IF NOT EXISTS website_admin_attendance (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
-    staff_id BIGINT NOT NULL REFERENCES website_staffs(id) ON DELETE CASCADE,
+    admin_id BIGINT NOT NULL REFERENCES website_admins(id) ON DELETE CASCADE,
     date DATE NOT NULL DEFAULT CURRENT_DATE,
     check_in VARCHAR(50),
     check_out VARCHAR(50),
     status VARCHAR(50) NOT NULL DEFAULT 'Present',
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE(website_id, staff_id, date)
+    UNIQUE(website_id, admin_id, date)
 );
-CREATE INDEX IF NOT EXISTS idx_ws_staff_attendance_lookup ON website_staff_attendance(website_id, staff_id, date);
-CREATE OR REPLACE TRIGGER update_website_staff_attendance_updated_at
-    BEFORE UPDATE ON website_staff_attendance
+CREATE INDEX IF NOT EXISTS idx_ws_admin_attendance_lookup ON website_admin_attendance(website_id, admin_id, date);
+CREATE OR REPLACE TRIGGER update_website_admin_attendance_updated_at
+    BEFORE UPDATE ON website_admin_attendance
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ----------------------------------------------------------------------------
--- 10. WEBSITE STAFF LEAVES TABLE (Leave Applications)
+-- 10. WEBSITE ADMIN LEAVES TABLE (Leave Applications)
 -- ----------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS website_staff_leaves (
+CREATE TABLE IF NOT EXISTS website_admin_leaves (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
-    staff_id BIGINT NOT NULL REFERENCES website_staffs(id) ON DELETE CASCADE,
+    admin_id BIGINT NOT NULL REFERENCES website_admins(id) ON DELETE CASCADE,
     type VARCHAR(100) NOT NULL,
     start_date DATE NOT NULL,
     end_date DATE NOT NULL,
@@ -251,9 +251,9 @@ CREATE TABLE IF NOT EXISTS website_staff_leaves (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-CREATE INDEX IF NOT EXISTS idx_ws_staff_leaves_lookup ON website_staff_leaves(website_id, staff_id, status);
-CREATE OR REPLACE TRIGGER update_website_staff_leaves_updated_at
-    BEFORE UPDATE ON website_staff_leaves
+CREATE INDEX IF NOT EXISTS idx_ws_admin_leaves_lookup ON website_admin_leaves(website_id, admin_id, status);
+CREATE OR REPLACE TRIGGER update_website_admin_leaves_updated_at
+    BEFORE UPDATE ON website_admin_leaves
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ============================================================================
@@ -272,7 +272,7 @@ CREATE TABLE IF NOT EXISTS website_departments (
     description TEXT,
     order_no INT DEFAULT 0,
     is_active BOOLEAN DEFAULT TRUE,
-    created_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    created_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
@@ -295,7 +295,7 @@ CREATE TABLE IF NOT EXISTS website_department_information (
     summary TEXT,
     description TEXT,
     expected_cost NUMERIC(12, 2) DEFAULT 0.00,
-    created_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    created_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     UNIQUE(website_id, department_id)
@@ -498,7 +498,7 @@ CREATE TABLE IF NOT EXISTS website_zoom_settings (
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     is_verified BOOLEAN NOT NULL DEFAULT FALSE,
     last_verified_at TIMESTAMPTZ,
-    created_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    created_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
@@ -698,7 +698,7 @@ CREATE TABLE IF NOT EXISTS website_meta_messages (
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     conversation_id BIGINT NOT NULL REFERENCES website_meta_conversations(id) ON DELETE CASCADE,
     platform VARCHAR(50) NOT NULL CHECK (platform IN ('facebook', 'instagram', 'whatsapp')),
-    sender_type VARCHAR(50) NOT NULL CHECK (sender_type IN ('CUSTOMER', 'STAFF', 'SYSTEM', 'customer', 'staff', 'system')),
+    sender_type VARCHAR(50) NOT NULL CHECK (sender_type IN ('CUSTOMER', 'ADMIN', 'SYSTEM', 'customer', 'admin', 'system')),
     sender_id VARCHAR(255),
     sender_name VARCHAR(255),
     message_text TEXT NOT NULL,
@@ -876,15 +876,15 @@ CREATE TABLE IF NOT EXISTS website_academic_head (
     role VARCHAR(120) NOT NULL DEFAULT 'Head of Department',
     remarks TEXT,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
-    assigned_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    assigned_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    CHECK (
-        department_id IS NOT NULL
-        OR session_id IS NOT NULL
-        OR class_id IS NOT NULL
-        OR section_id IS NOT NULL
-        OR semester_id IS NOT NULL
+    CONSTRAINT chk_website_academic_head_single_scope CHECK (
+        (CASE WHEN department_id IS NOT NULL THEN 1 ELSE 0 END) +
+        (CASE WHEN session_id IS NOT NULL THEN 1 ELSE 0 END) +
+        (CASE WHEN class_id IS NOT NULL THEN 1 ELSE 0 END) +
+        (CASE WHEN section_id IS NOT NULL THEN 1 ELSE 0 END) +
+        (CASE WHEN semester_id IS NOT NULL THEN 1 ELSE 0 END) = 1
     )
 );
 CREATE INDEX IF NOT EXISTS idx_ws_academic_head_web ON website_academic_head(website_id);
@@ -1079,7 +1079,7 @@ CREATE TABLE IF NOT EXISTS website_notices (
     expiry_date DATE,
     views_count INT DEFAULT 0,
     is_active BOOLEAN DEFAULT TRUE,
-    created_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    created_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     created_by_officer_id BIGINT REFERENCES website_officers(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
@@ -1392,8 +1392,8 @@ CREATE TABLE IF NOT EXISTS website_contact_replies (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     contact_id BIGINT NOT NULL REFERENCES website_contacts(id) ON DELETE CASCADE,
-    staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
-    staff_name VARCHAR(255),
+    admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
+    admin_name VARCHAR(255),
     reply_subject VARCHAR(255) NOT NULL,
     reply_body TEXT NOT NULL,
     sender_email VARCHAR(255) NOT NULL,
@@ -1528,7 +1528,7 @@ CREATE TABLE IF NOT EXISTS website_book_teacher_issues (
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     book_id BIGINT NOT NULL REFERENCES website_books(id) ON DELETE CASCADE,
     teacher_id BIGINT NOT NULL REFERENCES website_teachers(id) ON DELETE CASCADE,
-    issued_by_type VARCHAR(20) NOT NULL CHECK (issued_by_type IN ('staff', 'officer', 'developer')),
+    issued_by_type VARCHAR(20) NOT NULL CHECK (issued_by_type IN ('admin', 'officer', 'developer')),
     issued_by_id BIGINT,
     issued_by_name VARCHAR(255),
     issue_date DATE NOT NULL DEFAULT CURRENT_DATE,
@@ -1555,7 +1555,7 @@ CREATE TABLE IF NOT EXISTS website_book_teacher_returns (
     issue_id BIGINT NOT NULL REFERENCES website_book_teacher_issues(id) ON DELETE CASCADE,
     book_id BIGINT NOT NULL REFERENCES website_books(id) ON DELETE CASCADE,
     teacher_id BIGINT NOT NULL REFERENCES website_teachers(id) ON DELETE CASCADE,
-    received_by_type VARCHAR(20) NOT NULL CHECK (received_by_type IN ('staff', 'officer', 'developer')),
+    received_by_type VARCHAR(20) NOT NULL CHECK (received_by_type IN ('admin', 'officer', 'developer')),
     received_by_id BIGINT,
     received_by_name VARCHAR(255),
     return_date DATE NOT NULL DEFAULT CURRENT_DATE,
@@ -1659,7 +1659,7 @@ CREATE TABLE IF NOT EXISTS website_payment_gateway_accounts (
     is_default BOOLEAN DEFAULT FALSE,
     is_verified BOOLEAN DEFAULT FALSE,
     notes TEXT,
-    created_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    created_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
@@ -1673,7 +1673,7 @@ CREATE OR REPLACE TRIGGER update_website_payment_gateway_accounts_updated_at
 
 -- ----------------------------------------------------------------------------
 -- 61. WEBSITE PAYMENT PURPOSE ASSIGNMENTS (Task & Fee Type to Gateway Account Routing)
--- Allows allowed staff to assign a specific gateway account to a specific task
+-- Allows allowed admins to assign a specific gateway account to a specific task
 -- (e.g., residential_fees, education_fees, exam_fees, admission_fees, other_fees)
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS website_payment_purpose_assignments (
@@ -1690,7 +1690,7 @@ CREATE TABLE IF NOT EXISTS website_payment_purpose_assignments (
     is_active BOOLEAN DEFAULT TRUE,
     allow_student_portal BOOLEAN DEFAULT TRUE,
     allow_public_checkout BOOLEAN DEFAULT TRUE,
-    assigned_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    assigned_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
@@ -1811,7 +1811,7 @@ CREATE TABLE IF NOT EXISTS website_club_chat_messages (
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     club_id BIGINT NOT NULL REFERENCES website_clubs(id) ON DELETE CASCADE,
     chat_id BIGINT REFERENCES website_club_chats(id) ON DELETE CASCADE,
-    sender_type VARCHAR(50) NOT NULL CHECK (sender_type IN ('teacher', 'student', 'staff')),
+    sender_type VARCHAR(50) NOT NULL CHECK (sender_type IN ('teacher', 'student', 'admin')),
     sender_id BIGINT NOT NULL,
     sender_name VARCHAR(255) NOT NULL,
     sender_photo TEXT,
@@ -1871,7 +1871,7 @@ CREATE TABLE IF NOT EXISTS website_student_id_templates (
     custom_html_back TEXT,
     custom_css TEXT,
     custom_variables JSONB DEFAULT '{}',
-    created_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    created_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     description TEXT,
@@ -1922,7 +1922,7 @@ CREATE TABLE IF NOT EXISTS website_teacher_id_templates (
     custom_html_back TEXT,
     custom_css TEXT,
     custom_variables JSONB DEFAULT '{}',
-    created_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    created_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     description TEXT,
@@ -1973,7 +1973,7 @@ CREATE TABLE IF NOT EXISTS website_officer_id_templates (
     custom_html_back TEXT,
     custom_css TEXT,
     custom_variables JSONB DEFAULT '{}',
-    created_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    created_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     description TEXT,
@@ -2020,7 +2020,7 @@ CREATE TABLE IF NOT EXISTS website_student_tc_templates (
     custom_html TEXT,
     custom_css TEXT,
     custom_variables JSONB DEFAULT '{}',
-    created_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    created_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     description TEXT,
@@ -2071,7 +2071,7 @@ CREATE TABLE IF NOT EXISTS website_student_testimonial_templates (
     custom_html TEXT,
     custom_css TEXT,
     custom_variables JSONB DEFAULT '{}',
-    created_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    created_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     description TEXT,
@@ -2122,7 +2122,7 @@ CREATE TABLE IF NOT EXISTS website_student_certificate_templates (
     custom_html TEXT,
     custom_css TEXT,
     custom_variables JSONB DEFAULT '{}',
-    created_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    created_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     description TEXT,
@@ -2173,7 +2173,7 @@ CREATE TABLE IF NOT EXISTS website_payment_receipt_templates (
     custom_html TEXT,
     custom_css TEXT,
     custom_variables JSONB DEFAULT '{}',
-    created_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    created_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     description TEXT,
@@ -2224,7 +2224,7 @@ CREATE TABLE IF NOT EXISTS website_poster_templates (
     custom_html TEXT,
     custom_css TEXT,
     custom_variables JSONB DEFAULT '{}',
-    created_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    created_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     description TEXT,
@@ -2250,7 +2250,7 @@ CREATE TABLE IF NOT EXISTS website_issued_documents (
     recipient_type VARCHAR(50) NOT NULL CHECK (recipient_type IN ('student', 'teacher', 'officer', 'club_member', 'other', 'general')),
     recipient_id BIGINT,
     issued_data JSONB NOT NULL DEFAULT '{}',
-    issued_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    issued_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     issued_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     verification_hash VARCHAR(64)
 );
@@ -2280,7 +2280,7 @@ CREATE TABLE IF NOT EXISTS website_events (
     is_applicable BOOLEAN DEFAULT TRUE,
     is_active BOOLEAN DEFAULT TRUE,
     interested_count INT DEFAULT 0,
-    created_by_type VARCHAR(50) DEFAULT 'staff',
+    created_by_type VARCHAR(50) DEFAULT 'admin',
     created_by_id BIGINT,
     created_by_name VARCHAR(255),
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
@@ -2313,7 +2313,7 @@ CREATE TABLE IF NOT EXISTS website_abouts (
     image_id VARCHAR(255),
     order_no INT NOT NULL DEFAULT 0,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
-    created_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    created_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
@@ -2335,7 +2335,7 @@ CREATE TABLE IF NOT EXISTS website_missions (
     order_no INT NOT NULL DEFAULT 0,
     icon VARCHAR(100),
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
-    created_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    created_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
@@ -2357,7 +2357,7 @@ CREATE TABLE IF NOT EXISTS website_visions (
     order_no INT NOT NULL DEFAULT 0,
     icon VARCHAR(100),
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
-    created_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    created_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
@@ -2381,7 +2381,7 @@ CREATE TABLE IF NOT EXISTS website_milestons (
     image_id VARCHAR(255),
     order_no INT NOT NULL DEFAULT 0,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
-    created_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    created_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
@@ -2406,7 +2406,7 @@ CREATE TABLE IF NOT EXISTS website_insfrastructure (
     image_id VARCHAR(255),
     order_no INT NOT NULL DEFAULT 0,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
-    created_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    created_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
@@ -2431,7 +2431,7 @@ CREATE TABLE IF NOT EXISTS website_board_members (
     bio TEXT,
     order_no INT NOT NULL DEFAULT 0,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
-    created_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    created_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
@@ -2457,7 +2457,7 @@ CREATE TABLE IF NOT EXISTS website_histories (
     image_id VARCHAR(255),
     order_no INT NOT NULL DEFAULT 0,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
-    created_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    created_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
@@ -2483,7 +2483,7 @@ CREATE TABLE IF NOT EXISTS website_campus_data (
     image_id VARCHAR(255),
     order_no INT NOT NULL DEFAULT 0,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
-    created_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    created_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
@@ -2508,7 +2508,7 @@ CREATE TABLE IF NOT EXISTS website_facilities (
     icon VARCHAR(100),
     order_no INT NOT NULL DEFAULT 0,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
-    created_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    created_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
@@ -2535,7 +2535,7 @@ CREATE TABLE IF NOT EXISTS website_teacher_ids (
     valid_upto VARCHAR(50),
     barcode_data VARCHAR(255),
     card_status VARCHAR(50) NOT NULL DEFAULT 'active' CHECK (card_status IN ('active', 'expired', 'lost', 'revoked', 'reissued')),
-    issued_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    issued_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     custom_data JSONB DEFAULT '{}',
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
@@ -2550,7 +2550,7 @@ CREATE OR REPLACE TRIGGER update_website_teacher_ids_updated_at
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ----------------------------------------------------------------------------
--- 6. WEBSITE OFFICER IDS TABLE (Issued Officer / Administrative Staff ID Cards)
+-- 6. WEBSITE OFFICER IDS TABLE (Issued Officer / Administrative ID Cards)
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS website_officer_ids (
     id BIGSERIAL PRIMARY KEY,
@@ -2565,7 +2565,7 @@ CREATE TABLE IF NOT EXISTS website_officer_ids (
     valid_upto VARCHAR(50),
     barcode_data VARCHAR(255),
     card_status VARCHAR(50) NOT NULL DEFAULT 'active' CHECK (card_status IN ('active', 'expired', 'lost', 'revoked', 'reissued')),
-    issued_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    issued_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     custom_data JSONB DEFAULT '{}',
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
@@ -2641,7 +2641,7 @@ CREATE TABLE IF NOT EXISTS website_admit_card_templates (
     custom_html_back TEXT,
     custom_css TEXT,
     custom_variables JSONB DEFAULT '{}',
-    created_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    created_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     description TEXT,
@@ -2698,7 +2698,7 @@ CREATE TABLE IF NOT EXISTS website_club_member_card_templates (
     custom_html_back TEXT,
     custom_css TEXT,
     custom_variables JSONB DEFAULT '{}',
-    created_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    created_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     UNIQUE(website_id, name)
@@ -2738,9 +2738,11 @@ CREATE TABLE IF NOT EXISTS website_usage_quotas (
     sms_credits_used INT DEFAULT 0,
     email_credits_total INT DEFAULT 0,
     email_credits_used INT DEFAULT 0,
+    addon_sms_balance INT NOT NULL DEFAULT 0 CHECK (addon_sms_balance >= 0),
+    addon_mail_balance INT NOT NULL DEFAULT 0 CHECK (addon_mail_balance >= 0),
     max_students INT DEFAULT 500,
     max_teachers INT DEFAULT 30,
-    max_staff INT DEFAULT 50,
+    max_admins INT DEFAULT 50,
     max_officers INT DEFAULT 10,
     max_custom_domains INT DEFAULT 1,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
@@ -2949,7 +2951,7 @@ CREATE INDEX IF NOT EXISTS idx_website_inventory_stocks_website_id ON website_in
 CREATE TABLE IF NOT EXISTS website_audit_logs (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
-    actor_type VARCHAR(50) NOT NULL CHECK (actor_type IN ('staff', 'teacher', 'officer', 'student', 'developer', 'creator', 'system')),
+    actor_type VARCHAR(50) NOT NULL CHECK (actor_type IN ('admin', 'teacher', 'officer', 'student', 'developer', 'creator', 'system')),
     actor_id BIGINT,
     action VARCHAR(100) NOT NULL,
     table_name VARCHAR(100),
@@ -3224,7 +3226,7 @@ CREATE TABLE IF NOT EXISTS website_balance_withdraws (
     status VARCHAR(30) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'processed', 'rejected', 'cancelled')),
     transaction_reference VARCHAR(150),
     receipt_notes TEXT,
-    requested_by_type VARCHAR(20) NOT NULL CHECK (requested_by_type IN ('creator', 'staff', 'officer')),
+    requested_by_type VARCHAR(20) NOT NULL CHECK (requested_by_type IN ('creator', 'admin', 'officer')),
     requested_by_id BIGINT,
     requested_by_name VARCHAR(150),
     processed_by_type VARCHAR(20),
@@ -3263,12 +3265,12 @@ CREATE TABLE IF NOT EXISTS website_academic_subject (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     semester_id BIGINT REFERENCES website_semesters(id) ON DELETE SET NULL,
-    CHECK (
-        department_id IS NOT NULL
-        OR session_id IS NOT NULL
-        OR class_id IS NOT NULL
-        OR section_id IS NOT NULL
-        OR semester_id IS NOT NULL
+    CONSTRAINT chk_website_academic_head_single_scope CHECK (
+        (CASE WHEN department_id IS NOT NULL THEN 1 ELSE 0 END) +
+        (CASE WHEN session_id IS NOT NULL THEN 1 ELSE 0 END) +
+        (CASE WHEN class_id IS NOT NULL THEN 1 ELSE 0 END) +
+        (CASE WHEN section_id IS NOT NULL THEN 1 ELSE 0 END) +
+        (CASE WHEN semester_id IS NOT NULL THEN 1 ELSE 0 END) = 1
     )
 );
 CREATE INDEX IF NOT EXISTS idx_ws_academic_subject_web ON website_academic_subject(website_id);
@@ -3555,10 +3557,10 @@ CREATE TABLE IF NOT EXISTS website_hall_seat_allocations (
     fee_monthly NUMERIC(10, 2) DEFAULT 0.00,
     currency VARCHAR(10) NOT NULL DEFAULT 'BDT',
     remarks TEXT,
-    allocated_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    allocated_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     allocated_by_teacher_id BIGINT REFERENCES website_teachers(id) ON DELETE SET NULL,
     vacated_date DATE,
-    vacated_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    vacated_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     vacated_by_teacher_id BIGINT REFERENCES website_teachers(id) ON DELETE SET NULL,
     vacate_reason TEXT,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
@@ -3583,7 +3585,7 @@ CREATE TABLE IF NOT EXISTS website_hall_applications (
     reason TEXT,
     status VARCHAR(50) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected', 'allocated')),
     admin_remarks TEXT,
-    reviewed_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    reviewed_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     reviewed_by_teacher_id BIGINT REFERENCES website_teachers(id) ON DELETE SET NULL,
     reviewed_at TIMESTAMPTZ,
     applied_date TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
@@ -3645,7 +3647,7 @@ CREATE TABLE IF NOT EXISTS website_book_student_issues (
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     book_id BIGINT NOT NULL REFERENCES website_books(id) ON DELETE CASCADE,
     student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
-    issued_by_type VARCHAR(20) NOT NULL CHECK (issued_by_type IN ('staff', 'officer', 'developer')),
+    issued_by_type VARCHAR(20) NOT NULL CHECK (issued_by_type IN ('admin', 'officer', 'developer')),
     issued_by_id BIGINT,
     issued_by_name VARCHAR(255),
     issue_date DATE NOT NULL DEFAULT CURRENT_DATE,
@@ -3672,7 +3674,7 @@ CREATE TABLE IF NOT EXISTS website_book_student_returns (
     issue_id BIGINT NOT NULL REFERENCES website_book_student_issues(id) ON DELETE CASCADE,
     book_id BIGINT NOT NULL REFERENCES website_books(id) ON DELETE CASCADE,
     student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
-    received_by_type VARCHAR(20) NOT NULL CHECK (received_by_type IN ('staff', 'officer', 'developer')),
+    received_by_type VARCHAR(20) NOT NULL CHECK (received_by_type IN ('admin', 'officer', 'developer')),
     received_by_id BIGINT,
     received_by_name VARCHAR(255),
     return_date DATE NOT NULL DEFAULT CURRENT_DATE,
@@ -3817,7 +3819,7 @@ CREATE TABLE IF NOT EXISTS website_exam_candidates (
     candidate_status VARCHAR(50) NOT NULL DEFAULT 'pending' CHECK (candidate_status IN ('pending', 'approved', 'rejected', 'admit_issued')),
     admit_card_number VARCHAR(100),
     applied_date TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    approved_by BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    approved_by BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     approved_at TIMESTAMPTZ,
     fee_breakdown JSONB NOT NULL DEFAULT '{}'::jsonb,
     remarks TEXT,
@@ -3904,7 +3906,7 @@ CREATE TABLE IF NOT EXISTS website_classrooms (
     room_number VARCHAR(100),
     description TEXT,
     is_active BOOLEAN DEFAULT TRUE,
-    created_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    created_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     semester_id BIGINT REFERENCES website_semesters(id) ON DELETE SET NULL
@@ -4149,7 +4151,7 @@ CREATE TABLE IF NOT EXISTS website_admissions (
     capacity INT DEFAULT 100,
     status VARCHAR(50) NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'closed', 'upcoming', 'archived')),
     is_published BOOLEAN DEFAULT TRUE,
-    created_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    created_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     last_class TEXT,
     last_class_grade NUMERIC(4, 2),
     last_institution TEXT,
@@ -4256,7 +4258,7 @@ CREATE TABLE IF NOT EXISTS website_admission_applicants (
     is_admit_card_issued BOOLEAN DEFAULT FALSE,
     admit_card_issued_at TIMESTAMPTZ,
     selected_at TIMESTAMPTZ,
-    selected_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    selected_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     enrolled_at TIMESTAMPTZ,
     enrolled_student_id BIGINT REFERENCES website_students(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
@@ -4311,7 +4313,7 @@ CREATE TABLE IF NOT EXISTS website_student_info (
     is_active BOOLEAN DEFAULT FALSE,
     is_registered BOOLEAN DEFAULT FALSE,
     is_verified BOOLEAN DEFAULT FALSE,
-    verified_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    verified_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     verified_at TIMESTAMPTZ,
     verification_status VARCHAR(50) DEFAULT 'pending_setup' CHECK (verification_status IN ('pending_setup', 'submitted', 'verified', 'rejected')),
     verification_notes TEXT,
@@ -4482,7 +4484,7 @@ CREATE TABLE IF NOT EXISTS website_admission_results (
     remarks TEXT,
     is_published BOOLEAN DEFAULT TRUE,
     published_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    published_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    published_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     UNIQUE(admission_id, applicant_id)
@@ -4599,9 +4601,9 @@ CREATE TABLE IF NOT EXISTS website_exam_mark_sheet (
     position INT,
     result_status VARCHAR(50) NOT NULL DEFAULT 'passed' CHECK (result_status IN ('passed', 'failed', 'withheld', 'promoted', 'conditional')),
     is_published BOOLEAN NOT NULL DEFAULT FALSE,
-    processed_by BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    processed_by BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     processed_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    published_by BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    published_by BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     published_at TIMESTAMPTZ,
     remarks TEXT,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
@@ -4726,7 +4728,7 @@ CREATE TABLE IF NOT EXISTS website_student_ids (
     valid_upto VARCHAR(50),
     barcode_data VARCHAR(255),
     card_status VARCHAR(50) NOT NULL DEFAULT 'active' CHECK (card_status IN ('active', 'expired', 'lost', 'revoked', 'reissued')),
-    issued_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    issued_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     custom_data JSONB DEFAULT '{}',
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
@@ -4765,7 +4767,7 @@ CREATE TABLE IF NOT EXISTS website_student_tcs (
     conduct VARCHAR(100) DEFAULT 'Good',
     remarks TEXT,
     status VARCHAR(50) NOT NULL DEFAULT 'issued' CHECK (status IN ('draft', 'issued', 'cancelled', 'verified')),
-    issued_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    issued_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     issue_date DATE NOT NULL DEFAULT CURRENT_DATE,
     custom_data JSONB DEFAULT '{}',
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
@@ -4802,7 +4804,7 @@ CREATE TABLE IF NOT EXISTS website_student_certificates (
     event_date DATE DEFAULT CURRENT_DATE,
     issue_date DATE NOT NULL DEFAULT CURRENT_DATE,
     status VARCHAR(50) NOT NULL DEFAULT 'issued' CHECK (status IN ('draft', 'issued', 'revoked')),
-    issued_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    issued_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     custom_data JSONB DEFAULT '{}',
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
@@ -4845,7 +4847,7 @@ CREATE TABLE IF NOT EXISTS website_student_exits (
     hall_clearance BOOLEAN DEFAULT TRUE,
     clearance_notes TEXT,
     remarks TEXT,
-    recorded_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    recorded_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT uq_website_student_exit UNIQUE (website_id, student_id)
@@ -4883,7 +4885,7 @@ CREATE TABLE IF NOT EXISTS website_student_testimonials (
     mother_name VARCHAR(255),
     status VARCHAR(50) NOT NULL DEFAULT 'issued' CHECK (status IN ('pending', 'approved', 'issued', 'rejected', 'draft', 'revoked')),
     issue_date DATE DEFAULT CURRENT_DATE,
-    issued_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    issued_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     remarks TEXT,
     custom_data JSONB DEFAULT '{}',
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
@@ -4911,7 +4913,7 @@ CREATE TABLE IF NOT EXISTS website_club_member_ids (
     valid_upto VARCHAR(50),
     barcode_data VARCHAR(255),
     card_status VARCHAR(50) NOT NULL DEFAULT 'active' CHECK (card_status IN ('active', 'expired', 'lost', 'revoked', 'reissued')),
-    issued_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    issued_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     custom_data JSONB DEFAULT '{}',
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
@@ -5342,7 +5344,7 @@ CREATE TABLE IF NOT EXISTS website_courses (
     duration_label VARCHAR(100),
     thumbnail_url VARCHAR(500),
     is_published BOOLEAN DEFAULT FALSE,
-    created_by_staff_id BIGINT REFERENCES website_staffs(id) ON DELETE SET NULL,
+    created_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT uq_website_courses_slug UNIQUE (website_id, slug)
@@ -5745,7 +5747,7 @@ CREATE TABLE IF NOT EXISTS website_course_discussions (
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     course_id BIGINT NOT NULL REFERENCES website_courses(id) ON DELETE CASCADE,
     parent_id BIGINT REFERENCES website_course_discussions(id) ON DELETE CASCADE,
-    sender_type VARCHAR(20) NOT NULL CHECK (sender_type IN ('teacher', 'student', 'learner', 'staff')),
+    sender_type VARCHAR(20) NOT NULL CHECK (sender_type IN ('teacher', 'student', 'learner', 'admin')),
     sender_id BIGINT NOT NULL,
     sender_name VARCHAR(255) NOT NULL,
     message TEXT NOT NULL,
@@ -5997,7 +5999,7 @@ $$ LANGUAGE plpgsql;
 
 -- ----------------------------------------------------------------------------
 -- CROSS-ROLE EMAIL UNIQUENESS TRIGGER (Ensures No Shared Emails Between Roles)
--- Prevents student, applicant, staff, teacher, officer from sharing email within institution
+-- Prevents student, applicant, admin, teacher, officer from sharing email within institution
 -- ----------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION check_institution_email_uniqueness_trg()
 RETURNS TRIGGER AS $$
@@ -6045,18 +6047,18 @@ BEGIN
     END IF;
   END IF;
 
-  -- 3. Check against website_staffs
-  IF TG_TABLE_NAME = 'website_staffs' THEN
-    SELECT COUNT(*) INTO v_count FROM website_staffs
+  -- 3. Check against website_admins
+  IF TG_TABLE_NAME = 'website_admins' THEN
+    SELECT COUNT(*) INTO v_count FROM website_admins
     WHERE website_id = NEW.website_id AND LOWER(TRIM(email)) = clean_email AND id <> COALESCE(NEW.id, 0);
     IF v_count > 0 THEN
-      RAISE EXCEPTION 'A staff member with email % already exists in this institution.', clean_email;
+      RAISE EXCEPTION 'An admin member with email % already exists in this institution.', clean_email;
     END IF;
   ELSE
-    SELECT COUNT(*) INTO v_count FROM website_staffs
+    SELECT COUNT(*) INTO v_count FROM website_admins
     WHERE website_id = NEW.website_id AND LOWER(TRIM(email)) = clean_email;
     IF v_count > 0 THEN
-      RAISE EXCEPTION 'Email % is already registered to a staff member in this institution.', clean_email;
+      RAISE EXCEPTION 'Email % is already registered to an admin member in this institution.', clean_email;
     END IF;
   END IF;
 
@@ -6106,8 +6108,8 @@ CREATE OR REPLACE TRIGGER trg_website_admission_applicants_institution_email_uni
     BEFORE INSERT OR UPDATE OF email ON website_admission_applicants
     FOR EACH ROW EXECUTE FUNCTION check_institution_email_uniqueness_trg();
 
-CREATE OR REPLACE TRIGGER trg_website_staffs_institution_email_uniq
-    BEFORE INSERT OR UPDATE OF email ON website_staffs
+CREATE OR REPLACE TRIGGER trg_website_admins_institution_email_uniq
+    BEFORE INSERT OR UPDATE OF email ON website_admins
     FOR EACH ROW EXECUTE FUNCTION check_institution_email_uniqueness_trg();
 
 CREATE OR REPLACE TRIGGER trg_website_teachers_institution_email_uniq
@@ -6130,7 +6132,7 @@ CREATE OR REPLACE FUNCTION fn_enroll_admission_applicant(
     p_student_unique_id VARCHAR(100),
     p_setup_token VARCHAR(255),
     p_setup_token_expires TIMESTAMPTZ,
-    p_staff_id BIGINT,
+    p_admin_id BIGINT,
     p_semester_id BIGINT DEFAULT NULL
 ) RETURNS BIGINT
 LANGUAGE plpgsql
@@ -6223,7 +6225,7 @@ BEGIN
         'exam_roll', v_applicant.exam_roll,
         'exam_score', v_applicant.score,
         'merit_position', v_applicant.merit_position,
-        'enrolled_by_staff_id', p_staff_id,
+        'enrolled_by_admin_id', p_admin_id,
         'enrolled_at', NOW(),
         'raw_applicant_info', v_raw_info
     );
@@ -6301,7 +6303,7 @@ BEGIN
     UPDATE website_admission_applicants
     SET status = 'enrolled',
         enrolled_student_id = v_new_student_id,
-        selected_by_staff_id = COALESCE(selected_by_staff_id, p_staff_id),
+        selected_by_admin_id = COALESCE(selected_by_admin_id, p_admin_id),
         enrolled_at = NOW(),
         updated_at = NOW()
     WHERE id = p_applicant_id AND website_id = p_website_id;
@@ -6351,8 +6353,8 @@ INSERT INTO website_control_modules (name, slug, path, category, description, ic
 VALUES (
     'System & Architecture',
     'system',
-    '/staff-panel/system',
-    'Staff & System Settings',
+    '/admin-panel/system',
+    'Admin & System Settings',
     'Institutional profile, domain routing, academic hierarchy presets, appearance, and direct portals',
     'BiServer',
     TRUE,
@@ -6375,9 +6377,9 @@ ON CONFLICT (package_id, control_module_id) DO NOTHING;
 
 INSERT INTO website_control_modules (name, slug, path, category, description, icon, is_active, display_order)
 VALUES
-    ('SMS Balance', 'sms-balance', '/staff-panel/sms-balance', 'Communications & Gateways', 'Monitor monthly SMS quota usage, delivery logs, and recipient analytics', 'BiMessageDetail', TRUE, 205),
-    ('Mail Balance', 'mail-balance', '/staff-panel/mail-balance', 'Communications & Gateways', 'Track transactional and institutional email dispatches and quota usage', 'BiEnvelope', TRUE, 206),
-    ('Transactions & Accounts', 'transactions', '/staff-panel/transactions', 'Fees & Accounting', 'Inspect payment gateway settlements, merchant accounts, and fee transactions', 'BiTransfer', TRUE, 207)
+    ('SMS Balance', 'sms-balance', '/admin-panel/sms-balance', 'Communications & Gateways', 'Monitor monthly SMS quota usage, delivery logs, and recipient analytics', 'BiMessageDetail', TRUE, 205),
+    ('Mail Balance', 'mail-balance', '/admin-panel/mail-balance', 'Communications & Gateways', 'Track transactional and institutional email dispatches and quota usage', 'BiEnvelope', TRUE, 206),
+    ('Transactions & Accounts', 'transactions', '/admin-panel/transactions', 'Fees & Accounting', 'Inspect payment gateway settlements, merchant accounts, and fee transactions', 'BiTransfer', TRUE, 207)
 ON CONFLICT (slug) DO UPDATE SET
     name = EXCLUDED.name,
     path = EXCLUDED.path,
@@ -6402,11 +6404,11 @@ ON CONFLICT (package_id, control_module_id) DO NOTHING;
 
 INSERT INTO website_control_modules (name, slug, path, category, description, icon, is_active, display_order)
 VALUES
-    ('Courses Management', 'courses', '/staff-panel/courses', 'True LMS & Live Classes', 'Create courses, set multi-currency pricing, assign instructors, manage discounts, enrollments, and payments', 'BiBookContent', TRUE, 247),
-    ('Course Contents Studio', 'course-contents', '/staff-panel/course-contents', 'True LMS & Live Classes', 'Manage syllabus, lessons, video lectures, and study files across institutional courses', 'BiFolderOpen', TRUE, 248),
-    ('Course Enrollments & Payments', 'course-payments', '/staff-panel/course-payments', 'Fees & Accounting', 'Collect course fees, verify invoices, and manage student and external learner enrollments', 'BiCreditCard', TRUE, 249),
-    ('Course Transactions', 'course-transactions', '/staff-panel/course-transactions', 'Fees & Accounting', 'Audit payment gateway settlements and cash collections for course enrollments', 'BiTransferAlt', TRUE, 250),
-    ('Course Chat Moderation', 'course-chat', '/staff-panel/course-chat', 'True LMS & Live Classes', 'Moderate course discussion threads, pin announcements, and reply to enrolled students and learners', 'BiChat', TRUE, 251),
+    ('Courses Management', 'courses', '/admin-panel/courses', 'True LMS & Live Classes', 'Create courses, set multi-currency pricing, assign instructors, manage discounts, enrollments, and payments', 'BiBookContent', TRUE, 247),
+    ('Course Contents Studio', 'course-contents', '/admin-panel/course-contents', 'True LMS & Live Classes', 'Manage syllabus, lessons, video lectures, and study files across institutional courses', 'BiFolderOpen', TRUE, 248),
+    ('Course Enrollments & Payments', 'course-payments', '/admin-panel/course-payments', 'Fees & Accounting', 'Collect course fees, verify invoices, and manage student and external learner enrollments', 'BiCreditCard', TRUE, 249),
+    ('Course Transactions', 'course-transactions', '/admin-panel/course-transactions', 'Fees & Accounting', 'Audit payment gateway settlements and cash collections for course enrollments', 'BiTransferAlt', TRUE, 250),
+    ('Course Chat Moderation', 'course-chat', '/admin-panel/course-chat', 'True LMS & Live Classes', 'Moderate course discussion threads, pin announcements, and reply to enrolled students and learners', 'BiChat', TRUE, 251),
     ('Student Courses', 'student-courses', '/student/courses', 'Student Panel', 'Browse and enroll in public and student-only courses, watch lessons, and track progress', 'BiBookOpen', TRUE, 252),
     ('Student Course Payments', 'student-course-payments', '/student/course-payments', 'Student Panel', 'View course invoices, applied promo discounts, and gateway transactions', 'BiReceipt', TRUE, 253),
     ('Student Course Chat', 'student-course-chat', '/student/course-chat', 'Student Panel', 'Participate in enrolled course discussion threads with instructors and peers', 'BiMessageRoundedDots', TRUE, 254),
@@ -6459,17 +6461,17 @@ ON CONFLICT (code) DO UPDATE SET
 -- 16A. Control Modules Registration & Package Backfill
 INSERT INTO website_control_modules (name, slug, path, category, description, icon, is_active, display_order)
 VALUES
-    ('Course Fees & Discounts', 'fees-courses', '/staff-panel/fees-courses', 'Finance', 'Adjust course pricing, seat caps, allocated gateways, and promo discount rules', 'BiDollar', TRUE, 258),
-    ('Fee Heads & Waivers', 'fee-accounting', '/staff-panel/fee-accounting', 'Finance', 'Configure institutional fee heads, structures, student waivers, and wallets', 'BiSpreadsheet', TRUE, 259),
-    ('Counter Payment Desk', 'finance-counter', '/staff-panel/finance-counter', 'Finance', 'Collect manual counter payments across education, exam, admission, residence, course, and other fees', 'BiReceipt', TRUE, 260),
-    ('Admission Payments (All)', 'payment-admission-list', '/staff-panel/payment-admission-list', 'Finance', 'View and collect all admission applicant fee invoices', 'BiListCheck', TRUE, 261),
-    ('Admission Payments (Paid)', 'payment-admission-paid', '/staff-panel/payment-admission-paid', 'Finance', 'Audit settled admission fee payments and receipts', 'BiCheckCircle', TRUE, 262),
-    ('Admission Payments (Unpaid)', 'payment-admission-unpaid', '/staff-panel/payment-admission-unpaid', 'Finance', 'Collect unpaid or pending admission fee dues', 'BiTimeFive', TRUE, 263),
-    ('Other Fees Payments (All)', 'payment-other-list', '/staff-panel/payment-other-list', 'Finance', 'View all miscellaneous and other institutional fee invoices', 'BiListUl', TRUE, 264),
-    ('Other Fees Payments (Paid)', 'payment-other-paid', '/staff-panel/payment-other-paid', 'Finance', 'Audit paid miscellaneous and fine receipts', 'BiCheckDouble', TRUE, 265),
-    ('Other Fees Payments (Unpaid)', 'payment-other-unpaid', '/staff-panel/payment-other-unpaid', 'Finance', 'Follow up and collect unpaid miscellaneous fee invoices', 'BiErrorCircle', TRUE, 266),
-    ('Balance Withdraw', 'finance-withdraw', '/staff-panel/finance-withdraw', 'Finance', 'View merchant gateway balances and request balance withdrawals', 'BiWallet', TRUE, 267),
-    ('Withdraw Transactions', 'finance-withdraw-transactions', '/staff-panel/finance-withdraw-transactions', 'Finance', 'Review, approve, settle, and audit balance withdrawal transactions', 'BiTransfer', TRUE, 268)
+    ('Course Fees & Discounts', 'fees-courses', '/admin-panel/fees-courses', 'Finance', 'Adjust course pricing, seat caps, allocated gateways, and promo discount rules', 'BiDollar', TRUE, 258),
+    ('Fee Heads & Waivers', 'fee-accounting', '/admin-panel/fee-accounting', 'Finance', 'Configure institutional fee heads, structures, student waivers, and wallets', 'BiSpreadsheet', TRUE, 259),
+    ('Counter Payment Desk', 'finance-counter', '/admin-panel/finance-counter', 'Finance', 'Collect manual counter payments across education, exam, admission, residence, course, and other fees', 'BiReceipt', TRUE, 260),
+    ('Admission Payments (All)', 'payment-admission-list', '/admin-panel/payment-admission-list', 'Finance', 'View and collect all admission applicant fee invoices', 'BiListCheck', TRUE, 261),
+    ('Admission Payments (Paid)', 'payment-admission-paid', '/admin-panel/payment-admission-paid', 'Finance', 'Audit settled admission fee payments and receipts', 'BiCheckCircle', TRUE, 262),
+    ('Admission Payments (Unpaid)', 'payment-admission-unpaid', '/admin-panel/payment-admission-unpaid', 'Finance', 'Collect unpaid or pending admission fee dues', 'BiTimeFive', TRUE, 263),
+    ('Other Fees Payments (All)', 'payment-other-list', '/admin-panel/payment-other-list', 'Finance', 'View all miscellaneous and other institutional fee invoices', 'BiListUl', TRUE, 264),
+    ('Other Fees Payments (Paid)', 'payment-other-paid', '/admin-panel/payment-other-paid', 'Finance', 'Audit paid miscellaneous and fine receipts', 'BiCheckDouble', TRUE, 265),
+    ('Other Fees Payments (Unpaid)', 'payment-other-unpaid', '/admin-panel/payment-other-unpaid', 'Finance', 'Follow up and collect unpaid miscellaneous fee invoices', 'BiErrorCircle', TRUE, 266),
+    ('Balance Withdraw', 'finance-withdraw', '/admin-panel/finance-withdraw', 'Finance', 'View merchant gateway balances and request balance withdrawals', 'BiWallet', TRUE, 267),
+    ('Withdraw Transactions', 'finance-withdraw-transactions', '/admin-panel/finance-withdraw-transactions', 'Finance', 'Review, approve, settle, and audit balance withdrawal transactions', 'BiTransfer', TRUE, 268)
 ON CONFLICT (slug) DO UPDATE SET
     name = EXCLUDED.name,
     path = EXCLUDED.path,
@@ -6493,7 +6495,7 @@ ON CONFLICT (package_id, control_module_id) DO NOTHING;
 -- 17B. Control Module Registration for Semesters
 INSERT INTO website_control_modules (name, slug, path, category, description, icon, is_active, display_order)
 VALUES
-    ('Semesters', 'semesters', '/staff-panel/semesters', 'Class & Routine', 'Administrative workstation for academic semesters and term cycles', 'BiCalendar', TRUE, 4)
+    ('Semesters', 'semesters', '/admin-panel/semesters', 'Class & Routine', 'Administrative workstation for academic semesters and term cycles', 'BiCalendar', TRUE, 4)
 ON CONFLICT (slug) DO UPDATE SET
     name = EXCLUDED.name,
     path = EXCLUDED.path,
@@ -6547,7 +6549,7 @@ CREATE OR REPLACE TRIGGER update_website_educational_expenses_updated_at
 -- 17F. Control Module Registration for Educational Expenses
 INSERT INTO website_control_modules (name, slug, path, category, description, icon, is_active, display_order)
 VALUES
-    ('Educational Expenses', 'educational-expenses', '/staff-panel/educational-expenses', 'Class & Routine', 'Publish public tuition and academic fee schedules by department, class, section, session, and semester', 'BiDollar', TRUE, 14)
+    ('Educational Expenses', 'educational-expenses', '/admin-panel/educational-expenses', 'Class & Routine', 'Publish public tuition and academic fee schedules by department, class, section, session, and semester', 'BiDollar', TRUE, 14)
 ON CONFLICT (slug) DO UPDATE SET
     name = EXCLUDED.name,
     path = EXCLUDED.path,

@@ -104,7 +104,7 @@ export async function saveZoomSettings(
     sdk_secret?: string;
     default_host_email?: string;
     is_active?: boolean;
-    staff_id?: number | null;
+    admin_id?: number | null;
   }
 ) {
   const existing = await getRawZoomSettings(websiteId);
@@ -126,7 +126,7 @@ export async function saveZoomSettings(
   await queryDb(
     `INSERT INTO website_zoom_settings (
        website_id, account_name, account_email, zoom_account_id, client_id, client_secret,
-       sdk_key, sdk_secret, default_host_email, is_active, is_verified, created_by_staff_id
+       sdk_key, sdk_secret, default_host_email, is_active, is_verified, created_by_admin_id
      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, FALSE, $11)
      ON CONFLICT (website_id) DO UPDATE SET
        account_name = EXCLUDED.account_name,
@@ -151,7 +151,7 @@ export async function saveZoomSettings(
       resolvedSdkSecret ? encryptField(resolvedSdkSecret) : null,
       input.default_host_email ? input.default_host_email.trim().toLowerCase() : null,
       input.is_active !== false,
-      input.staff_id || null,
+      input.admin_id || null,
     ]
   );
 
@@ -226,7 +226,7 @@ export async function createZoomMeetingForInstitution(
   const settings = await getRawZoomSettings(websiteId);
   if (!settings || !settings.is_active) {
     const err: any = new Error(
-      'Institutional Zoom credentials are not configured. Please ask staff to configure Zoom in Staff Panel → Zoom & Live Classes Config.'
+      'Institutional Zoom credentials are not configured. Please ask admin to configure Zoom in Admin Panel → Zoom & Live Classes Config.'
     );
     err.zoomNotConfigured = true;
     throw err;

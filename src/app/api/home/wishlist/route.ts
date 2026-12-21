@@ -19,7 +19,7 @@ export async function GET(request: any) {
                         p.name, p.slug, p.tagline, p.description,
                         p.bdt_per_month, p.usd_per_month, p.eur_per_month,
                         p.gbp_per_month, p.aud_per_month, p.cad_per_month,
-                        p.max_students, p.max_teachers, p.max_staff,
+                        p.max_students, p.max_teachers, p.max_admins,
                         COALESCE(p.max_officers, 10) AS max_officers,
                         p.max_storage_mb, 1 AS max_websites,
                         p.is_popular, p.is_trial, p.trial_days, p.is_active, p.features

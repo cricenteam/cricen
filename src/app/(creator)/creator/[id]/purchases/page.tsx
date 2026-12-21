@@ -623,7 +623,7 @@ export default function CreatorPurchasesPage() {
                           </div>
                           <span className="block text-[10px] text-fg-muted mt-0.5 truncate">
                             {pkg.max_students} {t('students ·')} {pkg.max_teachers}{' '}
-                            {t('teachers ·')} {pkg.max_staff} {t('staff')}
+                            {t('teachers ·')} {pkg.max_admins} {t('admin')}
                           </span>
                         </button>
                       );

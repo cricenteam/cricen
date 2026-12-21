@@ -6,7 +6,7 @@ import {
     getAllowedPaystationCurrencies,
     upsertUnpaidPackageOrder,
     getPublicMerchantGatewayStatus,
-    resolveAuthoritativePackagePricing,
+    resolveAuthoritativeCheckoutPricing,
 } from 'src/lib/paystation/gateway';
 import {
     activateZeroBalancePackageOrder,
@@ -28,9 +28,10 @@ export async function GET(request: any) {
         }
         if (purchaseIdParam) {
             const singleRes = await queryDb(`SELECT pu.id, pu.creator_id, pu.package_id, pu.website_id, pu.promo_id,
+                COALESCE(pu.purchase_type, 'package') AS purchase_type,
                 pu.purchase_code, pu.billing_cycle, pu.currency, pu.base_amount, pu.discount_amount,
                 pu.tax_amount, pu.total_amount, pu.status, pu.period_start, pu.period_end,
-                pu.invoice_pdf_url, pu.created_at, pu.updated_at,
+                pu.invoice_pdf_url, pu.notes, pu.created_at, pu.updated_at,
                 p.name AS package_name, 
                 p.slug AS package_slug, 
                 p.description AS package_description,
@@ -41,7 +42,29 @@ export async function GET(request: any) {
                 pay.payment_method,
                 pay.amount AS payment_amount,
                 pay.currency AS payment_currency,
-                (COALESCE(pay.amount, pu.total_amount, 0) * 100)::bigint AS amount_in_cents
+                (COALESCE(pay.amount, pu.total_amount, 0) * 100)::bigint AS amount_in_cents,
+                COALESCE(
+                  (
+                    SELECT json_agg(
+                      json_build_object(
+                        'id', pi.id,
+                        'item_type', pi.item_type,
+                        'package_id', pi.package_id,
+                        'addon_package_id', pi.addon_package_id,
+                        'quantity', pi.quantity,
+                        'unit_price', pi.unit_price,
+                        'subtotal', pi.subtotal,
+                        'name', COALESCE(pk.name, ap.name),
+                        'addon_type', ap.addon_type
+                      ) ORDER BY pi.id ASC
+                    )
+                    FROM purchase_items pi
+                    LEFT JOIN packages pk ON pk.id = pi.package_id
+                    LEFT JOIN addon_packages ap ON ap.id = pi.addon_package_id
+                    WHERE pi.purchase_id = pu.id
+                  ),
+                  '[]'::json
+                ) AS items
          FROM purchases pu
          LEFT JOIN packages p ON pu.package_id = p.id
          LEFT JOIN payments pay ON pay.purchase_id = pu.id
@@ -62,9 +85,10 @@ export async function GET(request: any) {
             });
         }
         const res = await queryDb(`SELECT pu.id, pu.creator_id, pu.package_id, pu.website_id, pu.promo_id,
+              COALESCE(pu.purchase_type, 'package') AS purchase_type,
               pu.purchase_code, pu.billing_cycle, pu.currency, pu.base_amount, pu.discount_amount,
               pu.tax_amount, pu.total_amount, pu.status, pu.period_start, pu.period_end,
-              pu.invoice_pdf_url, pu.created_at, pu.updated_at,
+              pu.invoice_pdf_url, pu.notes, pu.created_at, pu.updated_at,
               p.name AS package_name, 
               p.slug AS package_slug, 
               1 AS max_websites,
@@ -76,7 +100,29 @@ export async function GET(request: any) {
               pay.created_at AS payment_created_at,
               COALESCE(pay.currency, pu.currency, 'BDT') AS payment_currency,
               COALESCE(pay.amount, pu.total_amount, 0) AS payment_amount,
-              (COALESCE(pay.amount, pu.total_amount, 0) * 100)::bigint AS amount_in_cents
+              (COALESCE(pay.amount, pu.total_amount, 0) * 100)::bigint AS amount_in_cents,
+              COALESCE(
+                (
+                  SELECT json_agg(
+                    json_build_object(
+                      'id', pi.id,
+                      'item_type', pi.item_type,
+                      'package_id', pi.package_id,
+                      'addon_package_id', pi.addon_package_id,
+                      'quantity', pi.quantity,
+                      'unit_price', pi.unit_price,
+                      'subtotal', pi.subtotal,
+                      'name', COALESCE(pk.name, ap.name),
+                      'addon_type', ap.addon_type
+                    ) ORDER BY pi.id ASC
+                  )
+                  FROM purchase_items pi
+                  LEFT JOIN packages pk ON pk.id = pi.package_id
+                  LEFT JOIN addon_packages ap ON ap.id = pi.addon_package_id
+                  WHERE pi.purchase_id = pu.id
+                ),
+                '[]'::json
+              ) AS items
        FROM purchases pu
        LEFT JOIN packages p ON pu.package_id = p.id
        LEFT JOIN LATERAL (
@@ -114,9 +160,16 @@ export async function handlePurchasesAction(body: any, sessionCreator: any) {
         return NextResponse.json({ success: false, error: 'Forbidden' }, { status: 403 });
     }
     if (action === 'create_order' || !action) {
-        const packageId = Number(body.packageId);
+        const packageId = body.packageId ? Number(body.packageId) : null;
         const subscriptionId = body.subscriptionId ? Number(body.subscriptionId) : null;
         const websiteId = body.websiteId ? Number(body.websiteId) : null;
+        const rawAddonItems = Array.isArray(body.addonItems) ? body.addonItems : [];
+        const normalizedAddonReq: { addonPackageId: number; quantity: number }[] = rawAddonItems
+            .map((it: any) => ({
+                addonPackageId: Number(it?.addonPackageId ?? it?.id ?? 0),
+                quantity: Math.max(1, parseInt(String(it?.quantity ?? 1), 10) || 1),
+            }))
+            .filter((it: any) => Number.isFinite(it.addonPackageId) && it.addonPackageId > 0);
         const rawMethod = String(body.paymentMethod || 'paystation').toLowerCase();
         const paymentMethod = rawMethod === 'sslcommerz' ? 'paystation' : rawMethod;
         const billingCycle: 'monthly' | 'yearly' = (body.billingInterval || body.billingCycle || 'monthly').toLowerCase() === 'yearly' ? 'yearly' : 'monthly';
@@ -124,38 +177,68 @@ export async function handlePurchasesAction(body: any, sessionCreator: any) {
         const websiteName = (body.websiteName || '').trim();
         const promoCode = body.promoCode ? String(body.promoCode).trim().toUpperCase() : null;
         const notes = body.notes || '';
-        if (!packageId) {
-            return NextResponse.json({ success: false, error: 'Package ID is required' }, { status: 400 });
+        if (!packageId && normalizedAddonReq.length === 0) {
+            return NextResponse.json({ success: false, error: 'Package ID or add-on items are required' }, { status: 400 });
         }
-        const pkgRes = await queryDb('SELECT * FROM packages WHERE id = $1 AND is_active = TRUE LIMIT 1', [packageId]);
-        const pkg = pkgRes.rows[0];
-        if (!pkg) {
-            return NextResponse.json({ success: false, error: 'Selected package does not exist or is inactive' }, { status: 404 });
-        }
-        const trialPkg = isTrialPackage(pkg);
-        if (trialPkg) {
-            if (subscriptionId) {
-                return NextResponse.json({
-                    success: false,
-                    code: 'TRIAL_UPGRADE_ONLY',
-                    error: 'You cannot switch or upgrade an existing subscription to a free trial package. Please choose a paid plan.',
-                }, { status: 403 });
+        if (websiteId) {
+            const siteRes = await queryDb('SELECT id FROM websites WHERE id = $1 AND creator_id = $2 LIMIT 1', [websiteId, creatorId]);
+            if (siteRes.rows.length === 0) {
+                return NextResponse.json({ success: false, error: 'Selected website was not found on your creator account' }, { status: 404 });
             }
-            const trialState = await getCreatorTrialState(creatorId);
-            if (!trialState.isEligibleForTrial) {
-                return NextResponse.json({
-                    success: false,
-                    code: 'TRIAL_ALREADY_USED',
-                    error: 'Your one-time free trial has already been used. Please choose a paid plan to upgrade.',
-                }, { status: 403 });
+        } else if (!packageId && normalizedAddonReq.length > 0) {
+            return NextResponse.json({ success: false, error: 'Website ID is required for standalone add-on purchases' }, { status: 400 });
+        }
+        let pkg: any = null;
+        let trialPkg = false;
+        if (packageId) {
+            const pkgRes = await queryDb('SELECT * FROM packages WHERE id = $1 AND is_active = TRUE LIMIT 1', [packageId]);
+            pkg = pkgRes.rows[0] || null;
+            if (!pkg) {
+                return NextResponse.json({ success: false, error: 'Selected package does not exist or is inactive' }, { status: 404 });
+            }
+            trialPkg = isTrialPackage(pkg);
+            if (trialPkg) {
+                if (normalizedAddonReq.length > 0) {
+                    return NextResponse.json({ success: false, error: 'Free trial packages cannot be bundled with add-ons.' }, { status: 400 });
+                }
+                if (subscriptionId) {
+                    return NextResponse.json({
+                        success: false,
+                        code: 'TRIAL_UPGRADE_ONLY',
+                        error: 'You cannot switch or upgrade an existing subscription to a free trial package. Please choose a paid plan.',
+                    }, { status: 403 });
+                }
+                const trialState = await getCreatorTrialState(creatorId);
+                if (!trialState.isEligibleForTrial) {
+                    return NextResponse.json({
+                        success: false,
+                        code: 'TRIAL_ALREADY_USED',
+                        error: 'Your one-time free trial has already been used. Please choose a paid plan to upgrade.',
+                    }, { status: 403 });
+                }
+            }
+        }
+        const addonSelections: { addon: any; quantity: number }[] = [];
+        if (normalizedAddonReq.length > 0) {
+            const ids = Array.from(new Set(normalizedAddonReq.map((x) => x.addonPackageId)));
+            const addonRes = await queryDb(`SELECT * FROM addon_packages WHERE id = ANY($1::bigint[]) AND is_active = TRUE`, [ids]);
+            const addonMap = new Map<number, any>();
+            for (const r of addonRes.rows || []) addonMap.set(Number(r.id), r);
+            for (const reqItem of normalizedAddonReq) {
+                const found = addonMap.get(reqItem.addonPackageId);
+                if (!found) {
+                    return NextResponse.json({ success: false, error: `Add-on #${reqItem.addonPackageId} not found or inactive.` }, { status: 404 });
+                }
+                addonSelections.push({ addon: found, quantity: reqItem.quantity });
             }
         }
         const effectiveCycle: 'monthly' | 'yearly' | 'trial' = trialPkg ? 'trial' : billingCycle;
         const { currency } = trialPkg
             ? { currency: 'BDT' }
             : await assertAllowedPaystationCurrency(body.currency || 'BDT');
-        const rawPricing = resolveAuthoritativePackagePricing({
+        const rawPricing = resolveAuthoritativeCheckoutPricing({
             pkg,
+            addons: addonSelections,
             currency,
             billingCycle: effectiveCycle,
             promo: null,
@@ -193,8 +276,15 @@ export async function handlePurchasesAction(body: any, sessionCreator: any) {
             discountAmount = Number(((baseAmount * Number(promo.discount_percentage || 0)) / 100).toFixed(2));
         }
         const totalAmount = Math.max(0, Number((baseAmount - discountAmount).toFixed(2)));
-        const purchaseNotes = notes || `Package checkout (${pkg.name}${subdomain ? ` - ${subdomain}` : ''}${websiteName ? ` / ${websiteName}` : ''})`;
-        if (totalAmount === 0 && Boolean(body.activateZeroBalance)) {
+        const addonSummary = addonSelections.map((a) => `${a.quantity}x ${a.addon.name}`).join(', ');
+        const purchaseNotes = notes || (
+            rawPricing.purchaseType === 'bundle'
+                ? `Bundle checkout (${pkg?.name} + ${addonSummary})`
+                : rawPricing.purchaseType === 'addon'
+                    ? `Add-On checkout (${addonSummary})`
+                    : `Package checkout (${pkg?.name}${subdomain ? ` - ${subdomain}` : ''}${websiteName ? ` / ${websiteName}` : ''})`
+        );
+        if (totalAmount === 0 && Boolean(body.activateZeroBalance) && packageId && addonSelections.length === 0) {
             const activated = await activateZeroBalancePackageOrder({
                 creatorId,
                 packageId,
@@ -222,6 +312,27 @@ export async function handlePurchasesAction(body: any, sessionCreator: any) {
                 message: trialPkg ? 'Free trial activated successfully.' : 'Order activated with zero balance.',
             });
         }
+        const checkoutItems: any[] = [];
+        if (packageId && pkg) {
+            checkoutItems.push({
+                itemType: 'package',
+                packageId,
+                addonPackageId: null,
+                quantity: 1,
+                unitPrice: rawPricing.packageBase,
+                subtotal: rawPricing.packageBase,
+            });
+        }
+        for (const aItem of rawPricing.addonItems) {
+            checkoutItems.push({
+                itemType: 'addon',
+                packageId: null,
+                addonPackageId: aItem.addonPackageId,
+                quantity: aItem.quantity,
+                unitPrice: aItem.unitPrice,
+                subtotal: aItem.subtotal,
+            });
+        }
         const creatorRes = await queryDb(`SELECT email, phone FROM creators WHERE id = $1 LIMIT 1`, [creatorId]);
         const creatorRow = creatorRes.rows[0] || {};
         const { purchase, payment, overwritten } = await upsertUnpaidPackageOrder({
@@ -229,6 +340,8 @@ export async function handlePurchasesAction(body: any, sessionCreator: any) {
             packageId,
             subscriptionId,
             websiteId,
+            purchaseType: rawPricing.purchaseType,
+            items: checkoutItems,
             billingCycle: effectiveCycle,
             currency,
             baseAmount,

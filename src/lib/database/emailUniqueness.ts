@@ -1,7 +1,7 @@
 import { queryDb } from './db';
 
 export interface EmailAvailabilityOptions {
-  excludeRole?: 'student' | 'staff' | 'teacher' | 'officer' | 'applicant' | null;
+  excludeRole?: 'student' | 'admin' | 'teacher' | 'officer' | 'applicant' | null;
   excludeId?: string | number | null;
 }
 
@@ -60,30 +60,30 @@ export async function checkInstitutionEmailAvailability(
     }
   }
 
-  if (excludeRole !== 'staff') {
+  if (excludeRole !== 'admin') {
     const res = await queryDb(
-      `SELECT id, name FROM website_staffs
+      `SELECT id, name FROM website_admins
        WHERE website_id = $1 AND LOWER(TRIM(email)) = $2 LIMIT 1`,
       [wId, cleanEmail]
     );
     if (res.rows.length > 0) {
       return {
         available: false,
-        role: 'staff',
-        message: 'This email is already registered to a staff member in this institution.'
+        role: 'admin',
+        message: 'This email is already registered to a admin member in this institution.'
       };
     }
   } else if (exId) {
     const res = await queryDb(
-      `SELECT id FROM website_staffs
+      `SELECT id FROM website_admins
        WHERE website_id = $1 AND LOWER(TRIM(email)) = $2 AND id != $3 LIMIT 1`,
       [wId, cleanEmail, exId]
     );
     if (res.rows.length > 0) {
       return {
         available: false,
-        role: 'staff',
-        message: 'This email is already registered to another staff member in this institution.'
+        role: 'admin',
+        message: 'This email is already registered to another admin member in this institution.'
       };
     }
   }
@@ -183,7 +183,7 @@ export async function checkInstitutionEmailAvailability(
 }
 
 export interface PhoneAvailabilityOptions {
-  excludeRole?: 'student' | 'staff' | 'teacher' | 'officer' | null;
+  excludeRole?: 'student' | 'admin' | 'teacher' | 'officer' | null;
   excludeId?: string | number | null;
 }
 
@@ -205,30 +205,30 @@ export async function checkInstitutionPhoneAvailability(
   const { excludeRole = null, excludeId = null } = options;
   const exId = excludeId ? parseInt(String(excludeId), 10) : null;
 
-  if (excludeRole !== 'staff') {
+  if (excludeRole !== 'admin') {
     const res = await queryDb(
-      `SELECT id, name FROM website_staffs
+      `SELECT id, name FROM website_admins
        WHERE website_id = $1 AND (TRIM(number) = $2 OR TRIM(COALESCE(phone, '')) = $2) LIMIT 1`,
       [wId, cleanPhone]
     );
     if (res.rows.length > 0) {
       return {
         available: false,
-        role: 'staff',
-        message: 'This phone number is already registered to a staff member in this institution.'
+        role: 'admin',
+        message: 'This phone number is already registered to a admin member in this institution.'
       };
     }
   } else if (exId) {
     const res = await queryDb(
-      `SELECT id FROM website_staffs
+      `SELECT id FROM website_admins
        WHERE website_id = $1 AND (TRIM(number) = $2 OR TRIM(COALESCE(phone, '')) = $2) AND id != $3 LIMIT 1`,
       [wId, cleanPhone, exId]
     );
     if (res.rows.length > 0) {
       return {
         available: false,
-        role: 'staff',
-        message: 'This phone number is already registered to another staff member in this institution.'
+        role: 'admin',
+        message: 'This phone number is already registered to another admin member in this institution.'
       };
     }
   }

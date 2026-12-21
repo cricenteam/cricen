@@ -14,7 +14,7 @@ const Awards = () => {
     useEffect(() => {
         const fetchAwards = async () => {
             try {
-                const res = await fetch(getApiEndpoint('awards'));
+                const res = await fetch(getApiEndpoint('home/awards'));
                 if (res.ok) {
                     const data = await res.json();
                     const list = data.payload?.awards ||

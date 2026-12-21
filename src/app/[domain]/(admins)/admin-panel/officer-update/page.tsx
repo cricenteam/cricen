@@ -1,0 +1,666 @@
+'use client';
+import React, { useState, useEffect, useCallback, useRef, Suspense } from 'react';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
+import Link from 'next/link';
+import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import { FiEdit2, FiUser, FiDollarSign, FiUpload, FiTrash2, FiCheck, FiX, FiArrowLeft, FiList, FiRefreshCw, FiMapPin, FiBriefcase, FiLock, FiMail } from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
+const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'];
+const GENDERS = [
+    { label: 'Male', value: 'male' },
+    { label: 'Female', value: 'female' },
+    { label: 'Other', value: 'other' }
+];
+const DEPARTMENTS = [
+    { value: 'Administration', label: 'Administration' },
+    { value: 'Accounts', label: 'Accounts & Finance' },
+    { value: 'Hall', label: 'Hall & Dormitory' },
+    { value: 'Library', label: 'Library & Archival' },
+    { value: 'Club', label: 'Student Clubs & Activities' },
+    { value: 'Hostel', label: 'Hostel Management' },
+    { value: 'Inventory', label: 'Inventory & Procurement' },
+    { value: 'General', label: 'General Administration' }
+];
+const RELIGIONS = ['Islam', 'Hinduism', 'Christianity', 'Buddhism', 'Other'];
+function OfficerUpdateContent() {
+  const { t } = useTranslation('common');
+    const params: any = useParams();
+    const searchParams = useSearchParams();
+    const router = useRouter();
+    const { website } = useTenantWebsite();
+    const domain = params?.domain || '';
+    const currency = website?.currency_symbol || (website?.currency ? `${website.currency} ` : 'BDT ');
+    const initialOfficerId = searchParams.get('id') || '';
+    const fileInputRef = useRef<any>(null);
+    const [allOfficers, setAllOfficers] = useState<any>([]);
+    const [selectedOfficerId, setSelectedOfficerId] = useState<any>(initialOfficerId);
+    const [payrolls, setPayrolls] = useState<any>([]);
+    const [loadingPayrolls, setLoadingPayrolls] = useState<any>(true);
+    const [loading, setLoading] = useState<any>(false);
+    const [submitting, setSubmitting] = useState<any>(false);
+    const [selectedPhotoFile, setSelectedPhotoFile] = useState<any>(null);
+    const [photoPreview, setPhotoPreview] = useState<any>('');
+    const [resendingInvite, setResendingInvite] = useState<any>(false);
+    const [formData, setFormData] = useState<any>({
+        id: '',
+        name: '',
+        email: '',
+        phone: '',
+        department: 'Administration',
+        designation: 'Officer',
+        nid_number: '',
+        gender: 'male',
+        blood_group: '',
+        date_of_birth: '',
+        religion: '',
+        address: '',
+        permanent_address: '',
+        joining_date: '',
+        payroll_id: '',
+        photo_url: '',
+        photo_id: '',
+        password: '',
+        bio: '',
+        is_active: true,
+        is_registered: false
+    });
+    const [toastMessage, setToastMessage] = useState<any>(null);
+    const [toastError, setToastError] = useState<any>(null);
+    const showToast = useCallback((msg: any, isErr: any = false) => {
+        if (isErr) {
+            setToastError(msg);
+            setTimeout(() => setToastError(null), 4000);
+        }
+        else {
+            setToastMessage(msg);
+            setTimeout(() => setToastMessage(null), 3000);
+        }
+    }, []);
+    useEffect(() => {
+        async function loadData() {
+            if (!domain)
+                return;
+            try {
+                setLoadingPayrolls(true);
+                const [officersRes, payrollsRes] = await Promise.all([
+                    fetch(`/api/${domain}/admin-panel/officers?limit=100`),
+                    fetch(`/api/${domain}/admin-panel/officer-payrolls`)
+                ]);
+                const offData = await officersRes.json();
+                const payData = await payrollsRes.json();
+                if (offData.success && Array.isArray(offData.officers)) {
+                    setAllOfficers(offData.officers);
+                    setSelectedOfficerId((prev: any) => prev || (offData.officers.length > 0 ? String(offData.officers[0].id) : ''));
+                }
+                if (payData.success && Array.isArray(payData.payrolls)) {
+                    setPayrolls(payData.payrolls.filter((p: any) => p.is_active));
+                }
+            }
+            catch (err: any) {
+                console.error('Failed to load initial data:', err);
+            }
+            finally {
+                setLoadingPayrolls(false);
+            }
+        }
+        loadData();
+    }, [domain]);
+    const loadOfficerProfile = useCallback(async (officerId: any) => {
+        if (!domain || !officerId)
+            return;
+        try {
+            setLoading(true);
+            const res = await fetch(`/api/${domain}/admin-panel/officers?id=${officerId}`);
+            const data = await res.json();
+            if (data.success && data.officer) {
+                const off = data.officer;
+                setFormData({
+                    id: off.id,
+                    name: off.name || '',
+                    email: off.email || '',
+                    phone: off.phone || '',
+                    department: off.department || 'Administration',
+                    designation: off.designation || 'Officer',
+                    nid_number: off.nid_number || '',
+                    gender: off.gender || 'male',
+                    blood_group: off.blood_group || '',
+                    date_of_birth: off.date_of_birth ? off.date_of_birth.split('T')[0] : '',
+                    religion: off.religion || '',
+                    address: off.address || '',
+                    permanent_address: off.permanent_address || '',
+                    joining_date: off.joining_date ? off.joining_date.split('T')[0] : '',
+                    payroll_id: off.payroll_id ? String(off.payroll_id) : '',
+                    photo_url: off.photo_url || '',
+                    photo_id: off.photo_id || '',
+                    password: '',
+                    bio: off.bio || '',
+                    is_active: Boolean(off.is_active),
+                    is_registered: Boolean(off.is_registered)
+                });
+                setPhotoPreview(off.photo_url || '');
+                setSelectedPhotoFile(null);
+            }
+            else {
+                showToast(data.error || 'Failed to load officer details.', true);
+            }
+        }
+        catch (err: any) {
+            console.error('Error loading officer:', err);
+            showToast('Network error loading officer details.', true);
+        }
+        finally {
+            setLoading(false);
+        }
+    }, [domain, showToast]);
+    useEffect(() => {
+        if (selectedOfficerId) {
+            loadOfficerProfile(selectedOfficerId);
+        }
+    }, [selectedOfficerId, loadOfficerProfile]);
+    const handlePhotoSelect = (e: any) => {
+        const file = e.target.files?.[0];
+        if (!file)
+            return;
+        if (!file.type.startsWith('image/')) {
+            showToast('Please select a valid image file (PNG, JPG, WEBP).', true);
+            return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+            showToast('Image size exceeds 5MB limit.', true);
+            return;
+        }
+        setSelectedPhotoFile(file);
+        if (photoPreview && photoPreview.startsWith('blob:')) {
+            URL.revokeObjectURL(photoPreview);
+        }
+        const objectUrl = URL.createObjectURL(file);
+        setPhotoPreview(objectUrl);
+    };
+    useEffect(() => {
+        return () => {
+            if (photoPreview && photoPreview.startsWith('blob:')) {
+                URL.revokeObjectURL(photoPreview);
+            }
+        };
+    }, [photoPreview]);
+    const handleRemovePhoto = () => {
+        setSelectedPhotoFile(null);
+        if (photoPreview && photoPreview.startsWith('blob:')) {
+            URL.revokeObjectURL(photoPreview);
+        }
+        setPhotoPreview('');
+        setFormData((prev: any) => ({ ...prev, photo_url: '', photo_id: '' }));
+        if (fileInputRef.current) {
+            fileInputRef.current.value = '';
+        }
+    };
+    const handleChange = (e: any) => {
+        const { name, value, type, checked } = e.target;
+        setFormData((prev: any) => ({
+            ...prev,
+            [name]: type === 'checkbox' ? checked : value
+        }));
+    };
+    const selectedPayroll = payrolls.find((p: any) => String(p.id) === String(formData.payroll_id));
+    const handleSubmit = async (e: any) => {
+        e.preventDefault();
+        if (!formData.name.trim()) {
+            showToast('Officer full name is required.', true);
+            return;
+        }
+        if (!formData.email.trim()) {
+            showToast('Officer email address is required.', true);
+            return;
+        }
+        if (!formData.phone.trim()) {
+            showToast('Officer contact number is required.', true);
+            return;
+        }
+        try {
+            setSubmitting(true);
+            const submissionData = new FormData();
+            submissionData.append('id', formData.id as any);
+            submissionData.append('name', formData.name.trim() as any);
+            submissionData.append('email', formData.email.trim() as any);
+            submissionData.append('phone', formData.phone.trim() as any);
+            submissionData.append('department', formData.department as any);
+            submissionData.append('designation', formData.designation.trim() || 'Officer' as any);
+            submissionData.append('nid_number', formData.nid_number.trim() as any);
+            submissionData.append('gender', formData.gender as any);
+            submissionData.append('blood_group', formData.blood_group || '' as any);
+            submissionData.append('date_of_birth', formData.date_of_birth || '' as any);
+            submissionData.append('religion', formData.religion || '' as any);
+            submissionData.append('address', formData.address.trim() as any);
+            submissionData.append('permanent_address', formData.permanent_address.trim() as any);
+            submissionData.append('joining_date', formData.joining_date || '' as any);
+            submissionData.append('bio', formData.bio.trim() as any);
+            submissionData.append('is_active', formData.is_active as any);
+            submissionData.append('payroll_id', formData.payroll_id ? formData.payroll_id : 'none' as any);
+            if (formData.password && formData.password.trim()) {
+                submissionData.append('password', formData.password.trim() as any);
+            }
+            if (selectedPhotoFile) {
+                submissionData.append('file', selectedPhotoFile as any);
+            }
+            else if (!photoPreview && !formData.photo_url) {
+                submissionData.append('photo_url', '' as any);
+                submissionData.append('photo_id', '' as any);
+            }
+            const res = await fetch(`/api/${domain}/admin-panel/officers`, {
+                method: 'PUT',
+                body: submissionData
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast('Officer profile and payroll updated successfully!');
+                if (data.officer) {
+                    setFormData((prev: any) => ({
+                        ...prev,
+                        ...data.officer,
+                        date_of_birth: data.officer.date_of_birth ? String(data.officer.date_of_birth).slice(0, 10) : '',
+                        joining_date: data.officer.joining_date ? String(data.officer.joining_date).slice(0, 10) : '',
+                        payroll_id: data.officer.payroll_id ? String(data.officer.payroll_id) : '',
+                        password: ''
+                    }));
+                    setSelectedPhotoFile(null);
+                    setPhotoPreview(data.officer.photo_url || '');
+                }
+            }
+            else {
+                showToast(data.error || 'Failed to update officer profile.', true);
+            }
+        }
+        catch (err: any) {
+            console.error('Update error:', err);
+            showToast('Error saving officer profile. Please check network.', true);
+        }
+        finally {
+            setSubmitting(false);
+        }
+    };
+    const handleResendInvite = async () => {
+        if (!formData.id)
+            return;
+        try {
+            setResendingInvite(true);
+            const res = await fetch(`/api/${domain}/admin-panel/officers/resend-invite`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ officerId: formData.id })
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast('Fresh verification link dispatched to officer’s email.');
+            }
+            else {
+                showToast(data.error || 'Failed to resend invite.', true);
+            }
+        }
+        catch (err: any) {
+            console.error(err);
+            showToast('Network error resending invite.', true);
+        }
+        finally {
+            setResendingInvite(false);
+        }
+    };
+    return (<div className="w-full space-y-6 pb-16">
+      {toastMessage && (<div className="fixed top-5 right-5 z-50 flex items-center gap-2 px-4 py-3 bg-primary text-light text-sm font-medium rounded-lg animate-in fade-in slide-in-from-top-2 duration-200">
+          <FiCheck className="w-4 h-4 shrink-0"/>
+          <span>{toastMessage}</span>
+        </div>)}
+      {toastError && (<div className="fixed top-5 right-5 z-50 flex items-center gap-2 px-4 py-3 bg-secondary text-light text-sm font-medium rounded-lg animate-in fade-in slide-in-from-top-2 duration-200">
+          <FiX className="w-4 h-4 shrink-0"/>
+          <span>{toastError}</span>
+        </div>)}
+
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-5">
+        <div>
+          <div className="flex items-center gap-2 text-xs text-fg-subtle mb-1">
+            <Link href={`/${domain}/admin-panel`} className="hover:text-primary transition-colors">
+              {t("Admin Portal")}</Link>
+            <span>/</span>
+            <Link href={`/${domain}/admin-panel/officer-list`} className="hover:text-primary transition-colors">
+              {t("Officers")}</Link>
+            <span>/</span>
+            <span className="text-fg font-medium">{t("Update Officer")}</span>
+          </div>
+          <h1 className="text-2xl font-bold text-fg flex items-center gap-2.5">
+            <FiEdit2 className="text-primary w-6 h-6"/>
+            {t("Update Officer Profile & Payroll")}</h1>
+          <p className="text-xs sm:text-sm text-fg-subtle mt-0.5">
+            {t("Modify credentials, department unit, designation, and directly adjust assigned payroll scale.")}</p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Link href={`/${domain}/admin-panel/officer-list`} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-border bg-surface bg-surface-hover hover:bg-bg-subtle hover:bg-surface-muted text-fg-muted text-fg text-xs font-medium transition">
+            <FiList className="w-3.5 h-3.5"/>
+            {t("Officer Roster")}</Link>
+          <Link href={`/${domain}/admin-panel/officer-registration`} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-light text-xs font-medium transition">
+            <FiUser className="w-3.5 h-3.5"/>
+            {t("Register New")}</Link>
+        </div>
+      </div>
+
+      <div className="p-4 rounded-xl border border-border bg-surface flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div className="flex-1 max-w-md">
+          <label className="block text-[11px] font-semibold uppercase tracking-wider text-fg-subtle mb-1">
+            {t("Select Officer to Edit")}</label>
+          <select value={selectedOfficerId} onChange={(e: any) => {
+            setSelectedOfficerId(e.target.value);
+            router.replace(`/${domain}/admin-panel/officer-update?id=${e.target.value}`);
+        }} className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover text-fg font-medium focus:outline-hidden focus:ring-2 focus:ring-primary">
+            {allOfficers.map((off: any) => (<option key={off.id} value={off.id}>
+                {off.name} ({off.designation || 'Officer'} - {off.department || 'General'}) — #{off.id}
+              </option>))}
+          </select>
+        </div>
+
+        <div className="flex items-center gap-2 self-end sm:self-center">
+          {!formData.is_registered && formData.id && (<button type="button" onClick={handleResendInvite} disabled={resendingInvite} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-secondary/10 border border-secondary/30 text-secondary-dark dark:text-secondary-light text-xs font-semibold hover:bg-secondary/20 transition cursor-pointer disabled:opacity-50">
+              <FiMail className="w-3.5 h-3.5"/>
+              {resendingInvite ? 'Sending...' : 'Resend Verification Invite'}
+            </button>)}
+
+          <button type="button" onClick={() => loadOfficerProfile(selectedOfficerId)} disabled={loading} className="p-2 rounded-lg border border-border text-fg-muted hover:bg-bg-subtle hover:bg-surface-hover transition cursor-pointer" title={t("Reload Record")}>
+            <FiRefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`}/>
+          </button>
+        </div>
+      </div>
+
+      {loading ? (<div className="py-20 flex justify-center items-center">
+          <div className="loader loader-sm"/>
+        </div>) : !formData.id ? (<div className="p-12 text-center border rounded-xl border-border bg-surface text-fg-subtle">
+          {t("Select an officer from the dropdown above to begin editing.")}</div>) : (<form onSubmit={handleSubmit} className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-2 space-y-6">
+              <div className="p-5 rounded-xl border border-border bg-surface space-y-4">
+                <div className="flex items-center gap-2 pb-3 border-b border-border">
+                  <FiUser className="w-4 h-4 text-primary"/>
+                  <h2 className="text-sm font-semibold text-fg uppercase tracking-wider">
+                    {t("1. Personal Details")}</h2>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-medium text-fg-muted mb-1">
+                      {t("Full Name")}{' '}<span className="text-secondary">*</span>
+                    </label>
+                    <input type="text" name="name" value={formData.name} onChange={handleChange} required placeholder={t("Full officer name")} className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-2 focus:ring-primary"/>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-fg-muted mb-1">
+                      {t("Email Address")}{' '}<span className="text-secondary">*</span>
+                    </label>
+                    <input type="email" name="email" value={formData.email} onChange={handleChange} required placeholder={t("officer@institution.edu")} className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-2 focus:ring-primary"/>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-fg-muted mb-1">
+                      {t("Phone Number")}{' '}<span className="text-secondary">*</span>
+                    </label>
+                    <input type="tel" name="phone" value={formData.phone} onChange={handleChange} required placeholder={t("+880 1XXX-XXXXXX")} className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-2 focus:ring-primary"/>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-fg-muted mb-1">
+                      National ID (NID)
+                    </label>
+                    <input type="text" name="nid_number" value={formData.nid_number} onChange={handleChange} placeholder={t("NID / Smart card number")} className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-2 focus:ring-primary"/>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-fg-muted mb-1">
+                      {t("Date of Birth")}</label>
+                    <input type="date" name="date_of_birth" value={formData.date_of_birth} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-2 focus:ring-primary"/>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-fg-muted mb-1">
+                      {t("Gender")}</label>
+                    <select name="gender" value={formData.gender} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-2 focus:ring-primary">
+                      {GENDERS.map((g: any) => (<option key={g.value} value={g.value}>
+                          {g.label}
+                        </option>))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-fg-muted mb-1">
+                      {t("Blood Group")}</label>
+                    <select name="blood_group" value={formData.blood_group} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-2 focus:ring-primary">
+                      <option value="">{t("Select Blood Group")}</option>
+                      {BLOOD_GROUPS.map((bg: any) => (<option key={bg} value={bg}>
+                          {bg}
+                        </option>))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-fg-muted mb-1">
+                      {t("Religion")}</label>
+                    <select name="religion" value={formData.religion} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-2 focus:ring-primary">
+                      {RELIGIONS.map((rel: any) => (<option key={rel} value={rel}>
+                          {rel}
+                        </option>))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-5 rounded-xl border border-border bg-surface space-y-4">
+                <div className="flex items-center gap-2 pb-3 border-b border-border">
+                  <FiBriefcase className="w-4 h-4 text-primary"/>
+                  <h2 className="text-sm font-semibold text-fg uppercase tracking-wider">
+                    {t("2. Department Placement & Designation")}</h2>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label className="block text-xs font-medium text-fg-muted mb-1">
+                      {t("Department Unit")}{' '}<span className="text-secondary">*</span>
+                    </label>
+                    <select name="department" value={formData.department} onChange={handleChange} required className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover text-fg font-medium focus:outline-hidden focus:ring-2 focus:ring-primary">
+                      {DEPARTMENTS.map((dept: any) => (<option key={dept.value} value={dept.value}>
+                          {dept.label}
+                        </option>))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-fg-muted mb-1">
+                      {t("Designation Title")}{' '}<span className="text-secondary">*</span>
+                    </label>
+                    <input type="text" name="designation" value={formData.designation} onChange={handleChange} required placeholder={t("Designation title")} className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-2 focus:ring-primary"/>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-fg-muted mb-1">
+                      {t("Date of Joining")}</label>
+                    <input type="date" name="joining_date" value={formData.joining_date} onChange={handleChange} className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-2 focus:ring-primary"/>
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-5 rounded-xl border border-border bg-surface space-y-4">
+                <div className="flex items-center gap-2 pb-3 border-b border-border">
+                  <FiMapPin className="w-4 h-4 text-primary"/>
+                  <h2 className="text-sm font-semibold text-fg uppercase tracking-wider">
+                    {t("3. Address & Biography")}</h2>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-medium text-fg-muted mb-1">
+                      {t("Present Address")}</label>
+                    <textarea rows={2} name="address" value={formData.address} onChange={handleChange} placeholder={t("Present address")} className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-2 focus:ring-primary resize-none"/>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-fg-muted mb-1">
+                      {t("Permanent Address")}</label>
+                    <textarea rows={2} name="permanent_address" value={formData.permanent_address} onChange={handleChange} placeholder={t("Permanent address")} className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-2 focus:ring-primary resize-none"/>
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-medium text-fg-muted mb-1">
+                      {t("Officer Biography & Responsibilities")}</label>
+                    <textarea rows={3} name="bio" value={formData.bio} onChange={handleChange} placeholder={t("Administrative responsibilities...")} className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover text-fg focus:outline-hidden focus:ring-2 focus:ring-primary resize-none"/>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-6">
+              <div className="p-5 rounded-xl border-2 border-primary/25 bg-primary/5 bg-surface space-y-4">
+                <div className="flex items-center justify-between pb-3 border-b border-primary/15">
+                  <div className="flex items-center gap-2">
+                    <FiDollarSign className="w-5 h-5 text-primary"/>
+                    <div>
+                      <h2 className="text-sm font-semibold text-fg">
+                        {t("Direct Payroll Scale")}</h2>
+                      <p className="text-[10px] text-fg-subtle">
+                        {t("Synchronized with officer salary automatically")}</p>
+                    </div>
+                  </div>
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+                    {t("Direct Sync")}</span>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-fg-muted mb-1">
+                    {t("Select Payroll Scale")}</label>
+                  <select name="payroll_id" value={formData.payroll_id} onChange={handleChange} className="w-full text-xs px-3 py-2.5 rounded-lg border border-border bg-surface bg-surface-hover text-fg font-medium focus:outline-hidden focus:ring-2 focus:ring-primary">
+                    <option value="">-- No Scale Assigned (0.00) --</option>
+                    {loadingPayrolls ? (<option disabled>{t("Loading payroll scales...")}</option>) : (payrolls.map((p: any) => (<option key={p.id} value={p.id}>
+                          {p.title} ({p.grade_code || 'STANDARD'}) — Net: {currency}{Number(p.net_salary || 0).toLocaleString()}
+                        </option>)))}
+                  </select>
+                </div>
+
+                {selectedPayroll ? (<div className="p-3.5 rounded-lg border border-primary/25 bg-surface bg-surface-hover space-y-2.5 text-xs animate-in fade-in duration-200">
+                    <div className="flex items-center justify-between font-semibold text-fg border-b border-border pb-2">
+                      <span>{t("Grade Code")}{":"}</span>
+                      <span className="font-mono text-primary">
+                        {selectedPayroll.grade_code || selectedPayroll.title}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-y-1.5 text-fg-muted text-[11px]">
+                      <span>{t("Basic Salary")}{":"}</span>
+                      <span className="text-right font-mono font-medium">
+                        {currency}{Number(selectedPayroll.basic_salary || 0).toLocaleString()}
+                      </span>
+
+                      <span>{t("House Rent")}{":"}</span>
+                      <span className="text-right font-mono">
+                        +{currency}{Number(selectedPayroll.house_rent || 0).toLocaleString()}
+                      </span>
+
+                      <span>{t("Medical Allowance")}{":"}</span>
+                      <span className="text-right font-mono">
+                        +{currency}{Number(selectedPayroll.medical_allowance || 0).toLocaleString()}
+                      </span>
+
+                      <span>{t("Transport / Other")}{":"}</span>
+                      <span className="text-right font-mono">
+                        +{currency}{(Number(selectedPayroll.transport_allowance || 0) + Number(selectedPayroll.other_allowance || 0)).toLocaleString()}
+                      </span>
+
+                      <span className="text-fg-subtle pt-1 border-t border-border">{t("Gross Monthly")}{":"}</span>
+                      <span className="text-right font-mono font-semibold pt-1 border-t border-border text-fg">
+                        {currency}{Number(selectedPayroll.gross_salary || 0).toLocaleString()}
+                      </span>
+
+                      <span className="text-secondary">{t("Total Deductions")}{":"}</span>
+                      <span className="text-right font-mono text-secondary">
+                        -{currency}{Number(selectedPayroll.total_deductions || 0).toLocaleString()}
+                      </span>
+                    </div>
+
+                    <div className="p-2.5 rounded-md bg-primary/10 border border-primary/20 flex items-center justify-between text-primary font-bold">
+                      <span>{t("Net Monthly Pay")}{":"}</span>
+                      <span className="font-mono text-sm">
+                        {currency}{Number(selectedPayroll.net_salary || 0).toLocaleString()}
+                      </span>
+                    </div>
+                  </div>) : (<div className="p-3 rounded-lg border border-dashed border-border bg-bg-subtle bg-surface-hover text-center text-xs text-fg-subtle">
+                    {t("No payroll scale selected. Choose a scale above to assign or update.")}</div>)}
+              </div>
+
+              <div className="p-5 rounded-xl border border-border bg-surface space-y-4">
+                <div className="flex items-center gap-2 pb-3 border-b border-border">
+                  <FiUpload className="w-4 h-4 text-primary"/>
+                  <h2 className="text-sm font-semibold text-fg uppercase tracking-wider">
+                    {t("Officer Photo")}</h2>
+                </div>
+
+                <div className="flex flex-col items-center justify-center text-center">
+                  {photoPreview ? (<div className="relative group mb-3">
+                      <img src={photoPreview} alt="Officer" className="w-32 h-32 rounded-xl object-cover border-2 border-primary"/>
+                      <button type="button" onClick={handleRemovePhoto} className="absolute -top-2 -right-2 p-1.5 rounded-full bg-secondary hover:bg-secondary-dark text-light transition cursor-pointer" title={t("Remove Photo")}>
+                        <FiTrash2 className="w-3.5 h-3.5"/>
+                      </button>
+                    </div>) : (<div onClick={() => fileInputRef.current?.click()} className="w-full py-8 border-2 border-dashed border-border hover:border-primary rounded-xl flex flex-col items-center justify-center gap-2 cursor-pointer transition bg-bg-subtle bg-surface-hover">
+                      <FiUpload className="w-5 h-5 text-primary"/>
+                      <span className="text-xs font-medium text-fg-muted">
+                        {t("Upload / Replace Photo")}</span>
+                    </div>)}
+
+                  <input ref={fileInputRef} type="file" accept="image/*" onChange={handlePhotoSelect} className="hidden"/>
+
+                  {photoPreview && (<button type="button" onClick={() => fileInputRef.current?.click()} className="text-xs text-primary hover:underline font-medium cursor-pointer">
+                      {t("Change Photo")}</button>)}
+                </div>
+              </div>
+
+              <div className="p-5 rounded-xl border border-border bg-surface space-y-4">
+                <div className="flex items-center gap-2 pb-3 border-b border-border">
+                  <FiLock className="w-4 h-4 text-primary"/>
+                  <h2 className="text-sm font-semibold text-fg uppercase tracking-wider">
+                    {t("Security & Account Status")}</h2>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-fg-muted mb-1">
+                    Reset Password (Optional)
+                  </label>
+                  <input type="password" name="password" value={formData.password} onChange={handleChange} placeholder={t("Leave blank to keep existing password")} className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover text-fg placeholder:text-fg-subtle focus:outline-hidden focus:ring-2 focus:ring-primary font-mono"/>
+                </div>
+
+                <div className="pt-2 flex items-center justify-between border-t border-border">
+                  <div>
+                    <span className="text-xs font-medium text-fg block">
+                      {t("Account Active Status")}</span>
+                    <span className="text-[10px] text-fg-subtle block">
+                      {t("Toggle officer login and access permissions")}</span>
+                  </div>
+                  <input type="checkbox" name="is_active" checked={formData.is_active} onChange={handleChange} className="w-4 h-4 rounded accent-primary focus:ring-primary cursor-pointer"/>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 rounded-xl border border-border bg-surface">
+            <Link href={`/${domain}/admin-panel/officer-list`} className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg border border-border text-fg-muted hover:bg-bg-subtle hover:bg-surface-hover text-xs font-medium transition cursor-pointer">
+              <FiArrowLeft className="w-3.5 h-3.5"/>
+              {t("Back to Officers List")}</Link>
+
+            <button type="submit" disabled={submitting} className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-primary hover:bg-primary-dark text-light text-xs font-semibold transition disabled:opacity-50 cursor-pointer min-w-[200px]">
+              {submitting ? (<div className="loader loader-sm loader-white"/>) : (<>
+                  <FiCheck className="w-4 h-4"/>
+                  Save Officer Profile & Payroll
+                </>)}
+            </button>
+          </div>
+        </form>)}
+    </div>);
+}
+export default function OfficerUpdatePage() {
+    return (<Suspense fallback={<div className="py-20 flex justify-center items-center">
+          <div className="loader loader-sm"/>
+        </div>}>
+      <OfficerUpdateContent />
+    </Suspense>);
+}

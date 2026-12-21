@@ -14,6 +14,7 @@ import {
     fetchTenantPublicApiCached,
     formatBoundValue,
     getSyncedTenantPublicApiCache,
+    normalizeHomeApiEndpoint,
     resolveJsonPath,
 } from 'src/lib/themes/liveApiFetchCache';
 import {
@@ -37,7 +38,7 @@ function useTenantApiHelper() {
         return path;
     };
     const buildApiUrl = (endpoint: string) => {
-        const clean = String(endpoint || '').replace(/^\/+/, '');
+        const clean = normalizeHomeApiEndpoint(endpoint);
         if (ctx?.getApiEndpoint) return ctx.getApiEndpoint(clean);
         return null;
     };

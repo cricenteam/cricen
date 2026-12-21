@@ -10,7 +10,7 @@ import useTranslation from 'next-translate/useTranslation';
 interface NotificationBellControlProps {
   apiUrl: string | null;
   room: string | null;
-  socketEvent: 'developer:notification' | 'creator:notification' | 'staff:notification';
+  socketEvent: 'developer:notification' | 'creator:notification' | 'admin:notification';
   storageKey: string;
   pageHref: string;
   resolveLink?: (rawLink?: string | null) => string | null;

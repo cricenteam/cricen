@@ -363,9 +363,9 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
         `SELECT p.id AS package_id, p.name AS package_name, p.slug AS package_slug,
                 p.short_description, p.description, p.tagline,
                 p.bdt_per_month, p.usd_per_month, p.eur_per_month, p.gbp_per_month, p.aud_per_month, p.cad_per_month, p.discount_percentage,
-                p.max_students, p.max_teachers, p.max_staff, COALESCE(p.max_officers, 10) AS max_officers, p.max_storage_mb,
+                p.max_students, p.max_teachers, p.max_admins, COALESCE(p.max_officers, 10) AS max_officers, p.max_storage_mb,
                 p.is_available_student_panel, p.is_available_teacher_panel,
-                p.is_available_staff_panel, p.is_available_officer_panel,
+                p.is_available_admin_panel, p.is_available_officer_panel,
                 p.is_available_applicant_panel, p.is_available_learner_panel,
                 p.is_available_custom_domain,
                 COALESCE(p.is_payment_gateway_allowed, TRUE) AS is_payment_gateway_allowed,
@@ -474,12 +474,12 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
             discount_percentage: pRow.discount_percentage,
             max_students: pRow.max_students,
             max_teachers: pRow.max_teachers,
-            max_staff: pRow.max_staff,
+            max_admins: pRow.max_admins,
             max_officers: pRow.max_officers ?? 10,
             max_storage_mb: pRow.max_storage_mb,
             is_available_student_panel: pRow.is_available_student_panel ?? true,
             is_available_teacher_panel: pRow.is_available_teacher_panel ?? true,
-            is_available_staff_panel: pRow.is_available_staff_panel ?? true,
+            is_available_admin_panel: pRow.is_available_admin_panel ?? true,
             is_available_officer_panel: pRow.is_available_officer_panel ?? true,
             is_available_applicant_panel: pRow.is_available_applicant_panel ?? true,
             is_available_learner_panel: pRow.is_available_learner_panel ?? true,
@@ -595,7 +595,7 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
 
     website.is_available_student_panel = packageInfo ? (packageInfo.is_available_student_panel !== false) : true;
     website.is_available_teacher_panel = packageInfo ? (packageInfo.is_available_teacher_panel !== false) : true;
-    website.is_available_staff_panel = packageInfo ? (packageInfo.is_available_staff_panel !== false) : true;
+    website.is_available_admin_panel = packageInfo ? (packageInfo.is_available_admin_panel !== false) : true;
     website.is_available_officer_panel = packageInfo ? (packageInfo.is_available_officer_panel !== false) : true;
     website.is_available_applicant_panel = packageInfo ? (packageInfo.is_available_applicant_panel !== false) : true;
     website.is_available_learner_panel = packageInfo ? (packageInfo.is_available_learner_panel !== false) : true;

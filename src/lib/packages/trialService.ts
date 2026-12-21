@@ -1,4 +1,5 @@
 import { queryDb, withTransaction } from 'src/lib/database/db';
+import { buildPackageLimitsSnapshot } from './packageSnapshot';
 import {
     invalidateCreatorCache,
     invalidateSubscriptionModulesCache,
@@ -220,13 +221,16 @@ export async function activateZeroBalancePackageOrder({
         const txId = `${trialPkg ? 'TRIAL' : 'FREE'}-${Date.now().toString(36).toUpperCase()}-${Math.floor(1000 + Math.random() * 9000)}`;
         const orderNotes = notes || (trialPkg ? `Free trial (${days} days) for ${pkg.name}` : `Zero-balance activation (${pkg.name})`);
 
+        const limitsSnapshot = buildPackageLimitsSnapshot(pkg);
+        const limitsSnapshotJson = JSON.stringify(limitsSnapshot);
+
         const puRes = await txQuery(
             `INSERT INTO purchases (
-                creator_id, package_id, website_id, promo_id, purchase_code, billing_cycle,
+                creator_id, package_id, website_id, promo_id, purchase_type, purchase_code, billing_cycle,
                 currency, base_amount, discount_amount, tax_amount, total_amount,
                 status, period_start, period_end, notes
              ) VALUES (
-                $1, $2, $3, $4, $5, $6,
+                $1, $2, $3, $4, 'package', $5, $6,
                 'BDT', $7, $8, 0.00, 0.00,
                 'completed', $9, $10, $11
              ) RETURNING *`,
@@ -245,6 +249,13 @@ export async function activateZeroBalancePackageOrder({
             ]
         );
         const purchase = puRes.rows[0];
+
+        await txQuery(
+            `INSERT INTO purchase_items (
+                purchase_id, item_type, package_id, addon_package_id, quantity, unit_price, subtotal
+             ) VALUES ($1, 'package', $2, NULL, 1, $3, 0.00)`,
+            [purchase.id, packageId, Number(baseAmount || 0)]
+        );
 
         const payMethod = trialPkg ? 'free_trial' : 'zero_balance';
         const payRes = await txQuery(
@@ -310,6 +321,10 @@ export async function activateZeroBalancePackageOrder({
                      SET package_id = $1,
                          purchase_id = $2,
                          payment_id = $3,
+                         package_name_snapshot = $7,
+                         price_paid = 0.00,
+                         currency = 'BDT',
+                         limits_snapshot = $8::jsonb,
                          status = 'active',
                          billing_cycle = $4,
                          is_trial = FALSE,
@@ -318,7 +333,7 @@ export async function activateZeroBalancePackageOrder({
                          updated_at = CURRENT_TIMESTAMP
                      WHERE id = $6
                      RETURNING *`,
-                    [packageId, purchase.id, payment.id, resolvedCycle, newEnd, existingSub.id]
+                    [packageId, purchase.id, payment.id, resolvedCycle, newEnd, existingSub.id, pkg.name, limitsSnapshotJson]
                 );
                 subscription = upd.rows[0];
             }
@@ -328,9 +343,10 @@ export async function activateZeroBalancePackageOrder({
             const insSub = await txQuery(
                 `INSERT INTO subscriptions (
                     creator_id, package_id, website_id, purchase_id, payment_id,
+                    package_name_snapshot, price_paid, currency, limits_snapshot,
                     status, billing_cycle, is_trial,
                     current_period_start, current_period_end, cancel_at_period_end
-                 ) VALUES ($1, $2, $3, $4, $5, 'active', $6, $7, $8, $9, FALSE)
+                 ) VALUES ($1, $2, $3, $4, $5, $10, 0.00, 'BDT', $11::jsonb, 'active', $6, $7, $8, $9, FALSE)
                  RETURNING *`,
                 [
                     creatorId,
@@ -342,9 +358,23 @@ export async function activateZeroBalancePackageOrder({
                     trialPkg,
                     now,
                     periodEnd,
+                    pkg.name,
+                    limitsSnapshotJson,
                 ]
             );
             subscription = insSub.rows[0];
+        }
+
+        if (websiteId && subscription?.id) {
+            await txQuery(
+                `UPDATE websites
+                 SET subscription_id = $1,
+                     status = CASE WHEN status IN ('maintenance', 'suspended', 'pending_payment') THEN 'active' ELSE status END,
+                     is_active = TRUE,
+                     updated_at = CURRENT_TIMESTAMP
+                 WHERE id = $2 AND creator_id = $3`,
+                [subscription.id, websiteId, creatorId]
+            );
         }
 
         let trialRecord: any = null;

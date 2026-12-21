@@ -8,6 +8,59 @@ const cacheStore = new Map<string, { data: any; timestamp: number }>();
 const inflightRequests = new Map<string, Promise<any>>();
 const CLIENT_TTL_MS = 20_000;
 
+const HOME_PUBLIC_PREFIXES = new Set([
+    'abouts',
+    'academic-config',
+    'academic-subject',
+    'academic-subject-teachers',
+    'admissions',
+    'alumni',
+    'announcements',
+    'awards',
+    'board-members',
+    'campus-data',
+    'classes',
+    'club-news',
+    'clubs',
+    'collaborations',
+    'contact',
+    'courses',
+    'departments',
+    'designations',
+    'download-exe',
+    'educational-expenses',
+    'events',
+    'facilities',
+    'faqs',
+    'gallery',
+    'histories',
+    'hostels',
+    'infrastructure',
+    'institutional',
+    'milestones',
+    'missions',
+    'news',
+    'notices',
+    'pay',
+    'policies',
+    'public',
+    'stats',
+    'teachers',
+    'theme',
+    'visions',
+    'website-settings',
+]);
+
+export function normalizeHomeApiEndpoint(endpoint: string | null | undefined): string {
+    const clean = String(endpoint || '').trim().replace(/^\/+/, '');
+    if (!clean) return '';
+    const [pathPart, qs] = clean.split('?');
+    const cleanPath = pathPart.replace(/^\/+/, '');
+    const firstSeg = cleanPath.split('/')[0].toLowerCase();
+    const normalizedPath = HOME_PUBLIC_PREFIXES.has(firstSeg) ? `home/${cleanPath}` : cleanPath;
+    return qs ? `${normalizedPath}?${qs}` : normalizedPath;
+}
+
 export function buildCanonicalFeedEndpoint(
     baseEndpoint: string,
     customEndpoint?: string | null,
@@ -18,7 +71,7 @@ export function buildCanonicalFeedEndpoint(
         maxLimit?: number;
     }
 ): string {
-    const raw = String(customEndpoint || baseEndpoint || '').trim().replace(/^\/+/, '');
+    const raw = normalizeHomeApiEndpoint(String(customEndpoint || baseEndpoint || ''));
     if (!raw) return '';
 
     const [pathPart, existingQs = ''] = raw.split('?');

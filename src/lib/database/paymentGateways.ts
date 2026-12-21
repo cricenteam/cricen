@@ -219,7 +219,7 @@ export async function getGatewaysForCurrency(currencyCode: string): Promise<any[
   return res.rows;
 }
 
-export async function verifyStaffPaymentAccess(
+export async function verifyAdminPaymentAccess(
   request: any,
   context: any,
   moduleSlug: string | null = null,
@@ -227,7 +227,7 @@ export async function verifyStaffPaymentAccess(
 ): Promise<any> {
   const { resolveWebsiteFromRequest, hasTenantModuleAllowance } = await import('../middleware/websiteResolver');
   const { getCreatorSession } = await import('../middleware/creator');
-  const { getStaffSession, hasStaffModulePermission } = await import('../middleware/staff');
+  const { getAdminSession, hasAdminModulePermission } = await import('../middleware/admin');
   const { getOfficerSession, hasOfficerModulePermission } = await import('../middleware/officer');
 
   const website = await resolveWebsiteFromRequest(request, context);
@@ -272,23 +272,23 @@ export async function verifyStaffPaymentAccess(
     }
   }
 
-  const staffSession = await getStaffSession(request);
-  if (staffSession) {
-    const staffWebsiteId = staffSession?.website_id || staffSession?.websiteId || staffSession?.staff?.websiteId || staffSession?.staff?.website_id;
-    if (staffWebsiteId && String(staffWebsiteId) !== String(website.id)) {
+  const adminSession = await getAdminSession(request);
+  if (adminSession) {
+    const adminWebsiteId = adminSession?.website_id || adminSession?.websiteId || adminSession?.admin?.websiteId || adminSession?.admin?.website_id;
+    if (adminWebsiteId && String(adminWebsiteId) !== String(website.id)) {
       return { error: 'Forbidden: Cross-tenant access denied.', status: 403, code: 'FORBIDDEN_CROSS_TENANT' };
     }
 
     if (targetModule) {
       const hasPerm =
-        hasStaffModulePermission(staffSession, targetModule, action) ||
-        (targetModule === 'fees' && hasStaffModulePermission(staffSession, 'accounting', action)) ||
-        (targetModule.startsWith('finance-') && hasStaffModulePermission(staffSession, 'fees', action)) ||
-        (targetModule.startsWith('payment-') && hasStaffModulePermission(staffSession, 'fees', action)) ||
+        hasAdminModulePermission(adminSession, targetModule, action) ||
+        (targetModule === 'fees' && hasAdminModulePermission(adminSession, 'accounting', action)) ||
+        (targetModule.startsWith('finance-') && hasAdminModulePermission(adminSession, 'fees', action)) ||
+        (targetModule.startsWith('payment-') && hasAdminModulePermission(adminSession, 'fees', action)) ||
         ((targetModule === 'configure-payments' || targetModule === 'settings') &&
-          (hasStaffModulePermission(staffSession, 'configure-payments', action) ||
-           hasStaffModulePermission(staffSession, 'settings', action) ||
-           hasStaffModulePermission(staffSession, 'fees', action)));
+          (hasAdminModulePermission(adminSession, 'configure-payments', action) ||
+           hasAdminModulePermission(adminSession, 'settings', action) ||
+           hasAdminModulePermission(adminSession, 'fees', action)));
 
       if (!hasPerm) {
         return {
@@ -296,19 +296,19 @@ export async function verifyStaffPaymentAccess(
           status: 403,
           code: 'PERMISSION_DENIED',
           website,
-          staffSession,
+          adminSession,
         };
       }
     }
 
-    const staffName = staffSession?.name || staffSession?.staff?.name || staffSession?.email || 'Authorized Staff';
-    const staffId = staffSession?.id || staffSession?.staffId || staffSession?.staff?.id || null;
+    const adminName = adminSession?.name || adminSession?.admin?.name || adminSession?.email || 'Authorized Admin';
+    const adminId = adminSession?.id || adminSession?.adminId || adminSession?.admin?.id || null;
     return {
       website,
-      user: staffSession,
-      staffSession,
-      role: 'staff',
-      actor: { type: 'staff', id: staffId ? Number(staffId) : null, name: staffName },
+      user: adminSession,
+      adminSession,
+      role: 'admin',
+      actor: { type: 'admin', id: adminId ? Number(adminId) : null, name: adminName },
       allowed: true,
     };
   }
@@ -385,7 +385,7 @@ export async function verifyStaffPaymentAccess(
     return { error: 'Forbidden: Tenant ownership mismatch.', status: 403, code: 'FORBIDDEN_TENANT_MISMATCH' };
   }
 
-  return { error: 'Unauthorized: Staff, officer, or administrator access required.', status: 401, code: 'UNAUTHORIZED' };
+  return { error: 'Unauthorized: Admin, officer, or administrator access required.', status: 401, code: 'UNAUTHORIZED' };
 }
 
 export interface TestGatewayAccountParams {

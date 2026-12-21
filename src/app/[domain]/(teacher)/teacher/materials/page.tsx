@@ -7,8 +7,10 @@ import toast from 'react-hot-toast';
 import TiptapEditor from 'src/component/helper/TiptapEditor';
 import RichTextDisplay from 'src/component/helper/RichTextDisplay';
 import useTranslation from 'next-translate/useTranslation';
+import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 const MaterialsPageContent = () => {
   const { t } = useTranslation('common');
+    const { getApiEndpoint } = useTenantWebsite();
     const searchParams = useSearchParams();
     const classSubjectId = searchParams.get('class_subject_id');
     const subjectName = searchParams.get('subject_name') || 'Subject Details';
@@ -23,7 +25,7 @@ const MaterialsPageContent = () => {
     });
     const fetchMaterials = async () => {
         try {
-            const res = await fetch(`/api/teacher/study-materials?class_subject_id=${classSubjectId}`);
+            const res = await fetch(getApiEndpoint(`teacher/study-materials?class_subject_id=${classSubjectId}`));
             if (res.ok) {
                 const data = await res.json();
                 setMaterials(data.paylod?.study_materials || []);
@@ -70,7 +72,7 @@ const MaterialsPageContent = () => {
             return;
         }
         try {
-            const url = '/api/teacher/study-materials';
+            const url = getApiEndpoint('teacher/study-materials');
             const method = editingId ? 'PUT' : 'POST';
             const payload = editingId
                 ? { id: editingId, ...formData }
@@ -99,7 +101,7 @@ const MaterialsPageContent = () => {
         if (!true)
             return;
         try {
-            const res = await fetch(`/api/teacher/study-materials?id=${id}`, {
+            const res = await fetch(getApiEndpoint(`teacher/study-materials?id=${id}`), {
                 method: 'DELETE'
             });
             const data = await res.json();

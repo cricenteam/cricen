@@ -204,7 +204,7 @@ export async function POST(request: any, context: any) {
         await invalidateDocumentsCache(website.id);
         return NextResponse.json({
             success: true,
-            message: 'Certificate application submitted successfully! Registrar staff will review your request.',
+            message: 'Certificate application submitted successfully! Registrar admin will review your request.',
             testimonial: certRes.rows[0],
         }, { status: 201 });
     }

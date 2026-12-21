@@ -1,6 +1,6 @@
 import { queryDb } from '../database/db';
 import { resolveWebsiteFromRequest, hasTenantModuleAllowance } from './websiteResolver';
-import { getStaffSession, hasStaffModulePermission } from './staff';
+import { getAdminSession, hasAdminModulePermission } from './admin';
 import { getOfficerSession, hasOfficerModulePermission } from './officer';
 import { getCreatorSession } from './creator';
 import { getTeacherSession } from './teacher';
@@ -10,7 +10,7 @@ import { getWebsiteMonthlyUsageAndLimits } from '../database/usageLimiter';
 
 const COURSE_MODULE_SLUGS = ['lms', 'courses', 'lms-courses', 'fees-courses', 'course-payments', 'course-transactions', 'finance-counter', 'fees', 'course-chat'];
 
-export async function verifyCourseStaffAccess(request: any, context?: any, action = 'view'): Promise<any> {
+export async function verifyCourseAdminAccess(request: any, context?: any, action = 'view'): Promise<any> {
   const website = await resolveWebsiteFromRequest(request, context);
   if (!website) {
     return { error: 'Educational institution portal not found.', status: 404 };
@@ -20,10 +20,10 @@ export async function verifyCourseStaffAccess(request: any, context?: any, actio
   if (creatorSession && (String(creatorSession.id) === String(website.creator_id) || creatorSession.isDeveloper)) {
     return {
       website,
-      staffSession: null,
+      adminSession: null,
       isCreator: true,
       actor: {
-        type: 'staff' as const,
+        type: 'admin' as const,
         id: Number(creatorSession.id || 0),
         name: creatorSession.name || creatorSession.email || 'Creator',
       },
@@ -45,34 +45,34 @@ export async function verifyCourseStaffAccess(request: any, context?: any, actio
     };
   }
 
-  const staffSession = await getStaffSession(request);
-  if (staffSession) {
-    const staffWebsiteId =
-      staffSession?.website_id ||
-      staffSession?.websiteId ||
-      staffSession?.staff?.websiteId ||
-      staffSession?.staff?.website_id;
+  const adminSession = await getAdminSession(request);
+  if (adminSession) {
+    const adminWebsiteId =
+      adminSession?.website_id ||
+      adminSession?.websiteId ||
+      adminSession?.admin?.websiteId ||
+      adminSession?.admin?.website_id;
 
-    if (staffWebsiteId && String(staffWebsiteId) !== String(website.id)) {
+    if (adminWebsiteId && String(adminWebsiteId) !== String(website.id)) {
       return { error: 'Forbidden: Cross-institution access denied.', status: 403 };
     }
 
     const permAction = action === 'update' ? 'edit' : action;
-    const hasPerm = COURSE_MODULE_SLUGS.some((slug) => hasStaffModulePermission(staffSession, slug, permAction));
+    const hasPerm = COURSE_MODULE_SLUGS.some((slug) => hasAdminModulePermission(adminSession, slug, permAction));
 
     if (!hasPerm) {
       return { error: `Forbidden: Insufficient privileges to ${action} courses.`, status: 403 };
     }
 
-    const staffUser = staffSession.staff || staffSession.user || staffSession;
+    const adminUser = adminSession.admin || adminSession.user || adminSession;
     return {
       website,
       limits,
-      staffSession,
+      adminSession,
       actor: {
-        type: 'staff' as const,
-        id: staffUser?.id || staffSession?.id || null,
-        name: staffUser?.name || staffUser?.full_name || 'Staff Member',
+        type: 'admin' as const,
+        id: adminUser?.id || adminSession?.id || null,
+        name: adminUser?.name || adminUser?.full_name || 'Admin Member',
       },
       allowed: true,
     };
@@ -106,7 +106,7 @@ export async function verifyCourseStaffAccess(request: any, context?: any, actio
     };
   }
 
-  return { error: 'Unauthorized: Staff or officer access required.', status: 401 };
+  return { error: 'Unauthorized: Admin or officer access required.', status: 401 };
 }
 
 export async function isTeacherAssignedToCourse(websiteId: any, teacherId: any, courseId: any): Promise<boolean> {
@@ -138,7 +138,7 @@ export async function resolveCourseChatActor(request: any, context?: any, course
     return {
       website,
       actor: {
-        type: 'staff' as const,
+        type: 'admin' as const,
         id: Number(creatorSession.id || 0),
         name: creatorSession.name || creatorSession.email || 'Creator',
         canModerate: true,
@@ -146,27 +146,27 @@ export async function resolveCourseChatActor(request: any, context?: any, course
     };
   }
 
-  const staffSession = await getStaffSession(request);
-  if (staffSession) {
-    const staffWebsiteId =
-      staffSession?.website_id ||
-      staffSession?.websiteId ||
-      staffSession?.staff?.websiteId ||
-      staffSession?.staff?.website_id;
+  const adminSession = await getAdminSession(request);
+  if (adminSession) {
+    const adminWebsiteId =
+      adminSession?.website_id ||
+      adminSession?.websiteId ||
+      adminSession?.admin?.websiteId ||
+      adminSession?.admin?.website_id;
     const limits = await getWebsiteMonthlyUsageAndLimits(website.id);
     const hasAllowance =
       limits.isCourseAllowed ||
       (await hasTenantModuleAllowance(website, 'lms')) ||
       (await hasTenantModuleAllowance(website, 'courses'));
-    const hasPerm = COURSE_MODULE_SLUGS.some((slug) => hasStaffModulePermission(staffSession, slug, 'view'));
-    if ((!staffWebsiteId || String(staffWebsiteId) === String(website.id)) && hasAllowance && hasPerm) {
-      const staffUser = staffSession.staff || staffSession.user || staffSession;
+    const hasPerm = COURSE_MODULE_SLUGS.some((slug) => hasAdminModulePermission(adminSession, slug, 'view'));
+    if ((!adminWebsiteId || String(adminWebsiteId) === String(website.id)) && hasAllowance && hasPerm) {
+      const adminUser = adminSession.admin || adminSession.user || adminSession;
       return {
         website,
         actor: {
-          type: 'staff' as const,
-          id: Number(staffUser?.id || staffSession?.id),
-          name: staffUser?.name || staffUser?.full_name || 'Staff Moderator',
+          type: 'admin' as const,
+          id: Number(adminUser?.id || adminSession?.id),
+          name: adminUser?.name || adminUser?.full_name || 'Admin Moderator',
           canModerate: true,
         },
       };

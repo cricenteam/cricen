@@ -19,7 +19,7 @@ const NewsDetailPage = () => {
             try {
                 const [singleRes, listRes] = await Promise.all([
                     fetch(getApiEndpoint(`home/news/${slug}`)),
-                    fetch(getApiEndpoint('news'))
+                    fetch(getApiEndpoint('home/news'))
                 ]);
                 if (singleRes.ok) {
                     const data = await singleRes.json();

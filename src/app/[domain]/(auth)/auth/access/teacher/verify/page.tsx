@@ -31,7 +31,7 @@ function TeacherVerifyInner() {
     let isMounted = true;
     const validateToken = async () => {
       try {
-        const response = await authFetch(getApiEndpoint, 'auth/teacher/verify', {
+        const response = await authFetch(getApiEndpoint, 'teacher/verify', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ token }),
@@ -85,7 +85,7 @@ function TeacherVerifyInner() {
     }
     setSubmitting(true);
     try {
-      const response = await authFetch(getApiEndpoint, 'auth/teacher/verify', {
+      const response = await authFetch(getApiEndpoint, 'teacher/verify', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

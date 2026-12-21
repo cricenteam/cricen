@@ -12,6 +12,7 @@ import {
   getPackageMonthlyRate,
   PAYSTATION_CATALOG_CURRENCIES,
 } from './currencies';
+import { buildPackageLimitsSnapshot, getAddonPackageRate } from '../packages/packageSnapshot';
 import {
   invalidateCreatorCache,
   invalidateSubscriptionModulesCache,
@@ -97,6 +98,87 @@ export function resolveAuthoritativePackagePricing({
     discountAmount,
     totalAmount,
     isTrial,
+  };
+}
+
+export interface CheckoutAddonSelection {
+  addon: any;
+  quantity: number;
+}
+
+export function resolveAuthoritativeCheckoutPricing({
+  pkg,
+  addons = [],
+  currency,
+  billingCycle,
+  promo,
+}: {
+  pkg?: any | null;
+  addons?: CheckoutAddonSelection[];
+  currency: string;
+  billingCycle: 'monthly' | 'yearly' | 'trial';
+  promo?: any | null;
+}) {
+  const normalizedCurrency = normalizePaystationCurrency(currency, 'BDT');
+  const isTrial = pkg ? (Boolean(pkg.is_trial) || Number(pkg.bdt_per_month ?? -1) === 0 || billingCycle === 'trial') : false;
+  const effectiveCycle: 'monthly' | 'yearly' | 'trial' = pkg
+    ? (isTrial ? 'trial' : billingCycle === 'yearly' ? 'yearly' : 'monthly')
+    : 'monthly';
+
+  let packageBase = 0;
+  if (pkg) {
+    const monthlyRate = isTrial ? 0 : getPackageMonthlyRate(pkg, normalizedCurrency);
+    if (!isTrial && (!Number.isFinite(monthlyRate) || monthlyRate <= 0)) {
+      const err = new Error(
+        `Pricing for "${pkg?.name || 'Selected plan'}" is not configured in ${normalizedCurrency}. Please choose another currency.`
+      ) as any;
+      err.status = 400;
+      err.code = 'CURRENCY_PRICE_NOT_CONFIGURED';
+      throw err;
+    }
+    packageBase = Number((effectiveCycle === 'yearly' ? monthlyRate * 12 : monthlyRate).toFixed(2));
+  }
+
+  const addonItems = (addons || []).map(({ addon, quantity }) => {
+    const cleanQty = Math.max(1, parseInt(String(quantity || 1), 10) || 1);
+    const unitPrice = Number(getAddonPackageRate(addon, normalizedCurrency).toFixed(2));
+    if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
+      const err = new Error(
+        `Pricing for add-on "${addon?.name || addon?.id}" is not configured in ${normalizedCurrency}. Please choose another currency.`
+      ) as any;
+      err.status = 400;
+      err.code = 'CURRENCY_PRICE_NOT_CONFIGURED';
+      throw err;
+    }
+    const subtotal = Number((unitPrice * cleanQty).toFixed(2));
+    return {
+      addonPackageId: Number(addon.id),
+      addon,
+      quantity: cleanQty,
+      unitPrice,
+      subtotal,
+    };
+  });
+
+  const addonsBase = addonItems.reduce((sum, item) => sum + item.subtotal, 0);
+  const baseAmount = Number((packageBase + addonsBase).toFixed(2));
+  const discountPct = promo ? Number(promo.discount_percentage || 0) : 0;
+  const discountAmount = promo ? Number(((baseAmount * discountPct) / 100).toFixed(2)) : 0;
+  const totalAmount = Math.max(0, Number((baseAmount - discountAmount).toFixed(2)));
+  const purchaseType: 'package' | 'addon' | 'bundle' =
+    pkg && addonItems.length > 0 ? 'bundle' : pkg ? 'package' : 'addon';
+
+  return {
+    purchaseType,
+    currency: normalizedCurrency,
+    billingCycle: effectiveCycle,
+    packageBase,
+    addonsBase: Number(addonsBase.toFixed(2)),
+    addonItems,
+    baseAmount,
+    discountAmount,
+    totalAmount,
+    isTrial: Boolean(pkg && addonItems.length === 0 && isTrial),
   };
 }
 
@@ -209,11 +291,22 @@ export interface PaystationInitiateParams {
   request?: any;
 }
 
+export interface CheckoutItemPayload {
+  itemType: 'package' | 'addon';
+  packageId?: number | null;
+  addonPackageId?: number | null;
+  quantity: number;
+  unitPrice: number;
+  subtotal: number;
+}
+
 export async function upsertUnpaidPackageOrder({
   creatorId,
-  packageId,
+  packageId = null,
   subscriptionId = null,
   websiteId = null,
+  purchaseType = 'package',
+  items = [],
   billingCycle,
   currency,
   baseAmount,
@@ -226,9 +319,11 @@ export async function upsertUnpaidPackageOrder({
   notes,
 }: {
   creatorId: number;
-  packageId: number;
+  packageId?: number | null;
   subscriptionId?: number | null;
   websiteId?: number | null;
+  purchaseType?: 'package' | 'addon' | 'bundle';
+  items?: CheckoutItemPayload[];
   billingCycle: 'monthly' | 'yearly' | 'trial' | string;
   currency: string;
   baseAmount: number;
@@ -241,17 +336,33 @@ export async function upsertUnpaidPackageOrder({
   notes?: string;
 }) {
   return await withTransaction(async (txQuery) => {
-    const existingPurchaseRes = await txQuery(
-      `SELECT id, purchase_code, status
-       FROM purchases
-       WHERE creator_id = $1
-         AND package_id = $2
-         AND status NOT IN ('completed', 'refunded', 'cancelled')
-       ORDER BY id DESC
-       LIMIT 1
-       FOR UPDATE`,
-      [creatorId, packageId]
-    );
+    const resolvedType: 'package' | 'addon' | 'bundle' =
+      purchaseType === 'addon' || purchaseType === 'bundle' ? purchaseType : 'package';
+
+    const existingPurchaseRes = packageId
+      ? await txQuery(
+          `SELECT id, purchase_code, status
+           FROM purchases
+           WHERE creator_id = $1
+             AND package_id = $2
+             AND status NOT IN ('completed', 'refunded', 'cancelled')
+           ORDER BY id DESC
+           LIMIT 1
+           FOR UPDATE`,
+          [creatorId, packageId]
+        )
+      : await txQuery(
+          `SELECT id, purchase_code, status
+           FROM purchases
+           WHERE creator_id = $1
+             AND purchase_type = 'addon'
+             AND ($2::bigint IS NULL OR website_id = $2::bigint)
+             AND status NOT IN ('completed', 'refunded', 'cancelled')
+           ORDER BY id DESC
+           LIMIT 1
+           FOR UPDATE`,
+          [creatorId, websiteId || null]
+        );
 
     let purchase: any = existingPurchaseRes.rows[0] || null;
     let existingPayment: any = null;
@@ -269,7 +380,7 @@ export async function upsertUnpaidPackageOrder({
         [purchase.id, creatorId]
       );
       existingPayment = linkedPayRes.rows[0] || null;
-    } else {
+    } else if (packageId) {
       const orphanPayRes = await txQuery(
         `SELECT *
          FROM payments
@@ -285,47 +396,110 @@ export async function upsertUnpaidPackageOrder({
       existingPayment = orphanPayRes.rows[0] || null;
     }
 
-    const orderNotes = notes || `Package checkout (${billingCycle})`;
+    const orderNotes = notes || `Checkout order (${resolvedType} / ${billingCycle})`;
 
     if (purchase) {
       const updPu = await txQuery(
         `UPDATE purchases
-         SET promo_id = $1,
-             website_id = COALESCE($2, website_id),
-             billing_cycle = $3,
-             currency = $4,
-             base_amount = $5,
-             discount_amount = $6,
-             total_amount = $7,
+         SET package_id = $1,
+             purchase_type = $2,
+             promo_id = $3,
+             website_id = COALESCE($4, website_id),
+             billing_cycle = $5,
+             currency = $6,
+             base_amount = $7,
+             discount_amount = $8,
+             total_amount = $9,
              status = 'pending',
-             notes = COALESCE($8, notes),
+             notes = COALESCE($10, notes),
              updated_at = CURRENT_TIMESTAMP
-         WHERE id = $9
+         WHERE id = $11
          RETURNING *`,
-        [promoId, websiteId || null, billingCycle, currency, baseAmount, discountAmount, totalAmount, orderNotes, purchase.id]
+        [
+          packageId || null,
+          resolvedType,
+          promoId,
+          websiteId || null,
+          billingCycle,
+          currency,
+          baseAmount,
+          discountAmount,
+          totalAmount,
+          orderNotes,
+          purchase.id,
+        ]
       );
       purchase = updPu.rows[0];
     } else {
       const purchaseCode = `PUR-${Date.now().toString(36).toUpperCase()}-${Math.floor(1000 + Math.random() * 9000)}`;
       const insPu = await txQuery(
         `INSERT INTO purchases (
-           creator_id, package_id, website_id, promo_id, purchase_code, billing_cycle,
+           creator_id, package_id, website_id, promo_id, purchase_type, purchase_code, billing_cycle,
            currency, base_amount, discount_amount, tax_amount, total_amount,
            status, notes
          ) VALUES (
-           $1, $2, $3, $4, $5, $6,
-           $7, $8, $9, 0.00, $10,
-           'pending', $11
+           $1, $2, $3, $4, $5, $6, $7,
+           $8, $9, $10, 0.00, $11,
+           'pending', $12
          ) RETURNING *`,
-        [creatorId, packageId, websiteId || null, promoId, purchaseCode, billingCycle, currency, baseAmount, discountAmount, totalAmount, orderNotes]
+        [
+          creatorId,
+          packageId || null,
+          websiteId || null,
+          promoId,
+          resolvedType,
+          purchaseCode,
+          billingCycle,
+          currency,
+          baseAmount,
+          discountAmount,
+          totalAmount,
+          orderNotes,
+        ]
       );
       purchase = insPu.rows[0];
     }
 
+    const effectiveItems: CheckoutItemPayload[] =
+      Array.isArray(items) && items.length > 0
+        ? items
+        : packageId
+          ? [
+              {
+                itemType: 'package',
+                packageId,
+                addonPackageId: null,
+                quantity: 1,
+                unitPrice: baseAmount,
+                subtotal: baseAmount,
+              },
+            ]
+          : [];
+
+    await txQuery(`DELETE FROM purchase_items WHERE purchase_id = $1`, [purchase.id]);
+    for (const item of effectiveItems) {
+      await txQuery(
+        `INSERT INTO purchase_items (
+           purchase_id, item_type, package_id, addon_package_id, quantity, unit_price, subtotal
+         ) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+        [
+          purchase.id,
+          item.itemType,
+          item.packageId || null,
+          item.addonPackageId || null,
+          Math.max(1, Number(item.quantity || 1)),
+          Number(item.unitPrice || 0),
+          Number(item.subtotal || 0),
+        ]
+      );
+    }
+
     let payment: any = null;
-    const gwMetaJson = subscriptionId
-      ? JSON.stringify({ target_subscription_id: Number(subscriptionId) })
-      : null;
+    const gwMetaObj: Record<string, any> = {};
+    if (subscriptionId) gwMetaObj.target_subscription_id = Number(subscriptionId);
+    if (websiteId) gwMetaObj.target_website_id = Number(websiteId);
+    gwMetaObj.purchase_type = resolvedType;
+    const gwMetaJson = JSON.stringify(gwMetaObj);
 
     if (existingPayment) {
       const updPay = await txQuery(
@@ -864,7 +1038,15 @@ export async function processSuccessfulPayment({
     }
 
     let subscription: any = null;
+    let resolvedLimitsSnapshot: any = null;
     if (resolvedPackageId) {
+      const pkgRowRes = await txQuery(`SELECT * FROM packages WHERE id = $1 LIMIT 1`, [resolvedPackageId]);
+      const pkgRow = pkgRowRes.rows[0] || null;
+      const packageNameSnapshot = pkgRow?.name || null;
+      resolvedLimitsSnapshot = pkgRow ? buildPackageLimitsSnapshot(pkgRow) : {};
+      const limitsSnapshotJson = JSON.stringify(resolvedLimitsSnapshot);
+      const pricePaid = Number(finalAmount || 0);
+
       if (targetSubId) {
         const subByTarget = await txQuery(
           `SELECT * FROM subscriptions WHERE id = $1 AND creator_id = $2 FOR UPDATE`,
@@ -880,6 +1062,11 @@ export async function processSuccessfulPayment({
             `UPDATE subscriptions
              SET package_id = $1,
                  purchase_id = COALESCE($2, purchase_id),
+                 payment_id = COALESCE($10, payment_id),
+                 package_name_snapshot = COALESCE($7, package_name_snapshot),
+                 price_paid = $8,
+                 currency = $9,
+                 limits_snapshot = $11::jsonb,
                  status = 'active',
                  is_trial = CASE WHEN $6 = 'trial' THEN TRUE ELSE FALSE END,
                  billing_cycle = $3,
@@ -888,7 +1075,19 @@ export async function processSuccessfulPayment({
                  updated_at = CURRENT_TIMESTAMP
              WHERE id = $5
              RETURNING *`,
-            [resolvedPackageId, finalPurchaseId || null, resolvedCycle, extendedEnd, subscription.id, resolvedCycle]
+            [
+              resolvedPackageId,
+              finalPurchaseId || null,
+              resolvedCycle,
+              extendedEnd,
+              subscription.id,
+              resolvedCycle,
+              packageNameSnapshot,
+              pricePaid,
+              finalCurrency,
+              payment.id,
+              limitsSnapshotJson,
+            ]
           );
           subscription = updSub.rows[0];
         }
@@ -902,7 +1101,12 @@ export async function processSuccessfulPayment({
         subscription = subByPu.rows[0];
         const updSub = await txQuery(
           `UPDATE subscriptions
-           SET status = 'active',
+           SET package_name_snapshot = COALESCE($6, package_name_snapshot),
+               price_paid = $7,
+               currency = $8,
+               limits_snapshot = $9::jsonb,
+               payment_id = COALESCE($10, payment_id),
+               status = 'active',
                is_trial = CASE WHEN $5 = 'trial' THEN TRUE ELSE FALSE END,
                billing_cycle = $1,
                current_period_start = COALESCE(current_period_start, $2),
@@ -910,7 +1114,18 @@ export async function processSuccessfulPayment({
                updated_at = CURRENT_TIMESTAMP
            WHERE id = $4
            RETURNING *`,
-          [resolvedCycle, periodStart, periodEnd, subscription.id, resolvedCycle]
+          [
+            resolvedCycle,
+            periodStart,
+            periodEnd,
+            subscription.id,
+            resolvedCycle,
+            packageNameSnapshot,
+            pricePaid,
+            finalCurrency,
+            limitsSnapshotJson,
+            payment.id,
+          ]
         );
         subscription = updSub.rows[0];
       } else if (!subscription && purchase?.website_id) {
@@ -928,6 +1143,11 @@ export async function processSuccessfulPayment({
             `UPDATE subscriptions
              SET package_id = $1,
                  purchase_id = COALESCE($2, purchase_id),
+                 payment_id = COALESCE($10, payment_id),
+                 package_name_snapshot = COALESCE($7, package_name_snapshot),
+                 price_paid = $8,
+                 currency = $9,
+                 limits_snapshot = $11::jsonb,
                  status = 'active',
                  is_trial = CASE WHEN $6 = 'trial' THEN TRUE ELSE FALSE END,
                  billing_cycle = $3,
@@ -935,7 +1155,19 @@ export async function processSuccessfulPayment({
                  updated_at = CURRENT_TIMESTAMP
              WHERE id = $5
              RETURNING *`,
-            [resolvedPackageId, finalPurchaseId || null, resolvedCycle, extendedEnd, subscription.id, resolvedCycle]
+            [
+              resolvedPackageId,
+              finalPurchaseId || null,
+              resolvedCycle,
+              extendedEnd,
+              subscription.id,
+              resolvedCycle,
+              packageNameSnapshot,
+              pricePaid,
+              finalCurrency,
+              payment.id,
+              limitsSnapshotJson,
+            ]
           );
           subscription = updSub.rows[0];
         }
@@ -956,21 +1188,42 @@ export async function processSuccessfulPayment({
              SET status = 'active',
                  is_trial = CASE WHEN $5 = 'trial' THEN TRUE ELSE FALSE END,
                  purchase_id = COALESCE($1, purchase_id),
+                 payment_id = COALESCE($9, payment_id),
+                 package_name_snapshot = COALESCE($6, package_name_snapshot),
+                 price_paid = $7,
+                 currency = $8,
+                 limits_snapshot = $10::jsonb,
                  billing_cycle = $2,
                  current_period_end = $3,
                  updated_at = CURRENT_TIMESTAMP
              WHERE id = $4
              RETURNING *`,
-            [finalPurchaseId || null, resolvedCycle, extendedEnd, subscription.id, resolvedCycle]
+            [
+              finalPurchaseId || null,
+              resolvedCycle,
+              extendedEnd,
+              subscription.id,
+              resolvedCycle,
+              packageNameSnapshot,
+              pricePaid,
+              finalCurrency,
+              payment.id,
+              limitsSnapshotJson,
+            ]
           );
           subscription = updSub.rows[0];
         } else {
           const insSub = await txQuery(
             `INSERT INTO subscriptions (
-              creator_id, package_id, website_id, purchase_id, status, is_trial, billing_cycle,
+              creator_id, package_id, website_id, purchase_id, payment_id,
+              package_name_snapshot, price_paid, currency, limits_snapshot,
+              status, is_trial, billing_cycle,
               current_period_start, current_period_end, cancel_at_period_end
             ) VALUES (
-              $1, $2, $3, $4, 'active', $8, $5, $6, $7, FALSE
+              $1, $2, $3, $4, $9,
+              $10, $11, $12, $13::jsonb,
+              'active', $8, $5,
+              $6, $7, FALSE
             ) RETURNING *`,
             [
               payment.creator_id,
@@ -981,6 +1234,11 @@ export async function processSuccessfulPayment({
               periodStart,
               periodEnd,
               resolvedCycle === 'trial',
+              payment.id,
+              packageNameSnapshot,
+              pricePaid,
+              finalCurrency,
+              limitsSnapshotJson,
             ]
           );
           subscription = insSub.rows[0];
@@ -989,6 +1247,21 @@ export async function processSuccessfulPayment({
     }
 
     if (subscription?.id) {
+      if (purchase?.website_id) {
+        await txQuery(
+          `UPDATE websites
+           SET subscription_id = $1,
+               status = CASE
+                 WHEN status IN ('maintenance', 'suspended', 'pending_payment') THEN 'active'
+                 ELSE status
+               END,
+               is_active = TRUE,
+               updated_at = CURRENT_TIMESTAMP
+           WHERE id = $2 AND creator_id = $3`,
+          [subscription.id, purchase.website_id, payment.creator_id]
+        );
+      }
+
       await txQuery(
         `UPDATE websites
          SET status = CASE
@@ -1004,6 +1277,34 @@ export async function processSuccessfulPayment({
         [subscription.id]
       );
 
+      if (resolvedLimitsSnapshot) {
+        const subSitesRes = await txQuery(
+          `SELECT id FROM websites WHERE subscription_id = $1 OR ($2::bigint IS NOT NULL AND id = $2::bigint)`,
+          [subscription.id, purchase?.website_id || null]
+        );
+        for (const wsRow of subSitesRes.rows || []) {
+          await txQuery(
+            `INSERT INTO website_usage_quotas (website_id, max_students, max_teachers, max_admins, max_officers, max_storage_bytes)
+             VALUES ($1, $2, $3, $4, $5, $6)
+             ON CONFLICT (website_id) DO UPDATE SET
+               max_students = GREATEST(website_usage_quotas.max_students, EXCLUDED.max_students),
+               max_teachers = EXCLUDED.max_teachers,
+               max_admins = EXCLUDED.max_admins,
+               max_officers = EXCLUDED.max_officers,
+               max_storage_bytes = GREATEST(website_usage_quotas.max_storage_bytes, EXCLUDED.max_storage_bytes),
+               updated_at = CURRENT_TIMESTAMP`,
+            [
+              wsRow.id,
+              Number(resolvedLimitsSnapshot.max_students ?? 500),
+              Number(resolvedLimitsSnapshot.max_teachers ?? 30),
+              Number(resolvedLimitsSnapshot.max_admins ?? 20),
+              Number(resolvedLimitsSnapshot.max_officers ?? 10),
+              Number(resolvedLimitsSnapshot.max_storage_mb ?? 5120) * 1024 * 1024,
+            ]
+          );
+        }
+      }
+
       if (resolvedCycle !== 'trial' && resolvedPackageId) {
         await txQuery(
           `UPDATE package_trials
@@ -1015,6 +1316,127 @@ export async function processSuccessfulPayment({
              AND status IN ('active', 'expired')`,
           [resolvedPackageId, payment.creator_id]
         ).catch(() => {});
+      }
+    }
+
+    // Credit add-on items inside purchase_items (idempotent per purchase_id & !wasAlreadyPaid)
+    const addonTargetWebsiteId = Number(
+      purchase?.website_id ||
+        subscription?.website_id ||
+        (prevGwResp?.target_website_id ? Number(prevGwResp.target_website_id) : 0) ||
+        0
+    );
+    if (finalPurchaseId && !wasAlreadyPaid && addonTargetWebsiteId > 0) {
+      const addonRowsRes = await txQuery(
+        `SELECT pi.id AS purchase_item_id, pi.quantity AS item_qty,
+                ap.id AS addon_id, ap.name AS addon_name, ap.addon_type,
+                ap.quantity AS addon_unit_qty, ap.validity_days
+         FROM purchase_items pi
+         JOIN addon_packages ap ON ap.id = pi.addon_package_id
+         WHERE pi.purchase_id = $1 AND pi.item_type = 'addon'
+         ORDER BY pi.id ASC`,
+        [finalPurchaseId]
+      );
+      if (addonRowsRes.rows.length > 0) {
+        const siteLock = await txQuery(
+          `SELECT id FROM websites WHERE id = $1 AND creator_id = $2 FOR UPDATE`,
+          [addonTargetWebsiteId, payment.creator_id]
+        );
+        if (siteLock.rows.length > 0) {
+          await txQuery(
+            `INSERT INTO website_usage_quotas (website_id)
+             VALUES ($1)
+             ON CONFLICT (website_id) DO NOTHING`,
+            [addonTargetWebsiteId]
+          );
+          await txQuery(
+            `SELECT id FROM website_usage_quotas WHERE website_id = $1 FOR UPDATE`,
+            [addonTargetWebsiteId]
+          );
+
+          for (const aItem of addonRowsRes.rows) {
+            const totalQty = Math.max(1, Number(aItem.addon_unit_qty || 0) * Number(aItem.item_qty || 1));
+            const expiresAt = aItem.validity_days
+              ? new Date(Date.now() + Number(aItem.validity_days) * 24 * 60 * 60 * 1000)
+              : null;
+            const refKey = `purchase_item:${aItem.purchase_item_id}`;
+
+            if (aItem.addon_type === 'sms') {
+              const dupCheck = await txQuery(
+                `SELECT id FROM website_credit_ledger WHERE purchase_id = $1 AND reference_id = $2 LIMIT 1`,
+                [finalPurchaseId, refKey]
+              );
+              if (dupCheck.rows.length === 0) {
+                await txQuery(
+                  `INSERT INTO website_credit_ledger (
+                     website_id, metric, delta, reason, purchase_id, payment_id, reference_id, expires_at, notes
+                   ) VALUES ($1, 'sms', $2, 'addon_purchase', $3, $4, $5, $6, $7)`,
+                  [
+                    addonTargetWebsiteId,
+                    totalQty,
+                    finalPurchaseId,
+                    payment.id,
+                    refKey,
+                    expiresAt,
+                    `Purchased ${aItem.item_qty}x ${aItem.addon_name}`,
+                  ]
+                );
+                await txQuery(
+                  `UPDATE website_usage_quotas
+                   SET addon_sms_balance = addon_sms_balance + $1,
+                       updated_at = CURRENT_TIMESTAMP
+                   WHERE website_id = $2`,
+                  [totalQty, addonTargetWebsiteId]
+                );
+              }
+            } else if (aItem.addon_type === 'mail') {
+              const dupCheck = await txQuery(
+                `SELECT id FROM website_credit_ledger WHERE purchase_id = $1 AND reference_id = $2 LIMIT 1`,
+                [finalPurchaseId, refKey]
+              );
+              if (dupCheck.rows.length === 0) {
+                await txQuery(
+                  `INSERT INTO website_credit_ledger (
+                     website_id, metric, delta, reason, purchase_id, payment_id, reference_id, expires_at, notes
+                   ) VALUES ($1, 'mail', $2, 'addon_purchase', $3, $4, $5, $6, $7)`,
+                  [
+                    addonTargetWebsiteId,
+                    totalQty,
+                    finalPurchaseId,
+                    payment.id,
+                    refKey,
+                    expiresAt,
+                    `Purchased ${aItem.item_qty}x ${aItem.addon_name}`,
+                  ]
+                );
+                await txQuery(
+                  `UPDATE website_usage_quotas
+                   SET addon_mail_balance = addon_mail_balance + $1,
+                       updated_at = CURRENT_TIMESTAMP
+                   WHERE website_id = $2`,
+                  [totalQty, addonTargetWebsiteId]
+                );
+              }
+            } else if (aItem.addon_type === 'storage_mb') {
+              const addBytes = totalQty * 1024 * 1024;
+              await txQuery(
+                `UPDATE website_usage_quotas
+                 SET max_storage_bytes = COALESCE(max_storage_bytes, 0) + $1,
+                     updated_at = CURRENT_TIMESTAMP
+                 WHERE website_id = $2`,
+                [addBytes, addonTargetWebsiteId]
+              );
+            } else if (aItem.addon_type === 'students') {
+              await txQuery(
+                `UPDATE website_usage_quotas
+                 SET max_students = COALESCE(max_students, 0) + $1,
+                     updated_at = CURRENT_TIMESTAMP
+                 WHERE website_id = $2`,
+                [totalQty, addonTargetWebsiteId]
+              );
+            }
+          }
+        }
       }
     }
 

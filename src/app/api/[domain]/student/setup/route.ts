@@ -685,7 +685,7 @@ async function handleSetupSubmission(request: any, context: any) {
                 is_completed: true,
                 verification_status: 'verified',
                 is_active: true,
-                requires_staff_verification: false,
+                requires_admin_verification: false,
             },
         });
     }

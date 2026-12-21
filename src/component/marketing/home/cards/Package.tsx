@@ -53,7 +53,7 @@ export default function Package({
 
     const maxStudents = Number(pkg.max_students ?? pkg.maxStudents ?? 0);
     const maxTeachers = Number(pkg.max_teachers ?? pkg.maxTeachers ?? 0);
-    const maxStaff = Number(pkg.max_staff ?? pkg.maxStaff ?? 0);
+    const maxAdmins = Number(pkg.max_admins ?? pkg.maxAdmins ?? 0);
     const maxOfficers = Number(pkg.max_officers ?? pkg.maxOfficers ?? 10);
     const maxStorageMb = Number(pkg.max_storage_mb ?? pkg.maxStorageMb ?? 0);
     const gracePeriod = Number(pkg.grace_period ?? pkg.gracePeriod ?? 0);
@@ -181,7 +181,7 @@ export default function Package({
                     <div className="flex items-center gap-2 p-2 rounded-md bg-surface-muted border border-border">
                         <BiGroup className="text-sm text-secondary shrink-0" />
                         <span className="font-medium text-fg truncate tabular-nums">
-                            {maxStaff.toLocaleString()} {t("Staff")} / {maxOfficers.toLocaleString()} {t("Officers")}
+                            {maxAdmins.toLocaleString()} {t("Staff")} / {maxOfficers.toLocaleString()} {t("Officers")}
                         </span>
                     </div>
 
@@ -195,7 +195,7 @@ export default function Package({
 
                 <div className="flex flex-wrap gap-1.5">
                     {[
-                        { label: 'Staff Panel', on: pkg.is_available_staff_panel !== false },
+                        { label: 'Admin Panel', on: pkg.is_available_admin_panel !== false },
                         { label: 'Teacher Panel', on: pkg.is_available_teacher_panel !== false },
                         { label: 'Student Panel', on: pkg.is_available_student_panel !== false },
                         { label: 'Officer Panel', on: pkg.is_available_officer_panel !== false },

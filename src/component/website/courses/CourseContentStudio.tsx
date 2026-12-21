@@ -7,7 +7,7 @@ import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import useTranslation from 'next-translate/useTranslation';
 
 interface CourseContentStudioProps {
-  apiBasePath: 'teacher/courses' | 'staff-panel/courses';
+  apiBasePath: 'teacher/courses' | 'admin-panel/courses';
   portalLabel: string;
   fixedCourseId?: string;
   backHref: string;
@@ -136,7 +136,7 @@ export default function CourseContentStudio({
     if (!cid) return;
     try {
       setLoadingBundle(true);
-      const extra = apiBasePath === 'staff-panel/courses' ? '&include=contents' : '';
+      const extra = apiBasePath === 'admin-panel/courses' ? '&include=contents' : '';
       const res = await fetch(getApiEndpoint(`${apiBasePath}?courseId=${cid}${extra}`));
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to load course contents');

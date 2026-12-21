@@ -21,7 +21,7 @@ const ClubDetailsPage = () => {
             try {
                 const [clubRes, newsRes] = await Promise.all([
                     fetch(getApiEndpoint(`home/clubs/${slug}`)),
-                    fetch(getApiEndpoint('club-news'))
+                    fetch(getApiEndpoint('home/club-news'))
                 ]);
                 let foundClub = null;
                 if (clubRes.ok) {

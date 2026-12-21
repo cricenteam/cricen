@@ -62,7 +62,7 @@ export default function TeacherLoginPage() {
     setLoading(true);
     setLockoutState({ isLocked: false, remainingSeconds: 0, message: '' });
     try {
-      const response = await authFetch(getApiEndpoint, 'auth/teacher/login', {
+      const response = await authFetch(getApiEndpoint, 'teacher/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -115,7 +115,7 @@ export default function TeacherLoginPage() {
     }
     setLoading(true);
     try {
-      const response = await authFetch(getApiEndpoint, 'auth/teacher/verify-2fa', {
+      const response = await authFetch(getApiEndpoint, 'teacher/verify-2fa', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -141,7 +141,7 @@ export default function TeacherLoginPage() {
     const channelToUse = targetChannel || selectedChannel;
     setResending(true);
     try {
-      const response = await authFetch(getApiEndpoint, 'auth/teacher/resend-2fa', {
+      const response = await authFetch(getApiEndpoint, 'teacher/resend-2fa', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

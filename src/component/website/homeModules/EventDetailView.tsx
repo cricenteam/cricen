@@ -53,7 +53,7 @@ const EventDetailPage = ({ params: paramsPromise }: any) => {
             return;
         setInterestLoading(true);
         try {
-            const res = await axios.post(getApiEndpoint('events'), {
+            const res = await axios.post(getApiEndpoint('home/events'), {
                 event_id: event.id,
                 action: isInterested ? 'uninterest' : 'interest',
             });
@@ -86,7 +86,7 @@ const EventDetailPage = ({ params: paramsPromise }: any) => {
         setActionLoading(true);
         const action = isJoined ? 'leave' : 'join';
         try {
-            const res = await axios.post(getApiEndpoint('events'), {
+            const res = await axios.post(getApiEndpoint('home/events'), {
                 event_id: event.id,
                 action,
             });

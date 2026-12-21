@@ -212,8 +212,8 @@ export default function OfficerFinanceCounterPage() {
                   <td className="py-2.5 pr-3">{t.payer_name}</td>
                   <td className="py-2.5 pr-3 font-mono font-semibold">{t.currency} {Number(t.amount || 0).toFixed(2)}</td>
                   <td className="py-2.5 pr-3">
-                    <span className="font-semibold">{t.collected_by_name || 'Staff'}</span>
-                    <span className="block text-[10px] uppercase text-fg-subtle">{t.collected_by_type || 'staff'} {'•'}{' '}{t.collection_channel || t.gateway_code}</span>
+                    <span className="font-semibold">{t.collected_by_name || 'Admin'}</span>
+                    <span className="block text-[10px] uppercase text-fg-subtle">{t.collected_by_type || 'admin'} {'•'}{' '}{t.collection_channel || t.gateway_code}</span>
                   </td>
                   <td className="py-2.5">{new Date(t.paid_at || t.created_at).toLocaleString()}</td>
                 </tr>

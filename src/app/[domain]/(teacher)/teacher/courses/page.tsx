@@ -62,7 +62,7 @@ export default function TeacherCoursesPage() {
         </div>
       ) : courses.length === 0 ? (
         <div className="magic-card p-8 text-center text-xs text-fg-muted">
-          {t("You have not been assigned to any courses yet. Contact campus staff to assign you as an instructor.")}</div>
+          {t("You have not been assigned to any courses yet. Contact campus admin to assign you as an instructor.")}</div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {courses.map((c) => (

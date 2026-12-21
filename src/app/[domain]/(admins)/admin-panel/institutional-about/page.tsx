@@ -1,0 +1,473 @@
+'use client';
+import React, { useState, useEffect, useContext, useMemo, useCallback, useRef } from 'react';
+import dynamic from 'next/dynamic';
+import axios from 'axios';
+import { toast } from 'react-hot-toast';
+import { FiEdit2, FiTrash2 } from 'react-icons/fi';
+import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import Loader from 'src/component/common/Loader';
+import useTranslation from 'next-translate/useTranslation';
+const TiptapEditor = dynamic(() => import('src/component/website/ui/TiptapEditor'), {
+    ssr: false,
+    loading: () => (<div className="h-32 border border-border rounded-md animate-pulse bg-bg-subtle bg-surface-hover flex items-center justify-center text-xs text-fg-subtle">
+      Loading Editor...
+    </div>),
+});
+export default function InstitutionalAboutPage() {
+  const { t } = useTranslation('common');
+    const { website, getApiEndpoint } = useContext<any>(TenantWebsiteContext);
+    const [abouts, setAbouts] = useState<any>([]);
+    const [loading, setLoading] = useState<any>(true);
+    const [refreshing, setRefreshing] = useState<any>(false);
+    const [submitting, setSubmitting] = useState<any>(false);
+    const [searchTerm, setSearchTerm] = useState<any>('');
+    const [statusFilter, setStatusFilter] = useState<any>('all');
+    const [isModalOpen, setIsModalOpen] = useState<any>(false);
+    const [modalMode, setModalMode] = useState<any>('create');
+    const [editingAbout, setEditingAbout] = useState<any>(null);
+    const [deleteConfirmOpen, setDeleteConfirmOpen] = useState<any>(false);
+    const [aboutToDelete, setAboutToDelete] = useState<any>(null);
+    const [formTitle, setFormTitle] = useState<any>('');
+    const [formSubtitle, setFormSubtitle] = useState<any>('');
+    const [formDescription, setFormDescription] = useState<any>('');
+    const [formOrderNo, setFormOrderNo] = useState<any>(0);
+    const [formIsActive, setFormIsActive] = useState<any>(true);
+    const [formImageUrl, setFormImageUrl] = useState<any>('');
+    const [formImageId, setFormImageId] = useState<any>('');
+    const [selectedImageFile, setSelectedImageFile] = useState<any>(null);
+    const fileInputRef = useRef<any>(null);
+    const apiEndpoint = useMemo(() => getApiEndpoint('admin-panel/about'), [getApiEndpoint]);
+    const fetchAbouts = useCallback(async (showToast: any = false) => {
+        if (!apiEndpoint)
+            return;
+        try {
+            if (showToast)
+                setRefreshing(true);
+            const res = await axios.get(apiEndpoint);
+            if (res.data?.success) {
+                setAbouts(res.data.abouts || []);
+                if (showToast)
+                    toast.success('About sections updated.');
+            }
+            else {
+                toast.error(res.data?.error || 'Failed to load about sections.');
+            }
+        }
+        catch (err: any) {
+            console.error('Error fetching abouts:', err);
+            toast.error(err.response?.data?.error || 'Failed to connect to server.');
+        }
+        finally {
+            setLoading(false);
+            setRefreshing(false);
+        }
+    }, [apiEndpoint]);
+    useEffect(() => {
+        let ignore = false;
+        if (!ignore) {
+            fetchAbouts();
+        }
+        return () => {
+            ignore = true;
+        };
+    }, [fetchAbouts]);
+    const openCreateModal = () => {
+        setModalMode('create');
+        setEditingAbout(null);
+        setFormTitle('');
+        setFormSubtitle('');
+        setFormDescription('');
+        setFormOrderNo(abouts.length > 0 ? abouts.length + 1 : 1);
+        setFormIsActive(true);
+        setFormImageUrl('');
+        setFormImageId('');
+        setSelectedImageFile(null);
+        if (fileInputRef.current)
+            fileInputRef.current.value = '';
+        setIsModalOpen(true);
+    };
+    const openEditModal = (about: any) => {
+        setModalMode('edit');
+        setEditingAbout(about);
+        setFormTitle(about.title || '');
+        setFormSubtitle(about.subtitle || '');
+        setFormDescription(about.description || '');
+        setFormOrderNo(about.order_no ?? 0);
+        setFormIsActive(Boolean(about.is_active));
+        setFormImageUrl(about.image || '');
+        setFormImageId(about.image_id || '');
+        setSelectedImageFile(null);
+        if (fileInputRef.current)
+            fileInputRef.current.value = '';
+        setIsModalOpen(true);
+    };
+    const handleFileChange = (e: any) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            if (file.size > 5 * 1024 * 1024) {
+                toast.error('Image size must be less than 5MB.');
+                return;
+            }
+            if (formImageUrl && formImageUrl.startsWith('blob:')) {
+                URL.revokeObjectURL(formImageUrl);
+            }
+            setSelectedImageFile(file);
+            setFormImageUrl(URL.createObjectURL(file));
+        }
+    };
+    const handleRemoveImage = () => {
+        if (formImageUrl && formImageUrl.startsWith('blob:')) {
+            URL.revokeObjectURL(formImageUrl);
+        }
+        setSelectedImageFile(null);
+        setFormImageUrl('');
+        setFormImageId('');
+        if (fileInputRef.current)
+            fileInputRef.current.value = '';
+    };
+    const handleFormSubmit = async (e: any) => {
+        e.preventDefault();
+        if (!formTitle.trim()) {
+            toast.error('Title is required.');
+            return;
+        }
+        if (!String(formDescription || '').replace(/<[^>]+>/g, '').trim()) {
+            toast.error('Section narrative content is required.');
+            return;
+        }
+        setSubmitting(true);
+        try {
+            const formData = new FormData();
+            formData.append('title', formTitle.trim() as any);
+            formData.append('subtitle', formSubtitle.trim() as any);
+            formData.append('description', formDescription as any);
+            formData.append('order_no', formOrderNo.toString() as any);
+            formData.append('is_active', formIsActive ? 'true' : 'false' as any);
+            if (selectedImageFile) {
+                formData.append('file', selectedImageFile as any);
+            }
+            else {
+                formData.append('image', formImageUrl as any);
+                formData.append('image_id', formImageId as any);
+            }
+            let res;
+            if (modalMode === 'create') {
+                res = await axios.post(apiEndpoint, formData, {
+                    headers: { 'Content-Type': 'multipart/form-data' },
+                });
+            }
+            else {
+                formData.append('id', editingAbout.id.toString() as any);
+                res = await axios.put(apiEndpoint, formData, {
+                    headers: { 'Content-Type': 'multipart/form-data' },
+                });
+            }
+            if (res.data?.success) {
+                toast.success(modalMode === 'create' ? 'About section created.' : 'About section updated.');
+                setIsModalOpen(false);
+                fetchAbouts();
+            }
+            else {
+                toast.error(res.data?.error || 'Operation failed.');
+            }
+        }
+        catch (err: any) {
+            console.error('Error saving about section:', err);
+            toast.error(err.response?.data?.error || 'Failed to save section.');
+        }
+        finally {
+            setSubmitting(false);
+        }
+    };
+    const handleToggleStatus = async (about: any) => {
+        try {
+            const formData = new FormData();
+            formData.append('id', about.id.toString() as any);
+            formData.append('title', about.title as any);
+            formData.append('subtitle', about.subtitle || '' as any);
+            formData.append('description', about.description || '' as any);
+            formData.append('order_no', (about.order_no ?? 0).toString() as any);
+            formData.append('is_active', (!about.is_active).toString() as any);
+            formData.append('image', about.image || '' as any);
+            formData.append('image_id', about.image_id || '' as any);
+            const res = await axios.put(apiEndpoint, formData, {
+                headers: { 'Content-Type': 'multipart/form-data' },
+            });
+            if (res.data?.success) {
+                toast.success(`Section ${!about.is_active ? 'activated' : 'deactivated'}.`);
+                setAbouts((prev: any) => prev.map((a: any) => (a.id === about.id ? { ...a, is_active: !about.is_active } : a)));
+            }
+            else {
+                toast.error(res.data?.error || 'Failed to update status.');
+            }
+        }
+        catch (err: any) {
+            console.error('Error toggling status:', err);
+            toast.error('Failed to change status.');
+        }
+    };
+    const handleDeleteClick = (about: any) => {
+        setAboutToDelete(about);
+        setDeleteConfirmOpen(true);
+    };
+    const handleConfirmDelete = async () => {
+        if (!aboutToDelete)
+            return;
+        setSubmitting(true);
+        try {
+            const res = await axios.delete(`${apiEndpoint}?id=${aboutToDelete.id}`);
+            if (res.data?.success) {
+                toast.success('About section deleted.');
+                setAbouts((prev: any) => prev.filter((a: any) => a.id !== aboutToDelete.id));
+                setDeleteConfirmOpen(false);
+                setAboutToDelete(null);
+            }
+            else {
+                toast.error(res.data?.error || 'Failed to delete section.');
+            }
+        }
+        catch (err: any) {
+            console.error('Error deleting about section:', err);
+            toast.error(err.response?.data?.error || 'Failed to delete section.');
+        }
+        finally {
+            setSubmitting(false);
+        }
+    };
+    const filteredAbouts = useMemo(() => {
+        return abouts.filter((item: any) => {
+            if (statusFilter === 'active' && !item.is_active)
+                return false;
+            if (statusFilter === 'inactive' && item.is_active)
+                return false;
+            if (searchTerm.trim()) {
+                const q = searchTerm.toLowerCase();
+                const matchesTitle = item.title?.toLowerCase().includes(q);
+                const matchesSubtitle = item.subtitle?.toLowerCase().includes(q);
+                const matchesDesc = item.description?.toLowerCase().includes(q);
+                return matchesTitle || matchesSubtitle || matchesDesc;
+            }
+            return true;
+        });
+    }, [abouts, statusFilter, searchTerm]);
+    return (<div className="w-full space-y-4">
+      <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
+        <div>
+          <h1 className="text-base font-semibold text-fg">
+            {t("Institutional About Sections")}</h1>
+          <p className="text-xs text-fg-subtle mt-0.5">
+            {t("Manage comprehensive institutional narratives, history highlights, and published statements.")}</p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button type="button" onClick={() => fetchAbouts(true)} disabled={refreshing || loading} className="px-3 py-1.5 text-xs font-medium border border-border hover:bg-surface-muted hover:bg-surface-hover text-fg-muted rounded-md transition cursor-pointer disabled:opacity-50">
+            {refreshing ? 'Refreshing...' : 'Refresh'}
+          </button>
+
+          <button type="button" onClick={openCreateModal} className="px-3.5 py-1.5 text-xs font-medium text-light bg-primary hover:bg-primary-dark rounded-md transition cursor-pointer">
+            {"+ "}{t("New About Section")}</button>
+        </div>
+      </div>
+
+      <div className="w-full grid grid-cols-1 sm:grid-cols-12 gap-3 bg-surface p-3 sm:p-4 rounded-md border border-border">
+        <div className="sm:col-span-8">
+          <input type="text" value={searchTerm} onChange={(e: any) => setSearchTerm(e.target.value)} placeholder={t("Search about sections by title, subtitle, or narrative...")} className="w-full px-3 py-1.5 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg placeholder:text-fg-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
+        </div>
+
+        <div className="sm:col-span-4">
+          <select value={statusFilter} onChange={(e: any) => setStatusFilter(e.target.value)} className="w-full px-3 py-1.5 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary">
+            <option value="all">{t("Status: All Records")}</option>
+            <option value="active">{t("Status: Active Only")}</option>
+            <option value="inactive">{t("Status: Inactive Only")}</option>
+          </select>
+        </div>
+      </div>
+
+      {loading ? (<div className="w-full bg-surface border border-border rounded-md p-12 flex items-center justify-center">
+          <Loader size="md" />
+        </div>) : filteredAbouts.length === 0 ? (<div className="w-full bg-surface border border-border rounded-md p-10 text-center space-y-2">
+          <h3 className="text-sm font-semibold text-fg">
+            {t("No about sections found")}</h3>
+          <p className="text-xs text-fg-subtle max-w-md mx-auto">
+            {searchTerm || statusFilter !== 'all'
+                ? 'No items match your active search filters.'
+                : 'There are currently no about sections published.'}
+          </p>
+          <button type="button" onClick={openCreateModal} className="px-3 py-1.5 text-xs font-medium text-light bg-primary hover:bg-primary-dark rounded-md transition cursor-pointer mt-2">
+            {"+ "}{t("Create First Section")}</button>
+        </div>) : (<div className="w-full bg-surface border border-border rounded-md overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs text-fg-muted">
+              <thead className="bg-bg-subtle bg-surface-hover uppercase text-[10px] text-fg-subtle border-b border-border font-semibold tracking-wider">
+                <tr>
+                  <th scope="col" className="px-3 py-2.5 w-12 text-center">
+                    #
+                  </th>
+                  <th scope="col" className="px-3 py-2.5 w-44">
+                    {t("Title & Subtitle")}</th>
+                  <th scope="col" className="px-3 py-2.5">
+                    {t("Description & Narrative")}</th>
+                  <th scope="col" className="px-3 py-2.5 w-16 text-center">
+                    {t("Photo")}</th>
+                  <th scope="col" className="px-3 py-2.5 w-24 text-center">
+                    {t("Status")}</th>
+                  <th scope="col" className="px-3 py-2.5 w-20 text-right">
+                    {t("Actions")}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {filteredAbouts.map((item: any, idx: any) => (<tr key={item.id || idx} className="hover:bg-bg-subtle hover:bg-surface-hover transition-colors">
+                    <td className="px-3 py-2.5 text-center font-mono text-[11px] text-fg-subtle">
+                      {item.order_no ?? idx + 1}
+                    </td>
+
+                    <td className="px-3 py-2.5 space-y-0.5">
+                      <div className="font-semibold text-fg text-xs">
+                        {item.title}
+                      </div>
+                      {item.subtitle && (<div className="text-[11px] text-primary font-medium">
+                          {item.subtitle}
+                        </div>)}
+                    </td>
+
+                    <td className="px-3 py-2.5 space-y-0.5 max-w-lg">
+                      {item.description && (<div className="text-[11px] text-fg-subtle line-clamp-2 leading-relaxed" dangerouslySetInnerHTML={{ __html: item.description }}/>)}
+                    </td>
+
+                    <td className="px-3 py-2.5 text-center">
+                      {item.image ? (<a href={item.image} target="_blank" rel="noreferrer" className="inline-block w-8 h-8 rounded border border-border overflow-hidden">
+                          <img src={item.image} alt="" className="w-full h-full object-cover"/>
+                        </a>) : (<span className="text-[10px] text-fg-subtle">—</span>)}
+                    </td>
+
+                    <td className="px-3 py-2.5 text-center">
+                      <button type="button" onClick={() => handleToggleStatus(item)} className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium transition cursor-pointer ${item.is_active
+                    ? 'bg-primary/10 text-primary border border-primary/20'
+                    : 'bg-surface-muted text-fg-muted border border-border bg-surface-hover'}`} title={t("Click to toggle status")}>
+                        {item.is_active ? 'Active' : 'Inactive'}
+                      </button>
+                    </td>
+
+                    <td className="px-3 py-2.5 text-right">
+                      <div className="flex items-center justify-end gap-1.5">
+                        <button type="button" onClick={() => openEditModal(item)} className="p-1.5 rounded border border-border hover:bg-surface-muted hover:bg-surface-hover text-fg-muted transition cursor-pointer" title={t("Edit")}>
+                          <FiEdit2 className="w-3.5 h-3.5"/>
+                        </button>
+                        <button type="button" onClick={() => handleDeleteClick(item)} className="p-1.5 rounded border border-secondary/30 text-secondary hover:bg-secondary/10 transition cursor-pointer" title={t("Delete")}>
+                          <FiTrash2 className="w-3.5 h-3.5"/>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>))}
+              </tbody>
+            </table>
+          </div>
+        </div>)}
+
+      {isModalOpen && (<div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-dark/60 backdrop-blur-xs overflow-y-auto">
+          <div className="relative w-full max-w-2xl bg-surface rounded-md border border-border overflow-hidden my-8">
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-border bg-bg-subtle bg-surface-hover">
+              <h2 className="text-sm font-semibold text-fg">
+                {modalMode === 'create' ? 'Create About Section' : 'Edit About Section'}
+              </h2>
+              <button type="button" onClick={() => setIsModalOpen(false)} className="text-xs text-fg-subtle hover:text-fg-muted hover:text-fg cursor-pointer">
+                {t("Close ✕")}</button>
+            </div>
+
+            <form onSubmit={handleFormSubmit} className="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+              <div className="space-y-1">
+                <label className="text-xs font-medium text-fg-muted">
+                  {t("Section Title")}{" *"}</label>
+                <input type="text" value={formTitle} onChange={(e: any) => setFormTitle(e.target.value)} required placeholder="e.g. Our Academic Heritage" className="w-full px-3 py-1.5 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg placeholder:text-fg-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="text-xs font-medium text-fg-muted">
+                    {t("Subtitle / Tagline")}</label>
+                  <input type="text" value={formSubtitle} onChange={(e: any) => setFormSubtitle(e.target.value)} placeholder="e.g. Excellence since 1985" className="w-full px-3 py-1.5 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg placeholder:text-fg-subtle focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"/>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-xs font-medium text-fg-muted">
+                    {t("Display Order No")}</label>
+                  <input type="number" value={formOrderNo} onChange={(e: any) => setFormOrderNo(e.target.value)} min="0" className="w-full px-3 py-1.5 text-xs rounded-md border border-border bg-bg-subtle bg-surface-hover text-fg focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary font-mono"/>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-fg-muted">
+                  Section Photo (Optional)
+                </label>
+
+                {formImageUrl ? (<div className="flex items-center gap-3 p-2.5 bg-bg-subtle bg-surface-hover border border-border rounded-md">
+                    <div className="w-12 h-10 rounded overflow-hidden border border-border bg-surface shrink-0">
+                      <img src={formImageUrl} alt="Preview" className="w-full h-full object-cover"/>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <span className="text-xs text-fg truncate block">
+                        {selectedImageFile ? selectedImageFile.name : 'Attached Image'}
+                      </span>
+                    </div>
+                    <button type="button" onClick={handleRemoveImage} className="px-2 py-1 text-xs text-secondary hover:bg-secondary/10 rounded border border-secondary/30 cursor-pointer">
+                      {t("Remove")}</button>
+                  </div>) : (<div className="flex items-center gap-2">
+                    <button type="button" onClick={() => fileInputRef.current?.click()} className="px-3 py-1.5 text-xs font-medium border border-border hover:bg-surface-muted hover:bg-surface-hover text-fg-muted rounded-md cursor-pointer">
+                      {t("Choose Photo File...")}</button>
+                    <span className="text-[11px] text-fg-subtle">{t("JPG, PNG, WebP up to 5MB")}</span>
+                  </div>)}
+
+                <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" className="hidden"/>
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs font-medium text-fg-muted">
+                  Section Narrative (Rich Text Editor) *
+                </label>
+                <div className="border border-border rounded-md overflow-hidden bg-surface">
+                  <TiptapEditor value={formDescription} onChange={(val: any) => setFormDescription(val)} minHeight="120px"/>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 pt-1">
+                <input type="checkbox" id="aboutIsActive" checked={formIsActive} onChange={(e: any) => setFormIsActive(e.target.checked)} className="w-4 h-4 rounded border-border text-primary focus:ring-primary/20 cursor-pointer"/>
+                <label htmlFor="aboutIsActive" className="text-xs font-medium text-fg-muted cursor-pointer select-none">
+                  Publicly Active (Show on About page)
+                </label>
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
+                <button type="button" onClick={() => setIsModalOpen(false)} disabled={submitting} className="px-3 py-1.5 text-xs font-medium border border-border hover:bg-surface-muted hover:bg-surface-hover text-fg-muted rounded-md transition cursor-pointer">
+                  {t("Cancel")}</button>
+                <button type="submit" disabled={submitting} className="px-3.5 py-1.5 text-xs font-medium text-light bg-primary hover:bg-primary-dark rounded-md transition cursor-pointer disabled:opacity-50">
+                  {submitting
+                ? 'Saving...'
+                : modalMode === 'create'
+                    ? 'Create Section'
+                    : 'Save Changes'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>)}
+
+      {deleteConfirmOpen && (<div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-dark/60 backdrop-blur-xs">
+          <div className="w-full max-w-md bg-surface rounded-md border border-border p-5 space-y-3">
+            <h3 className="text-sm font-semibold text-fg">
+              {t("Delete About Section")}</h3>
+            <p className="text-xs text-fg-muted text-fg-subtle">
+              {t("Are you sure you want to permanently delete")}{' '}
+              <strong className="font-semibold text-fg">
+                {t("&ldquo")}{";"}{aboutToDelete?.title}{t("&rdquo")}{";"}</strong>
+              {t("? This action cannot be reversed.")}</p>
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button type="button" onClick={() => setDeleteConfirmOpen(false)} disabled={submitting} className="px-3 py-1.5 text-xs font-medium border border-border hover:bg-surface-muted hover:bg-surface-hover text-fg-muted rounded-md transition cursor-pointer">
+                {t("Cancel")}</button>
+              <button type="button" onClick={handleConfirmDelete} disabled={submitting} className="px-3.5 py-1.5 text-xs font-medium text-light bg-secondary hover:bg-secondary-dark rounded-md transition cursor-pointer disabled:opacity-50">
+                {submitting ? 'Deleting...' : 'Delete Permanently'}
+              </button>
+            </div>
+          </div>
+        </div>)}
+    </div>);
+}

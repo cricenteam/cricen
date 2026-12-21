@@ -13,7 +13,7 @@ export default function AccessPortalSelectionPage() {
         },
         {
             title: 'Control',
-            href: tenantUrl('/auth/access/staff/login'),
+            href: tenantUrl('/auth/access/admin/login'),
         },
         {
             title: 'Officer',
@@ -37,7 +37,7 @@ export default function AccessPortalSelectionPage() {
           <h1 className="text-xl sm:text-2xl font-semibold text-fg tracking-tight pt-1">
             {t("Institutional Access")}</h1>
           <p className="text-xs text-fg-muted">
-            {t("Select your assigned faculty, staff, or department officer desk.")}</p>
+            {t("Select your assigned faculty, admin, or department officer desk.")}</p>
         </div>
 
         <div className="space-y-2.5">

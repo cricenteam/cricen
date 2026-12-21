@@ -115,7 +115,7 @@ export interface ControlMetadata {
   description: string;
 }
 
-export function resolveControlMetadata(slug: string, panelType = 'staff'): ControlMetadata {
+export function resolveControlMetadata(slug: string, panelType = 'admin'): ControlMetadata {
   const s = slug.toLowerCase();
 
   if (panelType === 'teacher') {
@@ -199,11 +199,11 @@ export function resolveControlMetadata(slug: string, panelType = 'staff'): Contr
       'officer-finance-counter': 'Collect manual counter payments across education, exam, admission, residence, and course fees',
       'officer-finance-withdraw': 'View merchant gateway balances and request balance withdrawals',
       'officer-finance-withdraw-transactions': 'Audit and manage balance withdrawal transactions',
-      'officer-id-card': 'Officer and staff institutional identity card printing',
+      'officer-id-card': 'Officer and admin institutional identity card printing',
       'officer-library': 'Library shelves, book catalog, and circulation ledger',
       'officer-notices': 'Publish and manage campus notices and circulars',
       'officer-profile': 'Designation credentials, department, and officer preferences',
-      'officer-residential': 'Staff and officer residential quarter allocations',
+      'officer-residential': 'Admin and officer residential quarter allocations',
       'officer-settings': 'Administrative officer workstation preferences',
     };
     const cleanName = slug.replace(/^officer-?/, '').trim() || 'Dashboard';
@@ -330,8 +330,8 @@ export function resolveControlMetadata(slug: string, panelType = 'staff'): Contr
   } else if (s.includes('lms') || s.includes('course') || s.includes('classroom')) {
     category = 'True LMS & Live Classes';
     icon = 'BiVideo';
-  } else if (s.includes('staff') || s.includes('setting') || s.includes('system') || s.includes('module') || s.includes('notification') || s.includes('search-')) {
-    category = 'Staff & System Settings';
+  } else if (s.includes('staff') || s.includes('admin') || s.includes('setting') || s.includes('system') || s.includes('module') || s.includes('notification') || s.includes('search-')) {
+    category = 'Admin & System Settings';
     icon = 'BiCog';
   }
 
@@ -428,9 +428,9 @@ export async function seedControlModules(): Promise<{ control_modules_seeded: nu
       .map((e) => e.name)
       .sort();
 
-    const slugs = panelType === 'staff' ? Array.from(new Set([...subDirs, 'modules', 'system'])).sort() : subDirs;
+    const slugs = panelType === 'admin' ? Array.from(new Set([...subDirs, 'modules', 'system'])).sort() : subDirs;
     for (const sub of slugs) {
-      const slug = panelType === 'staff' ? sub : `${panelType}-${sub}`;
+      const slug = panelType === 'admin' ? sub : `${panelType}-${sub}`;
       const meta = resolveControlMetadata(slug, panelType);
       allModulesToInsert.push({
         slug,
@@ -445,7 +445,7 @@ export async function seedControlModules(): Promise<{ control_modules_seeded: nu
     return added;
   };
 
-  const staffCount = scanPanel('src/app/[domain]/(staffs)/staff-panel', '/staff-panel', 'staff');
+  const adminCount = scanPanel('src/app/[domain]/(admins)/admin-panel', '/admin-panel', 'admin');
   const teacherCount = scanPanel('src/app/[domain]/(teacher)/teacher', '/teacher', 'teacher', 'teacher-dashboard');
   const studentCount = scanPanel('src/app/[domain]/(student)/student', '/student', 'student', 'student-dashboard');
   const officerCount = scanPanel('src/app/[domain]/(officer)/officer', '/officer', 'officer', 'officer-dashboard');
@@ -453,7 +453,7 @@ export async function seedControlModules(): Promise<{ control_modules_seeded: nu
   const applicantCount = scanPanel('src/app/[domain]/(applicant)/applicant', '/applicant', 'applicant', 'applicant-dashboard');
 
   console.log(
-    `-> Discovered control modules: staff=${staffCount}, teacher=${teacherCount}, student=${studentCount}, officer=${officerCount}, learner=${learnerCount}, applicant=${applicantCount} (total=${allModulesToInsert.length})`
+    `-> Discovered control modules: admin=${adminCount}, teacher=${teacherCount}, student=${studentCount}, officer=${officerCount}, learner=${learnerCount}, applicant=${applicantCount} (total=${allModulesToInsert.length})`
   );
 
   let count = 0;

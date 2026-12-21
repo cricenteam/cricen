@@ -151,7 +151,7 @@ function StudentSetupContent() {
         else if (urlEmail) params.set('email', urlEmail);
         const res = await authFetch(
           getApiEndpoint,
-          `auth/student/setup${params.toString() ? `?${params.toString()}` : ''}`
+          `student/setup${params.toString() ? `?${params.toString()}` : ''}`
         );
         const data = await res.json();
         if (data.admissionFeePending && data.payload?.student) {
@@ -284,7 +284,7 @@ function StudentSetupContent() {
     setAlreadyCompletedStudent(null);
     setAdmissionFeePendingInfo(null);
     try {
-      const res = await authFetch(getApiEndpoint, 'auth/student/setup', {
+      const res = await authFetch(getApiEndpoint, 'student/setup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -332,7 +332,7 @@ function StudentSetupContent() {
     }
     setSendingOtp(true);
     try {
-      const res = await authFetch(getApiEndpoint, 'auth/student/setup/send-code', {
+      const res = await authFetch(getApiEndpoint, 'student/setup/send-code', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -367,7 +367,7 @@ function StudentSetupContent() {
     }
     setVerifyingOtp(true);
     try {
-      const res = await authFetch(getApiEndpoint, 'auth/student/setup/verify-code', {
+      const res = await authFetch(getApiEndpoint, 'student/setup/verify-code', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -410,7 +410,7 @@ function StudentSetupContent() {
     }
     setSubmittingStep(true);
     try {
-      const res = await authFetch(getApiEndpoint, 'auth/student/setup', {
+      const res = await authFetch(getApiEndpoint, 'student/setup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -443,7 +443,7 @@ function StudentSetupContent() {
     }
     setSubmittingStep(true);
     try {
-      const res = await authFetch(getApiEndpoint, 'auth/student/setup', {
+      const res = await authFetch(getApiEndpoint, 'student/setup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -481,7 +481,7 @@ function StudentSetupContent() {
     }
     setSubmittingStep(true);
     try {
-      const res = await authFetch(getApiEndpoint, 'auth/student/setup', {
+      const res = await authFetch(getApiEndpoint, 'student/setup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -526,7 +526,7 @@ function StudentSetupContent() {
     }
     setSubmittingStep(true);
     try {
-      const res = await authFetch(getApiEndpoint, 'auth/student/setup', {
+      const res = await authFetch(getApiEndpoint, 'student/setup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

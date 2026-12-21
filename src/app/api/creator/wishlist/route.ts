@@ -31,7 +31,7 @@ export async function GET(request: any) {
                   p.cad_per_month,
                   p.max_students,
                   p.max_teachers,
-                  p.max_staff,
+                  p.max_admins,
                   COALESCE(p.max_officers, 10) AS max_officers,
                   p.max_storage_mb,
                   1 AS max_websites,

@@ -10,7 +10,7 @@ const GradingScaleTable = ({ title = 'Institutional Grading Scale', subtitle = '
     useEffect(() => {
         const fetchGrades = async () => {
             try {
-                const response = await fetch(getApiEndpoint('grades'));
+                const response = await fetch(getApiEndpoint('home/grades'));
                 if (response.ok) {
                     const data = await response.json();
                     setGrades(data.payload?.grades || data.paylod?.grades || []);

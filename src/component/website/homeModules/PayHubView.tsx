@@ -76,8 +76,8 @@ export default function PayHomePage() {
         setLookupResult(null);
         try {
             const endpoint = domain
-                ? `/api/${domain}/pay?identifier=${encodeURIComponent(identifier.trim())}&type=${selectedCategory}`
-                : `/api/pay?identifier=${encodeURIComponent(identifier.trim())}&type=${selectedCategory}`;
+                ? `/api/${domain}/home/pay?identifier=${encodeURIComponent(identifier.trim())}&type=${selectedCategory}`
+                : `/api/home/pay?identifier=${encodeURIComponent(identifier.trim())}&type=${selectedCategory}`;
             const res = await fetch(endpoint);
             const data = await res.json();
             if (!res.ok || !data.success) {
@@ -119,7 +119,7 @@ export default function PayHomePage() {
         setPaying(true);
         setCheckoutError('');
         try {
-            const createUrl = domain ? `/api/${domain}/pay/create` : '/api/pay/create';
+            const createUrl = domain ? `/api/${domain}/home/pay/create` : '/api/home/pay/create';
             const res = await fetch(createUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -380,7 +380,7 @@ export default function PayHomePage() {
                 {t("No online payment gateway is configured. Please contact campus authority or visit the accounts counter.")}</div>
             ) : (
               <p className="text-xs text-fg-subtle">
-                {t("Search for a student or applicant invoice above to view the active gateways assigned by institution staff.")}</p>
+                {t("Search for a student or applicant invoice above to view the active gateways assigned by institution admin.")}</p>
             )}
           </div>
         </div>

@@ -109,7 +109,7 @@ export async function POST(request: any, context: any) {
             finalStatus = 'partially_paid';
         }
         const invoiceNo = `INV-EXM-${exam_id}-${student_id}-${Date.now().toString().slice(-4)}`;
-        const receivedBy = auth.actor?.name || 'Staff Member';
+        const receivedBy = auth.actor?.name || 'Admin Member';
         const insertRes = await queryDb(`INSERT INTO website_exam_fee_payments (
         website_id, exam_id, fee_id, student_id, candidate_id,
         amount, paid_amount, fine_amount, payment_status,
@@ -173,7 +173,7 @@ export async function PUT(request: any, context: any) {
         else if (newPaid > 0 && newPaid < parseFloat(curr.amount) + newFine) {
             newStatus = 'partially_paid';
         }
-        const receivedBy = auth.actor?.name || curr.received_by || 'Staff Member';
+        const receivedBy = auth.actor?.name || curr.received_by || 'Admin Member';
         const updateRes = await queryDb(`UPDATE website_exam_fee_payments
        SET paid_amount = $3,
            fine_amount = $4,

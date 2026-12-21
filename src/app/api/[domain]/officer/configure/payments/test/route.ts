@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { verifyStaffPaymentAccess } from 'src/lib/database/paymentGateways';
+import { verifyAdminPaymentAccess } from 'src/lib/database/paymentGateways';
 import { decryptCredentials, mergeCredentials } from 'src/lib/tenant-gateways/crypto';
 import { testGatewayAccount } from 'src/lib/tenant-gateways/dispatcher';
 
 export async function POST(request: any, context: any) {
     try {
-        const auth = await verifyStaffPaymentAccess(request, context, 'configure-payments', 'view');
+        const auth = await verifyAdminPaymentAccess(request, context, 'configure-payments', 'view');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }

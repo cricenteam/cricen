@@ -1,6 +1,6 @@
 import { resolveWebsiteFromRequest, hasTenantModuleAllowance } from './websiteResolver';
 import { getCreatorSession } from './creator';
-import { getStaffSession, hasStaffModulePermission } from './staff';
+import { getAdminSession, hasAdminModulePermission } from './admin';
 import { getOfficerSession, hasOfficerModulePermission } from './officer';
 
 export const LIBRARY_ALL_MODULES = [
@@ -58,27 +58,27 @@ export async function verifyLibraryAccess(
     }
   }
 
-  const staffSession = await getStaffSession(request);
-  if (staffSession) {
-    const staffWebsiteId =
-      staffSession?.website_id ||
-      staffSession?.websiteId ||
-      staffSession?.staff?.websiteId ||
-      staffSession?.staff?.website_id;
+  const adminSession = await getAdminSession(request);
+  if (adminSession) {
+    const adminWebsiteId =
+      adminSession?.website_id ||
+      adminSession?.websiteId ||
+      adminSession?.admin?.websiteId ||
+      adminSession?.admin?.website_id;
 
-    if (staffWebsiteId && String(staffWebsiteId) !== String(website.id)) {
+    if (adminWebsiteId && String(adminWebsiteId) !== String(website.id)) {
       return { error: 'Forbidden: Cross-tenant access denied.', status: 403 };
     }
 
-    if (hasStaffModulePermission(staffSession, moduleSlugs, normalizedAction)) {
-      const staffUser = staffSession.staff || staffSession.user || staffSession;
+    if (hasAdminModulePermission(adminSession, moduleSlugs, normalizedAction)) {
+      const adminUser = adminSession.admin || adminSession.user || adminSession;
       return {
         website,
         actor: {
-          type: 'staff',
-          id: staffUser.id || staffUser.staff_id || null,
-          name: staffUser.name || staffUser.full_name || 'Staff Member',
-          email: staffUser.email || null,
+          type: 'admin',
+          id: adminUser.id || adminUser.admin_id || null,
+          name: adminUser.name || adminUser.full_name || 'Admin Member',
+          email: adminUser.email || null,
         },
         allowed: true,
       };
@@ -132,7 +132,7 @@ export async function verifyLibraryAccess(
     };
   }
 
-  return { error: 'Unauthorized: Staff, Officer, or Administrator credentials required.', status: 401 };
+  return { error: 'Unauthorized: Admin, Officer, or Administrator credentials required.', status: 401 };
 }
 
 export default verifyLibraryAccess;

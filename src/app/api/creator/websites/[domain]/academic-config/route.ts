@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { hasStaffModulePermission, verifyStaffModuleAccess } from 'src/lib/middleware/staff';
+import { hasAdminModulePermission, verifyAdminModuleAccess } from 'src/lib/middleware/admin';
 import { invalidateWebsiteCache } from 'src/lib/middleware/websiteResolver';
 import {
   fetchWebsiteAcademicConfigCache,
@@ -18,28 +18,28 @@ import {
 const VIEW_MODULES = ['system', 'settings', 'routine', 'class-setup', 'students', 'student-registration', 'admissions'];
 const WRITE_MODULES = ['system', 'settings', 'routine', 'class-setup'];
 
-async function verifyStaffAccess(request: any, context: any, action: any = 'view') {
+async function verifyAdminAccess(request: any, context: any, action: any = 'view') {
   if (action === 'view') {
-    return verifyStaffModuleAccess(request, context, VIEW_MODULES, 'view');
+    return verifyAdminModuleAccess(request, context, VIEW_MODULES, 'view');
   }
-  const editAuth = await verifyStaffModuleAccess(request, context, WRITE_MODULES, 'edit');
+  const editAuth = await verifyAdminModuleAccess(request, context, WRITE_MODULES, 'edit');
   if (!editAuth.error || editAuth.code !== 'PERMISSION_DENIED') {
     return editAuth;
   }
-  return verifyStaffModuleAccess(request, context, WRITE_MODULES, 'create');
+  return verifyAdminModuleAccess(request, context, WRITE_MODULES, 'create');
 }
 
 export async function GET(request: any, context: any) {
   try {
-    const auth = await verifyStaffAccess(request, context, 'view');
+    const auth = await verifyAdminAccess(request, context, 'view');
     if (auth.error) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
     }
     const websiteId = auth.website.id;
     const canEdit = Boolean(
       auth.isCreator ||
-        hasStaffModulePermission(auth.staffSession, WRITE_MODULES, 'edit') ||
-        hasStaffModulePermission(auth.staffSession, WRITE_MODULES, 'create')
+        hasAdminModulePermission(auth.adminSession, WRITE_MODULES, 'edit') ||
+        hasAdminModulePermission(auth.adminSession, WRITE_MODULES, 'create')
     );
 
     const cachedContext = await getWebsiteContextFromCache(websiteId).catch(() => null);
@@ -118,7 +118,7 @@ export async function GET(request: any, context: any) {
 
 export async function POST(request: any, context: any) {
   try {
-    const auth = await verifyStaffAccess(request, context, 'edit');
+    const auth = await verifyAdminAccess(request, context, 'edit');
     if (auth.error) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
     }

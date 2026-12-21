@@ -2,9 +2,11 @@
 import React, { useEffect, useState } from 'react';
 import { FiClock, FiMapPin, FiLayers } from 'react-icons/fi';
 import useTranslation from 'next-translate/useTranslation';
+import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 
 const SchedulePage = () => {
   const { t } = useTranslation('common');
+    const { getApiEndpoint } = useTenantWebsite();
     const [routine, setRoutine] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -16,7 +18,7 @@ const SchedulePage = () => {
     useEffect(() => {
         const fetchSchedule = async () => {
             try {
-                const res = await fetch('/api/teacher/schedule');
+                const res = await fetch(getApiEndpoint('teacher/schedule'));
                 if (res.ok) {
                     const data = await res.json();
                     setRoutine(data.routine || data.payload?.routine || data.paylod?.routine || []);
@@ -28,7 +30,7 @@ const SchedulePage = () => {
             }
         };
         fetchSchedule();
-    }, []);
+    }, [getApiEndpoint]);
 
     const dailyClasses = routine.filter((r: any) => r.day_of_week?.toLowerCase() === activeTab.toLowerCase());
 

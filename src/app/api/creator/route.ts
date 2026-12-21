@@ -47,12 +47,16 @@ export async function GET(request: any) {
         const [allSubsRes, pendingSubRes, pendingPurchaseRes, websitesRes, paymentsRes, packagesRes, ticketsRes, purchasesRes, updatesRes,] = await Promise.all([
             queryDb(`SELECT s.id, s.creator_id, s.package_id, s.purchase_id, s.status,
                 COALESCE(s.is_trial, FALSE) AS is_trial,
+                s.package_name_snapshot,
+                COALESCE(s.price_paid, 0) AS price_paid,
+                COALESCE(s.currency, pu.currency, 'BDT') AS subscription_currency,
+                COALESCE(s.limits_snapshot, '{}'::jsonb) AS limits_snapshot,
                 s.current_period_start, s.current_period_end,
                 s.current_period_start AS period_start,
                 s.current_period_end AS period_end,
                 s.billing_cycle AS billing_interval,
                 s.created_at,
-                p.name AS package_name, 
+                COALESCE(s.package_name_snapshot, p.name) AS package_name,  
                 p.slug AS package_slug, 
                 p.tagline AS package_tagline,
                 p.short_description AS package_short_description,
@@ -71,7 +75,7 @@ export async function GET(request: any) {
                 1 AS max_websites,
                 COALESCE(p.max_teachers, 0) AS max_teachers,
                 COALESCE(p.max_students, 0) AS max_students,
-                COALESCE(p.max_staff, 0) AS max_staff,
+                COALESCE(p.max_admins, 0) AS max_admins,
                 COALESCE(p.max_officers, 10) AS max_officers,
                 COALESCE(p.max_storage_mb, 5120) AS max_storage_mb,
                 p.is_available_student_panel,
@@ -126,9 +130,12 @@ export async function GET(request: any) {
                 (CASE WHEN w.status = 'active' AND w.is_maintenance_mode = false THEN true ELSE false END) AS is_published,
                 w.is_maintenance_mode, w.logo, w.theme, w.primary_color, w.secondary_color,
                 w.subscription_id,
-                p.name AS package_name
+                p.name AS package_name,
+                COALESCE(uq.addon_sms_balance, 0) AS addon_sms_balance,
+                COALESCE(uq.addon_mail_balance, 0) AS addon_mail_balance
          FROM websites w
          LEFT JOIN subscriptions sub ON w.subscription_id = sub.id LEFT JOIN packages p ON sub.package_id = p.id
+         LEFT JOIN website_usage_quotas uq ON uq.website_id = w.id
          WHERE w.creator_id = $1
          ORDER BY w.id DESC LIMIT 50`, [creatorId]).catch(() => ({ rows: [] })),
             queryDb(`SELECT pay.id, pay.purchase_id, pay.creator_id,
@@ -143,7 +150,7 @@ export async function GET(request: any) {
                 1 AS max_websites,
                 COALESCE(p.max_teachers, 0) AS max_teachers,
                 COALESCE(p.max_students, 0) AS max_students,
-                COALESCE(p.max_staff, 0) AS max_staff,
+                COALESCE(p.max_admins, 0) AS max_admins,
                 COALESCE(p.max_officers, 10) AS max_officers,
                 COALESCE(p.max_storage_mb, 5120) AS max_storage_mb,
                 pu.purchase_code,
@@ -162,7 +169,7 @@ export async function GET(request: any) {
                 p.bdt_per_month, p.usd_per_month, p.eur_per_month, p.gbp_per_month, p.aud_per_month, p.cad_per_month,
                 COALESCE(p.usd_per_month, 0) AS monthly_price,
                 (COALESCE(p.usd_per_month, 0) * 100)::bigint AS price_in_cents,
-                p.discount_percentage, p.max_students, p.max_teachers, p.max_staff, COALESCE(p.max_officers, 10) AS max_officers, p.max_storage_mb,
+                p.discount_percentage, p.max_students, p.max_teachers, p.max_admins, COALESCE(p.max_officers, 10) AS max_officers, p.max_storage_mb,
                 p.is_available_student_panel, p.is_available_teacher_panel, p.is_available_custom_domain,
                 1 AS max_websites,
                 p.features,

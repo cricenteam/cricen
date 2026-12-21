@@ -135,26 +135,26 @@ export default function WebsiteManagePage() {
     const [deleting, setDeleting] = useState<any>(false);
     const [showDeleteWebsiteModal, setShowDeleteWebsiteModal] = useState<any>(false);
     const [deleteWebsiteError, setDeleteWebsiteError] = useState<any>('');
-    const [staffDeleteTarget, setStaffDeleteTarget] = useState<any>(null);
+    const [adminDeleteTarget, setAdminDeleteTarget] = useState<any>(null);
     const [logoDeleteConfirm, setLogoDeleteConfirm] = useState<any>(false);
     const [faviconDeleteConfirm, setFaviconDeleteConfirm] = useState<any>(false);
     const [moduleSearch, setModuleSearch] = useState<any>('');
     const [moduleCategoryFilter, setModuleCategoryFilter] = useState<any>('all');
     const [moduleViewType, setModuleViewType] = useState<any>('all');
-    const [staffsList, setStaffsList] = useState<any>([]);
+    const [adminsList, setAdminsList] = useState<any>([]);
     const [modulesList, setModulesList] = useState<any>([]);
     const [payScalesList, setPayScalesList] = useState<any>([]);
-    const [loadingStaffs, setLoadingStaffs] = useState<any>(false);
-    const [staffActionMsg, setStaffActionMsg] = useState<any>({ type: '', text: '' });
+    const [loadingAdmins, setLoadingAdmins] = useState<any>(false);
+    const [adminActionMsg, setAdminActionMsg] = useState<any>({ type: '', text: '' });
     const [workspaceMyThemes, setWorkspaceMyThemes] = useState<any[]>([]);
     const [workspacePublishedThemes, setWorkspacePublishedThemes] = useState<any[]>([]);
     const [loadingThemes, setLoadingThemes] = useState<any>(false);
-    const [resendingStaffId, setResendingStaffId] = useState<any>(null);
-    const [showAddStaffModal, setShowAddStaffModal] = useState<any>(false);
+    const [resendingAdminId, setResendingAdminId] = useState<any>(null);
+    const [showAddAdminModal, setShowAddAdminModal] = useState<any>(false);
     const [showEditPermsModal, setShowEditPermsModal] = useState<any>(false);
     const [showEditProfileModal, setShowEditProfileModal] = useState<any>(false);
-    const [targetStaff, setTargetStaff] = useState<any>(null);
-    const [staffForm, setStaffForm] = useState<any>({
+    const [targetAdmin, setTargetAdmin] = useState<any>(null);
+    const [adminForm, setAdminForm] = useState<any>({
         name: '',
         email: '',
         number: '',
@@ -166,7 +166,7 @@ export default function WebsiteManagePage() {
         sendInvite: true,
         permissions: {},
     });
-    const [submittingStaff, setSubmittingStaff] = useState<any>(false);
+    const [submittingAdmin, setSubmittingAdmin] = useState<any>(false);
     const [editPermsMap, setEditPermsMap] = useState<any>({});
     const [savingPerms, setSavingPerms] = useState<any>(false);
     const [editProfileForm, setEditProfileForm] = useState<any>({
@@ -243,15 +243,15 @@ export default function WebsiteManagePage() {
     const [academicDeleteTarget, setAcademicDeleteTarget] = useState<any>(null);
     const [deletingAcademic, setDeletingAcademic] = useState<any>(false);
     const [submittingAcademic, setSubmittingAcademic] = useState<any>(false);
-    const fetchStaffs = useCallback(async (siteId: any) => {
+    const fetchAdmins = useCallback(async (siteId: any) => {
         if (!siteId)
             return;
         try {
-            setLoadingStaffs(true);
-            const res = await fetch(`/api/creator/websites/staffs?websiteId=${siteId}&creatorId=${creatorId}`);
+            setLoadingAdmins(true);
+            const res = await fetch(`/api/creator/websites/admins?websiteId=${siteId}&creatorId=${creatorId}`);
             const data = await res.json();
             if (data.success) {
-                setStaffsList(data.staffs || []);
+                setAdminsList(data.admins || []);
                 setModulesList(data.modules || []);
                 setPayScalesList(data.payScales || []);
             }
@@ -259,7 +259,7 @@ export default function WebsiteManagePage() {
         catch {
         }
         finally {
-            setLoadingStaffs(false);
+            setLoadingAdmins(false);
         }
     }, [creatorId]);
     const fetchWorkspaceThemes = useCallback(async () => {
@@ -365,7 +365,7 @@ export default function WebsiteManagePage() {
                         setDomainDnsRecords(recs);
                     }
                 }
-                fetchStaffs(w.id);
+                fetchAdmins(w.id);
                 fetchWorkspaceThemes();
             }
             else {
@@ -378,7 +378,7 @@ export default function WebsiteManagePage() {
         finally {
             setLoading(false);
         }
-    }, [creatorId, domainParam, fetchStaffs]);
+    }, [creatorId, domainParam, fetchAdmins]);
     useEffect(() => {
         const timer = setTimeout(() => {
             fetchWebsite();
@@ -1022,46 +1022,46 @@ export default function WebsiteManagePage() {
             setTimeout(() => setCopiedRecordKey(''), 2000);
         }
     };
-    const handleAddStaff = async (e: any) => {
+    const handleAddAdmin = async (e: any) => {
         e.preventDefault();
         if (!website?.id)
             return;
-        if (!staffForm.name || !staffForm.email || !staffForm.number) {
-            setStaffActionMsg({ type: 'error', text: 'Name, email, and phone number are required.' });
+        if (!adminForm.name || !adminForm.email || !adminForm.number) {
+            setAdminActionMsg({ type: 'error', text: 'Name, email, and phone number are required.' });
             return;
         }
         try {
-            setSubmittingStaff(true);
-            setStaffActionMsg({ type: '', text: '' });
+            setSubmittingAdmin(true);
+            setAdminActionMsg({ type: '', text: '' });
             const payload: any = {
                 websiteId: website.id,
                 creatorId: Number(creatorId),
-                name: staffForm.name,
-                email: staffForm.email,
-                number: staffForm.number,
-                address: staffForm.address,
-                gradeId: staffForm.gradeId,
-                bio: staffForm.bio,
-                permissions: staffForm.permissions,
-                sendInvite: staffForm.passwordMode === 'invite' || staffForm.sendInvite,
-                password: staffForm.passwordMode === 'manual' ? staffForm.password : undefined,
-                markAsRegistered: staffForm.passwordMode === 'manual' && staffForm.password?.length >= 6,
+                name: adminForm.name,
+                email: adminForm.email,
+                number: adminForm.number,
+                address: adminForm.address,
+                gradeId: adminForm.gradeId,
+                bio: adminForm.bio,
+                permissions: adminForm.permissions,
+                sendInvite: adminForm.passwordMode === 'invite' || adminForm.sendInvite,
+                password: adminForm.passwordMode === 'manual' ? adminForm.password : undefined,
+                markAsRegistered: adminForm.passwordMode === 'manual' && adminForm.password?.length >= 6,
             };
-            const res = await fetch('/api/creator/websites/staffs', {
+            const res = await fetch('/api/creator/websites/admins', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload),
             });
             const data = await res.json();
             if (!res.ok || !data.success) {
-                throw new Error(data.error || 'Failed to add staff member.');
+                throw new Error(data.error || 'Failed to add admin member.');
             }
-            setStaffActionMsg({
+            setAdminActionMsg({
                 type: 'success',
-                text: `Staff member "${staffForm.name}" created successfully.${data.emailSent ? ' Verification email sent.' : ' Note: Verification token generated.'}${data.setupUrl ? ` Link: ${data.setupUrl}` : ''}`,
+                text: `Admin member "${adminForm.name}" created successfully.${data.emailSent ? ' Verification email sent.' : ' Note: Verification token generated.'}${data.setupUrl ? ` Link: ${data.setupUrl}` : ''}`,
             });
-            setShowAddStaffModal(false);
-            setStaffForm({
+            setShowAddAdminModal(false);
+            setAdminForm({
                 name: '',
                 email: '',
                 number: '',
@@ -1073,27 +1073,27 @@ export default function WebsiteManagePage() {
                 sendInvite: true,
                 permissions: {},
             });
-            await fetchStaffs(website.id);
+            await fetchAdmins(website.id);
         }
         catch (err: any) {
-            setStaffActionMsg({ type: 'error', text: err.message });
+            setAdminActionMsg({ type: 'error', text: err.message });
         }
         finally {
-            setSubmittingStaff(false);
+            setSubmittingAdmin(false);
         }
     };
-    const handleResendVerification = async (staffId: any, staffName: any, staffEmail: any) => {
+    const handleResendVerification = async (adminId: any, adminName: any, adminEmail: any) => {
         if (!website?.id)
             return;
         try {
-            setResendingStaffId(staffId);
-            setStaffActionMsg({ type: '', text: '' });
-            const res = await fetch('/api/creator/websites/staffs', {
+            setResendingAdminId(adminId);
+            setAdminActionMsg({ type: '', text: '' });
+            const res = await fetch('/api/creator/websites/admins', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     action: 'resend_verification',
-                    staffId,
+                    adminId,
                     websiteId: website.id,
                     creatorId: Number(creatorId),
                 }),
@@ -1102,30 +1102,30 @@ export default function WebsiteManagePage() {
             if (!res.ok || !data.success) {
                 throw new Error(data.error || 'Failed to resend verification email.');
             }
-            setStaffActionMsg({
+            setAdminActionMsg({
                 type: 'success',
-                text: `${data.message || `Verification link sent to ${staffEmail}.`}${data.setupUrl ? ` Link: ${data.setupUrl}` : ''}`,
+                text: `${data.message || `Verification link sent to ${adminEmail}.`}${data.setupUrl ? ` Link: ${data.setupUrl}` : ''}`,
             });
-            await fetchStaffs(website.id);
+            await fetchAdmins(website.id);
         }
         catch (err: any) {
-            setStaffActionMsg({ type: 'error', text: err.message });
+            setAdminActionMsg({ type: 'error', text: err.message });
         }
         finally {
-            setResendingStaffId(null);
+            setResendingAdminId(null);
         }
     };
-    const handleToggleStaffActive = async (staffId: any) => {
+    const handleToggleAdminActive = async (adminId: any) => {
         if (!website?.id)
             return;
         try {
-            setStaffActionMsg({ type: '', text: '' });
-            const res = await fetch('/api/creator/websites/staffs', {
+            setAdminActionMsg({ type: '', text: '' });
+            const res = await fetch('/api/creator/websites/admins', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     action: 'toggle_active',
-                    staffId,
+                    adminId,
                     websiteId: website.id,
                     creatorId: Number(creatorId),
                 }),
@@ -1133,24 +1133,24 @@ export default function WebsiteManagePage() {
             const data = await res.json();
             if (!res.ok || !data.success)
                 throw new Error(data.error || 'Failed to toggle status.');
-            setStaffActionMsg({ type: 'success', text: data.message });
-            await fetchStaffs(website.id);
+            setAdminActionMsg({ type: 'success', text: data.message });
+            await fetchAdmins(website.id);
         }
         catch (err: any) {
-            setStaffActionMsg({ type: 'error', text: err.message });
+            setAdminActionMsg({ type: 'error', text: err.message });
         }
     };
-    const handleRevokeStaffSessions = async (staffId: any) => {
+    const handleRevokeAdminSessions = async (adminId: any) => {
         if (!website?.id)
             return;
         try {
-            setStaffActionMsg({ type: '', text: '' });
-            const res = await fetch('/api/creator/websites/staffs', {
+            setAdminActionMsg({ type: '', text: '' });
+            const res = await fetch('/api/creator/websites/admins', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     action: 'revoke_sessions',
-                    staffId,
+                    adminId,
                     websiteId: website.id,
                     creatorId: Number(creatorId),
                 }),
@@ -1158,44 +1158,44 @@ export default function WebsiteManagePage() {
             const data = await res.json();
             if (!res.ok || !data.success)
                 throw new Error(data.error || 'Failed to terminate sessions.');
-            setStaffActionMsg({ type: 'success', text: data.message });
-            await fetchStaffs(website.id);
+            setAdminActionMsg({ type: 'success', text: data.message });
+            await fetchAdmins(website.id);
         }
         catch (err: any) {
-            setStaffActionMsg({ type: 'error', text: err.message });
+            setAdminActionMsg({ type: 'error', text: err.message });
         }
     };
-    const handleDeleteStaff = async (staffId: any, staffName: any) => {
+    const handleDeleteAdmin = async (adminId: any, adminName: any) => {
         try {
-            setStaffActionMsg({ type: '', text: '' });
-            const res = await fetch(`/api/creator/websites/staffs?staffId=${staffId}&websiteId=${website.id}&creatorId=${creatorId}`, { method: 'DELETE' });
+            setAdminActionMsg({ type: '', text: '' });
+            const res = await fetch(`/api/creator/websites/admins?adminId=${adminId}&websiteId=${website.id}&creatorId=${creatorId}`, { method: 'DELETE' });
             const data = await res.json();
             if (!res.ok || !data.success)
-                throw new Error(data.error || 'Failed to remove staff member.');
-            setStaffActionMsg({ type: 'success', text: `Staff member "${staffName}" removed successfully.` });
-            await fetchStaffs(website.id);
+                throw new Error(data.error || 'Failed to remove admin member.');
+            setAdminActionMsg({ type: 'success', text: `Admin member "${adminName}" removed successfully.` });
+            await fetchAdmins(website.id);
         }
         catch (err: any) {
-            setStaffActionMsg({ type: 'error', text: err.message });
+            setAdminActionMsg({ type: 'error', text: err.message });
         }
     };
-    const handleOpenEditPerms = (staff: any) => {
-        setTargetStaff(staff);
-        setEditPermsMap(staff.permissions || {});
+    const handleOpenEditPerms = (admin: any) => {
+        setTargetAdmin(admin);
+        setEditPermsMap(admin.permissions || {});
         setShowEditPermsModal(true);
     };
     const handleSavePermissions = async (e: any) => {
         e.preventDefault();
-        if (!targetStaff || !website?.id)
+        if (!targetAdmin || !website?.id)
             return;
         try {
             setSavingPerms(true);
-            const res = await fetch('/api/creator/websites/staffs', {
+            const res = await fetch('/api/creator/websites/admins', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     action: 'update_permissions',
-                    staffId: targetStaff.id,
+                    adminId: targetAdmin.id,
                     websiteId: website.id,
                     permissions: editPermsMap,
                     creatorId: Number(creatorId),
@@ -1204,41 +1204,41 @@ export default function WebsiteManagePage() {
             const data = await res.json();
             if (!res.ok || !data.success)
                 throw new Error(data.error || 'Failed to update permissions.');
-            setStaffActionMsg({ type: 'success', text: 'Module permissions updated successfully.' });
+            setAdminActionMsg({ type: 'success', text: 'Module permissions updated successfully.' });
             setShowEditPermsModal(false);
-            await fetchStaffs(website.id);
+            await fetchAdmins(website.id);
         }
         catch (err: any) {
-            setStaffActionMsg({ type: 'error', text: err.message });
+            setAdminActionMsg({ type: 'error', text: err.message });
         }
         finally {
             setSavingPerms(false);
         }
     };
-    const handleOpenEditProfile = (staff: any) => {
-        setTargetStaff(staff);
+    const handleOpenEditProfile = (admin: any) => {
+        setTargetAdmin(admin);
         setEditProfileForm({
-            name: staff.name || '',
-            email: staff.email || '',
-            number: staff.phone || staff.number || '',
-            address: staff.address || '',
-            gradeId: staff.grade_id || '',
-            bio: staff.bio || '',
+            name: admin.name || '',
+            email: admin.email || '',
+            number: admin.phone || admin.number || '',
+            address: admin.address || '',
+            gradeId: admin.grade_id || '',
+            bio: admin.bio || '',
         });
         setShowEditProfileModal(true);
     };
     const handleSaveProfile = async (e: any) => {
         e.preventDefault();
-        if (!targetStaff || !website?.id)
+        if (!targetAdmin || !website?.id)
             return;
         try {
             setSavingProfile(true);
-            const res = await fetch('/api/creator/websites/staffs', {
+            const res = await fetch('/api/creator/websites/admins', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     action: 'update_profile',
-                    staffId: targetStaff.id,
+                    adminId: targetAdmin.id,
                     websiteId: website.id,
                     name: editProfileForm.name,
                     email: editProfileForm.email,
@@ -1251,13 +1251,13 @@ export default function WebsiteManagePage() {
             });
             const data = await res.json();
             if (!res.ok || !data.success)
-                throw new Error(data.error || 'Failed to update staff profile.');
-            setStaffActionMsg({ type: 'success', text: 'Staff profile updated successfully.' });
+                throw new Error(data.error || 'Failed to update admin profile.');
+            setAdminActionMsg({ type: 'success', text: 'Admin profile updated successfully.' });
             setShowEditProfileModal(false);
-            await fetchStaffs(website.id);
+            await fetchAdmins(website.id);
         }
         catch (err: any) {
-            setStaffActionMsg({ type: 'error', text: err.message });
+            setAdminActionMsg({ type: 'error', text: err.message });
         }
         finally {
             setSavingProfile(false);
@@ -2043,7 +2043,7 @@ export default function WebsiteManagePage() {
         {[
             { id: 'domains', label: 'Domains & DNS' },
             { id: 'modules', label: 'Package & Modules' },
-            { id: 'staffs', label: `Staff Members (${staffsList.length})` },
+            { id: 'admins', label: `Admin Members (${adminsList.length})` },
             { id: 'academics', label: 'Academic Setup' },
             { id: 'verification', label: 'Verification & KYC' },
             { id: 'general', label: 'Institutional Profile' },
@@ -2052,8 +2052,8 @@ export default function WebsiteManagePage() {
             { id: 'danger', label: 'Danger Zone' },
         ].map((tab: any) => (<button key={tab.id} type="button" onClick={() => {
                 setActiveTab(tab.id);
-                if (tab.id === 'staffs' && website?.id)
-                    fetchStaffs(website.id);
+                if (tab.id === 'admins' && website?.id)
+                    fetchAdmins(website.id);
                 if (tab.id === 'academics')
                     fetchAcademics();
             }} className={`px-3.5 py-2 font-medium text-xs border-b-2 whitespace-nowrap transition-colors cursor-pointer ${activeTab === tab.id
@@ -2450,9 +2450,9 @@ export default function WebsiteManagePage() {
 
               <div className="bg-surface-muted border border-border rounded p-3 space-y-1">
                 <div className="text-[11px] font-medium text-fg-muted uppercase tracking-wider">
-                  {__t("Staff Members")}</div>
+                  {__t("Admin Members")}</div>
                 <div className="text-base font-bold text-fg">
-                  {website?.package?.max_staff ? Number(website.package.max_staff).toLocaleString() : 'Unlimited'}
+                  {website?.package?.max_admins ? Number(website.package.max_admins).toLocaleString() : 'Unlimited'}
                 </div>
                 <div className="text-[10px] text-fg-muted">{__t("Workstation seats")}</div>
               </div>
@@ -2534,12 +2534,12 @@ export default function WebsiteManagePage() {
               <div>
                 <h3 className="text-base font-bold text-fg">{__t("Included Control Modules & Workstations")}</h3>
                 <p className="text-xs text-fg-muted">
-                  {__t("Administrative staff, faculty, student, and officer workstations enabled under your subscription.")}</p>
+                  {__t("Administrative admin, faculty, student, and officer workstations enabled under your subscription.")}</p>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
                 <div className="px-3 py-1.5 rounded border border-border bg-primary text-light text-xs font-medium">
-                  Staff Control Modules ({website?.allowed_control_modules?.length || 0})
+                  Admin Control Modules ({website?.allowed_control_modules?.length || 0})
                 </div>
               </div>
             </div>
@@ -2576,7 +2576,7 @@ export default function WebsiteManagePage() {
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-primary"></span>
                     <h4 className="text-xs font-bold uppercase tracking-wider text-fg">
-                      {__t("Administrative Staff Control Modules")}</h4>
+                      {__t("Administrative Admin Control Modules")}</h4>
                   </div>
                   <span className="text-xs text-fg-muted font-medium">
                     {__t("Showing")}{' '}{(website?.allowed_control_modules || []).filter((m: any) => {
@@ -2621,21 +2621,21 @@ export default function WebsiteManagePage() {
                           <h5 className="text-sm font-bold text-fg">{mod.name}</h5>
 
                           <div className="inline-block px-2 py-0.5 rounded bg-surface-muted text-fg-muted font-mono text-[11px]">
-                            {mod.path || '/staff-panel'}
+                            {mod.path || '/admin-panel'}
                           </div>
 
                           <p className="text-xs text-fg-muted leading-relaxed line-clamp-3">
-                            {mod.description || 'Administrative workstation module enabled for institutional staff.'}
+                            {mod.description || 'Administrative workstation module enabled for institutional admin.'}
                           </p>
                         </div>
 
                         <div className="pt-2 border-t border-border flex items-center justify-between text-xs">
                           <span className="text-[11px] text-fg-muted">{__t("Workstation Panel")}</span>
                           <a href={website?.custom_domain && website.custom_domain_verified
-                        ? `https://${website.custom_domain}${mod.path || '/staff-panel'}`
+                        ? `https://${website.custom_domain}${mod.path || '/admin-panel'}`
                         : (baseDomain.includes('localhost') || baseDomain.includes('127.0.0.1')
-                            ? `/${cleanSub}${mod.path || '/staff-panel'}`
-                            : `http://${cleanSub}.${baseDomain}${mod.path || '/staff-panel'}`)} target="_blank" rel="noopener noreferrer" className="text-xs font-medium text-fg hover:text-fg inline-flex items-center gap-1 hover:underline cursor-pointer">
+                            ? `/${cleanSub}${mod.path || '/admin-panel'}`
+                            : `http://${cleanSub}.${baseDomain}${mod.path || '/admin-panel'}`)} target="_blank" rel="noopener noreferrer" className="text-xs font-medium text-fg hover:text-fg inline-flex items-center gap-1 hover:underline cursor-pointer">
                             <span>{__t("Open Workstation")}</span>
                             <span>↗</span>
                           </a>
@@ -2646,56 +2646,56 @@ export default function WebsiteManagePage() {
           </div>
         </div>)}
 
-      {activeTab === 'staffs' && (<div className="space-y-4">
-          {staffActionMsg.text && (<div className={`p-3 rounded border text-xs font-medium flex items-center justify-between ${staffActionMsg.type === 'error'
+      {activeTab === 'admins' && (<div className="space-y-4">
+          {adminActionMsg.text && (<div className={`p-3 rounded border text-xs font-medium flex items-center justify-between ${adminActionMsg.type === 'error'
                     ? 'bg-secondary/10 border-secondary/25 text-secondary'
                     : 'bg-primary/10 border-primary/25 text-primary'}`}>
-              <span>{staffActionMsg.text}</span>
-              <button type="button" onClick={() => setStaffActionMsg({ type: '', text: '' })} className="hover:underline">
+              <span>{adminActionMsg.text}</span>
+              <button type="button" onClick={() => setAdminActionMsg({ type: '', text: '' })} className="hover:underline">
                 {__t("Dismiss")}</button>
             </div>)}
 
           <div className="magic-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 className="text-sm font-semibold text-fg">
-                {__t("Staff Members & Module Access")}</h2>
+                {__t("Admin Members & Module Access")}</h2>
               <p className="text-xs text-fg-muted mt-0.5">
                 {__t("Onboard institutional administrators, assign module permissions (SIS, Attendance, Fees, Exams), and dispatch verification invitations.")}</p>
             </div>
 
             <div className="flex items-center gap-2">
-              <button type="button" onClick={() => fetchStaffs(website?.id)} disabled={loadingStaffs} className="px-3 py-1.5 rounded border border-border bg-surface hover:bg-surface-hover text-fg-muted font-medium text-xs cursor-pointer disabled:opacity-50">
-                {loadingStaffs ? 'Refreshing...' : 'Refresh'}
+              <button type="button" onClick={() => fetchAdmins(website?.id)} disabled={loadingAdmins} className="px-3 py-1.5 rounded border border-border bg-surface hover:bg-surface-hover text-fg-muted font-medium text-xs cursor-pointer disabled:opacity-50">
+                {loadingAdmins ? 'Refreshing...' : 'Refresh'}
               </button>
-              <button type="button" onClick={() => setShowAddStaffModal(true)} className="px-3 py-1.5 rounded bg-primary hover:bg-primary-dark text-light font-medium text-xs cursor-pointer">
-                {"+ "}{__t("Add Staff Member")}</button>
+              <button type="button" onClick={() => setShowAddAdminModal(true)} className="px-3 py-1.5 rounded bg-primary hover:bg-primary-dark text-light font-medium text-xs cursor-pointer">
+                {"+ "}{__t("Add Admin Member")}</button>
             </div>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="magic-card p-3">
-              <span className="text-[10px] uppercase font-semibold text-fg-subtle block">{__t("Total Staff")}</span>
-              <span className="text-base font-semibold text-fg block mt-0.5">{staffsList.length}</span>
+              <span className="text-[10px] uppercase font-semibold text-fg-subtle block">{__t("Total Admin")}</span>
+              <span className="text-base font-semibold text-fg block mt-0.5">{adminsList.length}</span>
               <span className="text-[10px] text-fg-muted">{__t("Registered members")}</span>
             </div>
             <div className="magic-card p-3">
               <span className="text-[10px] uppercase font-semibold text-fg-subtle block">{__t("Active Status")}</span>
               <span className="text-base font-semibold text-primary block mt-0.5">
-                {staffsList.filter((s: any) => s.is_active).length}
+                {adminsList.filter((s: any) => s.is_active).length}
               </span>
               <span className="text-[10px] text-fg-muted">{__t("Allowed system login")}</span>
             </div>
             <div className="magic-card p-3">
               <span className="text-[10px] uppercase font-semibold text-fg-subtle block">{__t("Setup Complete")}</span>
               <span className="text-base font-semibold text-fg block mt-0.5">
-                {staffsList.filter((s: any) => s.is_registered).length} {__t("of")}{' '}{staffsList.length}
+                {adminsList.filter((s: any) => s.is_registered).length} {__t("of")}{' '}{adminsList.length}
               </span>
               <span className="text-[10px] text-fg-muted">{__t("Verified credentials")}</span>
             </div>
             <div className="magic-card p-3">
               <span className="text-[10px] uppercase font-semibold text-fg-subtle block">{__t("Active Sessions")}</span>
               <span className="text-base font-semibold text-fg block mt-0.5">
-                {staffsList.reduce((acc: any, s: any) => acc + (s.activeSessions || 0), 0)}
+                {adminsList.reduce((acc: any, s: any) => acc + (s.activeSessions || 0), 0)}
               </span>
               <span className="text-[10px] text-fg-muted">{__t("Concurrent logged-in devices")}</span>
             </div>
@@ -2703,15 +2703,15 @@ export default function WebsiteManagePage() {
 
           <div className="magic-card p-4 space-y-3">
             <div className="flex items-center justify-between border-b border-border pb-2">
-              <h3 className="text-sm font-semibold text-fg">{__t("Institutional Staff Roster")}</h3>
-              <span className="text-xs text-fg-muted">{staffsList.length} {__t("total staff")}</span>
+              <h3 className="text-sm font-semibold text-fg">{__t("Institutional Admin Roster")}</h3>
+              <span className="text-xs text-fg-muted">{adminsList.length} {__t("total admin")}</span>
             </div>
 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="border-b border-border text-fg-muted text-[10px] uppercase font-semibold">
-                    <th className="pb-2">{__t("Staff Member")}</th>
+                    <th className="pb-2">{__t("Admin Member")}</th>
                     <th className="pb-2">{__t("Pay Grade")}</th>
                     <th className="pb-2">{__t("Account Status")}</th>
                     <th className="pb-2">{__t("Active Sessions")}</th>
@@ -2720,13 +2720,13 @@ export default function WebsiteManagePage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border font-normal text-fg-muted">
-                  {staffsList.length === 0 ? (<tr>
+                  {adminsList.length === 0 ? (<tr>
                       <td colSpan={6} className="py-6 text-center text-fg-muted">
-                        {loadingStaffs
-                    ? 'Loading staff members...'
-                    : 'No staff members onboarded yet. Click "+ Add Staff Member" to add one and send a verification email.'}
+                        {loadingAdmins
+                    ? 'Loading admin members...'
+                    : 'No admin members onboarded yet. Click "+ Add Admin Member" to add one and send a verification email.'}
                       </td>
-                    </tr>) : (staffsList.map((s: any) => {
+                    </tr>) : (adminsList.map((s: any) => {
                 const allowedPerms = Object.entries(s.permissions || {}).filter(([_, p]: any) => p.can_view);
                 return (<tr key={s.id} className="hover:bg-surface-hover">
                           <td className="py-2.5">
@@ -2763,7 +2763,7 @@ export default function WebsiteManagePage() {
                               <span className="text-xs font-medium text-fg-muted">
                                 {s.activeSessions || 0} device(s)
                               </span>
-                              {s.activeSessions > 0 && (<button type="button" onClick={() => handleRevokeStaffSessions(s.id)} className="text-[10px] text-secondary hover:text-secondary font-medium underline cursor-pointer">
+                              {s.activeSessions > 0 && (<button type="button" onClick={() => handleRevokeAdminSessions(s.id)} className="text-[10px] text-secondary hover:text-secondary font-medium underline cursor-pointer">
                                   {__t("Revoke")}</button>)}
                             </div>
                           </td>
@@ -2780,8 +2780,8 @@ export default function WebsiteManagePage() {
 
                           <td className="py-2.5 text-right">
                             <div className="inline-flex items-center gap-1.5">
-                              {!s.is_registered && (<button type="button" disabled={resendingStaffId === s.id} onClick={() => handleResendVerification(s.id, s.name, s.email)} className="px-2 py-1 rounded border border-border bg-surface hover:bg-surface-hover text-fg-muted font-medium text-[11px] cursor-pointer disabled:opacity-50">
-                                  {resendingStaffId === s.id ? 'Sending...' : 'Resend Email'}
+                              {!s.is_registered && (<button type="button" disabled={resendingAdminId === s.id} onClick={() => handleResendVerification(s.id, s.name, s.email)} className="px-2 py-1 rounded border border-border bg-surface hover:bg-surface-hover text-fg-muted font-medium text-[11px] cursor-pointer disabled:opacity-50">
+                                  {resendingAdminId === s.id ? 'Sending...' : 'Resend Email'}
                                 </button>)}
 
                               <button type="button" onClick={() => handleOpenEditPerms(s)} className="px-2 py-1 rounded border border-border bg-surface hover:bg-surface-hover text-fg-muted font-medium text-[11px] cursor-pointer">
@@ -2790,13 +2790,13 @@ export default function WebsiteManagePage() {
                               <button type="button" onClick={() => handleOpenEditProfile(s)} className="px-2 py-1 rounded border border-border bg-surface hover:bg-surface-hover text-fg-muted font-medium text-[11px] cursor-pointer">
                                 {__t("Edit")}</button>
 
-                              <button type="button" onClick={() => handleToggleStaffActive(s.id)} className={`px-2 py-1 rounded font-medium text-[11px] cursor-pointer border ${s.is_active
+                              <button type="button" onClick={() => handleToggleAdminActive(s.id)} className={`px-2 py-1 rounded font-medium text-[11px] cursor-pointer border ${s.is_active
                         ? 'bg-secondary/10 text-secondary border-secondary/25 hover:bg-secondary/10'
                         : 'bg-primary/10 text-primary border-primary/25 hover:bg-primary/10'}`}>
                                 {s.is_active ? 'Deactivate' : 'Activate'}
                               </button>
 
-                              <button type="button" onClick={() => handleDeleteStaff(s.id, s.name)} className="px-2 py-1 rounded text-secondary hover:text-secondary text-[11px] font-medium cursor-pointer">
+                              <button type="button" onClick={() => handleDeleteAdmin(s.id, s.name)} className="px-2 py-1 rounded text-secondary hover:text-secondary text-[11px] font-medium cursor-pointer">
                                 {__t("Delete")}</button>
                             </div>
                           </td>
@@ -2807,36 +2807,36 @@ export default function WebsiteManagePage() {
             </div>
           </div>
 
-          {showAddStaffModal && (<div className="magic-card p-4 space-y-3 shadow-sm mb-4">
+          {showAddAdminModal && (<div className="magic-card p-4 space-y-3 shadow-sm mb-4">
               <div className="flex items-center justify-between border-b border-border pb-2">
                 <div>
-                  <h3 className="text-sm font-semibold text-fg">{__t("Add Staff Member")}</h3>
-                  <p className="text-xs text-fg-muted">{__t("Provide staff credentials and send verification setup email.")}</p>
+                  <h3 className="text-sm font-semibold text-fg">{__t("Add Admin Member")}</h3>
+                  <p className="text-xs text-fg-muted">{__t("Provide admin credentials and send verification setup email.")}</p>
                 </div>
-                <button type="button" onClick={() => setShowAddStaffModal(false)} className="text-fg-subtle hover:text-fg-muted text-sm font-medium cursor-pointer">
+                <button type="button" onClick={() => setShowAddAdminModal(false)} className="text-fg-subtle hover:text-fg-muted text-sm font-medium cursor-pointer">
                   {__t("Close")}</button>
               </div>
 
-              <form onSubmit={handleAddStaff} className="space-y-3">
+              <form onSubmit={handleAddAdmin} className="space-y-3">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-medium text-fg-muted mb-1">{__t("Full Name")}{" *"}</label>
-                    <input type="text" required value={staffForm.name} onChange={(e: any) => setStaffForm({ ...staffForm, name: e.target.value })} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary"/>
+                    <input type="text" required value={adminForm.name} onChange={(e: any) => setAdminForm({ ...adminForm, name: e.target.value })} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary"/>
                   </div>
 
                   <div>
                     <label className="block text-xs font-medium text-fg-muted mb-1">{__t("Email Address")}{" *"}</label>
-                    <input type="email" required value={staffForm.email} onChange={(e: any) => setStaffForm({ ...staffForm, email: e.target.value })} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary"/>
+                    <input type="email" required value={adminForm.email} onChange={(e: any) => setAdminForm({ ...adminForm, email: e.target.value })} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary"/>
                   </div>
 
                   <div>
                     <label className="block text-xs font-medium text-fg-muted mb-1">{__t("Contact Phone")}{" *"}</label>
-                    <input type="tel" required value={staffForm.number} onChange={(e: any) => setStaffForm({ ...staffForm, number: e.target.value })} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary"/>
+                    <input type="tel" required value={adminForm.number} onChange={(e: any) => setAdminForm({ ...adminForm, number: e.target.value })} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary"/>
                   </div>
 
                   <div>
                     <label className="block text-xs font-medium text-fg-muted mb-1">{__t("Pay Grade Scale")}</label>
-                    <select value={staffForm.gradeId} onChange={(e: any) => setStaffForm({ ...staffForm, gradeId: e.target.value })} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary">
+                    <select value={adminForm.gradeId} onChange={(e: any) => setAdminForm({ ...adminForm, gradeId: e.target.value })} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary">
                       <option value="">{__t("Unassigned / Default")}</option>
                       {payScalesList.map((g: any) => (<option key={g.id} value={g.id}>
                           {g.name} {"("}{__t("Basic: ৳")}{g.basic_salary})
@@ -2846,25 +2846,25 @@ export default function WebsiteManagePage() {
 
                   <div className="sm:col-span-2">
                     <label className="block text-xs font-medium text-fg-muted mb-1">{__t("Residential Address")}</label>
-                    <input type="text" value={staffForm.address} onChange={(e: any) => setStaffForm({ ...staffForm, address: e.target.value })} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary"/>
+                    <input type="text" value={adminForm.address} onChange={(e: any) => setAdminForm({ ...adminForm, address: e.target.value })} className="w-full bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary"/>
                   </div>
 
                   <div className="sm:col-span-2 space-y-2 border-t border-border pt-2">
                     <label className="block text-xs font-medium text-fg-muted">{__t("Password & Invitation Mode")}</label>
                     <div className="flex flex-col sm:flex-row gap-3">
                       <label className="inline-flex items-center gap-2 cursor-pointer text-xs">
-                        <input type="radio" name="passwordMode" value="invite" checked={staffForm.passwordMode === 'invite'} onChange={() => setStaffForm({ ...staffForm, passwordMode: 'invite' })}/>
-                        <span>Send verification email invitation (Staff creates password via email link)</span>
+                        <input type="radio" name="passwordMode" value="invite" checked={adminForm.passwordMode === 'invite'} onChange={() => setAdminForm({ ...adminForm, passwordMode: 'invite' })}/>
+                        <span>Send verification email invitation (Admin creates password via email link)</span>
                       </label>
                       <label className="inline-flex items-center gap-2 cursor-pointer text-xs">
-                        <input type="radio" name="passwordMode" value="manual" checked={staffForm.passwordMode === 'manual'} onChange={() => setStaffForm({ ...staffForm, passwordMode: 'manual' })}/>
-                        <span>Set initial password manually (Staff still receives verification email)</span>
+                        <input type="radio" name="passwordMode" value="manual" checked={adminForm.passwordMode === 'manual'} onChange={() => setAdminForm({ ...adminForm, passwordMode: 'manual' })}/>
+                        <span>Set initial password manually (Admin still receives verification email)</span>
                       </label>
                     </div>
 
-                    {staffForm.passwordMode === 'manual' && (<div className="mt-2">
+                    {adminForm.passwordMode === 'manual' && (<div className="mt-2">
                         <label className="block text-xs font-medium text-fg-muted mb-1">{__t("Initial Password")}{" *"}</label>
-                        <input type="password" required={staffForm.passwordMode === 'manual'} minLength={6} value={staffForm.password} onChange={(e: any) => setStaffForm({ ...staffForm, password: e.target.value })} className="w-full max-w-sm bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary"/>
+                        <input type="password" required={adminForm.passwordMode === 'manual'} minLength={6} value={adminForm.password} onChange={(e: any) => setAdminForm({ ...adminForm, password: e.target.value })} className="w-full max-w-sm bg-surface border border-border rounded px-3 py-1.5 text-xs text-fg focus:outline-none focus:border-primary"/>
                       </div>)}
                   </div>
                 </div>
@@ -2879,7 +2879,7 @@ export default function WebsiteManagePage() {
                     modulesList.forEach((m: any) => {
                         full[m.slug] = { can_view: true, can_create: true, can_edit: true, can_delete: true };
                     });
-                    setStaffForm({ ...staffForm, permissions: full });
+                    setAdminForm({ ...adminForm, permissions: full });
                 }} className="text-fg-muted hover:text-fg underline cursor-pointer">
                         {__t("All Access")}</button>
                       <span>|</span>
@@ -2888,18 +2888,18 @@ export default function WebsiteManagePage() {
                     modulesList.forEach((m: any) => {
                         viewOnly[m.slug] = { can_view: true, can_create: false, can_edit: false, can_delete: false };
                     });
-                    setStaffForm({ ...staffForm, permissions: viewOnly });
+                    setAdminForm({ ...adminForm, permissions: viewOnly });
                 }} className="text-fg-muted hover:text-fg underline cursor-pointer">
                         {__t("View Only")}</button>
                       <span>|</span>
-                      <button type="button" onClick={() => setStaffForm({ ...staffForm, permissions: {} })} className="text-fg-subtle hover:text-fg-muted underline cursor-pointer">
+                      <button type="button" onClick={() => setAdminForm({ ...adminForm, permissions: {} })} className="text-fg-subtle hover:text-fg-muted underline cursor-pointer">
                         {__t("Clear")}</button>
                     </div>
                   </div>
 
                   <div className="border border-border rounded divide-y divide-border max-h-48 overflow-y-auto">
                     {modulesList.map((m: any) => {
-                    const perm = staffForm.permissions[m.slug] || {};
+                    const perm = adminForm.permissions[m.slug] || {};
                     return (<div key={m.slug} className="p-2 flex items-center justify-between gap-2 text-xs hover:bg-surface-hover">
                           <div>
                             <span className="font-medium text-fg">{m.name}</span>
@@ -2910,9 +2910,9 @@ export default function WebsiteManagePage() {
                             <label className="inline-flex items-center gap-1 text-[11px] text-fg-muted cursor-pointer">
                               <input type="checkbox" checked={Boolean(perm.can_view)} onChange={(e: any) => {
                             const next: any = { ...perm, can_view: e.target.checked };
-                            setStaffForm({
-                                ...staffForm,
-                                permissions: { ...staffForm.permissions, [m.slug]: next },
+                            setAdminForm({
+                                ...adminForm,
+                                permissions: { ...adminForm.permissions, [m.slug]: next },
                             });
                         }}/>
                               {__t("View")}</label>
@@ -2921,9 +2921,9 @@ export default function WebsiteManagePage() {
                             const next: any = { ...perm, can_create: e.target.checked };
                             if (e.target.checked)
                                 next.can_view = true;
-                            setStaffForm({
-                                ...staffForm,
-                                permissions: { ...staffForm.permissions, [m.slug]: next },
+                            setAdminForm({
+                                ...adminForm,
+                                permissions: { ...adminForm.permissions, [m.slug]: next },
                             });
                         }}/>
                               {__t("Create")}</label>
@@ -2932,9 +2932,9 @@ export default function WebsiteManagePage() {
                             const next: any = { ...perm, can_edit: e.target.checked };
                             if (e.target.checked)
                                 next.can_view = true;
-                            setStaffForm({
-                                ...staffForm,
-                                permissions: { ...staffForm.permissions, [m.slug]: next },
+                            setAdminForm({
+                                ...adminForm,
+                                permissions: { ...adminForm.permissions, [m.slug]: next },
                             });
                         }}/>
                               {__t("Edit")}</label>
@@ -2943,9 +2943,9 @@ export default function WebsiteManagePage() {
                             const next: any = { ...perm, can_delete: e.target.checked };
                             if (e.target.checked)
                                 next.can_view = true;
-                            setStaffForm({
-                                ...staffForm,
-                                permissions: { ...staffForm.permissions, [m.slug]: next },
+                            setAdminForm({
+                                ...adminForm,
+                                permissions: { ...adminForm.permissions, [m.slug]: next },
                             });
                         }}/>
                               {__t("Delete")}</label>
@@ -2956,20 +2956,20 @@ export default function WebsiteManagePage() {
                 </div>
 
                 <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
-                  <button type="button" onClick={() => setShowAddStaffModal(false)} className="px-3 py-1.5 rounded border border-border text-fg-muted font-medium text-xs hover:bg-surface-hover cursor-pointer">
+                  <button type="button" onClick={() => setShowAddAdminModal(false)} className="px-3 py-1.5 rounded border border-border text-fg-muted font-medium text-xs hover:bg-surface-hover cursor-pointer">
                     {__t("Cancel")}</button>
-                  <button type="submit" disabled={submittingStaff} className="px-3 py-1.5 rounded bg-primary hover:bg-primary-dark text-light font-medium text-xs cursor-pointer disabled:opacity-50">
-                    {submittingStaff ? 'Creating & Sending Verification...' : 'Create Staff & Send Verification Email'}
+                  <button type="submit" disabled={submittingAdmin} className="px-3 py-1.5 rounded bg-primary hover:bg-primary-dark text-light font-medium text-xs cursor-pointer disabled:opacity-50">
+                    {submittingAdmin ? 'Creating & Sending Verification...' : 'Create Admin & Send Verification Email'}
                   </button>
                 </div>
               </form>
             </div>)}
 
-          {showEditPermsModal && targetStaff && (<div className="magic-card p-4 space-y-3 shadow-sm mb-4">
+          {showEditPermsModal && targetAdmin && (<div className="magic-card p-4 space-y-3 shadow-sm mb-4">
               <div className="flex items-center justify-between border-b border-border pb-2">
                 <div>
                   <h3 className="text-sm font-semibold text-fg">
-                    {__t("Module Permissions")}{":"}{' '}{targetStaff.name}
+                    {__t("Module Permissions")}{":"}{' '}{targetAdmin.name}
                   </h3>
                   <p className="text-xs text-fg-muted">{__t("Configure access rights for institutional modules.")}</p>
                 </div>
@@ -3056,13 +3056,13 @@ export default function WebsiteManagePage() {
               </form>
             </div>)}
 
-          {showEditProfileModal && targetStaff && (<div className="magic-card p-4 space-y-3 shadow-sm mb-4">
+          {showEditProfileModal && targetAdmin && (<div className="magic-card p-4 space-y-3 shadow-sm mb-4">
               <div className="flex items-center justify-between border-b border-border pb-2">
                 <div>
                   <h3 className="text-sm font-semibold text-fg">
-                    {__t("Edit Profile")}{":"}{' '}{targetStaff.name}
+                    {__t("Edit Profile")}{":"}{' '}{targetAdmin.name}
                   </h3>
-                  <p className="text-xs text-fg-muted">{__t("Update staff contact and employment details.")}</p>
+                  <p className="text-xs text-fg-muted">{__t("Update admin contact and employment details.")}</p>
                 </div>
                 <button type="button" onClick={() => setShowEditProfileModal(false)} className="text-fg-subtle hover:text-fg-muted text-sm font-medium cursor-pointer">
                   {__t("Close")}</button>
@@ -4571,9 +4571,9 @@ export default function WebsiteManagePage() {
                     subPath: '/teacher',
                 },
                 {
-                    title: 'Staff Management Panel',
+                    title: 'Admin Management Panel',
                     desc: 'Operational portal for admissions, records, and module operations.',
-                    subPath: '/staff-panel',
+                    subPath: '/admin-panel',
                 },
                 {
                     title: 'Public Notice Bulletin',

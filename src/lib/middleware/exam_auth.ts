@@ -1,6 +1,6 @@
 import { resolveWebsiteFromRequest, hasTenantModuleAllowance } from './websiteResolver';
 import { getCreatorSession } from './creator';
-import { getStaffSession, hasStaffModulePermission } from './staff';
+import { getAdminSession, hasAdminModulePermission } from './admin';
 import { getOfficerSession, hasOfficerModulePermission } from './officer';
 
 export async function verifyExamAccess(request: any, context?: any, action = 'view'): Promise<any> {
@@ -34,40 +34,40 @@ export async function verifyExamAccess(request: any, context?: any, action = 'vi
     };
   }
 
-  const staffSession = await getStaffSession(request);
-  if (staffSession) {
-    const staffWebsiteId =
-      staffSession?.website_id ||
-      staffSession?.websiteId ||
-      staffSession?.staff?.websiteId ||
-      staffSession?.staff?.website_id;
+  const adminSession = await getAdminSession(request);
+  if (adminSession) {
+    const adminWebsiteId =
+      adminSession?.website_id ||
+      adminSession?.websiteId ||
+      adminSession?.admin?.websiteId ||
+      adminSession?.admin?.website_id;
 
-    if (staffWebsiteId && String(staffWebsiteId) !== String(website.id)) {
+    if (adminWebsiteId && String(adminWebsiteId) !== String(website.id)) {
       return { error: 'Forbidden: Cross-tenant access denied.', status: 403 };
     }
 
     const hasExamPerm =
-      hasStaffModulePermission(staffSession, 'exams', action) ||
-      hasStaffModulePermission(staffSession, 'exam', action) ||
-      hasStaffModulePermission(staffSession, 'examination', action) ||
-      hasStaffModulePermission(staffSession, 'fees-exam', action) ||
-      hasStaffModulePermission(staffSession, 'payment-exam-list', action) ||
-      hasStaffModulePermission(staffSession, 'payment-exam-paid', action) ||
-      hasStaffModulePermission(staffSession, 'payment-exam-unpaid', action) ||
-      hasStaffModulePermission(staffSession, 'fees', action) ||
-      hasStaffModulePermission(staffSession, 'finance-counter', action) ||
-      hasStaffModulePermission(staffSession, 'documents', action);
+      hasAdminModulePermission(adminSession, 'exams', action) ||
+      hasAdminModulePermission(adminSession, 'exam', action) ||
+      hasAdminModulePermission(adminSession, 'examination', action) ||
+      hasAdminModulePermission(adminSession, 'fees-exam', action) ||
+      hasAdminModulePermission(adminSession, 'payment-exam-list', action) ||
+      hasAdminModulePermission(adminSession, 'payment-exam-paid', action) ||
+      hasAdminModulePermission(adminSession, 'payment-exam-unpaid', action) ||
+      hasAdminModulePermission(adminSession, 'fees', action) ||
+      hasAdminModulePermission(adminSession, 'finance-counter', action) ||
+      hasAdminModulePermission(adminSession, 'documents', action);
 
     if (hasExamPerm) {
-      const staffUser = staffSession.staff || staffSession.user || staffSession;
+      const adminUser = adminSession.admin || adminSession.user || adminSession;
       return {
         website,
         actor: {
-          type: 'staff',
-          id: staffUser?.id || staffSession?.id,
-          name: staffUser?.name || 'Staff Member',
-          email: staffUser?.email || null,
-          role: staffSession?.role || 'staff',
+          type: 'admin',
+          id: adminUser?.id || adminSession?.id,
+          name: adminUser?.name || 'Admin Member',
+          email: adminUser?.email || null,
+          role: adminSession?.role || 'admin',
         },
         allowed: true,
       };
@@ -132,7 +132,7 @@ export async function verifyExamAccess(request: any, context?: any, action = 'vi
   }
 
   return {
-    error: 'Unauthorized: Staff or Officer examination credentials required.',
+    error: 'Unauthorized: Admin or Officer examination credentials required.',
     status: 401,
   };
 }

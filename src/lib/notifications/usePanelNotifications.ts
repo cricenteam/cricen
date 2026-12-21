@@ -24,7 +24,7 @@ export interface PanelNotificationItem {
 export interface UsePanelNotificationsOptions {
   apiUrl: string | null;
   room: string | null;
-  socketEvent: 'developer:notification' | 'creator:notification' | 'staff:notification';
+  socketEvent: 'developer:notification' | 'creator:notification' | 'admin:notification';
   storageKey: string;
   onNavigate?: (link: string) => void;
 }

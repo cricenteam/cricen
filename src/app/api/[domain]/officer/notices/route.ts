@@ -57,7 +57,7 @@ export async function GET(request: any, context: any) {
           AND (n.expiry_date IS NULL OR n.expiry_date >= CURRENT_DATE)
       `;
       if (!canManage.canView) {
-        sql += ` AND LOWER(COALESCE(n.target_audience, 'all')) IN ('all', 'public', 'officers', 'officer', 'staff')`;
+        sql += ` AND LOWER(COALESCE(n.target_audience, 'all')) IN ('all', 'public', 'officers', 'officer', 'admin')`;
       }
       if (search) {
         params.push(`%${search}%`);

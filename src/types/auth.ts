@@ -7,11 +7,11 @@ export interface CreatorJwtPayload {
   exp?: number;
 }
 
-export interface StaffJwtPayload {
+export interface AdminJwtPayload {
   id: string;
   website_id: string;
   email: string;
-  role: 'admin' | 'teacher' | 'accountant' | 'librarian' | 'hostel_manager' | 'staff';
+  role: 'admin' | 'teacher' | 'accountant' | 'librarian' | 'hostel_manager' | 'admin';
   name?: string;
   permissions?: string[];
   iat?: number;

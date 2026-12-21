@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { getResidenceActionPermissions, verifyResidenceStaffAccess } from 'src/lib/middleware/residence-auth';
+import { getResidenceActionPermissions, verifyResidenceAdminAccess } from 'src/lib/middleware/residence-auth';
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
 import { fetchResidenceHallsCache, invalidateResidenceCache } from 'src/lib/redis/redisClient';
 
@@ -16,7 +16,7 @@ function parseNullableTeacherId(val: any): number | null {
 
 export async function GET(request: any, context: any) {
   try {
-    const auth = await verifyResidenceStaffAccess(request, context, 'view');
+    const auth = await verifyResidenceAdminAccess(request, context, 'view');
     if (auth.error) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
     }
@@ -160,7 +160,7 @@ export async function GET(request: any, context: any) {
 
 export async function POST(request: any, context: any) {
   try {
-    const auth = await verifyResidenceStaffAccess(request, context, 'create');
+    const auth = await verifyResidenceAdminAccess(request, context, 'create');
     if (auth.error) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
     }
@@ -255,7 +255,7 @@ export async function POST(request: any, context: any) {
 
 export async function PUT(request: any, context: any) {
   try {
-    const auth = await verifyResidenceStaffAccess(request, context, 'update');
+    const auth = await verifyResidenceAdminAccess(request, context, 'update');
     if (auth.error) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
     }
@@ -373,7 +373,7 @@ export async function PUT(request: any, context: any) {
 
 export async function DELETE(request: any, context: any) {
   try {
-    const auth = await verifyResidenceStaffAccess(request, context, 'delete');
+    const auth = await verifyResidenceAdminAccess(request, context, 'delete');
     if (auth.error) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
     }

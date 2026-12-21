@@ -18,7 +18,7 @@ export default function CandidateUploadPage() {
     const [submitted, setSubmitted] = useState<any>(false);
     const [imagePreview, setImagePreview] = useState<any>('');
     const [signaturePreview, setSignaturePreview] = useState<any>('');
-    const uploadEndpoint = getApiEndpoint ? getApiEndpoint('admissions/upload') : (domain ? `/api/${domain}/admissions/upload` : '/api/admissions/upload');
+    const uploadEndpoint = getApiEndpoint ? getApiEndpoint('home/admissions/upload') : (domain ? `/api/${domain}/home/admissions/upload` : '/api/home/admissions/upload');
     useEffect(() => {
         if (!id)
             return;

@@ -141,13 +141,13 @@ const FEE_PURPOSES = [
 
 const FRONTEND_EXPERIENCES = [
   {
-    title: 'Unified 3-Category Finance Portal (Staff & Officer)',
+    title: 'Unified 3-Category Finance Portal (Admin & Officer)',
     sub: 'Fee Adjustments, Payments & Withdraws',
     points: [
       'Category 1 (Fee Adjustments): Dedicated Fee Adjust workstations for Education, Admission, Exam, Course, Residence, and Other institutional fees',
       'Category 2 (View Payments & Gateways): Unified Paid/Unpaid ledgers, Multi-Gateway Configuration, Purpose Routing Matrix, and Counter Payment Desk',
       'Category 3 (Balance & Withdraws): Real-time per-gateway balance tracking, institutional withdrawal requests, approval workflow, and payout ledger audit',
-      'Mirrored seamlessly in both Staff Panel and Officer Panel with per-module RBAC and collector tracking across manual settlements',
+      'Mirrored seamlessly in both Admin Panel and Officer Panel with per-module RBAC and collector tracking across manual settlements',
     ],
   },
   {
@@ -156,7 +156,7 @@ const FRONTEND_EXPERIENCES = [
     points: [
       'Automatically filters displayed payment choices strictly to the active merchant accounts assigned for that specific fee purpose',
       'When no active gateway is configured or assigned for a fee category, clearly shows "No gateway found. Contact the counter." and halts online submission',
-      'Supports direct Counter Payment collection by allowed Staff and Officers with cash, bank deposit, or manual MFS audit logging',
+      'Supports direct Counter Payment collection by allowed Admin and Officers with cash, bank deposit, or manual MFS audit logging',
     ],
   },
   {
@@ -173,7 +173,7 @@ const FRONTEND_EXPERIENCES = [
     sub: 'Dues Lookup, Tracking & Financial Reconciliation',
     points: [
       'Lets students and parents query outstanding tuition, exam, admission, or hostel bills safely while masking personal contact details',
-      'Unified staff payment logs track initiated, pending, settled, failed, cancelled, and refunded attempts alongside custom printable receipt templates',
+      'Unified admin payment logs track initiated, pending, settled, failed, cancelled, and refunded attempts alongside custom printable receipt templates',
     ],
   },
 ];
@@ -336,7 +336,7 @@ export default function PaymentHandlersPage() {
               {
                 num: '01',
                 title: 'Encrypt & Store',
-                text: 'Merchant secrets are encrypted with AES-256-GCM prior to storage and masked whenever viewed in the staff console.',
+                text: 'Merchant secrets are encrypted with AES-256-GCM prior to storage and masked whenever viewed in the admin console.',
               },
               {
                 num: '02',

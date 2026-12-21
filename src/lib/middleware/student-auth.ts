@@ -1,4 +1,4 @@
-import { getStaffModuleActionPermissions, verifyStaffModuleAccess } from './staff';
+import { getAdminModuleActionPermissions, verifyAdminModuleAccess } from './admin';
 
 export const STUDENT_SECTION_MODULES = [
   'sis',
@@ -40,11 +40,11 @@ export const STUDENT_SECTION_MODULES = [
   'search-filtered-students',
 ];
 
-export async function verifyStudentStaffAccess(request: any, context?: any, action = 'view'): Promise<any> {
+export async function verifyStudentAdminAccess(request: any, context?: any, action = 'view'): Promise<any> {
   const normalizedAction = action === 'update' ? 'edit' : action;
-  return verifyStaffModuleAccess(request, context, STUDENT_SECTION_MODULES, normalizedAction);
+  return verifyAdminModuleAccess(request, context, STUDENT_SECTION_MODULES, normalizedAction);
 }
 
 export function getStudentActionPermissions(auth: any) {
-  return getStaffModuleActionPermissions(auth, STUDENT_SECTION_MODULES);
+  return getAdminModuleActionPermissions(auth, STUDENT_SECTION_MODULES);
 }

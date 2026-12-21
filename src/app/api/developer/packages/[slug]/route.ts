@@ -145,9 +145,9 @@ export async function PUT(request: any, { params }: any) {
         const maxTeachers = data.max_teachers !== undefined
             ? Math.max(0, Number(data.max_teachers))
             : (current.max_teachers ?? 30);
-        const maxStaff = data.max_staff !== undefined
-            ? Math.max(0, Number(data.max_staff))
-            : (current.max_staff ?? 20);
+        const maxAdmins = data.max_admins !== undefined
+            ? Math.max(0, Number(data.max_admins))
+            : (current.max_admins ?? 20);
         const maxOfficers = data.max_officers !== undefined
             ? Math.max(0, Number(data.max_officers))
             : (current.max_officers ?? 10);
@@ -160,9 +160,9 @@ export async function PUT(request: any, { params }: any) {
         const isAvailableTeacherPanel = data.is_available_teacher_panel !== undefined
             ? Boolean(data.is_available_teacher_panel)
             : (current.is_available_teacher_panel !== undefined ? Boolean(current.is_available_teacher_panel) : true);
-        const isAvailableStaffPanel = data.is_available_staff_panel !== undefined
-            ? Boolean(data.is_available_staff_panel)
-            : (current.is_available_staff_panel !== undefined ? Boolean(current.is_available_staff_panel) : true);
+        const isAvailableAdminPanel = data.is_available_admin_panel !== undefined
+            ? Boolean(data.is_available_admin_panel)
+            : (current.is_available_admin_panel !== undefined ? Boolean(current.is_available_admin_panel) : true);
         const isAvailableOfficerPanel = data.is_available_officer_panel !== undefined
             ? Boolean(data.is_available_officer_panel)
             : (current.is_available_officer_panel !== undefined ? Boolean(current.is_available_officer_panel) : true);
@@ -223,12 +223,12 @@ export async function PUT(request: any, { params }: any) {
            discount_percentage = $12,
            max_students = $13,
            max_teachers = $14,
-           max_staff = $15,
+           max_admins = $15,
            max_officers = $16,
            max_storage_mb = $17,
            is_available_student_panel = $18,
            is_available_teacher_panel = $19,
-           is_available_staff_panel = $20,
+           is_available_admin_panel = $20,
            is_available_officer_panel = $21,
            is_available_applicant_panel = $22,
            is_available_learner_panel = $23,
@@ -257,9 +257,9 @@ export async function PUT(request: any, { params }: any) {
             isTrial ? 0 : audPerMonth,
             isTrial ? 0 : cadPerMonth,
             discountPercentage,
-            maxStudents, maxTeachers, maxStaff, maxOfficers, maxStorageMb,
+            maxStudents, maxTeachers, maxAdmins, maxOfficers, maxStorageMb,
             isAvailableStudentPanel, isAvailableTeacherPanel,
-            isAvailableStaffPanel, isAvailableOfficerPanel, isAvailableApplicantPanel, isAvailableLearnerPanel,
+            isAvailableAdminPanel, isAvailableOfficerPanel, isAvailableApplicantPanel, isAvailableLearnerPanel,
             isAvailableCustomDomain,
             isSmsAllowed, monthlySmsLimit, monthlyMailLimit, isCourseAllowed, maxCourses,
             isPaymentGatewayAllowed,

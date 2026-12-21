@@ -10,6 +10,7 @@ import {
   getPackageMonthlyRate,
   normalizePaystationCurrency,
 } from 'src/lib/paystation/currencies';
+import { getAddonPackageRate } from 'src/lib/packages/packageSnapshot';
 
 export default function CreatorPaymentPayPage({ params }: any) {
   const { t } = useTranslation('common');
@@ -139,7 +140,10 @@ export default function CreatorPaymentPayPage({ params }: any) {
   const isAlreadyPaid = ['successful', 'completed', 'paid'].includes(String(payment.status || '').toLowerCase());
   const isTrialOrder = Boolean(payment.is_trial) || String(payment.billing_cycle || '').toLowerCase() === 'trial';
   const storedCurrency = normalizePaystationCurrency(payment.currency, 'BDT');
-  const currency = !isAlreadyPaid && !isTrialOrder && payment.package_id ? selectedCurrency : storedCurrency;
+  const invoiceItems: any[] = Array.isArray(payment.items) ? payment.items : [];
+  const addonItemsList = invoiceItems.filter((it) => it?.item_type === 'addon');
+  const supportsMultiCurrencySwitch = !isAlreadyPaid && !isTrialOrder && (Boolean(payment.package_id) || addonItemsList.length > 0);
+  const currency = supportsMultiCurrencySwitch ? selectedCurrency : storedCurrency;
   const symbol = getCurrencySymbol(currency);
 
   let baseAmount = Number(payment.base_amount || payment.amount || 0);
@@ -147,13 +151,28 @@ export default function CreatorPaymentPayPage({ params }: any) {
   let totalAmount = Number(payment.amount || 0);
   let currencyRateMissing = false;
 
-  if (!isAlreadyPaid && !isTrialOrder && payment.package_id && currency !== storedCurrency) {
-    const monthlyRate = getPackageMonthlyRate(payment, currency);
-    if (monthlyRate <= 0) {
-      currencyRateMissing = true;
-    } else {
-      const isYearly = String(payment.billing_interval || payment.billing_cycle || '').toLowerCase() === 'yearly';
-      baseAmount = Number((isYearly ? monthlyRate * 12 : monthlyRate).toFixed(2));
+  if (supportsMultiCurrencySwitch && currency !== storedCurrency) {
+    let newPkgBase = 0;
+    if (payment.package_id) {
+      const monthlyRate = getPackageMonthlyRate(payment, currency);
+      if (monthlyRate <= 0) {
+        currencyRateMissing = true;
+      } else {
+        const isYearly = String(payment.billing_interval || payment.billing_cycle || '').toLowerCase() === 'yearly';
+        newPkgBase = Number((isYearly ? monthlyRate * 12 : monthlyRate).toFixed(2));
+      }
+    }
+    let newAddonsBase = 0;
+    for (const aItem of addonItemsList) {
+      const unit = getAddonPackageRate(aItem, currency);
+      if (unit <= 0) {
+        currencyRateMissing = true;
+      } else {
+        newAddonsBase += Number((unit * Math.max(1, Number(aItem.quantity || 1))).toFixed(2));
+      }
+    }
+    if (!currencyRateMissing) {
+      baseAmount = Number((newPkgBase + newAddonsBase).toFixed(2));
       const origBase = Number(payment.base_amount || 0);
       const origDisc = Number(payment.discount_amount || 0);
       const discRatio = origBase > 0 && origDisc > 0 ? Math.min(1, origDisc / origBase) : 0;
@@ -258,7 +277,7 @@ export default function CreatorPaymentPayPage({ params }: any) {
             ))}
           </div>
 
-          {!isAlreadyPaid && !isTrialOrder && Boolean(payment.package_id) && allowedCurrencies.length > 1 && (
+          {supportsMultiCurrencySwitch && allowedCurrencies.length > 1 && (
             <div className="p-3.5 rounded-xl bg-surface-muted border border-border space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-semibold text-fg">{t("Pay With Currency")}</span>
@@ -267,8 +286,9 @@ export default function CreatorPaymentPayPage({ params }: any) {
               <div className="flex flex-wrap gap-1.5">
                 {allowedCurrencies.map((code) => {
                   const active = currency === code;
-                  const codeRate = getPackageMonthlyRate(payment, code);
-                  const disabled = code !== storedCurrency && codeRate <= 0;
+                  const pkgMissing = Boolean(payment.package_id) && getPackageMonthlyRate(payment, code) <= 0;
+                  const addonMissing = addonItemsList.some((aItem) => getAddonPackageRate(aItem, code) <= 0);
+                  const disabled = code !== storedCurrency && (pkgMissing || addonMissing);
                   return (
                     <button
                       key={code}
@@ -300,8 +320,27 @@ export default function CreatorPaymentPayPage({ params }: any) {
           )}
 
           <div className="p-3.5 rounded-xl bg-surface-muted border border-border space-y-1.5">
+            {Array.isArray(payment.items) && payment.items.length > 0 && (
+              <div className="space-y-1 border-b border-border pb-2 mb-2">
+                <span className="text-[10px] uppercase tracking-wider font-semibold text-fg-subtle block">
+                  {t("Order Items")}
+                </span>
+                {payment.items.map((item: any, idx: number) => (
+                  <div key={item.id || idx} className="flex justify-between text-[11px] text-fg">
+                    <span>
+                      {item.name || (item.item_type === 'addon' ? 'Add-On Pack' : 'Package')}{' '}
+                      {Number(item.quantity || 1) > 1 ? `×${item.quantity}` : ''}
+                    </span>
+                    <span className="font-mono tabular-nums text-fg-muted">
+                      {getCurrencySymbol(storedCurrency)}
+                      {Number(item.subtotal ?? item.unit_price ?? 0).toLocaleString()} {storedCurrency}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
             <div className="flex justify-between text-fg-muted">
-              <span>{t("Package Subtotal")}</span>
+              <span>{t("Subtotal")}</span>
               <span className="font-mono tabular-nums text-fg font-medium">
                 {symbol}{baseAmount.toLocaleString()} {currency}
               </span>

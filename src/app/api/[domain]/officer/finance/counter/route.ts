@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import pool, { queryDb } from 'src/lib/database/db';
-import { verifyStaffPaymentAccess } from 'src/lib/database/paymentGateways';
+import { verifyAdminPaymentAccess } from 'src/lib/database/paymentGateways';
 import { finalizeCourseEnrollmentSettlement, dispatchCourseSettlementNotifications } from 'src/lib/courses/settlement';
 import { invalidateAdmissionsCache, invalidateResidenceCache, invalidateExamsCache } from 'src/lib/redis/redisClient';
 
@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(request: any, context: any) {
   try {
-    const auth = await verifyStaffPaymentAccess(request, context, 'finance-counter', 'view');
+    const auth = await verifyAdminPaymentAccess(request, context, 'finance-counter', 'view');
     if (!auth.allowed) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status || 401 });
     }
@@ -170,13 +170,13 @@ export async function GET(request: any, context: any) {
 }
 
 export async function POST(request: any, context: any) {
-  const auth = await verifyStaffPaymentAccess(request, context, 'finance-counter', 'edit');
+  const auth = await verifyAdminPaymentAccess(request, context, 'finance-counter', 'edit');
   if (!auth.allowed) {
     return NextResponse.json({ success: false, error: auth.error }, { status: auth.status || 401 });
   }
 
   const websiteId = auth.website.id;
-  const actor = auth.actor || { type: 'staff', id: null, name: 'Authorized Collector' };
+  const actor = auth.actor || { type: 'admin', id: null, name: 'Authorized Collector' };
 
   let courseSettlement: any = null;
   const client = await pool.connect();

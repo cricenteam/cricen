@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
 import pool, { queryDb } from 'src/lib/database/db';
-import { verifyStaffPaymentAccess } from 'src/lib/database/paymentGateways';
+import { verifyAdminPaymentAccess } from 'src/lib/database/paymentGateways';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: any, context: any) {
   try {
-    const auth = await verifyStaffPaymentAccess(request, context, 'fees', 'view');
+    const auth = await verifyAdminPaymentAccess(request, context, 'fees', 'view');
     if (!auth.allowed) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status || 401 });
     }
@@ -109,12 +109,12 @@ export async function GET(request: any, context: any) {
 }
 
 export async function POST(request: any, context: any) {
-  const auth = await verifyStaffPaymentAccess(request, context, 'fees', 'create');
+  const auth = await verifyAdminPaymentAccess(request, context, 'fees', 'create');
   if (!auth.allowed) {
     return NextResponse.json({ success: false, error: auth.error }, { status: auth.status || 401 });
   }
   const websiteId = auth.website.id;
-  const actor = auth.actor || { type: 'staff', id: null, name: 'Authorized Staff' };
+  const actor = auth.actor || { type: 'admin', id: null, name: 'Authorized Admin' };
 
   try {
     const body = await request.json().catch(() => ({}));
@@ -230,7 +230,7 @@ export async function POST(request: any, context: any) {
     }
 
     if (action === 'collect_payment') {
-      const editAuth = await verifyStaffPaymentAccess(request, context, 'fees', 'edit');
+      const editAuth = await verifyAdminPaymentAccess(request, context, 'fees', 'edit');
       if (!editAuth.allowed) {
         return NextResponse.json({ success: false, error: editAuth.error }, { status: editAuth.status || 403 });
       }
@@ -321,7 +321,7 @@ export async function POST(request: any, context: any) {
 }
 
 export async function PUT(request: any, context: any) {
-  const auth = await verifyStaffPaymentAccess(request, context, 'fees', 'edit');
+  const auth = await verifyAdminPaymentAccess(request, context, 'fees', 'edit');
   if (!auth.allowed) {
     return NextResponse.json({ success: false, error: auth.error }, { status: auth.status || 401 });
   }
@@ -367,7 +367,7 @@ export async function PUT(request: any, context: any) {
 }
 
 export async function DELETE(request: any, context: any) {
-  const auth = await verifyStaffPaymentAccess(request, context, 'fees', 'delete');
+  const auth = await verifyAdminPaymentAccess(request, context, 'fees', 'delete');
   if (!auth.allowed) {
     return NextResponse.json({ success: false, error: auth.error }, { status: auth.status || 401 });
   }

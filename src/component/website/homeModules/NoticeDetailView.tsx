@@ -34,8 +34,8 @@ const NoticeDetailPage = () => {
             setLoading(true);
             try {
                 const [singleRes, listRes] = await Promise.all([
-                    fetch(getApiEndpoint(`notices/${encodeURIComponent(slug)}`)),
-                    fetch(getApiEndpoint('notices?limit=4')),
+                    fetch(getApiEndpoint(`home/notices/${encodeURIComponent(slug)}`)),
+                    fetch(getApiEndpoint('home/notices?limit=4')),
                 ]);
                 if (singleRes.ok) {
                     const data = await singleRes.json();

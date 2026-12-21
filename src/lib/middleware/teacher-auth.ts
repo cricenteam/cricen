@@ -1,7 +1,13 @@
 import {
-  getStaffModuleActionPermissions,
-  verifyStaffModuleAccess,
-} from './staff';
+  getAdminModuleActionPermissions,
+  verifyAdminModuleAccess,
+} from './admin';
+import { getWebsiteUrl } from '../database/secret';
+
+export function buildTeacherVerificationUrl(website: any, token: any, request: any) {
+  const origin = getWebsiteUrl(website, request);
+  return `${origin}/auth/access/teacher/verify?token=${encodeURIComponent(token)}`;
+}
 
 export const TEACHER_SECTION_MODULES = [
   'teachers',
@@ -21,13 +27,13 @@ export const TEACHER_SECTION_MODULES = [
   'certificate-templates',
   'teacher-payroll',
   'teacher-attendance-take',
-  'staff-payroll',
+  'admin-payroll',
   'routine',
   'sis',
   'all',
 ];
 
-export async function verifyTeacherStaffAccess(
+export async function verifyTeacherAdminAccess(
   request: any,
   context?: any,
   action: string = 'view',
@@ -38,12 +44,12 @@ export async function verifyTeacherStaffAccess(
     ? Array.from(new Set([...specificModules, 'teachers', 'teacher-management', 'all']))
     : TEACHER_SECTION_MODULES;
 
-  return verifyStaffModuleAccess(request, context, moduleList, normalizedAction);
+  return verifyAdminModuleAccess(request, context, moduleList, normalizedAction);
 }
 
 export function getTeacherActionPermissions(auth: any, specificModules: string[] = []) {
   const moduleList = specificModules.length > 0
     ? Array.from(new Set([...specificModules, 'teachers', 'teacher-management', 'all']))
     : TEACHER_SECTION_MODULES;
-  return getStaffModuleActionPermissions(auth, moduleList);
+  return getAdminModuleActionPermissions(auth, moduleList);
 }

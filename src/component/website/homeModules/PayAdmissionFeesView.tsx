@@ -34,8 +34,8 @@ export default function AdmissionFeesSearchPage() {
         setData(null);
         try {
             const endpoint = domain
-                ? `/api/${domain}/pay/admission-fees?identifier=${encodeURIComponent(trackingNo.trim())}`
-                : `/api/pay/admission-fees?identifier=${encodeURIComponent(trackingNo.trim())}`;
+                ? `/api/${domain}/home/pay/admission-fees?identifier=${encodeURIComponent(trackingNo.trim())}`
+                : `/api/home/pay/admission-fees?identifier=${encodeURIComponent(trackingNo.trim())}`;
             const res = await fetch(endpoint);
             const resJson = await res.json();
             if (!res.ok || !resJson.success) {
@@ -74,7 +74,7 @@ export default function AdmissionFeesSearchPage() {
         setPaying(true);
         setCheckoutError('');
         try {
-            const createUrl = domain ? `/api/${domain}/pay/create` : '/api/pay/create';
+            const createUrl = domain ? `/api/${domain}/home/pay/create` : '/api/home/pay/create';
             const res = await fetch(createUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },

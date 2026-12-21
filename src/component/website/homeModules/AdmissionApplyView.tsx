@@ -37,7 +37,7 @@ const ApplyFlowContent = () => {
         const loadCirculars = async () => {
             setLoading(true);
             try {
-                const endpoint = getApiEndpoint ? getApiEndpoint('admissions/apply') : '/api/admissions/apply';
+                const endpoint = getApiEndpoint ? getApiEndpoint('home/admissions/apply') : '/api/home/admissions/apply';
                 const res = await fetch(endpoint);
                 if (!res.ok)
                     throw new Error(`Server returned ${res.status}`);
@@ -69,8 +69,8 @@ const ApplyFlowContent = () => {
             const fetchGateways = async () => {
                 try {
                     const endpoint = getApiEndpoint
-                        ? getApiEndpoint(`pay/admission-fees/${activeApplicant.id}`)
-                        : `/api/pay/admission-fees/${activeApplicant.id}`;
+                        ? getApiEndpoint(`home/pay/admission-fees/${activeApplicant.id}`)
+                        : `/api/home/pay/admission-fees/${activeApplicant.id}`;
                     const res = await fetch(endpoint);
                     const data = await res.json();
                     if (data.success && data.available_gateways) {
@@ -113,7 +113,7 @@ const ApplyFlowContent = () => {
         setSubmittingForm(true);
         setServerValidationErrors([]);
         try {
-            const postEndpoint = getApiEndpoint ? getApiEndpoint('admissions/apply') : '/api/admissions/apply';
+            const postEndpoint = getApiEndpoint ? getApiEndpoint('home/admissions/apply') : '/api/home/admissions/apply';
             const res = await fetch(postEndpoint, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -180,7 +180,7 @@ const ApplyFlowContent = () => {
             return;
         setClearingPayment(true);
         try {
-            const payEndpoint = getApiEndpoint ? getApiEndpoint('admissions/pay') : '/api/admissions/pay';
+            const payEndpoint = getApiEndpoint ? getApiEndpoint('home/admissions/pay') : '/api/home/admissions/pay';
             const txn = paymentTxnId.trim() || `TXN-ADM-${Date.now()}`;
             const res = await fetch(payEndpoint, {
                 method: 'POST',
@@ -255,7 +255,7 @@ const ApplyFlowContent = () => {
         }
         setUploadingMedia(true);
         try {
-            const uploadEndpoint = getApiEndpoint ? getApiEndpoint('admissions/upload') : '/api/admissions/upload';
+            const uploadEndpoint = getApiEndpoint ? getApiEndpoint('home/admissions/upload') : '/api/home/admissions/upload';
             const res = await fetch(uploadEndpoint, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -418,7 +418,7 @@ const ApplyFlowContent = () => {
                     setPayingGateway(true);
                     setCheckoutError('');
                     try {
-                        const createUrl = getApiEndpoint ? getApiEndpoint('pay/create') : '/api/pay/create';
+                        const createUrl = getApiEndpoint ? getApiEndpoint('home/pay/create') : '/api/home/pay/create';
                         const res = await fetch(createUrl, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },

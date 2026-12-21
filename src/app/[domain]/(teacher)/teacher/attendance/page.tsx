@@ -5,8 +5,10 @@ import { toast } from 'react-hot-toast';
 import { FiCalendar, FiSearch, FiRefreshCw, FiFileText, FiDownload } from 'react-icons/fi';
 import * as XLSX from 'xlsx';
 import useTranslation from 'next-translate/useTranslation';
+import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 const AttendanceViewPage = () => {
   const { t } = useTranslation('common');
+    const { getApiEndpoint } = useTenantWebsite();
     const [filterDate, setFilterDate] = useState<any>('');
     const [filterClassId, setFilterClassId] = useState<any>('');
     const [filterSubjectId, setFilterSubjectId] = useState<any>('');
@@ -19,7 +21,7 @@ const AttendanceViewPage = () => {
     useEffect(() => {
         const fetchMetadata = async () => {
             try {
-                const res = await fetch('/api/teacher/attendance-dropdowns');
+                const res = await fetch(getApiEndpoint('teacher/attendance-dropdowns'));
                 const data = await res.json();
                 if (res.ok && data.success) {
                     const { assignments, periods } = data.paylod;
@@ -58,7 +60,7 @@ const AttendanceViewPage = () => {
                 params.append('subject_id', filterSubjectId as any);
             if (filterPeriodId)
                 params.append('period_id', filterPeriodId as any);
-            const res = await fetch(`/api/teacher/attendance?${params.toString()}`);
+            const res = await fetch(getApiEndpoint(`teacher/attendance?${params.toString()}`));
             const data = await res.json();
             if (res.ok && data.success) {
                 setRecords(data.paylod.records || []);

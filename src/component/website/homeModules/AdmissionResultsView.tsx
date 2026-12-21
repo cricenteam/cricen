@@ -24,7 +24,7 @@ function PublicResultsContent() {
         if (showLoader)
             setLoading(true);
         try {
-            let url = getApiEndpoint ? getApiEndpoint('admissions/results') : `${apiBase}/admissions/results`;
+            let url = getApiEndpoint ? getApiEndpoint('home/admissions/results') : `${apiBase}/home/admissions/results`;
             const queryParams = new URLSearchParams();
             if (searchParam.trim())
                 queryParams.append('query', searchParam.trim() as any);
@@ -61,7 +61,7 @@ function PublicResultsContent() {
     }, [getApiEndpoint, apiBase, selectedCircularId]);
     useEffect(() => {
         let isMounted = true;
-        const applyUrl = getApiEndpoint ? getApiEndpoint('admissions/apply') : `${apiBase}/admissions/apply`;
+        const applyUrl = getApiEndpoint ? getApiEndpoint('home/admissions/apply') : `${apiBase}/home/admissions/apply`;
         fetch(applyUrl)
             .then(async (res: any) => {
             if (!res.ok)
@@ -76,7 +76,7 @@ function PublicResultsContent() {
             .catch((err: any) => console.error(err));
         (async () => {
             try {
-                let url = getApiEndpoint ? getApiEndpoint('admissions/results') : `${apiBase}/admissions/results`;
+                let url = getApiEndpoint ? getApiEndpoint('home/admissions/results') : `${apiBase}/home/admissions/results`;
                 const res = await fetch(url);
                 if (!res.ok)
                     return;

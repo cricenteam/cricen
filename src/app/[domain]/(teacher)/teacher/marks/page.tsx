@@ -366,7 +366,7 @@ const MarksEntryPage = () => {
 
       {!loadingDropdowns && subjects.length === 0 && (
         <div className="p-3.5 rounded-xl border border-primary-border bg-primary-soft text-xs text-primary">
-          {t("You currently have no Academic Subject assigned in")}{' '}<strong>{t("Teacher Academics")}</strong>{". "}{t("Ask staff administration to allocate an Academic Subject to your profile before entering exam marks")}{"."}</div>
+          {t("You currently have no Academic Subject assigned in")}{' '}<strong>{t("Teacher Academics")}</strong>{". "}{t("Ask admin administration to allocate an Academic Subject to your profile before entering exam marks")}{"."}</div>
       )}
 
       <div className="magic-card p-3.5 flex flex-wrap items-center gap-2">

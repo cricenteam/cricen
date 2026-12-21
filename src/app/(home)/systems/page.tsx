@@ -25,7 +25,7 @@ const SYSTEM_PILLARS = [
     icon: BiGridAlt,
     title: 'Dedicated Role Portals',
     description:
-      'Isolated dashboards for Staff, Teachers, Officers, Students, Learners, and Institutional Creators with permission-scoped modules and session security.',
+      'Isolated dashboards for Admin, Teachers, Officers, Students, Learners, and Institutional Creators with permission-scoped modules and session security.',
     href: '/systems/panels',
     cta: 'Explore Platform Panels',
   },

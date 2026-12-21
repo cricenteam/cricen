@@ -507,7 +507,7 @@ export async function getUserRolesAndPermissions(userId: any, websiteId: any): P
       `SELECT cm.slug as module, wmp.can_view, wmp.can_create, wmp.can_edit, wmp.can_delete
        FROM website_modules_permissions wmp
        JOIN website_control_modules cm ON cm.id = COALESCE(wmp.control_module_id, wmp.website_module_id)
-       WHERE wmp.staff_id = $1 AND wmp.website_id = $2`,
+       WHERE wmp.admin_id = $1 AND wmp.website_id = $2`,
       [userId, websiteId]
     );
     return res.rows;

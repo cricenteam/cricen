@@ -3,7 +3,7 @@ import { pool } from 'src/lib/database/db';
 import { META_WEBHOOK_VERIFY_TOKEN, META_APP_SECRET } from 'src/lib/database/secret';
 import { parseIncomingMetaWebhook, verifyMetaWebhookSignature } from 'src/lib/meta/graph';
 import { emitMetaMessage, emitWebsiteMetaMessage } from 'src/lib/realtime/socketServer';
-import { notifyDeveloperAllowed, notifyStaffAllowed } from 'src/lib/notifications/service';
+import { notifyDeveloperAllowed, notifyAdminAllowed } from 'src/lib/notifications/service';
 const MAX_PAYLOAD_BYTES = 1024 * 1024;
 export async function GET(request: any) {
     try {
@@ -217,13 +217,13 @@ export async function POST(request: any) {
                                 record: insertedWMsg.rows[0],
                                 conversation: wConvRow,
                             });
-                            await notifyStaffAllowed({
+                            await notifyAdminAllowed({
                                 websiteId: webId,
                                 moduleSlugs: [`message-${safePlatform}`, 'communications'],
                                 type: 'meta_message',
                                 title: `New ${safePlatform.charAt(0).toUpperCase() + safePlatform.slice(1)} Message`,
                                 message: `${safeName}: ${safeText.slice(0, 180)}`,
-                                link: `/staff-panel/message-${safePlatform}`,
+                                link: `/admin-panel/message-${safePlatform}`,
                                 referenceType: 'website_meta_conversation',
                                 referenceId: wConvId,
                             });

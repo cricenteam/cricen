@@ -1,6 +1,6 @@
 import { resolveWebsiteFromRequest, hasTenantModuleAllowance } from './websiteResolver';
 import { getCreatorSession } from './creator';
-import { getStaffSession, hasStaffModulePermission, getStaffModuleActionPermissions } from './staff';
+import { getAdminSession, hasAdminModulePermission, getAdminModuleActionPermissions } from './admin';
 import { getOfficerSession, hasOfficerModulePermission } from './officer';
 
 export const CLUB_SECTION_MODULES = [
@@ -19,7 +19,7 @@ export const CLUB_SECTION_MODULES = [
   'documents',
 ];
 
-export async function verifyClubStaffAccess(
+export async function verifyClubAdminAccess(
   request: any,
   context?: any,
   action: string = 'view'
@@ -65,19 +65,19 @@ export async function verifyClubStaffAccess(
   const normalizedAction = action === 'update' ? 'edit' : action;
 
   try {
-    const staffSession = await getStaffSession(request);
-    if (staffSession) {
-      const staffWebsiteId =
-        staffSession?.website_id ||
-        staffSession?.websiteId ||
-        staffSession?.staff?.websiteId ||
-        staffSession?.staff?.website_id;
+    const adminSession = await getAdminSession(request);
+    if (adminSession) {
+      const adminWebsiteId =
+        adminSession?.website_id ||
+        adminSession?.websiteId ||
+        adminSession?.admin?.websiteId ||
+        adminSession?.admin?.website_id;
 
-      if (staffWebsiteId && String(staffWebsiteId) !== String(website.id)) {
+      if (adminWebsiteId && String(adminWebsiteId) !== String(website.id)) {
         return { error: 'Forbidden: Cross-tenant access denied.', status: 403, code: 'FORBIDDEN_CROSS_TENANT' };
       }
 
-      if (!hasStaffModulePermission(staffSession, CLUB_SECTION_MODULES, normalizedAction)) {
+      if (!hasAdminModulePermission(adminSession, CLUB_SECTION_MODULES, normalizedAction)) {
         return {
           error: `Forbidden: Insufficient privileges to ${normalizedAction} club records.`,
           status: 403,
@@ -87,10 +87,10 @@ export async function verifyClubStaffAccess(
 
       return {
         website,
-        staffSession,
-        user: staffSession.staff || staffSession.user || staffSession,
-        type: 'staff',
-        permissions: getStaffModuleActionPermissions({ staffSession }, CLUB_SECTION_MODULES),
+        adminSession,
+        user: adminSession.admin || adminSession.user || adminSession,
+        type: 'admin',
+        permissions: getAdminModuleActionPermissions({ adminSession }, CLUB_SECTION_MODULES),
         allowed: true,
       };
     }
@@ -141,5 +141,5 @@ export async function verifyClubStaffAccess(
     }
   } catch {}
 
-  return { error: 'Unauthorized: Staff or Officer credentials required.', status: 401, code: 'UNAUTHORIZED' };
+  return { error: 'Unauthorized: Admin or Officer credentials required.', status: 401, code: 'UNAUTHORIZED' };
 }

@@ -24,7 +24,7 @@ export async function GET(request: any, context: any) {
     let coursesQuery = '';
     let coursesParams: any[] = [];
 
-    if (actor.type === 'staff') {
+    if (actor.type === 'admin') {
       coursesQuery = `
         SELECT c.id, c.title, c.slug, s.name AS subject_name,
                (SELECT COUNT(*)::int FROM website_course_discussions d WHERE d.course_id = c.id) AS message_count
@@ -160,7 +160,7 @@ export async function PUT(request: any, context: any) {
 
     if (action === 'moderate') {
       if (!actor.canModerate) {
-        return NextResponse.json({ error: 'Only instructors or staff can pin or resolve threads.' }, { status: 403 });
+        return NextResponse.json({ error: 'Only instructors or admin can pin or resolve threads.' }, { status: 403 });
       }
       const upd = await queryDb(
         `UPDATE website_course_discussions

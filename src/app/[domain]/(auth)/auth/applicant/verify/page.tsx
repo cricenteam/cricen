@@ -33,7 +33,7 @@ function VerifyForm() {
     }
     setLoading(true);
     try {
-      const res = await authFetch(getApiEndpoint, 'auth/applicant/auth', {
+      const res = await authFetch(getApiEndpoint, 'applicant/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -62,7 +62,7 @@ function VerifyForm() {
     }
     setResending(true);
     try {
-      const res = await authFetch(getApiEndpoint, 'auth/applicant/auth', {
+      const res = await authFetch(getApiEndpoint, 'applicant/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

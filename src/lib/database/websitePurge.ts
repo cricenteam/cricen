@@ -111,11 +111,11 @@ export async function purgeWebsite(
           DELETE FROM website_officer_payrolls WHERE website_id = target_site_id;
         END IF;
 
-        IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'website_staff_salary_payments') THEN
-          DELETE FROM website_staff_salary_payments WHERE website_id = target_site_id;
+        IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'website_admin_salary_payments') THEN
+          DELETE FROM website_admin_salary_payments WHERE website_id = target_site_id;
         END IF;
-        IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'website_staff_salaries') THEN
-          DELETE FROM website_staff_salaries WHERE website_id = target_site_id;
+        IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'website_admin_salaries') THEN
+          DELETE FROM website_admin_salaries WHERE website_id = target_site_id;
         END IF;
 
         IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'website_routines') THEN
@@ -167,8 +167,8 @@ export async function purgeWebsite(
         IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'live_chat') THEN
           DELETE FROM live_chat WHERE website_id = target_site_id;
         END IF;
-        IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'staff_sessions') THEN
-          DELETE FROM staff_sessions WHERE website_id = target_site_id;
+        IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'admin_sessions') THEN
+          DELETE FROM admin_sessions WHERE website_id = target_site_id;
         END IF;
 
         FOR tbl IN

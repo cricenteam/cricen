@@ -25,7 +25,7 @@ export default function CourseCatalogClient({ scope }: CourseCatalogClientProps)
     const load = async () => {
       try {
         setLoading(true);
-        const res = await fetch(getApiEndpoint(`courses?scope=${scope}`));
+        const res = await fetch(getApiEndpoint(`home/courses?scope=${scope}`));
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Failed to load courses');
         setCourses(data.courses || []);

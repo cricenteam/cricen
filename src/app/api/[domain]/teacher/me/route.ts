@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
 import { getTeacherSession, requireTeacher } from 'src/lib/middleware/teacher';
+import { getAcademicHeadScope } from 'src/lib/academic/academicHeadScope';
 export async function GET(request: any, context: any) {
     try {
         const website = await resolveWebsiteFromRequest(request, context);
@@ -33,7 +34,7 @@ export async function GET(request: any, context: any) {
             return NextResponse.json({ success: false, error: 'Teacher profile not found.' }, { status: 404 });
         }
         const teacher = teacherRes.rows[0];
-        const [statsRes, qualRes, acadRes] = await Promise.all([
+        const [statsRes, qualRes, acadRes, headScope] = await Promise.all([
             queryDb(`SELECT 
            (SELECT COUNT(*)::int FROM website_teacher_academics WHERE website_id = $1 AND teacher_id = $2 AND subject_id IS NOT NULL) AS subjects_count,
            (SELECT COUNT(*)::int FROM website_routines wr
@@ -71,6 +72,7 @@ export async function GET(request: any, context: any) {
          LEFT JOIN website_subjects ws ON ws.id = wta.subject_id
          WHERE wta.website_id = $1 AND wta.teacher_id = $2
          ORDER BY wta.is_primary DESC, ws.name ASC NULLS LAST`, [website.id, teacher.id]),
+            getAcademicHeadScope(website.id, teacher.id).catch(() => null),
         ]);
         const stats = statsRes.rows[0] || {};
         teacher.qualifications = qualRes.rows || [];
@@ -80,8 +82,20 @@ export async function GET(request: any, context: any) {
         return NextResponse.json({
             success: true,
             teacher,
-            payload: { teacher, stats },
-            paylod: { teacher, stats },
+            isAcademicHead: Boolean(headScope?.isAcademicHead),
+            academicHeadScope: headScope,
+            payload: {
+                teacher,
+                stats,
+                isAcademicHead: Boolean(headScope?.isAcademicHead),
+                academicHeadScope: headScope,
+            },
+            paylod: {
+                teacher,
+                stats,
+                isAcademicHead: Boolean(headScope?.isAcademicHead),
+                academicHeadScope: headScope,
+            },
         });
     }
     catch (error: any) {

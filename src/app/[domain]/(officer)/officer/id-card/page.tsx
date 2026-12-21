@@ -45,7 +45,7 @@ export default function OfficerIDCardPage() {
     if (loading) {
         return <TenantLoader fullScreen={false}/>;
     }
-    const cardNumber = card?.card_number || `OFF-${officer?.id || 'STAFF'}`;
+    const cardNumber = card?.card_number || `OFF-${officer?.id || 'ADMIN'}`;
     const issueDateFormatted = card?.issue_date ? new Date(card.issue_date).toLocaleDateString('en-GB') : 'Active Session';
     const expiryDateFormatted = card?.valid_upto || (card?.expiry_date ? new Date(card.expiry_date).toLocaleDateString('en-GB') : 'December 2028');
     const cardReplacements: Record<string, any> = {
@@ -85,11 +85,11 @@ export default function OfficerIDCardPage() {
             const frontEl = cardFrontRef.current;
             const backEl = cardBackRef.current;
             if (cardSideView === 'both' && frontEl && backEl) {
-                await exportMultipleCardsAsPdf([frontEl, backEl], `Officer_ID_${officer?.name || 'staff'}_DualSided`, options);
+                await exportMultipleCardsAsPdf([frontEl, backEl], `Officer_ID_${officer?.name || 'admin'}_DualSided`, options);
             } else {
                 const target = cardSideView === 'back' ? (backEl || frontEl) : (frontEl || backEl);
                 if (target) {
-                    await exportElementAsPdf(target, `Officer_ID_${officer?.name || 'staff'}`, options);
+                    await exportElementAsPdf(target, `Officer_ID_${officer?.name || 'admin'}`, options);
                 }
             }
             toast.success('Official Officer ID Card PDF downloaded!', { id: 'card-export' });
@@ -108,10 +108,10 @@ export default function OfficerIDCardPage() {
       <div className="bg-surface p-6 sm:p-8 rounded-3xl border border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-primary text-xs font-bold uppercase tracking-wider mb-1">
-            <FiCreditCard /> {t("Administrative Staff & Officer Credential")}</div>
+            <FiCreditCard /> {t("Administrative Admin & Officer Credential")}</div>
           <h1 className="text-2xl sm:text-3xl font-bold text-fg tracking-tight">{t("Officer Identity Card")}</h1>
           <p className="text-fg-subtle text-xs sm:text-sm font-normal mt-1">
-            {t("Official institutional staff credential for administrative clearance, hall & library management, and campus identification.")}</p>
+            {t("Official institutional admin credential for administrative clearance, hall & library management, and campus identification.")}</p>
         </div>
 
         {isProvided && officer && (<div className="flex flex-wrap items-center gap-2 shrink-0">

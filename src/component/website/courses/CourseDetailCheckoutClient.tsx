@@ -38,7 +38,7 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
       setLoading(true);
       const qs = new URLSearchParams({ slug });
       if (promo) qs.set('promo', promo);
-      const res = await fetch(getApiEndpoint(`courses?${qs.toString()}`));
+      const res = await fetch(getApiEndpoint(`home/courses?${qs.toString()}`));
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Course not found');
       setCourse(data.course);
@@ -74,7 +74,7 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
     if (!promoCode.trim() || !course) return;
     setCheckingPromo(true);
     try {
-      const res = await fetch(getApiEndpoint(`courses?slug=${encodeURIComponent(slug)}&promo=${encodeURIComponent(promoCode.trim())}`));
+      const res = await fetch(getApiEndpoint(`home/courses?slug=${encodeURIComponent(slug)}&promo=${encodeURIComponent(promoCode.trim())}`));
       const data = await res.json();
       if (data.discountPreview?.valid) {
         setDiscountResult(data.discountPreview);
@@ -100,7 +100,7 @@ export default function CourseDetailCheckoutClient({ slug }: { slug: string }) {
     }
     setSubmitting(true);
     try {
-      const res = await fetch(getApiEndpoint('courses/enroll'), {
+      const res = await fetch(getApiEndpoint('home/courses/enroll'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

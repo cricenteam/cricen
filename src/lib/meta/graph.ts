@@ -312,7 +312,7 @@ export async function sendWebsiteMetaMessage({ websiteId, platform, recipientId,
   );
 
   if (res.rows.length === 0) {
-    throw new Error('Meta integration is not configured or active for this institution. Please configure it in Staff Panel → Meta.');
+    throw new Error('Meta integration is not configured or active for this institution. Please configure it in Admin Panel → Meta.');
   }
 
   const row = res.rows[0];

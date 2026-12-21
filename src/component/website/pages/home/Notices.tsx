@@ -15,7 +15,7 @@ const Notices = () => {
         if (!getApiEndpoint) return;
         const fetchNotices = async () => {
             try {
-                const res = await fetch(getApiEndpoint('notices?home=true'));
+                const res = await fetch(getApiEndpoint('home/notices?home=true'));
                 if (res.ok) {
                     const data = await res.json();
                     const list = data.payload?.notices || data.notices || [];

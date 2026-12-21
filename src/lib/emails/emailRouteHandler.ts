@@ -143,7 +143,7 @@ export async function handleAudienceEmailPost(request: any, rawAudience: string 
       request.headers.get('x-real-ip') ||
       null;
 
-    const senderName = auth.staff?.name || auth.user?.name || auth.developer?.name || 'Developer';
+    const senderName = auth.admin?.name || auth.user?.name || auth.developer?.name || 'Developer';
     const result = await dispatchAudienceEmailCampaign({
       audience,
       recipients: targets,

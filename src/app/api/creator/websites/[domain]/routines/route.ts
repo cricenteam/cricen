@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { getStaffModuleActionPermissions, verifyStaffModuleAccess } from 'src/lib/middleware/staff';
+import { getAdminModuleActionPermissions, verifyAdminModuleAccess } from 'src/lib/middleware/admin';
 import { getWebsiteAcademicConfig, getEnabledAcademicDimensions } from 'src/lib/modules/academicConfig';
 
 const ROUTINE_MODULES = ['class-routine', 'routine', 'class-setup', 'subjects', 'academic-subject'];
-async function verifyStaffAccess(request: any, context: any, action: any = 'view') {
-    return verifyStaffModuleAccess(request, context, ROUTINE_MODULES, action);
+async function verifyAdminAccess(request: any, context: any, action: any = 'view') {
+    return verifyAdminModuleAccess(request, context, ROUTINE_MODULES, action);
 }
 
 function parseNullableId(val: any): number | null {
@@ -106,7 +106,7 @@ const ENRICHED_ROUTINE_SELECT = `
 
 export async function GET(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context, 'view');
+        const auth = await verifyAdminAccess(request, context, 'view');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -284,7 +284,7 @@ export async function GET(request: any, context: any) {
         const payload = {
             academicConfig: config,
             enabledDimensions,
-            permissions: getStaffModuleActionPermissions(auth, ROUTINE_MODULES),
+            permissions: getAdminModuleActionPermissions(auth, ROUTINE_MODULES),
             routines: routinesRes.rows,
             academicSubjects: academicSubjectsRes.rows,
             days: daysRes.rows,
@@ -332,7 +332,7 @@ async function resolveOrCreatePeriod(websiteId: number, dayId: number, periodIdI
 
 export async function POST(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context, 'create');
+        const auth = await verifyAdminAccess(request, context, 'create');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -423,7 +423,7 @@ export async function POST(request: any, context: any) {
 
 export async function PUT(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context, 'edit');
+        const auth = await verifyAdminAccess(request, context, 'edit');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -520,7 +520,7 @@ export async function PUT(request: any, context: any) {
 
 export async function DELETE(request: any, context: any) {
     try {
-        const auth = await verifyStaffAccess(request, context, 'delete');
+        const auth = await verifyAdminAccess(request, context, 'delete');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }

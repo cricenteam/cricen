@@ -66,7 +66,7 @@ export async function GET(request: any, context: any) {
         WHERE n.website_id = $1
           AND n.is_active = TRUE
           AND (n.expiry_date IS NULL OR n.expiry_date >= CURRENT_DATE)
-          AND LOWER(COALESCE(n.target_audience, 'all')) IN ('all', 'public', 'teachers', 'teacher', 'staff')
+          AND LOWER(COALESCE(n.target_audience, 'all')) IN ('all', 'public', 'teachers', 'teacher', 'admin')
       `;
       if (search) {
         params.push(`%${search}%`);

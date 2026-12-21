@@ -45,7 +45,7 @@ export async function POST(request: any, context: any) {
     const tbl = await queryDb(`SELECT to_regclass('website_teacher_leaves') AS tbl`);
     if (!tbl.rows[0]?.tbl) {
       return NextResponse.json(
-        { success: false, error: 'Teacher leave applications are managed by institution staff.' },
+        { success: false, error: 'Teacher leave applications are managed by institution admin.' },
         { status: 400 }
       );
     }

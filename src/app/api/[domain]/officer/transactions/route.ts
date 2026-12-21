@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import pool from "@/lib/database/db";
-import { verifyStaffPaymentAccess } from "@/lib/database/paymentGateways";
+import { verifyAdminPaymentAccess } from "@/lib/database/paymentGateways";
 import {
   checkGatewayTransactionStatus,
   verifyAndSettleTransaction,
@@ -9,7 +9,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export async function GET(request: any, context: any) {
-  const auth = await verifyStaffPaymentAccess(request, context, "fees", "view");
+  const auth = await verifyAdminPaymentAccess(request, context, "fees", "view");
   if (!auth.allowed) {
     return NextResponse.json(
       { success: false, error: auth.error, code: auth.code },
@@ -154,7 +154,7 @@ export async function GET(request: any, context: any) {
 }
 
 export async function POST(request: any, context: any) {
-  const auth = await verifyStaffPaymentAccess(request, context, "fees", "edit");
+  const auth = await verifyAdminPaymentAccess(request, context, "fees", "edit");
   if (!auth.allowed) {
     return NextResponse.json(
       { success: false, error: auth.error, code: auth.code },

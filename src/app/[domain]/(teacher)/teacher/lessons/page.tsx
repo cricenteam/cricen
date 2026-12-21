@@ -6,8 +6,10 @@ import { FiCalendar, FiBookOpen, FiPlus, FiCheck, FiInfo } from 'react-icons/fi'
 import toast from 'react-hot-toast';
 import TiptapEditor from 'src/component/helper/TiptapEditor';
 import useTranslation from 'next-translate/useTranslation';
+import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 const LessonsPageContent = () => {
   const { t } = useTranslation('common');
+    const { getApiEndpoint } = useTenantWebsite();
     const searchParams = useSearchParams();
     const classSubjectId = searchParams.get('class_subject_id');
     const subjectName = searchParams.get('subject_name') || 'Subject Details';
@@ -22,7 +24,7 @@ const LessonsPageContent = () => {
     });
     const fetchLessons = async () => {
         try {
-            const res = await fetch(`/api/teacher/lesson-plans?class_subject_id=${classSubjectId}`);
+            const res = await fetch(getApiEndpoint(`teacher/lesson-plans?class_subject_id=${classSubjectId}`));
             if (res.ok) {
                 const data = await res.json();
                 setLessons(data.paylod.lesson_plans || []);
@@ -47,7 +49,7 @@ const LessonsPageContent = () => {
             return;
         }
         try {
-            const res = await fetch('/api/teacher/lesson-plans', {
+            const res = await fetch(getApiEndpoint('teacher/lesson-plans'), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({

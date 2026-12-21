@@ -21,7 +21,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
                 disallow: [
                     '/api/',
                     '/auth/',
-                    '/staff-panel/',
+                    '/admin-panel/',
                     '/student/',
                     '/teacher/',
                     '/officer/',

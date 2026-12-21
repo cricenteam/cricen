@@ -1,4 +1,4 @@
-export { default as StaffCard } from './StaffCard';
+export { default as AdminCard } from './AdminCard';
 export { default as TeacherCard } from './TeacherCard';
 export { default as AuthorityCard } from './AuthorityCard';
 export { default as NewsCard } from './NewsCard';

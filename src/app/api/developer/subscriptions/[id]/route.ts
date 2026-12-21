@@ -50,7 +50,7 @@ async function fetchFullSubscription(idNum: any) {
             p.discount_percentage,
             p.max_students,
             p.max_teachers,
-            p.max_staff,
+            p.max_admins,
             p.max_storage_mb,
             1 AS max_websites,
             p.features AS package_features,
@@ -135,7 +135,7 @@ async function fetchFullSubscription(idNum: any) {
               p.discount_percentage,
               p.max_students,
               p.max_teachers,
-              p.max_staff,
+              p.max_admins,
               p.max_storage_mb,
               1 AS max_websites,
               p.features AS package_features,
@@ -221,7 +221,7 @@ export async function GET(request: any, { params }: any) {
          ORDER BY pu.id DESC LIMIT 30`, [creatorId || 0]).catch(() => ({ rows: [] })),
             queryDb(`SELECT id, name, slug, tagline, description,
                 bdt_per_month, usd_per_month, eur_per_month, gbp_per_month, aud_per_month, cad_per_month,
-                discount_percentage, max_students, max_teachers, max_staff, max_storage_mb, 1 AS max_websites,
+                discount_percentage, max_students, max_teachers, max_admins, max_storage_mb, 1 AS max_websites,
                 features, is_active, is_public
          FROM packages
          WHERE is_active = TRUE
@@ -283,7 +283,7 @@ export async function GET(request: any, { params }: any) {
                 discount_percentage: subscription.discount_percentage,
                 max_students: subscription.max_students,
                 max_teachers: subscription.max_teachers,
-                max_staff: subscription.max_staff,
+                max_admins: subscription.max_admins,
                 max_storage_mb: subscription.max_storage_mb,
                 max_websites: subscription.max_websites,
                 features: subscription.package_features,

@@ -86,7 +86,7 @@ export const MODULE_GROUP_SLUGS: Record<string, string[]> = {
     'teacher-monthly-attendance-report',
     'teacher-yearly-attendance-report',
   ],
-  'staff-payroll': [
+  'admin-payroll': [
     'teacher-designations',
     'teacher-registration',
     'teacher-assign',
@@ -306,49 +306,49 @@ export const MODULE_GROUP_SLUGS: Record<string, string[]> = {
 };
 
 export const PATH_ALIAS_SLUGS: Record<string, string[]> = {
-  '/staff-panel/system': ['system', 'settings', 'system-architecture', 'system-settings', 'academic-config'],
-  '/staff-panel/fees-courses': ['fees-courses', 'courses', 'fees', 'lms'],
-  '/staff-panel/fee-accounting': ['fee-accounting', 'fees', 'accounting'],
-  '/staff-panel/finance-counter': ['finance-counter', 'fees', 'accounting', 'transactions'],
-  '/staff-panel/payment-admission-list': ['payment-admission-list', 'fees-admissions', 'fees', 'transactions'],
-  '/staff-panel/payment-admission-paid': ['payment-admission-paid', 'fees-admissions', 'fees', 'transactions'],
-  '/staff-panel/payment-admission-unpaid': ['payment-admission-unpaid', 'fees-admissions', 'fees', 'transactions'],
-  '/staff-panel/payment-other-list': ['payment-other-list', 'fees-others', 'fees', 'transactions'],
-  '/staff-panel/payment-other-paid': ['payment-other-paid', 'fees-others', 'fees', 'transactions'],
-  '/staff-panel/payment-other-unpaid': ['payment-other-unpaid', 'fees-others', 'fees', 'transactions'],
-  '/staff-panel/finance-withdraw': ['finance-withdraw', 'fees', 'transactions'],
-  '/staff-panel/finance-withdraw-transactions': ['finance-withdraw-transactions', 'finance-withdraw', 'fees', 'transactions'],
-  '/staff-panel/admission-spam': ['admission-spams', 'admission-spam'],
-  '/staff-panel/graduated-students': ['graduated-students', 'sis', 'alumni'],
-  '/staff-panel/student-transferred': ['student-transferred', 'student-exits', 'tc', 'sis'],
-  '/staff-panel/student-rusticated': ['student-rusticated', 'student-exits', 'sis'],
-  '/staff-panel/admission-admit-card-templates': ['admit-card-templates', 'admission-admit-card-templates', 'documents'],
-  '/staff-panel/admit-card-templates': ['admit-card-templates', 'admission-admit-card-templates', 'documents'],
-  '/staff-panel/exam-admit-card-download': ['exam-admit-card-download', 'exam-admit-cards', 'documents', 'exams'],
-  '/staff-panel/exam-admit-cards': ['exam-admit-cards', 'exam-admit-card-download', 'documents', 'exams'],
-  '/staff-panel/club-member-card-templates': ['club-member-card-templates', 'documents', 'clubs'],
-  '/staff-panel/club-member-card-download': ['club-member-card-download', 'documents', 'clubs'],
-  '/staff-panel/inverntory-transactions': ['inventory-transactions', 'inverntory-transactions'],
-  '/staff-panel/library-studnet-issue': ['library-student-issue', 'library-studnet-issue'],
-  '/staff-panel/student-id-card-templates': ['student-id-card-templates', 'documents', 'sis'],
-  '/staff-panel/student-id-card-download': ['student-id-card-download', 'documents', 'sis'],
-  '/staff-panel/officer-id-card': ['officer-id-card-templates', 'officer-id-card', 'documents'],
-  '/staff-panel/officer-id-card-templates': ['officer-id-card-templates', 'documents', 'officers'],
-  '/staff-panel/officer-id-card-download': ['officer-id-card-download', 'documents', 'officers'],
-  '/staff-panel/teacher-id-card': ['teacher-id-card-templates', 'teacher-id-card', 'documents'],
-  '/staff-panel/teacher-id-card-templates': ['teacher-id-card-templates', 'documents', 'staff-payroll'],
-  '/staff-panel/teacher-id-card-download': ['teacher-id-card-download', 'documents', 'staff-payroll'],
-  '/staff-panel/institutional-board-members': ['board-members', 'institutional-board-members'],
-  '/staff-panel/about': ['institutional-about', 'about'],
-  '/staff-panel/club-images': ['club-list', 'club-images'],
-  '/staff-panel/management-payrolls': ['salary-payrolls', 'management-payrolls'],
-  '/staff-panel/courses': ['courses', 'lms-courses', 'lms', 'classrooms'],
-  '/staff-panel/lms-courses': ['lms-courses', 'courses', 'lms', 'classrooms'],
-  '/staff-panel/course-contents': ['course-contents', 'courses', 'lms-courses', 'lms', 'classrooms'],
-  '/staff-panel/course-payments': ['course-payments', 'courses', 'lms-courses', 'lms', 'fees', 'transactions'],
-  '/staff-panel/course-transactions': ['course-transactions', 'courses', 'lms-courses', 'lms', 'transactions'],
-  '/staff-panel/course-chat': ['course-chat', 'courses', 'lms-courses', 'lms'],
-  '/staff-panel/templates': [
+  '/admin-panel/system': ['system', 'settings', 'system-architecture', 'system-settings', 'academic-config'],
+  '/admin-panel/fees-courses': ['fees-courses', 'courses', 'fees', 'lms'],
+  '/admin-panel/fee-accounting': ['fee-accounting', 'fees', 'accounting'],
+  '/admin-panel/finance-counter': ['finance-counter', 'fees', 'accounting', 'transactions'],
+  '/admin-panel/payment-admission-list': ['payment-admission-list', 'fees-admissions', 'fees', 'transactions'],
+  '/admin-panel/payment-admission-paid': ['payment-admission-paid', 'fees-admissions', 'fees', 'transactions'],
+  '/admin-panel/payment-admission-unpaid': ['payment-admission-unpaid', 'fees-admissions', 'fees', 'transactions'],
+  '/admin-panel/payment-other-list': ['payment-other-list', 'fees-others', 'fees', 'transactions'],
+  '/admin-panel/payment-other-paid': ['payment-other-paid', 'fees-others', 'fees', 'transactions'],
+  '/admin-panel/payment-other-unpaid': ['payment-other-unpaid', 'fees-others', 'fees', 'transactions'],
+  '/admin-panel/finance-withdraw': ['finance-withdraw', 'fees', 'transactions'],
+  '/admin-panel/finance-withdraw-transactions': ['finance-withdraw-transactions', 'finance-withdraw', 'fees', 'transactions'],
+  '/admin-panel/admission-spam': ['admission-spams', 'admission-spam'],
+  '/admin-panel/graduated-students': ['graduated-students', 'sis', 'alumni'],
+  '/admin-panel/student-transferred': ['student-transferred', 'student-exits', 'tc', 'sis'],
+  '/admin-panel/student-rusticated': ['student-rusticated', 'student-exits', 'sis'],
+  '/admin-panel/admission-admit-card-templates': ['admit-card-templates', 'admission-admit-card-templates', 'documents'],
+  '/admin-panel/admit-card-templates': ['admit-card-templates', 'admission-admit-card-templates', 'documents'],
+  '/admin-panel/exam-admit-card-download': ['exam-admit-card-download', 'exam-admit-cards', 'documents', 'exams'],
+  '/admin-panel/exam-admit-cards': ['exam-admit-cards', 'exam-admit-card-download', 'documents', 'exams'],
+  '/admin-panel/club-member-card-templates': ['club-member-card-templates', 'documents', 'clubs'],
+  '/admin-panel/club-member-card-download': ['club-member-card-download', 'documents', 'clubs'],
+  '/admin-panel/inverntory-transactions': ['inventory-transactions', 'inverntory-transactions'],
+  '/admin-panel/library-studnet-issue': ['library-student-issue', 'library-studnet-issue'],
+  '/admin-panel/student-id-card-templates': ['student-id-card-templates', 'documents', 'sis'],
+  '/admin-panel/student-id-card-download': ['student-id-card-download', 'documents', 'sis'],
+  '/admin-panel/officer-id-card': ['officer-id-card-templates', 'officer-id-card', 'documents'],
+  '/admin-panel/officer-id-card-templates': ['officer-id-card-templates', 'documents', 'officers'],
+  '/admin-panel/officer-id-card-download': ['officer-id-card-download', 'documents', 'officers'],
+  '/admin-panel/teacher-id-card': ['teacher-id-card-templates', 'teacher-id-card', 'documents'],
+  '/admin-panel/teacher-id-card-templates': ['teacher-id-card-templates', 'documents', 'admin-payroll'],
+  '/admin-panel/teacher-id-card-download': ['teacher-id-card-download', 'documents', 'admin-payroll'],
+  '/admin-panel/institutional-board-members': ['board-members', 'institutional-board-members'],
+  '/admin-panel/about': ['institutional-about', 'about'],
+  '/admin-panel/club-images': ['club-list', 'club-images'],
+  '/admin-panel/management-payrolls': ['salary-payrolls', 'management-payrolls'],
+  '/admin-panel/courses': ['courses', 'lms-courses', 'lms', 'classrooms'],
+  '/admin-panel/lms-courses': ['lms-courses', 'courses', 'lms', 'classrooms'],
+  '/admin-panel/course-contents': ['course-contents', 'courses', 'lms-courses', 'lms', 'classrooms'],
+  '/admin-panel/course-payments': ['course-payments', 'courses', 'lms-courses', 'lms', 'fees', 'transactions'],
+  '/admin-panel/course-transactions': ['course-transactions', 'courses', 'lms-courses', 'lms', 'transactions'],
+  '/admin-panel/course-chat': ['course-chat', 'courses', 'lms-courses', 'lms'],
+  '/admin-panel/templates': [
     'tc-templates',
     'testimonial-templates',
     'certificate-templates',
@@ -361,29 +361,29 @@ export const PATH_ALIAS_SLUGS: Record<string, string[]> = {
   ],
 };
 
-export const ALWAYS_ALLOWED_STAFF_PATHS = new Set<string>([
-  '/staff-panel',
-  '/staff-panel/notifications',
-  '/staff-panel/staff-profile',
-  '/staff-panel/staff-settings',
+export const ALWAYS_ALLOWED_ADMIN_PATHS = new Set<string>([
+  '/admin-panel',
+  '/admin-panel/notifications',
+  '/admin-panel/admin-profile',
+  '/admin-panel/admin-settings',
 ]);
 
-export function normalizeStaffPath(rawPath: string | null | undefined): string {
+export function normalizeAdminPath(rawPath: string | null | undefined): string {
   if (!rawPath) return '';
   let clean = String(rawPath).trim().split('?')[0].split('#')[0].replace(/\/+$/, '');
   if (!clean) return '';
   if (!clean.startsWith('/')) clean = `/${clean}`;
-  if (clean === '/') return '/staff-panel';
-  if (!clean.startsWith('/staff-panel')) {
-    clean = `/staff-panel${clean}`;
+  if (clean === '/') return '/admin-panel';
+  if (!clean.startsWith('/admin-panel')) {
+    clean = `/admin-panel${clean}`;
   }
   return clean.toLowerCase();
 }
 
-export function extractSlugFromStaffPath(rawPath: string | null | undefined): string {
-  const norm = normalizeStaffPath(rawPath);
-  if (!norm || norm === '/staff-panel') return '';
-  return norm.replace(/^\/staff-panel\//, '').split('/')[0] || '';
+export function extractSlugFromAdminPath(rawPath: string | null | undefined): string {
+  const norm = normalizeAdminPath(rawPath);
+  if (!norm || norm === '/admin-panel') return '';
+  return norm.replace(/^\/admin-panel\//, '').split('/')[0] || '';
 }
 
 export function expandModuleKeys(moduleKeyOrList: string | string[]): string[] {
@@ -412,9 +412,9 @@ export function hasSlugOrPathInWebsite(
   allowedControlPaths: string[] = [],
   explicitModuleKey?: string | null
 ): boolean {
-  const normPath = normalizeStaffPath(rawPath);
+  const normPath = normalizeAdminPath(rawPath);
   if (!normPath) return false;
-  if (ALWAYS_ALLOWED_STAFF_PATHS.has(normPath)) return true;
+  if (ALWAYS_ALLOWED_ADMIN_PATHS.has(normPath)) return true;
 
   const slugSet = new Set(allowedControlSlugs.map((s) => String(s || '').trim().toLowerCase()).filter(Boolean));
   const pathSet = new Set(allowedControlPaths.map((p) => String(p || '').trim().toLowerCase().replace(/\/+$/, '')).filter(Boolean));
@@ -424,13 +424,13 @@ export function hasSlugOrPathInWebsite(
   const prefixPath = normPath.split('/').slice(0, 3).join('/');
   if (prefixPath && pathSet.has(prefixPath)) return true;
 
-  const pathSlug = extractSlugFromStaffPath(normPath);
+  const pathSlug = extractSlugFromAdminPath(normPath);
   if (pathSlug && slugSet.has(pathSlug)) return true;
 
   const aliasCandidates = PATH_ALIAS_SLUGS[normPath] || PATH_ALIAS_SLUGS[prefixPath];
   if (aliasCandidates) {
     for (const candidate of aliasCandidates) {
-      if (slugSet.has(candidate) || pathSet.has(`/staff-panel/${candidate}`)) {
+      if (slugSet.has(candidate) || pathSet.has(`/admin-panel/${candidate}`)) {
         return true;
       }
     }
@@ -445,30 +445,30 @@ export function hasSlugOrPathInWebsite(
   return false;
 }
 
-export function isStaffAuthorizedForNavItem(
+export function isAdminAuthorizedForNavItem(
   rawPath: string,
-  staffAllowedSlugs: string[] = [],
-  staffAllowedPaths: string[] = [],
+  adminAllowedSlugs: string[] = [],
+  adminAllowedPaths: string[] = [],
   explicitModuleKey?: string | null
 ): boolean {
-  const normPath = normalizeStaffPath(rawPath);
+  const normPath = normalizeAdminPath(rawPath);
   if (!normPath) return false;
-  if (ALWAYS_ALLOWED_STAFF_PATHS.has(normPath)) return true;
+  if (ALWAYS_ALLOWED_ADMIN_PATHS.has(normPath)) return true;
 
-  const staffSlugSet = new Set(staffAllowedSlugs.map((s) => String(s || '').trim().toLowerCase()).filter(Boolean));
-  const staffPathSet = new Set(staffAllowedPaths.map((p) => String(p || '').trim().toLowerCase().replace(/\/+$/, '')).filter(Boolean));
+  const adminSlugSet = new Set(adminAllowedSlugs.map((s) => String(s || '').trim().toLowerCase()).filter(Boolean));
+  const adminPathSet = new Set(adminAllowedPaths.map((p) => String(p || '').trim().toLowerCase().replace(/\/+$/, '')).filter(Boolean));
 
-  if (staffPathSet.has(normPath)) return true;
+  if (adminPathSet.has(normPath)) return true;
   const prefixPath = normPath.split('/').slice(0, 3).join('/');
-  if (prefixPath && staffPathSet.has(prefixPath)) return true;
+  if (prefixPath && adminPathSet.has(prefixPath)) return true;
 
-  const pathSlug = extractSlugFromStaffPath(normPath);
-  if (pathSlug && staffSlugSet.has(pathSlug)) return true;
+  const pathSlug = extractSlugFromAdminPath(normPath);
+  if (pathSlug && adminSlugSet.has(pathSlug)) return true;
 
   const aliasCandidates = PATH_ALIAS_SLUGS[normPath] || PATH_ALIAS_SLUGS[prefixPath];
   if (aliasCandidates) {
     for (const candidate of aliasCandidates) {
-      if (staffSlugSet.has(candidate) || staffPathSet.has(`/staff-panel/${candidate}`)) {
+      if (adminSlugSet.has(candidate) || adminPathSet.has(`/admin-panel/${candidate}`)) {
         return true;
       }
     }
@@ -476,7 +476,7 @@ export function isStaffAuthorizedForNavItem(
 
   if (explicitModuleKey) {
     const cleanExplicit = String(explicitModuleKey).trim().toLowerCase();
-    if (!MODULE_GROUP_SLUGS[cleanExplicit] && staffSlugSet.has(cleanExplicit)) {
+    if (!MODULE_GROUP_SLUGS[cleanExplicit] && adminSlugSet.has(cleanExplicit)) {
       return true;
     }
   }
@@ -487,13 +487,13 @@ export function isStaffAuthorizedForNavItem(
 export type AcademicDimensionKey = 'department' | 'class' | 'session' | 'semester' | 'section';
 
 const ACADEMIC_DIMENSION_PATHS: Record<string, AcademicDimensionKey> = {
-  '/staff-panel/departments': 'department',
-  '/staff-panel/department-information': 'department',
-  '/staff-panel/class-information': 'class',
-  '/staff-panel/class-setup': 'class',
-  '/staff-panel/academic-year': 'session',
-  '/staff-panel/semesters': 'semester',
-  '/staff-panel/class-section': 'section',
+  '/admin-panel/departments': 'department',
+  '/admin-panel/department-information': 'department',
+  '/admin-panel/class-information': 'class',
+  '/admin-panel/class-setup': 'class',
+  '/admin-panel/academic-year': 'session',
+  '/admin-panel/semesters': 'semester',
+  '/admin-panel/class-section': 'section',
 };
 
 const ACADEMIC_DIMENSION_LABELS: Record<AcademicDimensionKey, string> = {
@@ -505,7 +505,7 @@ const ACADEMIC_DIMENSION_LABELS: Record<AcademicDimensionKey, string> = {
 };
 
 export function getAcademicDimensionForPath(rawPath: string | null | undefined): AcademicDimensionKey | null {
-  const normPath = normalizeStaffPath(rawPath);
+  const normPath = normalizeAdminPath(rawPath);
   if (!normPath) return null;
   if (ACADEMIC_DIMENSION_PATHS[normPath]) {
     return ACADEMIC_DIMENSION_PATHS[normPath];
@@ -540,21 +540,21 @@ export function getAcademicDimensionLockInfo(
   };
 }
 
-export function getStaffModuleAccessLevel(
+export function getAdminModuleAccessLevel(
   rawPath: string | null | undefined,
-  staffPermissions: Record<string, any> | null | undefined,
+  adminPermissions: Record<string, any> | null | undefined,
   isOwnerOrBypass = false,
   explicitModuleKey?: string | null
 ): string {
   if (isOwnerOrBypass) return 'Owner';
-  const normPath = normalizeStaffPath(rawPath);
+  const normPath = normalizeAdminPath(rawPath);
   if (!normPath) return '';
-  if (!staffPermissions || typeof staffPermissions !== 'object') {
-    return ALWAYS_ALLOWED_STAFF_PATHS.has(normPath) ? 'View' : '';
+  if (!adminPermissions || typeof adminPermissions !== 'object') {
+    return ALWAYS_ALLOWED_ADMIN_PATHS.has(normPath) ? 'View' : '';
   }
 
   const candidateKeys: string[] = [];
-  const pathSlug = extractSlugFromStaffPath(normPath);
+  const pathSlug = extractSlugFromAdminPath(normPath);
   if (pathSlug) candidateKeys.push(pathSlug);
   const aliases = PATH_ALIAS_SLUGS[normPath];
   if (aliases) candidateKeys.push(...aliases);
@@ -567,15 +567,15 @@ export function getStaffModuleAccessLevel(
 
   let matchedPerm: any = null;
   for (const key of candidateKeys) {
-    if (staffPermissions[key]) {
-      matchedPerm = staffPermissions[key];
+    if (adminPermissions[key]) {
+      matchedPerm = adminPermissions[key];
       break;
     }
   }
 
   if (!matchedPerm) {
-    for (const perm of Object.values(staffPermissions)) {
-      if (perm && normalizeStaffPath(perm.module_path) === normPath) {
+    for (const perm of Object.values(adminPermissions)) {
+      if (perm && normalizeAdminPath(perm.module_path) === normPath) {
         matchedPerm = perm;
         break;
       }
@@ -583,7 +583,7 @@ export function getStaffModuleAccessLevel(
   }
 
   if (!matchedPerm) {
-    return ALWAYS_ALLOWED_STAFF_PATHS.has(normPath) ? 'View' : '';
+    return ALWAYS_ALLOWED_ADMIN_PATHS.has(normPath) ? 'View' : '';
   }
   if (matchedPerm.can_view && matchedPerm.can_create && matchedPerm.can_edit && matchedPerm.can_delete) {
     return '';

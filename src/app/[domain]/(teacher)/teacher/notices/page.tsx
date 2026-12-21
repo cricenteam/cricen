@@ -8,7 +8,7 @@ export default function TeacherNoticesPage() {
     <PortalNoticesView
       endpoint="teacher/notices"
       title={t("Faculty & Institutional Notices")}
-      subtitle="Official notices, circulars, and directives for teachers and staff."
+      subtitle="Official notices, circulars, and directives for teachers and admin."
     />
   );
 }

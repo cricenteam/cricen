@@ -1,13 +1,13 @@
 import { NextResponse } from 'next/server';
 import pool, { queryDb } from 'src/lib/database/db';
-import { verifyStaffPaymentAccess } from 'src/lib/database/paymentGateways';
-import { notifyStaffAllowed } from 'src/lib/notifications/service';
+import { verifyAdminPaymentAccess } from 'src/lib/database/paymentGateways';
+import { notifyAdminAllowed } from 'src/lib/notifications/service';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: any, context: any) {
   try {
-    const auth = await verifyStaffPaymentAccess(request, context, 'finance-withdraw', 'view');
+    const auth = await verifyAdminPaymentAccess(request, context, 'finance-withdraw', 'view');
     if (!auth.allowed) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status || 401 });
     }
@@ -109,12 +109,12 @@ export async function GET(request: any, context: any) {
 }
 
 export async function POST(request: any, context: any) {
-  const auth = await verifyStaffPaymentAccess(request, context, 'finance-withdraw', 'create');
+  const auth = await verifyAdminPaymentAccess(request, context, 'finance-withdraw', 'create');
   if (!auth.allowed) {
     return NextResponse.json({ success: false, error: auth.error }, { status: auth.status || 401 });
   }
   const websiteId = auth.website.id;
-  const actor = auth.actor || { type: 'staff', id: null, name: 'Authorized Staff' };
+  const actor = auth.actor || { type: 'admin', id: null, name: 'Authorized Admin' };
 
   const client = await pool.connect();
   try {
@@ -215,13 +215,13 @@ export async function POST(request: any, context: any) {
 
     await client.query('COMMIT');
 
-    await notifyStaffAllowed({
+    await notifyAdminAllowed({
       websiteId,
       moduleSlugs: ['finance-withdraw-transactions', 'finance-withdraw', 'transactions', 'fees'],
       type: 'finance_withdraw',
       title: `Withdrawal Requested (${withdrawNo})`,
       message: `${actor.name} requested ${acc.currency} ${reqAmount.toFixed(2)} withdrawal from ${acc.account_name}.`,
-      link: '/staff-panel/finance-withdraw-transactions',
+      link: '/admin-panel/finance-withdraw-transactions',
       referenceType: 'website_balance_withdraw',
       referenceId: insRes.rows[0].id,
     }).catch(() => {});
@@ -242,12 +242,12 @@ export async function POST(request: any, context: any) {
 }
 
 export async function PUT(request: any, context: any) {
-  const auth = await verifyStaffPaymentAccess(request, context, 'finance-withdraw-transactions', 'edit');
+  const auth = await verifyAdminPaymentAccess(request, context, 'finance-withdraw-transactions', 'edit');
   if (!auth.allowed) {
     return NextResponse.json({ success: false, error: auth.error }, { status: auth.status || 401 });
   }
   const websiteId = auth.website.id;
-  const actor = auth.actor || { type: 'staff', id: null, name: 'Authorized Admin' };
+  const actor = auth.actor || { type: 'admin', id: null, name: 'Authorized Admin' };
 
   const client = await pool.connect();
   try {

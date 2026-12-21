@@ -1,0 +1,559 @@
+'use client';
+import React, { useState, useEffect, useCallback } from 'react';
+import Link from 'next/link';
+import { toast } from 'react-hot-toast';
+import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import StudentFilterBar from 'src/component/admin/StudentFilterBar';
+import StudentFilterEmptyState from 'src/component/admin/StudentFilterEmptyState';
+import {
+  FiUserMinus,
+  FiSearch,
+  FiRefreshCw,
+  FiClock,
+  FiCheckCircle,
+  FiLock,
+  FiEdit2,
+  FiTrash2,
+  FiUserPlus,
+} from 'react-icons/fi';
+import useTranslation from 'next-translate/useTranslation';
+
+const LOGIN_PRESETS = [
+  { value: '1_year', label: '1 Year Portal Access' },
+  { value: '6_months', label: '6 Months Portal Access' },
+  { value: '3_months', label: '3 Months Portal Access' },
+  { value: '1_month', label: '1 Month Portal Access' },
+  { value: 'unlimited', label: 'Unlimited Portal Access' },
+  { value: 'custom_date', label: 'Custom Expiry Date' },
+  { value: 'disabled', label: 'Disable Portal Login Immediately' },
+];
+
+export default function StudentDropOutPage() {
+  const { t } = useTranslation('common');
+  const { getApiEndpoint, tenantUrl } = useTenantWebsite();
+
+  const [activeTab, setActiveTab] = useState<'registry' | 'mark'>('registry');
+  const [loading, setLoading] = useState(true);
+  const [records, setRecords] = useState<any[]>([]);
+  const [stats, setStats] = useState<any>({ total_exits: 0, active_access_count: 0, locked_access_count: 0 });
+  const [academicConfig, setAcademicConfig] = useState<any>(null);
+  const [permissions, setPermissions] = useState<any>({ canCreate: true, canEdit: true, canDelete: true });
+  const [searchTerm, setSearchTerm] = useState('');
+  const [loginFilter, setLoginFilter] = useState('all');
+
+  const [editingRowId, setEditingRowId] = useState<number | null>(null);
+  const [editPreset, setEditPreset] = useState('1_year');
+  const [editCustomDate, setEditCustomDate] = useState('');
+  const [editExitDate, setEditExitDate] = useState('');
+  const [editReason, setEditReason] = useState('');
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [confirmRestoreId, setConfirmRestoreId] = useState<number | null>(null);
+
+  const [hasFiltered, setHasFiltered] = useState(false);
+  const [loadingCandidates, setLoadingCandidates] = useState(false);
+  const [candidates, setCandidates] = useState<any[]>([]);
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [exitDate, setExitDate] = useState(new Date().toISOString().slice(0, 10));
+  const [loginPreset, setLoginPreset] = useState('6_months');
+  const [customExpiryDate, setCustomExpiryDate] = useState('');
+  const [reason, setReason] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  const loadRecords = useCallback(async () => {
+    setLoading(true);
+    try {
+      const params = new URLSearchParams();
+      if (searchTerm.trim()) params.set('search', searchTerm.trim());
+      if (loginFilter !== 'all') params.set('login_status', loginFilter);
+      const res = await fetch(getApiEndpoint(`admin-panel/student-dropouts?${params.toString()}`));
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setRecords(data.payload?.exits || []);
+        setStats(data.payload?.stats || { total_exits: 0, active_access_count: 0, locked_access_count: 0 });
+        if (data.academicConfig || data.payload?.academicConfig) {
+          setAcademicConfig(data.academicConfig || data.payload.academicConfig);
+        }
+        if (data.permissions || data.payload?.permissions) {
+          setPermissions(data.permissions || data.payload.permissions);
+        }
+      } else {
+        toast.error(data.error || 'Failed to load dropped out students.');
+      }
+    } catch {
+      toast.error('Network error loading dropped out students.');
+    } finally {
+      setLoading(false);
+    }
+  }, [searchTerm, loginFilter, getApiEndpoint]);
+
+  useEffect(() => {
+    loadRecords();
+  }, [loadRecords]);
+
+  const handleLoadCandidates = async ({ departmentId, sessionId, semesterId, classId, sectionId, academicConfig: barCfg }: any) => {
+    if (barCfg) setAcademicConfig(barCfg);
+    setLoadingCandidates(true);
+    setSelectedIds([]);
+    try {
+      const params = new URLSearchParams({ limit: '200', exclude_exited: '1' });
+      if (departmentId) params.set('department_id', departmentId);
+      if (sessionId) params.set('session_id', sessionId);
+      if (semesterId) params.set('semester_id', semesterId);
+      if (classId) params.set('class_id', classId);
+      if (sectionId) params.set('section_id', sectionId);
+      const res = await fetch(getApiEndpoint(`admin-panel/students?${params.toString()}`));
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setCandidates(data.payload?.students || []);
+        setHasFiltered(true);
+      } else {
+        toast.error(data.error || 'Failed to load students.');
+      }
+    } catch {
+      toast.error('Network error loading students.');
+    } finally {
+      setLoadingCandidates(false);
+    }
+  };
+
+  const handleMarkDropout = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (selectedIds.length === 0) {
+      toast.error('Select at least one student to mark as dropped out.');
+      return;
+    }
+    if (loginPreset === 'custom_date' && !customExpiryDate) {
+      toast.error('Select a custom login expiry date.');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const res = await fetch(getApiEndpoint('admin-panel/student-dropouts'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          student_ids: selectedIds,
+          exit_date: exitDate,
+          login_duration_preset: loginPreset,
+          login_allowed_until: loginPreset === 'custom_date' ? customExpiryDate : null,
+          is_login_allowed: loginPreset !== 'disabled',
+          reason: reason.trim() || 'Discontinued enrollment (Dropped Out)',
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        toast.success(data.message || 'Marked dropped out successfully.');
+        setSelectedIds([]);
+        setReason('');
+        setActiveTab('registry');
+        loadRecords();
+      } else {
+        toast.error(data.error || 'Failed to mark dropped out students.');
+      }
+    } catch {
+      toast.error('Network error saving dropout records.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleSaveInlineEdit = async (rec: any) => {
+    if (editPreset === 'custom_date' && !editCustomDate) {
+      toast.error('Choose an expiry date.');
+      return;
+    }
+    setSavingEdit(true);
+    try {
+      const res = await fetch(getApiEndpoint('admin-panel/student-dropouts'), {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: rec.id,
+          exit_date: editExitDate || rec.exit_date,
+          login_duration_preset: editPreset,
+          login_allowed_until: editPreset === 'custom_date' ? editCustomDate : null,
+          is_login_allowed: editPreset !== 'disabled',
+          reason: editReason,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        toast.success(data.message || 'Login duration updated.');
+        setEditingRowId(null);
+        loadRecords();
+      } else {
+        toast.error(data.error || 'Failed to update record.');
+      }
+    } catch {
+      toast.error('Error updating dropout record.');
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
+  const handleRestoreStudent = async (id: number) => {
+    try {
+      const res = await fetch(getApiEndpoint(`admin-panel/student-dropouts?id=${id}`), { method: 'DELETE' });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        toast.success(data.message || 'Student restored to active enrollment.');
+        setConfirmRestoreId(null);
+        loadRecords();
+      } else {
+        toast.error(data.error || 'Failed to restore student.');
+      }
+    } catch {
+      toast.error('Network error restoring student.');
+    }
+  };
+
+  const cfg = academicConfig || { use_department: false, use_class: true, use_session: true, use_semester: false };
+
+  return (
+    <div className="w-full space-y-4">
+      <div className="bg-surface border border-border rounded p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div className="flex items-center gap-2">
+            <FiUserMinus className="w-4 h-4 text-primary" />
+            <h1 className="text-sm font-bold text-fg uppercase tracking-wider">
+              {t('Dropped Out Students & Portal Access')}
+            </h1>
+          </div>
+          <p className="text-[11px] text-fg-subtle mt-0.5">
+            {t('Record dropped out students in the unified exits registry and configure how long they can still access their student portal.')}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setActiveTab('registry')}
+            className={`px-3 py-1.5 rounded text-xs font-semibold border cursor-pointer transition ${
+              activeTab === 'registry'
+                ? 'bg-primary text-light border-primary'
+                : 'bg-surface bg-surface-hover text-fg-muted border-border'
+            }`}
+          >
+            {t('Dropout Registry')} ({stats.total_exits || 0})
+          </button>
+          {permissions.canCreate !== false && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('mark')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold border cursor-pointer transition ${
+                activeTab === 'mark'
+                  ? 'bg-primary text-light border-primary'
+                  : 'bg-surface bg-surface-hover text-fg-muted border-border'
+              }`}
+            >
+              <FiUserPlus className="w-3.5 h-3.5" />
+              <span>{t('Record Dropout')}</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="bg-surface border border-border rounded p-3">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-fg-subtle">{t('Total Dropped Out')}</span>
+          <p className="text-xl font-bold font-mono text-fg mt-0.5">{stats.total_exits || 0}</p>
+        </div>
+        <div className="bg-surface border border-border rounded p-3">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-secondary dark:text-secondary-light">{t('Active Login Window')}</span>
+          <p className="text-xl font-bold font-mono text-secondary mt-0.5">{stats.active_access_count || 0}</p>
+        </div>
+        <div className="bg-surface border border-border rounded p-3">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-primary">{t('Expired / Locked')}</span>
+          <p className="text-xl font-bold font-mono text-primary mt-0.5">{stats.locked_access_count || 0}</p>
+        </div>
+      </div>
+
+      {activeTab === 'registry' ? (
+        <div className="bg-surface border border-border rounded p-4 space-y-4">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 pb-3 border-b border-border">
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative">
+                <FiSearch className="w-3.5 h-3.5 text-fg-subtle absolute left-2.5 top-2" />
+                <input
+                  type="text"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  placeholder={t('Search name, reg no, roll...')}
+                  className="pl-8 pr-3 py-1.5 text-xs rounded border border-border bg-bg-subtle bg-surface text-fg outline-none focus:border-primary"
+                />
+              </div>
+              <select
+                value={loginFilter}
+                onChange={(e) => setLoginFilter(e.target.value)}
+                className="px-2.5 py-1.5 text-xs rounded border border-border bg-bg-subtle bg-surface text-fg"
+              >
+                <option value="all">{t('All Login States')}</option>
+                <option value="active">{t('Active Login Window')}</option>
+                <option value="expired">{t('Expired Window')}</option>
+                <option value="disabled">{t('Login Disabled')}</option>
+              </select>
+            </div>
+            <button
+              type="button"
+              onClick={loadRecords}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium border border-border text-fg-muted text-fg hover:bg-bg-subtle hover:bg-surface-hover cursor-pointer"
+            >
+              <FiRefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+              <span>{t('Refresh')}</span>
+            </button>
+          </div>
+
+          {loading ? (
+            <div className="p-8 text-center text-xs text-fg-subtle">{t('Loading dropped out students...')}</div>
+          ) : records.length === 0 ? (
+            <div className="p-10 text-center text-xs text-fg-subtle">{t('No dropped out student records found.')}</div>
+          ) : (
+            <div className="overflow-x-auto border border-border rounded">
+              <table className="w-full text-left text-xs text-fg-muted">
+                <thead className="bg-bg-subtle bg-surface-hover text-[10px] uppercase font-semibold text-fg-subtle tracking-wider">
+                  <tr>
+                    <th className="px-3 py-2.5">{t('Student')}</th>
+                    <th className="px-3 py-2.5">{t('Last Academic Scope')}</th>
+                    <th className="px-3 py-2.5">{t('Exit Date & Reason')}</th>
+                    <th className="px-3 py-2.5">{t('Portal Login Allowance')}</th>
+                    <th className="px-3 py-2.5 text-right">{t('Actions')}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {records.map((rec: any) => {
+                    const isEditing = editingRowId === rec.id;
+                    const isConfirming = confirmRestoreId === rec.id;
+                    const scopeParts = [
+                      cfg.use_department ? rec.department_name : null,
+                      cfg.use_class ? rec.class_name : null,
+                      cfg.use_session ? rec.session_name : null,
+                      cfg.use_semester ? rec.semester_name : null,
+                    ].filter(Boolean);
+
+                    return (
+                      <React.Fragment key={rec.id}>
+                        <tr className="hover:bg-bg-subtle hover:bg-surface-hover">
+                          <td className="px-3 py-2.5">
+                            <p className="font-semibold text-fg">{rec.student_name}</p>
+                            <p className="text-[11px] font-mono text-fg-subtle">
+                              {rec.registration_no}{rec.roll_no ? ` • Roll ${rec.roll_no}` : ''}
+                            </p>
+                          </td>
+                          <td className="px-3 py-2.5 text-[11px] text-fg-muted text-fg-subtle">
+                            {scopeParts.join(' • ') || '—'}
+                          </td>
+                          <td className="px-3 py-2.5 text-[11px]">
+                            <p className="font-mono text-fg">{String(rec.exit_date || '').slice(0, 10)}</p>
+                            <p className="text-fg-subtle line-clamp-1">{rec.reason || '—'}</p>
+                            {rec.testimonial_no && <span className="inline-block mt-0.5 font-mono text-[10px] px-1.5 py-0.2 rounded bg-secondary/10 text-secondary">Test #{rec.testimonial_no}</span>}
+                          </td>
+                          <td className="px-3 py-2.5">
+                            <div className="flex flex-col gap-0.5">
+                              {rec.login_access_active ? (
+                                <span className="inline-flex items-center gap-1 w-fit px-2 py-0.5 rounded text-[10px] font-semibold bg-secondary/10 text-secondary-dark dark:text-secondary-light border border-secondary/20">
+                                  <FiCheckCircle className="w-3 h-3" /> {t('Active')} ({rec.login_limit_label || 'Limited'})
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center gap-1 w-fit px-2 py-0.5 rounded text-[10px] font-semibold bg-primary/10 text-primary border border-primary/20">
+                                  <FiLock className="w-3 h-3" /> {rec.is_login_allowed ? t('Expired') : t('Disabled')}
+                                </span>
+                              )}
+                              {rec.login_allowed_until && rec.is_login_allowed && (
+                                <span className="text-[10px] font-mono text-fg-subtle flex items-center gap-1">
+                                  <FiClock className="w-2.5 h-2.5" /> {t('Until')}: {new Date(rec.login_allowed_until).toLocaleDateString()}
+                                </span>
+                              )}
+                            </div>
+                          </td>
+                          <td className="px-3 py-2.5 text-right space-x-1.5 whitespace-nowrap">
+                            <Link
+                              href={tenantUrl('/admin-panel/testimonials')}
+                              className="inline-flex items-center px-2 py-1 rounded text-[11px] font-medium border border-border text-fg-muted hover:bg-surface-muted hover:bg-surface-hover"
+                            >
+                              {t('Testimonial')}
+                            </Link>
+                            {permissions.canEdit !== false && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (isEditing) {
+                                    setEditingRowId(null);
+                                  } else {
+                                    setEditingRowId(rec.id);
+                                    setEditExitDate(String(rec.exit_date || '').slice(0, 10));
+                                    setEditPreset(rec.is_login_allowed === false ? 'disabled' : '1_year');
+                                    setEditCustomDate(rec.login_allowed_until ? String(rec.login_allowed_until).slice(0, 10) : '');
+                                    setEditReason(rec.reason || '');
+                                  }
+                                }}
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium border border-primary/30 text-primary hover:bg-primary/10 cursor-pointer"
+                              >
+                                <FiEdit2 className="w-3 h-3" />
+                                <span>{isEditing ? t('Close') : t('Edit Access')}</span>
+                              </button>
+                            )}
+                            {permissions.canDelete !== false && (
+                              isConfirming ? (
+                                <span className="inline-flex items-center gap-1">
+                                  <button type="button" onClick={() => handleRestoreStudent(rec.id)} className="px-2 py-1 rounded text-[11px] font-semibold bg-primary text-light cursor-pointer">
+                                    {t('Confirm Restore')}
+                                  </button>
+                                  <button type="button" onClick={() => setConfirmRestoreId(null)} className="px-2 py-1 rounded text-[11px] border border-border cursor-pointer">
+                                    {t('Cancel')}
+                                  </button>
+                                </span>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmRestoreId(rec.id)}
+                                  className="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium border border-secondary/30 text-secondary hover:bg-secondary/10 cursor-pointer"
+                                >
+                                  <FiTrash2 className="w-3 h-3" />
+                                  <span>{t('Restore')}</span>
+                                </button>
+                              )
+                            )}
+                          </td>
+                        </tr>
+                        {isEditing && (
+                          <tr className="bg-bg-subtle bg-surface-hover">
+                            <td colSpan={5} className="p-3 border-t border-border">
+                              <div className="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+                                <div>
+                                  <label className="block text-[10px] font-bold uppercase text-fg-subtle mb-1">{t('Dropout Date')}</label>
+                                  <input type="date" value={editExitDate} onChange={(e) => setEditExitDate(e.target.value)} className="w-full px-2.5 py-1.5 text-xs rounded border border-border bg-surface" />
+                                </div>
+                                <div>
+                                  <label className="block text-[10px] font-bold uppercase text-fg-subtle mb-1">{t('Portal Login Allowance')}</label>
+                                  <select value={editPreset} onChange={(e) => setEditPreset(e.target.value)} className="w-full px-2.5 py-1.5 text-xs rounded border border-border bg-surface">
+                                    {LOGIN_PRESETS.map((p) => (<option key={p.value} value={p.value}>{p.label}</option>))}
+                                  </select>
+                                </div>
+                                {editPreset === 'custom_date' && (
+                                  <div>
+                                    <label className="block text-[10px] font-bold uppercase text-fg-subtle mb-1">{t('Custom Expiry Date')}</label>
+                                    <input type="date" value={editCustomDate} onChange={(e) => setEditCustomDate(e.target.value)} className="w-full px-2.5 py-1.5 text-xs rounded border border-border bg-surface" />
+                                  </div>
+                                )}
+                                <div className={editPreset === 'custom_date' ? '' : 'md:col-span-2'}>
+                                  <label className="block text-[10px] font-bold uppercase text-fg-subtle mb-1">{t('Reason / Remarks')}</label>
+                                  <div className="flex gap-2">
+                                    <input type="text" value={editReason} onChange={(e) => setEditReason(e.target.value)} className="flex-1 px-2.5 py-1.5 text-xs rounded border border-border bg-surface" />
+                                    <button type="button" disabled={savingEdit} onClick={() => handleSaveInlineEdit(rec)} className="px-3 py-1.5 rounded bg-primary text-light text-xs font-semibold cursor-pointer disabled:opacity-50">
+                                      {savingEdit ? t('Saving...') : t('Save')}
+                                    </button>
+                                  </div>
+                                </div>
+                              </div>
+                            </td>
+                          </tr>
+                        )}
+                      </React.Fragment>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="space-y-4">
+          <StudentFilterBar
+            onFilter={handleLoadCandidates}
+            onReset={() => { setHasFiltered(false); setCandidates([]); setSelectedIds([]); }}
+            onConfigLoaded={setAcademicConfig}
+            loading={loadingCandidates}
+            title={t('Select Cohort to Record Dropouts')}
+            description={t('Choose academic hierarchy filters to load students and assign portal login allowance durations')}
+          />
+
+          {!hasFiltered ? (
+            <StudentFilterEmptyState
+              title={t('Filter Students to Record Dropout')}
+              description={t('Select academic filters above and click View Data to mark dropped out students.')}
+            />
+          ) : (
+            <form onSubmit={handleMarkDropout} className="bg-surface border border-border rounded p-4 space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-3 bg-bg-subtle bg-surface-hover border border-border rounded p-3">
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-fg-subtle mb-1">{t('Dropout Date')}</label>
+                  <input type="date" value={exitDate} onChange={(e) => setExitDate(e.target.value)} required className="w-full px-2.5 py-1.5 text-xs rounded border border-border bg-surface" />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-fg-subtle mb-1">{t('Portal Login Allowance')}</label>
+                  <select value={loginPreset} onChange={(e) => setLoginPreset(e.target.value)} className="w-full px-2.5 py-1.5 text-xs rounded border border-border bg-surface">
+                    {LOGIN_PRESETS.map((p) => (<option key={p.value} value={p.value}>{p.label}</option>))}
+                  </select>
+                </div>
+                {loginPreset === 'custom_date' && (
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-fg-subtle mb-1">{t('Custom Expiry Date')}</label>
+                    <input type="date" value={customExpiryDate} onChange={(e) => setCustomExpiryDate(e.target.value)} className="w-full px-2.5 py-1.5 text-xs rounded border border-border bg-surface" />
+                  </div>
+                )}
+                <div className={loginPreset === 'custom_date' ? '' : 'md:col-span-2'}>
+                  <label className="block text-[10px] font-bold uppercase text-fg-subtle mb-1">{t('Dropout Reason')}</label>
+                  <input type="text" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Discontinued studies due to relocation" className="w-full px-2.5 py-1.5 text-xs rounded border border-border bg-surface" />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-fg-muted">
+                  {candidates.length} {t('students loaded')} — <span className="text-primary">{selectedIds.length} {t('selected')}</span>
+                </span>
+                <div className="flex items-center gap-2">
+                  <button type="button" onClick={() => setSelectedIds(candidates.map((c) => Number(c.id)))} className="px-2.5 py-1 text-[11px] font-semibold rounded border border-border cursor-pointer">
+                    {t('Select All')}
+                  </button>
+                  <button type="button" onClick={() => setSelectedIds([])} className="px-2.5 py-1 text-[11px] font-semibold rounded border border-border cursor-pointer">
+                    {t('Clear')}
+                  </button>
+                  <button type="submit" disabled={submitting || selectedIds.length === 0} className="px-3.5 py-1.5 text-xs font-semibold rounded bg-primary text-light hover:bg-primary-dark cursor-pointer disabled:opacity-50">
+                    {submitting ? t('Saving...') : `${t('Mark Dropped Out')} (${selectedIds.length})`}
+                  </button>
+                </div>
+              </div>
+
+              <div className="overflow-x-auto border border-border rounded max-h-96">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-bg-subtle bg-surface-hover text-[10px] uppercase font-semibold text-fg-subtle">
+                    <tr>
+                      <th className="px-3 py-2 w-8"></th>
+                      <th className="px-3 py-2">{t('Reg No')}</th>
+                      <th className="px-3 py-2">{t('Roll')}</th>
+                      <th className="px-3 py-2">{t('Student Name')}</th>
+                      <th className="px-3 py-2">{t('Cohort')}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {candidates.map((s: any) => {
+                      const checked = selectedIds.includes(Number(s.id));
+                      return (
+                        <tr
+                          key={s.id}
+                          onClick={() => {
+                            const id = Number(s.id);
+                            setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+                          }}
+                          className={`cursor-pointer hover:bg-bg-subtle hover:bg-surface-hover ${checked ? 'bg-primary/5' : ''}`}
+                        >
+                          <td className="px-3 py-2"><input type="checkbox" checked={checked} onChange={() => {}} /></td>
+                          <td className="px-3 py-2 font-mono">{s.registration_no}</td>
+                          <td className="px-3 py-2 font-mono">{s.roll_no || '—'}</td>
+                          <td className="px-3 py-2 font-medium text-fg">{s.name || '—'}</td>
+                          <td className="px-3 py-2 text-[11px] text-fg-subtle">
+                            {[s.department_name, s.class_name, s.session_name, s.semester_name].filter(Boolean).join(' • ') || '—'}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </form>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

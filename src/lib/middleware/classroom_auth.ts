@@ -1,6 +1,6 @@
 import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from './websiteResolver';
-import { verifyStaffModuleAccess } from './staff';
+import { verifyAdminModuleAccess } from './admin';
 import { getTeacherSession } from './teacher';
 import { getStudentSession } from './student';
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
@@ -41,8 +41,8 @@ const CLASSROOM_JOINED_SELECT = `
   LEFT JOIN website_sections wsec ON wsec.id = COALESCE(c.section_id, was.section_id)
 `;
 
-export async function verifyStaffClassroomAccess(request: any, context?: any, action: string = 'view') {
-  return verifyStaffModuleAccess(request, context, CLASSROOM_SECTION_MODULES, action);
+export async function verifyAdminClassroomAccess(request: any, context?: any, action: string = 'view') {
+  return verifyAdminModuleAccess(request, context, CLASSROOM_SECTION_MODULES, action);
 }
 
 export async function verifyTeacherClassroomAccess(

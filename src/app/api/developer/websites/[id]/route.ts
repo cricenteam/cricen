@@ -41,7 +41,7 @@ async function fetchFullWebsite(websiteId: any) {
             p.discount_percentage,
             p.max_students,
             p.max_teachers,
-            p.max_staff,
+            p.max_admins,
             p.max_storage_mb,
             1 AS max_websites,
             p.features AS package_features,
@@ -94,7 +94,7 @@ export async function GET(request: any, { params }: any) {
                 bdt_per_month, usd_per_month, eur_per_month, gbp_per_month, aud_per_month, cad_per_month,
                 COALESCE(usd_per_month, 0) AS monthly_price_usd, (COALESCE(usd_per_month, 0) * 12) AS yearly_price_usd,
                 COALESCE(bdt_per_month, 0) AS monthly_price_bdt, (COALESCE(bdt_per_month, 0) * 12) AS yearly_price_bdt,
-                max_students, max_teachers, max_staff, max_storage_mb, 1 AS max_websites,
+                max_students, max_teachers, max_admins, max_storage_mb, 1 AS max_websites,
                 features, is_active
          FROM packages
          WHERE is_active = TRUE
@@ -172,7 +172,7 @@ export async function GET(request: any, { params }: any) {
                 yearly_price_bdt: Number(website.bdt_per_month || 0) * 12,
                 max_students: website.max_students,
                 max_teachers: website.max_teachers,
-                max_staff: website.max_staff,
+                max_admins: website.max_admins,
                 max_storage_mb: website.max_storage_mb,
                 max_websites: website.max_websites,
                 features: website.package_features,

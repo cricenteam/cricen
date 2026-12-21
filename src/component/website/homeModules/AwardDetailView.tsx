@@ -38,7 +38,7 @@ const AwardDetailPage = ({ params: paramsPromise }: any) => {
                     setRelatedAwards(related);
                 }
                 else {
-                    const listRes = await fetch(getApiEndpoint('awards'));
+                    const listRes = await fetch(getApiEndpoint('home/awards'));
                     if (listRes.ok) {
                         const listData = await listRes.json();
                         const allAwards = listData.payload?.awards ||

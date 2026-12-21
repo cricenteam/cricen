@@ -2,15 +2,15 @@ import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import {
   getResidenceActionPermissions,
-  resolveResidenceStaffActorId,
-  verifyResidenceStaffAccess,
+  resolveResidenceAdminActorId,
+  verifyResidenceAdminAccess,
 } from 'src/lib/middleware/residence-auth';
 import { getEnabledAcademicDimensions, getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
 import { fetchResidenceApplicationsCache, invalidateResidenceCache } from 'src/lib/redis/redisClient';
 
 export async function GET(request: any, context: any) {
   try {
-    const auth = await verifyResidenceStaffAccess(request, context, 'view');
+    const auth = await verifyResidenceAdminAccess(request, context, 'view');
     if (auth.error) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
     }
@@ -118,7 +118,7 @@ export async function GET(request: any, context: any) {
 
 export async function PUT(request: any, context: any) {
   try {
-    const auth = await verifyResidenceStaffAccess(request, context, 'update');
+    const auth = await verifyResidenceAdminAccess(request, context, 'update');
     if (auth.error) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
     }
@@ -154,17 +154,17 @@ export async function PUT(request: any, context: any) {
       }, { status: 409 });
     }
 
-    const staffId = resolveResidenceStaffActorId(auth);
+    const adminId = resolveResidenceAdminActorId(auth);
     const updateRes = await queryDb(
       `UPDATE website_hall_applications
        SET status = $1,
            admin_remarks = COALESCE($2, admin_remarks),
-           reviewed_by_staff_id = COALESCE($3, reviewed_by_staff_id),
+           reviewed_by_admin_id = COALESCE($3, reviewed_by_admin_id),
            reviewed_at = CURRENT_TIMESTAMP,
            updated_at = CURRENT_TIMESTAMP
        WHERE website_id = $4 AND id = $5
        RETURNING *`,
-      [status, admin_remarks !== undefined ? admin_remarks?.trim() || null : null, staffId, website.id, id]
+      [status, admin_remarks !== undefined ? admin_remarks?.trim() || null : null, adminId, website.id, id]
     );
 
     await invalidateResidenceCache(website.id);
@@ -182,7 +182,7 @@ export async function PUT(request: any, context: any) {
 
 export async function DELETE(request: any, context: any) {
   try {
-    const auth = await verifyResidenceStaffAccess(request, context, 'delete');
+    const auth = await verifyResidenceAdminAccess(request, context, 'delete');
     if (auth.error) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
     }

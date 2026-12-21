@@ -116,25 +116,32 @@ export async function POST(request: any) {
         }
         const creatorRow = creatorRes.rows[0];
 
-        const pkgRes = await txQuery(`SELECT id FROM packages WHERE id = $1 LIMIT 1`, [packageId]);
+        const pkgRes = await txQuery(`SELECT * FROM packages WHERE id = $1 LIMIT 1`, [packageId]);
         if (pkgRes.rows.length === 0) {
           throw new Error(`Package #${packageId} not found.`);
         }
+        const pkgRow = pkgRes.rows[0];
 
         let purchaseId = data.purchase_id ? Number(data.purchase_id) : null;
         if (!purchaseId) {
           const purInsert = await txQuery(
             `INSERT INTO purchases (
-               creator_id, package_id, purchase_code, billing_cycle, currency,
+               creator_id, package_id, purchase_type, purchase_code, billing_cycle, currency,
                base_amount, discount_amount, tax_amount, total_amount, status, notes
              ) VALUES (
-               $1, $2, $3, $4, $5,
+               $1, $2, 'package', $3, $4, $5,
                $6, 0.00, 0.00, $6, 'pending', $7
              ) RETURNING id`,
             [creatorId, packageId, purchaseCode, billingCycle, currency, amount, manualNotes]
           );
           purchaseId = Number(purInsert.rows[0].id);
+          await txQuery(
+            `INSERT INTO purchase_items (purchase_id, item_type, package_id, quantity, unit_price, subtotal)
+             VALUES ($1, 'package', $2, 1, $3, $3)`,
+            [purchaseId, packageId, amount]
+          ).catch(() => {});
         }
+        void pkgRow;
 
         const payInsert = await txQuery(
           `INSERT INTO payments (

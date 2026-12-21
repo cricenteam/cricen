@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest, hasTenantModuleAllowance } from 'src/lib/middleware/websiteResolver';
 import { getCreatorSession } from 'src/lib/middleware/creator';
-import { getStaffSession, hasStaffModulePermission } from 'src/lib/middleware/staff';
+import { getAdminSession, hasAdminModulePermission } from 'src/lib/middleware/admin';
 import { getOfficerSession, hasOfficerModulePermission } from 'src/lib/middleware/officer';
 import { fetchEventsCache, invalidateEventsCache } from 'src/lib/redis/redisClient';
 
@@ -13,7 +13,7 @@ function parsePositiveInt(val: any): number | null {
     return Number.isInteger(n) && n > 0 ? n : null;
 }
 
-async function verifyStaffOrOfficerAccess(request: any, context: any, action: string = 'view') {
+async function verifyAdminOrOfficerAccess(request: any, context: any, action: string = 'view') {
     const website = await resolveWebsiteFromRequest(request, context);
     if (!website) {
         return { error: 'Educational institution portal not found.', status: 404 };
@@ -38,32 +38,32 @@ async function verifyStaffOrOfficerAccess(request: any, context: any, action: st
         };
     }
     try {
-        const staffSession = await getStaffSession(request);
-        if (staffSession) {
-            const staffWebsiteId =
-                staffSession?.website_id ||
-                staffSession?.websiteId ||
-                staffSession?.staff?.websiteId ||
-                staffSession?.staff?.website_id;
-            if (staffWebsiteId && String(staffWebsiteId) !== String(website.id)) {
+        const adminSession = await getAdminSession(request);
+        if (adminSession) {
+            const adminWebsiteId =
+                adminSession?.website_id ||
+                adminSession?.websiteId ||
+                adminSession?.admin?.websiteId ||
+                adminSession?.admin?.website_id;
+            if (adminWebsiteId && String(adminWebsiteId) !== String(website.id)) {
                 return { error: 'Forbidden: Cross-tenant access denied.', status: 403 };
             }
             const hasPerm =
-                hasStaffModulePermission(staffSession, 'events', action) ||
-                hasStaffModulePermission(staffSession, 'website-builder', action);
+                hasAdminModulePermission(adminSession, 'events', action) ||
+                hasAdminModulePermission(adminSession, 'website-builder', action);
             if (!hasPerm) {
                 return { error: `Forbidden: Insufficient privileges to ${action} event applicants.`, status: 403 };
             }
             return {
                 website,
-                userType: 'staff',
-                user: staffSession.staff || staffSession.user,
-                userId: staffSession.staff_id || staffSession.staffId || staffSession.staff?.id,
-                userName: staffSession.staff?.name || staffSession.user?.name || 'Staff Member',
+                userType: 'admin',
+                user: adminSession.admin || adminSession.user,
+                userId: adminSession.admin_id || adminSession.adminId || adminSession.admin?.id,
+                userName: adminSession.admin?.name || adminSession.user?.name || 'Admin Member',
             };
         }
     } catch (e: any) {
-        console.warn('Error checking staff session:', e?.message);
+        console.warn('Error checking admin session:', e?.message);
     }
     try {
         const officerSession = await getOfficerSession(request);
@@ -90,12 +90,12 @@ async function verifyStaffOrOfficerAccess(request: any, context: any, action: st
     } catch (e: any) {
         console.warn('Error checking officer session:', e?.message);
     }
-    return { error: 'Unauthorized: Staff or Officer login required.', status: 401 };
+    return { error: 'Unauthorized: Admin or Officer login required.', status: 401 };
 }
 
 export async function GET(request: any, context: any) {
     try {
-        const auth = await verifyStaffOrOfficerAccess(request, context, 'view');
+        const auth = await verifyAdminOrOfficerAccess(request, context, 'view');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -169,7 +169,7 @@ export async function GET(request: any, context: any) {
 
 export async function PUT(request: any, context: any) {
     try {
-        const auth = await verifyStaffOrOfficerAccess(request, context, 'edit');
+        const auth = await verifyAdminOrOfficerAccess(request, context, 'edit');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -208,7 +208,7 @@ export async function PUT(request: any, context: any) {
 
 export async function DELETE(request: any, context: any) {
     try {
-        const auth = await verifyStaffOrOfficerAccess(request, context, 'delete');
+        const auth = await verifyAdminOrOfficerAccess(request, context, 'delete');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }

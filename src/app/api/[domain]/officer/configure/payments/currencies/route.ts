@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { verifyStaffPaymentAccess, ensureWebsiteCurrencies } from 'src/lib/database/paymentGateways';
+import { verifyAdminPaymentAccess, ensureWebsiteCurrencies } from 'src/lib/database/paymentGateways';
 import { invalidateWebsiteCache } from 'src/lib/middleware/creator';
 export const dynamic = 'force-dynamic';
 export async function GET(request: any, context: any) {
     try {
-        const auth = await verifyStaffPaymentAccess(request, context, null, 'view');
+        const auth = await verifyAdminPaymentAccess(request, context, null, 'view');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -24,7 +24,7 @@ export async function GET(request: any, context: any) {
 }
 export async function POST(request: any, context: any) {
     try {
-        const auth = await verifyStaffPaymentAccess(request, context, null, 'edit');
+        const auth = await verifyAdminPaymentAccess(request, context, null, 'edit');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -80,7 +80,7 @@ export async function POST(request: any, context: any) {
 }
 export async function PUT(request: any, context: any) {
     try {
-        const auth = await verifyStaffPaymentAccess(request, context, null, 'edit');
+        const auth = await verifyAdminPaymentAccess(request, context, null, 'edit');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
@@ -126,7 +126,7 @@ export async function PUT(request: any, context: any) {
 }
 export async function DELETE(request: any, context: any) {
     try {
-        const auth = await verifyStaffPaymentAccess(request, context, null, 'edit');
+        const auth = await verifyAdminPaymentAccess(request, context, null, 'edit');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }

@@ -79,7 +79,7 @@ export default function CampusMaintenanceScreen() {
     setChecking(true);
     setStatusFeedback(null);
     try {
-      const res = await fetch(`${getApiEndpoint('website-settings')}?t=${Date.now()}`, {
+      const res = await fetch(`${getApiEndpoint('home/website-settings')}?t=${Date.now()}`, {
         cache: 'no-store',
       });
       if (res.ok) {
@@ -153,7 +153,7 @@ export default function CampusMaintenanceScreen() {
             style={{ backgroundColor: secondaryColor || undefined }}
           >
             <FiLock className="w-3.5 h-3.5" />
-            <span>{t("Staff Access")}</span>
+            <span>{t("Admin Access")}</span>
           </Link>
         </div>
       </nav>
@@ -195,7 +195,7 @@ export default function CampusMaintenanceScreen() {
                 href={tenantUrl('/auth/access')}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-primary hover:bg-primary-dark text-light font-bold text-xs sm:text-sm transition-all duration-200"
               >
-                <span>{t("Staff & Admin Portal")}</span>
+                <span>{t("Admin & Admin Portal")}</span>
                 <FiArrowRight className="w-4 h-4" />
               </Link>
 

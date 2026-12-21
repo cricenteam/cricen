@@ -4,7 +4,7 @@ import { hasTenantModuleAllowance, resolveWebsiteFromRequest } from 'src/lib/mid
 
 export const metadata: any = {
     title: 'Officer - Notices & Directives | Campus Portal',
-    description: 'View official institutional notices, administrative circulars, and staff directives.',
+    description: 'View official institutional notices, administrative circulars, and admin directives.',
 };
 
 export default async function OfficerNoticesLayout({ children, params }: any) {

@@ -51,7 +51,7 @@ export default function StudentLoginPage() {
     setLoading(true);
     setLockoutState({ isLocked: false, remainingSeconds: 0, message: '' });
     try {
-      const response = await authFetch(getApiEndpoint, 'auth/student/login', {
+      const response = await authFetch(getApiEndpoint, 'student/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

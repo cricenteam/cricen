@@ -26,7 +26,7 @@ interface NotificationsPageViewProps {
   subtitle: string;
   apiUrl: string | null;
   room: string | null;
-  socketEvent: 'developer:notification' | 'creator:notification' | 'staff:notification';
+  socketEvent: 'developer:notification' | 'creator:notification' | 'admin:notification';
   storageKey: string;
   categoryTabs: NotificationFilterTab[];
   resolveLink?: (rawLink?: string | null) => string | null;

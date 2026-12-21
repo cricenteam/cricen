@@ -402,7 +402,7 @@ export default function TenantTransactionsAndAccountsPage() {
                           </span>
                           <div className="mt-1 text-[11px] text-fg-subtle">
                             {tx.collected_by_name
-                              ? `Counter: ${tx.collected_by_name} (${tx.collected_by_type || 'staff'})`
+                              ? `Counter: ${tx.collected_by_name} (${tx.collected_by_type || 'admin'})`
                               : tx.merchant_account_name || 'Default Account'}
                           </div>
                         </td>
