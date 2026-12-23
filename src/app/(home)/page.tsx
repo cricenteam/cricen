@@ -1,4 +1,11 @@
+import type { Metadata } from 'next';
+import { SITE_NAME } from 'src/lib/database/secret';
 import About from 'src/component/marketing/home/pages/About';
+
+export const metadata: Metadata = {
+  title: `${SITE_NAME} — Build Your Institution Website & Campus Cloud`,
+  description: `Launch a branded institution portal with admissions, academics, online fees, and live Zoom classes on ${SITE_NAME}.`,
+};
 import Hero from 'src/component/marketing/home/pages/Hero';
 import LearnMore from 'src/component/marketing/home/pages/LearnMore';
 import Reviews from 'src/component/marketing/home/pages/Reviews';

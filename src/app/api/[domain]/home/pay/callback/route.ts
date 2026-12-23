@@ -86,7 +86,7 @@ async function handleCallback(request: any, context: any, isPost = false) {
         const redirectUrl = `/${domain}/courses/${result.courseSettlement.course.slug}?payment=success&enrollment=${encodeURIComponent(result.courseSettlement.enrollment?.enrollment_code || '')}`;
         return NextResponse.redirect(new URL(redirectUrl, request.url));
       }
-      const redirectUrl = `/${domain}/pay?tx=${tx.id}&status=success&amount=${encodeURIComponent(String(tx.gross_amount || tx.amount || 0))}&purpose=${encodeURIComponent(String(tx.purpose || ''))}`;
+      const redirectUrl = `/${domain}/pay?tx=${tx.id}&status=success&amount=${encodeURIComponent(String(tx.amount || 0))}&purpose=${encodeURIComponent(String(tx.purpose || ''))}`;
       return NextResponse.redirect(new URL(redirectUrl, request.url));
     }
 

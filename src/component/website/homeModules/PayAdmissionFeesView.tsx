@@ -57,8 +57,8 @@ export default function AdmissionFeesSearchPage() {
         setActiveInvoice(inv);
         setSelectedGatewayKey(firstGw ? `${firstGw.gateway_type || firstGw.code}::${firstGw.id || ''}` : '');
         setPayerName(data?.applicant?.applicant_name || '');
-        setPayerPhone(data?.applicant?.phone || '');
-        setPayerEmail(data?.applicant?.email || '');
+        setPayerPhone('');
+        setPayerEmail('');
         setCheckoutError('');
         setCheckoutOpen(true);
     };
@@ -81,8 +81,6 @@ export default function AdmissionFeesSearchPage() {
                 body: JSON.stringify({
                     purpose: 'admission_fees',
                     invoiceRef: activeInvoice.invoice_no || String(activeInvoice.id),
-                    amount: parseFloat(activeInvoice.net_due || activeInvoice.amount || 0),
-                    currency: activeInvoice.currency || 'BDT',
                     payerName: payerName.trim() || data?.applicant?.applicant_name || 'Applicant',
                     payerEmail: payerEmail.trim() || undefined,
                     payerPhone: payerPhone.trim() || undefined,

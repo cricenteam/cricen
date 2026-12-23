@@ -202,6 +202,50 @@ export async function GET(request: any, context: any) {
         catch (e: any) {
             console.warn('Error fetching today routine:', e.message);
         }
+        let upcomingEvents: any[] = [];
+        try {
+            const evRes = await queryDb(
+                `SELECT id, title, slug, location, event_date, end_date
+                 FROM website_events
+                 WHERE website_id = $1 AND is_active = TRUE AND event_date >= CURRENT_DATE - INTERVAL '1 day'
+                 ORDER BY event_date ASC
+                 LIMIT 8`,
+                [website.id]
+            );
+            upcomingEvents = evRes.rows || [];
+        } catch {}
+
+        const todayIso = new Date().toISOString().slice(0, 10);
+        const calendarEvents: any[] = [
+            ...(todayRoutine || []).map((r: any, idx: number) => ({
+                id: `routine-${r.id || idx}`,
+                title: r.subject_name || 'Class',
+                date: todayIso,
+                category: 'class',
+                badge: 'Routine',
+                timeLabel: r.start_time && r.end_time ? `${r.start_time} - ${r.end_time}` : null,
+                meta: [r.teacher_name, r.room_number].filter(Boolean).join(' • '),
+                href: '/student/routine',
+            })),
+            ...(upcomingExams || []).filter((ex: any) => ex.start_date).map((ex: any) => ({
+                id: `exam-${ex.id}`,
+                title: ex.name,
+                date: ex.start_date,
+                category: 'exam',
+                badge: ex.term || 'Exam',
+                href: '/student/exams',
+            })),
+            ...(upcomingEvents || []).filter((ev: any) => ev.event_date).map((ev: any) => ({
+                id: `event-${ev.id}`,
+                title: ev.title,
+                date: ev.event_date,
+                category: 'event',
+                badge: 'Event',
+                meta: ev.location || null,
+                href: '/student',
+            })),
+        ];
+
         const stats = {
             subjectsCount,
             attendanceRate,
@@ -219,12 +263,16 @@ export async function GET(request: any, context: any) {
             academicConfig,
             todayRoutine,
             upcomingExams,
+            upcomingEvents,
+            calendarEvents,
             payload: {
                 stats,
                 student,
                 academicConfig,
                 todayRoutine,
-                upcomingExams
+                upcomingExams,
+                upcomingEvents,
+                calendarEvents
             }
         });
     }

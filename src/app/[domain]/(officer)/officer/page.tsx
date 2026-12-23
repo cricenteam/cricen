@@ -2,21 +2,30 @@
 import React, { useContext, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import DashboardCalendar from 'src/component/website/dashboard/DashboardCalendar';
 import useTranslation from 'next-translate/useTranslation';
 export default function OfficerDashboardPage() {
   const { t } = useTranslation('common');
     const { website, tenantUrl, getApiEndpoint } = useContext<any>(TenantWebsiteContext);
     const [officer, setOfficer] = useState<any>(null);
     const [permissions, setPermissions] = useState<any>({});
+    const [calendarEvents, setCalendarEvents] = useState<any[]>([]);
     const [loading, setLoading] = useState<any>(true);
     useEffect(() => {
         async function fetchMe() {
             try {
-                const res = await fetch(getApiEndpoint('officer/me'));
-                if (res.ok) {
-                    const data = await res.json();
+                const [meRes, dashRes] = await Promise.all([
+                    fetch(getApiEndpoint('officer/me')),
+                    fetch(getApiEndpoint('officer/dashboard')).catch(() => null),
+                ]);
+                if (meRes.ok) {
+                    const data = await meRes.json();
                     setOfficer(data.officer || data.payload?.officer);
                     setPermissions(data.permissions || data.payload?.permissions || {});
+                }
+                if (dashRes && dashRes.ok) {
+                    const dData = await dashRes.json();
+                    setCalendarEvents(dData.calendarEvents || []);
                 }
             }
             catch (err: any) {
@@ -226,6 +235,12 @@ export default function OfficerDashboardPage() {
             })}
           </div>)}
       </div>
+
+      <DashboardCalendar
+        title={t("Officer Schedule & Operations Calendar")}
+        subtitle={t("Events, notices, exam schedules, and admission dates scoped to your assigned permissions")}
+        events={calendarEvents}
+      />
 
       <div className="bg-surface border border-border rounded p-5 space-y-3">
         <h2 className="text-sm font-semibold text-fg">

@@ -3,6 +3,7 @@ import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/websiteResolver';
 import { fetchAlumniCache } from 'src/lib/redis/redisClient';
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
+import { buildHomeListResponse, parseHomeFilters, sanitizeRowMediaUrls } from 'src/lib/themes/homeApiUtils';
 
 export async function GET(request: any, context: any) {
     try {
@@ -10,14 +11,21 @@ export async function GET(request: any, context: any) {
         if (!website) {
             return NextResponse.json({ success: false, error: 'Educational institution portal not found.' }, { status: 404 });
         }
+        const parsed = parseHomeFilters(request, {
+            defaultLimit: 50,
+            defaultSort: 'desc',
+            allowedOrderBy: { graduation_year: 'graduation_year', name: 'name', id: 'id' },
+            defaultOrderByKey: 'graduation_year',
+        });
+        if (!parsed.ok) {
+            return NextResponse.json({ success: false, error: parsed.error }, { status: 400 });
+        }
+        const filters = parsed.data;
         const { searchParams } = new URL(request.url);
-        const limitParam = searchParams.get('limit');
         const yearParam = searchParams.get('year')?.trim() || '';
-        const parsedLimit = limitParam ? parseInt(limitParam, 10) : NaN;
-        const clampedLimit = !isNaN(parsedLimit) && parsedLimit > 0 ? Math.min(100, parsedLimit) : 0;
         const academicConfig = await getWebsiteAcademicConfig(website);
 
-        const data = await fetchAlumniCache(website.id, `public:${yearParam}:${clampedLimit}`, async () => {
+        const data = await fetchAlumniCache(website.id, `public:${yearParam}:${filters.cacheKeySuffix}`, async () => {
             const gradConditions = [`e.website_id = $1`, `e.exit_type = 'graduated'`];
             const gradParams: any[] = [website.id];
             if (yearParam && yearParam !== 'all' && !isNaN(parseInt(yearParam, 10))) {
@@ -127,19 +135,40 @@ export async function GET(request: any, context: any) {
                     photo_url: r.photo_url || '',
                 }));
 
-            const combined = [...gradItems, ...manualItems];
-            const finalRows = clampedLimit > 0 ? combined.slice(0, clampedLimit) : combined;
-            return { alumni: finalRows, total: finalRows.length };
+            let combined = [...gradItems, ...manualItems].map((row: any) =>
+                sanitizeRowMediaUrls(row, ['photo_url'])
+            );
+            if (filters.id) {
+                combined = combined.filter((r: any) => String(r.student_id) === String(filters.id) || String(r.id) === String(filters.id));
+            }
+            if (filters.search) {
+                const q = filters.search.toLowerCase();
+                combined = combined.filter((r: any) =>
+                    String(r.name || '').toLowerCase().includes(q) ||
+                    String(r.department_name || '').toLowerCase().includes(q) ||
+                    String(r.class_name || '').toLowerCase().includes(q) ||
+                    String(r.current_profession || '').toLowerCase().includes(q)
+                );
+            }
+            if (filters.orderDir === 'ASC') {
+                combined.reverse();
+            }
+            const total = combined.length;
+            const finalRows = combined.slice(filters.offset, filters.offset + filters.limit);
+            return { alumni: finalRows, total };
         }, 120);
 
-        return NextResponse.json({
-            success: true,
-            alumni: data.alumni,
-            payload: { alumni: data.alumni, academicConfig },
-            academicConfig,
-            total: data.total,
-        });
+        const rows = Array.isArray(data.alumni) ? data.alumni : [];
+        const total = Number(data.total ?? rows.length);
+        return NextResponse.json(
+            buildHomeListResponse(rows, total, filters, {
+                alumni: rows,
+                payload: { alumni: rows, academicConfig },
+                academicConfig,
+                total,
+            })
+        );
     } catch (error: any) {
-        return NextResponse.json({ success: false, error: error.message || 'Server error' }, { status: 500 });
+        return NextResponse.json({ success: false, error: 'Failed to load alumni.' }, { status: 500 });
     }
 }

@@ -16,7 +16,6 @@ function sanitizeTxForCaller(tx: any, isAdminOrAdmin: boolean) {
     purpose: tx.purpose,
     invoice_ref: tx.invoice_ref,
     amount: tx.amount,
-    gross_amount: tx.gross_amount,
     currency: tx.currency,
     status: tx.status,
     validation_status: tx.validation_status,

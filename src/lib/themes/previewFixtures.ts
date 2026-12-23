@@ -388,6 +388,7 @@ export function buildPreviewInitialDataMap(puckData: any): Record<string, any> {
 
         if (blockType && props) {
             if (blockType === 'AdmissionCtaBlock') {
+                out['/api/preview/home/admission-status'] = DEMO_ADMISSION_STATUS;
                 out['/api/preview/home/public/admission-status'] = DEMO_ADMISSION_STATUS;
                 out['/api/preview/public/admission-status'] = DEMO_ADMISSION_STATUS;
             } else if (PREVIEW_BLOCK_DEFAULTS[blockType]) {

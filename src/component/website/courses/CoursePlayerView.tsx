@@ -113,6 +113,8 @@ export default function CoursePlayerView({
   const [videos, setVideos] = useState<any[]>([]);
   const [files, setFiles] = useState<any[]>([]);
   const [liveClasses, setLiveClasses] = useState<any[]>([]);
+  const [topics, setTopics] = useState<any[]>([]);
+  const [periods, setPeriods] = useState<any[]>([]);
   const [progress, setProgress] = useState<any[]>([]);
   const [selectedContentId, setSelectedContentId] = useState<number | null>(null);
   const [selectedPlaylistId, setSelectedPlaylistId] = useState<number | 'all'>('all');
@@ -131,6 +133,8 @@ export default function CoursePlayerView({
       setVideos(data.videos || []);
       setFiles(data.files || []);
       setLiveClasses(data.live_classes || []);
+      setTopics(data.topics || []);
+      setPeriods(data.periods || []);
       setProgress(data.progress || []);
       if (!selectedContentId && data.contents?.length > 0) {
         setSelectedContentId(data.contents[0].id);
@@ -508,6 +512,65 @@ export default function CoursePlayerView({
                   ))}
                 </div>
               )}
+            </div>
+          )}
+
+          {topics.length > 0 && (
+            <div className="bg-surface border border-border rounded-xl p-5 space-y-4">
+              <h3 className="text-sm font-bold text-fg">
+                {t("Course Topics, Mentors & Scheduled Live Periods")} ({topics.length})
+              </h3>
+              <div className="space-y-3">
+                {topics.map((tp: any) => (
+                  <div key={tp.id} className="p-3.5 rounded-lg border border-border bg-bg-subtle bg-surface space-y-2.5">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div>
+                        <p className="text-xs font-bold text-fg">{tp.title}</p>
+                        {tp.description && <p className="text-[11px] text-fg-muted mt-0.5">{tp.description}</p>}
+                      </div>
+                      {Array.isArray(tp.mentors) && tp.mentors.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5">
+                          {tp.mentors.map((m: any) => (
+                            <span
+                              key={m.id || m.teacher_id}
+                              className="px-2 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-[10px] font-semibold text-primary"
+                            >
+                              {m.teacher_name}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                    {Array.isArray(tp.periods) && tp.periods.length > 0 && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                        {tp.periods.map((p: any) => {
+                          const pJoin = sanitizeExternalUrl(p.zoom_join_url);
+                          return (
+                            <div key={p.id} className="p-2.5 rounded border border-border bg-surface flex items-center justify-between gap-2">
+                              <div className="min-w-0">
+                                <p className="text-xs font-semibold text-fg truncate">{p.title}</p>
+                                <p className="text-[10px] font-mono text-fg-subtle tabular-nums">
+                                  {p.start_time ? new Date(p.start_time).toLocaleString() : 'TBA'} • {p.status}
+                                </p>
+                              </div>
+                              {pJoin !== '#' && p.status !== 'ended' && p.status !== 'cancelled' && (
+                                <a
+                                  href={pJoin}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="px-2.5 py-1 rounded bg-secondary hover:bg-secondary-dark text-light text-[11px] font-semibold shrink-0"
+                                >
+                                  {t("Join Live")}
+                                </a>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
             </div>
           )}
         </section>

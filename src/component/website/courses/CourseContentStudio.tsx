@@ -24,7 +24,7 @@ export default function CourseContentStudio({
   const { t: __t } = useTranslation('common');
   const { getApiEndpoint, tenantUrl } = useContext<any>(TenantWebsiteContext);
 
-  const [tab, setTab] = useState<'contents' | 'videos' | 'files' | 'syllabus' | 'learners'>('contents');
+  const [tab, setTab] = useState<'contents' | 'topics' | 'videos' | 'files' | 'syllabus' | 'learners'>('contents');
   const [loadingCourses, setLoadingCourses] = useState(true);
   const [loadingBundle, setLoadingBundle] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -39,6 +39,25 @@ export default function CourseContentStudio({
   const [videos, setVideos] = useState<any[]>([]);
   const [files, setFiles] = useState<any[]>([]);
   const [enrollments, setEnrollments] = useState<any[]>([]);
+  const [topics, setTopics] = useState<any[]>([]);
+  const [periods, setPeriods] = useState<any[]>([]);
+  const [availableTeachers, setAvailableTeachers] = useState<any[]>([]);
+
+  const [topicForm, setTopicForm] = useState({
+    id: null as number | null,
+    title: '',
+    description: '',
+    sort_order: '1',
+    is_published: true,
+  });
+  const [mentorAssign, setMentorAssign] = useState({ topic_id: '', teacher_id: '' });
+  const [periodForm, setPeriodForm] = useState({
+    topic_id: '',
+    title: '',
+    start_time: new Date(Date.now() + 3600000).toISOString().slice(0, 16),
+    duration_minutes: '60',
+    password: '',
+  });
 
   const [syllabusText, setSyllabusText] = useState('');
   const [descriptionText, setDescriptionText] = useState('');
@@ -148,6 +167,9 @@ export default function CourseContentStudio({
       setVideos(data.videos || []);
       setFiles(data.files || []);
       setEnrollments(data.enrollments || []);
+      setTopics(data.topics || []);
+      setPeriods(data.periods || []);
+      setAvailableTeachers(data.available_teachers || []);
     } catch (err: any) {
       toast.error(err.message);
     } finally {
@@ -450,6 +472,7 @@ export default function CourseContentStudio({
           <div className="flex flex-wrap gap-2">
             {[
               { key: 'contents', label: `Lessons (${contents.length})` },
+              { key: 'topics', label: `Topics & Zoom (${topics.length})` },
               { key: 'videos', label: `Playlists & Videos (${videos.length})` },
               { key: 'files', label: `Files (${files.length})` },
               { key: 'syllabus', label: 'Syllabus & Info' },
@@ -1104,6 +1127,369 @@ export default function CourseContentStudio({
                     </div>
                   </div>
                 ))}
+              </div>
+            </div>
+          )}
+
+          {tab === 'topics' && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 text-xs">
+              <div className="lg:col-span-5 space-y-4">
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    if (!selectedCourseId || !topicForm.title.trim()) return;
+                    setSaving(true);
+                    try {
+                      const isEdit = Boolean(topicForm.id);
+                      const res = await fetch(getApiEndpoint(apiBasePath), {
+                        method: isEdit ? 'PUT' : 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                          action: 'save_topic',
+                          course_id: Number(selectedCourseId),
+                          ...topicForm,
+                          sort_order: Number(topicForm.sort_order || 0),
+                        }),
+                      });
+                      const data = await res.json();
+                      if (!res.ok) throw new Error(data.error || 'Failed to save topic');
+                      toast.success(isEdit ? 'Topic updated.' : 'Topic created.');
+                      setTopicForm({ id: null, title: '', description: '', sort_order: String(topics.length + 2), is_published: true });
+                      await loadStudio(selectedCourseId);
+                    } catch (err: any) {
+                      toast.error(err.message);
+                    } finally {
+                      setSaving(false);
+                    }
+                  }}
+                  className="bg-surface border border-border rounded-xl p-4 space-y-3"
+                >
+                  <h2 className="text-sm font-bold text-fg">
+                    {topicForm.id ? 'Edit Course Topic' : 'Add Course Topic'}
+                  </h2>
+                  <input
+                    type="text"
+                    placeholder="Topic Title *"
+                    value={topicForm.title}
+                    onChange={(e) => setTopicForm({ ...topicForm, title: e.target.value })}
+                    className={inputCls}
+                    required
+                  />
+                  <textarea
+                    rows={2}
+                    placeholder="Topic Description (optional)"
+                    value={topicForm.description}
+                    onChange={(e) => setTopicForm({ ...topicForm, description: e.target.value })}
+                    className={inputCls}
+                  />
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="number"
+                      min="0"
+                      value={topicForm.sort_order}
+                      onChange={(e) => setTopicForm({ ...topicForm, sort_order: e.target.value })}
+                      className={`${inputCls} w-24`}
+                    />
+                    <label className="flex items-center gap-1.5 text-fg-muted cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={topicForm.is_published}
+                        onChange={(e) => setTopicForm({ ...topicForm, is_published: e.target.checked })}
+                        className="accent-primary"
+                      />
+                      <span>Published</span>
+                    </label>
+                  </div>
+                  <div className="flex gap-2">
+                    <button type="submit" disabled={saving} className="flex-1 py-2 rounded-lg bg-primary hover:bg-primary-dark text-light font-semibold cursor-pointer disabled:opacity-50">
+                      {saving ? 'Saving...' : topicForm.id ? 'Update Topic' : 'Create Topic'}
+                    </button>
+                    {topicForm.id && (
+                      <button
+                        type="button"
+                        onClick={() => setTopicForm({ id: null, title: '', description: '', sort_order: String(topics.length + 1), is_published: true })}
+                        className="px-3 py-2 rounded-lg border border-border cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                    )}
+                  </div>
+                </form>
+
+                {apiBasePath === 'admin-panel/courses' && topics.length > 0 && availableTeachers.length > 0 && (
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      if (!mentorAssign.topic_id || !mentorAssign.teacher_id) return;
+                      setSaving(true);
+                      try {
+                        const res = await fetch(getApiEndpoint(apiBasePath), {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({
+                            action: 'assign_mentor',
+                            course_id: Number(selectedCourseId),
+                            topic_id: Number(mentorAssign.topic_id),
+                            teacher_id: Number(mentorAssign.teacher_id),
+                          }),
+                        });
+                        const data = await res.json();
+                        if (!res.ok) throw new Error(data.error || 'Failed to assign mentor');
+                        toast.success('Mentor assigned to topic.');
+                        await loadStudio(selectedCourseId);
+                      } catch (err: any) {
+                        toast.error(err.message);
+                      } finally {
+                        setSaving(false);
+                      }
+                    }}
+                    className="bg-surface border border-border rounded-xl p-4 space-y-3"
+                  >
+                    <h2 className="text-sm font-bold text-fg">Assign Topic Mentor</h2>
+                    <select
+                      value={mentorAssign.topic_id}
+                      onChange={(e) => setMentorAssign({ ...mentorAssign, topic_id: e.target.value })}
+                      className={inputCls}
+                      required
+                    >
+                      <option value="">Select Topic</option>
+                      {topics.map((tp) => (
+                        <option key={tp.id} value={String(tp.id)}>{tp.title}</option>
+                      ))}
+                    </select>
+                    <select
+                      value={mentorAssign.teacher_id}
+                      onChange={(e) => setMentorAssign({ ...mentorAssign, teacher_id: e.target.value })}
+                      className={inputCls}
+                      required
+                    >
+                      <option value="">Select Faculty / Mentor</option>
+                      {availableTeachers.map((tc) => (
+                        <option key={tc.id} value={String(tc.id)}>{tc.name}{tc.designation ? ` (${tc.designation})` : ''}</option>
+                      ))}
+                    </select>
+                    <button type="submit" disabled={saving} className="w-full py-2 rounded-lg bg-secondary hover:bg-secondary-dark text-light font-semibold cursor-pointer disabled:opacity-50">
+                      Assign Mentor
+                    </button>
+                  </form>
+                )}
+
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    if (!periodForm.title.trim() || !periodForm.start_time) return;
+                    setSaving(true);
+                    try {
+                      const res = await fetch(getApiEndpoint(apiBasePath), {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                          action: 'create_period',
+                          course_id: Number(selectedCourseId),
+                          topic_id: periodForm.topic_id ? Number(periodForm.topic_id) : null,
+                          title: periodForm.title,
+                          start_time: periodForm.start_time,
+                          duration_minutes: Number(periodForm.duration_minutes || 60),
+                          password: periodForm.password || undefined,
+                        }),
+                      });
+                      const data = await res.json();
+                      if (!res.ok) throw new Error(data.error || 'Failed to schedule Zoom live period');
+                      toast.success('Zoom live period created.');
+                      setPeriodForm((prev) => ({ ...prev, title: '', password: '' }));
+                      await loadStudio(selectedCourseId);
+                    } catch (err: any) {
+                      toast.error(err.message);
+                    } finally {
+                      setSaving(false);
+                    }
+                  }}
+                  className="bg-surface border border-border rounded-xl p-4 space-y-3"
+                >
+                  <h2 className="text-sm font-bold text-fg">Schedule Course Live Zoom Period</h2>
+                  <select
+                    value={periodForm.topic_id}
+                    onChange={(e) => setPeriodForm({ ...periodForm, topic_id: e.target.value })}
+                    className={inputCls}
+                  >
+                    <option value="">General Course Session (or select Topic)</option>
+                    {topics.map((tp) => (
+                      <option key={tp.id} value={String(tp.id)}>{tp.title}</option>
+                    ))}
+                  </select>
+                  <input
+                    type="text"
+                    placeholder="Live Period Title *"
+                    value={periodForm.title}
+                    onChange={(e) => setPeriodForm({ ...periodForm, title: e.target.value })}
+                    className={inputCls}
+                    required
+                  />
+                  <div className="grid grid-cols-2 gap-2">
+                    <input
+                      type="datetime-local"
+                      value={periodForm.start_time}
+                      onChange={(e) => setPeriodForm({ ...periodForm, start_time: e.target.value })}
+                      className={inputCls}
+                      required
+                    />
+                    <input
+                      type="number"
+                      min="15"
+                      max="480"
+                      placeholder="Minutes"
+                      value={periodForm.duration_minutes}
+                      onChange={(e) => setPeriodForm({ ...periodForm, duration_minutes: e.target.value })}
+                      className={inputCls}
+                    />
+                  </div>
+                  <button type="submit" disabled={saving} className="w-full py-2 rounded-lg bg-primary hover:bg-primary-dark text-light font-semibold cursor-pointer disabled:opacity-50">
+                    {saving ? 'Scheduling Zoom...' : 'Create Zoom Live Period'}
+                  </button>
+                </form>
+              </div>
+
+              <div className="lg:col-span-7 space-y-4">
+                <div className="bg-surface border border-border rounded-xl p-4 space-y-3">
+                  <h3 className="text-sm font-bold text-fg">Topics &amp; Mentors ({topics.length})</h3>
+                  {topics.length === 0 ? (
+                    <p className="text-fg-subtle py-4 text-center">No topics configured for this course yet.</p>
+                  ) : (
+                    <div className="space-y-2.5">
+                      {topics.map((tp) => (
+                        <div key={tp.id} className="p-3 rounded-lg border border-border space-y-2">
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <p className="font-semibold text-fg">{tp.title}</p>
+                              {tp.description && <p className="text-[11px] text-fg-muted">{tp.description}</p>}
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => setTopicForm({
+                                  id: tp.id,
+                                  title: tp.title || '',
+                                  description: tp.description || '',
+                                  sort_order: String(tp.sort_order ?? 0),
+                                  is_published: tp.is_published !== false,
+                                })}
+                                className="text-primary hover:underline cursor-pointer"
+                              >
+                                Edit
+                              </button>
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  const res = await fetch(getApiEndpoint(`${apiBasePath}?type=topic&id=${tp.id}&courseId=${selectedCourseId}`), { method: 'DELETE' });
+                                  if (res.ok) await loadStudio(selectedCourseId);
+                                }}
+                                className="text-secondary hover:underline cursor-pointer"
+                              >
+                                Delete
+                              </button>
+                            </div>
+                          </div>
+                          <div className="flex flex-wrap gap-1.5 items-center">
+                            <span className="text-[10px] uppercase tracking-wider text-fg-subtle">Mentors:</span>
+                            {(tp.mentors || []).length === 0 ? (
+                              <span className="text-[11px] text-fg-subtle italic">Unassigned</span>
+                            ) : (
+                              tp.mentors.map((m: any) => (
+                                <span key={m.id} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] font-semibold">
+                                  <span>{m.teacher_name}</span>
+                                  {apiBasePath === 'admin-panel/courses' && (
+                                    <button
+                                      type="button"
+                                      onClick={async () => {
+                                        const res = await fetch(getApiEndpoint(`${apiBasePath}?type=mentor&id=${m.id}&courseId=${selectedCourseId}`), { method: 'DELETE' });
+                                        if (res.ok) await loadStudio(selectedCourseId);
+                                      }}
+                                      className="hover:text-secondary cursor-pointer"
+                                      title="Remove Mentor"
+                                    >
+                                      ×
+                                    </button>
+                                  )}
+                                </span>
+                              ))
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="bg-surface border border-border rounded-xl p-4 space-y-3">
+                  <h3 className="text-sm font-bold text-fg">Scheduled Live Periods ({periods.length})</h3>
+                  {periods.length === 0 ? (
+                    <p className="text-fg-subtle py-4 text-center">No live Zoom periods scheduled yet.</p>
+                  ) : (
+                    <div className="space-y-2">
+                      {periods.map((p) => (
+                        <div key={p.id} className="p-3 rounded-lg border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                          <div className="space-y-0.5 min-w-0">
+                            <div className="flex items-center gap-2">
+                              <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${p.status === 'live' ? 'bg-secondary text-light' : 'bg-primary/10 text-primary'}`}>
+                                {p.status}
+                              </span>
+                              <span className="font-semibold text-fg truncate">{p.title}</span>
+                            </div>
+                            <p className="text-[11px] font-mono text-fg-subtle tabular-nums">
+                              {p.start_time ? new Date(p.start_time).toLocaleString() : 'TBA'}
+                              {p.topic_title ? ` • ${p.topic_title}` : ''}
+                            </p>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                            {p.status !== 'ended' && p.status !== 'cancelled' && p.zoom_start_url && (
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  window.open(p.zoom_start_url, '_blank', 'noopener,noreferrer');
+                                  await fetch(getApiEndpoint(apiBasePath), {
+                                    method: 'PUT',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ action: 'update_period_status', course_id: Number(selectedCourseId), id: p.id, status: 'live' }),
+                                  });
+                                  await loadStudio(selectedCourseId);
+                                }}
+                                className="px-2.5 py-1 rounded bg-primary text-light text-[11px] font-semibold cursor-pointer"
+                              >
+                                Start Host
+                              </button>
+                            )}
+                            {p.status === 'live' && (
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  await fetch(getApiEndpoint(apiBasePath), {
+                                    method: 'PUT',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ action: 'update_period_status', course_id: Number(selectedCourseId), id: p.id, status: 'ended' }),
+                                  });
+                                  await loadStudio(selectedCourseId);
+                                }}
+                                className="px-2.5 py-1 rounded bg-secondary text-light text-[11px] font-semibold cursor-pointer"
+                              >
+                                End Class
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                const res = await fetch(getApiEndpoint(`${apiBasePath}?type=period&id=${p.id}&courseId=${selectedCourseId}`), { method: 'DELETE' });
+                                if (res.ok) await loadStudio(selectedCourseId);
+                              }}
+                              className="px-2 py-1 rounded border border-border text-secondary hover:bg-surface-hover text-[11px] cursor-pointer"
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           )}

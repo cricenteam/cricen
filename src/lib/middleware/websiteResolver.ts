@@ -268,6 +268,27 @@ export async function extractWebsiteIdentifier(request: any, context?: any): Pro
     if (hostTenant) {
       return hostTenant;
     }
+
+    if (url?.pathname) {
+      const cleanPath = String(url.pathname).trim();
+      const apiMatch = cleanPath.match(/^\/api\/([^/]+)(?:\/|$)/i);
+      if (apiMatch && apiMatch[1]) {
+        const seg = decodeURIComponent(apiMatch[1]).toLowerCase();
+        const reservedApi = new Set(['_next', 'creator', 'developer', 'developers', 'home', 'payment', 'payments', 'marketing', 'auth', 'seed', 'health', 'favicon.ico']);
+        if (!reservedApi.has(seg)) {
+          return getWebsiteDomain(seg) || seg;
+        }
+      } else {
+        const parts = cleanPath.split('/').filter(Boolean);
+        if (parts.length > 0) {
+          const first = parts[0].toLowerCase();
+          const reservedUi = new Set(['creator', 'developer', 'developer-auth', 'developers', 'api', '_next', 'marketing', 'auth', 'admin', 'about', 'blogs', 'careers', 'contact', 'faqs', 'logo', 'packages', 'payment', 'policies', 'reviews', 'systems', 'themes', 'tutorials', 'updates', 'help', 'terms', 'privacy', 'login', 'register', 'admin-panel', 'staff-panel', 'student', 'teacher', 'officer', 'learner', 'applicant', 'student-verify', 'officer-panel', 'websites', 'website']);
+          if (!reservedUi.has(first)) {
+            return getWebsiteDomain(first) || first;
+          }
+        }
+      }
+    }
   }
 
   return null;

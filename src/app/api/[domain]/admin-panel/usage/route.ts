@@ -3,7 +3,7 @@ import { verifyAdminPaymentAccess } from 'src/lib/database/paymentGateways';
 import { getWebsiteMonthlyUsageAndLimits } from 'src/lib/database/usageLimiter';
 export async function GET(request: any, context: any) {
     try {
-        const auth = await verifyAdminPaymentAccess(request, context);
+        const auth = await verifyAdminPaymentAccess(request, context, 'settings', 'view');
         if (auth.error) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }

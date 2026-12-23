@@ -1,9 +1,40 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import pool from '@/lib/database/db';
 import { resolveWebsiteFromRequest } from '@/lib/middleware/creator';
 import { initiatePayment } from '@/lib/tenant-gateways/dispatcher';
+import { checkRateLimit } from '@/lib/redis/redisClient';
 
 export const dynamic = 'force-dynamic';
+
+const CreatePaymentBodySchema = z.object({
+  purpose: z.enum(['education_fees', 'exam_fees', 'admission_fees', 'residential_fees', 'other_fees', 'course_fees']).default('education_fees'),
+  invoiceRef: z.string().trim().min(1).max(160).nullable().optional(),
+  studentId: z.preprocess((v) => (v === null || v === undefined || v === '' ? null : Number(v)), z.number().int().positive().nullable().optional()),
+  payerName: z.string().trim().max(150).optional().default(''),
+  payerEmail: z.string().trim().max(180).optional().default(''),
+  payerPhone: z.string().trim().max(40).optional().default(''),
+  hostelId: z.preprocess((v) => (v === null || v === undefined || v === '' ? null : Number(v)), z.number().int().positive().nullable().optional()),
+  gateway: z.string().trim().max(60).nullable().optional(),
+  preferredGateway: z.string().trim().max(60).nullable().optional(),
+  gatewayAccountId: z.preprocess((v) => (v === null || v === undefined || v === '' ? null : Number(v)), z.number().int().positive().nullable().optional()),
+  callbackUrl: z.string().trim().max(500).nullable().optional(),
+  cancelUrl: z.string().trim().max(500).nullable().optional(),
+});
+
+function validateSameOriginCallbackUrl(rawUrl: string | null | undefined, origin: string, fallback: string): string | null {
+  if (!rawUrl) return fallback;
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return fallback;
+  if (/^\/[^/]/.test(trimmed)) return `${origin}${trimmed}`;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.origin === origin) return parsed.toString();
+    return null;
+  } catch {
+    return null;
+  }
+}
 
 async function resolveAuthoritativeDueAmount(
   websiteId: number | string,
@@ -200,9 +231,29 @@ export async function POST(request: any, context: any) {
       );
     }
 
-    const body = await request.json().catch(() => ({}));
+    const clientIp =
+      request.headers?.get?.('x-forwarded-for')?.split(',')[0]?.trim() ||
+      request.headers?.get?.('x-real-ip') ||
+      'unknown';
+
+    const rl = await checkRateLimit(`website:${website.id}:rl:pay-create:${clientIp}`, 25, 300);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { success: false, error: 'Too many payment initiation requests. Please wait a few minutes.' },
+        { status: 429 }
+      );
+    }
+
+    const rawBody = await request.json().catch(() => null);
+    const parsed = CreatePaymentBodySchema.safeParse(rawBody || {});
+    if (!parsed.success) {
+      return NextResponse.json(
+        { success: false, error: parsed.error.issues[0]?.message || 'Invalid payment request parameters.' },
+        { status: 400 }
+      );
+    }
     const {
-      purpose = 'education_fees',
+      purpose,
       invoiceRef = null,
       studentId = null,
       payerName = '',
@@ -214,7 +265,7 @@ export async function POST(request: any, context: any) {
       gatewayAccountId = null,
       callbackUrl = null,
       cancelUrl = null,
-    } = body;
+    } = parsed.data;
 
     const resolvedDue = await resolveAuthoritativeDueAmount(
       website.id,
@@ -241,10 +292,11 @@ export async function POST(request: any, context: any) {
       : {};
     const institutionDomain = resolvedParams?.domain || website.domain || website.slug;
     const defaultCallback = `${origin}/api/${institutionDomain}/home/pay/callback`;
-    const clientIp =
-      request.headers?.get?.('x-forwarded-for')?.split(',')[0]?.trim() ||
-      request.headers?.get?.('x-real-ip') ||
-      '';
+    const safeCallbackUrl = validateSameOriginCallbackUrl(callbackUrl, origin, defaultCallback);
+    const safeCancelUrl = validateSameOriginCallbackUrl(cancelUrl, origin, defaultCallback);
+    if (!safeCallbackUrl || !safeCancelUrl) {
+      return NextResponse.json({ success: false, error: 'Invalid callbackUrl or cancelUrl origin.' }, { status: 400 });
+    }
 
     const result = await initiatePayment({
       websiteId: website.id,
@@ -261,8 +313,9 @@ export async function POST(request: any, context: any) {
       preferredGateway: preferredGateway || gateway || null,
       gatewayAccountId: gatewayAccountId ? Number(gatewayAccountId) : null,
       isPublicCheckout: true,
-      callbackUrl: callbackUrl || defaultCallback,
-      cancelUrl: cancelUrl || defaultCallback,
+      applyTransactionFee: true,
+      callbackUrl: safeCallbackUrl,
+      cancelUrl: safeCancelUrl,
       clientIp,
     });
 

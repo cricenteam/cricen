@@ -1,7 +1,5 @@
 import { NextResponse } from 'next/server';
-import { resolveWebsiteFromRequest, getCreatorSession } from '@/lib/middleware/creator';
-import { getAdminSession } from '@/lib/middleware/admin';
-import { getOfficerSession } from '@/lib/middleware/officer';
+import { verifyAdminPaymentAccess } from '@/lib/database/paymentGateways';
 import { checkGatewayTransactionStatus } from '@/lib/tenant-gateways/dispatcher';
 
 export const dynamic = 'force-dynamic';
@@ -27,20 +25,11 @@ function sanitizeTxForCaller(tx: any, isAdminOrAdmin: boolean) {
 }
 
 async function handleCheck(request: any, context: any, bodyParams: Record<string, any> = {}) {
-  const website = await resolveWebsiteFromRequest(request, context);
-  if (!website) {
-    return NextResponse.json({ success: false, error: 'Institution not found.' }, { status: 404 });
+  const auth = await verifyAdminPaymentAccess(request, context, 'fees', 'view');
+  if (auth.error) {
+    return NextResponse.json({ success: false, error: auth.error }, { status: auth.status || 401 });
   }
-
-  const [admin, officer, creator] = await Promise.all([
-    getAdminSession(request).catch(() => null),
-    getOfficerSession(request).catch(() => null),
-    getCreatorSession(request).catch(() => null),
-  ]);
-  const isCreatorOwner = creator && (String(creator.id || creator.creator?.id) === String(website.creator_id) || creator.isDeveloper);
-  if (!officer && !admin && !isCreatorOwner) {
-    return NextResponse.json({ success: false, error: 'Unauthorized: Officer or Admin access required.' }, { status: 401 });
-  }
+  const website = auth.website;
   const isAdminOrAdmin = true;
 
   const { searchParams } = new URL(request.url);

@@ -51,10 +51,16 @@ const RESOURCE_ALIAS_MAP: Record<string, SupportedBatchResource> = {
     'home/awards': 'awards',
     clubs: 'clubs',
     'home/clubs': 'clubs',
+    'admission-status': 'admission-status',
+    'home/admission-status': 'admission-status',
     'public/admission-status': 'admission-status',
     'home/public/admission-status': 'admission-status',
+    'institution-heads': 'institution-head',
+    'home/institution-heads': 'institution-head',
     'institution-head': 'institution-head',
     'home/institution-head': 'institution-head',
+    'board-members': 'institution-board',
+    'home/board-members': 'institution-board',
     'institution-board': 'institution-board',
     'home/institution-board': 'institution-board',
     officers: 'officers',
@@ -102,7 +108,7 @@ function collectBatchSpecs(node: any, out: Map<string, BatchSpec>, depth = 0): v
 
     if (blockType && props) {
         if (blockType === 'AdmissionCtaBlock') {
-            const endpointKey = 'home/public/admission-status';
+            const endpointKey = 'home/admission-status';
             if (!out.has(endpointKey)) {
                 out.set(endpointKey, {
                     resource: 'admission-status',

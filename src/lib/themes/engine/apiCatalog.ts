@@ -155,13 +155,13 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         samplePayload: { data: [{ id: 1, name: 'Grade XI — Science', code: 'G11' }] },
     },
     {
-        api: 'home/classes/[id]',
+        api: 'home/classes/[slug]',
         label: 'Single Class Detail',
         category: 'Academics & Courses',
         single: true,
-        supportedFilters: ['id'],
+        supportedFilters: ['slug'],
         description: 'Class curriculum and assigned subjects.',
-        samplePayload: { id: 1, name: 'Grade XI — Science', code: 'G11' },
+        samplePayload: { id: 1, name: 'Grade XI — Science', code: 'G11', slug: 'grade-xi' },
     },
     {
         api: 'home/academic-subject',
@@ -205,11 +205,11 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         samplePayload: { data: [{ id: 1, title: 'Professor' }, { id: 2, title: 'Lecturer' }] },
     },
     {
-        api: 'home/educational-expenses',
-        label: 'Educational Fee Schedule',
+        api: 'home/academic-expenses',
+        label: 'Academic & Educational Expense Schedule',
         category: 'Academics & Courses',
-        supportedFilters: ['limit'],
-        description: 'Public tuition and fee schedule by class/department.',
+        supportedFilters: ['limit', 'offset', 'sort', 'search', 'department_id', 'class_id', 'semester_id', 'expense_type'],
+        description: 'Public tuition and academic expense schedule by department, class, session, and semester.',
         samplePayload: { data: [{ id: 1, title: 'Annual Tuition Fee', amount: 18000, currency: 'BDT' }] },
     },
     {
@@ -228,7 +228,7 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
 
     // Admissions
     {
-        api: 'home/public/admission-status',
+        api: 'home/admission-status',
         label: 'Admission Status & Open Circulars',
         category: 'Admissions',
         supportedFilters: ['limit', 'offset', 'sort', 'search'],
@@ -398,28 +398,20 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
         samplePayload: { data: [{ id: 1, name: 'Tasnim Kabir', department: 'CSE', batch: '2022' }] },
     },
     {
-        api: 'home/institutional',
-        label: 'Institutional Registry Summary',
+        api: 'home/institution-heads',
+        label: 'Institution Heads & Principal',
         category: 'Campus Life & Profile',
-        supportedFilters: [],
-        description: 'EIIN and official registration details.',
-        samplePayload: { data: [{ eiin: '108452', institution_type: 'College' }] },
+        supportedFilters: ['limit', 'offset', 'sort', 'search', 'history'],
+        description: 'Active Institution Head / Principal linked to faculty profile.',
+        samplePayload: { data: [{ id: 1, title: 'Principal', name: 'Prof. Dr. Tariqul Islam', designation: 'Professor' }] },
     },
     {
         api: 'home/gallery',
         label: 'Campus Photo Gallery',
         category: 'Campus Life & Profile',
-        supportedFilters: ['limit'],
+        supportedFilters: ['limit', 'offset', 'sort', 'search', 'category'],
         description: 'Photo gallery media.',
         samplePayload: { data: [{ id: 1, title: 'Annual Convocation Hall' }] },
-    },
-    {
-        api: 'home/gallery',
-        label: 'Home Photo Gallery',
-        category: 'Campus Life & Profile',
-        supportedFilters: ['limit'],
-        description: 'Home gallery endpoint alias.',
-        samplePayload: { data: [{ id: 1, title: 'Campus Library Wing' }] },
     },
     {
         api: 'home/faqs',

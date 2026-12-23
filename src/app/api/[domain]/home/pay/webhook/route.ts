@@ -91,6 +91,7 @@ export async function POST(request: any, context: any) {
       rawBody,
       headers: request.headers,
       request,
+      requireWebhookSignature: true,
     });
 
     if (!result.found) {

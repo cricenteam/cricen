@@ -1,11 +1,12 @@
 import { NextResponse } from 'next/server';
-import { queryDb } from 'src/lib/database/db';
+import pool from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
 import { verifyAdminPaymentAccess, resolveCashCounterAccount } from 'src/lib/database/paymentGateways';
 import { notifyAdminAllowed } from 'src/lib/notifications/service';
 import { invalidateAdmissionsCache } from 'src/lib/redis/redisClient';
 
 export async function POST(request: any, context: any) {
+    const client = await pool.connect();
     try {
         const website = await resolveWebsiteFromRequest(request, context);
         if (!website) {
@@ -38,7 +39,8 @@ export async function POST(request: any, context: any) {
             );
         }
 
-        const appRes = await queryDb(
+        await client.query('BEGIN');
+        const appRes = await client.query(
             `SELECT a.id, a.admission_id, a.application_no, a.applicant_name, a.email, a.phone, a.status,
                     c.title AS circular_title,
                     COALESCE(af.amount, 0) AS fee_amount,
@@ -48,15 +50,22 @@ export async function POST(request: any, context: any) {
              JOIN website_admissions c ON a.admission_id = c.id
              LEFT JOIN website_admission_fees af ON af.admission_id = c.id AND af.status = 'active'
              LEFT JOIN website_admission_fee_payments p ON p.applicant_id = a.id
-             WHERE a.id = $1 AND a.website_id = $2`,
+             WHERE a.id = $1 AND a.website_id = $2
+             FOR UPDATE OF a`,
             [appId, website.id]
         );
         if (appRes.rows.length === 0) {
+            await client.query('ROLLBACK');
             return NextResponse.json({ success: false, error: 'Applicant record not found.' }, { status: 404 });
         }
         const applicant = appRes.rows[0];
+        if (['paid', 'completed'].includes(String(applicant.payment_status || '').toLowerCase())) {
+            await client.query('ROLLBACK');
+            return NextResponse.json({ success: false, error: 'Admission fee has already been settled.' }, { status: 400 });
+        }
         const dueAmount = Number(applicant.fee_amount ?? 0);
         if (dueAmount <= 0) {
+            await client.query('ROLLBACK');
             return NextResponse.json({ success: false, error: 'This admission circular has no application fee.' }, { status: 400 });
         }
 
@@ -68,7 +77,7 @@ export async function POST(request: any, context: any) {
         const receiptNo = `RCPT-${Date.now().toString(36).toUpperCase()}`;
 
         if (applicant.payment_id) {
-            await queryDb(
+            await client.query(
                 `UPDATE website_admission_fee_payments
                  SET payment_status = 'paid',
                      paid_amount = $1,
@@ -88,7 +97,7 @@ export async function POST(request: any, context: any) {
                 [dueAmount, gw, feeCurrency, txnId, collector.type, collector.id, collector.name, channel, receiptNo, `Collected at counter by ${collector.name} (${collector.type})`, applicant.payment_id]
             );
         } else {
-            await queryDb(
+            await client.query(
                 `INSERT INTO website_admission_fee_payments (
                     website_id, applicant_id, admission_id, gateway_code, amount, paid_amount, currency,
                     transaction_id, payment_status, paid_date, invoice_no,
@@ -117,17 +126,17 @@ export async function POST(request: any, context: any) {
             );
         }
 
-        await queryDb(
+        await client.query(
             `UPDATE website_admission_applicants
              SET status = 'paid', updated_at = CURRENT_TIMESTAMP
              WHERE id = $1 AND website_id = $2`,
             [appId, website.id]
         );
 
-        const cashAcc = await resolveCashCounterAccount(null, website.id, 'admission_fees', body.gateway_account_id || null, feeCurrency);
+        const cashAcc = await resolveCashCounterAccount(client, website.id, 'admission_fees', body.gateway_account_id || null, feeCurrency);
         let cashBalAfter: number | null = null;
         if (cashAcc && dueAmount > 0) {
-            const updBal = await queryDb(
+            const updBal = await client.query(
                 `UPDATE website_payment_gateway_accounts
                  SET available_balance = COALESCE(available_balance, 0) + $1, updated_at = NOW()
                  WHERE id = $2 AND website_id = $3
@@ -137,7 +146,7 @@ export async function POST(request: any, context: any) {
             cashBalAfter = Number(updBal.rows[0]?.available_balance || 0);
         }
 
-        const txRow = await queryDb(
+        const txRow = await client.query(
             `INSERT INTO website_payment_transactions (
                 website_id, gateway_account_id, gateway_code, purpose, invoice_ref,
                 payer_name, payer_email, payer_phone, gross_amount, amount, merchant_net_amount, currency,
@@ -174,7 +183,7 @@ export async function POST(request: any, context: any) {
         );
 
         if (cashAcc && dueAmount > 0 && cashBalAfter !== null) {
-            await queryDb(
+            await client.query(
                 `INSERT INTO website_merchant_payout_ledger (
                     website_id, gateway_account_id, entry_type, category, amount, balance_after,
                     currency, reference_type, reference_id, description, created_by_type, created_by_id
@@ -192,6 +201,7 @@ export async function POST(request: any, context: any) {
                 ]
             );
         }
+        await client.query('COMMIT');
 
         await notifyAdminAllowed({
             websiteId: website.id,
@@ -217,7 +227,10 @@ export async function POST(request: any, context: any) {
             next_step: 'upload',
         });
     } catch (error: any) {
+        await client.query('ROLLBACK').catch(() => {});
         console.error('Error in admin admission counter pay route:', error);
         return NextResponse.json({ success: false, error: error.message || 'Settlement failed' }, { status: 500 });
+    } finally {
+        client.release();
     }
 }

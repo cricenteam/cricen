@@ -95,9 +95,14 @@ export function TenantWebsiteProvider({ children, initialWebsite = null, slug: p
     );
     useEffect(() => {
         const scopedThemeKey = activeSlug ? `tenant_theme_${activeSlug}` : 'tenant_theme';
+        const readCookie = (name: string) => {
+            const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const m = document.cookie.match(new RegExp(`(?:^|;\\s*)${escaped}=([^;]*)`));
+            return m ? decodeURIComponent(m[1]) : '';
+        };
         const timer = setTimeout(() => {
             try {
-                const storedTheme = localStorage.getItem(scopedThemeKey) || (!activeSlug ? localStorage.getItem('theme') : null);
+                const storedTheme = readCookie(scopedThemeKey) || readCookie('tenant_theme') || localStorage.getItem(scopedThemeKey) || (!activeSlug ? localStorage.getItem('theme') : null);
                 if (storedTheme === 'dark' ||
                     (!storedTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
                     setThemeState('dark');
@@ -114,11 +119,16 @@ export function TenantWebsiteProvider({ children, initialWebsite = null, slug: p
     }, [activeSlug]);
     useEffect(() => {
         const scopedKey = activeSlug ? `tenant_lang_${activeSlug}` : null;
+        const readCookie = (name: string) => {
+            const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const m = document.cookie.match(new RegExp(`(?:^|;\\s*)${escaped}=([^;]*)`));
+            return m ? decodeURIComponent(m[1]) : '';
+        };
         if (!userSelectedLangRef.current) {
             try {
                 const stored = scopedKey
-                    ? localStorage.getItem(scopedKey)
-                    : localStorage.getItem('tenant_lang');
+                    ? (readCookie(scopedKey) || readCookie('tenant_lang') || localStorage.getItem(scopedKey))
+                    : (readCookie('tenant_lang') || localStorage.getItem('tenant_lang'));
                 const resolved = normalizeLocale(stored || website?.default_language || initialWebsite?.default_language || 'en');
                 setLanguageState(resolved);
                 const meta = getLanguageMeta(resolved);
@@ -147,9 +157,10 @@ export function TenantWebsiteProvider({ children, initialWebsite = null, slug: p
         try {
             if (activeSlug) {
                 localStorage.setItem(`tenant_lang_${activeSlug}`, normalized);
-            } else {
-                localStorage.setItem('tenant_lang', normalized);
+                document.cookie = `tenant_lang_${activeSlug}=${encodeURIComponent(normalized)}; path=/; max-age=31536000; SameSite=Lax`;
             }
+            localStorage.setItem('tenant_lang', normalized);
+            document.cookie = `tenant_lang=${encodeURIComponent(normalized)}; path=/; max-age=31536000; SameSite=Lax`;
             const meta = getLanguageMeta(normalized);
             document.documentElement.lang = meta.code;
             document.documentElement.dir = meta.dir;
@@ -166,6 +177,8 @@ export function TenantWebsiteProvider({ children, initialWebsite = null, slug: p
         try {
             const scopedThemeKey = activeSlug ? `tenant_theme_${activeSlug}` : 'tenant_theme';
             localStorage.setItem(scopedThemeKey, nextVal);
+            document.cookie = `${scopedThemeKey}=${encodeURIComponent(nextVal)}; path=/; max-age=31536000; SameSite=Lax`;
+            document.cookie = `tenant_theme=${encodeURIComponent(nextVal)}; path=/; max-age=31536000; SameSite=Lax`;
             if (nextVal === 'dark') {
                 document.documentElement.classList.add('dark');
             }
@@ -181,6 +194,8 @@ export function TenantWebsiteProvider({ children, initialWebsite = null, slug: p
             try {
                 const scopedThemeKey = activeSlug ? `tenant_theme_${activeSlug}` : 'tenant_theme';
                 localStorage.setItem(scopedThemeKey, next);
+                document.cookie = `${scopedThemeKey}=${encodeURIComponent(next)}; path=/; max-age=31536000; SameSite=Lax`;
+                document.cookie = `tenant_theme=${encodeURIComponent(next)}; path=/; max-age=31536000; SameSite=Lax`;
                 if (next === 'dark') {
                     document.documentElement.classList.add('dark');
                 }

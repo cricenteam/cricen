@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { queryDb } from 'src/lib/database/db';
+import pool, { queryDb } from 'src/lib/database/db';
 import { verifyExamAccess } from 'src/lib/middleware/exam_auth';
 export async function GET(request: any, context: any) {
     try {
@@ -145,6 +145,7 @@ export async function POST(request: any, context: any) {
     }
 }
 export async function PUT(request: any, context: any) {
+    const client = await pool.connect();
     try {
         const auth = await verifyExamAccess(request, context, 'edit');
         if (!auth.allowed) {
@@ -155,8 +156,10 @@ export async function PUT(request: any, context: any) {
         if (!id) {
             return NextResponse.json({ success: false, error: 'Payment ID is required.' }, { status: 400 });
         }
-        const currRes = await queryDb(`SELECT * FROM website_exam_fee_payments WHERE id = $1 AND website_id = $2`, [id, auth.website.id]);
+        await client.query('BEGIN');
+        const currRes = await client.query(`SELECT * FROM website_exam_fee_payments WHERE id = $1 AND website_id = $2 FOR UPDATE`, [id, auth.website.id]);
         if (currRes.rows.length === 0) {
+            await client.query('ROLLBACK');
             return NextResponse.json({ success: false, error: 'Payment record not found.' }, { status: 404 });
         }
         const curr = currRes.rows[0];
@@ -174,7 +177,7 @@ export async function PUT(request: any, context: any) {
             newStatus = 'partially_paid';
         }
         const receivedBy = auth.actor?.name || curr.received_by || 'Admin Member';
-        const updateRes = await queryDb(`UPDATE website_exam_fee_payments
+        const updateRes = await client.query(`UPDATE website_exam_fee_payments
        SET paid_amount = $3,
            fine_amount = $4,
            payment_status = $5,
@@ -196,6 +199,7 @@ export async function PUT(request: any, context: any) {
             receivedBy,
             notes !== undefined ? notes?.trim() : null
         ]);
+        await client.query('COMMIT');
         return NextResponse.json({
             success: true,
             message: 'Payment updated successfully.',
@@ -203,8 +207,12 @@ export async function PUT(request: any, context: any) {
         });
     }
     catch (error: any) {
+        await client.query('ROLLBACK').catch(() => {});
         console.error('Error updating exam payment:', error);
         return NextResponse.json({ success: false, error: 'Failed to update payment record.' }, { status: 500 });
+    }
+    finally {
+        client.release();
     }
 }
 export async function DELETE(request: any, context: any) {

@@ -87,8 +87,8 @@ export default function CandidateAdmissionPaymentPage() {
         const firstGw = availableGateways[0];
         setSelectedGatewayKey(firstGw ? `${firstGw.gateway_type || firstGw.code}::${firstGw.id || ''}` : '');
         setPayerName(applicant?.applicant_name || '');
-        setPayerPhone(applicant?.phone || '');
-        setPayerEmail(applicant?.email || '');
+        setPayerPhone('');
+        setPayerEmail('');
         setCheckoutError('');
         setCheckoutOpen(true);
     };
@@ -110,8 +110,6 @@ export default function CandidateAdmissionPaymentPage() {
                 body: JSON.stringify({
                     purpose: 'admission_fees',
                     invoiceRef: invoice.invoice_no || String(invoice.id),
-                    amount: parseFloat(invoice.net_due || invoice.amount || 0),
-                    currency: invoice.currency || 'BDT',
                     payerName: payerName.trim() || applicant?.applicant_name || 'Applicant',
                     payerEmail: payerEmail.trim() || undefined,
                     payerPhone: payerPhone.trim() || undefined,

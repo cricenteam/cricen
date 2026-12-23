@@ -12,6 +12,12 @@ import {
   updateCourseContentItem,
   deleteCourseContentItem,
 } from '@/lib/courses/contentManager';
+import {
+  upsertCourseTopic,
+  createCoursePeriodWithZoom,
+  updateCoursePeriodStatus,
+  verifyTeacherCanManageCourseTopic,
+} from '@/lib/courses/topicsAndPeriods';
 
 async function authenticateCourseTeacher(request: any, context: any, courseId?: any, requireCourseId = false) {
   const website = await resolveWebsiteFromRequest(request, context);
@@ -37,8 +43,11 @@ async function authenticateCourseTeacher(request: any, context: any, courseId?: 
     if (!Number.isInteger(cid) || cid <= 0) {
       return { error: 'Invalid course ID.', status: 400 };
     }
-    const assigned = await isTeacherAssignedToCourse(website.id, teacher.id, cid);
-    if (!assigned) {
+    const [assignedCourse, assignedTopic] = await Promise.all([
+      isTeacherAssignedToCourse(website.id, teacher.id, cid),
+      verifyTeacherCanManageCourseTopic(website.id, teacher.id, cid),
+    ]);
+    if (!assignedCourse && !assignedTopic) {
       return { error: 'Forbidden: You are not assigned to this course.', status: 403 };
     }
     return { website, teacher, courseId: cid };
@@ -88,6 +97,10 @@ export async function GET(request: any, context: any) {
              SELECT 1 FROM website_course_instructors ci
              WHERE ci.course_id = c.id AND ci.website_id = c.website_id AND ci.teacher_id = $2
            )
+           OR EXISTS (
+             SELECT 1 FROM course_topic_mentor ctm
+             WHERE ctm.course_id = c.id AND ctm.website_id = c.website_id AND ctm.teacher_id = $2
+           )
          )
        ORDER BY c.created_at DESC`,
       [website.id, teacher.id]
@@ -128,9 +141,39 @@ export async function POST(request: any, context: any) {
     if (auth.error) {
       return NextResponse.json({ error: auth.error }, { status: auth.status || 401 });
     }
-    const { website, teacher } = auth as any;
+    const { website, teacher, courseId } = auth as any;
+    const action = body.action || 'create_content';
+
+    if (action === 'save_topic') {
+      const topic = await upsertCourseTopic(website.id, {
+        id: body.id ? Number(body.id) : null,
+        course_id: courseId,
+        title: body.title,
+        description: body.description,
+        sort_order: body.sort_order,
+        is_published: body.is_published,
+      });
+      await invalidateCoursesCache(website.id);
+      return NextResponse.json({ success: true, topic }, { status: 201 });
+    }
+
+    if (action === 'create_period') {
+      const period = await createCoursePeriodWithZoom(website.id, {
+        course_id: courseId,
+        topic_id: body.topic_id ? Number(body.topic_id) : null,
+        title: body.title,
+        start_time: body.start_time,
+        end_time: body.end_time,
+        duration_minutes: body.duration_minutes,
+        password: body.password,
+        teacher_id: teacher.id,
+      });
+      await invalidateCoursesCache(website.id);
+      return NextResponse.json({ success: true, period }, { status: 201 });
+    }
+
     const result = await handleCourseContentJson({
-      body: { ...body, action: body.action || 'create_content' },
+      body: { ...body, action },
       websiteId: website.id,
       teacherId: teacher.id,
     });
@@ -173,6 +216,35 @@ export async function PUT(request: any, context: any) {
       }
     }
 
+    if (action === 'save_topic') {
+      const topic = await upsertCourseTopic(website.id, {
+        id: body.id ? Number(body.id) : null,
+        course_id: Number(body.course_id),
+        title: body.title,
+        description: body.description,
+        sort_order: body.sort_order,
+        is_published: body.is_published,
+      });
+      await invalidateCoursesCache(website.id);
+      return NextResponse.json({ success: true, topic });
+    }
+
+    if (action === 'update_period_status') {
+      const pid = Number(body.id);
+      const status = String(body.status || '').toLowerCase() as any;
+      if (!Number.isInteger(pid) || !['scheduled', 'live', 'ended', 'cancelled'].includes(status)) {
+        return NextResponse.json({ error: 'Valid period ID and status required.' }, { status: 400 });
+      }
+      const period = await updateCoursePeriodStatus(website.id, {
+        id: pid,
+        status,
+        teacher_id: teacher.id,
+        isAdmin: false,
+      });
+      await invalidateCoursesCache(website.id);
+      return NextResponse.json({ success: true, period });
+    }
+
     if (action === 'update_content') {
       const updated = await updateCourseContentItem(website.id, body);
       if (!updated) {
@@ -203,6 +275,25 @@ export async function DELETE(request: any, context: any) {
     const { website, courseId } = auth as any;
     if (!Number.isInteger(id) || id <= 0) {
       return NextResponse.json({ error: 'Valid record ID is required.' }, { status: 400 });
+    }
+
+    if (type === 'topic') {
+      const del = await queryDb(
+        `DELETE FROM website_course_topics WHERE id = $1 AND course_id = $2 AND website_id = $3 RETURNING id`,
+        [id, courseId, website.id]
+      );
+      if (del.rows.length === 0) return NextResponse.json({ error: 'Course topic not found.' }, { status: 404 });
+      await invalidateCoursesCache(website.id);
+      return NextResponse.json({ success: true });
+    }
+    if (type === 'period') {
+      const del = await queryDb(
+        `DELETE FROM website_course_periods WHERE id = $1 AND course_id = $2 AND website_id = $3 RETURNING id`,
+        [id, courseId, website.id]
+      );
+      if (del.rows.length === 0) return NextResponse.json({ error: 'Live period not found.' }, { status: 404 });
+      await invalidateCoursesCache(website.id);
+      return NextResponse.json({ success: true });
     }
 
     const deleted = await deleteCourseContentItem(website.id, courseId, type, id);

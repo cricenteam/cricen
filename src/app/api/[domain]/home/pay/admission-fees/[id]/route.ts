@@ -1,13 +1,28 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { queryDb, pool } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
 import { fetchAssignedGatewaysForPurpose } from 'src/lib/database/paymentGateways';
+import { checkRateLimit } from 'src/lib/redis/redisClient';
+
 export const dynamic = 'force-dynamic';
+
+const AdmDetailPostSchema = z.object({
+    gateway_code: z.string().trim().min(1).max(60),
+    gateway_account_id: z.preprocess((v) => (v === null || v === undefined || v === '' ? null : Number(v)), z.number().int().positive().nullable().optional()),
+    payment_details: z.object({ phone: z.string().trim().max(40).optional() }).optional(),
+});
+
 export async function GET(request: any, context: any) {
     try {
         const website = await resolveWebsiteFromRequest(request, context);
         if (!website) {
             return NextResponse.json({ success: false, error: 'Institution not found.' }, { status: 404 });
+        }
+        const ip = String(request.headers?.get?.('x-forwarded-for') || request.headers?.get?.('x-real-ip') || 'unknown').split(',')[0].trim() || 'unknown';
+        const rl = await checkRateLimit(`website:${website.id}:rl:pay-adm-id:${ip}`, 30, 300);
+        if (!rl.allowed) {
+            return NextResponse.json({ success: false, error: 'Too many requests. Please wait a few minutes.' }, { status: 429 });
         }
         const { id } = await context.params;
         if (!id) {
@@ -130,11 +145,17 @@ export async function POST(request: any, context: any) {
             : {};
         const { id } = resolvedParams;
         const tenantDomain = resolvedParams?.domain || website.domain || website.slug;
-        const body = await request.json().catch(() => ({}));
-        const { gateway_code, gateway_account_id, payment_details = {} } = body;
-        if (!gateway_code) {
-            return NextResponse.json({ success: false, error: 'No gateway found. Contact the counter.' }, { status: 400 });
+        const ip = String(request.headers?.get?.('x-forwarded-for') || request.headers?.get?.('x-real-ip') || 'unknown').split(',')[0].trim() || 'unknown';
+        const rl = await checkRateLimit(`website:${website.id}:rl:pay-adm-id-post:${ip}`, 25, 300);
+        if (!rl.allowed) {
+            return NextResponse.json({ success: false, error: 'Too many payment attempts. Please wait a few minutes.' }, { status: 429 });
         }
+        const rawBody = await request.json().catch(() => null);
+        const parsed = AdmDetailPostSchema.safeParse(rawBody || {});
+        if (!parsed.success) {
+            return NextResponse.json({ success: false, error: parsed.error.issues[0]?.message || 'Invalid admission fee payment parameters.' }, { status: 400 });
+        }
+        const { gateway_code, gateway_account_id, payment_details = {} } = parsed.data;
         const gw = String(gateway_code).toLowerCase().trim();
         if (['cash', 'manual', 'offline', 'bank_deposit', 'cheque'].includes(gw)) {
             return NextResponse.json({
@@ -178,6 +199,8 @@ export async function POST(request: any, context: any) {
             payerPhone: payment_details.phone || app.phone,
             preferredGateway: gw,
             gatewayAccountId: gateway_account_id ? Number(gateway_account_id) : null,
+            isPublicCheckout: true,
+            applyTransactionFee: true,
             callbackUrl: `${origin}/api/${tenantDomain}/home/pay/callback`,
             cancelUrl: `${origin}/${tenantDomain}/pay?payment=cancelled`,
         });

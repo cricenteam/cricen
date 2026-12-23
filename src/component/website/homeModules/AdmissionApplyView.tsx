@@ -39,7 +39,7 @@ const ApplyFlowContent = () => {
         const loadCirculars = async () => {
             setLoading(true);
             try {
-                const endpoint = getApiEndpoint ? getApiEndpoint('home/admissions/apply') : '/api/home/admissions/apply';
+                const endpoint = getApiEndpoint ? getApiEndpoint('home/apply') : '/api/home/apply';
                 const res = await fetch(endpoint);
                 if (!res.ok)
                     throw new Error(`Server returned ${res.status}`);
@@ -125,7 +125,7 @@ const ApplyFlowContent = () => {
         setSubmittingForm(true);
         setServerValidationErrors([]);
         try {
-            const postEndpoint = getApiEndpoint ? getApiEndpoint('home/admissions/apply') : '/api/home/admissions/apply';
+            const postEndpoint = getApiEndpoint ? getApiEndpoint('home/apply') : '/api/home/apply';
             const res = await fetch(postEndpoint, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },

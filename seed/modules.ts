@@ -334,6 +334,7 @@ export function resolveControlMetadata(slug: string, panelType = 'admin'): Contr
 
   const customDescriptions: Record<string, string> = {
     'academic-subject': 'Map curriculum subjects across department, class, session, section, and semester dimensions',
+    'academic-expenses': 'Manage and publish academic & tuition expense schedules by department, class, section, session, and semester',
     'semesters': 'Administrative workstation for academic semesters and term cycles',
     'educational-expenses': 'Publish public tuition and academic fee schedules by department, class, section, session, and semester',
     'admission-applicants': 'Review and verify prospective student online admission applications',

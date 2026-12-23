@@ -53,6 +53,26 @@ export interface ZoomSettingsRecord {
 }
 
 export async function getRawZoomSettings(websiteId: number | string): Promise<ZoomSettingsRecord | null> {
+  const credRes = await queryDb(
+    `SELECT id, website_id, account_name, NULL::varchar AS account_email, account_id AS zoom_account_id,
+            client_id, client_secret_encrypted AS client_secret,
+            sdk_key, sdk_secret_encrypted AS sdk_secret, host_email AS default_host_email,
+            is_active, is_verified, last_verified_at
+     FROM website_zoom_credentials
+     WHERE website_id = $1
+     LIMIT 1`,
+    [websiteId]
+  ).catch(() => ({ rows: [] as any[] }));
+
+  if (credRes.rows.length > 0) {
+    const r = credRes.rows[0];
+    return {
+      ...r,
+      client_secret: decryptField(r.client_secret),
+      sdk_secret: r.sdk_secret ? decryptField(r.sdk_secret) : null,
+    } as ZoomSettingsRecord;
+  }
+
   const res = await queryDb(
     `SELECT id, website_id, account_name, account_email, zoom_account_id, client_id, client_secret,
             sdk_key, sdk_secret, default_host_email, is_active, is_verified, last_verified_at
@@ -123,6 +143,34 @@ export async function saveZoomSettings(
         : existing?.sdk_secret || ''
       : existing?.sdk_secret || '';
 
+  const encClientSecret = encryptField(resolvedClientSecret);
+  const encSdkSecret = resolvedSdkSecret ? encryptField(resolvedSdkSecret) : null;
+  const accountName = (input.account_name || 'Institutional Zoom').trim();
+  const zoomAccountId = input.zoom_account_id.trim();
+  const clientId = input.client_id.trim();
+  const sdkKey = input.sdk_key ? input.sdk_key.trim() : null;
+  const hostEmail = (input.default_host_email || input.account_email || '').trim().toLowerCase() || null;
+  const isActive = input.is_active !== false;
+
+  await queryDb(
+    `INSERT INTO website_zoom_credentials (
+       website_id, account_name, account_id, client_id, client_secret_encrypted,
+       host_email, sdk_key, sdk_secret_encrypted, is_active, is_verified, created_by_admin_id
+     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, FALSE, $10)
+     ON CONFLICT (website_id) DO UPDATE SET
+       account_name = EXCLUDED.account_name,
+       account_id = EXCLUDED.account_id,
+       client_id = EXCLUDED.client_id,
+       client_secret_encrypted = EXCLUDED.client_secret_encrypted,
+       host_email = EXCLUDED.host_email,
+       sdk_key = EXCLUDED.sdk_key,
+       sdk_secret_encrypted = EXCLUDED.sdk_secret_encrypted,
+       is_active = EXCLUDED.is_active,
+       is_verified = FALSE,
+       updated_at = CURRENT_TIMESTAMP`,
+    [websiteId, accountName, zoomAccountId, clientId, encClientSecret, hostEmail, sdkKey, encSdkSecret, isActive, input.admin_id || null]
+  ).catch(() => {});
+
   await queryDb(
     `INSERT INTO website_zoom_settings (
        website_id, account_name, account_email, zoom_account_id, client_id, client_secret,
@@ -142,18 +190,18 @@ export async function saveZoomSettings(
        updated_at = CURRENT_TIMESTAMP`,
     [
       websiteId,
-      (input.account_name || 'Institutional Zoom').trim(),
-      input.account_email ? input.account_email.trim().toLowerCase() : null,
-      input.zoom_account_id.trim(),
-      input.client_id.trim(),
-      encryptField(resolvedClientSecret),
-      input.sdk_key ? input.sdk_key.trim() : null,
-      resolvedSdkSecret ? encryptField(resolvedSdkSecret) : null,
-      input.default_host_email ? input.default_host_email.trim().toLowerCase() : null,
-      input.is_active !== false,
+      accountName,
+      input.account_email ? input.account_email.trim().toLowerCase() : hostEmail,
+      zoomAccountId,
+      clientId,
+      encClientSecret,
+      sdkKey,
+      encSdkSecret,
+      hostEmail,
+      isActive,
       input.admin_id || null,
     ]
-  );
+  ).catch(() => {});
 
   return getMaskedZoomSettings(websiteId);
 }
@@ -194,12 +242,20 @@ export async function verifyZoomConnection(websiteId: number | string) {
     throw new Error(userData?.message || `Zoom host verification failed (${userRes.status})`);
   }
 
-  await queryDb(
-    `UPDATE website_zoom_settings
-     SET is_verified = TRUE, last_verified_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
-     WHERE website_id = $1`,
-    [websiteId]
-  );
+  await Promise.all([
+    queryDb(
+      `UPDATE website_zoom_credentials
+       SET is_verified = TRUE, last_verified_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
+       WHERE website_id = $1`,
+      [websiteId]
+    ).catch(() => {}),
+    queryDb(
+      `UPDATE website_zoom_settings
+       SET is_verified = TRUE, last_verified_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
+       WHERE website_id = $1`,
+      [websiteId]
+    ).catch(() => {}),
+  ]);
 
   return {
     verified: true,
@@ -276,4 +332,30 @@ export async function createZoomMeetingForInstitution(
     startUrl: String(data.start_url || data.join_url),
     password: String(data.password || params.password || ''),
   };
+}
+
+export async function endZoomMeetingForInstitution(
+  websiteId: number | string,
+  zoomMeetingId: string | null | undefined
+): Promise<boolean> {
+  if (!zoomMeetingId) return false;
+  try {
+    const settings = await getRawZoomSettings(websiteId);
+    if (!settings || !settings.is_active) return false;
+    const accessToken = await fetchZoomAccessToken(settings);
+    const res = await fetch(
+      `https://api.zoom.us/v2/meetings/${encodeURIComponent(String(zoomMeetingId).trim())}/status`,
+      {
+        method: 'PUT',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ action: 'end' }),
+      }
+    );
+    return res.ok;
+  } catch {
+    return false;
+  }
 }

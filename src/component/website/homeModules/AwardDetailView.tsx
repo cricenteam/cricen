@@ -25,7 +25,7 @@ const AwardDetailPage = ({ params: paramsPromise }: any) => {
                 return;
             try {
                 setLoading(true);
-                const endpoint = `awards/${encodeURIComponent(slug)}`;
+                const endpoint = `home/awards/${encodeURIComponent(slug)}`;
                 const res = await fetch(getApiEndpoint(endpoint));
                 if (res.ok) {
                     const data = await res.json();

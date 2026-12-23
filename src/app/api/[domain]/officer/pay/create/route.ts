@@ -1,11 +1,21 @@
 import { NextResponse } from 'next/server';
 import pool from '@/lib/database/db';
-import { resolveWebsiteFromRequest, getCreatorSession } from '@/lib/middleware/creator';
-import { getAdminSession } from '@/lib/middleware/admin';
-import { getOfficerSession } from '@/lib/middleware/officer';
+import { resolveWebsiteFromRequest } from '@/lib/middleware/creator';
+import { verifyAdminPaymentAccess } from '@/lib/database/paymentGateways';
 import { initiatePayment } from '@/lib/tenant-gateways/dispatcher';
 
 export const dynamic = 'force-dynamic';
+
+function isSafeRedirectUrl(candidate: any, origin: string): boolean {
+  if (!candidate || typeof candidate !== 'string') return false;
+  const clean = candidate.trim();
+  if (clean.startsWith('/') && !clean.startsWith('//')) return true;
+  try {
+    return new URL(clean).origin === origin;
+  } catch {
+    return false;
+  }
+}
 
 async function resolveAuthoritativeDueAmount(
   websiteId: number | string,
@@ -186,19 +196,11 @@ async function resolveAuthoritativeDueAmount(
 
 export async function POST(request: any, context: any) {
   try {
-    const website = await resolveWebsiteFromRequest(request, context);
-    if (!website) {
-      return NextResponse.json({ success: false, error: 'Institution not found.' }, { status: 404 });
+    const auth = await verifyAdminPaymentAccess(request, context, 'fees', 'create');
+    if (auth.error) {
+      return NextResponse.json({ success: false, error: auth.error }, { status: auth.status || 401 });
     }
-    const [officerSession, adminSession, creatorSession] = await Promise.all([
-      getOfficerSession(request).catch(() => null),
-      getAdminSession(request).catch(() => null),
-      getCreatorSession(request).catch(() => null),
-    ]);
-    const isCreatorOwner = creatorSession && (String(creatorSession.id || creatorSession.creator?.id) === String(website.creator_id) || creatorSession.isDeveloper);
-    if (!officerSession && !adminSession && !isCreatorOwner) {
-      return NextResponse.json({ success: false, error: 'Unauthorized: Officer or Admin access required.' }, { status: 401 });
-    }
+    const website = auth.website;
     if (website.is_payment_gateway_allowed === false) {
       return NextResponse.json(
         {
@@ -273,8 +275,8 @@ export async function POST(request: any, context: any) {
       gatewayAccountId: gatewayAccountId ? Number(gatewayAccountId) : null,
       isPublicCheckout: false,
       applyTransactionFee: false,
-      callbackUrl: callbackUrl || defaultCallback,
-      cancelUrl: cancelUrl || defaultCallback,
+      callbackUrl: isSafeRedirectUrl(callbackUrl, origin) ? callbackUrl : defaultCallback,
+      cancelUrl: isSafeRedirectUrl(cancelUrl, origin) ? cancelUrl : defaultCallback,
       clientIp,
     });
 

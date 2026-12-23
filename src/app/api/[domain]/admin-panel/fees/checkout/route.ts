@@ -53,11 +53,13 @@ export async function POST(request: any, context: any) {
             return NextResponse.json({ success: false, error: 'Invalid return_url origin.' }, { status: 400 });
         }
 
-        let authoritativeAmount = isPrivilegeActor ? parseFloat(amount) : 0;
+        let authoritativeAmount = isPrivilegeActor && amount !== undefined && amount !== null && amount !== ''
+            ? parseFloat(String(amount))
+            : 0;
         let authoritativeCurrency = String(currency || website.currency || 'BDT').toUpperCase().trim();
         const scopedStudentId = student ? student.id : (student_id || null);
 
-        if (!isPrivilegeActor) {
+        if (!isPrivilegeActor || (invoice_ref && (!Number.isFinite(authoritativeAmount) || authoritativeAmount <= 0))) {
             const ref = String(invoice_ref || '').trim();
             if (!ref) {
                 return NextResponse.json({ success: false, error: 'Invoice reference is required for checkout.' }, { status: 400 });

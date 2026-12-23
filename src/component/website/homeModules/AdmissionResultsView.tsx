@@ -61,7 +61,7 @@ function PublicResultsContent() {
     }, [getApiEndpoint, apiBase, selectedCircularId]);
     useEffect(() => {
         let isMounted = true;
-        const applyUrl = getApiEndpoint ? getApiEndpoint('home/admissions/apply') : `${apiBase}/home/admissions/apply`;
+        const applyUrl = getApiEndpoint ? getApiEndpoint('home/apply') : `${apiBase}/home/apply`;
         fetch(applyUrl)
             .then(async (res: any) => {
             if (!res.ok)

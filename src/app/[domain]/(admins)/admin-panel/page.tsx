@@ -4,6 +4,7 @@ import TenantLoader from 'src/component/tenant/TenantLoader';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import DashboardCalendar from 'src/component/website/dashboard/DashboardCalendar';
 import useTranslation from 'next-translate/useTranslation';
 const AdminHomePage = () => {
   const { t } = useTranslation('common');
@@ -11,6 +12,8 @@ const AdminHomePage = () => {
     const domain = params?.domain || '';
     const { getApiEndpoint } = useTenantWebsite();
     const [data, setData] = useState<any>(null);
+    const [calendarEvents, setCalendarEvents] = useState<any[]>([]);
+    const [instituteInfo, setInstituteInfo] = useState<any>(null);
     const [loading, setLoading] = useState<any>(true);
     useEffect(() => {
         let ignore = false;
@@ -27,6 +30,8 @@ const AdminHomePage = () => {
                     const stats = json.payload?.stats || json.paylod?.stats || json.stats;
                     if (stats)
                         setData(stats);
+                    setCalendarEvents(json.calendarEvents || stats?.calendarEvents || []);
+                    setInstituteInfo(json.instituteInfo || stats?.instituteInfo || null);
                 }
             }
             catch (err: any) {
@@ -245,12 +250,47 @@ const AdminHomePage = () => {
             <span className="text-[10px] text-fg-subtle">{t("Transactions")}</span>
           </Link>
 
-          <Link href="/admin-panel/settings" className="p-3 bg-surface border border-border hover:border-border-hover rounded flex flex-col items-center justify-center text-center gap-1 transition-colors group cursor-pointer">
-            <span className="text-xs font-medium text-fg-muted text-fg group-hover:text-fg">{t("Site Settings")}</span>
-            <span className="text-[10px] text-fg-subtle">{t("Configuration")}</span>
+          <Link href="/admin-panel/academic-expenses" className="p-3 bg-surface border border-border hover:border-border-hover rounded flex flex-col items-center justify-center text-center gap-1 transition-colors group cursor-pointer">
+            <span className="text-xs font-medium text-fg-muted text-fg group-hover:text-fg">{t("Academic Expenses")}</span>
+            <span className="text-[10px] text-fg-subtle">{t("Fee Schedules")}</span>
           </Link>
         </div>
       </div>
+
+      {instituteInfo && (
+        <div className="bg-surface border border-border rounded-lg p-4 space-y-3">
+          <div className="flex items-center justify-between border-b border-border pb-2.5">
+            <h3 className="text-sm font-semibold text-fg">{t("Institute Information Overview")}</h3>
+            <Link href="/admin-panel/settings" className="text-xs font-medium text-primary hover:underline">
+              {t("Update Settings")} →
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div className="p-2.5 rounded border border-border bg-surface-muted/40">
+              <span className="text-[10px] uppercase tracking-wider text-fg-subtle block">{t("Institution Name")}</span>
+              <span className="font-semibold text-fg mt-0.5 block truncate">{instituteInfo.name}</span>
+            </div>
+            <div className="p-2.5 rounded border border-border bg-surface-muted/40">
+              <span className="text-[10px] uppercase tracking-wider text-fg-subtle block">{t("Portal Type / EIIN")}</span>
+              <span className="font-semibold text-fg mt-0.5 block truncate">{instituteInfo.institution_type}{instituteInfo.eiin ? ` • ${instituteInfo.eiin}` : ''}</span>
+            </div>
+            <div className="p-2.5 rounded border border-border bg-surface-muted/40">
+              <span className="text-[10px] uppercase tracking-wider text-fg-subtle block">{t("Contact Desk")}</span>
+              <span className="font-medium text-fg-muted mt-0.5 block truncate">{instituteInfo.phone || instituteInfo.email || 'Not configured'}</span>
+            </div>
+            <div className="p-2.5 rounded border border-border bg-surface-muted/40">
+              <span className="text-[10px] uppercase tracking-wider text-fg-subtle block">{t("Currency & Domain")}</span>
+              <span className="font-mono font-medium text-fg-muted mt-0.5 block truncate">{instituteInfo.currency} • {instituteInfo.domain || '—'}</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <DashboardCalendar
+        title={t("Institution Operations Calendar")}
+        subtitle={t("Upcoming campus events, exam schedules, admission deadlines, and notices")}
+        events={calendarEvents}
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className="lg:col-span-7 bg-surface border border-border p-4 rounded flex flex-col gap-3">

@@ -4,11 +4,15 @@ import { FiUser, FiBookOpen, FiCalendar, FiDollarSign, FiClock, FiAward, FiActiv
 import Link from 'next/link';
 import useTranslation from 'next-translate/useTranslation';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import DashboardCalendar from 'src/component/website/dashboard/DashboardCalendar';
 const TeacherHomePage = () => {
   const { t: __t } = useTranslation('common');
     const { getApiEndpoint } = useTenantWebsite();
     const [profile, setProfile] = useState<any>(null);
     const [stats, setStats] = useState<any>(null);
+    const [nextClass, setNextClass] = useState<any>(null);
+    const [nextExam, setNextExam] = useState<any>(null);
+    const [calendarEvents, setCalendarEvents] = useState<any[]>([]);
     const [loading, setLoading] = useState<any>(true);
     useEffect(() => {
         const fetchDashboardData = async () => {
@@ -30,6 +34,9 @@ const TeacherHomePage = () => {
                     const s = statsData.payload?.stats || statsData.paylod?.stats || statsData.stats;
                     if (s)
                         setStats(s);
+                    setNextClass(statsData.nextClass || statsData.payload?.nextClass || null);
+                    setNextExam(statsData.nextExam || statsData.payload?.nextExam || null);
+                    setCalendarEvents(statsData.calendarEvents || statsData.payload?.calendarEvents || []);
                 }
             }
             catch (error: any) {
@@ -88,6 +95,58 @@ const TeacherHomePage = () => {
             </Link>);
         })}
       </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="magic-card p-4 space-y-2">
+          <div className="flex items-center justify-between border-b border-border pb-2">
+            <span className="text-xs font-semibold uppercase tracking-wider text-fg-subtle">{__t("Next Scheduled Class")}</span>
+            <Link href="/teacher/schedule" className="text-xs font-medium text-primary hover:underline">
+              {__t("View Timetable")}
+            </Link>
+          </div>
+          {nextClass ? (
+            <div className="space-y-1">
+              <p className="text-sm font-semibold text-fg">{nextClass.subject_name}</p>
+              <p className="text-xs text-fg-muted">
+                {[nextClass.class_name, nextClass.section_name, nextClass.room_number].filter(Boolean).join(' • ')}
+              </p>
+              <p className="text-xs font-mono text-primary tabular-nums">
+                {nextClass.day_name} • {nextClass.start_time} - {nextClass.end_time}
+              </p>
+            </div>
+          ) : (
+            <p className="text-xs text-fg-subtle py-2">{__t("No upcoming routine slot assigned today.")}</p>
+          )}
+        </div>
+
+        <div className="magic-card p-4 space-y-2">
+          <div className="flex items-center justify-between border-b border-border pb-2">
+            <span className="text-xs font-semibold uppercase tracking-wider text-fg-subtle">{__t("Upcoming Examination")}</span>
+            <Link href="/teacher/marks" className="text-xs font-medium text-primary hover:underline">
+              {__t("Marks Desk")}
+            </Link>
+          </div>
+          {nextExam ? (
+            <div className="space-y-1">
+              <p className="text-sm font-semibold text-fg">{nextExam.name}</p>
+              <p className="text-xs text-fg-muted">
+                {nextExam.term || 'Assessment'}{nextExam.class_name ? ` • ${nextExam.class_name}` : ''}
+              </p>
+              <p className="text-xs font-mono text-secondary tabular-nums">
+                {nextExam.start_date ? new Date(nextExam.start_date).toLocaleDateString('en-GB') : 'TBA'}
+              </p>
+            </div>
+          ) : (
+            <p className="text-xs text-fg-subtle py-2">{__t("No upcoming examination scheduled.")}</p>
+          )}
+        </div>
+      </div>
+
+      <DashboardCalendar
+        title={__t("Teacher Schedule & Live Class Calendar")}
+        subtitle={__t("Weekly routines, examination dates, and upcoming Zoom sessions")}
+        events={calendarEvents}
+      />
 
       <div className="magic-card p-4">
         <h2 className="text-xs font-semibold text-fg-subtle uppercase tracking-wider mb-3 flex items-center gap-1.5">

@@ -1,25 +1,15 @@
 import { NextResponse } from 'next/server';
-import { resolveWebsiteFromRequest, getCreatorSession } from '@/lib/middleware/creator';
-import { getAdminSession } from '@/lib/middleware/admin';
-import { getOfficerSession } from '@/lib/middleware/officer';
+import { verifyAdminPaymentAccess } from '@/lib/database/paymentGateways';
 import { verifyAndSettleTransaction } from '@/lib/tenant-gateways/dispatcher';
 
 export const dynamic = 'force-dynamic';
 
 async function handleVerify(request: any, context: any, rawBody: string | null = null) {
-  const website = await resolveWebsiteFromRequest(request, context);
-  if (!website) {
-    return NextResponse.json({ success: false, error: 'Institution not found.' }, { status: 404 });
+  const auth = await verifyAdminPaymentAccess(request, context, 'fees', 'edit');
+  if (auth.error) {
+    return NextResponse.json({ success: false, error: auth.error }, { status: auth.status || 401 });
   }
-
-  const [admin, creator] = await Promise.all([
-    getAdminSession(request).catch(() => null),
-    getCreatorSession(request).catch(() => null),
-  ]);
-  const isCreatorOwner = creator && (String(creator.id || creator.creator?.id) === String(website.creator_id) || creator.isDeveloper);
-  if (!admin && !isCreatorOwner) {
-    return NextResponse.json({ success: false, error: 'Unauthorized: Admin access required.' }, { status: 401 });
-  }
+  const website = auth.website;
 
   let body: Record<string, any> = {};
   if (rawBody) {

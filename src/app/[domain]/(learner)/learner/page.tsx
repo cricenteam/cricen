@@ -4,6 +4,7 @@ import React, { useEffect, useState, useContext } from 'react';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import DashboardCalendar from 'src/component/website/dashboard/DashboardCalendar';
 import useTranslation from 'next-translate/useTranslation';
 import { learnerFetch } from './api';
 
@@ -14,6 +15,7 @@ export default function LearnerDashboardPage() {
   const [enrollments, setEnrollments] = useState<any[]>([]);
   const [payments, setPayments] = useState<any[]>([]);
   const [liveClasses, setLiveClasses] = useState<any[]>([]);
+  const [calendarEvents, setCalendarEvents] = useState<any[]>([]);
 
   useEffect(() => {
     const loadData = async () => {
@@ -25,6 +27,7 @@ export default function LearnerDashboardPage() {
         setEnrollments(data.enrollments || []);
         setPayments(data.payments || []);
         setLiveClasses(data.live_classes || []);
+        setCalendarEvents(data.calendarEvents || []);
       } catch (err: any) {
         toast.error(err.message);
       } finally {
@@ -178,6 +181,12 @@ export default function LearnerDashboardPage() {
           })}
         </div>
       )}
+
+      <DashboardCalendar
+        title={t("Course & Live Class Calendar")}
+        subtitle={t("Scheduled Zoom live periods and learning sessions for enrolled courses")}
+        events={calendarEvents}
+      />
 
       {payments.length > 0 && (
         <div className="magic-card p-5 space-y-3">

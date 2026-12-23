@@ -573,17 +573,22 @@ export function validateTransactionIntegrity({
   rawBody = null,
   headers = null,
   credentials = {},
+  requireWebhookSignature = false,
 }: {
   txRow: any;
   verification: any;
   rawBody?: string | null;
   headers?: any;
   credentials?: any;
+  requireWebhookSignature?: boolean;
 }) {
-  // Check webhook cryptographic signatures if webhook headers are present
-  if (headers && rawBody && (txRow.gateway_code === 'stripe' || txRow.gateway_code === 'stripe_connect')) {
-    const sig = typeof headers.get === 'function' ? headers.get('stripe-signature') : headers['stripe-signature'];
-    if (sig && credentials.webhook_secret) {
+  // Check webhook cryptographic signatures if webhook headers are present or required
+  if ((txRow.gateway_code === 'stripe' || txRow.gateway_code === 'stripe_connect') && credentials.webhook_secret) {
+    const sig = headers ? (typeof headers.get === 'function' ? headers.get('stripe-signature') : headers['stripe-signature']) : null;
+    if (requireWebhookSignature && (!sig || !rawBody)) {
+      return { valid: false, validationStatus: 'failed', reason: 'Missing Stripe-Signature webhook header.' };
+    }
+    if (sig && rawBody) {
       const ok = stripeGateway.verifyWebhookSignature({
         rawBody,
         signatureHeader: sig,
@@ -595,9 +600,12 @@ export function validateTransactionIntegrity({
     }
   }
 
-  if (headers && rawBody && txRow.gateway_code === 'paddle') {
-    const sig = typeof headers.get === 'function' ? headers.get('paddle-signature') : headers['paddle-signature'];
-    if (sig && credentials.webhook_secret) {
+  if (txRow.gateway_code === 'paddle' && credentials.webhook_secret) {
+    const sig = headers ? (typeof headers.get === 'function' ? headers.get('paddle-signature') : headers['paddle-signature']) : null;
+    if (requireWebhookSignature && (!sig || !rawBody)) {
+      return { valid: false, validationStatus: 'failed', reason: 'Missing Paddle-Signature webhook header.' };
+    }
+    if (sig && rawBody) {
       const ok = paddleGateway.verifyWebhookSignature({
         rawBody,
         signatureHeader: sig,
@@ -871,6 +879,7 @@ export async function verifyAndSettleTransaction({
   rawBody = null,
   headers = null,
   request = null,
+  requireWebhookSignature = false,
 }: {
   websiteId?: any;
   txId?: any;
@@ -880,6 +889,7 @@ export async function verifyAndSettleTransaction({
   rawBody?: string | null;
   headers?: any;
   request?: any;
+  requireWebhookSignature?: boolean;
 }) {
   if (!websiteId) {
     return { found: false, success: false, error: 'Website ID is required to settle transaction.' };
@@ -926,9 +936,20 @@ export async function verifyAndSettleTransaction({
       }
     }
 
-    if (txRow.gateway_code === 'paypal' && headers && rawBody && plainCredentials.webhook_id) {
-      const ppSig = typeof headers.get === 'function' ? headers.get('paypal-transmission-sig') : headers['paypal-transmission-sig'];
-      if (ppSig) {
+    if (txRow.gateway_code === 'paypal' && plainCredentials.webhook_id) {
+      const ppSig = headers ? (typeof headers.get === 'function' ? headers.get('paypal-transmission-sig') : headers['paypal-transmission-sig']) : null;
+      if (requireWebhookSignature && (!ppSig || !rawBody)) {
+        await client.query(
+          `UPDATE website_payment_transactions
+           SET status = 'failed', validation_status = 'failed', validated_at = NOW(),
+               notes = 'Missing PayPal webhook transmission signature.', updated_at = NOW()
+           WHERE id = $1`,
+          [txRow.id]
+        );
+        await client.query('COMMIT');
+        return { found: true, success: false, validationStatus: 'failed', error: 'Missing PayPal webhook transmission signature.', transaction: txRow };
+      }
+      if (ppSig && rawBody) {
         const ppOk = await paypalGateway.verifyWebhookSignature({
           credentials: plainCredentials,
           environment,
@@ -969,6 +990,7 @@ export async function verifyAndSettleTransaction({
       rawBody,
       headers,
       credentials: plainCredentials,
+      requireWebhookSignature,
     });
 
     if (!validation.valid) {

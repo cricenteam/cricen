@@ -1,25 +1,9 @@
 import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { queryDb } from 'src/lib/database/db';
-import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
-import { getAdminSession } from 'src/lib/middleware/admin';
+import { verifyAdminModuleAccess } from 'src/lib/middleware/admin';
 async function verifyAdminAccess(request: any, context: any) {
-    const website = await resolveWebsiteFromRequest(request, context);
-    if (!website) {
-        return { error: 'Educational institution portal not found.', status: 404 };
-    }
-    const adminSession = await getAdminSession(request);
-    if (!adminSession) {
-        return { error: 'Unauthorized: Admin access required.', status: 401 };
-    }
-    const adminWebsiteId = adminSession?.website_id ||
-        adminSession?.websiteId ||
-        adminSession?.admin?.websiteId ||
-        adminSession?.admin?.website_id;
-    if (adminWebsiteId && String(adminWebsiteId) !== String(website.id)) {
-        return { error: 'Forbidden: Cross-tenant access denied.', status: 403 };
-    }
-    return { website, adminSession };
+    return verifyAdminModuleAccess(request, context, ['system', 'settings', 'security-audit'], 'view');
 }
 export async function GET(request: any, context: any) {
     try {

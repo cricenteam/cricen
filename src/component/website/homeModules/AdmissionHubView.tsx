@@ -16,7 +16,7 @@ export default function AdmissionPortalPage() {
     useEffect(() => {
         const fetchActiveCirculars = async () => {
             try {
-                const endpoint = getApiEndpoint ? getApiEndpoint('home/admissions/apply') : '/api/home/admissions/apply';
+                const endpoint = getApiEndpoint ? getApiEndpoint('home/apply') : '/api/home/apply';
                 const res = await fetch(endpoint);
                 if (!res.ok) {
                     throw new Error(`Server returned ${res.status}`);

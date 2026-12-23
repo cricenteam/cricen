@@ -96,7 +96,7 @@ export async function POST(request: any, context: any) {
     ]);
     const isPrivilegeActor = Boolean(admin || officer || creator);
 
-    const { account_credentials: _ignored, raw_request: _req, raw_response: _res, payer_email: _pe, payer_phone: _pp, payer_name: _pn, ...redactedTx } = txRow;
+    const { account_credentials: _ignored, raw_request: _req, raw_response: _res, payer_email: _pe, payer_phone: _pp, payer_name: _pn, gross_amount: _ga, gateway_processing_fee: _gf, platform_commission_amount: _pc, merchant_net_amount: _mn, ...redactedTx } = txRow;
     const { raw: _rawVer, ...safeVerification } = verification || {};
     return NextResponse.json({
       success: validation.valid,

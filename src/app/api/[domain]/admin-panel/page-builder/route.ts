@@ -1,26 +1,12 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
-import { getAdminSession } from 'src/lib/middleware/admin';
+import { verifyAdminModuleAccess } from 'src/lib/middleware/admin';
 import { invalidateWebsiteThemeAndPagesCache } from 'src/lib/redis/redisClient';
 
 async function verifyAdminAccess(request: any, context: any) {
-    const website = await resolveWebsiteFromRequest(request, context);
-    if (!website) {
-        return { error: 'Educational institution portal not found.', status: 404 };
-    }
-    const adminSession = await getAdminSession(request);
-    if (!adminSession) {
-        return { error: 'Unauthorized: Admin access required.', status: 401 };
-    }
-    const adminWebsiteId = adminSession?.website_id ||
-        adminSession?.websiteId ||
-        adminSession?.admin?.websiteId ||
-        adminSession?.admin?.website_id;
-    if (adminWebsiteId && String(adminWebsiteId) !== String(website.id)) {
-        return { error: 'Forbidden: Cross-tenant access denied.', status: 403 };
-    }
-    return { website, adminSession };
+    const method = String(request?.method || 'GET').toUpperCase();
+    const action = method === 'GET' ? 'view' : method === 'DELETE' ? 'delete' : 'edit';
+    return verifyAdminModuleAccess(request, context, ['page-builder', 'system', 'settings'], action);
 }
 function slugify(text: any) {
     return String(text || '')

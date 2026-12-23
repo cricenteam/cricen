@@ -12,7 +12,7 @@ export async function GET(request: any, context: any) {
 
     const { student, website, academicConfig } = auth;
 
-    const [classroomLiveRes, courseLiveRes] = await Promise.all([
+    const [classroomLiveRes, courseLiveRes, coursePeriodsRes] = await Promise.all([
       queryDb(
         `SELECT lc.id, lc.target_type, lc.classroom_id, lc.course_id, lc.title, lc.provider,
                 lc.meeting_id, lc.meeting_password, lc.join_url, lc.start_time, lc.duration_minutes, lc.status,
@@ -56,6 +56,28 @@ export async function GET(request: any, context: any) {
                   lc.start_time ASC NULLS LAST`,
         [website.id, student.id]
       ),
+      queryDb(
+        `SELECT DISTINCT ('period-' || cp.id::text) AS id, 'course' AS target_type, NULL::bigint AS classroom_id,
+                cp.course_id, cp.topic_id, cp.title, 'zoom' AS provider,
+                cp.zoom_meeting_id AS meeting_id, cp.zoom_join_url AS join_url,
+                cp.start_time, cp.end_time, cp.status,
+                c.title AS course_title, c.slug AS course_slug,
+                ws.name AS subject_name, ws.code AS subject_code,
+                t.name AS teacher_name
+         FROM website_course_periods cp
+         JOIN website_courses c ON c.id = cp.course_id AND c.website_id = cp.website_id
+         JOIN website_course_enrollments e ON e.course_id = c.id AND e.website_id = cp.website_id
+         LEFT JOIN website_course_learners l ON l.id = e.learner_id
+         LEFT JOIN website_subjects ws ON ws.id = c.subject_id
+         LEFT JOIN website_teachers t ON t.id = cp.created_by_teacher_id
+         WHERE cp.website_id = $1
+           AND e.status IN ('active', 'completed')
+           AND (e.student_id = $2 OR l.student_id = $2)
+           AND cp.status IN ('scheduled', 'live', 'ended')
+         ORDER BY CASE WHEN cp.status = 'live' THEN 0 WHEN cp.status = 'scheduled' THEN 1 ELSE 2 END,
+                  cp.start_time ASC NULLS LAST`,
+        [website.id, student.id]
+      ).catch(() => ({ rows: [] as any[] })),
     ]);
 
     const matchedClassroomLive = (classroomLiveRes.rows || []).filter((row: any) =>
@@ -72,11 +94,12 @@ export async function GET(request: any, context: any) {
       )
     );
 
-    const seen = new Set<number>();
+    const seen = new Set<string>();
     const combined: any[] = [];
-    for (const item of [...matchedClassroomLive, ...(courseLiveRes.rows || [])]) {
-      if (!seen.has(Number(item.id))) {
-        seen.add(Number(item.id));
+    for (const item of [...matchedClassroomLive, ...(courseLiveRes.rows || []), ...(coursePeriodsRes.rows || [])]) {
+      const k = String(item.id);
+      if (!seen.has(k)) {
+        seen.add(k);
         combined.push(item);
       }
     }

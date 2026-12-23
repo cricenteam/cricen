@@ -102,8 +102,8 @@ export default function PayHomePage() {
         setActiveInvoice(item);
         setSelectedGatewayKey(firstGw ? `${firstGw.gateway_type || firstGw.code}::${firstGw.id || ''}` : '');
         setPayerName(lookupResult?.student?.name || lookupResult?.applicant?.applicant_name || '');
-        setPayerPhone(lookupResult?.student?.phone || lookupResult?.applicant?.phone || '');
-        setPayerEmail(lookupResult?.student?.email || lookupResult?.applicant?.email || '');
+        setPayerPhone('');
+        setPayerEmail('');
         setCheckoutError('');
         setCheckoutOpen(true);
     };
@@ -128,8 +128,6 @@ export default function PayHomePage() {
                     invoiceRef: activeInvoice.invoice_no || String(activeInvoice.id),
                     studentId: lookupResult?.student?.id || activeInvoice.student_id,
                     hostelId: activeInvoice.hostel_id || undefined,
-                    amount: parseFloat(activeInvoice.net_due || activeInvoice.amount || 0),
-                    currency: activeInvoice.currency || 'BDT',
                     payerName: payerName.trim() || lookupResult?.student?.name || lookupResult?.applicant?.applicant_name || 'Student',
                     payerEmail: payerEmail.trim() || undefined,
                     payerPhone: payerPhone.trim() || undefined,

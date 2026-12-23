@@ -1,17 +1,32 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { queryDb, pool } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
 import { fetchAssignedGatewaysForPurpose } from 'src/lib/database/paymentGateways';
-import { invalidateResidenceCache } from 'src/lib/redis/redisClient';
+import { invalidateResidenceCache, checkRateLimit } from 'src/lib/redis/redisClient';
+
 export const dynamic = 'force-dynamic';
+
+const ResFeePostSchema = z.object({
+    invoice_id: z.union([z.number().int().positive(), z.string().trim().min(1).max(80)]),
+    gateway_code: z.string().trim().min(1).max(60),
+    gateway_account_id: z.preprocess((v) => (v === null || v === undefined || v === '' ? null : Number(v)), z.number().int().positive().nullable().optional()),
+    payment_details: z.object({ phone: z.string().trim().max(40).optional() }).optional(),
+});
+
 export async function GET(request: any, context: any) {
     try {
         const website = await resolveWebsiteFromRequest(request, context);
         if (!website) {
             return NextResponse.json({ success: false, error: 'Institution not found.' }, { status: 404 });
         }
+        const ip = String(request.headers?.get?.('x-forwarded-for') || request.headers?.get?.('x-real-ip') || 'unknown').split(',')[0].trim() || 'unknown';
+        const rl = await checkRateLimit(`website:${website.id}:rl:pay-res:${ip}`, 30, 300);
+        if (!rl.allowed) {
+            return NextResponse.json({ success: false, error: 'Too many requests. Please wait a few minutes.' }, { status: 429 });
+        }
         const { searchParams } = new URL(request.url);
-        const identifier = (searchParams.get('identifier') || '').trim();
+        const identifier = (searchParams.get('identifier') || '').trim().slice(0, 150);
         const sanitizedGateways = await fetchAssignedGatewaysForPurpose(website.id, 'residential_fees');
         if (!identifier) {
             return NextResponse.json({
@@ -168,14 +183,17 @@ export async function POST(request: any, context: any) {
             ? (typeof context.params.then === 'function' ? await context.params : context.params)
             : {};
         const tenantDomain = resolvedParams?.domain || website.domain || website.slug;
-        const body = await request.json().catch(() => ({}));
-        const { invoice_id, gateway_code, gateway_account_id, payment_details = {} } = body;
-        if (!invoice_id) {
-            return NextResponse.json({ success: false, error: 'Missing invoice ID.' }, { status: 400 });
+        const ip = String(request.headers?.get?.('x-forwarded-for') || request.headers?.get?.('x-real-ip') || 'unknown').split(',')[0].trim() || 'unknown';
+        const rl = await checkRateLimit(`website:${website.id}:rl:pay-res-post:${ip}`, 25, 300);
+        if (!rl.allowed) {
+            return NextResponse.json({ success: false, error: 'Too many payment attempts. Please wait a few minutes.' }, { status: 429 });
         }
-        if (!gateway_code) {
-            return NextResponse.json({ success: false, error: 'No gateway found. Contact the counter.' }, { status: 400 });
+        const rawBody = await request.json().catch(() => null);
+        const parsed = ResFeePostSchema.safeParse(rawBody || {});
+        if (!parsed.success) {
+            return NextResponse.json({ success: false, error: parsed.error.issues[0]?.message || 'Invalid residential fee payment parameters.' }, { status: 400 });
         }
+        const { invoice_id, gateway_code, gateway_account_id, payment_details = {} } = parsed.data;
         const gw = String(gateway_code).toLowerCase().trim();
         if (website.is_payment_gateway_allowed === false) {
             return NextResponse.json({ success: false, gatewayNotAllowed: true, error: 'No gateway found. Contact the counter.' }, { status: 403 });
@@ -264,6 +282,8 @@ export async function POST(request: any, context: any) {
             payerPhone,
             preferredGateway: gw,
             gatewayAccountId: gateway_account_id ? Number(gateway_account_id) : null,
+            isPublicCheckout: true,
+            applyTransactionFee: true,
             callbackUrl: `${origin}/api/${tenantDomain}/home/pay/callback`,
             cancelUrl: `${origin}/${tenantDomain}/pay?payment=cancelled`,
         });

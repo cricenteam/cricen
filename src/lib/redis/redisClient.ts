@@ -2354,3 +2354,47 @@ export async function invalidatePublicThemesShowcaseCache(): Promise<void> {
       .catch(() => {});
   } catch {}
 }
+
+export async function invalidatePrefix(prefix: string): Promise<void> {
+  const clean = String(prefix || '').trim();
+  if (!clean) return;
+  const pattern = clean.includes('*') ? clean : clean.endsWith(':') ? `${clean}*` : `${clean}:*`;
+  await invalidateCache(pattern);
+}
+
+const RATE_LIMIT_MEM = new Map<string, { count: number; resetAt: number }>();
+
+export async function checkRateLimit(
+  key: string,
+  maxRequests: number = 30,
+  windowSeconds: number = 300
+): Promise<{ allowed: boolean; remaining: number; resetAt: number }> {
+  const now = Date.now();
+  try {
+    const client = await ensureRedisReady();
+    if (client && isRedisConnected()) {
+      const count = await client.incr(key);
+      if (count === 1) {
+        await client.expire(key, windowSeconds);
+      }
+      return {
+        allowed: count <= maxRequests,
+        remaining: Math.max(0, maxRequests - count),
+        resetAt: now + windowSeconds * 1000,
+      };
+    }
+  } catch {}
+
+  const entry = RATE_LIMIT_MEM.get(key);
+  if (!entry || now > entry.resetAt) {
+    const resetAt = now + windowSeconds * 1000;
+    RATE_LIMIT_MEM.set(key, { count: 1, resetAt });
+    return { allowed: true, remaining: Math.max(0, maxRequests - 1), resetAt };
+  }
+  entry.count += 1;
+  return {
+    allowed: entry.count <= maxRequests,
+    remaining: Math.max(0, maxRequests - entry.count),
+    resetAt: entry.resetAt,
+  };
+}

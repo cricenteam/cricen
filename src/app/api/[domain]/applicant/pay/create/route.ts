@@ -1,186 +1,94 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import pool from '@/lib/database/db';
 import { resolveWebsiteFromRequest } from '@/lib/middleware/creator';
 import { authenticateApplicant } from '@/lib/middleware/applicant';
 import { initiatePayment } from '@/lib/tenant-gateways/dispatcher';
+import { checkRateLimit } from '@/lib/redis/redisClient';
 
 export const dynamic = 'force-dynamic';
 
-async function resolveAuthoritativeDueAmount(
+const ApplicantCreatePaymentSchema = z.object({
+  purpose: z.literal('admission_fees').default('admission_fees'),
+  invoiceRef: z.string().trim().min(1, 'Admission invoice or application reference is required.').max(160),
+  payerName: z.string().trim().max(150).optional().default(''),
+  payerEmail: z.string().trim().max(180).optional().default(''),
+  payerPhone: z.string().trim().max(40).optional().default(''),
+  gateway: z.string().trim().max(60).nullable().optional(),
+  preferredGateway: z.string().trim().max(60).nullable().optional(),
+  gatewayAccountId: z.preprocess((v) => (v === null || v === undefined || v === '' ? null : Number(v)), z.number().int().positive().nullable().optional()),
+  callbackUrl: z.string().trim().max(500).nullable().optional(),
+  cancelUrl: z.string().trim().max(500).nullable().optional(),
+});
+
+function validateSameOriginCallbackUrl(rawUrl: string | null | undefined, origin: string, fallback: string): string | null {
+  if (!rawUrl) return fallback;
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return fallback;
+  if (/^\/[^/]/.test(trimmed)) return `${origin}${trimmed}`;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.origin === origin) return parsed.toString();
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+async function resolveAuthoritativeApplicantDueAmount(
   websiteId: number | string,
-  purpose: string,
   invoiceRef: string | null,
-  studentId: number | null
+  applicantAccountId: number,
+  applicantEmail: string
 ): Promise<{ found: boolean; amount: number; currency: string; error?: string }> {
   const refs = String(invoiceRef || '')
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean);
 
-  if (purpose === 'admission_fees') {
-    if (refs.length === 0) {
-      return { found: false, amount: 0, currency: 'BDT', error: 'Admission invoice or application reference is required.' };
-    }
-    const payRes = await pool.query(
-      `SELECT p.id, p.amount, p.paid_amount, p.currency, p.payment_status
-       FROM website_admission_fee_payments p
-       WHERE p.website_id = $1
-         AND (p.invoice_no = ANY($2::text[]) OR p.applicant_id::text = ANY($2::text[]))
-         AND p.payment_status IN ('pending', 'unpaid', 'failed')
-       ORDER BY p.id DESC
-       LIMIT 1`,
-      [websiteId, refs]
-    );
-    if (payRes.rows.length > 0) {
-      const r = payRes.rows[0];
-      const due = Math.max(0, Number(r.amount || 0) - Number(r.paid_amount || 0));
-      return { found: true, amount: due, currency: r.currency || 'BDT' };
-    }
-
-    const appRes = await pool.query(
-      `SELECT a.id, COALESCE(af.amount, 0) AS fee_amount, COALESCE(af.late_fee, 0) AS late_fee,
-              COALESCE(af.currency, 'BDT') AS currency, a.status
-       FROM website_admission_applicants a
-       LEFT JOIN website_admission_fees af ON af.admission_id = a.admission_id AND af.website_id = a.website_id AND af.status = 'active'
-       WHERE a.website_id = $1
-         AND (a.application_no = ANY($2::text[]) OR a.id::text = ANY($2::text[]))
-       ORDER BY a.id DESC
-       LIMIT 1`,
-      [websiteId, refs]
-    );
-    if (appRes.rows.length === 0) {
-      return { found: false, amount: 0, currency: 'BDT', error: 'Admission applicant invoice not found.' };
-    }
-    const appRow = appRes.rows[0];
-    if (['paid', 'completed', 'selected', 'enrolled'].includes(String(appRow.status || '').toLowerCase())) {
-      return { found: false, amount: 0, currency: 'BDT', error: 'Admission application fee is already settled.' };
-    }
-    const due = Math.max(0, Number(appRow.fee_amount || 0) + Number(appRow.late_fee || 0));
-    return { found: true, amount: due, currency: appRow.currency || 'BDT' };
+  if (refs.length === 0) {
+    return { found: false, amount: 0, currency: 'BDT', error: 'Admission invoice or application reference is required.' };
   }
 
-  if (purpose === 'education_fees') {
-    if (refs.length === 0) {
-      return { found: false, amount: 0, currency: 'BDT', error: 'Education fee invoice reference is required.' };
-    }
-    const res = await pool.query(
-      `SELECT COALESCE(SUM(GREATEST(0, COALESCE(amount, 0) + COALESCE(fine_amount, 0) - COALESCE(paid_amount, 0))), 0) AS total_due,
-              MAX(currency) AS currency
-       FROM website_education_fee_payments
-       WHERE website_id = $1
-         AND ($2::bigint IS NULL OR student_id = $2)
-         AND (invoice_no = ANY($3::text[]) OR id::text = ANY($3::text[]))
-         AND payment_status IN ('unpaid', 'partially_paid', 'failed')`,
-      [websiteId, studentId, refs]
-    );
-    const totalDue = Number(res.rows[0]?.total_due || 0);
-    if (totalDue <= 0) {
-      return { found: false, amount: 0, currency: 'BDT', error: 'No unpaid education fee due found for the specified reference.' };
-    }
-    return { found: true, amount: totalDue, currency: res.rows[0]?.currency || 'BDT' };
+  const payRes = await pool.query(
+    `SELECT p.id, p.amount, p.paid_amount, p.currency, p.payment_status
+     FROM website_admission_fee_payments p
+     JOIN website_admission_applicants a ON a.id = p.applicant_id AND a.website_id = p.website_id
+     WHERE p.website_id = $1
+       AND (a.applicant_account_id = $3 OR ($4 <> '' AND LOWER(COALESCE(a.email, '')) = LOWER($4)))
+       AND (p.invoice_no = ANY($2::text[]) OR p.applicant_id::text = ANY($2::text[]) OR a.application_no = ANY($2::text[]))
+       AND p.payment_status IN ('pending', 'unpaid', 'failed')
+     ORDER BY p.id DESC
+     LIMIT 1`,
+    [websiteId, refs, applicantAccountId, applicantEmail || '']
+  );
+  if (payRes.rows.length > 0) {
+    const r = payRes.rows[0];
+    const due = Math.max(0, Number(r.amount || 0) - Number(r.paid_amount || 0));
+    return { found: true, amount: due, currency: r.currency || 'BDT' };
   }
 
-  if (purpose === 'exam_fees') {
-    if (refs.length === 0) {
-      return { found: false, amount: 0, currency: 'BDT', error: 'Exam fee invoice reference is required.' };
-    }
-    const res = await pool.query(
-      `SELECT COALESCE(SUM(GREATEST(0, COALESCE(amount, 0) + COALESCE(fine_amount, 0) - COALESCE(paid_amount, 0))), 0) AS total_due,
-              MAX(currency) AS currency
-       FROM website_exam_fee_payments
-       WHERE website_id = $1
-         AND ($2::bigint IS NULL OR student_id = $2)
-         AND (invoice_no = ANY($3::text[]) OR id::text = ANY($3::text[]))
-         AND payment_status IN ('pending', 'unpaid', 'partially_paid', 'failed')`,
-      [websiteId, studentId, refs]
-    );
-    const totalDue = Number(res.rows[0]?.total_due || 0);
-    if (totalDue <= 0) {
-      return { found: false, amount: 0, currency: 'BDT', error: 'No unpaid exam fee due found for the specified reference.' };
-    }
-    return { found: true, amount: totalDue, currency: res.rows[0]?.currency || 'BDT' };
+  const appRes = await pool.query(
+    `SELECT a.id, COALESCE(af.amount, 0) AS fee_amount, COALESCE(af.late_fee, 0) AS late_fee,
+            COALESCE(af.currency, 'BDT') AS currency, a.status
+     FROM website_admission_applicants a
+     LEFT JOIN website_admission_fees af ON af.admission_id = a.admission_id AND af.website_id = a.website_id AND af.status = 'active'
+     WHERE a.website_id = $1
+       AND (a.applicant_account_id = $3 OR ($4 <> '' AND LOWER(COALESCE(a.email, '')) = LOWER($4)))
+       AND (a.application_no = ANY($2::text[]) OR a.id::text = ANY($2::text[]))
+     ORDER BY a.id DESC
+     LIMIT 1`,
+    [websiteId, refs, applicantAccountId, applicantEmail || '']
+  );
+  if (appRes.rows.length === 0) {
+    return { found: false, amount: 0, currency: 'BDT', error: 'Admission applicant invoice not found or belongs to another account.' };
   }
-
-  if (purpose === 'residential_fees') {
-    if (refs.length === 0) {
-      return { found: false, amount: 0, currency: 'BDT', error: 'Residential fee invoice reference is required.' };
-    }
-    const res = await pool.query(
-      `SELECT COALESCE(SUM(GREATEST(0, COALESCE(amount, 0) + COALESCE(fine_amount, 0) - COALESCE(paid_amount, 0))), 0) AS total_due,
-              MAX(currency) AS currency
-       FROM website_hall_fee_payments
-       WHERE website_id = $1
-         AND ($2::bigint IS NULL OR student_id = $2)
-         AND (invoice_no = ANY($3::text[]) OR id::text = ANY($3::text[]))
-         AND payment_status IN ('unpaid', 'partially_paid', 'failed')`,
-      [websiteId, studentId, refs]
-    );
-    let totalDue = Number(res.rows[0]?.total_due || 0);
-    let currency = res.rows[0]?.currency || 'BDT';
-    if (totalDue <= 0) {
-      const allocIds = refs
-        .filter((r) => r.startsWith('alloc-'))
-        .map((r) => Number(r.replace('alloc-', '')))
-        .filter((n) => Number.isFinite(n) && n > 0);
-      if (allocIds.length > 0) {
-        const allocRes = await pool.query(
-          `SELECT COALESCE(SUM(COALESCE(fee_monthly, 0)), 0) AS total_due, MAX(currency) AS currency
-           FROM website_hall_seat_allocations
-           WHERE website_id = $1 AND id = ANY($2::bigint[]) AND status = 'active'`,
-          [websiteId, allocIds]
-        );
-        totalDue = Number(allocRes.rows[0]?.total_due || 0);
-        currency = allocRes.rows[0]?.currency || currency;
-      }
-    }
-    if (totalDue <= 0) {
-      return { found: false, amount: 0, currency, error: 'No unpaid residential fee due found.' };
-    }
-    return { found: true, amount: totalDue, currency };
+  const appRow = appRes.rows[0];
+  if (['paid', 'completed', 'selected', 'enrolled'].includes(String(appRow.status || '').toLowerCase())) {
+    return { found: false, amount: 0, currency: 'BDT', error: 'Admission application fee is already settled.' };
   }
-
-  if (purpose === 'other_fees') {
-    if (refs.length === 0) {
-      return { found: false, amount: 0, currency: 'BDT', error: 'Other fee invoice reference is required.' };
-    }
-    const res = await pool.query(
-      `SELECT COALESCE(SUM(GREATEST(0, COALESCE(amount, 0) + COALESCE(fine_amount, 0) - COALESCE(paid_amount, 0))), 0) AS total_due,
-              MAX(currency) AS currency
-       FROM website_other_fee_payments
-       WHERE website_id = $1
-         AND ($2::bigint IS NULL OR student_id = $2)
-         AND (invoice_no = ANY($3::text[]) OR id::text = ANY($3::text[]))
-         AND payment_status IN ('unpaid', 'partially_paid', 'failed')`,
-      [websiteId, studentId, refs]
-    );
-    const totalDue = Number(res.rows[0]?.total_due || 0);
-    if (totalDue <= 0) {
-      return { found: false, amount: 0, currency: 'BDT', error: 'No unpaid fee due found.' };
-    }
-    return { found: true, amount: totalDue, currency: res.rows[0]?.currency || 'BDT' };
-  }
-
-  if (purpose === 'course_fees') {
-    if (refs.length === 0) {
-      return { found: false, amount: 0, currency: 'BDT', error: 'Course invoice reference is required.' };
-    }
-    const res = await pool.query(
-      `SELECT COALESCE(SUM(GREATEST(0, COALESCE(net_amount, 0) - COALESCE(paid_amount, 0))), 0) AS total_due,
-              MAX(currency_code) AS currency
-       FROM website_course_payments
-       WHERE website_id = $1
-         AND (invoice_no = ANY($2::text[]) OR id::text = ANY($2::text[]))
-         AND payment_status IN ('unpaid', 'partially_paid')`,
-      [websiteId, refs]
-    );
-    const totalDue = Number(res.rows[0]?.total_due || 0);
-    if (totalDue <= 0) {
-      return { found: false, amount: 0, currency: 'BDT', error: 'No unpaid course payment found.' };
-    }
-    return { found: true, amount: totalDue, currency: res.rows[0]?.currency || 'BDT' };
-  }
-
-  return { found: false, amount: 0, currency: 'BDT', error: `Unsupported payment purpose: ${purpose}` };
+  const due = Math.max(0, Number(appRow.fee_amount || 0) + Number(appRow.late_fee || 0));
+  return { found: true, amount: due, currency: appRow.currency || 'BDT' };
 }
 
 export async function POST(request: any, context: any) {
@@ -205,27 +113,45 @@ export async function POST(request: any, context: any) {
       );
     }
 
-    const body = await request.json().catch(() => ({}));
+    const clientIp =
+      request.headers?.get?.('x-forwarded-for')?.split(',')[0]?.trim() ||
+      request.headers?.get?.('x-real-ip') ||
+      'unknown';
+
+    const rl = await checkRateLimit(`website:${website.id}:rl:app-pay:${applicantSession.id}:${clientIp}`, 25, 300);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { success: false, error: 'Too many payment requests. Please wait a few minutes.' },
+        { status: 429 }
+      );
+    }
+
+    const rawBody = await request.json().catch(() => null);
+    const parsed = ApplicantCreatePaymentSchema.safeParse(rawBody || {});
+    if (!parsed.success) {
+      return NextResponse.json(
+        { success: false, error: parsed.error.issues[0]?.message || 'Invalid admission payment request parameters.' },
+        { status: 400 }
+      );
+    }
     const {
-      purpose = 'education_fees',
-      invoiceRef = null,
-      studentId = null,
+      purpose,
+      invoiceRef,
       payerName = '',
       payerEmail = '',
       payerPhone = '',
-      hostelId = null,
       gateway = null,
       preferredGateway = null,
       gatewayAccountId = null,
       callbackUrl = null,
       cancelUrl = null,
-    } = body;
+    } = parsed.data;
 
-    const resolvedDue = await resolveAuthoritativeDueAmount(
+    const resolvedDue = await resolveAuthoritativeApplicantDueAmount(
       website.id,
-      String(purpose || 'education_fees'),
-      invoiceRef ? String(invoiceRef) : null,
-      studentId ? Number(studentId) : null
+      invoiceRef,
+      Number(applicantSession.id),
+      String(applicantSession.email || '')
     );
 
     if (!resolvedDue.found || resolvedDue.amount <= 0) {
@@ -246,29 +172,30 @@ export async function POST(request: any, context: any) {
       : {};
     const institutionDomain = resolvedParams?.domain || website.domain || website.slug;
     const defaultCallback = `${origin}/api/${institutionDomain}/home/pay/callback`;
-    const clientIp =
-      request.headers?.get?.('x-forwarded-for')?.split(',')[0]?.trim() ||
-      request.headers?.get?.('x-real-ip') ||
-      '';
+    const safeCallbackUrl = validateSameOriginCallbackUrl(callbackUrl, origin, defaultCallback);
+    const safeCancelUrl = validateSameOriginCallbackUrl(cancelUrl, origin, defaultCallback);
+    if (!safeCallbackUrl || !safeCancelUrl) {
+      return NextResponse.json({ success: false, error: 'Invalid callbackUrl or cancelUrl origin.' }, { status: 400 });
+    }
 
     const result = await initiatePayment({
       websiteId: website.id,
       domain: institutionDomain,
       purpose,
       invoiceRef,
-      studentId: studentId ? Number(studentId) : null,
+      studentId: null,
       amount: resolvedDue.amount,
       currency: resolvedDue.currency,
       payerName: payerName || applicantSession.name || '',
       payerEmail: payerEmail || applicantSession.email || '',
       payerPhone: payerPhone || applicantSession.phone || '',
-      hostelId: hostelId ? Number(hostelId) : null,
+      hostelId: null,
       preferredGateway: preferredGateway || gateway || null,
       gatewayAccountId: gatewayAccountId ? Number(gatewayAccountId) : null,
       isPublicCheckout: true,
       applyTransactionFee: true,
-      callbackUrl: callbackUrl || defaultCallback,
-      cancelUrl: cancelUrl || defaultCallback,
+      callbackUrl: safeCallbackUrl,
+      cancelUrl: safeCancelUrl,
       clientIp,
     });
 

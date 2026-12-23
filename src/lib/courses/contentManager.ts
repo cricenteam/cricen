@@ -1,5 +1,6 @@
 import { queryDb } from '@/lib/database/db';
 import { uploadToCloudinary, deleteImage } from '@/lib/database/cloudinary';
+import { listCourseTopicsWithMentorsAndPeriods } from '@/lib/courses/topicsAndPeriods';
 
 export function validateHttpUrl(raw: string): boolean {
   const val = String(raw || '').trim();
@@ -128,7 +129,7 @@ export async function fetchCourseStudioBundle(
     ? `l.id AS learner_id, l.name, l.email, l.phone, l.enrollment_uid, l.student_id,`
     : `l.id AS learner_id, l.name, NULL::varchar AS email, NULL::varchar AS phone, l.enrollment_uid, l.student_id,`;
 
-  const [courseRes, contentsRes, playlistsRes, videosRes, filesRes, learnersRes] = await Promise.all([
+  const [courseRes, contentsRes, playlistsRes, videosRes, filesRes, learnersRes, topicsBundle, teachersRes] = await Promise.all([
     queryDb(
       `SELECT c.*,
               s.name AS subject_name,
@@ -182,6 +183,15 @@ export async function fetchCourseStudioBundle(
        ORDER BY e.created_at DESC`,
       [websiteId, courseId]
     ),
+    listCourseTopicsWithMentorsAndPeriods(websiteId, courseId, { includeHostUrls: true }),
+    queryDb(
+      `SELECT t.id, t.name, t.email, td.title AS designation
+       FROM website_teachers t
+       LEFT JOIN website_teacher_designation td ON td.id = t.designation_id AND td.website_id = t.website_id
+       WHERE t.website_id = $1 AND t.is_active = TRUE
+       ORDER BY t.name ASC`,
+      [websiteId]
+    ).catch(() => ({ rows: [] as any[] })),
   ]);
 
   return {
@@ -191,6 +201,10 @@ export async function fetchCourseStudioBundle(
     videos: videosRes.rows,
     files: filesRes.rows,
     enrollments: learnersRes.rows,
+    topics: topicsBundle.topics || [],
+    mentors: topicsBundle.mentors || [],
+    periods: topicsBundle.periods || [],
+    available_teachers: teachersRes.rows || [],
   };
 }
 

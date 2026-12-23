@@ -507,8 +507,30 @@ CREATE INDEX IF NOT EXISTS idx_ws_applicant_sess_tok ON website_applicant_sessio
 CREATE INDEX IF NOT EXISTS idx_ws_applicant_sess_acc ON website_applicant_sessions(website_id, applicant_account_id, is_active);
 
 -- ----------------------------------------------------------------------------
--- 14E. WEBSITE ZOOM SETTINGS TABLE (Encrypted Institutional Zoom Credentials)
+-- 14E. WEBSITE ZOOM SETTINGS & CREDENTIALS TABLES (Encrypted Institutional Zoom Credentials)
 -- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_zoom_credentials (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL UNIQUE REFERENCES websites(id) ON DELETE CASCADE,
+    account_name VARCHAR(150) NOT NULL DEFAULT 'Institutional Zoom',
+    account_id TEXT NOT NULL,
+    client_id TEXT NOT NULL,
+    client_secret_encrypted TEXT NOT NULL,
+    host_email VARCHAR(255),
+    sdk_key TEXT,
+    sdk_secret_encrypted TEXT,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    is_verified BOOLEAN NOT NULL DEFAULT FALSE,
+    last_verified_at TIMESTAMPTZ,
+    created_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_ws_zoom_credentials_web ON website_zoom_credentials(website_id);
+CREATE OR REPLACE TRIGGER update_website_zoom_credentials_updated_at
+    BEFORE UPDATE ON website_zoom_credentials
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
 CREATE TABLE IF NOT EXISTS website_zoom_settings (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL UNIQUE REFERENCES websites(id) ON DELETE CASCADE,
@@ -6065,6 +6087,65 @@ CREATE OR REPLACE TRIGGER update_website_course_discussions_updated_at
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ----------------------------------------------------------------------------
+-- 36H. WEBSITE COURSE TOPICS, PERIODS & TOPIC MENTORS (Zoom Live Class Workflow)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_course_topics (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    course_id BIGINT NOT NULL REFERENCES website_courses(id) ON DELETE CASCADE,
+    title VARCHAR(255) NOT NULL,
+    description TEXT,
+    sort_order INT NOT NULL DEFAULT 0,
+    is_published BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_ws_course_topics_crs ON website_course_topics(website_id, course_id, sort_order);
+CREATE OR REPLACE TRIGGER update_website_course_topics_updated_at
+    BEFORE UPDATE ON website_course_topics
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE TABLE IF NOT EXISTS course_topic_mentor (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    course_id BIGINT NOT NULL REFERENCES website_courses(id) ON DELETE CASCADE,
+    topic_id BIGINT NOT NULL REFERENCES website_course_topics(id) ON DELETE CASCADE,
+    teacher_id BIGINT NOT NULL REFERENCES website_teachers(id) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_course_topic_mentor UNIQUE (topic_id, teacher_id)
+);
+CREATE INDEX IF NOT EXISTS idx_course_topic_mentor_web ON course_topic_mentor(website_id, course_id);
+CREATE INDEX IF NOT EXISTS idx_course_topic_mentor_tea ON course_topic_mentor(website_id, teacher_id);
+CREATE OR REPLACE TRIGGER update_course_topic_mentor_updated_at
+    BEFORE UPDATE ON course_topic_mentor
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE TABLE IF NOT EXISTS website_course_periods (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    course_id BIGINT NOT NULL REFERENCES website_courses(id) ON DELETE CASCADE,
+    topic_id BIGINT REFERENCES website_course_topics(id) ON DELETE SET NULL,
+    title VARCHAR(255) NOT NULL,
+    start_time TIMESTAMPTZ NOT NULL,
+    end_time TIMESTAMPTZ NOT NULL,
+    zoom_meeting_id VARCHAR(120),
+    zoom_join_url TEXT,
+    zoom_start_url TEXT,
+    zoom_password VARCHAR(255),
+    status VARCHAR(30) NOT NULL DEFAULT 'scheduled' CHECK (status IN ('scheduled', 'live', 'ended', 'cancelled')),
+    created_by_teacher_id BIGINT REFERENCES website_teachers(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_ws_course_periods_crs ON website_course_periods(website_id, course_id, start_time);
+CREATE INDEX IF NOT EXISTS idx_ws_course_periods_topic ON website_course_periods(website_id, topic_id);
+CREATE INDEX IF NOT EXISTS idx_ws_course_periods_status ON website_course_periods(website_id, status);
+CREATE OR REPLACE TRIGGER update_website_course_periods_updated_at
+    BEFORE UPDATE ON website_course_periods
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- ----------------------------------------------------------------------------
 -- 38. WEBSITE PARENT STUDENT LINKS TABLE
 -- Connects a single parent to multiple siblings across different classes
 -- ----------------------------------------------------------------------------
@@ -6815,8 +6896,40 @@ JOIN website_control_modules cm ON cm.slug = 'semesters'
 ON CONFLICT (package_id, control_module_id) DO NOTHING;
 
 -- ----------------------------------------------------------------------------
--- 17E. WEBSITE EDUCATIONAL EXPENSES TABLE (Public Fee & Expense Showcase)
+-- 17E. WEBSITE ACADEMIC & EDUCATIONAL EXPENSES TABLES (Public Fee & Expense Showcase)
 -- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_academic_expenses (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    department_id BIGINT REFERENCES website_departments(id) ON DELETE SET NULL,
+    class_id BIGINT REFERENCES website_classes(id) ON DELETE SET NULL,
+    section_id BIGINT REFERENCES website_sections(id) ON DELETE SET NULL,
+    session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
+    semester_id BIGINT REFERENCES website_semesters(id) ON DELETE SET NULL,
+    title VARCHAR(255) NOT NULL,
+    expense_type VARCHAR(100) NOT NULL DEFAULT 'tuition',
+    frequency VARCHAR(50) NOT NULL DEFAULT 'monthly'
+        CHECK (frequency IN ('monthly', 'semester', 'term', 'quarterly', 'yearly', 'one_time')),
+    amount NUMERIC(12, 2) NOT NULL DEFAULT 0.00 CHECK (amount >= 0),
+    currency VARCHAR(10) NOT NULL DEFAULT 'BDT',
+    description TEXT,
+    display_order INT NOT NULL DEFAULT 0,
+    is_featured BOOLEAN NOT NULL DEFAULT FALSE,
+    status VARCHAR(30) NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'inactive')),
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_ws_acad_exp_web ON website_academic_expenses(website_id);
+CREATE INDEX IF NOT EXISTS idx_ws_acad_exp_status ON website_academic_expenses(website_id, status, display_order);
+CREATE INDEX IF NOT EXISTS idx_ws_acad_exp_dept ON website_academic_expenses(website_id, department_id);
+CREATE INDEX IF NOT EXISTS idx_ws_acad_exp_class ON website_academic_expenses(website_id, class_id);
+CREATE INDEX IF NOT EXISTS idx_ws_acad_exp_section ON website_academic_expenses(website_id, section_id);
+CREATE INDEX IF NOT EXISTS idx_ws_acad_exp_session ON website_academic_expenses(website_id, session_id);
+CREATE INDEX IF NOT EXISTS idx_ws_acad_exp_semester ON website_academic_expenses(website_id, semester_id);
+CREATE OR REPLACE TRIGGER update_website_academic_expenses_updated_at
+    BEFORE UPDATE ON website_academic_expenses
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
 CREATE TABLE IF NOT EXISTS website_educational_expenses (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
@@ -6849,9 +6962,10 @@ CREATE OR REPLACE TRIGGER update_website_educational_expenses_updated_at
     BEFORE UPDATE ON website_educational_expenses
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
--- 17F. Control Module Registration for Educational Expenses
+-- 17F. Control Module Registration for Academic & Educational Expenses
 INSERT INTO website_control_modules (name, slug, path, category, description, icon, is_active, display_order)
 VALUES
+    ('Academic Expenses', 'academic-expenses', '/admin-panel/academic-expenses', 'Class & Routine', 'Manage and publish academic & tuition expense schedules by department, class, section, session, and semester', 'BiDollar', TRUE, 13),
     ('Educational Expenses', 'educational-expenses', '/admin-panel/educational-expenses', 'Class & Routine', 'Publish public tuition and academic fee schedules by department, class, section, session, and semester', 'BiDollar', TRUE, 14),
     ('Announcements & Popups', 'announcements', '/admin-panel/announcements', 'Communications & Notices', 'Create and style scheduled popup announcements for the campus homepage', 'BiBroadcast', TRUE, 211),
     ('Transaction Fee Rules', 'transaction-fee', '/admin-panel/transaction-fee', 'Finance', 'Configure institutional gateway transaction fees per website', 'BiSlider', TRUE, 212)
@@ -6867,7 +6981,7 @@ INSERT INTO package_control_modules (package_id, control_module_id)
 SELECT DISTINCT pcm.package_id, cm.id
 FROM package_control_modules pcm
 JOIN website_control_modules ref ON ref.id = pcm.control_module_id AND ref.slug IN ('academic-year', 'class-setup', 'departments', 'routine')
-JOIN website_control_modules cm ON cm.slug = 'educational-expenses'
+JOIN website_control_modules cm ON cm.slug IN ('academic-expenses', 'educational-expenses')
 ON CONFLICT (package_id, control_module_id) DO NOTHING;
 
 INSERT INTO package_control_modules (package_id, control_module_id)

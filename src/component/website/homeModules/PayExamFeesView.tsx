@@ -55,8 +55,8 @@ export default function ExamFeesPayPage() {
         setActiveInvoice(inv);
         setSelectedGatewayKey(firstGw ? `${firstGw.gateway_type || firstGw.code}::${firstGw.id || ''}` : '');
         setPayerName(data?.student?.name || '');
-        setPayerPhone(data?.student?.phone || '');
-        setPayerEmail(data?.student?.email || '');
+        setPayerPhone('');
+        setPayerEmail('');
         setCheckoutError('');
         setCheckoutOpen(true);
     };
@@ -80,8 +80,6 @@ export default function ExamFeesPayPage() {
                     purpose: 'exam_fees',
                     invoiceRef: activeInvoice.invoice_no || String(activeInvoice.id),
                     studentId: data?.student?.id || activeInvoice.student_id,
-                    amount: parseFloat(activeInvoice.net_due || activeInvoice.amount || 0),
-                    currency: activeInvoice.currency || 'BDT',
                     payerName: payerName.trim() || data?.student?.name || 'Student',
                     payerEmail: payerEmail.trim() || undefined,
                     payerPhone: payerPhone.trim() || undefined,

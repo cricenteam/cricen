@@ -72,7 +72,6 @@ async function handleVerify(request: any, context: any, rawBody: string | null =
       purpose: tx.purpose,
       invoice_ref: tx.invoice_ref,
       amount: tx.amount,
-      gross_amount: tx.gross_amount,
       currency: tx.currency,
       status: tx.status,
       validation_status: tx.validation_status,

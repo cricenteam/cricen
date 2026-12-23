@@ -4,7 +4,7 @@ import { resolveWebsiteFromRequest } from '@/lib/middleware/websiteResolver';
 import { getTeacherSession } from '@/lib/middleware/teacher';
 import { isTeacherAssignedToCourse } from '@/lib/middleware/course_auth';
 import { verifyTeacherClassroomAccess } from '@/lib/middleware/classroom_auth';
-import { createZoomMeetingForInstitution, getMaskedZoomSettings } from '@/lib/zoom/service';
+import { createZoomMeetingForInstitution, endZoomMeetingForInstitution, getMaskedZoomSettings } from '@/lib/zoom/service';
 import { invalidateClassroomsCache, invalidateCoursesCache } from '@/lib/redis/redisClient';
 
 async function fetchAssignedTeacherClassrooms(websiteId: number | string, teacherId: number | string) {
@@ -326,6 +326,17 @@ export async function PUT(request: any, context: any) {
     const allowedStatuses = ['scheduled', 'live', 'ended', 'cancelled'];
     const nextStatus = body.status && allowedStatuses.includes(body.status) ? body.status : null;
 
+    const existingRes = await queryDb(
+      `SELECT id, zoom_meeting_id, status FROM website_live_classes WHERE id = $1 AND website_id = $2 AND teacher_id = $3 LIMIT 1`,
+      [id, website.id, teacher.id]
+    );
+    if (existingRes.rows.length === 0) {
+      return NextResponse.json({ success: false, error: 'Live class session not found.' }, { status: 404 });
+    }
+    if (nextStatus === 'ended' && existingRes.rows[0].zoom_meeting_id) {
+      await endZoomMeetingForInstitution(website.id, existingRes.rows[0].zoom_meeting_id).catch(() => {});
+    }
+
     const upd = await queryDb(
       `UPDATE website_live_classes
        SET status = COALESCE($1, status),
@@ -335,9 +346,6 @@ export async function PUT(request: any, context: any) {
        RETURNING *`,
       [nextStatus, body.title ? String(body.title).trim() : '', id, website.id, teacher.id]
     );
-    if (upd.rows.length === 0) {
-      return NextResponse.json({ success: false, error: 'Live class session not found.' }, { status: 404 });
-    }
 
     await Promise.all([
       invalidateClassroomsCache(website.id),

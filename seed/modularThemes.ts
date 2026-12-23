@@ -572,7 +572,7 @@ export async function seedModularThemes(): Promise<{ theme_id: number; files_see
       file_kind: 'partial',
       data_bindings: [
         { as: 'notices', api: '/api/home/notices', filters: { limit: 5, sort: 'desc' }, single: false },
-        { as: 'admission', api: '/api/home/public/admission-status', filters: {}, single: true },
+        { as: 'admission', api: '/api/home/admission-status', filters: {}, single: true },
       ],
       content: SIDEBAR_TPL,
       sort_order: 3,

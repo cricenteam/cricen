@@ -14,6 +14,12 @@ import {
   updateCourseContentItem,
   deleteCourseContentItem,
 } from '@/lib/courses/contentManager';
+import {
+  upsertCourseTopic,
+  assignTopicMentor,
+  createCoursePeriodWithZoom,
+  updateCoursePeriodStatus,
+} from '@/lib/courses/topicsAndPeriods';
 
 function slugifyCourse(title: string) {
   const base = String(title || 'course')
@@ -586,6 +592,50 @@ export async function POST(request: any, context: any) {
       return NextResponse.json({ success: true, settlement });
     }
 
+    if (action === 'save_topic') {
+      const cid = Number(body.course_id);
+      if (!Number.isInteger(cid) || cid <= 0) return NextResponse.json({ error: 'Valid Course ID required.' }, { status: 400 });
+      const topic = await upsertCourseTopic(websiteId, {
+        id: body.id ? Number(body.id) : null,
+        course_id: cid,
+        title: body.title,
+        description: body.description,
+        sort_order: body.sort_order,
+        is_published: body.is_published,
+      });
+      await invalidateCoursesCache(websiteId);
+      return NextResponse.json({ success: true, topic }, { status: 201 });
+    }
+
+    if (action === 'assign_mentor') {
+      const cid = Number(body.course_id);
+      const tid = Number(body.topic_id);
+      const teacherId = Number(body.teacher_id);
+      if (!Number.isInteger(cid) || !Number.isInteger(tid) || !Number.isInteger(teacherId)) {
+        return NextResponse.json({ error: 'Valid course_id, topic_id, and teacher_id required.' }, { status: 400 });
+      }
+      const mentor = await assignTopicMentor(websiteId, { course_id: cid, topic_id: tid, teacher_id: teacherId });
+      await invalidateCoursesCache(websiteId);
+      return NextResponse.json({ success: true, mentor }, { status: 201 });
+    }
+
+    if (action === 'create_period') {
+      const cid = Number(body.course_id);
+      if (!Number.isInteger(cid) || cid <= 0) return NextResponse.json({ error: 'Valid Course ID required.' }, { status: 400 });
+      const period = await createCoursePeriodWithZoom(websiteId, {
+        course_id: cid,
+        topic_id: body.topic_id ? Number(body.topic_id) : null,
+        title: body.title,
+        start_time: body.start_time,
+        end_time: body.end_time,
+        duration_minutes: body.duration_minutes,
+        password: body.password,
+        teacher_id: body.teacher_id ? Number(body.teacher_id) : null,
+      });
+      await invalidateCoursesCache(websiteId);
+      return NextResponse.json({ success: true, period }, { status: 201 });
+    }
+
     if (action === 'update_content') {
       const updated = await updateCourseContentItem(websiteId, body);
       if (!updated) return NextResponse.json({ error: 'Content item not found.' }, { status: 404 });
@@ -893,6 +943,32 @@ export async function PUT(request: any, context: any) {
       return NextResponse.json({ success: true, enrollment: res.rows[0] });
     }
 
+    if (action === 'save_topic') {
+      const cid = Number(body.course_id);
+      if (!Number.isInteger(cid) || cid <= 0) return NextResponse.json({ error: 'Valid Course ID required.' }, { status: 400 });
+      const topic = await upsertCourseTopic(websiteId, {
+        id: body.id ? Number(body.id) : null,
+        course_id: cid,
+        title: body.title,
+        description: body.description,
+        sort_order: body.sort_order,
+        is_published: body.is_published,
+      });
+      await invalidateCoursesCache(websiteId);
+      return NextResponse.json({ success: true, topic });
+    }
+
+    if (action === 'update_period_status') {
+      const pid = Number(body.id);
+      const status = String(body.status || '').toLowerCase() as any;
+      if (!Number.isInteger(pid) || !['scheduled', 'live', 'ended', 'cancelled'].includes(status)) {
+        return NextResponse.json({ error: 'Valid period ID and status required.' }, { status: 400 });
+      }
+      const period = await updateCoursePeriodStatus(websiteId, { id: pid, status, isAdmin: true });
+      await invalidateCoursesCache(websiteId);
+      return NextResponse.json({ success: true, period });
+    }
+
     if (action === 'update_content') {
       const updated = await updateCourseContentItem(websiteId, body);
       if (!updated) return NextResponse.json({ error: 'Content item not found.' }, { status: 404 });
@@ -926,6 +1002,15 @@ export async function DELETE(request: any, context: any) {
     if (type === 'discount') {
       const del = await queryDb(`DELETE FROM website_course_discounts WHERE id = $1 AND website_id = $2 RETURNING id`, [id, websiteId]);
       if (del.rows.length === 0) return NextResponse.json({ error: 'Discount not found.' }, { status: 404 });
+    } else if (type === 'topic') {
+      const del = await queryDb(`DELETE FROM website_course_topics WHERE id = $1 AND website_id = $2 RETURNING id`, [id, websiteId]);
+      if (del.rows.length === 0) return NextResponse.json({ error: 'Course topic not found.' }, { status: 404 });
+    } else if (type === 'mentor') {
+      const del = await queryDb(`DELETE FROM course_topic_mentor WHERE id = $1 AND website_id = $2 RETURNING id`, [id, websiteId]);
+      if (del.rows.length === 0) return NextResponse.json({ error: 'Topic mentor assignment not found.' }, { status: 404 });
+    } else if (type === 'period') {
+      const del = await queryDb(`DELETE FROM website_course_periods WHERE id = $1 AND website_id = $2 RETURNING id`, [id, websiteId]);
+      if (del.rows.length === 0) return NextResponse.json({ error: 'Course period not found.' }, { status: 404 });
     } else if (['content', 'video', 'file', 'playlist'].includes(type)) {
       if (!Number.isInteger(courseId) || courseId <= 0) return NextResponse.json({ error: 'Valid Course ID is required.' }, { status: 400 });
       const deleted = await deleteCourseContentItem(websiteId, courseId, type, id);

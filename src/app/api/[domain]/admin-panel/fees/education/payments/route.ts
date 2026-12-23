@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { queryDb } from 'src/lib/database/db';
+import pool, { queryDb } from 'src/lib/database/db';
 import { verifyEducationFeeAccess } from 'src/lib/middleware/education_fee_auth';
 import { syncAutoEducationFees } from 'src/lib/fees/educationFeeEngine';
 
@@ -151,6 +151,7 @@ export async function GET(request: any, context: any) {
     }
 }
 export async function POST(request: any, context: any) {
+    const client = await pool.connect();
     try {
         const auth = await verifyEducationFeeAccess(request, context, 'edit');
         if (!auth.allowed) {
@@ -162,8 +163,13 @@ export async function POST(request: any, context: any) {
         if (!payment_id) {
             return NextResponse.json({ success: false, error: 'payment_id is required.' }, { status: 400 });
         }
-        const paymentRes = await queryDb(`SELECT * FROM website_education_fee_payments WHERE id = $1 AND website_id = $2`, [payment_id, website.id]);
+        await client.query('BEGIN');
+        const paymentRes = await client.query(
+            `SELECT * FROM website_education_fee_payments WHERE id = $1 AND website_id = $2 FOR UPDATE`,
+            [payment_id, website.id]
+        );
         if (paymentRes.rows.length === 0) {
+            await client.query('ROLLBACK');
             return NextResponse.json({ success: false, error: 'Fee payment record not found.' }, { status: 404 });
         }
         const record = paymentRes.rows[0];
@@ -172,13 +178,14 @@ export async function POST(request: any, context: any) {
             ? parseFloat(paid_amount)
             : (totalRequired - parseFloat(record.paid_amount || 0));
         if (isNaN(payingAmount) || payingAmount <= 0) {
+            await client.query('ROLLBACK');
             return NextResponse.json({ success: false, error: 'Paid amount must be a positive number.' }, { status: 400 });
         }
         const newPaidAmount = parseFloat(record.paid_amount || 0) + payingAmount;
         const newStatus = newPaidAmount >= totalRequired ? 'paid' : 'partially_paid';
         const txnId = transaction_id ? String(transaction_id).trim() : `REC-${Date.now().toString().slice(-6)}`;
         const receiptNo = counter_receipt_no ? String(counter_receipt_no).trim() : `CNT-${Date.now().toString().slice(-6)}`;
-        const updateRes = await queryDb(`UPDATE website_education_fee_payments
+        const updateRes = await client.query(`UPDATE website_education_fee_payments
        SET paid_amount = $1,
            payment_status = $2,
            payment_method = $3,
@@ -208,13 +215,14 @@ export async function POST(request: any, context: any) {
             website.id,
         ]);
         if (newStatus === 'paid' && (String(record.fee_type || '').toLowerCase() === 'admission' || record.student_id)) {
-            await queryDb(
+            await client.query(
                 `UPDATE website_students
                  SET admission_fee_paid = TRUE, updated_at = NOW()
                  WHERE website_id = $1 AND (admission_fee_payment_id = $2 OR (id = $3 AND LOWER(COALESCE($4, '')) = 'admission'))`,
                 [website.id, record.id, record.student_id || null, record.fee_type || '']
             ).catch(() => {});
         }
+        await client.query('COMMIT');
         return NextResponse.json({
             success: true,
             message: `Payment of ৳${payingAmount.toFixed(2)} recorded successfully (${newStatus}).`,
@@ -222,8 +230,12 @@ export async function POST(request: any, context: any) {
         });
     }
     catch (error: any) {
+        await client.query('ROLLBACK').catch(() => {});
         console.error('Error recording admin fee collection:', error);
         return NextResponse.json({ success: false, error: error.message || 'Failed to record payment.' }, { status: 500 });
+    }
+    finally {
+        client.release();
     }
 }
 export async function PATCH(request: any, context: any) {

@@ -168,7 +168,12 @@ export const ContextProvider = ({ children }: any) => {
     }, []);
     useEffect(() => {
         try {
-            const storedTheme = localStorage.getItem('theme');
+            const readCookie = (name: string) => {
+                const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                const m = document.cookie.match(new RegExp(`(?:^|;\\s*)${escaped}=([^;]*)`));
+                return m ? decodeURIComponent(m[1]) : '';
+            };
+            const storedTheme = readCookie('theme') || localStorage.getItem('theme');
             if (storedTheme === 'dark' ||
                 (!storedTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
                 setThemeState('dark');
@@ -187,7 +192,12 @@ export const ContextProvider = ({ children }: any) => {
     }, []);
     useEffect(() => {
         try {
-            const storedLang = localStorage.getItem('platform_lang');
+            const readCookie = (name: string) => {
+                const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                const m = document.cookie.match(new RegExp(`(?:^|;\\s*)${escaped}=([^;]*)`));
+                return m ? decodeURIComponent(m[1]) : '';
+            };
+            const storedLang = readCookie('platform_lang') || localStorage.getItem('platform_lang');
             if (storedLang) {
                 const normalized = normalizeLocale(storedLang);
                 setLanguageState(normalized);
@@ -212,6 +222,7 @@ export const ContextProvider = ({ children }: any) => {
         setLanguageState(normalized);
         try {
             localStorage.setItem('platform_lang', normalized);
+            document.cookie = `platform_lang=${encodeURIComponent(normalized)}; path=/; max-age=31536000; SameSite=Lax`;
             if (!isTenantScope(pathnameRef.current || '')) {
                 const meta = getLanguageMeta(normalized);
                 document.documentElement.lang = meta.code;
@@ -236,6 +247,7 @@ export const ContextProvider = ({ children }: any) => {
         setThemeState(newTheme);
         try {
             localStorage.setItem('theme', newTheme);
+            document.cookie = `theme=${encodeURIComponent(newTheme)}; path=/; max-age=31536000; SameSite=Lax`;
             if (newTheme === 'dark') {
                 document.documentElement.classList.add('dark');
             }
@@ -250,6 +262,7 @@ export const ContextProvider = ({ children }: any) => {
             const next = prev === 'dark' ? 'light' : 'dark';
             try {
                 localStorage.setItem('theme', next);
+                document.cookie = `theme=${encodeURIComponent(next)}; path=/; max-age=31536000; SameSite=Lax`;
                 if (next === 'dark') {
                     document.documentElement.classList.add('dark');
                 }

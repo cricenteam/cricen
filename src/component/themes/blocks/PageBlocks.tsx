@@ -966,7 +966,7 @@ function AdmissionCtaRenderer({
     const site = useSafeTenantSite();
     const cardStyleInfo = useThemeCardStyle();
     const boxStyle = resolveTailwindBoxStyle({ bgColor, textColor, borderColor, tailwindClasses });
-    const statusUrl = site.isLive && site.getApiEndpoint ? site.getApiEndpoint('home/public/admission-status') : '';
+    const statusUrl = site.isLive && site.getApiEndpoint ? site.getApiEndpoint('home/admission-status') : '';
     const preseeded = statusUrl ? getSyncedTenantPublicApiCache(statusUrl) : null;
     const [admissionState, setAdmissionState] = useState<any>(() => preseeded);
 

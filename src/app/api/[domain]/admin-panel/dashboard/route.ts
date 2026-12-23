@@ -13,6 +13,10 @@ export async function GET(request: any, context: any) {
         if (!adminSession) {
             return NextResponse.json({ success: false, error: 'Unauthorized: Admin authentication required.' }, { status: 401 });
         }
+        const adminWebsiteId = adminSession?.website_id || adminSession?.websiteId || adminSession?.admin?.website_id || adminSession?.admin?.websiteId;
+        if (adminWebsiteId && String(adminWebsiteId) !== String(website.id)) {
+            return NextResponse.json({ success: false, error: 'Forbidden: Cross-tenant access denied.' }, { status: 403 });
+        }
         const websiteId = website.id;
         const [studentsRes, teachersRes, adminRes, classesRes, admissionsRes, recentAdmRes, logsRes, incomeRes, withdrawRes, salaryRes, purchaseRes] = await Promise.allSettled([
             queryDb('SELECT COUNT(*) AS total FROM website_students WHERE website_id = $1', [websiteId]),
@@ -83,6 +87,95 @@ export async function GET(request: any, context: any) {
         const totalPurchases = purchaseRes.status === 'fulfilled' ? Number(purchaseRes.value.rows[0]?.total_purchases || 0) : 0;
         const totalExpenses = Number((totalWithdrawn + totalSalaries + totalPurchases).toFixed(2));
         const netBalance = Number((totalIncome - totalExpenses).toFixed(2));
+        const [eventsRes, examsRes, admissionsCalRes, noticesRes] = await Promise.allSettled([
+            queryDb(
+                `SELECT id, title, event_date, location FROM website_events WHERE website_id = $1 AND is_active = TRUE ORDER BY event_date DESC LIMIT 25`,
+                [websiteId]
+            ),
+            queryDb(
+                `SELECT id, name, term, start_date FROM website_exams WHERE website_id = $1 AND start_date IS NOT NULL ORDER BY start_date DESC LIMIT 20`,
+                [websiteId]
+            ),
+            queryDb(
+                `SELECT id, title, application_deadline, exam_date, result_date FROM website_admissions WHERE website_id = $1 ORDER BY id DESC LIMIT 12`,
+                [websiteId]
+            ),
+            queryDb(
+                `SELECT id, title, published_date FROM website_notices WHERE website_id = $1 AND is_active = TRUE ORDER BY published_date DESC LIMIT 15`,
+                [websiteId]
+            ),
+        ]);
+
+        const calendarEvents: any[] = [];
+        if (eventsRes.status === 'fulfilled') {
+            for (const ev of eventsRes.value.rows || []) {
+                if (ev.event_date) {
+                    calendarEvents.push({
+                        id: `ev-${ev.id}`,
+                        title: ev.title,
+                        date: ev.event_date,
+                        category: 'event',
+                        badge: 'Event',
+                        meta: ev.location || null,
+                        href: '/admin-panel/events',
+                    });
+                }
+            }
+        }
+        if (examsRes.status === 'fulfilled') {
+            for (const ex of examsRes.value.rows || []) {
+                if (ex.start_date) {
+                    calendarEvents.push({
+                        id: `ex-${ex.id}`,
+                        title: ex.name,
+                        date: ex.start_date,
+                        category: 'exam',
+                        badge: ex.term || 'Exam',
+                        href: '/admin-panel/exams',
+                    });
+                }
+            }
+        }
+        if (admissionsCalRes.status === 'fulfilled') {
+            for (const adm of admissionsCalRes.value.rows || []) {
+                if (adm.application_deadline) {
+                    calendarEvents.push({
+                        id: `adm-${adm.id}`,
+                        title: `${adm.title} (Deadline)`,
+                        date: adm.application_deadline,
+                        category: 'admission',
+                        badge: 'Admission',
+                        href: '/admin-panel/admission-circulars',
+                    });
+                }
+            }
+        }
+        if (noticesRes.status === 'fulfilled') {
+            for (const n of noticesRes.value.rows || []) {
+                if (n.published_date) {
+                    calendarEvents.push({
+                        id: `not-${n.id}`,
+                        title: n.title,
+                        date: n.published_date,
+                        category: 'notice',
+                        badge: 'Notice',
+                        href: '/admin-panel/notices',
+                    });
+                }
+            }
+        }
+
+        const instituteInfo = {
+            name: website.name || 'Institution',
+            domain: website.custom_domain || website.subdomain || website.slug || '',
+            institution_type: website.institution_type || 'Educational Institution',
+            eiin: website.eiin_number || null,
+            email: website.contact_email || null,
+            phone: website.contact_phone || null,
+            address: website.address || null,
+            currency: website.currency || 'BDT',
+        };
+
         const stats = {
             totalStudents,
             totalTeachers,
@@ -96,12 +189,16 @@ export async function GET(request: any, context: any) {
             },
             recentAdmissions,
             loginLogs,
+            instituteInfo,
+            calendarEvents,
         };
         return NextResponse.json({
             success: true,
             stats,
-            payload: { stats },
-            paylod: { stats },
+            instituteInfo,
+            calendarEvents,
+            payload: { stats, instituteInfo, calendarEvents },
+            paylod: { stats, instituteInfo, calendarEvents },
         });
     }
     catch (error: any) {

@@ -1,17 +1,41 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { queryDb, pool } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
 import { fetchAssignedGatewaysForPurpose } from 'src/lib/database/paymentGateways';
+import { checkRateLimit } from 'src/lib/redis/redisClient';
+
 export const dynamic = 'force-dynamic';
+
+const PayLookupQuerySchema = z.object({
+    identifier: z.string().trim().max(150).optional().default(''),
+    type: z.enum(['all', 'admission', 'admission_fees', 'education', 'education_fees', 'exam', 'exam_fees', 'residential', 'residential_fees']).optional().default('all'),
+});
+
 export async function GET(request: any, context: any) {
     try {
         const website = await resolveWebsiteFromRequest(request, context);
         if (!website) {
             return NextResponse.json({ success: false, error: 'Institution portal not found.' }, { status: 404 });
         }
+        const ip =
+            String(request.headers?.get?.('x-forwarded-for') || request.headers?.get?.('x-real-ip') || 'unknown')
+                .split(',')[0]
+                .trim() || 'unknown';
+        const rl = await checkRateLimit(`website:${website.id}:rl:pay-lookup:${ip}`, 30, 300);
+        if (!rl.allowed) {
+            return NextResponse.json({ success: false, error: 'Too many fee lookup requests. Please wait a few minutes.' }, { status: 429 });
+        }
+
         const { searchParams } = new URL(request.url);
-        const identifier = (searchParams.get('identifier') || '').trim();
-        const type = (searchParams.get('type') || 'all').toLowerCase();
+        const parsedQuery = PayLookupQuerySchema.safeParse({
+            identifier: (searchParams.get('identifier') || '').trim(),
+            type: (searchParams.get('type') || 'all').toLowerCase(),
+        });
+        if (!parsedQuery.success) {
+            return NextResponse.json({ success: false, error: 'Invalid query parameters.' }, { status: 400 });
+        }
+        const { identifier, type } = parsedQuery.data;
         const [eduGateways, examGateways, admGateways, resGateways] = await Promise.all([
             fetchAssignedGatewaysForPurpose(website.id, 'education_fees'),
             fetchAssignedGatewaysForPurpose(website.id, 'exam_fees'),

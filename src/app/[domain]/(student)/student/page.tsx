@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import TenantLoader from 'src/component/tenant/TenantLoader';
 import Link from 'next/link';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
+import DashboardCalendar from 'src/component/website/dashboard/DashboardCalendar';
 import useTranslation from 'next-translate/useTranslation';
 import { studentFetch } from './api';
 const StudentHomePage = () => {
@@ -13,6 +14,8 @@ const StudentHomePage = () => {
     const [stats, setStats] = useState<any>(null);
     const [todayRoutine, setTodayRoutine] = useState<any>([]);
     const [upcomingExams, setUpcomingExams] = useState<any>([]);
+    const [upcomingEvents, setUpcomingEvents] = useState<any>([]);
+    const [calendarEvents, setCalendarEvents] = useState<any>([]);
     const [loading, setLoading] = useState<any>(true);
     useEffect(() => {
         let isMounted = true;
@@ -53,6 +56,8 @@ const StudentHomePage = () => {
                             setStats(statsPayload?.stats || statsData?.stats || null);
                             setTodayRoutine(statsPayload?.todayRoutine || statsData?.todayRoutine || []);
                             setUpcomingExams(statsPayload?.upcomingExams || statsData?.upcomingExams || []);
+                            setUpcomingEvents(statsPayload?.upcomingEvents || statsData?.upcomingEvents || []);
+                            setCalendarEvents(statsPayload?.calendarEvents || statsData?.calendarEvents || []);
                             if (statsData?.academicConfig || statsPayload?.academicConfig) {
                                 setAcademicConfig(statsData?.academicConfig || statsPayload?.academicConfig);
                             }
@@ -257,6 +262,39 @@ const StudentHomePage = () => {
               </table>
             </div>)}
         </div>
+      </div>
+
+      <DashboardCalendar
+        title={t("Student Academic Calendar")}
+        subtitle={t("Daily classes, published exams, and campus events")}
+        events={calendarEvents}
+      />
+
+      <div className="w-full magic-card p-4 sm:p-5 space-y-3">
+        <div className="flex items-center justify-between pb-2 border-b border-border">
+          <div>
+            <h2 className="text-sm font-semibold text-fg tracking-tight">{t("Upcoming Events Feed")}</h2>
+            <p className="text-xs text-fg-subtle">{t("Campus activities and institutional gatherings")}</p>
+          </div>
+          <Link href={tenantUrl('/events')} className="text-xs font-medium text-primary hover:underline">
+            {t("All Events")}
+          </Link>
+        </div>
+        {upcomingEvents.length === 0 ? (
+          <p className="text-xs text-fg-subtle py-4 text-center">{t("No upcoming campus events listed.")}</p>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            {upcomingEvents.map((ev: any) => (
+              <div key={ev.id} className="p-3 rounded-lg border border-border bg-surface-muted/40 space-y-1">
+                <div className="text-xs font-semibold text-fg truncate">{ev.title}</div>
+                <div className="text-[11px] font-mono text-fg-subtle tabular-nums">
+                  {ev.event_date ? new Date(ev.event_date).toLocaleDateString('en-GB') : 'TBA'}
+                  {ev.location ? ` • ${ev.location}` : ''}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="w-full magic-card p-4 sm:p-5 space-y-3">

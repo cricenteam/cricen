@@ -75,6 +75,118 @@ export async function GET(request: any, context: any) {
             getAcademicHeadScope(website.id, teacherId).catch(() => null),
         ]);
 
+        const [routineRowsRes, examRowsRes, liveRowsRes, periodRowsRes] = await Promise.all([
+            queryDb(
+                `SELECT wr.id, d.name AS day_name, p.start_time, p.end_time,
+                        sub.name AS subject_name, c.name AS class_name, sec.name AS section_name,
+                        COALESCE(wr.room_number, 'Room ' || p.id) AS room_number
+                 FROM website_routines wr
+                 JOIN website_periods p ON p.id = wr.period_id
+                 JOIN website_days d ON d.id = wr.day_id
+                 JOIN website_academic_subject was ON was.id = wr.academic_subject_id
+                 JOIN website_subjects sub ON sub.id = was.subject_id
+                 LEFT JOIN website_classes c ON c.id = was.class_id
+                 LEFT JOIN website_sections sec ON sec.id = was.section_id
+                 WHERE wr.website_id = $1 AND (
+                   wr.teacher_id = $2 OR (
+                     wr.teacher_id IS NULL AND EXISTS (
+                       SELECT 1 FROM website_teacher_academics wta
+                       WHERE wta.website_id = wr.website_id AND wta.teacher_id = $2 AND wta.academic_subject_id = was.id
+                     )
+                   )
+                 )
+                 ORDER BY p.start_time ASC`,
+                [website.id, teacherId]
+            ).catch(() => ({ rows: [] })),
+            queryDb(
+                `SELECT e.id, e.name, e.term, e.start_date, e.end_date, c.name AS class_name
+                 FROM website_exams e
+                 LEFT JOIN website_classes c ON c.id = e.class_id
+                 WHERE e.website_id = $1 AND e.start_date >= CURRENT_DATE - INTERVAL '1 day'
+                 ORDER BY e.start_date ASC LIMIT 15`,
+                [website.id]
+            ).catch(() => ({ rows: [] })),
+            queryDb(
+                `SELECT lc.id, lc.title, lc.start_time, lc.status, crs.title AS course_title
+                 FROM website_live_classes lc
+                 LEFT JOIN website_courses crs ON crs.id = lc.course_id
+                 WHERE lc.website_id = $1 AND lc.teacher_id = $2 AND lc.status IN ('scheduled', 'live')
+                 ORDER BY lc.start_time ASC LIMIT 15`,
+                [website.id, teacherId]
+            ).catch(() => ({ rows: [] })),
+            queryDb(
+                `SELECT cp.id, cp.title, cp.start_time, cp.status, crs.title AS course_title
+                 FROM website_course_periods cp
+                 LEFT JOIN website_courses crs ON crs.id = cp.course_id
+                 WHERE cp.website_id = $1 AND cp.created_by_teacher_id = $2 AND cp.status IN ('scheduled', 'live')
+                 ORDER BY cp.start_time ASC LIMIT 15`,
+                [website.id, teacherId]
+            ).catch(() => ({ rows: [] })),
+        ]);
+
+        const dayMap = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+        const now = new Date();
+        const todayName = dayMap[now.getDay()];
+        const todayDateIso = now.toISOString().slice(0, 10);
+        const nowTimeStr = now.toTimeString().slice(0, 5);
+
+        const todaySlots = (routineRowsRes.rows || []).filter(
+            (r: any) => String(r.day_name || '').toLowerCase() === todayName
+        );
+        const nextClass =
+            todaySlots.find((r: any) => String(r.start_time || '') >= nowTimeStr) ||
+            todaySlots[0] ||
+            routineRowsRes.rows[0] ||
+            null;
+        const nextExam = examRowsRes.rows[0] || null;
+
+        const calendarEvents: any[] = [];
+        for (const r of routineRowsRes.rows || []) {
+            const targetDow = dayMap.indexOf(String(r.day_name || '').toLowerCase());
+            let eventDate = todayDateIso;
+            if (targetDow >= 0) {
+                const diff = (targetDow - now.getDay() + 7) % 7;
+                const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diff);
+                eventDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            }
+            calendarEvents.push({
+                id: `routine-${r.id}`,
+                title: r.subject_name || 'Class Session',
+                date: eventDate,
+                category: 'class',
+                badge: 'Class',
+                timeLabel: r.start_time && r.end_time ? `${r.start_time} - ${r.end_time}` : null,
+                meta: [r.class_name, r.section_name, r.room_number].filter(Boolean).join(' • '),
+                href: '/teacher/schedule',
+            });
+        }
+        for (const ex of examRowsRes.rows || []) {
+            if (ex.start_date) {
+                calendarEvents.push({
+                    id: `exam-${ex.id}`,
+                    title: ex.name,
+                    date: ex.start_date,
+                    category: 'exam',
+                    badge: ex.term || 'Exam',
+                    meta: ex.class_name || null,
+                    href: '/teacher/marks',
+                });
+            }
+        }
+        for (const lc of [...(liveRowsRes.rows || []), ...(periodRowsRes.rows || [])]) {
+            if (lc.start_time) {
+                calendarEvents.push({
+                    id: `live-${lc.title}-${lc.id}`,
+                    title: lc.title,
+                    date: lc.start_time,
+                    category: 'live_class',
+                    badge: lc.status === 'live' ? 'Live Now' : 'Zoom',
+                    meta: lc.course_title || null,
+                    href: '/teacher/live-classes',
+                });
+            }
+        }
+
         const stats = {
             subjectsCount: acadCountRes.rows[0]?.subjects_count || 0,
             academicsCount: acadCountRes.rows[0]?.academics_count || 0,
@@ -87,10 +199,16 @@ export async function GET(request: any, context: any) {
         return NextResponse.json({
             success: true,
             stats,
+            nextClass,
+            nextExam,
+            calendarEvents,
             isAcademicHead: Boolean(headScope?.isAcademicHead),
             academicHeadScope: headScope,
             payload: {
                 stats,
+                nextClass,
+                nextExam,
+                calendarEvents,
                 isAcademicHead: Boolean(headScope?.isAcademicHead),
                 academicHeadScope: headScope,
             },

@@ -4,6 +4,7 @@ import { resolveWebsiteFromRequest } from '@/lib/middleware/websiteResolver';
 import { getLearnerSession } from '@/lib/middleware/learners';
 import { getStudentSession } from '@/lib/middleware/students';
 import { buildSecureVideoForViewer } from '@/lib/courses/contentManager';
+import { listCourseTopicsWithMentorsAndPeriods } from '@/lib/courses/topicsAndPeriods';
 
 async function resolveEnrolledViewer(request: any, context: any) {
   const website = await resolveWebsiteFromRequest(request, context);
@@ -114,7 +115,7 @@ export async function GET(request: any, context: any) {
         });
       }
 
-      const [contentsRes, playlistsRes, videosRes, filesRes, progressRes, liveClassesRes] = await Promise.all([
+      const [contentsRes, playlistsRes, videosRes, filesRes, progressRes, liveClassesRes, topicsBundle] = await Promise.all([
         queryDb(
           `SELECT * FROM website_course_contents
            WHERE website_id = $1 AND course_id = $2 AND is_published = TRUE
@@ -157,9 +158,23 @@ export async function GET(request: any, context: any) {
            ORDER BY CASE WHEN lc.status = 'live' THEN 0 ELSE 1 END, lc.start_time ASC`,
           [website.id, cid]
         ),
+        listCourseTopicsWithMentorsAndPeriods(website.id, cid, { includeHostUrls: false, onlyPublishedTopics: true }),
       ]);
 
       const secureVideos = videosRes.rows.map((v: any) => buildSecureVideoForViewer(v, true));
+      const periodLiveClasses = (topicsBundle.periods || []).map((p: any) => ({
+        id: `period-${p.id}`,
+        course_id: p.course_id,
+        topic_id: p.topic_id,
+        title: p.title,
+        provider: 'zoom',
+        meeting_id: p.zoom_meeting_id,
+        join_url: p.zoom_join_url,
+        start_time: p.start_time,
+        end_time: p.end_time,
+        status: p.status,
+        teacher_name: p.host_teacher_name || null,
+      }));
 
       return NextResponse.json({
         success: true,
@@ -170,7 +185,9 @@ export async function GET(request: any, context: any) {
         videos: secureVideos,
         files: filesRes.rows,
         progress: progressRes.rows,
-        live_classes: liveClassesRes.rows || [],
+        live_classes: [...(liveClassesRes.rows || []), ...periodLiveClasses],
+        topics: topicsBundle.topics || [],
+        periods: topicsBundle.periods || [],
       });
     }
 

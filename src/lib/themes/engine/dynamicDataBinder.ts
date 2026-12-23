@@ -215,10 +215,10 @@ async function resolveDbBinding(
 
     if (clean === 'announcements') {
         const res = await queryDb(
-            `SELECT id, title, message, link_url, is_active, created_at
+            `SELECT id, title, description, expire_date, image, style_config, show_title, show_description, is_active, created_at
              FROM website_announcements
-             WHERE website_id = $1 AND is_active = TRUE
-             ORDER BY id ${dir} LIMIT $2 OFFSET $3`,
+             WHERE website_id = $1 AND is_active = TRUE AND (expire_date IS NULL OR expire_date > CURRENT_TIMESTAMP)
+             ORDER BY created_at ${dir}, id ${dir} LIMIT $2 OFFSET $3`,
             [websiteId, limit, offset]
         ).catch(() => ({ rows: [] }));
         return single ? res.rows[0] || null : res.rows || [];
@@ -334,9 +334,9 @@ async function resolveDbBinding(
         return single ? res.rows[0] || null : res.rows || [];
     }
 
-    if (clean === 'public/admission-status') {
+    if (clean === 'admission-status' || clean === 'admissions' || clean === 'public/admission-status') {
         const res = await queryDb(
-            `SELECT id, title, description, start_date, end_date, exam_date, result_date, status
+            `SELECT id, title, description, start_date, end_date, exam_date, result_date, status, is_published, created_at
              FROM website_admissions
              WHERE website_id = $1 AND is_published = TRUE AND status IN ('open', 'upcoming')
                AND (end_date IS NULL OR end_date >= CURRENT_DATE)
@@ -347,19 +347,50 @@ async function resolveDbBinding(
         return single ? res.rows[0] || null : res.rows || [];
     }
 
-    if (clean === 'departments') {
+    if (clean === 'departments' || clean === 'department-info') {
         const res = await queryDb(
-            `SELECT id, name, code, slug, description FROM website_departments WHERE website_id = $1 AND is_active = TRUE ORDER BY display_order ASC, id ASC LIMIT $2 OFFSET $3`,
+            `SELECT d.id, d.name, d.code, d.slug, d.short_name, COALESCE(di.description, d.description) AS description, di.motto, di.summary
+             FROM website_departments d
+             LEFT JOIN website_department_information di ON di.department_id = d.id AND di.website_id = d.website_id
+             WHERE d.website_id = $1 AND d.is_active = TRUE ORDER BY d.order_no ASC, d.id ASC LIMIT $2 OFFSET $3`,
             [websiteId, limit, offset]
-        );
+        ).catch(() => queryDb(`SELECT id, name, code, slug, description FROM website_departments WHERE website_id = $1 AND is_active = TRUE ORDER BY order_no ASC, id ASC LIMIT $2 OFFSET $3`, [websiteId, limit, offset]));
         return single ? res.rows[0] || null : res.rows || [];
     }
 
-    if (clean === 'classes') {
+    if (clean === 'classes' || clean === 'class-info') {
         const res = await queryDb(
-            `SELECT id, name, code, description FROM website_classes WHERE website_id = $1 AND is_active = TRUE ORDER BY display_order ASC, id ASC LIMIT $2 OFFSET $3`,
+            `SELECT c.id, c.name, c.code, c.slug, c.short_name, COALESCE(ci.description, c.description) AS description, ci.motto, ci.summary
+             FROM website_classes c
+             LEFT JOIN website_class_information ci ON ci.class_id = c.id AND ci.website_id = c.website_id
+             WHERE c.website_id = $1 ORDER BY c.name ASC, c.id ASC LIMIT $2 OFFSET $3`,
             [websiteId, limit, offset]
-        );
+        ).catch(() => queryDb(`SELECT id, name, code, description FROM website_classes WHERE website_id = $1 ORDER BY name ASC, id ASC LIMIT $2 OFFSET $3`, [websiteId, limit, offset]));
+        return single ? res.rows[0] || null : res.rows || [];
+    }
+
+    if (clean === 'academic-expenses') {
+        const res = await queryDb(
+            `SELECT id, title, expense_type, frequency, amount, currency, description, is_featured, display_order
+             FROM website_academic_expenses
+             WHERE website_id = $1 AND status = 'active'
+             ORDER BY is_featured DESC, display_order ASC, id ASC LIMIT $2 OFFSET $3`,
+            [websiteId, limit, offset]
+        ).catch(() => ({ rows: [] }));
+        return single ? res.rows[0] || null : res.rows || [];
+    }
+
+    if (clean === 'institution-heads' || clean === 'institution-head') {
+        const res = await queryDb(
+            `SELECT h.id, h.teacher_id, h.title, h.message, h.start_date, h.end_date, h.is_active,
+                    t.name, t.email, COALESCE(t.phone, t.number) AS phone, t.photo_url AS image, des.title AS designation
+             FROM website_institution_heads h
+             JOIN website_teachers t ON t.id = h.teacher_id AND t.website_id = h.website_id
+             LEFT JOIN website_teacher_designation des ON des.id = t.designation_id AND des.website_id = t.website_id
+             WHERE h.website_id = $1 AND h.is_active = TRUE
+             ORDER BY h.id DESC LIMIT $2 OFFSET $3`,
+            [websiteId, limit, offset]
+        ).catch(() => ({ rows: [] }));
         return single ? res.rows[0] || null : res.rows || [];
     }
 
@@ -396,15 +427,28 @@ async function resolveDbBinding(
     }
 
     if (clean === 'abouts' || clean === 'missions' || clean === 'visions' || clean === 'histories' || clean === 'milestones' || clean === 'facilities' || clean === 'collaborations' || clean === 'board-members') {
+        if (clean === 'board-members') {
+            const res = await queryDb(
+                `SELECT b.id, b.teacher_id, COALESCE(t.name, b.full_name) AS name, b.designation,
+                        COALESCE(t.photo_url, b.photo_url) AS image, b.bio, b.organization, b.sort_order
+                 FROM website_institution_board b
+                 LEFT JOIN website_teachers t ON t.id = b.teacher_id AND t.website_id = b.website_id
+                 WHERE b.website_id = $1 AND b.is_active = TRUE
+                 ORDER BY b.sort_order ASC, b.id ASC LIMIT $2 OFFSET $3`,
+                [websiteId, limit, offset]
+            ).catch(() =>
+                queryDb(`SELECT * FROM website_board_members WHERE website_id = $1 ORDER BY id ASC LIMIT $2 OFFSET $3`, [websiteId, limit, offset]).catch(() => ({ rows: [] }))
+            );
+            return single ? res.rows[0] || null : res.rows || [];
+        }
         const tableMap: Record<string, string> = {
             abouts: 'website_abouts',
             missions: 'website_missions',
             visions: 'website_visions',
             histories: 'website_histories',
-            milestones: 'website_milestones',
+            milestones: 'website_milestons',
             facilities: 'website_facilities',
             collaborations: 'website_collaborations',
-            'board-members': 'website_board_members',
         };
         const tbl = tableMap[clean];
         const res = await queryDb(
@@ -414,11 +458,21 @@ async function resolveDbBinding(
         return single ? res.rows[0] || null : res.rows || [];
     }
 
+    if (clean === 'officers') {
+        const res = await queryDb(
+            `SELECT id, name, designation, department, email, phone, photo_url AS image, bio
+             FROM website_officers WHERE website_id = $1 AND is_active = TRUE
+             ORDER BY name ${dir}, id ASC LIMIT $2 OFFSET $3`,
+            [websiteId, limit, offset]
+        ).catch(() => ({ rows: [] }));
+        return single ? res.rows[0] || null : res.rows || [];
+    }
+
     if (clean === 'stats') {
         const [stu, tch, cls, dep] = await Promise.all([
             queryDb(`SELECT COUNT(*)::int AS c FROM website_students WHERE website_id = $1`, [websiteId]),
             queryDb(`SELECT COUNT(*)::int AS c FROM website_teachers WHERE website_id = $1 AND is_active = TRUE`, [websiteId]),
-            queryDb(`SELECT COUNT(*)::int AS c FROM website_classes WHERE website_id = $1 AND is_active = TRUE`, [websiteId]),
+            queryDb(`SELECT COUNT(*)::int AS c FROM website_classes WHERE website_id = $1`, [websiteId]),
             queryDb(`SELECT COUNT(*)::int AS c FROM website_departments WHERE website_id = $1 AND is_active = TRUE`, [websiteId]),
         ]);
         return {
