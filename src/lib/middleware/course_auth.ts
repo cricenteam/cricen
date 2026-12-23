@@ -16,10 +16,30 @@ export async function verifyCourseAdminAccess(request: any, context?: any, actio
     return { error: 'Educational institution portal not found.', status: 404 };
   }
 
+  const limits = await getWebsiteMonthlyUsageAndLimits(website.id);
+  const hasAllowance =
+    website.is_course_allowed === false
+      ? false
+      : Boolean(
+          limits.isCourseAllowed ||
+            website.is_course_allowed ||
+            (await hasTenantModuleAllowance(website, 'lms')) ||
+            (await hasTenantModuleAllowance(website, 'courses'))
+        );
+
+  if (!hasAllowance) {
+    return {
+      error: "The LMS & Course module is not included in this institution's current subscription plan.",
+      status: 403,
+      code: 'MODULE_NOT_SUBSCRIBED',
+    };
+  }
+
   const creatorSession = await getCreatorSession(request);
   if (creatorSession && (String(creatorSession.id) === String(website.creator_id) || creatorSession.isDeveloper)) {
     return {
       website,
+      limits,
       adminSession: null,
       isCreator: true,
       actor: {
@@ -28,20 +48,6 @@ export async function verifyCourseAdminAccess(request: any, context?: any, actio
         name: creatorSession.name || creatorSession.email || 'Creator',
       },
       allowed: true,
-    };
-  }
-
-  const limits = await getWebsiteMonthlyUsageAndLimits(website.id);
-  const hasAllowance =
-    limits.isCourseAllowed ||
-    (await hasTenantModuleAllowance(website, 'lms')) ||
-    (await hasTenantModuleAllowance(website, 'courses'));
-
-  if (!hasAllowance) {
-    return {
-      error: "The LMS & Course module is not included in this institution's current subscription plan.",
-      status: 403,
-      code: 'MODULE_NOT_SUBSCRIBED',
     };
   }
 

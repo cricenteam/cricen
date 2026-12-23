@@ -513,7 +513,7 @@ export async function getMonthlySmsAnalytics(websiteId: string | number, targetY
     }
   }
 
-  const remainingSms = Math.max(0, monthlyQuota - usedSms);
+  const remainingSms = limits.isSmsAllowed ? Math.max(0, monthlyQuota - usedSms) : 0;
   const usagePercentage = monthlyQuota > 0 ? Math.min(100, Math.round((usedSms / monthlyQuota) * 100)) : 0;
 
   return {
@@ -524,6 +524,9 @@ export async function getMonthlySmsAnalytics(websiteId: string | number, targetY
     monthlyQuota,
     usedSms,
     remainingSms,
+    addonSmsBalance: limits.addonSmsBalance,
+    totalRemainingSms: limits.totalSmsRemaining,
+    creditsResetAt: limits.creditsResetAt,
     usagePercentage,
     roleBreakdown,
     typeBreakdown,
@@ -534,7 +537,7 @@ export async function getMonthlySmsAnalytics(websiteId: string | number, targetY
 export async function getMonthlyMailAnalytics(websiteId: string | number, targetYearMonth: string | null = null): Promise<any> {
   const yearMonth = targetYearMonth || getCurrentYearMonth();
   const limits = await getWebsiteMonthlyUsageAndLimits(websiteId);
-  const monthlyQuota = limits.monthlyMail || 1000;
+  const monthlyQuota = limits.monthlyMail ?? 1000;
   const packageName = limits.packageName || 'Standard';
 
   let usedMail = 0;
@@ -637,6 +640,9 @@ export async function getMonthlyMailAnalytics(websiteId: string | number, target
     monthlyQuota,
     usedMail,
     remainingMail,
+    addonMailBalance: limits.addonMailBalance,
+    totalRemainingMail: limits.totalMailRemaining,
+    creditsResetAt: limits.creditsResetAt,
     usagePercentage,
     roleBreakdown,
     typeBreakdown,

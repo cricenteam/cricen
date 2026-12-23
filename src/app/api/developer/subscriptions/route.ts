@@ -199,21 +199,49 @@ export async function POST(request: any) {
             [purchase.id, packageId, calculatedAmount]
         ).catch(() => {});
         const limitsSnapshot = buildPackageLimitsSnapshot(pkg);
+        const smsPerMonth = limitsSnapshot.is_sms_allowed ? limitsSnapshot.monthly_sms_limit : 0;
+        const emailPerMonth = limitsSnapshot.monthly_mail_limit;
+        const nextCreditsResetAt = new Date(periodStart);
+        nextCreditsResetAt.setMonth(nextCreditsResetAt.getMonth() + 1);
         let subscription = null;
         try {
             const subRes = await queryDb(`INSERT INTO subscriptions (
           creator_id, package_id, website_id, purchase_id, status, billing_cycle,
           package_name_snapshot, price_paid, currency, limits_snapshot,
+          sms_credits_per_month, email_credits_per_month, credits_reset_at,
+          max_students, max_teachers, max_admins, max_officers, max_storage_mb,
+          is_sms_allowed, monthly_sms_limit, monthly_mail_limit,
+          is_course_allowed, max_courses, is_payment_gateway_allowed,
+          is_available_student_panel, is_available_teacher_panel, is_available_admin_panel,
+          is_available_officer_panel, is_available_applicant_panel, is_available_learner_panel,
+          is_available_custom_domain, features, is_popular, is_public, is_active,
+          is_trial, trial_days, grace_period,
           current_period_start, current_period_end, cancel_at_period_end
         ) VALUES (
           $1, $2, $3, $4, 'past_due', $5,
           $6, $7, $8, $9::jsonb,
+          $12, $13, $14,
+          $15, $16, $17, $18, $19,
+          $20, $21, $22,
+          $23, $24, $25,
+          $26, $27, $28,
+          $29, $30, $31,
+          $32, $33::jsonb, $34, $35, $36,
+          $37, $38, $39,
           $10, $11, FALSE
         )
         RETURNING *`, [
                 creatorId, packageId, websiteIdInput, purchase.id, billingCycle,
                 pkg.name || null, calculatedAmount, currency, JSON.stringify(limitsSnapshot),
-                periodStart, periodEnd
+                periodStart, periodEnd,
+                smsPerMonth, emailPerMonth, nextCreditsResetAt,
+                limitsSnapshot.max_students, limitsSnapshot.max_teachers, limitsSnapshot.max_admins, limitsSnapshot.max_officers, limitsSnapshot.max_storage_mb,
+                limitsSnapshot.is_sms_allowed, limitsSnapshot.monthly_sms_limit, limitsSnapshot.monthly_mail_limit,
+                limitsSnapshot.is_course_allowed, limitsSnapshot.max_courses, limitsSnapshot.is_payment_gateway_allowed,
+                limitsSnapshot.is_available_student_panel, limitsSnapshot.is_available_teacher_panel, limitsSnapshot.is_available_admin_panel,
+                limitsSnapshot.is_available_officer_panel, limitsSnapshot.is_available_applicant_panel, limitsSnapshot.is_available_learner_panel,
+                limitsSnapshot.is_available_custom_domain, JSON.stringify(limitsSnapshot.features), limitsSnapshot.is_popular, limitsSnapshot.is_public, limitsSnapshot.is_active,
+                billingCycle === 'trial' || limitsSnapshot.is_trial, limitsSnapshot.trial_days, limitsSnapshot.grace_period,
             ]);
             subscription = subRes.rows[0];
         }

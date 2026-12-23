@@ -16,8 +16,13 @@ const Footer = () => {
     const { hasCustomTheme, activeTheme } = useTenantTheme();
     const checkAllowed = (path: string) => {
         if (!website) return true;
+        if (path === '/courses' || path.startsWith('/courses/')) return website.is_course_allowed !== false;
         if (path === '/auth/student') return website.is_available_student_panel !== false;
+        if (path === '/auth/applicant') return website.is_available_applicant_panel !== false;
+        if (path === '/auth/learner') return website.is_available_learner_panel !== false;
         if (path === '/auth/access/teacher') return website.is_available_teacher_panel !== false;
+        if (path === '/auth/access/admin') return website.is_available_admin_panel !== false;
+        if (path === '/auth/access/officer') return website.is_available_officer_panel !== false;
         return true;
     };
     const primaryNav = resolvePrimaryNavbarPoint({

@@ -8,6 +8,9 @@ export async function POST(request: any, context: any) {
     if (!website) {
       return NextResponse.json({ success: false, error: 'Institution portal not found.' }, { status: 404 });
     }
+    if (website.is_available_learner_panel === false) {
+      return NextResponse.json({ success: false, error: 'Learner portal is not enabled on the current subscription plan.' }, { status: 403 });
+    }
 
     const body = await request.json().catch(() => ({}));
     const identifier = body.identifier || body.enrollment_id || body.enrollment_uid || body.email;

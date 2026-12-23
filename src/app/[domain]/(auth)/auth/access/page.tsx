@@ -10,16 +10,19 @@ export default function AccessPortalSelectionPage() {
         {
             title: 'Teacher',
             href: tenantUrl('/auth/access/teacher/login'),
+            allowed: website?.is_available_teacher_panel !== false,
         },
         {
             title: 'Control',
             href: tenantUrl('/auth/access/admin/login'),
+            allowed: website?.is_available_admin_panel !== false,
         },
         {
             title: 'Officer',
             href: tenantUrl('/auth/access/officer/login'),
+            allowed: website?.is_available_officer_panel !== false,
         },
-    ];
+    ].filter((opt) => opt.allowed);
     return (<div className="w-full min-h-screen flex flex-col items-center justify-center py-12 px-4 sm:px-6 lg:px-8 animate-fade-in">
       <div className="w-full max-w-md magic-card p-6 sm:p-8 shadow-xs space-y-6 animate-fade-up">
         

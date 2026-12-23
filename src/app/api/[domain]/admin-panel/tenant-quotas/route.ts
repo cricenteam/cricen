@@ -39,7 +39,7 @@ export async function GET(request: any, context: any) {
             queryDb(
                 `SELECT s.id, COALESCE(s.subscription_id, 'SUB-' || s.id::text) AS subscription_ref,
                         s.limits_snapshot, s.addon_storage_mb, s.addon_students,
-                        COALESCE(p.max_storage_mb, 5120) AS pkg_max_storage_mb
+                        COALESCE(s.max_storage_mb, (s.limits_snapshot->>'max_storage_mb')::bigint, p.max_storage_mb, 5120) AS resolved_max_storage_mb
                  FROM websites w
                  LEFT JOIN subscriptions s ON (s.id = w.subscription_id OR s.website_id = w.id)
                  LEFT JOIN packages p ON p.id = s.package_id
@@ -49,7 +49,7 @@ export async function GET(request: any, context: any) {
             ).catch(() => ({ rows: [] as any[] })),
         ]);
         const subRow = subRes.rows[0] || {};
-        const maxStorageMb = Number(subRow.limits_snapshot?.max_storage_mb ?? subRow.pkg_max_storage_mb ?? 5120) + Number(subRow.addon_storage_mb ?? 0);
+        const maxStorageMb = Number(subRow.resolved_max_storage_mb ?? 5120) + Number(subRow.addon_storage_mb ?? 0);
         return NextResponse.json({
             success: true,
             domains: domainsRes.rows || [],

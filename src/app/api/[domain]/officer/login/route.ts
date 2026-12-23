@@ -18,6 +18,9 @@ export async function POST(request: any, context: any) {
         if (!website) {
             return NextResponse.json({ success: false, error: 'Educational institution portal not found.' }, { status: 404 });
         }
+        if (website.is_available_officer_panel === false) {
+            return NextResponse.json({ success: false, error: 'Officer portal is not enabled on the current subscription plan.' }, { status: 403 });
+        }
 
         const body = await request.json().catch(() => ({}));
         const { email, password, code } = body;

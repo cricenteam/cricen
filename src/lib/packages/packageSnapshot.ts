@@ -23,12 +23,29 @@ export interface PackageLimitsSnapshot {
   is_available_applicant_panel: boolean;
   is_available_learner_panel: boolean;
   is_available_custom_domain: boolean;
+  is_popular: boolean;
+  is_public: boolean;
+  is_active: boolean;
+  is_trial: boolean;
   trial_days: number;
   grace_period: number;
   features: any[];
 }
 
 export function buildPackageLimitsSnapshot(pkg: any): PackageLimitsSnapshot {
+  const features = Array.isArray(pkg?.features)
+    ? pkg.features
+    : typeof pkg?.features === 'string'
+      ? (() => {
+          try {
+            const parsed = JSON.parse(pkg.features);
+            return Array.isArray(parsed) ? parsed : [];
+          } catch {
+            return [];
+          }
+        })()
+      : [];
+
   return {
     max_students: Math.max(0, Number(pkg?.max_students ?? 500) || 0),
     max_teachers: Math.max(0, Number(pkg?.max_teachers ?? 30) || 0),
@@ -48,10 +65,18 @@ export function buildPackageLimitsSnapshot(pkg: any): PackageLimitsSnapshot {
     is_available_applicant_panel: pkg?.is_available_applicant_panel !== false,
     is_available_learner_panel: pkg?.is_available_learner_panel !== false,
     is_available_custom_domain: Boolean(pkg?.is_available_custom_domain),
+    is_popular: Boolean(pkg?.is_popular),
+    is_public: pkg?.is_public !== false,
+    is_active: pkg?.is_active !== false,
+    is_trial: Boolean(pkg?.is_trial),
     trial_days: Math.max(0, Number(pkg?.trial_days ?? 0) || 0),
-    grace_period: Math.max(0, Number(pkg?.grace_period ?? 0) || 0),
-    features: Array.isArray(pkg?.features) ? pkg.features : [],
+    grace_period: Math.max(0, Number(pkg?.grace_period ?? 3) || 0),
+    features,
   };
+}
+
+export function extractSubscriptionColumnsFromPackage(pkg: any): PackageLimitsSnapshot {
+  return buildPackageLimitsSnapshot(pkg);
 }
 
 /**

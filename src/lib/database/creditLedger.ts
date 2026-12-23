@@ -74,8 +74,10 @@ export async function consumeWebsiteCreditOrQuota({
          s.addon_sms_balance,
          s.addon_mail_balance,
          s.limits_snapshot,
-         p.${limitField} AS pkg_monthly_limit,
+         COALESCE(s.monthly_sms_limit, (s.limits_snapshot->>'monthly_sms_limit')::int, p.monthly_sms_limit) AS resolved_monthly_sms_limit,
+         COALESCE(s.monthly_mail_limit, (s.limits_snapshot->>'monthly_mail_limit')::int, p.monthly_mail_limit) AS resolved_monthly_mail_limit,
          COALESCE(
+           s.is_sms_allowed,
            (s.limits_snapshot->>'is_sms_allowed')::boolean,
            p.is_sms_allowed,
            TRUE
@@ -84,6 +86,7 @@ export async function consumeWebsiteCreditOrQuota({
        LEFT JOIN subscriptions s
          ON (s.id = w.subscription_id OR s.website_id = w.id OR (s.creator_id = w.creator_id AND s.website_id IS NULL))
          AND LOWER(COALESCE(s.status, '')) IN ('active', 'trailing', 'completed')
+         AND COALESCE(s.is_active, TRUE) = TRUE
        LEFT JOIN packages p ON p.id = s.package_id
        WHERE w.id = $1
        ORDER BY (CASE WHEN s.website_id = w.id THEN 0 WHEN s.id = w.subscription_id THEN 1 ELSE 2 END) ASC, s.id DESC
@@ -100,17 +103,12 @@ export async function consumeWebsiteCreditOrQuota({
     let currentAddonBalance = 0;
 
     if (subscriptionId && subRow) {
-      const snapLimit = subRow.limits_snapshot?.[limitField];
+      const resolvedField = metric === 'sms' ? subRow.resolved_monthly_sms_limit : subRow.resolved_monthly_mail_limit;
       const colLimit = subRow[subPerMonthCol];
-      if (colLimit !== null && colLimit !== undefined && Number(colLimit) >= 0) {
-        monthlyLimit = Math.max(
-          0,
-          parseInt(String(colLimit), 10) || parseInt(String(snapLimit ?? subRow.pkg_monthly_limit ?? fallbackLimit), 10) || 0
-        );
-      } else if (snapLimit !== null && snapLimit !== undefined) {
-        monthlyLimit = Math.max(0, parseInt(String(snapLimit), 10) || 0);
-      } else if (subRow.pkg_monthly_limit !== null && subRow.pkg_monthly_limit !== undefined) {
-        monthlyLimit = Math.max(0, parseInt(String(subRow.pkg_monthly_limit), 10) || 0);
+      if (resolvedField !== null && resolvedField !== undefined && Number.isFinite(Number(resolvedField))) {
+        monthlyLimit = Math.max(0, parseInt(String(resolvedField), 10) || 0);
+      } else if (colLimit !== null && colLimit !== undefined && Number.isFinite(Number(colLimit))) {
+        monthlyLimit = Math.max(0, parseInt(String(colLimit), 10) || 0);
       }
 
       if (metric === 'sms' && subRow.is_sms_allowed === false) {

@@ -296,6 +296,12 @@ export async function POST(request: any, context: any) {
       }
 
       const limits = auth.limits || (await getWebsiteMonthlyUsageAndLimits(websiteId));
+      if (!limits.isCourseAllowed && auth.website?.is_course_allowed === false) {
+        return NextResponse.json(
+          { error: 'Courses are not enabled in your current subscription package. Upgrade plan to create courses.' },
+          { status: 403 }
+        );
+      }
       const existingCourseCountRes = await client.query(
         `SELECT COUNT(*)::int AS cnt FROM website_courses WHERE website_id = $1`,
         [websiteId]

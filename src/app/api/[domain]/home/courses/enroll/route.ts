@@ -26,6 +26,12 @@ export async function POST(request: any, context: any) {
     if (!website) {
       return NextResponse.json({ error: 'Educational institution not found.' }, { status: 404 });
     }
+    if (website.is_course_allowed === false) {
+      return NextResponse.json(
+        { error: "Courses are not enabled on this institution's current subscription plan." },
+        { status: 403 }
+      );
+    }
     const websiteId = website.id;
     const { domain } = await context.params;
     const body = await request.json();

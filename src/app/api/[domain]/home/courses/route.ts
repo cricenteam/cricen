@@ -51,6 +51,15 @@ export async function GET(request: any, context: any) {
     if (!website) {
       return NextResponse.json({ error: 'Educational institution not found.' }, { status: 404 });
     }
+    if (website.is_course_allowed === false) {
+      return NextResponse.json({
+        success: true,
+        courseAllowed: false,
+        courses: [],
+        data: [],
+        meta: { total: 0, limit: 10, offset: 0, hasMore: false },
+      });
+    }
 
     const websiteId = website.id;
     const { searchParams } = new URL(request.url);

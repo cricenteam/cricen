@@ -35,6 +35,12 @@ export async function GET(request: any, context: any) {
         { status: auth.status }
       );
     }
+    if (auth.website.is_available_applicant_panel === false) {
+      return NextResponse.json(
+        { success: false, authenticated: false, error: 'Applicant portal is not enabled on the current subscription plan.' },
+        { status: 403 }
+      );
+    }
     const domain = auth.website.subdomain || auth.website.slug || '';
     const appCountRes = await queryDb(
       `SELECT COUNT(*)::int AS total FROM website_admission_applicants
@@ -69,6 +75,9 @@ export async function POST(request: any, context: any) {
     const website = await resolveWebsiteFromRequest(request, context);
     if (!website) {
       return NextResponse.json({ success: false, error: 'Institution portal not found.' }, { status: 404 });
+    }
+    if (website.is_available_applicant_panel === false) {
+      return NextResponse.json({ success: false, error: 'Applicant portal is not enabled on the current subscription plan.' }, { status: 403 });
     }
 
     const body = await request.json().catch(() => ({}));

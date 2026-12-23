@@ -18,7 +18,9 @@ export interface WebsiteUsageLimits {
   isSmsAllowed: boolean;
   isCourseAllowed: boolean;
   isPaymentGatewayAllowed: boolean;
+  isAvailableCustomDomain: boolean;
   maxCourses: number;
+  maxStorageMb: number;
   monthlyMail: number;
   monthlySms: number;
   mailCount: number;
@@ -44,7 +46,9 @@ export async function getWebsiteMonthlyUsageAndLimits(websiteId: string | number
       isSmsAllowed: true,
       isCourseAllowed: true,
       isPaymentGatewayAllowed: true,
+      isAvailableCustomDomain: true,
       maxCourses: 100,
+      maxStorageMb: 5120,
       monthlyMail: 1000,
       monthlySms: 200,
       mailCount: 0,
@@ -71,7 +75,9 @@ export async function getWebsiteMonthlyUsageAndLimits(websiteId: string | number
   let isSmsAllowed = true;
   let isCourseAllowed = false;
   let isPaymentGatewayAllowed = true;
+  let isAvailableCustomDomain = false;
   let maxCourses = 0;
+  let maxStorageMb = 5120;
   let packageName = 'Standard Academy';
   let addonSmsBalance = 0;
   let addonMailBalance = 0;
@@ -80,7 +86,7 @@ export async function getWebsiteMonthlyUsageAndLimits(websiteId: string | number
   try {
     const pkgRes = await queryDb(
       `SELECT s.id AS sub_id,
-              p.id AS package_id,
+              COALESCE(s.package_id, p.id) AS package_id,
               COALESCE(NULLIF(s.package_name_snapshot, ''), p.name) AS package_name,
               s.limits_snapshot,
               s.sms_credits_per_month, s.sms_credits_used,
@@ -88,13 +94,20 @@ export async function getWebsiteMonthlyUsageAndLimits(websiteId: string | number
               s.credits_reset_at,
               COALESCE(s.addon_sms_balance, 0) AS addon_sms_balance,
               COALESCE(s.addon_mail_balance, 0) AS addon_mail_balance,
-              p.is_sms_allowed, p.monthly_sms_limit, p.monthly_mail_limit,
-              p.is_course_allowed, p.max_courses,
-              COALESCE(p.is_payment_gateway_allowed, TRUE) AS is_payment_gateway_allowed
+              COALESCE(s.addon_storage_mb, 0) AS addon_storage_mb,
+              COALESCE(s.is_sms_allowed, (s.limits_snapshot->>'is_sms_allowed')::boolean, p.is_sms_allowed, TRUE) AS is_sms_allowed,
+              COALESCE(s.monthly_sms_limit, (s.limits_snapshot->>'monthly_sms_limit')::int, p.monthly_sms_limit) AS monthly_sms_limit,
+              COALESCE(s.monthly_mail_limit, (s.limits_snapshot->>'monthly_mail_limit')::int, p.monthly_mail_limit) AS monthly_mail_limit,
+              COALESCE(s.is_course_allowed, (s.limits_snapshot->>'is_course_allowed')::boolean, p.is_course_allowed, FALSE) AS is_course_allowed,
+              COALESCE(s.max_courses, (s.limits_snapshot->>'max_courses')::int, p.max_courses, 0) AS max_courses,
+              COALESCE(s.max_storage_mb, (s.limits_snapshot->>'max_storage_mb')::bigint, p.max_storage_mb, 5120) AS max_storage_mb,
+              COALESCE(s.is_available_custom_domain, (s.limits_snapshot->>'is_available_custom_domain')::boolean, p.is_available_custom_domain, FALSE) AS is_available_custom_domain,
+              COALESCE(s.is_payment_gateway_allowed, (s.limits_snapshot->>'is_payment_gateway_allowed')::boolean, p.is_payment_gateway_allowed, TRUE) AS is_payment_gateway_allowed
        FROM websites w
        LEFT JOIN subscriptions s
          ON (s.id = w.subscription_id OR s.website_id = w.id OR (s.creator_id = w.creator_id AND s.website_id IS NULL))
          AND LOWER(COALESCE(s.status, '')) IN ('active', 'trailing', 'completed')
+         AND COALESCE(s.is_active, TRUE) = TRUE
        LEFT JOIN packages p ON p.id = s.package_id
        WHERE w.id = $1
        ORDER BY (CASE WHEN s.website_id = w.id THEN 0 WHEN s.id = w.subscription_id THEN 1 ELSE 2 END) ASC, s.id DESC
@@ -105,23 +118,23 @@ export async function getWebsiteMonthlyUsageAndLimits(websiteId: string | number
     const row = pkgRes.rows[0] || null;
     if (row && (row.sub_id || row.package_id || row.limits_snapshot)) {
       subscriptionId = row.sub_id ? Number(row.sub_id) : null;
-      const snap = row.limits_snapshot && typeof row.limits_snapshot === 'object' ? row.limits_snapshot : {};
       packageName = row.package_name || packageName;
-      isSmsAllowed = snap.is_sms_allowed !== undefined ? Boolean(snap.is_sms_allowed) : row.is_sms_allowed !== false;
-      const snapSms = snap.monthly_sms_limit ?? row.monthly_sms_limit;
-      const snapMail = snap.monthly_mail_limit ?? row.monthly_mail_limit;
-      monthlySms = row.sms_credits_per_month !== null && row.sms_credits_per_month !== undefined && Number(row.sms_credits_per_month) > 0
-        ? Math.max(0, parseInt(String(row.sms_credits_per_month), 10) || 0)
-        : (snapSms !== null && snapSms !== undefined ? Math.max(0, parseInt(String(snapSms), 10) || 0) : 200);
-      monthlyMail = row.email_credits_per_month !== null && row.email_credits_per_month !== undefined && Number(row.email_credits_per_month) > 0
-        ? Math.max(0, parseInt(String(row.email_credits_per_month), 10) || 0)
-        : (snapMail !== null && snapMail !== undefined ? Math.max(0, parseInt(String(snapMail), 10) || 0) : 1000);
-      isCourseAllowed = snap.is_course_allowed !== undefined ? Boolean(snap.is_course_allowed) : Boolean(row.is_course_allowed);
-      isPaymentGatewayAllowed = snap.is_payment_gateway_allowed !== undefined
-        ? Boolean(snap.is_payment_gateway_allowed)
-        : row.is_payment_gateway_allowed !== false;
-      const snapCourses = snap.max_courses ?? row.max_courses;
-      maxCourses = Math.max(0, parseInt(String(snapCourses ?? 0), 10) || 0);
+      isSmsAllowed = row.is_sms_allowed !== false;
+      if (row.monthly_sms_limit !== null && row.monthly_sms_limit !== undefined && Number.isFinite(Number(row.monthly_sms_limit))) {
+        monthlySms = Math.max(0, parseInt(String(row.monthly_sms_limit), 10) || 0);
+      } else if (row.sms_credits_per_month !== null && row.sms_credits_per_month !== undefined && Number.isFinite(Number(row.sms_credits_per_month))) {
+        monthlySms = Math.max(0, parseInt(String(row.sms_credits_per_month), 10) || 0);
+      }
+      if (row.monthly_mail_limit !== null && row.monthly_mail_limit !== undefined && Number.isFinite(Number(row.monthly_mail_limit))) {
+        monthlyMail = Math.max(0, parseInt(String(row.monthly_mail_limit), 10) || 0);
+      } else if (row.email_credits_per_month !== null && row.email_credits_per_month !== undefined && Number.isFinite(Number(row.email_credits_per_month))) {
+        monthlyMail = Math.max(0, parseInt(String(row.email_credits_per_month), 10) || 0);
+      }
+      isCourseAllowed = Boolean(row.is_course_allowed);
+      isPaymentGatewayAllowed = row.is_payment_gateway_allowed !== false;
+      isAvailableCustomDomain = Boolean(row.is_available_custom_domain);
+      maxCourses = Math.max(0, parseInt(String(row.max_courses ?? 0), 10) || 0);
+      maxStorageMb = Math.max(0, (parseInt(String(row.max_storage_mb ?? 5120), 10) || 0) + (parseInt(String(row.addon_storage_mb ?? 0), 10) || 0));
       addonSmsBalance = Math.max(0, parseInt(String(row.addon_sms_balance ?? 0), 10) || 0);
       addonMailBalance = Math.max(0, parseInt(String(row.addon_mail_balance ?? 0), 10) || 0);
 
@@ -187,7 +200,9 @@ export async function getWebsiteMonthlyUsageAndLimits(websiteId: string | number
     isSmsAllowed,
     isCourseAllowed,
     isPaymentGatewayAllowed,
+    isAvailableCustomDomain,
     maxCourses,
+    maxStorageMb,
     monthlyMail,
     monthlySms,
     mailCount,
@@ -288,6 +303,9 @@ export interface WebsiteHeadcountLimits {
   maxTeachers: number;
   maxAdmins: number;
   maxOfficers: number;
+  maxStorageMb: number;
+  storageUsedMb: number;
+  storageRemainingMb: number;
   totalStudents: number;
   exitedStudents: number;
   activeStudents: number;
@@ -311,6 +329,9 @@ export async function getWebsiteHeadcountUsageAndLimits(
       maxTeachers: 30,
       maxAdmins: 20,
       maxOfficers: 10,
+      maxStorageMb: 5120,
+      storageUsedMb: 0,
+      storageRemainingMb: 5120,
       totalStudents: 0,
       exitedStudents: 0,
       activeStudents: 0,
@@ -329,17 +350,26 @@ export async function getWebsiteHeadcountUsageAndLimits(
   let maxTeachers = 30;
   let maxAdmins = 20;
   let maxOfficers = 10;
+  let maxStorageMb = 5120;
+  let storageUsedMb = 0;
 
   try {
     const pkgRes = await queryDb(
-      `SELECT p.id AS package_id,
+      `SELECT COALESCE(s.package_id, p.id) AS package_id,
               COALESCE(NULLIF(s.package_name_snapshot, ''), p.name) AS package_name,
               s.limits_snapshot,
               COALESCE(s.addon_students, 0) AS addon_students,
-              p.max_students, p.max_teachers, p.max_admins, COALESCE(p.max_officers, 10) AS max_officers
+              COALESCE(s.addon_storage_mb, 0) AS addon_storage_mb,
+              COALESCE(w.storage_used_mb, 0) AS website_storage_used_mb,
+              COALESCE(s.max_students, (s.limits_snapshot->>'max_students')::int, p.max_students) AS max_students,
+              COALESCE(s.max_teachers, (s.limits_snapshot->>'max_teachers')::int, p.max_teachers) AS max_teachers,
+              COALESCE(s.max_admins, (s.limits_snapshot->>'max_admins')::int, p.max_admins) AS max_admins,
+              COALESCE(s.max_officers, (s.limits_snapshot->>'max_officers')::int, p.max_officers, 10) AS max_officers,
+              COALESCE(s.max_storage_mb, (s.limits_snapshot->>'max_storage_mb')::bigint, p.max_storage_mb, 5120) AS max_storage_mb
        FROM websites w
        LEFT JOIN subscriptions s ON (s.id = w.subscription_id OR s.website_id = w.id OR (s.creator_id = w.creator_id AND s.website_id IS NULL))
          AND LOWER(COALESCE(s.status, '')) IN ('active', 'trailing', 'completed')
+         AND COALESCE(s.is_active, TRUE) = TRUE
        LEFT JOIN packages p ON p.id = s.package_id
        WHERE w.id = $1
        ORDER BY (CASE WHEN s.website_id = w.id THEN 0 WHEN s.id = w.subscription_id THEN 1 ELSE 2 END) ASC, s.id DESC
@@ -347,33 +377,38 @@ export async function getWebsiteHeadcountUsageAndLimits(
       [websiteId]
     );
 
-    const pkgRow = pkgRes.rows[0] && (pkgRes.rows[0].package_id || pkgRes.rows[0].limits_snapshot) ? pkgRes.rows[0] : null;
+    const pkgRow = pkgRes.rows[0] && (pkgRes.rows[0].package_id || pkgRes.rows[0].limits_snapshot || pkgRes.rows[0].max_students !== null)
+      ? pkgRes.rows[0]
+      : null;
+    if (pkgRes.rows[0]) {
+      storageUsedMb = Math.max(0, Number(pkgRes.rows[0].website_storage_used_mb ?? 0) || 0);
+    }
     if (pkgRow) {
-      const snap = pkgRow.limits_snapshot && typeof pkgRow.limits_snapshot === 'object' ? pkgRow.limits_snapshot : {};
       packageName = pkgRow.package_name || packageName;
-      const baseStudents = snap.max_students ?? pkgRow.max_students;
+      const baseStudents = pkgRow.max_students;
       const addonStudents = Math.max(0, parseInt(String(pkgRow.addon_students ?? 0), 10) || 0);
       if (baseStudents !== null && baseStudents !== undefined) {
         maxStudents = Math.max(0, (parseInt(String(baseStudents), 10) || 0) + addonStudents);
       }
-      const rawTeachers = snap.max_teachers ?? pkgRow.max_teachers;
-      if (rawTeachers !== null && rawTeachers !== undefined) {
-        maxTeachers = Math.max(0, parseInt(String(rawTeachers), 10) || 0);
+      if (pkgRow.max_teachers !== null && pkgRow.max_teachers !== undefined) {
+        maxTeachers = Math.max(0, parseInt(String(pkgRow.max_teachers), 10) || 0);
       }
-      const rawAdmins = snap.max_admins ?? pkgRow.max_admins;
-      if (rawAdmins !== null && rawAdmins !== undefined) {
-        maxAdmins = Math.max(0, parseInt(String(rawAdmins), 10) || 0);
+      if (pkgRow.max_admins !== null && pkgRow.max_admins !== undefined) {
+        maxAdmins = Math.max(0, parseInt(String(pkgRow.max_admins), 10) || 0);
       }
-      const rawOfficers = snap.max_officers ?? pkgRow.max_officers;
-      if (rawOfficers !== null && rawOfficers !== undefined) {
-        maxOfficers = Math.max(0, parseInt(String(rawOfficers), 10) || 0);
+      if (pkgRow.max_officers !== null && pkgRow.max_officers !== undefined) {
+        maxOfficers = Math.max(0, parseInt(String(pkgRow.max_officers), 10) || 0);
+      }
+      const addonStorageMb = Math.max(0, parseInt(String(pkgRow.addon_storage_mb ?? 0), 10) || 0);
+      if (pkgRow.max_storage_mb !== null && pkgRow.max_storage_mb !== undefined) {
+        maxStorageMb = Math.max(0, (parseInt(String(pkgRow.max_storage_mb), 10) || 0) + addonStorageMb);
       }
     }
   } catch (err: any) {
     console.warn(`[UsageLimiter] Error resolving headcount limits for website ${websiteId}:`, err.message);
   }
 
-  const [stuRes, teaRes, staRes, offRes] = await Promise.all([
+  const [stuRes, teaRes, staRes, offRes, storageRes] = await Promise.all([
     queryDb(
       `SELECT
          COUNT(*)::int AS total_students,
@@ -396,7 +431,15 @@ export async function getWebsiteHeadcountUsageAndLimits(
     queryDb(`SELECT COUNT(*)::int AS cnt FROM website_teachers WHERE website_id = $1`, [websiteId]).catch(() => ({ rows: [{ cnt: 0 }] })),
     queryDb(`SELECT COUNT(*)::int AS cnt FROM website_admins WHERE website_id = $1`, [websiteId]).catch(() => ({ rows: [{ cnt: 0 }] })),
     queryDb(`SELECT COUNT(*)::int AS cnt FROM website_officers WHERE website_id = $1`, [websiteId]).catch(() => ({ rows: [{ cnt: 0 }] })),
+    queryDb(`SELECT bytes_used FROM website_storage_usages WHERE website_id = $1 LIMIT 1`, [websiteId]).catch(() => ({ rows: [] as any[] })),
   ]);
+
+  if (storageRes.rows[0]?.bytes_used !== undefined && storageRes.rows[0]?.bytes_used !== null) {
+    const usedFromBytes = Number(storageRes.rows[0].bytes_used) / (1024 * 1024);
+    if (Number.isFinite(usedFromBytes)) {
+      storageUsedMb = Math.max(storageUsedMb, Number(usedFromBytes.toFixed(2)));
+    }
+  }
 
   const totalStudents = Number(stuRes.rows[0]?.total_students || 0);
   const exitedStudents = Number(stuRes.rows[0]?.exited_students || 0);
@@ -412,6 +455,9 @@ export async function getWebsiteHeadcountUsageAndLimits(
     maxTeachers,
     maxAdmins,
     maxOfficers,
+    maxStorageMb,
+    storageUsedMb,
+    storageRemainingMb: Math.max(0, Number((maxStorageMb - storageUsedMb).toFixed(2))),
     totalStudents,
     exitedStudents,
     activeStudents,
@@ -471,6 +517,24 @@ export async function checkOfficerQuota(websiteId: string | number | null, addin
   const adding = Math.max(1, parseInt(String(addingCount), 10) || 1);
   if (limits.activeOfficers + adding > limits.maxOfficers) {
     throw buildHeadcountError('Officers', limits.activeOfficers, limits.maxOfficers, adding, limits.packageName);
+  }
+  return limits;
+}
+
+export async function checkStorageQuota(websiteId: string | number | null, addingBytes = 0) {
+  const limits = await getWebsiteHeadcountUsageAndLimits(websiteId);
+  const addingMb = Math.max(0, Number(addingBytes || 0) / (1024 * 1024));
+  if (limits.maxStorageMb > 0 && limits.storageUsedMb + addingMb > limits.maxStorageMb) {
+    const err: any = new Error(
+      `Storage limit reached (${limits.storageUsedMb.toFixed(1)}/${limits.maxStorageMb} MB used under "${limits.packageName}" plan). Please upgrade your package or purchase a storage add-on.`
+    );
+    err.isQuotaExceeded = true;
+    err.type = 'storage';
+    err.used = limits.storageUsedMb;
+    err.limit = limits.maxStorageMb;
+    err.remaining = limits.storageRemainingMb;
+    err.status = 403;
+    throw err;
   }
   return limits;
 }

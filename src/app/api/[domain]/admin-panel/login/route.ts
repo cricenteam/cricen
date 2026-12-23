@@ -8,6 +8,9 @@ export async function POST(request: any, context: any) {
         if (!website) {
             return NextResponse.json({ success: false, error: 'Educational institution portal not found.' }, { status: 404 });
         }
+        if (website.is_available_admin_panel === false) {
+            return NextResponse.json({ success: false, error: 'Admin portal is not enabled on the current subscription plan.' }, { status: 403 });
+        }
         const body = await request.json().catch(() => ({}));
         const attackInspection = await inspectMalwareAndAttacks(request, body);
         if (attackInspection.isBlocked) {

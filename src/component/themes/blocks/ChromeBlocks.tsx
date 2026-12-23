@@ -86,6 +86,9 @@ function useSafeTenantNav() {
             }
         }
         if (!ctx?.website) return true;
+        if (clean === '/courses' || clean.startsWith('/courses/')) {
+            return ctx.website.is_course_allowed !== false;
+        }
         if (clean === '/auth/student' || clean.startsWith('/auth/student/')) {
             return ctx.website.is_available_student_panel !== false;
         }
@@ -94,6 +97,15 @@ function useSafeTenantNav() {
         }
         if (clean === '/auth/learner' || clean.startsWith('/auth/learner/')) {
             return ctx.website.is_available_learner_panel !== false;
+        }
+        if (clean === '/auth/access/teacher' || clean.startsWith('/auth/access/teacher/')) {
+            return ctx.website.is_available_teacher_panel !== false;
+        }
+        if (clean === '/auth/access/admin' || clean.startsWith('/auth/access/admin/')) {
+            return ctx.website.is_available_admin_panel !== false;
+        }
+        if (clean === '/auth/access/officer' || clean.startsWith('/auth/access/officer/')) {
+            return ctx.website.is_available_officer_panel !== false;
         }
         if (clean === '/auth/access') {
             return (

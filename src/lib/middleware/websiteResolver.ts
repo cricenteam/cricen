@@ -360,16 +360,38 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
 
     const loadFreshModuleBundle = async () => {
       const pkgRes = await query(
-        `SELECT p.id AS package_id, p.name AS package_name, p.slug AS package_slug,
+        `SELECT COALESCE(s.package_id, p.id) AS package_id,
+                COALESCE(NULLIF(s.package_name_snapshot, ''), p.name) AS package_name,
+                p.slug AS package_slug,
                 p.short_description, p.description, p.tagline,
                 p.bdt_per_month, p.usd_per_month, p.eur_per_month, p.gbp_per_month, p.aud_per_month, p.cad_per_month, p.discount_percentage,
-                p.max_students, p.max_teachers, p.max_admins, COALESCE(p.max_officers, 10) AS max_officers, p.max_storage_mb,
-                p.is_available_student_panel, p.is_available_teacher_panel,
-                p.is_available_admin_panel, p.is_available_officer_panel,
-                p.is_available_applicant_panel, p.is_available_learner_panel,
-                p.is_available_custom_domain,
-                COALESCE(p.is_payment_gateway_allowed, TRUE) AS is_payment_gateway_allowed,
-                p.features, p.grace_period,
+                COALESCE(s.max_students, (s.limits_snapshot->>'max_students')::int, p.max_students, 500) AS max_students,
+                COALESCE(s.max_teachers, (s.limits_snapshot->>'max_teachers')::int, p.max_teachers, 30) AS max_teachers,
+                COALESCE(s.max_admins, (s.limits_snapshot->>'max_admins')::int, p.max_admins, 20) AS max_admins,
+                COALESCE(s.max_officers, (s.limits_snapshot->>'max_officers')::int, p.max_officers, 10) AS max_officers,
+                COALESCE(s.max_storage_mb, (s.limits_snapshot->>'max_storage_mb')::bigint, p.max_storage_mb, 5120) AS max_storage_mb,
+                COALESCE(s.addon_students, 0) AS addon_students,
+                COALESCE(s.addon_storage_mb, 0) AS addon_storage_mb,
+                COALESCE(s.is_sms_allowed, (s.limits_snapshot->>'is_sms_allowed')::boolean, p.is_sms_allowed, TRUE) AS is_sms_allowed,
+                COALESCE(s.monthly_sms_limit, (s.limits_snapshot->>'monthly_sms_limit')::int, p.monthly_sms_limit, 200) AS monthly_sms_limit,
+                COALESCE(s.monthly_mail_limit, (s.limits_snapshot->>'monthly_mail_limit')::int, p.monthly_mail_limit, 1000) AS monthly_mail_limit,
+                COALESCE(s.is_course_allowed, (s.limits_snapshot->>'is_course_allowed')::boolean, p.is_course_allowed, FALSE) AS is_course_allowed,
+                COALESCE(s.max_courses, (s.limits_snapshot->>'max_courses')::int, p.max_courses, 0) AS max_courses,
+                COALESCE(s.is_payment_gateway_allowed, (s.limits_snapshot->>'is_payment_gateway_allowed')::boolean, p.is_payment_gateway_allowed, TRUE) AS is_payment_gateway_allowed,
+                COALESCE(s.is_available_student_panel, (s.limits_snapshot->>'is_available_student_panel')::boolean, p.is_available_student_panel, TRUE) AS is_available_student_panel,
+                COALESCE(s.is_available_teacher_panel, (s.limits_snapshot->>'is_available_teacher_panel')::boolean, p.is_available_teacher_panel, TRUE) AS is_available_teacher_panel,
+                COALESCE(s.is_available_admin_panel, (s.limits_snapshot->>'is_available_admin_panel')::boolean, p.is_available_admin_panel, TRUE) AS is_available_admin_panel,
+                COALESCE(s.is_available_officer_panel, (s.limits_snapshot->>'is_available_officer_panel')::boolean, p.is_available_officer_panel, TRUE) AS is_available_officer_panel,
+                COALESCE(s.is_available_applicant_panel, (s.limits_snapshot->>'is_available_applicant_panel')::boolean, p.is_available_applicant_panel, TRUE) AS is_available_applicant_panel,
+                COALESCE(s.is_available_learner_panel, (s.limits_snapshot->>'is_available_learner_panel')::boolean, p.is_available_learner_panel, TRUE) AS is_available_learner_panel,
+                COALESCE(s.is_available_custom_domain, (s.limits_snapshot->>'is_available_custom_domain')::boolean, p.is_available_custom_domain, FALSE) AS is_available_custom_domain,
+                COALESCE(s.features, CASE WHEN jsonb_typeof(s.limits_snapshot->'features') = 'array' THEN s.limits_snapshot->'features' ELSE NULL END, p.features, '[]'::jsonb) AS features,
+                COALESCE(s.is_popular, (s.limits_snapshot->>'is_popular')::boolean, p.is_popular, FALSE) AS is_popular,
+                COALESCE(s.is_public, (s.limits_snapshot->>'is_public')::boolean, p.is_public, TRUE) AS is_public,
+                COALESCE(s.is_active, (s.limits_snapshot->>'is_active')::boolean, p.is_active, TRUE) AS subscription_is_active_flag,
+                COALESCE(s.is_trial, (s.limits_snapshot->>'is_trial')::boolean, p.is_trial, FALSE) AS is_trial,
+                COALESCE(s.trial_days, (s.limits_snapshot->>'trial_days')::int, p.trial_days, 0) AS trial_days,
+                COALESCE(s.grace_period, (s.limits_snapshot->>'grace_period')::int, p.grace_period, 3) AS grace_period,
                 s.id AS subscription_id, s.status AS subscription_status,
                 s.billing_cycle AS subscription_billing_cycle, s.current_period_end AS subscription_period_end,
                 COALESCE(
@@ -388,7 +410,7 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
                     )
                     FROM package_control_modules pcm
                     JOIN website_control_modules cm ON cm.id = pcm.control_module_id
-                    WHERE pcm.package_id = p.id AND cm.is_active = TRUE
+                    WHERE pcm.package_id = COALESCE(s.package_id, p.id) AND cm.is_active = TRUE
                   ),
                   '[]'::json
                 ) AS allowed_control_modules,
@@ -397,7 +419,7 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
                     SELECT array_agg(DISTINCT cm.path ORDER BY cm.path ASC)
                     FROM package_control_modules pcm
                     JOIN website_control_modules cm ON cm.id = pcm.control_module_id
-                    WHERE pcm.package_id = p.id AND cm.is_active = TRUE
+                    WHERE pcm.package_id = COALESCE(s.package_id, p.id) AND cm.is_active = TRUE
                   ),
                   ARRAY[]::varchar[]
                 ) AS allowed_control_module_paths,
@@ -406,12 +428,12 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
                     SELECT array_agg(DISTINCT cm.slug ORDER BY cm.slug ASC)
                     FROM package_control_modules pcm
                     JOIN website_control_modules cm ON cm.id = pcm.control_module_id
-                    WHERE pcm.package_id = p.id AND cm.is_active = TRUE
+                    WHERE pcm.package_id = COALESCE(s.package_id, p.id) AND cm.is_active = TRUE
                   ),
                   ARRAY[]::varchar[]
                 ) AS allowed_control_module_slugs
          FROM subscriptions s
-         JOIN packages p ON p.id = s.package_id
+         LEFT JOIN packages p ON p.id = s.package_id
          WHERE (
            s.id = $1
            OR s.website_id = $2
@@ -420,9 +442,10 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
          ORDER BY
            (CASE
              WHEN LOWER(COALESCE(s.status, '')) IN ('active', 'trailing')
+               AND COALESCE(s.is_active, TRUE) = TRUE
                AND (
                  s.current_period_end IS NULL
-                 OR (s.current_period_end + (COALESCE(p.grace_period, 0) * INTERVAL '1 day')) > CURRENT_TIMESTAMP
+                 OR (s.current_period_end + (COALESCE(s.grace_period, (s.limits_snapshot->>'grace_period')::int, p.grace_period, 0) * INTERVAL '1 day')) > CURRENT_TIMESTAMP
                )
              THEN 0 ELSE 1
            END) ASC,
@@ -434,18 +457,25 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
 
       if (pkgRes && pkgRes.rows && pkgRes.rows.length > 0) {
         const pRow = pkgRes.rows[0];
-        const cachedPkgModules = await fetchPackageModulesCache(pRow.package_id, async () => ({
-          allowedControlModules: pRow.allowed_control_modules || [],
-          allowedControlModulePaths: pRow.allowed_control_module_paths || [],
-          allowedControlModuleSlugs: pRow.allowed_control_module_slugs || [],
-        }));
+        const cachedPkgModules = pRow.package_id
+          ? await fetchPackageModulesCache(pRow.package_id, async () => ({
+              allowedControlModules: pRow.allowed_control_modules || [],
+              allowedControlModulePaths: pRow.allowed_control_module_paths || [],
+              allowedControlModuleSlugs: pRow.allowed_control_module_slugs || [],
+            }))
+          : {
+              allowedControlModules: pRow.allowed_control_modules || [],
+              allowedControlModulePaths: pRow.allowed_control_module_paths || [],
+              allowedControlModuleSlugs: pRow.allowed_control_module_slugs || [],
+            };
         const subIsActive = isSubscriptionActiveRecord({
           status: pRow.subscription_status,
+          is_active: pRow.subscription_is_active_flag,
           current_period_end: pRow.subscription_period_end,
           grace_period: pRow.grace_period,
         });
         return {
-          _moduleVersion: 4,
+          _moduleVersion: 5,
           hasSubscription: true,
           subIsActive,
           subscription_id: pRow.subscription_id,
@@ -472,11 +502,18 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
             monthly_price: pRow.usd_per_month,
             yearly_price: Number(pRow.usd_per_month || 0) * 12,
             discount_percentage: pRow.discount_percentage,
-            max_students: pRow.max_students,
-            max_teachers: pRow.max_teachers,
-            max_admins: pRow.max_admins,
-            max_officers: pRow.max_officers ?? 10,
-            max_storage_mb: pRow.max_storage_mb,
+            max_students: Number(pRow.max_students ?? 500) + Number(pRow.addon_students ?? 0),
+            max_teachers: Number(pRow.max_teachers ?? 30),
+            max_admins: Number(pRow.max_admins ?? 20),
+            max_officers: Number(pRow.max_officers ?? 10),
+            max_storage_mb: Number(pRow.max_storage_mb ?? 5120) + Number(pRow.addon_storage_mb ?? 0),
+            addon_students: Number(pRow.addon_students ?? 0),
+            addon_storage_mb: Number(pRow.addon_storage_mb ?? 0),
+            is_sms_allowed: pRow.is_sms_allowed !== false,
+            monthly_sms_limit: Number(pRow.monthly_sms_limit ?? 200),
+            monthly_mail_limit: Number(pRow.monthly_mail_limit ?? 1000),
+            is_course_allowed: Boolean(pRow.is_course_allowed),
+            max_courses: Number(pRow.max_courses ?? 0),
             is_available_student_panel: pRow.is_available_student_panel ?? true,
             is_available_teacher_panel: pRow.is_available_teacher_panel ?? true,
             is_available_admin_panel: pRow.is_available_admin_panel ?? true,
@@ -486,7 +523,12 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
             is_available_custom_domain: pRow.is_available_custom_domain ?? false,
             is_payment_gateway_allowed: pRow.is_payment_gateway_allowed !== false,
             features: pRow.features || [],
-            grace_period: pRow.grace_period,
+            is_popular: Boolean(pRow.is_popular),
+            is_public: pRow.is_public !== false,
+            is_active: pRow.subscription_is_active_flag !== false,
+            is_trial: Boolean(pRow.is_trial),
+            trial_days: Number(pRow.trial_days ?? 0),
+            grace_period: Number(pRow.grace_period ?? 3),
             subscription_id: pRow.subscription_id,
             subscription_status: pRow.subscription_status,
             subscription_billing_cycle: pRow.subscription_billing_cycle,
@@ -503,7 +545,7 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
       ).catch(() => ({ rows: [] }));
       const fbControlRows = fallbackControl.rows || [];
       return {
-        _moduleVersion: 4,
+        _moduleVersion: 5,
         hasSubscription: false,
         subIsActive: false,
         subscription_id: null,
@@ -535,7 +577,7 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
     ]);
 
     let moduleBundle = moduleBundleResult.status === 'fulfilled' ? moduleBundleResult.value : null;
-    if (moduleBundle && moduleBundle._moduleVersion !== 4) {
+    if (moduleBundle && moduleBundle._moduleVersion !== 5) {
       await invalidateWebsiteModulesCache(website.id).catch(() => {});
       moduleBundle = await raceTimeout(
         fetchWebsiteModulesCache(website.id, loadFreshModuleBundle),
@@ -589,10 +631,21 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
     }
 
     website.package = packageInfo;
+    website.subscription = packageInfo;
     website.package_id = packageInfo?.id || null;
     website.package_name = packageInfo?.name || null;
     website.package_slug = packageInfo?.slug || null;
 
+    website.max_students = packageInfo ? Number(packageInfo.max_students ?? 500) : 500;
+    website.max_teachers = packageInfo ? Number(packageInfo.max_teachers ?? 30) : 30;
+    website.max_admins = packageInfo ? Number(packageInfo.max_admins ?? 20) : 20;
+    website.max_officers = packageInfo ? Number(packageInfo.max_officers ?? 10) : 10;
+    website.max_storage_mb = packageInfo ? Number(packageInfo.max_storage_mb ?? 5120) : 5120;
+    website.is_sms_allowed = packageInfo ? (packageInfo.is_sms_allowed !== false) : true;
+    website.monthly_sms_limit = packageInfo ? Number(packageInfo.monthly_sms_limit ?? 200) : 200;
+    website.monthly_mail_limit = packageInfo ? Number(packageInfo.monthly_mail_limit ?? 1000) : 1000;
+    website.is_course_allowed = packageInfo ? Boolean(packageInfo.is_course_allowed) : true;
+    website.max_courses = packageInfo ? Number(packageInfo.max_courses ?? 0) : 0;
     website.is_available_student_panel = packageInfo ? (packageInfo.is_available_student_panel !== false) : true;
     website.is_available_teacher_panel = packageInfo ? (packageInfo.is_available_teacher_panel !== false) : true;
     website.is_available_admin_panel = packageInfo ? (packageInfo.is_available_admin_panel !== false) : true;
@@ -601,6 +654,12 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
     website.is_available_learner_panel = packageInfo ? (packageInfo.is_available_learner_panel !== false) : true;
     website.is_available_custom_domain = packageInfo ? Boolean(packageInfo.is_available_custom_domain) : false;
     website.is_payment_gateway_allowed = packageInfo ? (packageInfo.is_payment_gateway_allowed !== false) : true;
+    website.features = packageInfo ? (packageInfo.features || []) : [];
+    website.is_popular = packageInfo ? Boolean(packageInfo.is_popular) : false;
+    website.is_public = packageInfo ? (packageInfo.is_public !== false) : true;
+    website.is_trial = packageInfo ? Boolean(packageInfo.is_trial) : false;
+    website.trial_days = packageInfo ? Number(packageInfo.trial_days ?? 0) : 0;
+    website.grace_period = packageInfo ? Number(packageInfo.grace_period ?? 3) : 3;
 
     if (website.is_payment_gateway_allowed === false) {
       const isGwMod = (slugOrPath: any) => {
@@ -612,7 +671,17 @@ async function fetchWebsiteFromDb(cleanId: string): Promise<any> {
       allowedControlModuleSlugs = (allowedControlModuleSlugs || []).filter((s: any) => !isGwMod(s));
     }
 
-    website._resolverVersion = 3;
+    if (website.is_course_allowed === false) {
+      const isCourseMod = (slugOrPath: any) => {
+        const s = String(slugOrPath || '').toLowerCase();
+        return s === 'courses' || s === 'lms' || s.startsWith('lms-') || s.startsWith('course') || s.includes('/courses');
+      };
+      allowedControlModules = (allowedControlModules || []).filter((m: any) => !isCourseMod(m?.slug) && !isCourseMod(m?.path));
+      allowedControlModulePaths = (allowedControlModulePaths || []).filter((p: any) => !isCourseMod(p));
+      allowedControlModuleSlugs = (allowedControlModuleSlugs || []).filter((s: any) => !isCourseMod(s));
+    }
+
+    website._resolverVersion = 4;
     website.is_published = isWebsiteStatusActive && !website.is_maintenance_mode;
     ensureLifecycleSynced().catch(() => {});
 
@@ -871,10 +940,20 @@ export async function hasTenantModuleAllowance(websiteOrId: any, moduleSlug: str
   ) {
     return false;
   }
+  if (
+    typeof websiteOrId === 'object' &&
+    websiteOrId?.is_course_allowed === false &&
+    (targetSlug === 'courses' || targetSlug.startsWith('course'))
+  ) {
+    return false;
+  }
   const candidates = expandModuleKeys(targetSlug);
 
   const checkWebsite = (w: any): boolean => {
     if (w?.is_payment_gateway_allowed === false && (targetSlug === 'configure-payments' || targetSlug === 'payment-gateways')) {
+      return false;
+    }
+    if (w?.is_course_allowed === false && (targetSlug === 'courses' || targetSlug.startsWith('course'))) {
       return false;
     }
     const controlSlugs = Array.isArray(w?.allowed_control_module_slugs)

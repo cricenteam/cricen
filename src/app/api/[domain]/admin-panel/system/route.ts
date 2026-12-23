@@ -48,17 +48,27 @@ export async function GET(request: any, context: any) {
                 s.status AS subscription_status,
                 s.billing_cycle AS subscription_billing_cycle,
                 s.current_period_end AS subscription_period_end,
-                p.id AS package_id,
-                p.name AS package_name,
-                p.max_students AS package_max_students,
-                p.max_teachers AS package_max_teachers,
-                p.max_admins AS package_max_admins,
-                COALESCE(p.max_officers, 10) AS package_max_officers,
-                p.max_storage_mb AS package_max_storage_mb,
-                p.is_available_student_panel,
-                p.is_available_teacher_panel,
-                p.is_available_custom_domain,
-                p.features AS package_features
+                COALESCE(s.package_id, p.id) AS package_id,
+                COALESCE(NULLIF(s.package_name_snapshot, ''), p.name) AS package_name,
+                COALESCE(s.max_students, (s.limits_snapshot->>'max_students')::int, p.max_students, 500) + COALESCE(s.addon_students, 0) AS package_max_students,
+                COALESCE(s.max_teachers, (s.limits_snapshot->>'max_teachers')::int, p.max_teachers, 30) AS package_max_teachers,
+                COALESCE(s.max_admins, (s.limits_snapshot->>'max_admins')::int, p.max_admins, 20) AS package_max_admins,
+                COALESCE(s.max_officers, (s.limits_snapshot->>'max_officers')::int, p.max_officers, 10) AS package_max_officers,
+                COALESCE(s.max_storage_mb, (s.limits_snapshot->>'max_storage_mb')::bigint, p.max_storage_mb, 5120) + COALESCE(s.addon_storage_mb, 0) AS package_max_storage_mb,
+                COALESCE(s.is_sms_allowed, (s.limits_snapshot->>'is_sms_allowed')::boolean, p.is_sms_allowed, TRUE) AS is_sms_allowed,
+                COALESCE(s.monthly_sms_limit, (s.limits_snapshot->>'monthly_sms_limit')::int, p.monthly_sms_limit, 200) AS monthly_sms_limit,
+                COALESCE(s.monthly_mail_limit, (s.limits_snapshot->>'monthly_mail_limit')::int, p.monthly_mail_limit, 1000) AS monthly_mail_limit,
+                COALESCE(s.is_course_allowed, (s.limits_snapshot->>'is_course_allowed')::boolean, p.is_course_allowed, FALSE) AS is_course_allowed,
+                COALESCE(s.max_courses, (s.limits_snapshot->>'max_courses')::int, p.max_courses, 0) AS max_courses,
+                COALESCE(s.is_payment_gateway_allowed, (s.limits_snapshot->>'is_payment_gateway_allowed')::boolean, p.is_payment_gateway_allowed, TRUE) AS is_payment_gateway_allowed,
+                COALESCE(s.is_available_student_panel, (s.limits_snapshot->>'is_available_student_panel')::boolean, p.is_available_student_panel, TRUE) AS is_available_student_panel,
+                COALESCE(s.is_available_teacher_panel, (s.limits_snapshot->>'is_available_teacher_panel')::boolean, p.is_available_teacher_panel, TRUE) AS is_available_teacher_panel,
+                COALESCE(s.is_available_admin_panel, (s.limits_snapshot->>'is_available_admin_panel')::boolean, p.is_available_admin_panel, TRUE) AS is_available_admin_panel,
+                COALESCE(s.is_available_officer_panel, (s.limits_snapshot->>'is_available_officer_panel')::boolean, p.is_available_officer_panel, TRUE) AS is_available_officer_panel,
+                COALESCE(s.is_available_applicant_panel, (s.limits_snapshot->>'is_available_applicant_panel')::boolean, p.is_available_applicant_panel, TRUE) AS is_available_applicant_panel,
+                COALESCE(s.is_available_learner_panel, (s.limits_snapshot->>'is_available_learner_panel')::boolean, p.is_available_learner_panel, TRUE) AS is_available_learner_panel,
+                COALESCE(s.is_available_custom_domain, (s.limits_snapshot->>'is_available_custom_domain')::boolean, p.is_available_custom_domain, FALSE) AS is_available_custom_domain,
+                COALESCE(s.features, CASE WHEN jsonb_typeof(s.limits_snapshot->'features') = 'array' THEN s.limits_snapshot->'features' ELSE NULL END, p.features, '[]'::jsonb) AS package_features
          FROM websites w
          LEFT JOIN subscriptions s ON (s.id = w.subscription_id OR s.website_id = w.id)
          LEFT JOIN packages p ON p.id = s.package_id
@@ -117,6 +127,8 @@ export async function GET(request: any, context: any) {
       package_max_teachers: headcount.maxTeachers,
       package_max_admins: headcount.maxAdmins,
       package_max_officers: headcount.maxOfficers,
+      package_max_storage_mb: headcount.maxStorageMb,
+      storage_used_mb: headcount.storageUsedMb,
       headcount,
     };
 

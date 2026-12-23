@@ -59,8 +59,8 @@ export async function GET(request: any) {
                 COALESCE((SELECT wd.domain FROM website_domains wd WHERE wd.website_id = w.id AND wd.is_primary = TRUE LIMIT 1), w.slug) AS primary_domain,
                 COALESCE(s.addon_sms_balance, 0) AS addon_sms_balance,
                 COALESCE(s.addon_mail_balance, 0) AS addon_mail_balance,
-                COALESCE((s.limits_snapshot->>'max_students')::int, p.max_students, 500) + COALESCE(s.addon_students, 0) AS max_students,
-                (COALESCE((s.limits_snapshot->>'max_storage_mb')::int, p.max_storage_mb, 5120) + COALESCE(s.addon_storage_mb, 0))::bigint * 1024 * 1024 AS max_storage_bytes
+                COALESCE(s.max_students, (s.limits_snapshot->>'max_students')::int, p.max_students, 500) + COALESCE(s.addon_students, 0) AS max_students,
+                (COALESCE(s.max_storage_mb, (s.limits_snapshot->>'max_storage_mb')::bigint, p.max_storage_mb, 5120) + COALESCE(s.addon_storage_mb, 0))::bigint * 1024 * 1024 AS max_storage_bytes
          FROM websites w
          LEFT JOIN subscriptions s ON (s.id = w.subscription_id OR s.website_id = w.id)
          LEFT JOIN packages p ON p.id = s.package_id

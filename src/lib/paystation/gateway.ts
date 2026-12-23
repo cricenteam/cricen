@@ -1058,6 +1058,7 @@ export async function processSuccessfulPayment({
       const packageNameSnapshot = pkgRow?.name || null;
       resolvedLimitsSnapshot = pkgRow ? buildPackageLimitsSnapshot(pkgRow) : {};
       const limitsSnapshotJson = JSON.stringify(resolvedLimitsSnapshot);
+      const featuresJson = JSON.stringify(Array.isArray(resolvedLimitsSnapshot?.features) ? resolvedLimitsSnapshot.features : []);
       const pricePaid = Number(finalAmount || 0);
       const smsCreditsPerMonth =
         resolvedLimitsSnapshot?.is_sms_allowed !== false
@@ -1066,6 +1067,29 @@ export async function processSuccessfulPayment({
       const emailCreditsPerMonth = Number(resolvedLimitsSnapshot?.monthly_mail_limit ?? 1000);
       const nextCreditsResetAt = new Date();
       nextCreditsResetAt.setMonth(nextCreditsResetAt.getMonth() + 1);
+      const snapMaxStudents = Math.max(0, Number(resolvedLimitsSnapshot?.max_students ?? 500));
+      const snapMaxTeachers = Math.max(0, Number(resolvedLimitsSnapshot?.max_teachers ?? 30));
+      const snapMaxAdmins = Math.max(0, Number(resolvedLimitsSnapshot?.max_admins ?? 20));
+      const snapMaxOfficers = Math.max(0, Number(resolvedLimitsSnapshot?.max_officers ?? 10));
+      const snapMaxStorageMb = Math.max(0, Number(resolvedLimitsSnapshot?.max_storage_mb ?? 5120));
+      const snapIsSmsAllowed = resolvedLimitsSnapshot?.is_sms_allowed !== false;
+      const snapMonthlySms = Math.max(0, Number(resolvedLimitsSnapshot?.monthly_sms_limit ?? 200));
+      const snapMonthlyMail = Math.max(0, Number(resolvedLimitsSnapshot?.monthly_mail_limit ?? 1000));
+      const snapIsCourseAllowed = Boolean(resolvedLimitsSnapshot?.is_course_allowed);
+      const snapMaxCourses = Math.max(0, Number(resolvedLimitsSnapshot?.max_courses ?? 0));
+      const snapIsGatewayAllowed = resolvedLimitsSnapshot?.is_payment_gateway_allowed !== false;
+      const snapStuPanel = resolvedLimitsSnapshot?.is_available_student_panel !== false;
+      const snapTeaPanel = resolvedLimitsSnapshot?.is_available_teacher_panel !== false;
+      const snapAdmPanel = resolvedLimitsSnapshot?.is_available_admin_panel !== false;
+      const snapOffPanel = resolvedLimitsSnapshot?.is_available_officer_panel !== false;
+      const snapAppPanel = resolvedLimitsSnapshot?.is_available_applicant_panel !== false;
+      const snapLrnPanel = resolvedLimitsSnapshot?.is_available_learner_panel !== false;
+      const snapCustomDom = Boolean(resolvedLimitsSnapshot?.is_available_custom_domain);
+      const snapIsPopular = Boolean(resolvedLimitsSnapshot?.is_popular);
+      const snapIsPublic = resolvedLimitsSnapshot?.is_public !== false;
+      const snapIsActive = resolvedLimitsSnapshot?.is_active !== false;
+      const snapTrialDays = Math.max(0, Number(resolvedLimitsSnapshot?.trial_days ?? 0));
+      const snapGracePeriod = Math.max(0, Number(resolvedLimitsSnapshot?.grace_period ?? 3));
 
       if (effectiveTargetSubId) {
         const subByTarget = await txQuery(
@@ -1094,6 +1118,30 @@ export async function processSuccessfulPayment({
                  email_credits_per_month = $13,
                  email_credits_used = 0,
                  credits_reset_at = $14,
+                 max_students = $16,
+                 max_teachers = $17,
+                 max_admins = $18,
+                 max_officers = $19,
+                 max_storage_mb = $20,
+                 is_sms_allowed = $21,
+                 monthly_sms_limit = $22,
+                 monthly_mail_limit = $23,
+                 is_course_allowed = $24,
+                 max_courses = $25,
+                 is_payment_gateway_allowed = $26,
+                 is_available_student_panel = $27,
+                 is_available_teacher_panel = $28,
+                 is_available_admin_panel = $29,
+                 is_available_officer_panel = $30,
+                 is_available_applicant_panel = $31,
+                 is_available_learner_panel = $32,
+                 is_available_custom_domain = $33,
+                 features = $34::jsonb,
+                 is_popular = $35,
+                 is_public = $36,
+                 is_active = $37,
+                 trial_days = $38,
+                 grace_period = $39,
                  status = 'active',
                  is_trial = CASE WHEN $6 = 'trial' THEN TRUE ELSE FALSE END,
                  billing_cycle = $3,
@@ -1119,6 +1167,30 @@ export async function processSuccessfulPayment({
               emailCreditsPerMonth,
               nextCreditsResetAt,
               isUpgradePackage || isInactiveOrExpired || oldEnd < new Date(),
+              snapMaxStudents,
+              snapMaxTeachers,
+              snapMaxAdmins,
+              snapMaxOfficers,
+              snapMaxStorageMb,
+              snapIsSmsAllowed,
+              snapMonthlySms,
+              snapMonthlyMail,
+              snapIsCourseAllowed,
+              snapMaxCourses,
+              snapIsGatewayAllowed,
+              snapStuPanel,
+              snapTeaPanel,
+              snapAdmPanel,
+              snapOffPanel,
+              snapAppPanel,
+              snapLrnPanel,
+              snapCustomDom,
+              featuresJson,
+              snapIsPopular,
+              snapIsPublic,
+              snapIsActive,
+              snapTrialDays,
+              snapGracePeriod,
             ]
           );
           subscription = updSub.rows[0];
@@ -1143,6 +1215,30 @@ export async function processSuccessfulPayment({
                email_credits_per_month = $12,
                email_credits_used = 0,
                credits_reset_at = $13,
+               max_students = $14,
+               max_teachers = $15,
+               max_admins = $16,
+               max_officers = $17,
+               max_storage_mb = $18,
+               is_sms_allowed = $19,
+               monthly_sms_limit = $20,
+               monthly_mail_limit = $21,
+               is_course_allowed = $22,
+               max_courses = $23,
+               is_payment_gateway_allowed = $24,
+               is_available_student_panel = $25,
+               is_available_teacher_panel = $26,
+               is_available_admin_panel = $27,
+               is_available_officer_panel = $28,
+               is_available_applicant_panel = $29,
+               is_available_learner_panel = $30,
+               is_available_custom_domain = $31,
+               features = $32::jsonb,
+               is_popular = $33,
+               is_public = $34,
+               is_active = $35,
+               trial_days = $36,
+               grace_period = $37,
                payment_id = COALESCE($10, payment_id),
                status = 'active',
                is_trial = CASE WHEN $5 = 'trial' THEN TRUE ELSE FALSE END,
@@ -1166,6 +1262,30 @@ export async function processSuccessfulPayment({
             smsCreditsPerMonth,
             emailCreditsPerMonth,
             nextCreditsResetAt,
+            snapMaxStudents,
+            snapMaxTeachers,
+            snapMaxAdmins,
+            snapMaxOfficers,
+            snapMaxStorageMb,
+            snapIsSmsAllowed,
+            snapMonthlySms,
+            snapMonthlyMail,
+            snapIsCourseAllowed,
+            snapMaxCourses,
+            snapIsGatewayAllowed,
+            snapStuPanel,
+            snapTeaPanel,
+            snapAdmPanel,
+            snapOffPanel,
+            snapAppPanel,
+            snapLrnPanel,
+            snapCustomDom,
+            featuresJson,
+            snapIsPopular,
+            snapIsPublic,
+            snapIsActive,
+            snapTrialDays,
+            snapGracePeriod,
           ]
         );
         subscription = updSub.rows[0];
@@ -1196,6 +1316,30 @@ export async function processSuccessfulPayment({
                  email_credits_per_month = $13,
                  email_credits_used = 0,
                  credits_reset_at = $14,
+                 max_students = $16,
+                 max_teachers = $17,
+                 max_admins = $18,
+                 max_officers = $19,
+                 max_storage_mb = $20,
+                 is_sms_allowed = $21,
+                 monthly_sms_limit = $22,
+                 monthly_mail_limit = $23,
+                 is_course_allowed = $24,
+                 max_courses = $25,
+                 is_payment_gateway_allowed = $26,
+                 is_available_student_panel = $27,
+                 is_available_teacher_panel = $28,
+                 is_available_admin_panel = $29,
+                 is_available_officer_panel = $30,
+                 is_available_applicant_panel = $31,
+                 is_available_learner_panel = $32,
+                 is_available_custom_domain = $33,
+                 features = $34::jsonb,
+                 is_popular = $35,
+                 is_public = $36,
+                 is_active = $37,
+                 trial_days = $38,
+                 grace_period = $39,
                  status = 'active',
                  is_trial = CASE WHEN $6 = 'trial' THEN TRUE ELSE FALSE END,
                  billing_cycle = $3,
@@ -1220,6 +1364,30 @@ export async function processSuccessfulPayment({
               emailCreditsPerMonth,
               nextCreditsResetAt,
               isUpgradePackage || isInactiveOrExpired || oldEnd < new Date(),
+              snapMaxStudents,
+              snapMaxTeachers,
+              snapMaxAdmins,
+              snapMaxOfficers,
+              snapMaxStorageMb,
+              snapIsSmsAllowed,
+              snapMonthlySms,
+              snapMonthlyMail,
+              snapIsCourseAllowed,
+              snapMaxCourses,
+              snapIsGatewayAllowed,
+              snapStuPanel,
+              snapTeaPanel,
+              snapAdmPanel,
+              snapOffPanel,
+              snapAppPanel,
+              snapLrnPanel,
+              snapCustomDom,
+              featuresJson,
+              snapIsPopular,
+              snapIsPublic,
+              snapIsActive,
+              snapTrialDays,
+              snapGracePeriod,
             ]
           );
           subscription = updSub.rows[0];
@@ -1233,12 +1401,26 @@ export async function processSuccessfulPayment({
             subscription_id, creator_id, package_id, website_id, purchase_id, payment_id,
             package_name_snapshot, price_paid, currency, limits_snapshot,
             sms_credits_per_month, sms_credits_used, email_credits_per_month, email_credits_used, credits_reset_at,
+            max_students, max_teachers, max_admins, max_officers, max_storage_mb,
+            is_sms_allowed, monthly_sms_limit, monthly_mail_limit,
+            is_course_allowed, max_courses, is_payment_gateway_allowed,
+            is_available_student_panel, is_available_teacher_panel, is_available_admin_panel,
+            is_available_officer_panel, is_available_applicant_panel, is_available_learner_panel,
+            is_available_custom_domain, features, is_popular, is_public, is_active,
+            trial_days, grace_period,
             status, is_trial, billing_cycle,
             current_period_start, current_period_end, cancel_at_period_end
           ) VALUES (
             $14, $1, $2, $3, $4, $9,
             $10, $11, $12, $13::jsonb,
             $15, 0, $16, 0, $17,
+            $18, $19, $20, $21, $22,
+            $23, $24, $25,
+            $26, $27, $28,
+            $29, $30, $31,
+            $32, $33, $34,
+            $35, $36::jsonb, $37, $38, $39,
+            $40, $41,
             'active', $8, $5,
             $6, $7, FALSE
           ) RETURNING *`,
@@ -1260,6 +1442,30 @@ export async function processSuccessfulPayment({
             smsCreditsPerMonth,
             emailCreditsPerMonth,
             nextCreditsResetAt,
+            snapMaxStudents,
+            snapMaxTeachers,
+            snapMaxAdmins,
+            snapMaxOfficers,
+            snapMaxStorageMb,
+            snapIsSmsAllowed,
+            snapMonthlySms,
+            snapMonthlyMail,
+            snapIsCourseAllowed,
+            snapMaxCourses,
+            snapIsGatewayAllowed,
+            snapStuPanel,
+            snapTeaPanel,
+            snapAdmPanel,
+            snapOffPanel,
+            snapAppPanel,
+            snapLrnPanel,
+            snapCustomDom,
+            featuresJson,
+            snapIsPopular,
+            snapIsPublic,
+            snapIsActive,
+            snapTrialDays,
+            snapGracePeriod,
           ]
         );
         subscription = insSub.rows[0];

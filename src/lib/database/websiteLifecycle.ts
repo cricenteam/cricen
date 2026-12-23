@@ -18,13 +18,14 @@ let activeSyncPromise: Promise<any> | null = null;
 
 export function isSubscriptionActiveRecord(sub: any): boolean {
   if (!sub) return false;
+  if (sub.is_active === false || sub.subscription_is_active === false) return false;
   const st = String(sub.status || sub.subscription_status || '').toLowerCase().trim();
   if (st !== 'active' && st !== 'trailing') return false;
   const periodEnd = sub.current_period_end || sub.subscription_period_end;
   if (periodEnd) {
     const endDate = new Date(periodEnd);
     if (!Number.isNaN(endDate.getTime())) {
-      const graceDays = Math.max(0, Number(sub.grace_period ?? sub.package_grace_period ?? 0) || 0);
+      const graceDays = Math.max(0, Number(sub.grace_period ?? sub.subscription_grace_period ?? sub.package_grace_period ?? 0) || 0);
       const effectiveEndMs = endDate.getTime() + graceDays * 24 * 60 * 60 * 1000;
       if (effectiveEndMs <= Date.now()) {
         return false;
@@ -39,11 +40,16 @@ export async function syncExpiredSubscriptionsAndMaintenance() {
     const expiredRes = await queryDb(
       `UPDATE subscriptions s
        SET status = 'expired', updated_at = CURRENT_TIMESTAMP
-       FROM packages p
-       WHERE p.id = s.package_id
+       FROM (
+         SELECT s2.id,
+                COALESCE(s2.grace_period, (s2.limits_snapshot->>'grace_period')::int, p2.grace_period, 0) AS eff_grace
+         FROM subscriptions s2
+         LEFT JOIN packages p2 ON p2.id = s2.package_id
+       ) cfg
+       WHERE s.id = cfg.id
          AND LOWER(COALESCE(s.status, '')) IN ('active', 'trailing')
          AND s.current_period_end IS NOT NULL
-         AND (s.current_period_end + (COALESCE(p.grace_period, 0) * INTERVAL '1 day')) <= CURRENT_TIMESTAMP
+         AND (s.current_period_end + (cfg.eff_grace * INTERVAL '1 day')) <= CURRENT_TIMESTAMP
        RETURNING s.id, s.creator_id, s.website_id, s.package_id, s.billing_cycle, s.current_period_end`
     );
 
@@ -147,9 +153,10 @@ export async function syncExpiredSubscriptionsAndMaintenance() {
                  OR (s.creator_id = w.creator_id AND s.website_id IS NULL)
                )
                AND LOWER(COALESCE(s.status, '')) IN ('active', 'trailing')
+               AND COALESCE(s.is_active, TRUE) = TRUE
                AND (
                  s.current_period_end IS NULL
-                 OR (s.current_period_end + (COALESCE(p.grace_period, 0) * INTERVAL '1 day')) > CURRENT_TIMESTAMP
+                 OR (s.current_period_end + (COALESCE(s.grace_period, (s.limits_snapshot->>'grace_period')::int, p.grace_period, 0) * INTERVAL '1 day')) > CURRENT_TIMESTAMP
                )
              )
              AND (
@@ -226,8 +233,8 @@ export async function enforceSubscriptionMaintenanceForWebsite(websiteId: number
   const res = await queryDb(
     `SELECT w.id, w.status, w.is_maintenance_mode, w.subscription_id, w.subscription_expires_at,
             s.id AS matched_subscription_id,
-            s.status AS sub_status, s.current_period_end AS sub_period_end,
-            p.grace_period AS package_grace_period
+            s.status AS sub_status, s.is_active AS sub_is_active, s.current_period_end AS sub_period_end,
+            COALESCE(s.grace_period, (s.limits_snapshot->>'grace_period')::int, p.grace_period, 0) AS package_grace_period
      FROM websites w
      LEFT JOIN LATERAL (
        SELECT sub.*
@@ -239,7 +246,8 @@ export async function enforceSubscriptionMaintenanceForWebsite(websiteId: number
        ORDER BY
          (CASE
            WHEN LOWER(COALESCE(sub.status, '')) IN ('active', 'trailing')
-             AND (sub.current_period_end IS NULL OR (sub.current_period_end + (COALESCE(pkg.grace_period, 0) * INTERVAL '1 day')) > CURRENT_TIMESTAMP)
+             AND COALESCE(sub.is_active, TRUE) = TRUE
+             AND (sub.current_period_end IS NULL OR (sub.current_period_end + (COALESCE(sub.grace_period, (sub.limits_snapshot->>'grace_period')::int, pkg.grace_period, 0) * INTERVAL '1 day')) > CURRENT_TIMESTAMP)
            THEN 0 ELSE 1
          END) ASC,
          (CASE WHEN sub.website_id = w.id THEN 0 WHEN sub.id = w.subscription_id THEN 1 ELSE 2 END) ASC,
@@ -260,6 +268,7 @@ export async function enforceSubscriptionMaintenanceForWebsite(websiteId: number
   const hasAnySubscription = Boolean(row.matched_subscription_id);
   const activeSub = isSubscriptionActiveRecord({
     status: row.sub_status,
+    is_active: row.sub_is_active,
     current_period_end: row.sub_period_end,
     grace_period: row.package_grace_period,
   });

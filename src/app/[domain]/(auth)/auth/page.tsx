@@ -20,6 +20,12 @@ export default function AuthPortalSelectionPage() {
             router.push(tenantUrl('/auth/access'));
         }
     };
+    const showStudent = website?.is_available_student_panel !== false;
+    const showLearner = website?.is_available_learner_panel !== false && website?.is_course_allowed !== false;
+    const showAdmin =
+        website?.is_available_teacher_panel !== false ||
+        website?.is_available_admin_panel !== false ||
+        website?.is_available_officer_panel !== false;
     return (<div className="w-full min-h-screen flex flex-col items-center justify-center py-12 px-4 sm:px-6 lg:px-8 animate-fade-in">
       <div className="w-full max-w-md magic-card p-6 sm:p-8 shadow-xs space-y-6 animate-fade-up">
         
@@ -41,7 +47,7 @@ export default function AuthPortalSelectionPage() {
         </div>
 
         <div className="space-y-2.5">
-          <label className={`flex items-center gap-3 p-4 rounded-xl border transition-all cursor-pointer ${selectedRole === 'student'
+          {showStudent && (<label className={`flex items-center gap-3 p-4 rounded-xl border transition-all cursor-pointer ${selectedRole === 'student'
             ? 'border-primary bg-primary-soft text-fg'
             : 'border-border hover:border-border-hover bg-bg-subtle hover:bg-surface-hover text-fg'}`}>
             <input type="radio" name="portalRole" value="student" checked={selectedRole === 'student'} onChange={() => setSelectedRole('student')} className="accent-primary"/>
@@ -49,9 +55,9 @@ export default function AuthPortalSelectionPage() {
               <span className="text-sm font-semibold text-fg block">
                 {t("Student")}</span>
             </div>
-          </label>
+          </label>)}
 
-          <label className={`flex items-center gap-3 p-4 rounded-xl border transition-all cursor-pointer ${selectedRole === 'learner'
+          {showLearner && (<label className={`flex items-center gap-3 p-4 rounded-xl border transition-all cursor-pointer ${selectedRole === 'learner'
             ? 'border-primary bg-primary-soft text-fg'
             : 'border-border hover:border-border-hover bg-bg-subtle hover:bg-surface-hover text-fg'}`}>
             <input type="radio" name="portalRole" value="learner" checked={selectedRole === 'learner'} onChange={() => setSelectedRole('learner')} className="accent-primary"/>
@@ -59,9 +65,9 @@ export default function AuthPortalSelectionPage() {
               <span className="text-sm font-semibold text-fg block">
                 {t("Learner")}</span>
             </div>
-          </label>
+          </label>)}
 
-          <label className={`flex items-center gap-3 p-4 rounded-xl border transition-all cursor-pointer ${selectedRole === 'administration'
+          {showAdmin && (<label className={`flex items-center gap-3 p-4 rounded-xl border transition-all cursor-pointer ${selectedRole === 'administration'
             ? 'border-primary bg-primary-soft text-fg'
             : 'border-border hover:border-border-hover bg-bg-subtle hover:bg-surface-hover text-fg'}`}>
             <input type="radio" name="portalRole" value="administration" checked={selectedRole === 'administration'} onChange={() => setSelectedRole('administration')} className="accent-primary"/>
@@ -69,7 +75,13 @@ export default function AuthPortalSelectionPage() {
               <span className="text-sm font-semibold text-fg block">
                 {t("Administration")}</span>
             </div>
-          </label>
+          </label>)}
+
+          {!showStudent && !showLearner && !showAdmin && (
+            <p className="text-center text-xs text-fg-muted py-4">
+              {t("No authentication portals are enabled on the current subscription plan.")}
+            </p>
+          )}
         </div>
 
         {selectedRole && (<button onClick={handleNext} className="w-full magic-btn-primary py-2.5 text-xs font-semibold cursor-pointer">

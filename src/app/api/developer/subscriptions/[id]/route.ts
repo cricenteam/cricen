@@ -7,6 +7,7 @@ import { invalidateWebsiteCache } from 'src/lib/middleware/websiteResolver';
 import { invalidateSubscriptionModulesCache, invalidateWebsiteModulesCache } from 'src/lib/redis/redisClient';
 import { getPackageModulesBundle } from 'src/lib/modules/packageModulesService';
 import { processSuccessfulPayment } from 'src/lib/paystation/gateway';
+import { buildPackageLimitsSnapshot } from 'src/lib/packages/packageSnapshot';
 import { withTransaction } from 'src/lib/database/db';
 async function fetchFullSubscription(idNum: any) {
     let subRes = await queryDb(`SELECT s.*,
@@ -48,10 +49,30 @@ async function fetchFullSubscription(idNum: any) {
             COALESCE(p.bdt_per_month, 0) AS monthly_price_bdt,
             (COALESCE(p.bdt_per_month, 0) * 12) AS yearly_price_bdt,
             p.discount_percentage,
-            p.max_students,
-            p.max_teachers,
-            p.max_admins,
-            p.max_storage_mb,
+            COALESCE(s.max_students, (s.limits_snapshot->>'max_students')::int, p.max_students, 500) AS max_students,
+            COALESCE(s.max_teachers, (s.limits_snapshot->>'max_teachers')::int, p.max_teachers, 30) AS max_teachers,
+            COALESCE(s.max_admins, (s.limits_snapshot->>'max_admins')::int, p.max_admins, 20) AS max_admins,
+            COALESCE(s.max_officers, (s.limits_snapshot->>'max_officers')::int, p.max_officers, 10) AS max_officers,
+            COALESCE(s.max_storage_mb, (s.limits_snapshot->>'max_storage_mb')::bigint, p.max_storage_mb, 5120) AS max_storage_mb,
+            COALESCE(s.is_sms_allowed, (s.limits_snapshot->>'is_sms_allowed')::boolean, p.is_sms_allowed, TRUE) AS is_sms_allowed,
+            COALESCE(s.monthly_sms_limit, (s.limits_snapshot->>'monthly_sms_limit')::int, p.monthly_sms_limit, 200) AS monthly_sms_limit,
+            COALESCE(s.monthly_mail_limit, (s.limits_snapshot->>'monthly_mail_limit')::int, p.monthly_mail_limit, 1000) AS monthly_mail_limit,
+            COALESCE(s.is_course_allowed, (s.limits_snapshot->>'is_course_allowed')::boolean, p.is_course_allowed, FALSE) AS is_course_allowed,
+            COALESCE(s.max_courses, (s.limits_snapshot->>'max_courses')::int, p.max_courses, 0) AS max_courses,
+            COALESCE(s.is_payment_gateway_allowed, (s.limits_snapshot->>'is_payment_gateway_allowed')::boolean, p.is_payment_gateway_allowed, TRUE) AS is_payment_gateway_allowed,
+            COALESCE(s.is_available_student_panel, (s.limits_snapshot->>'is_available_student_panel')::boolean, p.is_available_student_panel, TRUE) AS is_available_student_panel,
+            COALESCE(s.is_available_teacher_panel, (s.limits_snapshot->>'is_available_teacher_panel')::boolean, p.is_available_teacher_panel, TRUE) AS is_available_teacher_panel,
+            COALESCE(s.is_available_admin_panel, (s.limits_snapshot->>'is_available_admin_panel')::boolean, p.is_available_admin_panel, TRUE) AS is_available_admin_panel,
+            COALESCE(s.is_available_officer_panel, (s.limits_snapshot->>'is_available_officer_panel')::boolean, p.is_available_officer_panel, TRUE) AS is_available_officer_panel,
+            COALESCE(s.is_available_applicant_panel, (s.limits_snapshot->>'is_available_applicant_panel')::boolean, p.is_available_applicant_panel, TRUE) AS is_available_applicant_panel,
+            COALESCE(s.is_available_learner_panel, (s.limits_snapshot->>'is_available_learner_panel')::boolean, p.is_available_learner_panel, TRUE) AS is_available_learner_panel,
+            COALESCE(s.is_available_custom_domain, (s.limits_snapshot->>'is_available_custom_domain')::boolean, p.is_available_custom_domain, FALSE) AS is_available_custom_domain,
+            COALESCE(s.features, CASE WHEN jsonb_typeof(s.limits_snapshot->'features') = 'array' THEN s.limits_snapshot->'features' ELSE NULL END, p.features, '[]'::jsonb) AS features,
+            COALESCE(s.is_popular, (s.limits_snapshot->>'is_popular')::boolean, p.is_popular, FALSE) AS is_popular,
+            COALESCE(s.is_public, (s.limits_snapshot->>'is_public')::boolean, p.is_public, TRUE) AS is_public,
+            COALESCE(s.is_active, (s.limits_snapshot->>'is_active')::boolean, p.is_active, TRUE) AS is_active,
+            COALESCE(s.trial_days, (s.limits_snapshot->>'trial_days')::int, p.trial_days, 0) AS trial_days,
+            COALESCE(s.grace_period, (s.limits_snapshot->>'grace_period')::int, p.grace_period, 3) AS grace_period,
             1 AS max_websites,
             p.features AS package_features,
             p.grace_period AS package_grace_period,
@@ -450,11 +471,30 @@ export async function POST(request: any, { params }: any) {
             let updatedSub = null;
             let targetSubId = actualSubId;
             if (!targetSubId) {
+                const pkgSnap = buildPackageLimitsSnapshot(pkg);
                 const subRes = await queryDb(`INSERT INTO subscriptions (
             creator_id, package_id, website_id, purchase_id, status, billing_cycle,
+            package_name_snapshot, price_paid, currency, limits_snapshot,
+            sms_credits_per_month, email_credits_per_month,
+            max_students, max_teachers, max_admins, max_officers, max_storage_mb,
+            is_sms_allowed, monthly_sms_limit, monthly_mail_limit,
+            is_course_allowed, max_courses, is_payment_gateway_allowed,
+            is_available_student_panel, is_available_teacher_panel, is_available_admin_panel,
+            is_available_officer_panel, is_available_applicant_panel, is_available_learner_panel,
+            is_available_custom_domain, features, is_popular, is_public, is_active,
+            is_trial, trial_days, grace_period,
             current_period_start, current_period_end, cancel_at_period_end
           ) VALUES (
             $1, $2, $3, $4, 'past_due', $5,
+            $8, $9, $10, $11::jsonb,
+            $12, $13,
+            $14, $15, $16, $17, $18,
+            $19, $20, $21,
+            $22, $23, $24,
+            $25, $26, $27,
+            $28, $29, $30,
+            $31, $32::jsonb, $33, $34, $35,
+            $36, $37, $38,
             $6, $7, FALSE
           )
           RETURNING *`, [
@@ -465,6 +505,37 @@ export async function POST(request: any, { params }: any) {
                     billingCycle,
                     periodStart,
                     periodEnd,
+                    pkg.name || null,
+                    calculatedAmount,
+                    currency,
+                    JSON.stringify(pkgSnap),
+                    pkgSnap.is_sms_allowed ? pkgSnap.monthly_sms_limit : 0,
+                    pkgSnap.monthly_mail_limit,
+                    pkgSnap.max_students,
+                    pkgSnap.max_teachers,
+                    pkgSnap.max_admins,
+                    pkgSnap.max_officers,
+                    pkgSnap.max_storage_mb,
+                    pkgSnap.is_sms_allowed,
+                    pkgSnap.monthly_sms_limit,
+                    pkgSnap.monthly_mail_limit,
+                    pkgSnap.is_course_allowed,
+                    pkgSnap.max_courses,
+                    pkgSnap.is_payment_gateway_allowed,
+                    pkgSnap.is_available_student_panel,
+                    pkgSnap.is_available_teacher_panel,
+                    pkgSnap.is_available_admin_panel,
+                    pkgSnap.is_available_officer_panel,
+                    pkgSnap.is_available_applicant_panel,
+                    pkgSnap.is_available_learner_panel,
+                    pkgSnap.is_available_custom_domain,
+                    JSON.stringify(pkgSnap.features),
+                    pkgSnap.is_popular,
+                    pkgSnap.is_public,
+                    pkgSnap.is_active,
+                    billingCycle === 'trial' || pkgSnap.is_trial,
+                    pkgSnap.trial_days,
+                    pkgSnap.grace_period,
                 ]);
                 updatedSub = subRes.rows[0];
                 targetSubId = updatedSub?.id || null;
@@ -662,17 +733,59 @@ export async function PUT(request: any, { params }: any) {
         const actualSubId = currentSub.subscription_table_id || currentSub.id;
         const allowedSubKeys = [
             'package_id', 'website_id', 'status', 'billing_cycle',
-            'current_period_start', 'current_period_end', 'cancel_at_period_end'
+            'current_period_start', 'current_period_end', 'cancel_at_period_end',
+            'max_students', 'max_teachers', 'max_admins', 'max_officers', 'max_storage_mb',
+            'is_sms_allowed', 'monthly_sms_limit', 'monthly_mail_limit',
+            'is_course_allowed', 'max_courses', 'is_payment_gateway_allowed',
+            'is_available_student_panel', 'is_available_teacher_panel', 'is_available_admin_panel',
+            'is_available_officer_panel', 'is_available_applicant_panel', 'is_available_learner_panel',
+            'is_available_custom_domain', 'features', 'is_popular', 'is_public', 'is_active',
+            'is_trial', 'trial_days', 'grace_period'
         ];
-        const keys = Object.keys(data).filter((k: any) => allowedSubKeys.includes(k));
+        const nextData: Record<string, any> = { ...data };
+        if (nextData.package_id && Number(nextData.package_id) !== Number(currentSub.package_id)) {
+            const newPkgRes = await queryDb(`SELECT * FROM packages WHERE id = $1 LIMIT 1`, [Number(nextData.package_id)]);
+            if (newPkgRes.rows[0]) {
+                const snap = buildPackageLimitsSnapshot(newPkgRes.rows[0]);
+                for (const [k, v] of Object.entries(snap)) {
+                    if (nextData[k] === undefined) nextData[k] = v;
+                }
+                nextData.package_name_snapshot = newPkgRes.rows[0].name || currentSub.package_name_snapshot;
+                allowedSubKeys.push('package_name_snapshot');
+            }
+        }
+        const keys = Object.keys(nextData).filter((k: any) => allowedSubKeys.includes(k));
         if (keys.length > 0) {
-            if (data.status && !ALL_SUBSCRIPTION_STATUSES.includes(String(data.status).toLowerCase() as any)) {
+            if (nextData.status && !ALL_SUBSCRIPTION_STATUSES.includes(String(nextData.status).toLowerCase() as any)) {
                 return NextResponse.json({ success: false, error: 'Invalid subscription status value' }, { status: 400 });
             }
-            const values = keys.map((k: any) => k === 'status' ? String(data[k]).toLowerCase() : data[k]);
-            const setClauses = keys.map((k: any, i: any) => `"${k}" = $${i + 1}`);
+            const jsonCols = new Set(['features', 'limits_snapshot']);
+            const values = keys.map((k: any) => {
+                if (k === 'status') return String(nextData[k]).toLowerCase();
+                if (jsonCols.has(k)) {
+                    return typeof nextData[k] === 'string' ? nextData[k] : JSON.stringify(nextData[k] ?? []);
+                }
+                return nextData[k];
+            });
+            const setClauses = keys.map((k: any, i: any) => jsonCols.has(k) ? `"${k}" = $${i + 1}::jsonb` : `"${k}" = $${i + 1}`);
             values.push(actualSubId);
-            await queryDb(`UPDATE subscriptions SET ${setClauses.join(', ')}, updated_at = CURRENT_TIMESTAMP WHERE id = $${values.length}`, values);
+            const updatedRowRes = await queryDb(
+                `UPDATE subscriptions SET ${setClauses.join(', ')}, updated_at = CURRENT_TIMESTAMP WHERE id = $${values.length} RETURNING *`,
+                values
+            );
+            const updatedRow = updatedRowRes.rows[0];
+            if (updatedRow) {
+                const syncedSnap = buildPackageLimitsSnapshot(updatedRow);
+                const effSmsCredits = syncedSnap.is_sms_allowed ? syncedSnap.monthly_sms_limit : 0;
+                await queryDb(
+                    `UPDATE subscriptions
+                     SET limits_snapshot = $1::jsonb,
+                         sms_credits_per_month = $2,
+                         email_credits_per_month = $3
+                     WHERE id = $4`,
+                    [JSON.stringify(syncedSnap), effSmsCredits, syncedSnap.monthly_mail_limit, actualSubId]
+                ).catch(() => {});
+            }
         }
         if (data.website_id !== undefined) {
             const targetWebsiteId = data.website_id ? Number(data.website_id) : null;
@@ -693,7 +806,10 @@ export async function PUT(request: any, { params }: any) {
                 await invalidateSubscriptionModulesCache(Number(actualSubId)).catch(() => { });
             }
         }
-        else if (data.current_period_end || data.status || data.package_id) {
+        else if (
+            data.current_period_end || data.status || data.package_id ||
+            keys.some((k: string) => k.startsWith('max_') || k.startsWith('is_') || k.startsWith('monthly_') || k === 'grace_period' || k === 'features')
+        ) {
             const linkedRows = await queryDb(
                 `SELECT id FROM websites WHERE subscription_id = $1 OR ($2::bigint IS NOT NULL AND id = $2::bigint)`,
                 [actualSubId, currentSub.website_id || null]

@@ -289,8 +289,8 @@ export async function GET(request: any) {
                 COALESCE(w.instagram_url, '') AS instagram_url,
                 COALESCE(w.youtube_url, '') AS youtube_url,
                 COALESCE(w.linkedin_url, '') AS linkedin_url,
-                p.id AS package_id,
-                p.name AS package_name,
+                COALESCE(s.package_id, p.id) AS package_id,
+                COALESCE(NULLIF(s.package_name_snapshot, ''), p.name) AS package_name,
                 p.slug AS package_slug,
                 p.short_description AS package_short_description,
                 p.description AS package_description,
@@ -302,16 +302,26 @@ export async function GET(request: any) {
                 p.aud_per_month AS package_aud_per_month,
                 p.cad_per_month AS package_cad_per_month,
                 p.discount_percentage AS package_discount_percentage,
-                p.max_students AS package_max_students,
-                p.max_teachers AS package_max_teachers,
-                p.max_admins AS package_max_admins,
-                COALESCE(p.max_officers, 10) AS package_max_officers,
-                p.max_storage_mb AS package_max_storage_mb,
-                p.is_available_student_panel AS package_is_available_student_panel,
-                p.is_available_teacher_panel AS package_is_available_teacher_panel,
-                p.is_available_custom_domain AS package_is_available_custom_domain,
-                p.features AS package_features,
-                p.grace_period AS package_grace_period,
+                COALESCE(s.max_students, (s.limits_snapshot->>'max_students')::int, p.max_students, 500) + COALESCE(s.addon_students, 0) AS package_max_students,
+                COALESCE(s.max_teachers, (s.limits_snapshot->>'max_teachers')::int, p.max_teachers, 30) AS package_max_teachers,
+                COALESCE(s.max_admins, (s.limits_snapshot->>'max_admins')::int, p.max_admins, 20) AS package_max_admins,
+                COALESCE(s.max_officers, (s.limits_snapshot->>'max_officers')::int, p.max_officers, 10) AS package_max_officers,
+                COALESCE(s.max_storage_mb, (s.limits_snapshot->>'max_storage_mb')::bigint, p.max_storage_mb, 5120) + COALESCE(s.addon_storage_mb, 0) AS package_max_storage_mb,
+                COALESCE(s.is_sms_allowed, (s.limits_snapshot->>'is_sms_allowed')::boolean, p.is_sms_allowed, TRUE) AS package_is_sms_allowed,
+                COALESCE(s.monthly_sms_limit, (s.limits_snapshot->>'monthly_sms_limit')::int, p.monthly_sms_limit, 200) AS package_monthly_sms_limit,
+                COALESCE(s.monthly_mail_limit, (s.limits_snapshot->>'monthly_mail_limit')::int, p.monthly_mail_limit, 1000) AS package_monthly_mail_limit,
+                COALESCE(s.is_course_allowed, (s.limits_snapshot->>'is_course_allowed')::boolean, p.is_course_allowed, FALSE) AS package_is_course_allowed,
+                COALESCE(s.max_courses, (s.limits_snapshot->>'max_courses')::int, p.max_courses, 0) AS package_max_courses,
+                COALESCE(s.is_payment_gateway_allowed, (s.limits_snapshot->>'is_payment_gateway_allowed')::boolean, p.is_payment_gateway_allowed, TRUE) AS package_is_payment_gateway_allowed,
+                COALESCE(s.is_available_student_panel, (s.limits_snapshot->>'is_available_student_panel')::boolean, p.is_available_student_panel, TRUE) AS package_is_available_student_panel,
+                COALESCE(s.is_available_teacher_panel, (s.limits_snapshot->>'is_available_teacher_panel')::boolean, p.is_available_teacher_panel, TRUE) AS package_is_available_teacher_panel,
+                COALESCE(s.is_available_admin_panel, (s.limits_snapshot->>'is_available_admin_panel')::boolean, p.is_available_admin_panel, TRUE) AS package_is_available_admin_panel,
+                COALESCE(s.is_available_officer_panel, (s.limits_snapshot->>'is_available_officer_panel')::boolean, p.is_available_officer_panel, TRUE) AS package_is_available_officer_panel,
+                COALESCE(s.is_available_applicant_panel, (s.limits_snapshot->>'is_available_applicant_panel')::boolean, p.is_available_applicant_panel, TRUE) AS package_is_available_applicant_panel,
+                COALESCE(s.is_available_learner_panel, (s.limits_snapshot->>'is_available_learner_panel')::boolean, p.is_available_learner_panel, TRUE) AS package_is_available_learner_panel,
+                COALESCE(s.is_available_custom_domain, (s.limits_snapshot->>'is_available_custom_domain')::boolean, p.is_available_custom_domain, FALSE) AS package_is_available_custom_domain,
+                COALESCE(s.features, CASE WHEN jsonb_typeof(s.limits_snapshot->'features') = 'array' THEN s.limits_snapshot->'features' ELSE NULL END, p.features, '[]'::jsonb) AS package_features,
+                COALESCE(s.grace_period, (s.limits_snapshot->>'grace_period')::int, p.grace_period, 3) AS package_grace_period,
                 s.id AS subscription_id,
                 s.status AS subscription_status,
                 s.billing_cycle AS subscription_billing_cycle,
@@ -375,8 +385,18 @@ export async function GET(request: any) {
         max_admins: site.package_max_admins,
         max_officers: site.package_max_officers,
         max_storage_mb: site.package_max_storage_mb,
+        is_sms_allowed: site.package_is_sms_allowed ?? true,
+        monthly_sms_limit: site.package_monthly_sms_limit ?? 200,
+        monthly_mail_limit: site.package_monthly_mail_limit ?? 1000,
+        is_course_allowed: Boolean(site.package_is_course_allowed),
+        max_courses: site.package_max_courses ?? 0,
+        is_payment_gateway_allowed: site.package_is_payment_gateway_allowed ?? true,
         is_available_student_panel: site.package_is_available_student_panel ?? true,
         is_available_teacher_panel: site.package_is_available_teacher_panel ?? true,
+        is_available_admin_panel: site.package_is_available_admin_panel ?? true,
+        is_available_officer_panel: site.package_is_available_officer_panel ?? true,
+        is_available_applicant_panel: site.package_is_available_applicant_panel ?? true,
+        is_available_learner_panel: site.package_is_available_learner_panel ?? true,
         is_available_custom_domain: site.package_is_available_custom_domain ?? false,
         features: site.package_features || [],
         grace_period: site.package_grace_period,
@@ -406,7 +426,7 @@ export async function GET(request: any) {
       `SELECT w.*, 
               w.name AS site_title,
               COALESCE(NULLIF(wi.other_details->>'tagline', ''), 'Excellence in ' || COALESCE(w.institution_type, 'Education')) AS tagline,
-              p.name AS package_name,
+              COALESCE(NULLIF(s.package_name_snapshot, ''), p.name) AS package_name,
               p.slug AS package_slug,
               s.id AS subscription_id,
               s.status AS subscription_status,
@@ -1507,7 +1527,7 @@ export async function handleWebsitesAction(body: any, sessionCreator: any, reque
     const ownershipCheck = await queryDb(
       `SELECT w.id, w.slug, w.logo_id, w.favicon_id, w.status, w.subscription_id,
               s.status AS sub_status, s.current_period_end AS sub_period_end,
-              COALESCE(p.grace_period, 0) AS sub_grace_period
+              COALESCE(s.grace_period, (s.limits_snapshot->>'grace_period')::int, p.grace_period, 0) AS sub_grace_period
        FROM websites w
        LEFT JOIN subscriptions s ON s.id = w.subscription_id
        LEFT JOIN packages p ON s.package_id = p.id
@@ -2086,7 +2106,9 @@ export async function handleWebsitesAction(body: any, sessionCreator: any, reque
       return NextResponse.json({ success: false, error: "Website ID is required." }, { status: 400 });
     }
     const pkgCheck = await queryDb(
-      `SELECT p.id, p.name, p.is_available_custom_domain
+      `SELECT COALESCE(s.package_id, p.id) AS id,
+              COALESCE(NULLIF(s.package_name_snapshot, ''), p.name) AS name,
+              COALESCE(s.is_available_custom_domain, (s.limits_snapshot->>'is_available_custom_domain')::boolean, p.is_available_custom_domain, FALSE) AS is_available_custom_domain
        FROM websites w
        LEFT JOIN subscriptions s ON w.subscription_id = s.id
        LEFT JOIN packages p ON s.package_id = p.id
@@ -2138,7 +2160,9 @@ export async function handleWebsitesAction(body: any, sessionCreator: any, reque
       return NextResponse.json({ success: false, error: "Website ID is required." }, { status: 400 });
     }
     const pkgCheck = await queryDb(
-      `SELECT p.id, p.name, p.is_available_custom_domain
+      `SELECT COALESCE(s.package_id, p.id) AS id,
+              COALESCE(NULLIF(s.package_name_snapshot, ''), p.name) AS name,
+              COALESCE(s.is_available_custom_domain, (s.limits_snapshot->>'is_available_custom_domain')::boolean, p.is_available_custom_domain, FALSE) AS is_available_custom_domain
        FROM websites w
        LEFT JOIN subscriptions s ON w.subscription_id = s.id
        LEFT JOIN packages p ON s.package_id = p.id
@@ -2213,7 +2237,9 @@ export async function handleWebsitesAction(body: any, sessionCreator: any, reque
       return NextResponse.json({ success: false, error: "Website ID is required." }, { status: 400 });
     }
     const pkgCheck = await queryDb(
-      `SELECT p.id, p.name, p.is_available_custom_domain
+      `SELECT COALESCE(s.package_id, p.id) AS id,
+              COALESCE(NULLIF(s.package_name_snapshot, ''), p.name) AS name,
+              COALESCE(s.is_available_custom_domain, (s.limits_snapshot->>'is_available_custom_domain')::boolean, p.is_available_custom_domain, FALSE) AS is_available_custom_domain
        FROM websites w
        LEFT JOIN subscriptions s ON w.subscription_id = s.id
        LEFT JOIN packages p ON s.package_id = p.id
