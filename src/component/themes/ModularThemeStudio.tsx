@@ -87,6 +87,7 @@ export default function ModularThemeStudio({
     const [statusMessage, setStatusMessage] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
     const [centerTab, setCenterTab] = useState<'code' | 'bindings' | 'meta'>('code');
+    const [mobilePane, setMobilePane] = useState<'files' | 'editor' | 'preview'>('editor');
     const [viewport, setViewport] = useState<ViewportMode>('desktop');
     const [previewParamSlug, setPreviewParamSlug] = useState('fall-academic-orientation');
     const [previewHtml, setPreviewHtml] = useState('');
@@ -544,7 +545,7 @@ export default function ModularThemeStudio({
     return (
         <div className="min-h-screen flex flex-col bg-bg text-fg">
             {/* Top Toolbar */}
-            <header className="h-14 px-4 border-b border-border bg-surface flex items-center justify-between gap-3 shrink-0">
+            <header className="min-h-14 py-2 px-3 sm:px-4 border-b border-border bg-surface flex flex-wrap items-center justify-between gap-2 sm:gap-3 shrink-0">
                 <div className="flex items-center gap-3 min-w-0">
                     <Link
                         href={backHref}
@@ -599,7 +600,7 @@ export default function ModularThemeStudio({
                         </button>
                     )}
 
-                    <div className="hidden md:flex items-center bg-surface-muted rounded-lg p-0.5 border border-border">
+                    <div className="flex items-center bg-surface-muted rounded-lg p-0.5 border border-border">
                         <button
                             type="button"
                             onClick={() => setViewport('desktop')}
@@ -649,10 +650,28 @@ export default function ModularThemeStudio({
                 </div>
             </header>
 
+            {/* Mobile / Tablet (< lg) Pane Switcher */}
+            <div className="lg:hidden px-3 py-2 bg-bg-subtle border-b border-border flex items-center gap-1.5 shrink-0">
+                {(['files', 'editor', 'preview'] as const).map((pane) => (
+                    <button
+                        key={pane}
+                        type="button"
+                        onClick={() => setMobilePane(pane)}
+                        className={`flex-1 py-1.5 rounded-md text-xs font-semibold capitalize cursor-pointer border transition-colors ${
+                            mobilePane === pane
+                                ? 'bg-primary text-light border-primary'
+                                : 'bg-surface text-fg-muted border-border hover:text-fg'
+                        }`}
+                    >
+                        {pane === 'files' ? `Files (${files.length})` : pane === 'editor' ? 'Code & Bindings' : 'Live Preview'}
+                    </button>
+                ))}
+            </div>
+
             {/* Main 3-Pane IDE Body */}
             <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 min-h-0">
                 {/* LEFT: Folder Tree */}
-                <aside className="lg:col-span-2 border-r border-border bg-bg-subtle flex flex-col min-h-[320px] lg:max-h-[calc(100vh-3.5rem)] overflow-y-auto">
+                <aside className={`${mobilePane === 'files' ? 'flex' : 'hidden'} lg:flex lg:col-span-2 border-r border-border bg-bg-subtle flex-col min-h-[320px] lg:max-h-[calc(100vh-3.5rem)] overflow-y-auto`}>
                     <div className="p-3 border-b border-border flex items-center justify-between">
                         <span className="text-[11px] font-bold uppercase tracking-wider text-fg-muted">
                             Theme Files ({files.length})
@@ -803,7 +822,7 @@ export default function ModularThemeStudio({
                 </aside>
 
                 {/* CENTER: Code Editor + Data Bindings + Metadata */}
-                <section className="lg:col-span-5 border-r border-border flex flex-col min-h-[500px] lg:max-h-[calc(100vh-3.5rem)] bg-bg">
+                <section className={`${mobilePane === 'editor' ? 'flex' : 'hidden'} lg:flex lg:col-span-5 border-r border-border flex-col min-h-[500px] lg:max-h-[calc(100vh-3.5rem)] bg-bg`}>
                     {activeFile ? (
                         <>
                             {/* Editor Sub-tabs */}
@@ -1125,7 +1144,7 @@ export default function ModularThemeStudio({
                 </section>
 
                 {/* RIGHT: Live Preview Frame */}
-                <section className="lg:col-span-5 bg-bg-subtle flex flex-col min-h-[480px] lg:max-h-[calc(100vh-3.5rem)]">
+                <section className={`${mobilePane === 'preview' ? 'flex' : 'hidden'} lg:flex lg:col-span-5 bg-bg-subtle flex-col min-h-[480px] lg:max-h-[calc(100vh-3.5rem)]`}>
                     <div className="px-3 py-2 border-b border-border flex items-center justify-between gap-2 bg-surface">
                         <span className="text-[11px] font-bold uppercase tracking-wider text-fg-muted">
                             Live Isolated Preview

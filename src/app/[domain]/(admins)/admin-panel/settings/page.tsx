@@ -5,7 +5,7 @@ import TenantLoader from 'src/component/tenant/TenantLoader';
 import Link from 'next/link';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import { toast } from 'react-hot-toast';
-import { FiSettings } from 'react-icons/fi';
+import { FiSettings, FiVideo } from 'react-icons/fi';
 import useTranslation from 'next-translate/useTranslation';
 import { SUPPORTED_LANGUAGES } from 'src/lib/i18n/dictionaries';
 import { WEBSITE_FONT_OPTIONS } from 'src/lib/themes/fonts';
@@ -39,7 +39,7 @@ export default function WebsiteSettingsPage() {
   const { t } = useTranslation('common');
     const params: any = useParams();
     const domain = params?.domain || '';
-    const { website, getApiEndpoint, fetchWebsiteSettings } = useTenantWebsite();
+    const { website, getApiEndpoint, fetchWebsiteSettings, tenantUrl } = useTenantWebsite();
     const [loading, setLoading] = useState<any>(true);
     const [submitting, setSubmitting] = useState<any>(false);
     const [activeTab, setActiveTab] = useState<any>('general');
@@ -352,7 +352,14 @@ export default function WebsiteSettingsPage() {
             {t("Configure all public institutional metadata, branding, Cloudinary logo & favicon assets, default billing currency, and campus system maintenance.")}</p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <Link
+            href={tenantUrl('/admin-panel/zoom-settings')}
+            className="px-3.5 py-2 rounded border border-border bg-surface hover:bg-surface-hover text-fg text-xs font-medium transition inline-flex items-center gap-1.5"
+          >
+            <FiVideo className="w-3.5 h-3.5 text-primary" />
+            {t('Zoom Credentials')}
+          </Link>
           <button type="button" onClick={handleSaveSettings} disabled={submitting} className="px-5 py-2 rounded bg-primary hover:bg-primary-dark text-light text-xs font-semibold transition cursor-pointer disabled:opacity-60 flex items-center gap-1.5">
             {submitting ? 'Uploading & Updating...' : 'Save All Settings'}
           </button>

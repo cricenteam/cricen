@@ -29,7 +29,7 @@ export async function GET(request: any, context: any) {
 
     const studentId = session.id || session.studentId || session.student?.id;
     const stuRes = await queryDb(
-      `SELECT id, department_id, session_id, class_id, section_id, status
+      `SELECT id, department_id, session_id, semester_id, class_id, section_id
        FROM website_students WHERE id = $1 AND website_id = $2 LIMIT 1`,
       [studentId, website.id]
     );
@@ -42,7 +42,7 @@ export async function GET(request: any, context: any) {
     const { searchParams } = new URL(request.url);
     const search = (searchParams.get('search') || '').trim();
 
-    const cacheKey = `student:d=${student.department_id || 0}:s=${student.session_id || 0}:c=${student.class_id || 0}:sec=${student.section_id || 0}:q=${search.toLowerCase()}`;
+    const cacheKey = `student:d=${student.department_id || 0}:s=${student.session_id || 0}:sem=${student.semester_id || 0}:c=${student.class_id || 0}:sec=${student.section_id || 0}:q=${search.toLowerCase()}`;
     const notices = await fetchNoticesCache(website.id, cacheKey, async () => {
       const params: any[] = [website.id];
       let sql = `
@@ -74,6 +74,7 @@ export async function GET(request: any, context: any) {
           {
             department_id: row.department_id,
             session_id: row.session_id,
+            semester_id: row.semester_id,
             class_id: row.class_id,
             section_id: row.section_id,
           },

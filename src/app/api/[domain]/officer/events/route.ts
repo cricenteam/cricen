@@ -4,7 +4,7 @@ import { resolveWebsiteFromRequest, hasTenantModuleAllowance } from 'src/lib/mid
 import { getCreatorSession } from 'src/lib/middleware/creator';
 import { getAdminSession, hasAdminModulePermission } from 'src/lib/middleware/admin';
 import { getOfficerSession, hasOfficerModulePermission } from 'src/lib/middleware/officer';
-import { uploadImage, deleteImage } from 'src/lib/database/cloudinary';
+import { uploadImage, deleteImage, CLOUDINARY_FOLDERS } from 'src/lib/database/cloudinary';
 import { fetchEventsCache, invalidateEventsCache } from 'src/lib/redis/redisClient';
 
 function parsePositiveInt(val: any): number | null {
@@ -279,7 +279,7 @@ export async function POST(request: any, context: any) {
         const hasImageFile = body.imageFile && typeof body.imageFile === 'object' && body.imageFile.name;
         if (hasImageFile) {
             try {
-                const uploadRes = await uploadImage(body.imageFile, `school/${auth.website.id}/events`);
+                const uploadRes = await uploadImage(body.imageFile, CLOUDINARY_FOLDERS.website(auth.website.id).images.events);
                 const imgUrl = uploadRes.url || uploadRes.secure_url;
                 const imgId = uploadRes.publicId;
                 const updateRes = await queryDb(`UPDATE website_events SET image = $1, image_id = $2, updated_at = CURRENT_TIMESTAMP WHERE id = $3 AND website_id = $4 RETURNING *`, [imgUrl, imgId, createdEvent.id, auth.website.id]);
@@ -373,7 +373,7 @@ export async function PUT(request: any, context: any) {
         }
         else if (hasNewImageFile) {
             try {
-                const uploadRes = await uploadImage(body.imageFile, `school/${auth.website.id}/events`);
+                const uploadRes = await uploadImage(body.imageFile, CLOUDINARY_FOLDERS.website(auth.website.id).images.events);
                 const newUrl = uploadRes.url || uploadRes.secure_url;
                 const newPublicId = uploadRes.publicId;
                 const updated = await queryDb(`UPDATE website_events SET image = $1, image_id = $2, updated_at = CURRENT_TIMESTAMP WHERE id = $3 AND website_id = $4 RETURNING *`, [newUrl, newPublicId, parsedId, auth.website.id]);

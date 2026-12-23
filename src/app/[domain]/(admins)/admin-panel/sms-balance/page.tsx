@@ -1,10 +1,11 @@
 'use client';
 import React, { useState, useEffect, useCallback, useTransition } from 'react';
+import Link from 'next/link';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import useTranslation from 'next-translate/useTranslation';
 export default function SmsBalancePage() {
   const { t } = useTranslation('common');
-    const { website, getApiEndpoint } = useTenantWebsite();
+    const { website, tenantUrl, getApiEndpoint } = useTenantWebsite();
     const [isPending, startTransition] = useTransition();
     const getCurrentMonthString = () => {
         const d = new Date();
@@ -205,6 +206,10 @@ export default function SmsBalancePage() {
           <button onClick={() => setShowSendForm((v) => !v)} className="px-3 py-1.5 rounded-md bg-primary hover:bg-primary-dark text-light text-xs font-semibold transition-colors cursor-pointer">
             {showSendForm ? 'Close SMS Composer' : 'Send SMS'}
           </button>
+
+          <Link href={tenantUrl('/admin-panel/communication-themes')} className="px-3 py-1.5 rounded-md border border-border bg-surface hover:bg-surface-hover text-fg text-xs font-medium transition-colors">
+            SMS Themes
+          </Link>
 
           <button onClick={() => fetchBalanceData()} disabled={loading} className="px-3 py-1.5 rounded-md bg-surface-muted hover:bg-surface-muted bg-surface-hover text-fg-muted text-fg text-xs font-medium transition-colors cursor-pointer">
             {loading ? 'Syncing...' : 'Refresh'}

@@ -6,7 +6,7 @@ import { getCreatorSession } from 'src/lib/middleware/creator';
 import { getAdminSession, hasAdminModulePermission, hashPassword } from 'src/lib/middleware/admin';
 import { revokeAllOfficerSessions } from 'src/lib/middleware/officer';
 import { sendEmail, buildStyledEmail } from 'src/lib/database/mailer';
-import { uploadImage, deleteImage } from 'src/lib/database/cloudinary';
+import { uploadImage, deleteImage, uploadProfilePhoto300x300, CLOUDINARY_FOLDERS } from 'src/lib/database/cloudinary';
 import { checkInstitutionEmailAvailability, checkInstitutionPhoneAvailability } from 'src/lib/database/emailUniqueness';
 import { checkOfficerQuota } from 'src/lib/database/usageLimiter';
 import { getWebsiteUrl } from 'src/lib/database/secret';
@@ -506,7 +506,7 @@ export async function POST(request: any, context: any) {
         let uploadedPhotoUrl = photo_url?.trim() || null;
         let uploadedPhotoId = photo_id?.trim() || null;
         if (imageFile) {
-            const uploadRes = await uploadImage(imageFile, `school/${website.id}/officers`);
+            const uploadRes = await uploadProfilePhoto300x300(imageFile, CLOUDINARY_FOLDERS.website(website.id).images.officers);
             if (!uploadRes?.secure_url) {
                 return NextResponse.json({ success: false, error: 'Failed to upload officer photo.' }, { status: 500 });
             }
@@ -788,7 +788,7 @@ export async function PUT(request: any, context: any) {
         let nextPhotoUrl = photo_url !== undefined ? (photo_url?.trim() || null) : undefined;
         let nextPhotoId = photo_id !== undefined ? (photo_id?.trim() || null) : undefined;
         if (imageFile) {
-            const uploadRes = await uploadImage(imageFile, `school/${website.id}/officers`);
+            const uploadRes = await uploadProfilePhoto300x300(imageFile, CLOUDINARY_FOLDERS.website(website.id).images.officers);
             if (!uploadRes?.secure_url) {
                 return NextResponse.json({ success: false, error: 'Failed to upload replacement officer photo.' }, { status: 500 });
             }

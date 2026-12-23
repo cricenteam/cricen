@@ -1009,22 +1009,31 @@ export const NavbarHeaderBlock: ComponentConfig<any> = {
         primaryCtaHref: createWebsitePathField('Legacy Primary CTA Path', '/admission/apply'),
         navItems: {
             type: 'array',
-            label: 'Legacy Navigation Links (optional)',
+            label: 'Navigation Links & Dropdowns',
             getItemSummary: (item: any) => item.label || 'Nav Link',
             arrayFields: {
                 label: { type: 'text', label: 'Label' },
                 href: createWebsitePathField('Home Module / Path / URL', '/notices'),
+                type: {
+                    type: 'select',
+                    label: 'Item Type',
+                    options: [
+                        { label: 'Direct Link', value: 'link' },
+                        { label: 'Dropdown Menu', value: 'dropdown' },
+                    ],
+                },
                 group: {
                     type: 'select',
-                    label: 'Dynamic Dropdown',
+                    label: 'Dynamic Dropdown Source',
                     options: [
-                        { label: 'Direct Link', value: 'none' },
+                        { label: 'Custom Links / Direct Link', value: 'none' },
                         { label: 'Academic Primary Point (From Academic Config)', value: 'academic_primary' },
                         { label: 'Departments List (Legacy/Config)', value: 'departments' },
                         { label: 'About Subpages', value: 'about' },
                         { label: 'Clubs List', value: 'clubs' },
                     ],
                 },
+                children: createWebsiteMultiLinksField('Custom Dropdown Links'),
             },
         },
     },
@@ -1353,7 +1362,9 @@ function NavbarHeaderRenderer({
                             <>
                                 <div className="flex items-center gap-1 flex-wrap">
                                     {navItems.map((item: any, idx: number) => {
-                                        const hasDropdown = item.group && item.group !== 'none';
+                                        const customChildren = Array.isArray(item.children) ? item.children : [];
+                                        const hasGroupDropdown = item.group && item.group !== 'none';
+                                        const hasDropdown = hasGroupDropdown || item.type === 'dropdown' || customChildren.length > 0;
                                         const isAcademicPrimary = item.group === 'academic_primary' || item.group === 'departments';
                                         const displayLabel = isAcademicPrimary && ['department', 'departments', 'academics', ''].includes(String(item.label || '').trim().toLowerCase())
                                             ? nav.primaryNav.triggerLabel
@@ -1388,8 +1399,31 @@ function NavbarHeaderRenderer({
                                                 </Link>
 
                                                 {hasDropdown && openDropdownIdx === idx && (
-                                                    <div className={`absolute left-0 top-full pt-1 z-50 ${isAcademicPrimary ? 'w-[min(24rem,calc(100vw-2rem))] sm:w-[440px]' : 'w-52'}`}>
+                                                    <div className={`absolute left-0 top-full pt-1 z-50 ${isAcademicPrimary ? 'w-[min(24rem,calc(100vw-2rem))] sm:w-[440px]' : 'w-56'}`}>
                                                         <div className="bg-surface text-fg border border-border rounded-xl overflow-hidden">
+                                                            {!hasGroupDropdown && customChildren.length > 0 && (
+                                                                <div className="p-1.5 space-y-0.5">
+                                                                    {customChildren
+                                                                        .filter((sub: any) => isEditing || nav.isPathAllowed(sub.url || sub.href || '/'))
+                                                                        .map((sub: any, sIdx: number) => (
+                                                                            <Link
+                                                                                key={`${sub.label}-${sIdx}`}
+                                                                                draggable={false}
+                                                                                onClick={(e) => {
+                                                                                    if (isEditing) e.preventDefault();
+                                                                                    else setOpenDropdownIdx(null);
+                                                                                }}
+                                                                                href={nav.resolveHref(sub.url || sub.href || '/')}
+                                                                                className="block px-3 py-1.5 rounded-lg text-xs hover:bg-surface-muted hover:bg-surface-hover"
+                                                                            >
+                                                                                <div className="font-medium text-fg">{sub.label || 'Link'}</div>
+                                                                                {sub.description && (
+                                                                                    <div className="text-[10px] text-fg-subtle line-clamp-1">{sub.description}</div>
+                                                                                )}
+                                                                            </Link>
+                                                                        ))}
+                                                                </div>
+                                                            )}
                                                             {item.group === 'about' && (
                                                                 <div className="p-1.5 space-y-0.5">
                                                                     {(isEditing || nav.isPathAllowed('/about')) && <Link href={nav.resolveHref('/about')} className="block px-3 py-1.5 rounded-lg text-xs hover:bg-surface-muted hover:bg-surface-hover">{t("Overview")}</Link>}

@@ -163,18 +163,35 @@ export async function exportElementAsJpeg(element: HTMLElement | null, filename 
 export async function exportElementAsPdf(element: HTMLElement | null, filename = 'document', options: any = {}): Promise<jsPDF> {
   if (!element) throw new Error('Target element is required for PDF export.');
 
-  const scale = options.scale || 3;
+  const scale = Math.max(2, Number(options.scale || 3));
   const canvas = await captureElementCanvas(element, scale);
-  const imgData = canvas.toDataURL('image/jpeg', 0.98);
+  const imgData = canvas.toDataURL('image/png', 1.0);
   const { widthMm, heightMm, isLandscape } = resolveDimensionsMm(element, options);
+
+  const canvasAspect = canvas.width / Math.max(1, canvas.height);
+  const pageAspect = widthMm / Math.max(0.01, heightMm);
+  let drawW = widthMm;
+  let drawH = heightMm;
+  let offsetX = 0;
+  let offsetY = 0;
+  if (Math.abs(canvasAspect - pageAspect) > 0.015) {
+    if (canvasAspect > pageAspect) {
+      drawH = widthMm / canvasAspect;
+      offsetY = (heightMm - drawH) / 2;
+    } else {
+      drawW = heightMm * canvasAspect;
+      offsetX = (widthMm - drawW) / 2;
+    }
+  }
 
   const pdf = new jsPDF({
     orientation: isLandscape ? 'landscape' : 'portrait',
     unit: 'mm',
     format: [widthMm, heightMm],
+    compress: true,
   });
 
-  pdf.addImage(imgData, 'JPEG', 0, 0, widthMm, heightMm, undefined, 'FAST');
+  pdf.addImage(imgData, 'PNG', offsetX, offsetY, drawW, drawH, undefined, 'FAST');
   pdf.save(`${filename}.pdf`);
   return pdf;
 }
@@ -183,25 +200,42 @@ export async function exportMultipleCardsAsPdf(elements: HTMLElement[] = [], fil
   const validElements = (elements || []).filter(Boolean);
   if (validElements.length === 0) throw new Error('No elements provided for batch PDF export.');
 
-  const scale = options.scale || 3;
+  const scale = Math.max(2, Number(options.scale || 3));
   let pdf: jsPDF | null = null;
 
   for (let i = 0; i < validElements.length; i++) {
     const el = validElements[i];
     const canvas = await captureElementCanvas(el, scale);
-    const imgData = canvas.toDataURL('image/jpeg', 0.98);
+    const imgData = canvas.toDataURL('image/png', 1.0);
     const { widthMm, heightMm, isLandscape } = resolveDimensionsMm(el, options);
+
+    const canvasAspect = canvas.width / Math.max(1, canvas.height);
+    const pageAspect = widthMm / Math.max(0.01, heightMm);
+    let drawW = widthMm;
+    let drawH = heightMm;
+    let offsetX = 0;
+    let offsetY = 0;
+    if (Math.abs(canvasAspect - pageAspect) > 0.015) {
+      if (canvasAspect > pageAspect) {
+        drawH = widthMm / canvasAspect;
+        offsetY = (heightMm - drawH) / 2;
+      } else {
+        drawW = heightMm * canvasAspect;
+        offsetX = (widthMm - drawW) / 2;
+      }
+    }
 
     if (i === 0) {
       pdf = new jsPDF({
         orientation: isLandscape ? 'landscape' : 'portrait',
         unit: 'mm',
         format: [widthMm, heightMm],
+        compress: true,
       });
-      pdf.addImage(imgData, 'JPEG', 0, 0, widthMm, heightMm, undefined, 'FAST');
+      pdf.addImage(imgData, 'PNG', offsetX, offsetY, drawW, drawH, undefined, 'FAST');
     } else if (pdf) {
       pdf.addPage([widthMm, heightMm], isLandscape ? 'landscape' : 'portrait');
-      pdf.addImage(imgData, 'JPEG', 0, 0, widthMm, heightMm, undefined, 'FAST');
+      pdf.addImage(imgData, 'PNG', offsetX, offsetY, drawW, drawH, undefined, 'FAST');
     }
   }
 

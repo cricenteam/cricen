@@ -4,7 +4,7 @@ import { resolveWebsiteFromRequest, hasTenantModuleAllowance } from 'src/lib/mid
 import { getAdminSession, getAdminModuleActionPermissions, hasAdminModulePermission } from 'src/lib/middleware/admin';
 import { getOfficerSession, hasOfficerModulePermission } from 'src/lib/middleware/officer';
 import { getCreatorSession } from 'src/lib/middleware/creator';
-import { uploadPdf, deletePdf } from 'src/lib/database/cloudinary';
+import { uploadPdf, deletePdf, CLOUDINARY_FOLDERS } from 'src/lib/database/cloudinary';
 import { getWebsiteAcademicConfig, getEnabledAcademicDimensions } from 'src/lib/modules/academicConfig';
 import { fetchNoticesCache, invalidateNoticesCache } from 'src/lib/redis/redisClient';
 
@@ -327,7 +327,7 @@ export async function POST(request: any, context: any) {
         return NextResponse.json({ success: false, error: 'PDF file size must not exceed 25MB.' }, { status: 400 });
       }
       try {
-        const folder = `school_${websiteId}/notices`;
+        const folder = CLOUDINARY_FOLDERS.website(websiteId).pdfs.notices;
         const uploadResult = await uploadPdf(pdfFile, folder);
         if (uploadResult?.secure_url) {
           finalPdfUrl = uploadResult.secure_url;
@@ -453,7 +453,7 @@ export async function PUT(request: any, context: any) {
         return NextResponse.json({ success: false, error: 'PDF file size must not exceed 25MB.' }, { status: 400 });
       }
       try {
-        const folder = `school_${websiteId}/notices`;
+        const folder = CLOUDINARY_FOLDERS.website(websiteId).pdfs.notices;
         const uploadResult = await uploadPdf(pdfFile, folder);
         if (existingNotice.pdf_id && existingNotice.pdf_id !== uploadResult.publicId) {
           await deletePdf(existingNotice.pdf_id).catch((err: any) => console.warn('[Cloudinary Delete Old PDF Note]:', err?.message));

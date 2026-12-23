@@ -85,16 +85,64 @@ function l1Delete(patternOrKey: string): void {
   }
 }
 
+const DEFAULT_REDIS_TTL_SECONDS = Math.max(1, Number(process.env.DEFAULT_REDIS_TTL_SEC) || 300);
+
+function buildRedisClientOptions(): { uri?: string; options: Record<string, any> } {
+  const rawUri = (process.env.REDIS_SERVICE_URI || process.env.REDIS_URL || '').trim();
+  const host = (process.env.REDIS_HOST || '').trim();
+  const port = Number(process.env.REDIS_PORT || 6379);
+  const username = (process.env.REDIS_USER || '').trim() || undefined;
+  const password = (process.env.REDIS_PASSWORD || '').trim() || undefined;
+
+  const isTlsUri = /^rediss:\/\//i.test(rawUri);
+  const isRemoteHost = Boolean(
+    host && host !== 'localhost' && host !== '127.0.0.1' && host !== '::1'
+  );
+  const forceTls =
+    isTlsUri ||
+    process.env.REDIS_TLS === 'true' ||
+    (Boolean(rawUri) && /aivencloud\.com/i.test(rawUri)) ||
+    (isRemoteHost && port !== 6379);
+
+  const tlsConfig = forceTls
+    ? {
+        rejectUnauthorized: false,
+      }
+    : undefined;
+
+  const baseOptions: Record<string, any> = {
+    maxRetriesPerRequest: 2,
+    connectTimeout: forceTls ? 4500 : 1800,
+    lazyConnect: true,
+    enableReadyCheck: true,
+    enableOfflineQueue: false,
+    retryStrategy: (times: number) => (times <= 3 ? Math.min(times * 400, 1500) : null),
+    ...(tlsConfig ? { tls: tlsConfig } : {}),
+  };
+
+  if (rawUri) {
+    return { uri: rawUri, options: baseOptions };
+  }
+
+  if (host) {
+    return {
+      options: {
+        ...baseOptions,
+        host,
+        port: Number.isFinite(port) && port > 0 ? port : 6379,
+        ...(username ? { username } : {}),
+        ...(password ? { password } : {}),
+      },
+    };
+  }
+
+  return { uri: 'redis://127.0.0.1:6379', options: baseOptions };
+}
+
 function createRedisConnection(state: GlobalRedisState): Redis | null {
   try {
-    const url = process.env.REDIS_URL || 'redis://127.0.0.1:6379';
-    const client = new Redis(url, {
-      maxRetriesPerRequest: 1,
-      connectTimeout: 1200,
-      lazyConnect: true,
-      enableOfflineQueue: false,
-      retryStrategy: () => null,
-    });
+    const { uri, options } = buildRedisClientOptions();
+    const client = uri ? new Redis(uri, options) : new Redis(options);
 
     client.on('error', () => {
       state.available = false;
@@ -152,11 +200,17 @@ export async function ensureRedisReady(): Promise<Redis | null> {
   const client = state.client;
   if (!client) return null;
 
+  const isRemoteOrTls = Boolean(
+    /^rediss:\/\//i.test(process.env.REDIS_SERVICE_URI || process.env.REDIS_URL || '') ||
+    (process.env.REDIS_HOST && process.env.REDIS_HOST !== '127.0.0.1' && process.env.REDIS_HOST !== 'localhost')
+  );
+  const connectWaitMs = isRemoteOrTls ? 4500 : 1200;
+
   state.connectPromise = new Promise<boolean>((resolve) => {
     const timer = setTimeout(() => {
       state.available = false;
       resolve(false);
-    }, 900);
+    }, connectWaitMs);
 
     client
       .connect()
@@ -657,9 +711,9 @@ export function hashSessionToken(token: string): string {
 export async function fetchWithCache<T>(
   key: string,
   fetcher: () => Promise<T>,
-  ttlSeconds: number = 300
+  ttlSeconds: number = DEFAULT_REDIS_TTL_SECONDS
 ): Promise<T> {
-  const ttl = Math.max(1, Number(ttlSeconds) || 300);
+  const ttl = Math.max(1, Number(ttlSeconds) || DEFAULT_REDIS_TTL_SECONDS);
   try {
     const client = await ensureRedisReady();
     if (client && isRedisConnected()) {
@@ -735,10 +789,14 @@ export async function invalidateCache(patternOrKey: string): Promise<void> {
     const client = await ensureRedisReady();
     if (!client || !isRedisConnected()) return;
     if (patternOrKey.includes('*')) {
-      const keys = await client.keys(patternOrKey);
-      if (keys.length > 0) {
-        await client.del(...keys);
-      }
+      let cursor = '0';
+      do {
+        const [nextCursor, keys] = await client.scan(cursor, 'MATCH', patternOrKey, 'COUNT', 200);
+        cursor = nextCursor;
+        if (keys.length > 0) {
+          await client.del(...keys);
+        }
+      } while (cursor !== '0');
     } else {
       await client.del(patternOrKey);
     }
@@ -1622,14 +1680,13 @@ export async function invalidateExamsCache(websiteId?: number | string): Promise
 }
 
 export async function fetchTeacherPayrollsCache<T = any>(
-  websiteId: number | string,
-  queryKey: string,
+  _websiteId: number | string,
+  _queryKey: string,
   fetcher: () => Promise<T>,
-  ttlSeconds: number = 300
+  _ttlSeconds: number = 300
 ): Promise<T> {
-  const cleanId = String(websiteId || '').trim();
-  if (!cleanId) return fetcher();
-  return fetchWithCache(`website:teacher-payrolls:${cleanId}:${normalizeCacheSubKey(queryKey)}`, fetcher, ttlSeconds);
+  // Payment/payroll records are excluded from Redis caching.
+  return fetcher();
 }
 
 export async function invalidateTeacherPayrollsCache(websiteId?: number | string): Promise<void> {
@@ -1793,14 +1850,13 @@ export async function invalidateAdmissionsCache(websiteId?: number | string): Pr
 }
 
 export async function fetchAdmissionApplicantsCache<T = any>(
-  websiteId: number | string,
-  queryKey: string,
+  _websiteId: number | string,
+  _queryKey: string,
   fetcher: () => Promise<T>,
-  ttlSeconds: number = 90
+  _ttlSeconds: number = 90
 ): Promise<T> {
-  const cleanId = String(websiteId || '').trim();
-  if (!cleanId) return fetcher();
-  return fetchWithCache(`website:admission-applicants:${cleanId}:${normalizeCacheSubKey(queryKey)}`, fetcher, ttlSeconds);
+  // Sensitive applicant PII records are excluded from Redis caching.
+  return fetcher();
 }
 
 export async function invalidateAdmissionApplicantsCache(websiteId?: number | string): Promise<void> {
@@ -1897,14 +1953,13 @@ export async function fetchResidenceReportsCache<T = any>(
 }
 
 export async function fetchResidenceFeesCache<T = any>(
-  websiteId: number | string,
-  queryKey: string,
+  _websiteId: number | string,
+  _queryKey: string,
   fetcher: () => Promise<T>,
-  ttlSeconds: number = 90
+  _ttlSeconds: number = 90
 ): Promise<T> {
-  const cleanId = String(websiteId || '').trim();
-  if (!cleanId) return fetcher();
-  return fetchWithCache(`website:residence-fees:${cleanId}:${normalizeCacheSubKey(queryKey)}`, fetcher, ttlSeconds);
+  // Fee/payment records are excluded from Redis caching.
+  return fetcher();
 }
 
 export async function invalidateResidenceCache(websiteId?: number | string): Promise<void> {
@@ -2194,14 +2249,13 @@ export async function invalidateOfficersCache(websiteId?: number | string): Prom
 }
 
 export async function fetchOfficerPayrollsCache<T = any>(
-  websiteId: number | string,
-  queryKey: string,
+  _websiteId: number | string,
+  _queryKey: string,
   fetcher: () => Promise<T>,
-  ttlSeconds: number = 90
+  _ttlSeconds: number = 90
 ): Promise<T> {
-  const cleanId = String(websiteId || '').trim();
-  if (!cleanId) return fetcher();
-  return fetchWithCache(`website:officer_payrolls:${cleanId}:${normalizeCacheSubKey(queryKey)}`, fetcher, ttlSeconds);
+  // Payment/payroll records are excluded from Redis caching.
+  return fetcher();
 }
 
 export async function invalidateOfficerPayrollsCache(websiteId?: number | string): Promise<void> {

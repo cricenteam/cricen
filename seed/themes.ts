@@ -763,6 +763,114 @@ export async function seedThemes(): Promise<{
       }
     }
 
+    const commEmailSeeds = [
+      {
+        name: 'Academic Clean',
+        slug: 'academic-clean',
+        category: 'academic',
+        description: 'Clean single-column institutional email layout with top brand bar and readable typography.',
+        primary_color: '#2457E8',
+        accent_color: '#16B9F5',
+        header_logo_position: 'left',
+        footer_text: 'This message was sent from the official campus communications portal.',
+        is_default: true,
+        html_template: `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /></head><body style="margin:0;padding:24px;background-color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#0f172a;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;"><tr><td style="padding:20px 28px;background-color:{{primary_color}};color:#ffffff;"><div style="font-size:16px;font-weight:700;">{{institution_name}}</div><div style="font-size:12px;opacity:0.9;margin-top:2px;">{{header}}</div></td></tr><tr><td style="padding:28px;font-size:14px;line-height:1.65;color:#1e293b;"><h2 style="margin:0 0 12px 0;font-size:18px;font-weight:700;color:#0f172a;">{{title}}</h2><p style="margin:0 0 14px 0;color:#475569;">Hello {{recipient_name}},</p><div>{{body}}</div>{{action_button}}</td></tr><tr><td style="padding:16px 28px;background-color:#f8fafc;border-top:1px solid #e2e8f0;font-size:12px;color:#64748b;">{{footer}}</td></tr></table></body></html>`,
+        text_template: '[{{institution_name}}] {{title}}\n\nHello {{recipient_name}},\n\n{{body}}\n\n{{footer}}',
+      },
+      {
+        name: 'Royal Heritage',
+        slug: 'royal-heritage',
+        category: 'official',
+        description: 'Formal circular and exam notice email theme with navy header and gold accent rule.',
+        primary_color: '#101B3F',
+        accent_color: '#D97706',
+        header_logo_position: 'center',
+        footer_text: 'Official Electronic Correspondence — Please retain for your academic records.',
+        is_default: false,
+        html_template: `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /></head><body style="margin:0;padding:24px;background-color:#f1f5f9;font-family:Georgia,'Times New Roman',serif;color:#0f172a;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:620px;margin:0 auto;background:#ffffff;border:1px solid #cbd5e1;border-top:5px solid {{accent_color}};border-radius:8px;overflow:hidden;"><tr><td style="padding:24px 32px;background-color:{{primary_color}};color:#ffffff;text-align:center;"><div style="font-size:19px;font-weight:700;">{{institution_name}}</div><div style="font-size:12px;color:#cbd5e1;margin-top:4px;font-family:sans-serif;">{{header}}</div></td></tr><tr><td style="padding:30px 32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;line-height:1.7;color:#1e293b;"><h2 style="margin:0 0 14px 0;font-size:20px;font-weight:700;color:#0f172a;">{{title}}</h2><p style="margin:0 0 14px 0;">Dear {{recipient_name}},</p><div>{{body}}</div>{{action_button}}</td></tr><tr><td style="padding:16px 32px;background-color:#f8fafc;border-top:1px solid #e2e8f0;font-family:sans-serif;font-size:12px;color:#64748b;text-align:center;">{{footer}}</td></tr></table></body></html>`,
+        text_template: 'OFFICIAL NOTIFICATION - {{institution_name}}\n{{title}}\n\nDear {{recipient_name}},\n\n{{body}}\n\n{{footer}}',
+      },
+      {
+        name: 'Compact Alert Slate',
+        slug: 'compact-alert-slate',
+        category: 'alert',
+        description: 'High-contrast compact notification card for instant OTPs, admission confirmations, and fee receipts.',
+        primary_color: '#0F172A',
+        accent_color: '#10B981',
+        header_logo_position: 'left',
+        footer_text: 'Automated campus system alert. Do not share sensitive codes.',
+        is_default: false,
+        html_template: `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /></head><body style="margin:0;padding:20px;background-color:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#0f172a;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:540px;margin:0 auto;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;"><tr><td style="padding:16px 22px;border-bottom:1px solid #e2e8f0;background-color:#f8fafc;"><strong style="font-size:14px;color:{{primary_color}};">{{institution_name}}</strong></td></tr><tr><td style="padding:22px;font-size:14px;line-height:1.6;color:#334155;"><div style="font-size:16px;font-weight:700;color:#0f172a;margin-bottom:10px;">{{title}}</div><p style="margin:0 0 12px 0;">Hi {{recipient_name}},</p><div>{{body}}</div>{{action_button}}</td></tr><tr><td style="padding:12px 22px;border-top:1px solid #e2e8f0;font-size:11px;color:#64748b;">{{footer}}</td></tr></table></body></html>`,
+        text_template: '[{{institution_name}}] {{title}} - {{body}}',
+      },
+    ];
+
+    for (const et of commEmailSeeds) {
+      await client.query(
+        `INSERT INTO platform_email_themes (
+           name, slug, category, description, html_template, text_template,
+           primary_color, accent_color, header_logo_position, footer_text, is_default, is_active
+         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, TRUE)
+         ON CONFLICT (slug) DO NOTHING`,
+        [
+          et.name,
+          et.slug,
+          et.category,
+          et.description,
+          et.html_template,
+          et.text_template,
+          et.primary_color,
+          et.accent_color,
+          et.header_logo_position,
+          et.footer_text,
+          et.is_default,
+        ]
+      );
+    }
+
+    const commSmsSeeds = [
+      {
+        name: 'Institution Standard Header',
+        slug: 'sms-institution-standard',
+        category: 'general',
+        description: 'Prefixes outgoing SMS with your institution short header cleanly for clear caller trust.',
+        template_text: '[{{prefix}}] {{message}}',
+        max_length: 160,
+        sender_header: 'CAMPUS',
+        is_default: true,
+      },
+      {
+        name: 'Urgent Exam & Notice Format',
+        slug: 'sms-urgent-notice',
+        category: 'academic',
+        description: 'Highlights urgent academic notices and exam schedules with a formal institution sign-off.',
+        template_text: 'NOTICE ({{prefix}}): {{message}} - {{institution_name}}',
+        max_length: 160,
+        sender_header: 'NOTICE',
+        is_default: false,
+      },
+      {
+        name: 'Direct Personal Greeting',
+        slug: 'sms-personal-greeting',
+        category: 'student',
+        description: 'Addresses students or guardians directly before delivering the core alert.',
+        template_text: 'Dear {{recipient_name}}, {{message}} [{{prefix}}]',
+        max_length: 160,
+        sender_header: 'PORTAL',
+        is_default: false,
+      },
+    ];
+
+    for (const st of commSmsSeeds) {
+      await client.query(
+        `INSERT INTO platform_sms_themes (
+           name, slug, category, description, template_text, max_length, sender_header, is_default, is_active
+         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, TRUE)
+         ON CONFLICT (slug) DO NOTHING`,
+        [st.name, st.slug, st.category, st.description, st.template_text, st.max_length, st.sender_header, st.is_default]
+      );
+    }
+
     return {
       themes_seeded: themesSeeded,
       pages_seeded: pagesSeeded,

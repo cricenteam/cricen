@@ -3,7 +3,7 @@ import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
 import { getStudentSession, comparePassword, hashPassword } from 'src/lib/middleware/students';
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
-import { uploadProfilePhoto300x300, cleanupReplacedCloudinaryAsset } from 'src/lib/database/cloudinary';
+import { uploadProfilePhoto300x300, cleanupReplacedCloudinaryAsset, CLOUDINARY_FOLDERS } from 'src/lib/database/cloudinary';
 export async function GET(request: any, context: any) {
     try {
         const website = await resolveWebsiteFromRequest(request, context);
@@ -250,7 +250,7 @@ export async function PUT(request: any, context: any) {
             let finalUrl = photoUrl;
             let finalId: string | null = body.image_id ? String(body.image_id).trim() : null;
             if (finalUrl.startsWith('data:image')) {
-                const up = await uploadProfilePhoto300x300(finalUrl, `school/${website.id}/students`);
+                const up = await uploadProfilePhoto300x300(finalUrl, CLOUDINARY_FOLDERS.website(website.id).images.students);
                 finalUrl = up.secure_url || up.url;
                 finalId = up.publicId || up.id || null;
             }

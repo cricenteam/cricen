@@ -51,6 +51,7 @@ export default function LearnerShell({ children }: { children: React.ReactNode }
 
   const links = [
     { label: 'My Courses', href: '/learner' },
+    { label: 'Learner Card', href: '/learner/card' },
     { label: 'Payments', href: '/learner/payments' },
     { label: 'Discussions', href: '/learner/course-chat' },
     { label: 'Browse Courses', href: '/courses' },

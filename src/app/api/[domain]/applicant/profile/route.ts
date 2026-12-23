@@ -6,6 +6,11 @@ import {
   compareApplicantPassword,
   invalidateApplicantSession,
 } from 'src/lib/middleware/applicant';
+import {
+  uploadProfilePhoto300x300,
+  cleanupReplacedCloudinaryAsset,
+  CLOUDINARY_FOLDERS,
+} from 'src/lib/database/cloudinary';
 
 export const dynamic = 'force-dynamic';
 
@@ -59,8 +64,28 @@ export async function PUT(request: any, context: any) {
     const body = await request.json().catch(() => ({}));
     const name = body.name !== undefined ? String(body.name).trim() : auth.applicant.name;
     const phone = body.phone !== undefined ? String(body.phone).trim() : auth.applicant.phone;
-    const profileData =
-      body.profile_data && typeof body.profile_data === 'object' ? body.profile_data : undefined;
+    const rawProfileData =
+      body.profile_data && typeof body.profile_data === 'object' ? { ...body.profile_data } : {};
+    const photoInput = body.photo || body.photo_url || rawProfileData.photo_url;
+    let uploadedPhotoId: string | null = null;
+    let previousPhotoId: string | null = null;
+
+    if (typeof photoInput === 'string' && photoInput.startsWith('data:image/')) {
+      const prevRes = await queryDb(
+        `SELECT profile_data FROM website_applicant_accounts WHERE id = $1 AND website_id = $2 LIMIT 1`,
+        [auth.applicant.id, auth.website.id]
+      );
+      previousPhotoId = prevRes.rows[0]?.profile_data?.photo_id || null;
+      const up = await uploadProfilePhoto300x300(
+        photoInput,
+        CLOUDINARY_FOLDERS.website(auth.website.id).images.applicants
+      );
+      rawProfileData.photo_url = up.secure_url || up.url;
+      rawProfileData.photo_id = up.publicId || up.id || null;
+      uploadedPhotoId = rawProfileData.photo_id;
+    }
+
+    const profileData = Object.keys(rawProfileData).length > 0 ? rawProfileData : undefined;
 
     if (!name || !phone) {
       return NextResponse.json({ success: false, error: 'Name and phone number cannot be empty.' }, { status: 400 });
@@ -99,6 +124,9 @@ export async function PUT(request: any, context: any) {
     );
 
     await invalidateApplicantSession(null, auth.applicant.id);
+    if (previousPhotoId && uploadedPhotoId) {
+      await cleanupReplacedCloudinaryAsset(previousPhotoId, uploadedPhotoId);
+    }
 
     return NextResponse.json({
       success: true,

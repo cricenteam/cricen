@@ -4,7 +4,7 @@ import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
 import { hashPassword } from 'src/lib/middleware/students';
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
-import { uploadProfilePhoto300x300, cleanupReplacedCloudinaryAsset } from 'src/lib/database/cloudinary';
+import { uploadProfilePhoto300x300, cleanupReplacedCloudinaryAsset, CLOUDINARY_FOLDERS } from 'src/lib/database/cloudinary';
 function maskEmailHint(email: string | null | undefined): string | null {
     if (!email || typeof email !== 'string') return null;
     const parts = email.split('@');
@@ -672,7 +672,7 @@ async function handleSetupSubmission(request: any, context: any) {
             let finalUrl = image_url.trim();
             let finalId: string | null = null;
             if (finalUrl.startsWith('data:image')) {
-                const up = await uploadProfilePhoto300x300(finalUrl, `school/${website.id}/students`);
+                const up = await uploadProfilePhoto300x300(finalUrl, CLOUDINARY_FOLDERS.website(website.id).images.students);
                 finalUrl = up.secure_url || up.url;
                 finalId = up.publicId || up.id || null;
             }

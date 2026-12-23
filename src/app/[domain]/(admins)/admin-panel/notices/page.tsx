@@ -841,13 +841,21 @@ export default function NoticesAdminPage() {
                         {effectivePdf ? (
                           <div className="flex items-center gap-1.5">
                             <a
-                              href={effectivePdf}
+                              href={getApiEndpoint(`home/notices/${encodeURIComponent(n.slug || n.id)}/download?inline=1`)}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="inline-flex items-center gap-1 px-2 py-1 rounded bg-primary/10 text-primary border border-primary/20 text-[11px] font-medium hover:bg-primary/20 transition"
                             >
                               <FiPaperclip className="w-3 h-3" />
                               <span className="max-w-[100px] truncate">{n.file_name || 'View PDF'}</span>
+                            </a>
+                            <a
+                              href={getApiEndpoint(`home/notices/${encodeURIComponent(n.slug || n.id)}/download`)}
+                              download={n.file_name || `${n.slug || n.id}.pdf`}
+                              className="inline-flex items-center gap-1 px-1.5 py-1 rounded border border-border text-[10px] text-fg-muted hover:text-primary"
+                              title={t('Download PDF')}
+                            >
+                              Download
                             </a>
                             {n.file_size > 0 && (
                               <span className="text-[10px] text-fg-subtle">{formatBytes(n.file_size)}</span>

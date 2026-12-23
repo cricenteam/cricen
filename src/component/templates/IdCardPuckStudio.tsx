@@ -22,6 +22,7 @@ import { ID_CARD_PUCK_CONFIG } from './idCardPuckConfig';
 import { hasValidPuckContent } from 'src/lib/templates/documentPuckStarter';
 import {
     COMPREHENSIVE_DEVELOPER_TAGS,
+    COMPREHENSIVE_LEARNER_TAGS,
     COMPREHENSIVE_OFFICER_TAGS,
     COMPREHENSIVE_STUDENT_TAGS,
     COMPREHENSIVE_TEACHER_TAGS,
@@ -34,6 +35,8 @@ import {
 import useTranslation from 'next-translate/useTranslation';
 
 const CARD_SIZE_PRESETS = [
+    { label: 'CR80 Standard Landscape (85.6 × 53.98 mm)', w: 85.6, h: 53.98, u: 'mm' as const },
+    { label: 'CR80 Standard Portrait (53.98 × 85.6 mm)', w: 53.98, h: 85.6, u: 'mm' as const },
     { label: 'CR80 Landscape (86 × 54 mm)', w: 86, h: 54, u: 'mm' as const },
     { label: 'CR80 Portrait (54 × 86 mm)', w: 54, h: 86, u: 'mm' as const },
     { label: 'Staff Badge (70 × 100 mm)', w: 70, h: 100, u: 'mm' as const },
@@ -50,7 +53,9 @@ function buildClientFallbackIdData(taskKey: string) {
             ? COMPREHENSIVE_TEACHER_TAGS
             : clean.includes('officer')
                 ? COMPREHENSIVE_OFFICER_TAGS
-                : COMPREHENSIVE_STUDENT_TAGS;
+                : clean.includes('learner')
+                    ? COMPREHENSIVE_LEARNER_TAGS
+                    : COMPREHENSIVE_STUDENT_TAGS;
 
     const sampleReplacements: Record<string, string> = {};
     for (const t of tags) sampleReplacements[t.tag] = t.sample;
@@ -61,7 +66,9 @@ function buildClientFallbackIdData(taskKey: string) {
             ? '{{teacher_photo}}'
             : clean.includes('officer')
                 ? '{{officer_photo}}'
-                : '{{student_photo}}';
+                : clean.includes('learner')
+                    ? '{{learner_photo}}'
+                    : '{{student_photo}}';
 
     const addableThings = [
         {

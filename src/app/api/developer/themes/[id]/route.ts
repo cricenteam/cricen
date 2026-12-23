@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { uploadImage } from 'src/lib/database/cloudinary';
+import { uploadImage, CLOUDINARY_FOLDERS } from 'src/lib/database/cloudinary';
 import { hasModulePermission } from 'src/lib/middleware/developer';
 import {
     deleteDeveloperTheme,
@@ -96,11 +96,11 @@ export async function PATCH(request: any, context: any) {
         let nextImageId = body.image_id;
 
         if (uploadedFile) {
-            const up = await uploadImage(uploadedFile, 'saas/themes', { resource_type: 'image' });
+            const up = await uploadImage(uploadedFile, CLOUDINARY_FOLDERS.platform.themeImages, { resource_type: 'image' });
             nextImage = up?.secure_url || up?.url || nextImage;
             nextImageId = up?.publicId || up?.id || nextImageId;
         } else if (typeof body.imageFile === 'string' && body.imageFile.startsWith('data:image/')) {
-            const up = await uploadImage(body.imageFile, 'saas/themes', { resource_type: 'image' });
+            const up = await uploadImage(body.imageFile, CLOUDINARY_FOLDERS.platform.themeImages, { resource_type: 'image' });
             nextImage = up?.secure_url || up?.url || nextImage;
             nextImageId = up?.publicId || up?.id || nextImageId;
         }

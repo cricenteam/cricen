@@ -8,7 +8,7 @@ import useTranslation from 'next-translate/useTranslation';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 const AttendanceViewPage = () => {
   const { t } = useTranslation('common');
-    const { getApiEndpoint } = useTenantWebsite();
+    const { getApiEndpoint, tenantUrl } = useTenantWebsite();
     const [filterDate, setFilterDate] = useState<any>('');
     const [filterClassId, setFilterClassId] = useState<any>('');
     const [filterSubjectId, setFilterSubjectId] = useState<any>('');
@@ -115,7 +115,7 @@ const AttendanceViewPage = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          <Link href="/teacher/attendance/record" className="magic-btn-primary text-xs">
+          <Link href={tenantUrl('/teacher/attendance/record')} className="magic-btn-primary text-xs">
             <FiFileText className="text-xs"/> {t("Record via XLSX")}</Link>
 
           <button onClick={handleExportXLSX} disabled={loading || records.length === 0} className="magic-btn-secondary text-xs disabled:opacity-50">

@@ -57,7 +57,7 @@ export async function GET(request: any, context: any) {
         LEFT JOIN website_sections sec ON s.section_id = sec.id
         LEFT JOIN website_sessions ses ON s.session_id = ses.id
         LEFT JOIN website_semesters sem ON s.semester_id = sem.id
-        LEFT JOIN website_student_attendances a ON a.student_id = s.id AND a.date = $${pIdx++}
+        LEFT JOIN website_student_attendances a ON a.student_id = s.id AND a.website_id = s.website_id AND a.date = $${pIdx++} AND a.period_id IS NULL
         WHERE ${whereStudents} AND COALESCE(i.is_active, FALSE) = TRUE
         ORDER BY s.roll_no ASC NULLS LAST, s.id ASC
       `;
@@ -169,7 +169,7 @@ export async function POST(request: any, context: any) {
             date, status, remark, updated_at
          )
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, CURRENT_TIMESTAMP)
-         ON CONFLICT (student_id, date)
+         ON CONFLICT (website_id, student_id, date, COALESCE(period_id, 0))
          DO UPDATE SET
             status = EXCLUDED.status,
             remark = EXCLUDED.remark,

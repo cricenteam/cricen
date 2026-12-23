@@ -566,6 +566,17 @@ export const adminNavData = [
                 ]
             },
             {
+                "title": "Learner Cards",
+                "module": "documents",
+                "children": [
+                    {
+                        "title": "Issue & Design",
+                        "module": "documents",
+                        "path": "/learner-cards"
+                    }
+                ]
+            },
+            {
                 "title": "Admit Cards",
                 "module": "documents",
                 "children": [
@@ -1002,6 +1013,11 @@ export const adminNavData = [
                 "title": "Email",
                 "module": "communications",
                 "path": "/mail-balance"
+            },
+            {
+                "title": "Communication Themes",
+                "module": "communications",
+                "path": "/communication-themes"
             },
             {
                 "title": "Contacts",

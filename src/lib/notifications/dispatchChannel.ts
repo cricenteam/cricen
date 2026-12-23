@@ -1,6 +1,7 @@
 import { sendSms, normalizePhoneNumber } from '../database/smsSender';
 import { sendEmail, buildStyledEmail } from '../database/mailer';
 import { getWebsiteMonthlyUsageAndLimits } from '../database/usageLimiter';
+import { getActiveWebsiteCommunicationThemes, renderEmailWithTheme } from '../communications/themeRenderer';
 import { ZENDSMS_API_KEY } from '../database/secret';
 
 export interface SmartNotifyParams {
@@ -98,21 +99,46 @@ export async function notifyRecipientWithSmsFallback(
 
   if (cleanEmail && cleanEmail.includes('@')) {
     try {
-      const html = buildStyledEmail({
-        title: emailSubject,
-        subtitle: websiteName,
-        recipientName: recipientName || 'Student / Applicant',
-        bodyParagraphs: emailParagraphs,
-        actionUrl,
-        actionText,
-        footerNote: `Sent automatically by ${websiteName}.`,
-      });
+      let html = '';
+      let renderedText = emailParagraphs.map((p) => p.replace(/<[^>]+>/g, '')).join('\n\n');
+      try {
+        const commThemes = await getActiveWebsiteCommunicationThemes(websiteId);
+        if (commThemes?.email_theme) {
+          const rendered = renderEmailWithTheme({
+            theme: commThemes.email_theme,
+            institutionName: commThemes.website_name || websiteName,
+            logoUrl: commThemes.website_logo_url,
+            subject: emailSubject,
+            recipientName: recipientName || 'Student / Applicant',
+            bodyParagraphs: emailParagraphs,
+            actionUrl,
+            actionText,
+            customHeader: commThemes.custom_email_header,
+            customFooter: commThemes.custom_email_footer,
+          });
+          html = rendered.html;
+          renderedText = rendered.text;
+        }
+      } catch {
+        html = '';
+      }
+      if (!html) {
+        html = buildStyledEmail({
+          title: emailSubject,
+          subtitle: websiteName,
+          recipientName: recipientName || 'Student / Applicant',
+          bodyParagraphs: emailParagraphs,
+          actionUrl,
+          actionText,
+          footerNote: `Sent automatically by ${websiteName}.`,
+        });
+      }
       await sendEmail({
         to: cleanEmail,
         toName: recipientName || cleanEmail,
         subject: emailSubject,
         html,
-        text: emailParagraphs.map((p) => p.replace(/<[^>]+>/g, '')).join('\n\n'),
+        text: renderedText,
         websiteId,
         recipientType,
         recipientId,

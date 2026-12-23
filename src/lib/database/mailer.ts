@@ -7,6 +7,7 @@ import {
 } from './secret';
 import { checkMailQuota } from './usageLimiter';
 import { recordSentMail } from '../redis/redisClient';
+import { getActiveWebsiteCommunicationThemes, renderEmailWithTheme } from '../communications/themeRenderer';
 
 export function maskApiKey(key: string | null | undefined): string {
   if (!key) return '';
@@ -270,11 +271,32 @@ export async function sendEmail({
   const effectiveFromEmail = fromEmail || BREVO_SENDER_EMAIL || 'contact@disibin.com';
   const fromFormatted = `"${effectiveFromName.replace(/"/g, '')}" <${effectiveFromEmail}>`;
 
-  const finalHtml = html || (text ? `<p style="font-family: sans-serif; font-size: 14px; line-height: 1.6; color: #0f172a;">${text.replace(/\n/g, '<br/>')}</p>` : '');
-  const finalText = text || (html ? html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() : '');
+  let finalHtml = html || (text ? `<p style="font-family: sans-serif; font-size: 14px; line-height: 1.6; color: #0f172a;">${text.replace(/\n/g, '<br/>')}</p>` : '');
+  let finalText = text || (html ? html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() : '');
 
   if (websiteId) {
     await checkMailQuota(websiteId, 1);
+    if (!html && finalText) {
+      try {
+        const commThemes = await getActiveWebsiteCommunicationThemes(websiteId);
+        if (commThemes?.email_theme) {
+          const themed = renderEmailWithTheme({
+            theme: commThemes.email_theme,
+            institutionName: commThemes.website_name,
+            logoUrl: commThemes.website_logo_url,
+            subject: emailSubject,
+            recipientName: toName || 'Recipient',
+            bodyParagraphs: finalText.split(/\n{2,}/).filter(Boolean),
+            customHeader: commThemes.custom_email_header,
+            customFooter: commThemes.custom_email_footer,
+          });
+          finalHtml = themed.html;
+          finalText = themed.text;
+        }
+      } catch {
+        // Fallback to plain wrapped HTML
+      }
+    }
   }
 
   const apiKey = BREVO_API_KEY || process.env.BREVO_API_KEY || '';

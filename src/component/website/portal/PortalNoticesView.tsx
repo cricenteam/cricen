@@ -30,6 +30,7 @@ export default function PortalNoticesView({
   const [search, setSearch] = useState<string>('');
   const [debouncedSearch, setDebouncedSearch] = useState<string>('');
   const [selectedNotice, setSelectedNotice] = useState<any>(null);
+  const [pdfViewerId, setPdfViewerId] = useState<number | null>(null);
   const [error, setError] = useState<string>('');
 
   useEffect(() => {
@@ -116,7 +117,11 @@ export default function PortalNoticesView({
           {notices.map((n: any) => {
             const pdfUrl = n.pdf_url || '';
             const driveUrl = n.drive_url || '';
+            const noticeKey = n.slug || n.id;
+            const inlinePdfUrl = pdfUrl ? getApiEndpoint(`home/notices/${encodeURIComponent(noticeKey)}/download?inline=1`) : '';
+            const downloadPdfUrl = pdfUrl ? getApiEndpoint(`home/notices/${encodeURIComponent(noticeKey)}/download`) : '';
             const isOpen = selectedNotice?.id === n.id;
+            const isPdfOpen = pdfViewerId === n.id;
             return (
               <div
                 key={n.id}
@@ -185,13 +190,22 @@ export default function PortalNoticesView({
                       </button>
                     )}
                     {pdfUrl && (
-                      <a
-                        href={pdfUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary hover:bg-primary-dark text-light text-xs font-semibold"
-                      >
-                        <FiDownload className="text-xs" /> {t("PDF")}</a>
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setPdfViewerId(isPdfOpen ? null : n.id)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-primary/30 text-primary text-xs font-semibold hover:bg-primary/10 cursor-pointer"
+                        >
+                          <FiPaperclip className="text-xs" /> {isPdfOpen ? t('Hide PDF') : t('View PDF')}
+                        </button>
+                        <a
+                          href={downloadPdfUrl}
+                          download={n.file_name || `${noticeKey}.pdf`}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary hover:bg-primary-dark text-light text-xs font-semibold"
+                        >
+                          <FiDownload className="text-xs" /> {t("Download PDF")}
+                        </a>
+                      </>
                     )}
                     {driveUrl && (
                       <a
@@ -204,6 +218,15 @@ export default function PortalNoticesView({
                     )}
                   </div>
                 </div>
+                {isPdfOpen && inlinePdfUrl && (
+                  <div className="mt-4 pt-3 border-t border-border">
+                    <iframe
+                      src={inlinePdfUrl}
+                      title={n.title}
+                      className="w-full h-[500px] rounded-xl border border-border bg-white"
+                    />
+                  </div>
+                )}
               </div>
             );
           })}

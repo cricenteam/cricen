@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { verifyAdminModuleAccess } from 'src/lib/middleware/admin';
-import { uploadImage, deleteImage } from 'src/lib/database/cloudinary';
+import { uploadImage, deleteImage, CLOUDINARY_FOLDERS } from 'src/lib/database/cloudinary';
 import { fetchAwardsCache, invalidateAwardsCache } from 'src/lib/redis/redisClient';
 
 const AWARD_MODULES = ['website-builder', 'awards', 'awards-list', 'awards-create'];
@@ -160,7 +160,7 @@ export async function POST(request: any, context: any) {
         const hasImageFile = body.imageFile && typeof body.imageFile === 'object' && body.imageFile.name;
         if (hasImageFile) {
             try {
-                const uploadRes = await uploadImage(body.imageFile, `school/${auth.website.id}/awards`);
+                const uploadRes = await uploadImage(body.imageFile, CLOUDINARY_FOLDERS.website(auth.website.id).images.awards);
                 const imgResult = await queryDb(`INSERT INTO website_award_images 
             (website_id, award_id, image_url, image_id, caption)
            VALUES ($1, $2, $3, $4, $5)
@@ -286,7 +286,7 @@ export async function PUT(request: any, context: any) {
         }
         else if (hasNewImageFile) {
             try {
-                const uploadRes = await uploadImage(body.imageFile, `school/${auth.website.id}/awards`);
+                const uploadRes = await uploadImage(body.imageFile, CLOUDINARY_FOLDERS.website(auth.website.id).images.awards);
                 const resolvedCaption = body.caption !== undefined ? (String(body.caption).trim() || null) : (existingImg?.caption || null);
                 await queryDb(`INSERT INTO website_award_images 
             (website_id, award_id, image_url, image_id, caption)

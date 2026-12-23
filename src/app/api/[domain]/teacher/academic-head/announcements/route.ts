@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { requireAcademicHeadScope, resolveAuthorizedScopeIds } from 'src/lib/academic/academicHeadScope';
-import { uploadImage, deleteImage, validateProfilePhotoInput } from 'src/lib/database/cloudinary';
+import { uploadImage, deleteImage, validateProfilePhotoInput, CLOUDINARY_FOLDERS } from 'src/lib/database/cloudinary';
 import { invalidateNoticesCache } from 'src/lib/redis/redisClient';
 import { sanitizeSafeUrl } from 'src/lib/themes/validation';
 
@@ -146,7 +146,7 @@ export async function POST(request: any, context: any) {
       if (!check.valid) {
         return NextResponse.json({ success: false, error: check.error || 'Invalid image file.' }, { status: 400 });
       }
-      const uploaded = await uploadImage(fileCandidate, `school/${website.id}/announcements`);
+      const uploaded = await uploadImage(fileCandidate, CLOUDINARY_FOLDERS.website(website.id).images.announcements);
       imageUrl = uploaded?.secure_url || uploaded?.url || null;
       imageId = uploaded?.publicId || null;
     }
@@ -225,7 +225,7 @@ export async function PATCH(request: any, context: any) {
       if (existing.image_id) {
         await deleteImage(existing.image_id).catch(() => {});
       }
-      const uploaded = await uploadImage(fileCandidate, `school/${website.id}/announcements`);
+      const uploaded = await uploadImage(fileCandidate, CLOUDINARY_FOLDERS.website(website.id).images.announcements);
       nextImage = uploaded?.secure_url || uploaded?.url || null;
       nextImageId = uploaded?.publicId || null;
     } else if (removeImage) {

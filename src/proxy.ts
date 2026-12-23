@@ -15,6 +15,31 @@ export { getWebsiteDomain };
 
 const DEFAULT_JWT_SECRET = JWT_SECRET || 'creator_jwt_secret_key_2026';
 
+function attachSsrAppearanceHeaders(request: any, headers: Headers, tenantSlug?: string | null) {
+  const cleanSlug = (tenantSlug || '').trim().toLowerCase().replace(/^\/+|\/+$/g, '');
+  if (cleanSlug) {
+    headers.set('x-ssr-scope', 'tenant');
+    const rawTheme =
+      request.cookies?.get?.(`tenant_theme_${cleanSlug}`)?.value ||
+      request.cookies?.get?.('tenant_theme')?.value ||
+      request.cookies?.get?.('theme')?.value ||
+      'light';
+    const rawLang =
+      request.cookies?.get?.(`tenant_lang_${cleanSlug}`)?.value ||
+      request.cookies?.get?.('tenant_lang')?.value ||
+      request.cookies?.get?.('platform_lang')?.value ||
+      'en';
+    headers.set('x-ssr-theme', rawTheme === 'dark' ? 'dark' : 'light');
+    headers.set('x-ssr-lang', String(rawLang || 'en').slice(0, 12));
+  } else {
+    headers.set('x-ssr-scope', 'platform');
+    const rawTheme = request.cookies?.get?.('theme')?.value || 'light';
+    const rawLang = request.cookies?.get?.('platform_lang')?.value || 'en';
+    headers.set('x-ssr-theme', rawTheme === 'dark' ? 'dark' : 'light');
+    headers.set('x-ssr-lang', String(rawLang || 'en').slice(0, 12));
+  }
+}
+
 function getLoggedInCreatorId(request: any): number | null {
   const token = request.cookies?.get?.(CREATOR_TOKEN)?.value;
   if (!token || typeof token !== 'string') return null;
@@ -178,7 +203,12 @@ export function proxy(request: any) {
       const domain = legacyMatch[1];
       const rest = legacyMatch[2] || '';
       url.pathname = `/${domain}${rest}`;
-      const response = NextResponse.rewrite(url);
+      const requestHeaders = new Headers(request.headers);
+      requestHeaders.delete('x-website-id');
+      requestHeaders.set('x-website-domain', domain);
+      requestHeaders.set('x-domain', domain);
+      attachSsrAppearanceHeaders(request, requestHeaders, domain);
+      const response = NextResponse.rewrite(url, { request: { headers: requestHeaders } });
       response.cookies.set('x-website-domain', domain, { path: '/' });
       return response;
     }
@@ -254,6 +284,7 @@ export function proxy(request: any) {
         requestHeaders.delete('x-website-id');
         requestHeaders.set('x-website-domain', first);
         requestHeaders.set('x-domain', first);
+        attachSsrAppearanceHeaders(request, requestHeaders, first);
         const response = NextResponse.next({ request: { headers: requestHeaders } });
         response.cookies.set('x-website-domain', first, { path: '/' });
         return response;
@@ -299,6 +330,7 @@ export function proxy(request: any) {
       requestHeaders.delete('x-website-id');
       requestHeaders.set('x-website-domain', candidateTenant);
       requestHeaders.set('x-domain', candidateTenant);
+      attachSsrAppearanceHeaders(request, requestHeaders, candidateTenant);
       const targetPath = pathname.startsWith('/officer-panel')
         ? pathname.replace('/officer-panel', '/officer')
         : (pathname.startsWith('/student-verify') ? `/admin-panel/student-verify` : pathname);
@@ -306,13 +338,16 @@ export function proxy(request: any) {
       return NextResponse.rewrite(url, { request: { headers: requestHeaders } });
     }
 
-    return NextResponse.next();
+    const platformHeaders = new Headers(request.headers);
+    attachSsrAppearanceHeaders(request, platformHeaders, null);
+    return NextResponse.next({ request: { headers: platformHeaders } });
   }
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.delete('x-website-id');
   requestHeaders.set('x-website-domain', tenantDomain);
   requestHeaders.set('x-domain', tenantDomain);
+  attachSsrAppearanceHeaders(request, requestHeaders, tenantDomain);
 
   if (pathname.startsWith('/api')) {
     if (pathname.startsWith('/api/webhooks') || pathname.startsWith('/api/home') || pathname.startsWith('/api/developer') || pathname.startsWith('/api/creator') || pathname.startsWith('/api/auth') || pathname.startsWith('/api/payment') || pathname.startsWith('/api/seed')) {

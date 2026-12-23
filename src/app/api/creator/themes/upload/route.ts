@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { uploadImage } from 'src/lib/database/cloudinary';
+import { uploadImage, CLOUDINARY_FOLDERS } from 'src/lib/database/cloudinary';
 import { getCreatorSession } from 'src/lib/middleware/creator';
 
 const ALLOWED_IMAGE_MIME = new Set([
@@ -53,7 +53,7 @@ export async function POST(request: any) {
             fileInput = rawImage;
         }
 
-        const uploaded = await uploadImage(fileInput, `saas/creator-themes/${creator.id}`, { resource_type: 'image' });
+        const uploaded = await uploadImage(fileInput, CLOUDINARY_FOLDERS.platform.creatorThemeImages(creator.id), { resource_type: 'image' });
         const imageUrl = uploaded?.secure_url || uploaded?.url || '';
         const imageId = uploaded?.publicId || uploaded?.id || '';
 

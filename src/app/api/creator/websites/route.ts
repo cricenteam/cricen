@@ -12,7 +12,7 @@ import {
   CUSTOM_DOMAIN_A_TARGET,
   JWT_SECRET,
 } from "src/lib/database/secret";
-import { uploadImage, deleteImage, uploadPdf } from "src/lib/database/cloudinary";
+import { uploadImage, deleteImage, uploadPdf, CLOUDINARY_FOLDERS } from "src/lib/database/cloudinary";
 import {
   ensureLifecycleSynced,
   isSubscriptionActiveRecord,
@@ -1907,7 +1907,7 @@ export async function handleWebsitesAction(body: any, sessionCreator: any, reque
           await deleteImage(currentSite.logo_id).catch(() => {});
         }
         try {
-          const uploadRes = await uploadImage(logoInput, "website_logos");
+          const uploadRes = await uploadImage(logoInput, CLOUDINARY_FOLDERS.website(currentSite.id).images.branding);
           updates.push(`logo = $${idx++}`);
           values.push(uploadRes.url);
           updates.push(`logo_id = $${idx++}`);
@@ -1940,7 +1940,7 @@ export async function handleWebsitesAction(body: any, sessionCreator: any, reque
           await deleteImage(currentSite.favicon_id).catch(() => {});
         }
         try {
-          const uploadRes = await uploadImage(faviconInput, "website_favicons");
+          const uploadRes = await uploadImage(faviconInput, CLOUDINARY_FOLDERS.website(currentSite.id).images.branding);
           updates.push(`favicon = $${idx++}`);
           values.push(uploadRes.url);
           updates.push(`favicon_id = $${idx++}`);

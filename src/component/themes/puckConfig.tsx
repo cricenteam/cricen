@@ -99,9 +99,9 @@ export const PUCK_RESPONSIVE_VIEWPORTS: Viewports = [
         label: 'Tablet (768px)',
     },
     {
-        width: 375,
+        width: 390,
         height: 'auto',
-        label: 'Mobile (375px)',
+        label: 'Mobile (390px)',
     },
 ];
 

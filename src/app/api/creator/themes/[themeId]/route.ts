@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { uploadImage } from 'src/lib/database/cloudinary';
+import { uploadImage, CLOUDINARY_FOLDERS } from 'src/lib/database/cloudinary';
 import { getCreatorSession } from 'src/lib/middleware/creator';
 import {
     deleteCreatorTheme,
@@ -59,7 +59,7 @@ export async function PATCH(request: any, context: any) {
         let nextImageId = body.image_id;
 
         if (typeof body.imageFile === 'string' && body.imageFile.startsWith('data:image/')) {
-            const up = await uploadImage(body.imageFile, `saas/creator-themes/${creator.id}`, { resource_type: 'image' });
+            const up = await uploadImage(body.imageFile, CLOUDINARY_FOLDERS.platform.creatorThemeImages(creator.id), { resource_type: 'image' });
             nextImage = up?.secure_url || up?.url || nextImage;
             nextImageId = up?.publicId || up?.id || nextImageId;
         }

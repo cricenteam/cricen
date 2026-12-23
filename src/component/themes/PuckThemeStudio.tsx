@@ -245,6 +245,7 @@ export default function PuckThemeStudio({
     const [seedingCards, setSeedingCards] = useState(false);
     const [showTokensBar, setShowTokensBar] = useState(false);
     const [showImagesBar, setShowImagesBar] = useState(false);
+    const [imagesFilterMode, setImagesFilterMode] = useState<'all' | 'unused'>('all');
     const [themeImages, setThemeImages] = useState<ThemeImageRecord[]>([]);
     const [newAssetTitle, setNewAssetTitle] = useState('');
     const [uploadingAsset, setUploadingAsset] = useState(false);
@@ -946,18 +947,28 @@ export default function PuckThemeStudio({
         }
     };
 
-    const handleDeleteThemeAsset = async (asset: ThemeImageRecord) => {
+    const handleDeleteThemeAsset = async (asset: ThemeImageRecord, force = false) => {
         if (mode !== 'developer') return;
         try {
-            const res = await fetch(
-                `/api/developer/themes/${themeId}/images?imageId=${asset.id}`,
-                { method: 'DELETE' }
-            );
+            const url = `/api/developer/themes/${themeId}/images?imageId=${asset.id}${force ? '&force=1' : ''}`;
+            const res = await fetch(url, { method: 'DELETE' });
             const json = await res.json();
+            if (res.status === 409 && json?.in_use && !force) {
+                const ok = typeof window !== 'undefined'
+                    ? window.confirm(`${json.error || 'This image is currently in use.'}\n\nDelete anyway?`)
+                    : false;
+                if (ok) {
+                    return handleDeleteThemeAsset(asset, true);
+                }
+                return;
+            }
             if (!res.ok || !json?.success) {
                 throw new Error(json?.error || 'Failed to delete theme image');
             }
             setThemeImages((prev) => prev.filter((item) => Number(item.id) !== Number(asset.id)));
+            if (typeof window !== 'undefined') {
+                window.dispatchEvent(new CustomEvent('theme-images-updated', { detail: { deletedId: asset.id } }));
+            }
             flash(`Removed "${asset.title || 'Image'}" from website_theme_images.`);
         } catch (err: any) {
             flash(err?.message || 'Failed to delete theme image', true);
@@ -1115,7 +1126,7 @@ export default function PuckThemeStudio({
             <TenantThemeContext.Provider value={previewThemeCtx}>
                 <div className="h-screen w-screen flex flex-col bg-bg text-fg overflow-hidden">
                     {/* Top Studio Header Bar */}
-                    <div className="h-12 px-3 bg-surface border-b border-border flex items-center justify-between gap-3 shrink-0 overflow-x-auto">
+                    <div className="min-h-12 py-1.5 px-3 bg-surface border-b border-border flex flex-wrap items-center justify-between gap-2 sm:gap-3 shrink-0 overflow-x-auto">
                         <div className="flex items-center gap-2.5 min-w-0">
                             <Link
                                 href={backHref}
@@ -1493,12 +1504,30 @@ export default function PuckThemeStudio({
 
                     {/* Inline Theme Images Drawer (website_theme_images + Cloudinary) */}
                     {showImagesBar && (
-                        <div className="px-4 py-3 bg-bg-subtle border-b border-border text-xs shrink-0 space-y-3 max-h-72 overflow-y-auto">
+                        <div className="px-4 py-3 bg-bg-subtle border-b border-border text-xs shrink-0 space-y-3 max-h-80 overflow-y-auto">
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                                <span className="font-bold text-primary uppercase tracking-wider text-[11px] flex items-center gap-1.5">
-                                    <FiImage className="w-3.5 h-3.5" />
-                                    <span>Theme Images Library (website_theme_images)</span>
-                                </span>
+                                <div className="flex items-center gap-2 flex-wrap">
+                                    <span className="font-bold text-primary uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+                                        <FiImage className="w-3.5 h-3.5" />
+                                        <span>Theme Images Library (website_theme_images)</span>
+                                    </span>
+                                    <div className="inline-flex rounded border border-border overflow-hidden text-[11px]">
+                                        <button
+                                            type="button"
+                                            onClick={() => setImagesFilterMode('all')}
+                                            className={`px-2 py-0.5 cursor-pointer ${imagesFilterMode === 'all' ? 'bg-primary text-light font-semibold' : 'bg-surface text-fg-muted'}`}
+                                        >
+                                            All ({themeImages.length})
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setImagesFilterMode('unused')}
+                                            className={`px-2 py-0.5 cursor-pointer ${imagesFilterMode === 'unused' ? 'bg-secondary text-light font-semibold' : 'bg-surface text-fg-muted'}`}
+                                        >
+                                            Unused Only ({themeImages.filter((i: any) => !i.is_used).length})
+                                        </button>
+                                    </div>
+                                </div>
                                 <div className="flex items-center gap-2 flex-wrap">
                                     {mode === 'developer' && canEdit && (
                                         <>
@@ -1536,12 +1565,30 @@ export default function PuckThemeStudio({
                                 <div className="py-4 text-center text-fg-muted border border-dashed border-border rounded-lg">
                                     No custom theme images uploaded yet. Upload images here or directly from any Image Block inspector — saved separately in website_theme_images via Cloudinary.
                                 </div>
-                            ) : (
+                            ) : (() => {
+                                const visibleImages = imagesFilterMode === 'unused'
+                                    ? themeImages.filter((img: any) => !img.is_used)
+                                    : themeImages;
+                                return visibleImages.length === 0 ? (
+                                    <div className="py-4 text-center text-fg-muted border border-dashed border-border rounded-lg">
+                                        All uploaded theme images are currently used in this theme!
+                                    </div>
+                                ) : (
                                 <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
-                                    {themeImages.map((img) => (
+                                    {visibleImages.map((img: any) => (
                                         <div key={img.id} className="bg-surface border border-border rounded-lg overflow-hidden flex flex-col">
-                                            <div className="h-20 bg-surface-muted overflow-hidden">
+                                            <div className="relative h-20 bg-surface-muted overflow-hidden">
                                                 <img src={img.image} alt={img.title || 'Theme asset'} className="w-full h-full object-cover" />
+                                                <span
+                                                    className={`absolute top-1 left-1 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ${
+                                                        img.is_used
+                                                            ? 'bg-dark/75 text-light'
+                                                            : 'bg-secondary text-light'
+                                                    }`}
+                                                    title={Array.isArray(img.used_in) && img.used_in.length > 0 ? img.used_in.join(', ') : 'Not placed yet'}
+                                                >
+                                                    {img.is_used ? `In use (${img.usage_count || 1})` : 'Unused — Rec'}
+                                                </span>
                                             </div>
                                             <div className="p-2 space-y-1.5 flex-1 flex flex-col justify-between">
                                                 <div className="text-[11px] font-medium text-fg truncate" title={img.title}>
@@ -1582,7 +1629,8 @@ export default function PuckThemeStudio({
                                         </div>
                                     ))}
                                 </div>
-                            )}
+                                );
+                            })()}
                         </div>
                     )}
 

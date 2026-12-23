@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest, getCreatorSession, invalidateWebsiteCache } from 'src/lib/middleware/creator';
 import { getAdminSession, hasAdminModulePermission } from 'src/lib/middleware/admin';
-import { uploadImage, deleteImage } from 'src/lib/database/cloudinary';
+import { uploadImage, deleteImage, CLOUDINARY_FOLDERS } from 'src/lib/database/cloudinary';
 import { ensureWebsiteCurrencies, setWebsiteBaseCurrency, getGatewaysForCurrency } from 'src/lib/database/paymentGateways';
 import { ensureWebsiteCustomThemeExtracted } from 'src/lib/themes/themeService';
 import { invalidateWebsiteThemeAndPagesCache } from 'src/lib/redis/redisClient';
@@ -157,7 +157,7 @@ export async function PUT(request: any, context: any) {
                         console.warn('Could not delete old logo before replacement:', e.message);
                     }
                 }
-                const uploadRes = await uploadImage(data.logo, `school/${website.id}/branding`);
+                const uploadRes = await uploadImage(data.logo, CLOUDINARY_FOLDERS.website(website.id).images.branding);
                 finalLogo = uploadRes.url;
                 finalLogoId = uploadRes.publicId;
             }
@@ -192,7 +192,7 @@ export async function PUT(request: any, context: any) {
                         console.warn('Could not delete old favicon before replacement:', e.message);
                     }
                 }
-                const uploadRes = await uploadImage(data.favicon, `school/${website.id}/branding`);
+                const uploadRes = await uploadImage(data.favicon, CLOUDINARY_FOLDERS.website(website.id).images.branding);
                 finalFavicon = uploadRes.url;
                 finalFaviconId = uploadRes.publicId;
             }

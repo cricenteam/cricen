@@ -236,9 +236,13 @@ export default function CertificatesPage() {
         setIsExporting(true);
         toast.loading('Generating Official A4 PDF...', { id: 'cert-export' });
         try {
+            const widthMm = Number(activeTemplate?.dimension_width) || 297;
+            const heightMm = Number(activeTemplate?.dimension_height) || 210;
+            const unit = activeTemplate?.dimension_unit || 'mm';
             await exportElementAsPdf(printDocRef.current, `Certificate_${(recipientName || 'Recipient').replace(/\s+/g, '_')}`, {
-                widthMm: 297,
-                heightMm: 210,
+                widthMm,
+                heightMm,
+                unit,
             });
             toast.success('Official Certificate PDF downloaded!', { id: 'cert-export' });
         } catch {
@@ -676,15 +680,25 @@ export default function CertificatesPage() {
                         </div>
 
                         <div className="w-full bg-surface-muted bg-surface p-4 rounded border border-border overflow-auto flex justify-center">
-                            {compiled ? (
-                                <div
-                                    ref={printDocRef}
-                                    className="bg-surface text-fg"
-                                    style={{ width: '842px', minHeight: '595px', boxSizing: 'border-box' }}
-                                >
-                                    <DocumentTemplateRenderer template={activeTemplate} replacements={compiled.replacements} />
-                                </div>
-                            ) : (
+                            {compiled ? (() => {
+                                const certW = Number(activeTemplate?.dimension_width) || 297;
+                                const certH = Number(activeTemplate?.dimension_height) || 210;
+                                const isCertLandscape = certW >= certH;
+                                return (
+                                    <div
+                                        ref={printDocRef}
+                                        className="bg-surface text-fg shrink-0"
+                                        style={{
+                                            width: isCertLandscape ? '842px' : '595px',
+                                            minHeight: isCertLandscape ? '595px' : '842px',
+                                            aspectRatio: `${certW} / ${certH}`,
+                                            boxSizing: 'border-box',
+                                        }}
+                                    >
+                                        <DocumentTemplateRenderer template={activeTemplate} replacements={compiled.replacements} />
+                                    </div>
+                                );
+                            })() : (
                                 <div className="p-12 text-center text-xs text-fg-subtle">{__t("Loading certificate preview...")}</div>
                             )}
                         </div>

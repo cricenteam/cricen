@@ -4,6 +4,7 @@ import { queryDb, withTransaction } from 'src/lib/database/db';
 import {
   uploadProfilePhoto300x300,
   cleanupReplacedCloudinaryAsset,
+  CLOUDINARY_FOLDERS,
 } from 'src/lib/database/cloudinary';
 import {
   fetchInstitutionCache,
@@ -127,11 +128,11 @@ export async function POST(request: any, context: any) {
     let photoUrl: string | null = input.photo_url ? sanitizeSafeUrl(input.photo_url, '', { allowDataImage: true }) || null : null;
     let photoId: string | null = null;
     if (imageFile) {
-      const up = await uploadProfilePhoto300x300(imageFile, `school/${websiteId}/institution_head`);
+      const up = await uploadProfilePhoto300x300(imageFile, CLOUDINARY_FOLDERS.website(websiteId).images.board);
       photoUrl = up.secure_url || up.url || null;
       photoId = up.publicId || up.id || null;
     } else if (photoUrl && photoUrl.startsWith('data:image')) {
-      const up = await uploadProfilePhoto300x300(photoUrl, `school/${websiteId}/institution_head`);
+      const up = await uploadProfilePhoto300x300(photoUrl, CLOUDINARY_FOLDERS.website(websiteId).images.board);
       photoUrl = up.secure_url || up.url || null;
       photoId = up.publicId || up.id || null;
     }
@@ -243,11 +244,11 @@ export async function PUT(request: any, context: any) {
       nextPhotoUrl = null;
       nextPhotoId = null;
     } else if (imageFile) {
-      const up = await uploadProfilePhoto300x300(imageFile, `school/${websiteId}/institution_head`);
+      const up = await uploadProfilePhoto300x300(imageFile, CLOUDINARY_FOLDERS.website(websiteId).images.board);
       nextPhotoUrl = up.secure_url || up.url || null;
       nextPhotoId = up.publicId || up.id || null;
     } else if (typeof input.photo_url === 'string' && input.photo_url.startsWith('data:image')) {
-      const up = await uploadProfilePhoto300x300(input.photo_url, `school/${websiteId}/institution_head`);
+      const up = await uploadProfilePhoto300x300(input.photo_url, CLOUDINARY_FOLDERS.website(websiteId).images.board);
       nextPhotoUrl = up.secure_url || up.url || null;
       nextPhotoId = up.publicId || up.id || null;
     } else if (input.photo_url !== undefined) {

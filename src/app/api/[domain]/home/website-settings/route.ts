@@ -3,7 +3,7 @@ import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest, invalidateWebsiteCache, getCreatorSession } from 'src/lib/middleware/creator';
 import { getAdminSession } from 'src/lib/middleware/admin';
 import { SCHOOL_NAME, LOGO_URL } from 'src/lib/database/secret';
-import { uploadImage, deleteImage } from 'src/lib/database/cloudinary';
+import { uploadImage, deleteImage, CLOUDINARY_FOLDERS } from 'src/lib/database/cloudinary';
 import { normalizeWebsiteFont } from 'src/lib/themes/fonts';
 import { ensureWebsiteCustomThemeExtracted } from 'src/lib/themes/themeService';
 import { normalizeLocale } from 'src/lib/i18n/dictionaries';
@@ -115,7 +115,7 @@ export async function PUT(request: any, context: any) {
             if (website.logo_id) {
                 await deleteImage(website.logo_id).catch(() => {});
             }
-            const up = await uploadImage(finalLogo, `school/${websiteId}/branding`);
+            const up = await uploadImage(finalLogo, CLOUDINARY_FOLDERS.website(websiteId).images.branding);
             finalLogo = up.url;
             finalLogoId = up.publicId;
         }
@@ -131,7 +131,7 @@ export async function PUT(request: any, context: any) {
             if (website.favicon_id) {
                 await deleteImage(website.favicon_id).catch(() => {});
             }
-            const up = await uploadImage(finalFavicon, `school/${websiteId}/branding`);
+            const up = await uploadImage(finalFavicon, CLOUDINARY_FOLDERS.website(websiteId).images.branding);
             finalFavicon = up.url;
             finalFaviconId = up.publicId;
         }

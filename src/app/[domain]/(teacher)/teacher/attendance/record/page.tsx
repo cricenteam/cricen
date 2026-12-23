@@ -29,7 +29,7 @@ const StatusToggle = ({ value, onChange }: any) => (<div className="flex gap-1">
   </div>);
 const AttendanceRecordPage = () => {
   const { t: __t } = useTranslation('common');
-    const { getApiEndpoint } = useTenantWebsite();
+    const { getApiEndpoint, tenantUrl } = useTenantWebsite();
     const [tab, setTab] = useState<any>('manual');
     const [date, setDate] = useState<any>(() => new Date().toISOString().split('T')[0]);
     const [dayName, setDayName] = useState<any>('');
@@ -117,7 +117,7 @@ const AttendanceRecordPage = () => {
             return;
         }
         loadStudents();
-    }, [selectedClassKey]);
+    }, [selectedClassKey, selectedPeriodId, date]);
     const loadStudents = async () => {
         if (!selectedClassObj)
             return;
@@ -126,11 +126,24 @@ const AttendanceRecordPage = () => {
             const params = new URLSearchParams({ class_id: selectedClassObj.class_id });
             if (selectedClassObj.section_id)
                 params.append('section_id', selectedClassObj.section_id as any);
+            if (date)
+                params.append('date', String(date));
+            if (selectedPeriodId)
+                params.append('period_id', String(selectedPeriodId));
             const res = await fetch(getApiEndpoint(`teacher/students-list?${params.toString()}`));
             const data = await res.json();
             if (res.ok && data.success) {
                 const students = data.paylod.students || [];
-                setStudentRows(students.map((s: any) => ({ ...s, status: 'Present' })));
+                const statusMap: Record<string, string> = {
+                    present: 'Present',
+                    absent: 'Absent',
+                    late: 'Late',
+                    leave: 'On Leave',
+                };
+                setStudentRows(students.map((s: any) => ({
+                    ...s,
+                    status: statusMap[String(s.existing_status || '').toLowerCase()] || 'Present',
+                })));
             }
             else {
                 toast.error(data.message || 'Failed to load students.');
@@ -339,7 +352,7 @@ const AttendanceRecordPage = () => {
     return (<div className="w-full space-y-5">
 
       <div className="flex flex-col gap-2 pb-3 border-b border-border">
-        <Link href="/teacher/attendance" className="inline-flex items-center gap-1 text-xs font-medium text-fg-muted hover:text-primary">
+        <Link href={tenantUrl('/teacher/attendance')} className="inline-flex items-center gap-1 text-xs font-medium text-fg-muted hover:text-primary">
           <FiArrowLeft className="text-xs"/> {__t("Back to Attendance Sheet")}</Link>
         <div>
           <h1 className="text-lg font-semibold text-fg tracking-tight">{__t("Record Student Attendance")}</h1>

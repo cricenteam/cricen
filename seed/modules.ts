@@ -56,6 +56,8 @@ export const PLATFORM_MODULES: PlatformModule[] = [
   { name: 'Email Developers', slug: 'email-developers', page_path: '/developer/email-developers', api_path: '/api/developer/emails', icon: 'BiMailSend', description: 'Internal platform team email broadcasts' },
   { name: 'Email Leads', slug: 'email-leads', page_path: '/developer/email-leads', api_path: '/api/developer/emails', icon: 'BiMailSend', description: 'Outbound email campaigns to sales leads and prospects' },
   { name: 'Custom Email Composer', slug: 'custom-email', page_path: '/developer/custom-email', api_path: '/api/developer/custom-email', icon: 'BiEnvelopeOpen', description: 'Compose direct custom emails with attachments and templates' },
+  { name: 'Email Themes', slug: 'email-themes', page_path: '/developer/email-themes', api_path: '/api/developer/email-themes', icon: 'BiPalette', description: 'Design reusable institutional HTML email templates for notifications and circulars' },
+  { name: 'SMS Themes', slug: 'sms-themes', page_path: '/developer/sms-themes', api_path: '/api/developer/sms-themes', icon: 'BiMessageDetail', description: 'Configure reusable SMS prefixes and format patterns for tenant messaging' },
   { name: 'Platform Email Engine', slug: 'emails', page_path: '/developer/custom-email', api_path: '/api/developer/emails', icon: 'BiEnvelope', description: 'Global transactional and broadcast mailer permissions' },
 
   // Support & Moderation
@@ -355,6 +357,9 @@ export function resolveControlMetadata(slug: string, panelType = 'admin'): Contr
     'finance-withdraw-transactions': 'Audit and settle balance withdrawal transactions',
     'sms-balance': 'Monitor monthly SMS quota usage, delivery logs, and recipient analytics',
     'mail-balance': 'Track transactional and institutional email dispatches and quota usage',
+    'communication-themes': 'Select and customize institutional Email and SMS template themes',
+    'learner-cards': 'Design, issue, and revoke digital learner ID cards for course students',
+    'learner-card': 'View and download official digital learner ID card PDF',
     'modules': 'Comprehensive catalog of public home modules and administrative control workstations',
     'system': 'Institutional profile, domain routing, academic hierarchy presets, appearance, and direct portals',
     'zoom-settings': 'Configure institutional Zoom OAuth/SDK credentials for live online classes',

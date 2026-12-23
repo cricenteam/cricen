@@ -1,107 +1,173 @@
 'use client';
-import React, { useEffect, useState } from 'react';
-import { FiUser, FiBookOpen, FiCalendar, FiDollarSign, FiClock, FiAward, FiActivity } from 'react-icons/fi';
+
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { toast } from 'react-hot-toast';
 import useTranslation from 'next-translate/useTranslation';
+import { FiDownload } from 'react-icons/fi';
 import { useTenantWebsite } from 'src/component/helper/WebsiteContext';
 import DashboardCalendar from 'src/component/website/dashboard/DashboardCalendar';
-const TeacherHomePage = () => {
-  const { t: __t } = useTranslation('common');
-    const { getApiEndpoint } = useTenantWebsite();
-    const [profile, setProfile] = useState<any>(null);
-    const [stats, setStats] = useState<any>(null);
-    const [nextClass, setNextClass] = useState<any>(null);
-    const [nextExam, setNextExam] = useState<any>(null);
-    const [calendarEvents, setCalendarEvents] = useState<any[]>([]);
-    const [loading, setLoading] = useState<any>(true);
-    useEffect(() => {
-        const fetchDashboardData = async () => {
-            try {
-                const [profileRes, statsRes] = await Promise.all([
-                    fetch(getApiEndpoint('teacher/me')).catch(() => null),
-                    fetch(getApiEndpoint('teacher/dashboard')).catch(() => null),
-                ]);
-                if (profileRes && profileRes.ok) {
-                    const profileData = await profileRes.json();
-                    const t = profileData.payload?.teacher || profileData.paylod?.teacher || profileData.teacher;
-                    setProfile(t);
-                    const s = profileData.payload?.stats || profileData.paylod?.stats || profileData.stats;
-                    if (s)
-                        setStats(s);
-                }
-                if (statsRes && statsRes.ok) {
-                    const statsData = await statsRes.json();
-                    const s = statsData.payload?.stats || statsData.paylod?.stats || statsData.stats;
-                    if (s)
-                        setStats(s);
-                    setNextClass(statsData.nextClass || statsData.payload?.nextClass || null);
-                    setNextExam(statsData.nextExam || statsData.payload?.nextExam || null);
-                    setCalendarEvents(statsData.calendarEvents || statsData.payload?.calendarEvents || []);
-                }
-            }
-            catch (error: any) {
-                console.error('Error fetching dashboard data:', error);
-            }
-            finally {
-                setLoading(false);
-            }
-        };
-        fetchDashboardData();
-    }, []);
-    if (loading) {
-        return (<div className="w-full py-20 flex justify-center items-center">
-        <div className="loader loader-md"/>
-      </div>);
-    }
-    const welcomeMessage = () => {
-        const hrs = new Date().getHours();
-        if (hrs < 12)
-            return 'Good Morning';
-        if (hrs < 18)
-            return 'Good Afternoon';
-        return 'Good Evening';
+import DocumentTemplateRenderer from 'src/component/templates/DocumentTemplateRenderer';
+import { exportElementAsPdf } from 'src/lib/export/documentExporter';
+
+export default function TeacherHomePage() {
+  const { t } = useTranslation('common');
+  const { website, getApiEndpoint, tenantUrl } = useTenantWebsite();
+  const [profile, setProfile] = useState<any>(null);
+  const [card, setCard] = useState<any>(null);
+  const [template, setTemplate] = useState<any>(null);
+  const [nextClass, setNextClass] = useState<any>(null);
+  const [nextExam, setNextExam] = useState<any>(null);
+  const [calendarEvents, setCalendarEvents] = useState<any[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [isExporting, setIsExporting] = useState<boolean>(false);
+  const cardRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    const load = async () => {
+      try {
+        const [dashRes, idRes] = await Promise.all([
+          fetch(getApiEndpoint('teacher/dashboard')).catch(() => null),
+          fetch(getApiEndpoint('teacher/id-card')).catch(() => null),
+        ]);
+        if (mounted && dashRes && dashRes.ok) {
+          const data = await dashRes.json();
+          setNextClass(data.nextClass || data.payload?.nextClass || null);
+          setNextExam(data.nextExam || data.payload?.nextExam || null);
+          setCalendarEvents(data.calendarEvents || data.payload?.calendarEvents || []);
+        }
+        if (mounted && idRes && idRes.ok) {
+          const idData = await idRes.json();
+          const p = idData.payload || idData;
+          setProfile(p.teacher || null);
+          setCard(p.card || null);
+          setTemplate(p.template || null);
+        }
+      } catch (err) {
+        console.error('Error loading teacher home:', err);
+      } finally {
+        if (mounted) setLoading(false);
+      }
     };
-    const statCards = [
-        { title: 'Assigned Subjects', value: stats?.subjectsCount || 0, icon: FiBookOpen, link: '/teacher/subjects' },
-        { title: 'Students Taught', value: stats?.studentsCount || 0, icon: FiUser, link: '/teacher/subjects' },
-        { title: 'Pending Leaves', value: stats?.pendingLeavesCount || 0, icon: FiCalendar, link: '/teacher/leaves' },
-        { title: 'Salary Received', value: `৳${(stats?.salaryReceived || 0).toLocaleString()}`, icon: FiDollarSign, link: '/teacher/salary' },
-    ];
-    const shortcuts = [
-        { label: 'Class Schedule', sub: 'Daily timetable', icon: FiClock, href: '/teacher/schedule' },
-        { label: 'Attendance', sub: 'Student roll logs', icon: FiCalendar, href: '/teacher/attendance' },
-        { label: 'Evaluate Marks', sub: 'Record exam marks', icon: FiAward, href: '/teacher/marks' },
-    ];
-    return (<div className="w-full space-y-5">
-      <div className="magic-card p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h1 className="text-base font-semibold tracking-tight text-fg">
-            {welcomeMessage()}, {profile?.name || 'Teacher'}!
-          </h1>
-          <p className="text-xs text-fg-muted mt-0.5">
-            {profile?.designation || 'Teacher'} · {profile?.email}
-          </p>
+    load();
+    return () => {
+      mounted = false;
+    };
+  }, [getApiEndpoint]);
+
+  if (loading) {
+    return (
+      <div className="w-full py-20 flex justify-center items-center">
+        <div className="loader loader-md" />
+      </div>
+    );
+  }
+
+  const cardNumber = card?.card_number || card?.id_card_no || `FAC-${profile?.id || '001'}`;
+  const validUpto = card?.valid_upto || (card?.expiry_date ? new Date(card.expiry_date).toLocaleDateString('en-GB') : 'Dec 2027');
+  const cardReplacements: Record<string, any> = {
+    '{{teacher_name}}': profile?.name || 'Faculty Member',
+    '{{designation}}': profile?.designation || profile?.designation_title || 'Teacher',
+    '{{department}}': profile?.department_name || 'Academic Faculty',
+    '{{employee_id}}': `EMP-T-${profile?.id || '001'}`,
+    '{{teacher_id}}': `FAC-${profile?.id || '001'}`,
+    '{{card_number}}': cardNumber,
+    '{{blood_group}}': profile?.blood_group || 'N/A',
+    '{{phone}}': profile?.phone || profile?.number || '',
+    '{{emergency_contact}}': profile?.emergency_contact || profile?.phone || '',
+    '{{email}}': profile?.email || '',
+    '{{joining_date}}': profile?.joining_date ? new Date(profile.joining_date).toLocaleDateString('en-GB') : 'Active',
+    '{{valid_upto}}': validUpto,
+    '{{teacher_photo}}': profile?.photo_url || '/default-avatar.png',
+    '{{institution_name}}': website?.name || 'Educational Institution',
+    '{{institution_logo}}': website?.logo_url || website?.logo || '/school-logo.png',
+    '{{institution_address}}': website?.address || 'Main Campus',
+    '{{signatory_title}}': 'Principal',
+  };
+
+  const handleDownloadPdf = async () => {
+    if (!cardRef.current) return;
+    setIsExporting(true);
+    toast.loading('Downloading Teacher ID Card PDF...', { id: 'teacher-card-pdf' });
+    try {
+      await exportElementAsPdf(
+        cardRef.current,
+        `Teacher_ID_${(profile?.name || 'Teacher').replace(/\s+/g, '_')}`,
+        {
+          widthMm: Number(template?.dimension_width) || 85.6,
+          heightMm: Number(template?.dimension_height) || 53.98,
+          unit: template?.dimension_unit || 'mm',
+        }
+      );
+      toast.success('Teacher ID Card PDF downloaded!', { id: 'teacher-card-pdf' });
+    } catch {
+      toast.error('Failed to download PDF.', { id: 'teacher-card-pdf' });
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  return (
+    <div className="w-full space-y-5">
+      <DashboardCalendar
+        title={t('Teacher Schedule & Live Class Calendar')}
+        subtitle={t('Weekly routines, examination dates, and scheduled live sessions')}
+        events={calendarEvents}
+      />
+
+      <div className="magic-card p-4 sm:p-5 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border pb-3">
+          <div>
+            <h2 className="text-sm font-semibold text-fg">{t('Teacher ID & Profile Card')}</h2>
+            <p className="text-xs text-fg-muted">{cardNumber}</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleDownloadPdf}
+              disabled={isExporting}
+              className="magic-btn-primary text-xs py-1.5 px-3 cursor-pointer disabled:opacity-50"
+            >
+              <FiDownload /> {t('Download PDF')}
+            </button>
+            <Link href={tenantUrl('/teacher/id-card')} className="magic-btn-secondary text-xs py-1.5 px-3">
+              {t('Full View')}
+            </Link>
+          </div>
         </div>
-        <span className="text-xs text-fg-subtle tabular-nums">{profile?.number}</span>
+
+        <div className="flex justify-center p-3 bg-bg-subtle rounded border border-border overflow-x-auto">
+          <div ref={cardRef} className="bg-light text-dark rounded overflow-hidden border border-border">
+            {template ? (
+              <DocumentTemplateRenderer template={template} side="front" replacements={cardReplacements} />
+            ) : (
+              <div className="p-4 flex items-center gap-4 min-w-[320px] min-h-[202px]">
+                <img
+                  src={profile?.photo_url || '/default-avatar.png'}
+                  alt={profile?.name || 'Teacher'}
+                  className="w-16 h-16 rounded-md object-cover border border-border shrink-0"
+                />
+                <div className="text-xs space-y-1">
+                  <div className="font-bold text-sm">{profile?.name || 'Teacher Name'}</div>
+                  <div className="text-slate-600">{cardReplacements['{{designation}}']}</div>
+                  <div className="font-mono text-[11px]">{cardNumber}</div>
+                  <div className="text-[11px] text-slate-600">{profile?.email}</div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        {statCards.map((card: any, idx: any) => {
-            const Icon = card.icon;
-            return (<Link key={idx} href={card.link} className="magic-card p-4 flex flex-col gap-2">
-              <Icon className="text-primary text-sm"/>
-              <span className="text-xl font-semibold tracking-tight text-fg tabular-nums">{card.value}</span>
-              <span className="text-xs text-fg-muted font-medium">{card.title}</span>
-            </Link>);
-        })}
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="magic-card p-4 space-y-2">
           <div className="flex items-center justify-between border-b border-border pb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-fg-subtle">{__t("Next Scheduled Class")}</span>
-            <Link href="/teacher/schedule" className="text-xs font-medium text-primary hover:underline">
-              {__t("View Timetable")}
+            <span className="text-xs font-semibold uppercase tracking-wider text-fg-subtle">
+              {t('Next Scheduled Class')}
+            </span>
+            <Link href={tenantUrl('/teacher/schedule')} className="text-xs font-medium text-primary hover:underline">
+              {t('View Timetable')}
             </Link>
           </div>
           {nextClass ? (
@@ -115,57 +181,35 @@ const TeacherHomePage = () => {
               </p>
             </div>
           ) : (
-            <p className="text-xs text-fg-subtle py-2">{__t("No upcoming routine slot assigned today.")}</p>
+            <p className="text-xs text-fg-subtle py-2">{t('No upcoming routine slot assigned today.')}</p>
           )}
         </div>
 
         <div className="magic-card p-4 space-y-2">
           <div className="flex items-center justify-between border-b border-border pb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-fg-subtle">{__t("Upcoming Examination")}</span>
-            <Link href="/teacher/marks" className="text-xs font-medium text-primary hover:underline">
-              {__t("Marks Desk")}
+            <span className="text-xs font-semibold uppercase tracking-wider text-fg-subtle">
+              {t('Upcoming Examination')}
+            </span>
+            <Link href={tenantUrl('/teacher/marks')} className="text-xs font-medium text-primary hover:underline">
+              {t('Marks Desk')}
             </Link>
           </div>
           {nextExam ? (
             <div className="space-y-1">
               <p className="text-sm font-semibold text-fg">{nextExam.name}</p>
               <p className="text-xs text-fg-muted">
-                {nextExam.term || 'Assessment'}{nextExam.class_name ? ` • ${nextExam.class_name}` : ''}
+                {nextExam.term || 'Assessment'}
+                {nextExam.class_name ? ` • ${nextExam.class_name}` : ''}
               </p>
               <p className="text-xs font-mono text-secondary tabular-nums">
                 {nextExam.start_date ? new Date(nextExam.start_date).toLocaleDateString('en-GB') : 'TBA'}
               </p>
             </div>
           ) : (
-            <p className="text-xs text-fg-subtle py-2">{__t("No upcoming examination scheduled.")}</p>
+            <p className="text-xs text-fg-subtle py-2">{t('No upcoming examination scheduled.')}</p>
           )}
         </div>
       </div>
-
-      <DashboardCalendar
-        title={__t("Teacher Schedule & Live Class Calendar")}
-        subtitle={__t("Weekly routines, examination dates, and upcoming Zoom sessions")}
-        events={calendarEvents}
-      />
-
-      <div className="magic-card p-4">
-        <h2 className="text-xs font-semibold text-fg-subtle uppercase tracking-wider mb-3 flex items-center gap-1.5">
-          <FiActivity className="text-primary"/> {__t("Quick Access")}</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          {shortcuts.map((s: any, idx: any) => {
-            const Icon = s.icon;
-            return (<Link key={idx} href={s.href} className="flex items-center gap-3 p-3 border border-border rounded-lg hover:border-primary-border hover:bg-surface-hover transition-colors">
-                <div className="p-2 bg-primary-soft rounded-lg text-primary">
-                  <Icon className="text-sm"/>
-                </div>
-                <div>
-                  <p className="text-xs font-semibold text-fg">{s.label}</p>
-                  <p className="text-[10px] text-fg-subtle">{s.sub}</p>
-                </div>
-              </Link>);
-        })}
-        </div>
-      </div>
-    </div>);
-};
-export default TeacherHomePage;
+    </div>
+  );
+}

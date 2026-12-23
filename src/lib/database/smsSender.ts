@@ -2,6 +2,7 @@ import { queryDb } from './db';
 import { checkSmsQuota, getWebsiteMonthlyUsageAndLimits } from './usageLimiter';
 import { ZENDSMS_API_KEY, ZENDSMS_SENDER_ID, ZENDSMS_URL } from './secret';
 import { recordSentSms } from '../redis/redisClient';
+import { getActiveWebsiteCommunicationThemes, renderSmsWithTheme } from '../communications/themeRenderer';
 
 export function maskSmsApiKey(val: string | null | undefined): string {
   if (!val) return '';
@@ -118,13 +119,28 @@ export async function sendSms({
     throw new Error('Invalid recipient mobile number.');
   }
 
-  const cleanMsg = String(message || '').trim();
+  let cleanMsg = String(message || '').trim();
   if (!cleanMsg) {
     throw new Error('SMS content is required.');
   }
 
   if (websiteId) {
     await checkSmsQuota(websiteId, 1);
+    try {
+      const commThemes = await getActiveWebsiteCommunicationThemes(websiteId);
+      if (commThemes?.sms_theme || commThemes?.custom_sms_prefix) {
+        const themed = renderSmsWithTheme({
+          theme: commThemes.sms_theme,
+          institutionName: commThemes.website_name,
+          recipientName: recipientName || 'Recipient',
+          message: cleanMsg,
+          customPrefix: commThemes.custom_sms_prefix,
+        });
+        if (themed) cleanMsg = themed;
+      }
+    } catch {
+      // Fall back cleanly to original SMS content
+    }
   }
 
   const apiKey = ZENDSMS_API_KEY || process.env.ZENDSMS_API_KEY || process.env.SMS_API_KEY || '';

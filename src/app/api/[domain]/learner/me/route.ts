@@ -8,6 +8,11 @@ import {
   revokeAllLearnerSessions,
 } from 'src/lib/middleware/learners';
 import { invalidatePanelSessionsByTag } from 'src/lib/redis/redisClient';
+import {
+  uploadProfilePhoto300x300,
+  cleanupReplacedCloudinaryAsset,
+  CLOUDINARY_FOLDERS,
+} from 'src/lib/database/cloudinary';
 
 export async function GET(request: any, context: any) {
   try {
@@ -53,7 +58,28 @@ export async function PUT(request: any, context: any) {
     }
 
     const body = await request.json().catch(() => ({}));
-    const { name, phone, current_password, new_password } = body;
+    const { name, phone, current_password, new_password, photo_url, image } = body;
+
+    let uploadedPhotoUrl: string | null = null;
+    let uploadedPhotoId: string | null = null;
+    let previousPhotoId: string | null = null;
+    const rawPhoto = typeof photo_url === 'string' && photo_url.startsWith('data:image/')
+      ? photo_url
+      : (typeof image === 'string' && image.startsWith('data:image/') ? image : null);
+
+    if (rawPhoto) {
+      const prevRes = await queryDb(
+        `SELECT photo_id FROM website_course_learners WHERE id = $1 AND website_id = $2 LIMIT 1`,
+        [session.id, website.id]
+      );
+      previousPhotoId = prevRes.rows[0]?.photo_id || null;
+      const up = await uploadProfilePhoto300x300(
+        rawPhoto,
+        CLOUDINARY_FOLDERS.website(website.id).images.learners
+      );
+      uploadedPhotoUrl = up.secure_url || up.url || null;
+      uploadedPhotoId = up.publicId || up.id || null;
+    }
 
     if (new_password) {
       if (String(new_password).length < 6) {
@@ -85,17 +111,25 @@ export async function PUT(request: any, context: any) {
       `UPDATE website_course_learners
        SET name = COALESCE($1, name),
            phone = CASE WHEN $2::boolean THEN $3 ELSE phone END,
+           photo_url = COALESCE($4, photo_url),
+           photo_id = COALESCE($5, photo_id),
            updated_at = CURRENT_TIMESTAMP
-       WHERE id = $4 AND website_id = $5
-       RETURNING id, website_id, student_id, enrollment_uid, name, email, phone`,
+       WHERE id = $6 AND website_id = $7
+       RETURNING id, website_id, student_id, enrollment_uid, name, email, phone, photo_url, photo_id`,
       [
         name !== undefined && String(name).trim() ? String(name).trim() : null,
         phone !== undefined,
         phone !== undefined && String(phone).trim() ? String(phone).trim() : null,
+        uploadedPhotoUrl,
+        uploadedPhotoId,
         session.id,
         website.id,
       ]
     );
+
+    if (previousPhotoId && uploadedPhotoId) {
+      await cleanupReplacedCloudinaryAsset(previousPhotoId, uploadedPhotoId);
+    }
 
     await invalidatePanelSessionsByTag('learner', `learner:${session.id}`);
 

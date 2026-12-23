@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { uploadImage, deleteImage } from 'src/lib/database/cloudinary';
+import { uploadImage, deleteImage, CLOUDINARY_FOLDERS } from 'src/lib/database/cloudinary';
 import { fetchInstitutionCache, invalidateInstitutionCache } from 'src/lib/redis/redisClient';
 import {
     verifyInstitutionAdminAccess,
@@ -79,7 +79,7 @@ export async function POST(request: any, context: any) {
         let finalImage = cleanNullableString(image) ?? null;
         let finalImageId = cleanNullableString(image_id) ?? null;
         if (imageFile) {
-            const uploadRes = await uploadImage(imageFile, `school/${auth.website.id}/facilities`);
+            const uploadRes = await uploadImage(imageFile, CLOUDINARY_FOLDERS.website(auth.website.id).images.facilities);
             if (!uploadRes?.secure_url) {
                 return NextResponse.json({ success: false, error: 'Failed to upload facility image.' }, { status: 500 });
             }
@@ -153,7 +153,7 @@ export async function PUT(request: any, context: any) {
         let nextImage = image !== undefined ? cleanNullableString(image) ?? null : undefined;
         let nextImageId = image_id !== undefined ? cleanNullableString(image_id) ?? null : undefined;
         if (imageFile) {
-            const uploadRes = await uploadImage(imageFile, `school/${auth.website.id}/facilities`);
+            const uploadRes = await uploadImage(imageFile, CLOUDINARY_FOLDERS.website(auth.website.id).images.facilities);
             if (!uploadRes?.secure_url) {
                 return NextResponse.json({ success: false, error: 'Failed to upload replacement facility image.' }, { status: 500 });
             }

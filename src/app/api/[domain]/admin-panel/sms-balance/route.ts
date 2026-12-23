@@ -5,6 +5,7 @@ import { getCurrentYearMonth } from 'src/lib/database/usageLimiter';
 import { getMonthlySmsAnalytics } from 'src/lib/redis/redisClient';
 import { sendWebsiteSms } from 'src/lib/database/smsSender';
 import { notifyRecipientWithSmsFallback } from 'src/lib/notifications/dispatchChannel';
+import { enqueueWebsiteNotificationJob, dequeueWebsiteNotificationJob } from 'src/lib/communications/themeRenderer';
 export const dynamic = 'force-dynamic';
 export async function GET(request: any, context: any) {
     try {
@@ -193,12 +194,28 @@ export async function POST(request: any, context: any) {
             return NextResponse.json({ success: false, error: 'No eligible recipients with phone numbers matched your selection.' }, { status: 400 });
         }
 
+        let usedRedisQueue = false;
+        if (recipients.length > 1) {
+            for (const r of recipients) {
+                const qRes = await enqueueWebsiteNotificationJob(websiteId, 'sms', {
+                    ...r,
+                    purpose,
+                    message,
+                    fallbackToEmail,
+                });
+                if (qRes.queuedInRedis) usedRedisQueue = true;
+            }
+        }
+
         let smsSentCount = 0;
         let emailFallbackCount = 0;
         let failedCount = 0;
         let lastError = '';
 
-        for (const r of recipients) {
+        const totalToProcess = recipients.length;
+        for (let idx = 0; idx < totalToProcess; idx++) {
+            const dequeued = usedRedisQueue ? await dequeueWebsiteNotificationJob(websiteId, 'sms') : null;
+            const r = dequeued || recipients[idx];
             try {
                 if (fallbackToEmail) {
                     const out = await notifyRecipientWithSmsFallback({

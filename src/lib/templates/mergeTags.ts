@@ -240,11 +240,33 @@ export const COMPREHENSIVE_PAYMENT_RECEIPT_TAGS: TemplateMergeTag[] = [
   ...COMPREHENSIVE_STUDENT_TAGS,
 ];
 
+export const COMPREHENSIVE_LEARNER_TAGS: TemplateMergeTag[] = [
+  { tag: '{{learner_name}}', label: 'Learner Full Name', category: 'academic', sample: 'Aarav Rahman' },
+  { tag: '{{enrollment_uid}}', label: 'Learner ID / UID', category: 'academic', sample: 'LRN-2026-0041' },
+  { tag: '{{enrollment_code}}', label: 'Enrollment Code', category: 'academic', sample: 'ENR-88412' },
+  { tag: '{{course_title}}', label: 'Enrolled Course', category: 'academic', sample: 'Full-Stack Web Engineering' },
+  { tag: '{{course_level}}', label: 'Course Level', category: 'academic', sample: 'Intermediate' },
+  { tag: '{{card_number}}', label: 'Learner Card Serial', category: 'academic', sample: 'LC-2026-0041' },
+  { tag: '{{issue_date}}', label: 'Date of Issue', category: 'academic', sample: '01 Jan 2026' },
+  { tag: '{{valid_upto}}', label: 'Valid Upto Date', category: 'academic', sample: '31 Dec 2027' },
+  { tag: '{{learner_photo}}', label: 'Learner Portrait Photo', category: 'personal', sample: '/default-avatar.png' },
+  { tag: '{{email}}', label: 'Learner Email', category: 'contact', sample: 'learner@alpha.edu' },
+  { tag: '{{phone}}', label: 'Learner Phone', category: 'contact', sample: '+880 1700-112233' },
+  { tag: '{{barcode}}', label: 'Barcode Data', category: 'academic', sample: '*LRN20260041*' },
+  { tag: '{{qr_code}}', label: 'Verification QR Code', category: 'academic', sample: 'https://alpha.edu/verify/LC-2026-0041' },
+  { tag: '{{institution_name}}', label: 'Institution Name', category: 'institution', sample: 'Alpha International Academy' },
+  { tag: '{{institution_logo}}', label: 'Institution Logo', category: 'institution', sample: '/school-logo.png' },
+  { tag: '{{institution_address}}', label: 'Campus Address', category: 'institution', sample: 'Plot 18, Block B, Main Campus' },
+  { tag: '{{website_url}}', label: 'Portal Website URL', category: 'institution', sample: 'https://alpha.edu' },
+  { tag: '{{signatory_title}}', label: 'Signatory Authority', category: 'institution', sample: 'Course Director' },
+];
+
 export function getDefaultMergeTagsForTask(taskKey?: string | null): TemplateMergeTag[] {
   const k = String(taskKey || '').toLowerCase();
   if (k.includes('developer')) return COMPREHENSIVE_DEVELOPER_TAGS;
   if (k.includes('teacher')) return COMPREHENSIVE_TEACHER_TAGS;
   if (k.includes('officer')) return COMPREHENSIVE_OFFICER_TAGS;
+  if (k.includes('learner')) return COMPREHENSIVE_LEARNER_TAGS;
   if (k.includes('club')) return COMPREHENSIVE_CLUB_MEMBER_TAGS;
   if (k.includes('tc')) return COMPREHENSIVE_TC_TAGS;
   if (k.includes('testimonial')) return COMPREHENSIVE_TESTIMONIAL_TAGS;

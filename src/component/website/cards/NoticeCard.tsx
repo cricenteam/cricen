@@ -18,7 +18,7 @@ const formatBytes = (bytes: any) => {
 };
 const NoticeCard = ({ notice, className = '' }: any) => {
   const { t } = useTranslation('common');
-    const { tenantUrl } = useContext<any>(TenantWebsiteContext) || {};
+    const { tenantUrl, getApiEndpoint } = useContext<any>(TenantWebsiteContext) || {};
     const themeCard = useThemeCardStyle();
     const storedCard = useStoredThemeCard('notice', notice, notice ? `/notices/${notice.slug || notice.id}` : undefined, className);
     if (!notice)
@@ -36,8 +36,8 @@ const NoticeCard = ({ notice, className = '' }: any) => {
     const noticeDate = dateValue ? new Date(dateValue) : null;
     let downloadUrl = '';
     if (isCloudinaryPdf) {
-        downloadUrl = effectivePdfUrl.includes('cloudinary.com') && effectivePdfUrl.includes('/upload/') && !effectivePdfUrl.includes('/raw/upload/')
-            ? effectivePdfUrl.replace('/upload/', '/upload/fl_attachment/')
+        downloadUrl = getApiEndpoint
+            ? getApiEndpoint(`home/notices/${encodeURIComponent(effectiveSlug)}/download`)
             : effectivePdfUrl;
     }
     else if (effectiveDriveUrl) {

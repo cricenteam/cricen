@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
-import { uploadImage, uploadProfilePhoto300x300, cleanupReplacedCloudinaryAsset } from 'src/lib/database/cloudinary';
+import { uploadImage, uploadProfilePhoto300x300, cleanupReplacedCloudinaryAsset, CLOUDINARY_FOLDERS } from 'src/lib/database/cloudinary';
 import { authenticateApplicant } from 'src/lib/middleware/applicant';
 const maskVal = (val: any) => (val ? `${String(val).slice(0, 2)}****` : null);
 export async function GET(request: any, context: any) {
@@ -161,11 +161,12 @@ export async function POST(request: any, context: any) {
         let photoPublicId = oldPhotoId;
         let signatureUrl = signatureData;
         let signaturePublicId = oldSigId;
+        const applicantFolders = CLOUDINARY_FOLDERS.website(website.id);
         if (
             (typeof photoData === 'string' && photoData.startsWith('data:image')) ||
             (photoData && typeof photoData === 'object' && typeof photoData.arrayBuffer === 'function')
         ) {
-            const cloudPhoto = await uploadProfilePhoto300x300(photoData, `admissions/applicants/${website.id}/photos`);
+            const cloudPhoto = await uploadProfilePhoto300x300(photoData, applicantFolders.images.applicants);
             photoUrl = cloudPhoto.secure_url || cloudPhoto.url;
             photoPublicId = cloudPhoto.publicId || cloudPhoto.id || null;
         }
@@ -173,7 +174,7 @@ export async function POST(request: any, context: any) {
             (typeof signatureData === 'string' && signatureData.startsWith('data:image')) ||
             (signatureData && typeof signatureData === 'object' && typeof signatureData.arrayBuffer === 'function')
         ) {
-            const cloudSig = await uploadImage(signatureData, `admissions/applicants/${website.id}/signatures`);
+            const cloudSig = await uploadImage(signatureData, `${applicantFolders.images.applicants}/signatures`);
             signatureUrl = cloudSig.secure_url || cloudSig.url;
             signaturePublicId = cloudSig.publicId || cloudSig.id || null;
         }

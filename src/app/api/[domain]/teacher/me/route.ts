@@ -3,7 +3,7 @@ import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
 import { getTeacherSession, requireTeacher, comparePassword, hashPassword } from 'src/lib/middleware/teacher';
 import { getAcademicHeadScope } from 'src/lib/academic/academicHeadScope';
-import { uploadImage, deleteImage, validateProfilePhotoInput, PROFILE_PHOTO_TRANSFORMATION } from 'src/lib/database/cloudinary';
+import { uploadProfilePhoto300x300, cleanupReplacedCloudinaryAsset, CLOUDINARY_FOLDERS } from 'src/lib/database/cloudinary';
 export async function GET(request: any, context: any) {
     try {
         const website = await resolveWebsiteFromRequest(request, context);
@@ -152,16 +152,11 @@ export async function PUT(request: any, context: any) {
 
         let uploadedPhotoUrl: string | null = null;
         let uploadedPhotoId: string | null = null;
+        let previousPhotoId: string | null = null;
         if (typeof image === 'string' && image.startsWith('data:')) {
-            const check = validateProfilePhotoInput(image);
-            if (!check.valid) {
-                return NextResponse.json({ success: false, error: check.error || 'Invalid image.' }, { status: 400 });
-            }
             const prevRes = await queryDb(`SELECT photo_id FROM website_teachers WHERE id = $1 AND website_id = $2 LIMIT 1`, [teacherId, website.id]);
-            if (prevRes.rows[0]?.photo_id) {
-                await deleteImage(prevRes.rows[0].photo_id).catch(() => {});
-            }
-            const up = await uploadImage(image, `school/${website.id}/teachers`, { transformation: PROFILE_PHOTO_TRANSFORMATION });
+            previousPhotoId = prevRes.rows[0]?.photo_id || null;
+            const up = await uploadProfilePhoto300x300(image, CLOUDINARY_FOLDERS.website(website.id).images.teachers);
             uploadedPhotoUrl = up?.secure_url || up?.url || null;
             uploadedPhotoId = up?.publicId || null;
         }
@@ -169,7 +164,9 @@ export async function PUT(request: any, context: any) {
         const cleanGender = gender ? String(gender).trim().toLowerCase() : null;
         const normalizedGender = cleanGender && ['male', 'female', 'other'].includes(cleanGender) ? cleanGender : null;
 
-        const updateRes = await queryDb(`UPDATE website_teachers
+        let updateRes;
+        try {
+            updateRes = await queryDb(`UPDATE website_teachers
        SET name = COALESCE($1, name),
            number = COALESCE($2, number),
            phone = COALESCE($2, phone),
@@ -204,6 +201,15 @@ export async function PUT(request: any, context: any) {
             teacherId,
             website.id,
         ]);
+        } catch (dbErr) {
+            if (uploadedPhotoId) {
+                await cleanupReplacedCloudinaryAsset(uploadedPhotoId).catch(() => {});
+            }
+            throw dbErr;
+        }
+        if (previousPhotoId && uploadedPhotoId) {
+            await cleanupReplacedCloudinaryAsset(previousPhotoId, uploadedPhotoId);
+        }
         const updated = updateRes.rows[0];
         return NextResponse.json({
             success: true,

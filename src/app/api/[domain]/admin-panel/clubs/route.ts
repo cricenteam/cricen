@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { verifyClubAdminAccess } from 'src/lib/middleware/clubAuth';
-import { uploadImage } from 'src/lib/database/cloudinary';
+import { uploadImage, CLOUDINARY_FOLDERS } from 'src/lib/database/cloudinary';
 import { fetchClubsCache, invalidateClubsCache } from 'src/lib/redis/redisClient';
 
 function slugify(text: any) {
@@ -173,7 +173,7 @@ export async function POST(request: any, context: any) {
     let logoUrl = body.logo_url || null;
     if (body.logoFile && typeof body.logoFile === 'object' && body.logoFile.size > 0) {
       try {
-        const uploadRes = await uploadImage(body.logoFile, `school_${website.id}/clubs`);
+        const uploadRes = await uploadImage(body.logoFile, CLOUDINARY_FOLDERS.website(website.id).images.clubs);
         logoUrl = uploadRes.secure_url || uploadRes.url;
       } catch (uploadErr: any) {
         console.error('Logo upload error:', uploadErr);
@@ -260,7 +260,7 @@ export async function PUT(request: any, context: any) {
     let logoUrl = currentClub.logo_url;
     if (body.logoFile && typeof body.logoFile === 'object' && body.logoFile.size > 0) {
       try {
-        const uploadRes = await uploadImage(body.logoFile, `school_${website.id}/clubs`);
+        const uploadRes = await uploadImage(body.logoFile, CLOUDINARY_FOLDERS.website(website.id).images.clubs);
         logoUrl = uploadRes.secure_url || uploadRes.url;
       } catch (uploadErr: any) {
         console.error('Logo upload error:', uploadErr);

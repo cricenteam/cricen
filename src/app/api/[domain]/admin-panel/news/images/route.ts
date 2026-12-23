@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { verifyAdminModuleAccess } from 'src/lib/middleware/admin';
-import { uploadImage, deleteImage } from 'src/lib/database/cloudinary';
+import { uploadImage, deleteImage, CLOUDINARY_FOLDERS } from 'src/lib/database/cloudinary';
 import { fetchNewsCache, invalidateNewsCache } from 'src/lib/redis/redisClient';
 
 const NEWS_MODULES = ['website-builder', 'news', 'news-list', 'news-create'];
@@ -87,7 +87,7 @@ export async function POST(request: any, context: any) {
         let finalImageId = image_id || null;
         if (file && typeof file === 'object' && file.name) {
             try {
-                const uploadRes = await uploadImage(file, `school/${auth.website.id}/news`);
+                const uploadRes = await uploadImage(file, CLOUDINARY_FOLDERS.website(auth.website.id).images.news);
                 finalImageUrl = uploadRes.url;
                 finalImageId = uploadRes.publicId;
             }

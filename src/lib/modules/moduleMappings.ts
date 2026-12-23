@@ -25,8 +25,8 @@ export const MODULE_GROUP_SLUGS: Record<string, string[]> = {
   classes: ['class-setup', 'class-information', 'class-section', 'educational-expenses', 'classrooms'],
   classroom: ['classrooms', 'class-setup'],
   classrooms: ['classrooms'],
-  lms: ['classrooms', 'lms-courses', 'courses', 'course-contents', 'course-payments', 'course-transactions', 'course-chat'],
-  courses: ['courses', 'lms-courses', 'course-contents', 'course-payments', 'course-transactions', 'course-chat'],
+  lms: ['classrooms', 'lms-courses', 'courses', 'course-contents', 'course-payments', 'course-transactions', 'course-chat', 'zoom-settings'],
+  courses: ['courses', 'lms-courses', 'course-contents', 'course-payments', 'course-transactions', 'course-chat', 'zoom-settings'],
   sis: [
     'student-data',
     'student-registration',
@@ -306,11 +306,12 @@ export const MODULE_GROUP_SLUGS: Record<string, string[]> = {
     'transactions',
   ],
   accounts: ['inventory-expenses', 'inventory-transactions', 'fee-accounting', 'finance-counter', 'finance-withdraw', 'finance-withdraw-transactions', 'transactions'],
-  settings: ['system', 'configure-meta', 'modules', 'settings'],
-  system: ['system', 'system-architecture', 'system-settings', 'academic-config'],
+  settings: ['system', 'configure-meta', 'modules', 'settings', 'zoom-settings'],
+  system: ['system', 'system-architecture', 'system-settings', 'academic-config', 'zoom-settings'],
 };
 
 export const PATH_ALIAS_SLUGS: Record<string, string[]> = {
+  '/admin-panel/zoom-settings': ['system', 'settings', 'configure-meta', 'lms', 'courses', 'classrooms'],
   '/admin-panel/system': ['system', 'settings', 'system-architecture', 'system-settings', 'academic-config'],
   '/admin-panel/fees-courses': ['fees-courses', 'courses', 'fees', 'lms'],
   '/admin-panel/fee-accounting': ['fee-accounting', 'fees', 'accounting'],

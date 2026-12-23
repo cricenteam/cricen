@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest, hasTenantModuleAllowance } from 'src/lib/middleware/websiteResolver';
 import { getTeacherSession } from 'src/lib/middleware/teacher';
-import { uploadImage } from 'src/lib/database/cloudinary';
+import { uploadImage, CLOUDINARY_FOLDERS } from 'src/lib/database/cloudinary';
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
 import { invalidateClubsCache } from 'src/lib/redis/redisClient';
 
@@ -280,7 +280,7 @@ export async function POST(request: any, context: any) {
       let imageUrl = body.image_url?.trim() || null;
       const imageFile = body.imageFile || body.file;
       if (imageFile && typeof imageFile === 'object' && imageFile.size > 0) {
-        const up = await uploadImage(imageFile, `school_${website.id}/club_news`);
+        const up = await uploadImage(imageFile, CLOUDINARY_FOLDERS.website(website.id).images.clubs);
         imageUrl = up.secure_url || up.url;
       }
 

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
-import { uploadProfilePhoto300x300, cleanupReplacedCloudinaryAsset } from 'src/lib/database/cloudinary';
+import { uploadProfilePhoto300x300, cleanupReplacedCloudinaryAsset, CLOUDINARY_FOLDERS } from 'src/lib/database/cloudinary';
 import { fetchInstitutionCache, invalidateInstitutionCache } from 'src/lib/redis/redisClient';
 import {
     verifyInstitutionAdminAccess,
@@ -71,7 +71,7 @@ export async function POST(request: any, context: any) {
         let finalImage = cleanNullableString(image) ?? null;
         let finalImageId = cleanNullableString(image_id) ?? null;
         if (imageFile) {
-            const uploadRes = await uploadProfilePhoto300x300(imageFile, `school/${auth.website.id}/board_members`).catch((err: any) => {
+            const uploadRes = await uploadProfilePhoto300x300(imageFile, CLOUDINARY_FOLDERS.website(auth.website.id).images.board).catch((err: any) => {
                 if (err?.statusCode === 400) throw err;
                 return null;
             });
@@ -81,7 +81,7 @@ export async function POST(request: any, context: any) {
             finalImage = uploadRes.secure_url;
             finalImageId = uploadRes.publicId || null;
         } else if (typeof finalImage === 'string' && finalImage.startsWith('data:image')) {
-            const uploadRes = await uploadProfilePhoto300x300(finalImage, `school/${auth.website.id}/board_members`);
+            const uploadRes = await uploadProfilePhoto300x300(finalImage, CLOUDINARY_FOLDERS.website(auth.website.id).images.board);
             finalImage = uploadRes.secure_url;
             finalImageId = uploadRes.publicId || null;
         }
@@ -149,14 +149,14 @@ export async function PUT(request: any, context: any) {
         let nextImage = image !== undefined ? cleanNullableString(image) ?? null : undefined;
         let nextImageId = image_id !== undefined ? cleanNullableString(image_id) ?? null : undefined;
         if (imageFile) {
-            const uploadRes = await uploadProfilePhoto300x300(imageFile, `school/${auth.website.id}/board_members`);
+            const uploadRes = await uploadProfilePhoto300x300(imageFile, CLOUDINARY_FOLDERS.website(auth.website.id).images.board);
             if (!uploadRes?.secure_url) {
                 return NextResponse.json({ success: false, error: 'Failed to upload replacement board member photo.' }, { status: 500 });
             }
             nextImage = uploadRes.secure_url;
             nextImageId = uploadRes.publicId || null;
         } else if (typeof nextImage === 'string' && nextImage.startsWith('data:image')) {
-            const uploadRes = await uploadProfilePhoto300x300(nextImage, `school/${auth.website.id}/board_members`);
+            const uploadRes = await uploadProfilePhoto300x300(nextImage, CLOUDINARY_FOLDERS.website(auth.website.id).images.board);
             nextImage = uploadRes.secure_url;
             nextImageId = uploadRes.publicId || null;
         } else if (nextImage === null && image_id === undefined) {

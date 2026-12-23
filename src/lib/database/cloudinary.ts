@@ -185,3 +185,78 @@ export async function cleanupReplacedCloudinaryAsset(
 
 export const uploadToCloudinary = uploadImage;
 export const deleteFromCloudinary = deleteImage;
+
+const normalizeWebsiteFolderSegment = (websiteId: string | number): string => {
+  const clean = String(websiteId || 'shared').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+  return clean || 'shared';
+};
+
+export const CLOUDINARY_FOLDERS = {
+  platform: {
+    themeImages: 'cricen/platform/themes/images',
+    themeCovers: 'cricen/platform/themes/images',
+    creatorThemeImages: (creatorId: string | number) =>
+      `cricen/platform/creator-themes/${normalizeWebsiteFolderSegment(creatorId)}`,
+    support: 'cricen/platform/support',
+  },
+  website: (websiteId: string | number) => {
+    const id = normalizeWebsiteFolderSegment(websiteId);
+    return {
+      images: {
+        teachers: `cricen/${id}/images/teachers`,
+        students: `cricen/${id}/images/students`,
+        learners: `cricen/${id}/images/learners`,
+        applicants: `cricen/${id}/images/applicants`,
+        board: `cricen/${id}/images/board`,
+        institutionHeads: `cricen/${id}/images/board`,
+        branding: `cricen/${id}/images/branding`,
+        announcements: `cricen/${id}/images/announcements`,
+        gallery: `cricen/${id}/images/gallery`,
+        clubs: `cricen/${id}/images/clubs`,
+        officers: `cricen/${id}/images/officers`,
+        admins: `cricen/${id}/images/admins`,
+        awards: `cricen/${id}/images/awards`,
+        events: `cricen/${id}/images/events`,
+        news: `cricen/${id}/images/news`,
+        courses: `cricen/${id}/images/courses`,
+        about: `cricen/${id}/images/about`,
+        facilities: `cricen/${id}/images/facilities`,
+        infrastructure: `cricen/${id}/images/infrastructure`,
+        cards: `cricen/${id}/images/cards`,
+        library: `cricen/${id}/images/library`,
+        verification: `cricen/${id}/images/verification`,
+      },
+      pdfs: {
+        notices: `cricen/${id}/pdfs/notices`,
+        admissions: `cricen/${id}/pdfs/admissions`,
+        cards: `cricen/${id}/pdfs/cards`,
+        certificates: `cricen/${id}/pdfs/certificates`,
+        documents: `cricen/${id}/pdfs/documents`,
+      },
+    };
+  },
+} as const;
+
+export function buildSignedCloudinaryDownloadUrl(
+  publicId: string,
+  options: { resourceType?: 'image' | 'raw' | 'video'; attachmentName?: string; format?: string } = {}
+): string | null {
+  const cleanId = String(publicId || '').trim();
+  if (!cleanId) return null;
+  const resourceType = options.resourceType || 'image';
+  const flags = options.attachmentName
+    ? `attachment:${String(options.attachmentName).replace(/[^a-zA-Z0-9._-]/g, '_')}`
+    : 'attachment';
+  try {
+    return cloudinary.url(cleanId, {
+      resource_type: resourceType,
+      type: 'upload',
+      secure: true,
+      sign_url: true,
+      flags,
+      ...(options.format ? { format: options.format } : {}),
+    });
+  } catch {
+    return null;
+  }
+}

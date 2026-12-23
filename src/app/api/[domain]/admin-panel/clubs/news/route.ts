@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { verifyClubAdminAccess } from 'src/lib/middleware/clubAuth';
-import { uploadImage, deleteImage } from 'src/lib/database/cloudinary';
+import { uploadImage, deleteImage, CLOUDINARY_FOLDERS } from 'src/lib/database/cloudinary';
 function slugify(text: any) {
     return String(text || '')
         .toLowerCase()
@@ -117,7 +117,7 @@ export async function POST(request: any, context: any) {
         let imageUrl = body.image_url || null;
         if (body.imageFile && typeof body.imageFile === 'object') {
             try {
-                const uploadRes = await uploadImage(body.imageFile, 'club_news');
+                const uploadRes = await uploadImage(body.imageFile, CLOUDINARY_FOLDERS.website(website.id).images.clubs);
                 imageUrl = uploadRes.secure_url || uploadRes.url;
             }
             catch (uploadErr: any) {
@@ -170,7 +170,7 @@ export async function PUT(request: any, context: any) {
         let imageUrl = current.image_url;
         if (body.imageFile && typeof body.imageFile === 'object') {
             try {
-                const uploadRes = await uploadImage(body.imageFile, 'club_news');
+                const uploadRes = await uploadImage(body.imageFile, CLOUDINARY_FOLDERS.website(website.id).images.clubs);
                 imageUrl = uploadRes.secure_url || uploadRes.url;
             }
             catch (uploadErr: any) {

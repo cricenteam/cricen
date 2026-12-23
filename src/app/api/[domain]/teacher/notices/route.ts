@@ -43,7 +43,7 @@ export async function GET(request: any, context: any) {
     const cacheKey = `teacher:${teacher.id}:q=${search.toLowerCase()}`;
     const notices = await fetchNoticesCache(website.id, cacheKey, async () => {
       const assignRes = await queryDb(
-        `SELECT department_id, session_id, class_id, section_id
+        `SELECT department_id, session_id, semester_id, class_id, section_id
          FROM website_teacher_academics
          WHERE website_id = $1 AND teacher_id = $2`,
         [website.id, teacher.id]
@@ -76,14 +76,12 @@ export async function GET(request: any, context: any) {
 
       const res = await queryDb(sql, params);
       return res.rows.filter((n: any) => {
-        const hasAnyScope = n.department_id || n.session_id || n.class_id || n.section_id;
+        const hasAnyScope = n.department_id || n.session_id || n.semester_id || n.class_id || n.section_id;
         if (!hasAnyScope) return true;
-        if (n.department_id && teacher.department_id && String(n.department_id) === String(teacher.department_id) && !n.class_id && !n.session_id) {
-          return true;
-        }
         return assignments.some((a: any) => {
           if (academicConfig.use_department && n.department_id && a.department_id && String(n.department_id) !== String(a.department_id)) return false;
           if (academicConfig.use_session && n.session_id && a.session_id && String(n.session_id) !== String(a.session_id)) return false;
+          if (academicConfig.use_semester && n.semester_id && a.semester_id && String(n.semester_id) !== String(a.semester_id)) return false;
           if (academicConfig.use_class && n.class_id && a.class_id && String(n.class_id) !== String(a.class_id)) return false;
           if (academicConfig.use_section && n.section_id && a.section_id && String(n.section_id) !== String(a.section_id)) return false;
           return true;

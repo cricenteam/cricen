@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { deleteImage, uploadImage } from 'src/lib/database/cloudinary';
+import { deleteImage, uploadImage, CLOUDINARY_FOLDERS } from 'src/lib/database/cloudinary';
 import { hasModulePermission } from 'src/lib/middleware/developer';
 
 const ALLOWED_IMAGE_MIME = new Set([
@@ -59,7 +59,7 @@ export async function POST(request: any) {
             fileInput = rawImage;
         }
 
-        const uploaded = await uploadImage(fileInput, 'saas/themes', { resource_type: 'image' });
+        const uploaded = await uploadImage(fileInput, CLOUDINARY_FOLDERS.platform.themeImages, { resource_type: 'image' });
         const imageUrl = uploaded?.secure_url || uploaded?.url || '';
         const imageId = uploaded?.publicId || uploaded?.id || '';
 

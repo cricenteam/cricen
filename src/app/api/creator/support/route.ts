@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { getCreatorSession } from 'src/lib/middleware/creator';
-import { uploadImage } from 'src/lib/database/cloudinary';
+import { uploadImage, CLOUDINARY_FOLDERS } from 'src/lib/database/cloudinary';
 import { emitSupportTicketCreated, emitSupportMessage } from 'src/lib/realtime/socketServer';
 import { notifyDeveloperAllowed } from 'src/lib/notifications/service';
 export async function GET(request: any) {
@@ -64,7 +64,7 @@ export async function handleSupportAction(body: any, sessionCreator: any) {
         let imageId = null;
         if (image && typeof image === 'string' && (image.startsWith('data:image') || image.startsWith('http'))) {
             try {
-                const uploadRes = await uploadImage(image, 'support_tickets');
+                const uploadRes = await uploadImage(image, CLOUDINARY_FOLDERS.platform.support);
                 finalImageUrl = uploadRes.secure_url;
                 imageId = uploadRes.publicId;
             }

@@ -25,6 +25,7 @@ export function isIdCardTaskKey(taskKey?: string | null): boolean {
         k.includes('teacher-id') ||
         k.includes('officer_id') ||
         k.includes('officer-id') ||
+        k.includes('learner') ||
         k.includes('club_member') ||
         k.includes('club-member') ||
         k.includes('club_id') ||
@@ -140,7 +141,33 @@ export function generateStarterIdCardPuckData(
                   signatory: 'Dean / Principal',
                   rules: '1. Property of {{institution_name}}.\n2. Carry at all times inside campus.',
               }
-            : cleanKey.includes('club')
+            : cleanKey.includes('learner')
+                ? {
+                      primary: '#0f766e',
+                      accent: '#0ea5e9',
+                      badge: 'LEARNER ID',
+                      titleTag: '{{institution_name}}',
+                      subTag: '{{course_title}}',
+                      logoTag: '{{institution_logo}}',
+                      photoTag: '{{learner_photo}}',
+                      nameTag: '{{learner_name}}',
+                      roleTag: '{{course_level}}',
+                      frontRows: [
+                          { label: 'Card No', fieldTag: '{{card_number}}' },
+                          { label: 'UID', fieldTag: '{{enrollment_uid}}' },
+                          { label: 'Enroll', fieldTag: '{{enrollment_code}}' },
+                          { label: 'Phone', fieldTag: '{{phone}}' },
+                      ],
+                      backRows: [
+                          { label: 'Course', fieldTag: '{{course_title}}' },
+                          { label: 'Email', fieldTag: '{{email}}' },
+                          { label: 'Issued', fieldTag: '{{issue_date}}' },
+                          { label: 'Valid', fieldTag: '{{valid_upto}}' },
+                      ],
+                      signatory: 'Course Director',
+                      rules: '1. Official course learner access credential.\n2. Non-transferable institutional pass.',
+                  }
+                : cleanKey.includes('club')
                 ? {
                       primary: '#0f172a',
                       accent: '#0284c7',

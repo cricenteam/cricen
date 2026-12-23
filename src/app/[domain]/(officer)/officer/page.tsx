@@ -1,258 +1,139 @@
 'use client';
+
 import React, { useContext, useEffect, useState } from 'react';
 import Link from 'next/link';
+import useTranslation from 'next-translate/useTranslation';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import DashboardCalendar from 'src/component/website/dashboard/DashboardCalendar';
-import useTranslation from 'next-translate/useTranslation';
+
+function resolveOfficerDestination(slug: string): string {
+  const s = String(slug || '').toLowerCase();
+  if (s.includes('hostel') || s.includes('residence') || s.includes('hall')) {
+    return s.includes('payment')
+      ? s.includes('paid') && !s.includes('unpaid')
+        ? '/officer/payment-residence-paid'
+        : s.includes('unpaid')
+          ? '/officer/payment-residence-unpaid'
+          : '/officer/payment-residence-list'
+      : s.includes('fee')
+        ? '/officer/fees-residence'
+        : '/officer/residential';
+  }
+  if (s.includes('library')) return '/officer/library';
+  if (s.includes('club')) return '/officer/club';
+  if (s.includes('event')) return '/officer/events';
+  if (s.includes('notice')) return '/officer/notices';
+  if (s === 'finance-counter') return '/officer/finance-counter';
+  if (s === 'finance-withdraw-transactions') return '/officer/finance-withdraw-transactions';
+  if (s === 'finance-withdraw') return '/officer/finance-withdraw';
+  if (s === 'fee-accounting') return '/officer/fee-accounting';
+  if (s === 'fees-education-configure') return '/officer/fees-education-configure';
+  if (s === 'fees-education-make') return '/officer/fees-education-make';
+  if (s === 'fees-admissions' || s === 'admission-fees') return '/officer/fees-admissions';
+  if (s === 'fees-courses' || s === 'course-fees') return '/officer/fees-courses';
+  if (s === 'fees-exam' || s === 'exam-fees') return '/officer/fees-exam';
+  if (s === 'fees-others' || s === 'other-fees') return '/officer/fees-others';
+  if (s === 'configure-payments' || s === 'payment-gateways' || s === 'settings') return '/officer/configure-payments';
+  if (s === 'course-payments') return '/officer/course-payments';
+  if (s === 'course-transactions') return '/officer/course-transactions';
+  if (s === 'transactions' || s === 'accounting' || s === 'finance' || s === 'fees') return '/officer/transactions';
+  if (
+    s.startsWith('payment-education-') ||
+    s.startsWith('payment-admission-') ||
+    s.startsWith('payment-exam-') ||
+    s.startsWith('payment-residence-') ||
+    s.startsWith('payment-other-')
+  ) {
+    return `/officer/${s}`;
+  }
+  if (s === 'courses') return '/officer/fees-courses';
+  return '/officer';
+}
+
 export default function OfficerDashboardPage() {
   const { t } = useTranslation('common');
-    const { website, tenantUrl, getApiEndpoint } = useContext<any>(TenantWebsiteContext);
-    const [officer, setOfficer] = useState<any>(null);
-    const [permissions, setPermissions] = useState<any>({});
-    const [calendarEvents, setCalendarEvents] = useState<any[]>([]);
-    const [loading, setLoading] = useState<any>(true);
-    useEffect(() => {
-        async function fetchMe() {
-            try {
-                const [meRes, dashRes] = await Promise.all([
-                    fetch(getApiEndpoint('officer/me')),
-                    fetch(getApiEndpoint('officer/dashboard')).catch(() => null),
-                ]);
-                if (meRes.ok) {
-                    const data = await meRes.json();
-                    setOfficer(data.officer || data.payload?.officer);
-                    setPermissions(data.permissions || data.payload?.permissions || {});
-                }
-                if (dashRes && dashRes.ok) {
-                    const dData = await dashRes.json();
-                    setCalendarEvents(dData.calendarEvents || []);
-                }
-            }
-            catch (err: any) {
-                console.warn('Error fetching officer details in dashboard:', err);
-            }
-            finally {
-                setLoading(false);
-            }
+  const { tenantUrl, getApiEndpoint } = useContext<any>(TenantWebsiteContext);
+  const [permissions, setPermissions] = useState<Record<string, any>>({});
+  const [calendarEvents, setCalendarEvents] = useState<any[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+
+  useEffect(() => {
+    async function load() {
+      try {
+        const [meRes, dashRes] = await Promise.all([
+          fetch(getApiEndpoint('officer/me')),
+          fetch(getApiEndpoint('officer/dashboard')).catch(() => null),
+        ]);
+        if (meRes.ok) {
+          const data = await meRes.json();
+          setPermissions(data.permissions || data.payload?.permissions || {});
         }
-        fetchMe();
-    }, [getApiEndpoint]);
-    const permKeys = Object.keys(permissions);
-    const allowedCount = permKeys.filter((k: any) => permissions[k]?.can_view).length;
-    return (<div className="w-full space-y-6">
-      <div className="bg-surface border border-border rounded p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
+        if (dashRes && dashRes.ok) {
+          const dData = await dashRes.json();
+          setCalendarEvents(dData.calendarEvents || []);
+        }
+      } catch (err) {
+        console.warn('Error loading officer home:', err);
+      } finally {
+        setLoading(false);
+      }
+    }
+    load();
+  }, [getApiEndpoint]);
 
-            <span className="text-[10px] text-fg-subtle font-mono">
-              {officer ? ((officer.isActive ?? officer.is_active) ? 'Status: Verified & Active' : 'Status: Inactive') : 'Checking status...'}
-            </span>
-          </div>
-          <h1 className="text-lg md:text-xl font-semibold text-fg">
-            {t("Welcome")}{","}{' '}{officer?.name || 'Officer'}
-          </h1>
-          <p className="text-xs text-fg-subtle mt-0.5">
-            {t("Institutional Operations Portal for")}{' '}{website?.name || 'Campus'}{". "}{t("Manage granted package modules and records below")}{"."}</p>
-        </div>
+  const allowedSlugs = Object.keys(permissions).filter((k) => permissions[k]?.can_view);
 
-        <div className="flex items-center gap-2">
-          <Link href={tenantUrl('/officer/profile')} className="px-3 py-1.5 rounded text-xs font-medium border border-border hover:bg-bg-subtle hover:bg-surface-hover text-fg-muted transition">
-            {t("Manage Security")}</Link>
-          <Link href={tenantUrl('/officer/settings')} className="px-3 py-1.5 rounded text-xs font-medium bg-primary hover:bg-primary-dark text-light transition">
-            {t("Preferences")}</Link>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-surface border border-border rounded p-3.5">
-          <p className="text-[10px] uppercase font-semibold text-fg-subtle tracking-wider">
-            {t("Assigned Designation")}</p>
-          <div className="mt-1">
-            <span className="text-sm font-semibold text-fg truncate block">
-              {officer?.designation || 'Officer'}
-            </span>
-            <span className="text-[10px] text-fg-subtle">{t("Official Campus Title")}</span>
-          </div>
-        </div>
-
-        <div className="bg-surface border border-border rounded p-3.5">
-          <p className="text-[10px] uppercase font-semibold text-fg-subtle tracking-wider">
-            {t("Operational Department")}</p>
-          <div className="mt-1">
-            <span className="text-sm font-semibold text-fg truncate block">
-              {officer?.department || 'General'}
-            </span>
-            <span className="text-[10px] text-fg-subtle">{t("Assigned Branch")}</span>
-          </div>
-        </div>
-
-        <div className="bg-surface border border-border rounded p-3.5">
-          <p className="text-[10px] uppercase font-semibold text-fg-subtle tracking-wider">
-            {t("Package Modules")}</p>
-          <div className="mt-1">
-            <span className="text-lg font-semibold text-fg font-mono">
-              {allowedCount}
-            </span>
-            <span className="text-[10px] text-primary ml-2">{t("Access Granted")}</span>
-          </div>
-        </div>
-
-        <div className="bg-surface border border-border rounded p-3.5">
-          <p className="text-[10px] uppercase font-semibold text-fg-subtle tracking-wider">
-            {t("Current Session")}</p>
-          <div className="mt-1">
-            <span className="text-lg font-semibold text-fg font-mono">
-              {new Date().getFullYear()}
-            </span>
-            <span className="text-[10px] text-fg-subtle ml-2">{t("Active Cycle")}</span>
-          </div>
-        </div>
-      </div>
-
-      <div className="bg-surface border border-border rounded p-5 space-y-4">
-        <div>
-          <h2 className="text-sm font-semibold text-fg">
-            {t("Assigned Operations Modules")}</h2>
-          <p className="text-xs text-fg-subtle mt-0.5">
-            {t("Module privileges configured for your officer ID by institution admin.")}</p>
-        </div>
-
-        {loading ? (<div className="py-12 flex justify-center items-center">
-            <div className="loader loader-sm"/>
-          </div>) : allowedCount === 0 ? (<div className="p-4 bg-bg-subtle bg-surface-hover border border-border rounded text-xs text-fg-muted text-fg-subtle">
-            {t("No specific operational modules have been granted yet. Please contact campus administration to adjust your package module permissions.")}</div>) : (<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            {permKeys
-                .filter((k: any) => permissions[k]?.can_view)
-                .map((slug: any) => {
-                const perm = permissions[slug];
-                const s = String(slug || '').toLowerCase();
-                let destination = '/officer';
-                if (s.includes('hostel') || s.includes('residence') || s.includes('hall')) {
-                    destination = s.includes('payment')
-                        ? (s.includes('paid') && !s.includes('unpaid') ? '/officer/payment-residence-paid' : s.includes('unpaid') ? '/officer/payment-residence-unpaid' : '/officer/payment-residence-list')
-                        : s.includes('fee') ? '/officer/fees-residence' : '/officer/residential';
-                }
-                else if (s.includes('library')) {
-                    destination = '/officer/library';
-                }
-                else if (s.includes('club')) {
-                    destination = '/officer/club';
-                }
-                else if (s.includes('event')) {
-                    destination = '/officer/events';
-                }
-                else if (s.includes('notice')) {
-                    destination = '/officer/notices';
-                }
-                else if (s === 'finance-counter') {
-                    destination = '/officer/finance-counter';
-                }
-                else if (s === 'finance-withdraw-transactions') {
-                    destination = '/officer/finance-withdraw-transactions';
-                }
-                else if (s === 'finance-withdraw') {
-                    destination = '/officer/finance-withdraw';
-                }
-                else if (s === 'fee-accounting') {
-                    destination = '/officer/fee-accounting';
-                }
-                else if (s === 'fees-education-configure') {
-                    destination = '/officer/fees-education-configure';
-                }
-                else if (s === 'fees-education-make') {
-                    destination = '/officer/fees-education-make';
-                }
-                else if (s === 'fees-admissions' || s === 'admission-fees') {
-                    destination = '/officer/fees-admissions';
-                }
-                else if (s === 'fees-courses' || s === 'course-fees') {
-                    destination = '/officer/fees-courses';
-                }
-                else if (s === 'fees-exam' || s === 'exam-fees') {
-                    destination = '/officer/fees-exam';
-                }
-                else if (s === 'fees-residence') {
-                    destination = '/officer/fees-residence';
-                }
-                else if (s === 'fees-others' || s === 'other-fees') {
-                    destination = '/officer/fees-others';
-                }
-                else if (s === 'configure-payments' || s === 'payment-gateways' || s === 'settings') {
-                    destination = '/officer/configure-payments';
-                }
-                else if (s === 'course-payments') {
-                    destination = '/officer/course-payments';
-                }
-                else if (s === 'course-transactions') {
-                    destination = '/officer/course-transactions';
-                }
-                else if (s === 'transactions' || s === 'accounting' || s === 'finance' || s === 'fees') {
-                    destination = '/officer/transactions';
-                }
-                else if (s.startsWith('payment-education-')) {
-                    destination = `/officer/${s}`;
-                }
-                else if (s.startsWith('payment-admission-')) {
-                    destination = `/officer/${s}`;
-                }
-                else if (s.startsWith('payment-exam-')) {
-                    destination = `/officer/${s}`;
-                }
-                else if (s.startsWith('payment-residence-')) {
-                    destination = `/officer/${s}`;
-                }
-                else if (s.startsWith('payment-other-')) {
-                    destination = `/officer/${s}`;
-                }
-                else if (s === 'courses') {
-                    destination = '/officer/fees-courses';
-                }
-                return (<div key={slug} className="p-3.5 border border-border rounded bg-bg-subtle bg-surface-hover flex flex-col justify-between space-y-3">
-                    <div>
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="text-xs font-semibold text-fg">
-                          {perm.module_name || slug}
-                        </span>
-                        <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-surface-muted text-fg-muted">
-                          {slug}
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-fg-subtle">
-                        {t("Institutional package module authorized for operations.")}</p>
-                    </div>
-
-                    <div className="flex items-center justify-between pt-2 border-t border-border text-[10px]">
-                      <div className="space-x-1.5 text-fg-subtle">
-                        {perm.can_create && <span className="text-primary font-medium">{"+"}{t("Create")}</span>}
-                        {perm.can_edit && <span className="text-secondary font-medium">{t("Edit")}</span>}
-                        {perm.can_delete && <span className="text-secondary-dark dark:text-secondary-light font-medium">{t("Delete")}</span>}
-                      </div>
-
-                      <Link href={tenantUrl(destination)} className="font-medium text-fg hover:underline">
-                        {t("Open Desk")}{" →"}</Link>
-                    </div>
-                  </div>);
-            })}
-          </div>)}
-      </div>
-
+  return (
+    <div className="w-full space-y-5">
       <DashboardCalendar
-        title={t("Officer Schedule & Operations Calendar")}
-        subtitle={t("Events, notices, exam schedules, and admission dates scoped to your assigned permissions")}
+        title={t('Officer Schedule & Operations Calendar')}
+        subtitle={t('Events, notices, exam schedules, and dates scoped to your assigned permissions')}
         events={calendarEvents}
       />
 
-      <div className="bg-surface border border-border rounded p-5 space-y-3">
-        <h2 className="text-sm font-semibold text-fg">
-          {t("Officer Responsibilities & Policy Notes")}</h2>
-        <div className="text-xs text-fg-muted text-fg-subtle space-y-2 leading-relaxed">
-          <p>
-            {"• "}{t("All actions logged under your officer credentials are associated with your active multi-device token sessions")}{"."}</p>
-          <p>
-            {"• "}{t("Ensure two-factor authentication is kept active under Officer Profile for higher administrative integrity")}{"."}</p>
-          <p>
-            {"• "}{t("If you require access to additional school modules, request your admin administrator to update your package permissions matrix")}{"."}</p>
+      <div className="bg-surface border border-border rounded p-5 space-y-4">
+        <div>
+          <h2 className="text-sm font-semibold text-fg">{t('Quick-Access Modules')}</h2>
+          <p className="text-xs text-fg-subtle mt-0.5">{t('Strictly filtered to your assigned officer permissions.')}</p>
         </div>
+
+        {loading ? (
+          <div className="py-12 flex justify-center items-center">
+            <div className="loader loader-sm" />
+          </div>
+        ) : allowedSlugs.length === 0 ? (
+          <div className="p-4 bg-bg-subtle border border-border rounded text-xs text-fg-muted">
+            {t('No specific operational modules have been granted yet.')}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            {allowedSlugs.map((slug) => {
+              const perm = permissions[slug];
+              const destination = resolveOfficerDestination(slug);
+              return (
+                <div key={slug} className="p-3.5 border border-border rounded bg-bg-subtle flex flex-col justify-between space-y-3">
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <span className="text-xs font-semibold text-fg">{perm.module_name || slug}</span>
+                      <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-surface-muted text-fg-muted">{slug}</span>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between pt-2 border-t border-border text-[10px]">
+                    <div className="space-x-1.5 text-fg-subtle">
+                      {perm.can_create && <span className="text-primary font-medium">+{t('Create')}</span>}
+                      {perm.can_edit && <span className="text-secondary font-medium">{t('Edit')}</span>}
+                      {perm.can_delete && <span className="text-secondary-dark dark:text-secondary-light font-medium">{t('Delete')}</span>}
+                    </div>
+                    <Link href={tenantUrl(destination)} className="font-medium text-fg hover:underline">
+                      {t('Open Desk')} →
+                    </Link>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
-    </div>);
+    </div>
+  );
 }

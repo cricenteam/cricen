@@ -1816,6 +1816,53 @@ CREATE TABLE IF NOT EXISTS career_application (
 );
 CREATE INDEX IF NOT EXISTS idx_career_application_career_id ON career_application(career_id);
 
+-- ----------------------------------------------------------------------------
+-- PLATFORM EMAIL & SMS THEMES (Developer-Curated Communication Templates)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS platform_email_themes (
+    id BIGSERIAL PRIMARY KEY,
+    name VARCHAR(150) NOT NULL,
+    slug VARCHAR(150) UNIQUE NOT NULL,
+    category VARCHAR(80) NOT NULL DEFAULT 'general',
+    description TEXT,
+    html_template TEXT NOT NULL,
+    text_template TEXT,
+    primary_color VARCHAR(30) DEFAULT '#2457E8',
+    accent_color VARCHAR(30) DEFAULT '#16B9F5',
+    header_logo_position VARCHAR(30) DEFAULT 'left',
+    footer_text TEXT,
+    thumbnail_url TEXT,
+    is_default BOOLEAN NOT NULL DEFAULT FALSE,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_by_developer_id BIGINT REFERENCES developers(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_platform_email_themes_active ON platform_email_themes(is_active, is_default);
+CREATE OR REPLACE TRIGGER update_platform_email_themes_updated_at
+    BEFORE UPDATE ON platform_email_themes
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE TABLE IF NOT EXISTS platform_sms_themes (
+    id BIGSERIAL PRIMARY KEY,
+    name VARCHAR(150) NOT NULL,
+    slug VARCHAR(150) UNIQUE NOT NULL,
+    category VARCHAR(80) NOT NULL DEFAULT 'general',
+    description TEXT,
+    template_text TEXT NOT NULL,
+    max_length INT NOT NULL DEFAULT 160 CHECK (max_length > 0),
+    sender_header VARCHAR(100),
+    is_default BOOLEAN NOT NULL DEFAULT FALSE,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_by_developer_id BIGINT REFERENCES developers(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_platform_sms_themes_active ON platform_sms_themes(is_active, is_default);
+CREATE OR REPLACE TRIGGER update_platform_sms_themes_updated_at
+    BEFORE UPDATE ON platform_sms_themes
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
 -- ============================================================================
 -- COMPATIBILITY & ROLE VIEWS
 -- ============================================================================

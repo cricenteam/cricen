@@ -8,7 +8,7 @@ import { notifyRecipientWithSmsFallback } from 'src/lib/notifications/dispatchCh
 import { buildStudentSetupUrl } from 'src/lib/student/urls';
 import { checkInstitutionEmailAvailability, checkInstitutionPhoneAvailability } from 'src/lib/database/emailUniqueness';
 import { getEnabledAcademicDimensions, getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
-import { uploadProfilePhoto300x300, cleanupReplacedCloudinaryAsset } from 'src/lib/database/cloudinary';
+import { uploadProfilePhoto300x300, cleanupReplacedCloudinaryAsset, CLOUDINARY_FOLDERS } from 'src/lib/database/cloudinary';
 import { checkStudentQuota } from 'src/lib/database/usageLimiter';
 import { computeExitLoginWindow } from 'src/lib/database/studentExitsService';
 import {
@@ -1081,7 +1081,7 @@ export async function PUT(request: any, context: any) {
             let finalImageUrl = body.image_url.trim();
             let finalImageId: string | null = body.image_id ? String(body.image_id).trim() : null;
             if (finalImageUrl.startsWith('data:image')) {
-                const up = await uploadProfilePhoto300x300(finalImageUrl, `school/${website.id}/students`);
+                const up = await uploadProfilePhoto300x300(finalImageUrl, CLOUDINARY_FOLDERS.website(website.id).images.students);
                 finalImageUrl = up.secure_url || up.url;
                 finalImageId = up.publicId || up.id || null;
             }

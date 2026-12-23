@@ -83,6 +83,8 @@ export const DEVELOPER_NAV_SECTIONS_DATA: DeveloperNavSection[] = [
             { href: '/developer/email-developers', label: 'Developers', iconKey: 'mail', keywords: 'email developers team broadcast redis' },
             { href: '/developer/email-leads', label: 'Leads', iconKey: 'mail', keywords: 'email leads prospects broadcast redis' },
             { href: '/developer/custom-email', label: 'Custom Email', iconKey: 'mail', keywords: 'custom email compose attachment brevo direct mail' },
+            { href: '/developer/email-themes', label: 'Email Themes', iconKey: 'palette', keywords: 'email template themes html branding communications' },
+            { href: '/developer/sms-themes', label: 'SMS Themes', iconKey: 'message-square', keywords: 'sms template header format branding communications' },
         ],
     },
     {
@@ -190,6 +192,8 @@ export const DEVELOPER_MODULE_ALIAS_MAP: Record<string, string[]> = {
     'email-developers': ['email-developers', 'emails', 'developers', 'marketing'],
     'email-leads': ['email-leads', 'emails', 'leads', 'marketing'],
     'custom-email': ['custom-email', 'custom_email', 'custom-emails', 'emails'],
+    'email-themes': ['email-themes', 'email_themes', 'themes', 'emails'],
+    'sms-themes': ['sms-themes', 'sms_themes', 'themes', 'emails'],
     'themes': ['themes', 'theme', 'custom-themes'],
     'theme': ['themes', 'theme', 'custom-themes'],
     'templates': ['templates', 'developer-id', 'developer-ids'],

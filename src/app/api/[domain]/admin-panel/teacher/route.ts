@@ -4,7 +4,13 @@ import { queryDb } from 'src/lib/database/db';
 import { getTeacherActionPermissions, verifyTeacherAdminAccess, buildTeacherVerificationUrl } from 'src/lib/middleware/teacher-auth';
 import { hashPassword } from 'src/lib/middleware/admin';
 import { sendEmail, buildStyledEmail } from 'src/lib/database/mailer';
-import { uploadImage, deleteImage } from 'src/lib/database/cloudinary';
+import {
+    uploadImage,
+    deleteImage,
+    uploadProfilePhoto300x300,
+    cleanupReplacedCloudinaryAsset,
+    CLOUDINARY_FOLDERS,
+} from 'src/lib/database/cloudinary';
 import { checkInstitutionEmailAvailability, checkInstitutionPhoneAvailability } from 'src/lib/database/emailUniqueness';
 import { getWebsiteUrl } from 'src/lib/database/secret';
 import { checkTeacherQuota } from 'src/lib/database/usageLimiter';
@@ -408,13 +414,29 @@ export async function POST(request: any, context: any) {
         const verificationToken = crypto.randomBytes(32).toString('hex');
         const cleanDateOfBirth = date_of_birth && String(date_of_birth).trim() ? String(date_of_birth).trim() : null;
         const cleanJoiningDate = joining_date && String(joining_date).trim() ? String(joining_date).trim() : null;
-        const cleanPhotoUrl = photo_url && !String(photo_url).startsWith('blob:') ? String(photo_url).trim() : null;
+        let initialPhotoUrl = photo_url && !String(photo_url).startsWith('blob:') ? String(photo_url).trim() : null;
+        let initialPhotoId = photo_id?.trim() || null;
+        let uploadedInitialPhotoId: string | null = null;
+        if (imageFile) {
+            const uploadRes = await uploadProfilePhoto300x300(
+                imageFile,
+                CLOUDINARY_FOLDERS.website(website.id).images.teachers
+            );
+            if (!uploadRes?.secure_url) {
+                return NextResponse.json({ success: false, error: 'Failed to upload teacher profile photo.' }, { status: 500 });
+            }
+            initialPhotoUrl = uploadRes.secure_url;
+            initialPhotoId = uploadRes.publicId || null;
+            uploadedInitialPhotoId = initialPhotoId;
+        }
         const hasExplicitPassword = Boolean(password && String(password).trim());
         const shouldBeActive = is_active === undefined || is_active === null || is_active === ''
             ? !Boolean(teacherSettings?.require_verification)
             : (is_active === true || is_active === 'true');
         const shouldBeRegistered = !Boolean(teacherSettings?.require_verification) && hasExplicitPassword && shouldBeActive;
-        const insertRes = await queryDb(`INSERT INTO website_teachers (
+        let insertRes;
+        try {
+            insertRes = await queryDb(`INSERT INTO website_teachers (
          website_id, designation_id, name, email, number, phone, emergency_contact,
          gender, blood_group, date_of_birth, religion, address, permanent_address,
          joining_date, salary, photo_url, photo_id, password, is_active, is_registered,
@@ -427,27 +449,33 @@ export async function POST(request: any, context: any) {
          0, NULL,
          $20, CURRENT_TIMESTAMP + INTERVAL '7 days'
        ) RETURNING *`, [
-            website.id,
-            verifiedDesignationId,
-            name.trim(),
-            trimmedEmail,
-            trimmedNumber,
-            emergency_contact?.trim() || null,
-            ['male', 'female', 'other'].includes(gender) ? gender : 'male',
-            blood_group?.trim() || null,
-            cleanDateOfBirth,
-            religion?.trim() || null,
-            address?.trim() || null,
-            permanent_address?.trim() || null,
-            cleanJoiningDate,
-            finalSalary,
-            cleanPhotoUrl,
-            photo_id?.trim() || null,
-            hashedPassword,
-            shouldBeActive,
-            shouldBeRegistered,
-            verificationToken,
-        ]);
+                website.id,
+                verifiedDesignationId,
+                name.trim(),
+                trimmedEmail,
+                trimmedNumber,
+                emergency_contact?.trim() || null,
+                ['male', 'female', 'other'].includes(gender) ? gender : 'male',
+                blood_group?.trim() || null,
+                cleanDateOfBirth,
+                religion?.trim() || null,
+                address?.trim() || null,
+                permanent_address?.trim() || null,
+                cleanJoiningDate,
+                finalSalary,
+                initialPhotoUrl,
+                initialPhotoId,
+                hashedPassword,
+                shouldBeActive,
+                shouldBeRegistered,
+                verificationToken,
+            ]);
+        } catch (dbErr) {
+            if (uploadedInitialPhotoId) {
+                await cleanupReplacedCloudinaryAsset(uploadedInitialPhotoId).catch(() => {});
+            }
+            throw dbErr;
+        }
         const createdTeacher = insertRes.rows[0];
         if (selectedPayroll) {
             await queryDb(`INSERT INTO website_teacher_salaries (
@@ -461,21 +489,6 @@ export async function POST(request: any, context: any) {
             createdTeacher.payroll_id = selectedPayroll.id;
             createdTeacher.payroll_title = selectedPayroll.title;
             createdTeacher.payroll_grade_code = selectedPayroll.grade_code;
-        }
-        if (imageFile) {
-            try {
-                const uploadRes = await uploadImage(imageFile, `school/${website.id}/teachers`);
-                if (uploadRes?.secure_url) {
-                    const updatePhotoRes = await queryDb(`UPDATE website_teachers SET photo_url = $1, photo_id = $2 WHERE id = $3 AND website_id = $4 RETURNING *`, [uploadRes.secure_url, uploadRes.publicId, createdTeacher.id, website.id]);
-                    if (updatePhotoRes.rows[0]) {
-                        createdTeacher.photo_url = updatePhotoRes.rows[0].photo_url;
-                        createdTeacher.photo_id = updatePhotoRes.rows[0].photo_id;
-                    }
-                }
-            }
-            catch (uploadErr: any) {
-                console.error('Teacher photo Cloudinary upload error:', uploadErr);
-            }
         }
         if (Array.isArray(qualifications) && qualifications.length > 0) {
             for (const q of qualifications) {
@@ -684,12 +697,21 @@ export async function PUT(request: any, context: any) {
 
         let finalPhotoUrl = currentTeacher.photo_url;
         let finalPhotoId = currentTeacher.photo_id;
-        if (!imageFile && photo_url !== undefined) {
+        let uploadedReplacementId: string | null = null;
+        if (imageFile) {
+            const uploadRes = await uploadProfilePhoto300x300(
+                imageFile,
+                CLOUDINARY_FOLDERS.website(website.id).images.teachers
+            );
+            if (!uploadRes?.secure_url) {
+                return NextResponse.json({ success: false, error: 'Failed to upload replacement teacher photo.' }, { status: 500 });
+            }
+            finalPhotoUrl = uploadRes.secure_url;
+            finalPhotoId = uploadRes.publicId || null;
+            uploadedReplacementId = finalPhotoId;
+        } else if (photo_url !== undefined) {
             const cleanIncomingPhoto = String(photo_url || '').trim();
             if (!cleanIncomingPhoto) {
-                if (currentTeacher.photo_id) {
-                    deleteImage(currentTeacher.photo_id).catch(() => { });
-                }
                 finalPhotoUrl = null;
                 finalPhotoId = null;
             } else if (!cleanIncomingPhoto.startsWith('blob:')) {
@@ -700,7 +722,9 @@ export async function PUT(request: any, context: any) {
             }
         }
 
-        const updateRes = await queryDb(`UPDATE website_teachers
+        let updateRes;
+        try {
+            updateRes = await queryDb(`UPDATE website_teachers
        SET name = COALESCE($1, name),
            email = COALESCE($2, email),
            number = COALESCE($3, number),
@@ -722,27 +746,36 @@ export async function PUT(request: any, context: any) {
            updated_at = CURRENT_TIMESTAMP
        WHERE id = $18 AND website_id = $19
        RETURNING *`, [
-            cleanName || null,
-            cleanEmail || null,
-            cleanNumber || null,
-            finalEmergencyContact,
-            gender && ['male', 'female', 'other'].includes(gender) ? gender : null,
-            finalBloodGroup,
-            finalDateOfBirth,
-            finalReligion,
-            finalAddress,
-            finalPermanentAddress,
-            finalJoiningDate,
-            finalSalaryToUpdate,
-            verifiedDesignationId,
-            finalPhotoUrl,
-            finalPhotoId,
-            passwordHash,
-            is_active !== undefined ? (is_active === true || is_active === 'true') : null,
-            id,
-            website.id,
-        ]);
+                cleanName || null,
+                cleanEmail || null,
+                cleanNumber || null,
+                finalEmergencyContact,
+                gender && ['male', 'female', 'other'].includes(gender) ? gender : null,
+                finalBloodGroup,
+                finalDateOfBirth,
+                finalReligion,
+                finalAddress,
+                finalPermanentAddress,
+                finalJoiningDate,
+                finalSalaryToUpdate,
+                verifiedDesignationId,
+                finalPhotoUrl,
+                finalPhotoId,
+                passwordHash,
+                is_active !== undefined ? (is_active === true || is_active === 'true') : null,
+                id,
+                website.id,
+            ]);
+        } catch (dbErr) {
+            if (uploadedReplacementId) {
+                await cleanupReplacedCloudinaryAsset(uploadedReplacementId).catch(() => {});
+            }
+            throw dbErr;
+        }
         let updatedTeacher = updateRes.rows[0];
+        if (currentTeacher.photo_id && currentTeacher.photo_id !== finalPhotoId) {
+            await cleanupReplacedCloudinaryAsset(currentTeacher.photo_id, finalPhotoId);
+        }
         if (targetPayrollId !== undefined) {
             if (selectedPayroll) {
                 await queryDb(`INSERT INTO website_teacher_salaries (
@@ -767,24 +800,6 @@ export async function PUT(request: any, context: any) {
                 updatedTeacher.payroll_title = null;
                 updatedTeacher.payroll_grade_code = null;
                 updatedTeacher.payroll_basic_salary = null;
-            }
-        }
-        if (imageFile) {
-            try {
-                const uploadRes = await uploadImage(imageFile, `school/${website.id}/teachers`);
-                if (uploadRes?.secure_url) {
-                    if (currentTeacher.photo_id) {
-                        deleteImage(currentTeacher.photo_id).catch(() => { });
-                    }
-                    const photoUpdateRes = await queryDb(`UPDATE website_teachers SET photo_url = $1, photo_id = $2 WHERE id = $3 AND website_id = $4 RETURNING photo_url, photo_id`, [uploadRes.secure_url, uploadRes.publicId, id, website.id]);
-                    if (photoUpdateRes.rows[0]) {
-                        updatedTeacher.photo_url = photoUpdateRes.rows[0].photo_url;
-                        updatedTeacher.photo_id = photoUpdateRes.rows[0].photo_id;
-                    }
-                }
-            }
-            catch (uploadErr: any) {
-                console.error('Teacher photo update Cloudinary error:', uploadErr);
             }
         }
         if (updatedTeacher) {

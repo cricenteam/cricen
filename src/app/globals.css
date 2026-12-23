@@ -302,3 +302,20 @@
   -webkit-user-drag: none;
   user-select: none;
 }
+
+@media print {
+  @page {
+    margin: 8mm;
+  }
+  html,
+  body {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  .no-print,
+  .print\:hidden {
+    display: none !important;
+  }
+}

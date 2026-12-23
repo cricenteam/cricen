@@ -150,6 +150,7 @@ function ThemeImagePickerFieldInput({
 }) {
     const { activeTheme, images = [] } = useTenantTheme();
     const [localAdded, setLocalAdded] = useState<any[]>([]);
+    const [imagesFilter, setImagesFilter] = useState<'all' | 'unused'>('all');
     const [uploading, setUploading] = useState(false);
     const [uploadTitle, setUploadTitle] = useState('');
     const [uploadErr, setUploadErr] = useState('');
@@ -232,13 +233,36 @@ function ThemeImagePickerFieldInput({
                 className="w-full border border-border rounded px-2 py-1 text-[11px] font-mono bg-surface text-fg"
             />
 
-            {combinedImages.length > 0 && (
-                <div className="space-y-1">
-                    <span className="block text-[10px] uppercase tracking-wider font-semibold text-fg-subtle">
-                        Theme Image Library ({combinedImages.length})
-                    </span>
-                    <div className="grid grid-cols-4 gap-1.5 max-h-28 overflow-y-auto p-1 rounded border border-border bg-bg-subtle">
-                        {combinedImages.map((img: any) => {
+            {combinedImages.length > 0 && (() => {
+                const filteredImgs = imagesFilter === 'unused'
+                    ? combinedImages.filter((i: any) => !i.is_used)
+                    : combinedImages;
+                const sortedImgs = [...filteredImgs].sort((a: any, b: any) => Number(Boolean(a.is_used)) - Number(Boolean(b.is_used)));
+                return (
+                <div className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                        <span className="text-[10px] uppercase tracking-wider font-semibold text-fg-subtle">
+                            Theme Library ({filteredImgs.length})
+                        </span>
+                        <div className="inline-flex rounded border border-border overflow-hidden text-[10px]">
+                            <button
+                                type="button"
+                                onClick={() => setImagesFilter('all')}
+                                className={`px-1.5 py-0.5 cursor-pointer ${imagesFilter === 'all' ? 'bg-primary text-light' : 'bg-surface text-fg-muted'}`}
+                            >
+                                All
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setImagesFilter('unused')}
+                                className={`px-1.5 py-0.5 cursor-pointer ${imagesFilter === 'unused' ? 'bg-secondary text-light' : 'bg-surface text-fg-muted'}`}
+                            >
+                                Unused
+                            </button>
+                        </div>
+                    </div>
+                    <div className="grid grid-cols-4 gap-1.5 max-h-32 overflow-y-auto p-1 rounded border border-border bg-bg-subtle">
+                        {sortedImgs.map((img: any) => {
                             const selected = safeVal.trim() === String(img.image || '').trim();
                             return (
                                 <button
@@ -246,18 +270,24 @@ function ThemeImagePickerFieldInput({
                                     type="button"
                                     disabled={readOnly}
                                     onClick={() => onChange(img.image)}
-                                    title={img.title || 'Select theme image'}
+                                    title={`${img.title || 'Theme image'}${!img.is_used ? ' (Unused — Recommended)' : ''}`}
                                     className={`relative aspect-square rounded overflow-hidden border cursor-pointer ${
-                                        selected ? 'border-border ring-2 ring-border' : 'border-border hover:border-border-hover'
+                                        selected ? 'border-primary ring-2 ring-primary/40' : 'border-border hover:border-border-hover'
                                     }`}
                                 >
                                     <img src={img.image} alt={img.title || ''} className="w-full h-full object-cover" />
+                                    {img.is_used === false && (
+                                        <span className="absolute bottom-0 inset-x-0 bg-secondary/90 text-light text-[8px] font-bold text-center leading-tight py-0.5">
+                                            Unused
+                                        </span>
+                                    )}
                                 </button>
                             );
                         })}
                     </div>
                 </div>
-            )}
+                );
+            })()}
 
             {canUploadDeveloperAsset && !readOnly && (
                 <div className="p-2 rounded border border-dashed border-border bg-bg-subtle space-y-1.5">
