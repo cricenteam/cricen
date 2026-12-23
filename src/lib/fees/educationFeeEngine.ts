@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import { queryDb } from 'src/lib/database/db';
+import { dispatchCommunicationByPurpose } from 'src/lib/communications/purposeDispatcher';
 
 export interface DefaultFeeTypeDef {
   code: string;
@@ -150,6 +151,7 @@ export async function findStudentsByAcademicScope(websiteId: number, scope: Stud
            s.session_id,
            s.semester_id,
            COALESCE(i.name, i.data->>'name', 'Student') AS name,
+           COALESCE(i.email, i.data->>'email') AS email,
            COALESCE(i.number, i.phone, i.data->>'number', i.data->>'phone') AS phone,
            wd.name AS department_name,
            wc.name AS class_name,
@@ -240,6 +242,7 @@ export async function applyEducationFeeRuleToStudents(options: {
 
   let createdCount = 0;
   let skippedCount = 0;
+  const newlyCreatedBills: Array<{ student: any; invoiceNo: string; amount: number; dueDate: string }> = [];
   const datePrefix = new Date().toISOString().slice(2, 7).replace('-', '');
 
   for (const stu of students) {
@@ -306,6 +309,12 @@ export async function applyEducationFeeRuleToStudents(options: {
       ]
     );
     createdCount++;
+    newlyCreatedBills.push({
+      student: stu,
+      invoiceNo,
+      amount: finalAmount + initialFine,
+      dueDate: effectiveLastDay,
+    });
   }
 
   await queryDb(
@@ -316,6 +325,30 @@ export async function applyEducationFeeRuleToStudents(options: {
      WHERE id = $2 AND website_id = $3`,
     [cycleLabel, rule.id, websiteId]
   );
+
+  if (newlyCreatedBills.length > 0) {
+    const currency = rule.currency || 'BDT';
+    for (const bill of newlyCreatedBills) {
+      await dispatchCommunicationByPurpose({
+        websiteId,
+        purpose: 'education_fee_due',
+        recipientType: 'student',
+        recipientId: bill.student.id,
+        recipientName: bill.student.name,
+        email: bill.student.email,
+        phone: bill.student.phone,
+        subject: `${rule.fee_title} (${cycleLabel}) Due`,
+        message: `Your education fee "${rule.fee_title}" for ${cycleLabel} (${currency} ${bill.amount.toFixed(2)}, Invoice: ${bill.invoiceNo}) is due by ${bill.dueDate}.`,
+        variables: {
+          title: `${rule.fee_title} (${cycleLabel})`,
+          invoice_no: bill.invoiceNo,
+          amount: `${currency} ${bill.amount.toFixed(2)}`,
+          due_date: bill.dueDate,
+        },
+        manualTrigger: true,
+      }).catch(() => {});
+    }
+  }
 
   return {
     createdCount,
@@ -336,6 +369,14 @@ export async function syncAutoEducationFees(
     return { ran: false, rulesProcessed: 0, createdCount: 0, skippedCount: 0 };
   }
   autoSyncLastRun.set(websiteId, now);
+
+  const cfgRes = await queryDb(
+    `SELECT trigger_mode FROM website_fee_trigger_configs WHERE website_id = $1 AND fee_domain = 'education_fees' LIMIT 1`,
+    [websiteId]
+  ).catch(() => ({ rows: [] as any[] }));
+  if (cfgRes.rows[0] && cfgRes.rows[0].trigger_mode === 'manual' && !force) {
+    return { ran: false, rulesProcessed: 0, createdCount: 0, skippedCount: 0 };
+  }
 
   const rulesRes = await queryDb(
     `SELECT f.*,

@@ -728,28 +728,28 @@ export const adminNavData = [
         ]
     },
     {
-        "title": "Residence",
+        "title": "Hostels",
         "module": "hostel",
         "children": [
             {
                 "title": "List",
                 "module": "hostel",
-                "path": "/residence-list"
+                "path": "/hostels-list"
             },
             {
-                "title": "Rooms",
+                "title": "Rooms & Seats",
                 "module": "hostel",
-                "path": "/residence-room"
+                "path": "/hostels-room"
             },
             {
                 "title": "Allocations",
                 "module": "hostel",
-                "path": "/residence-allocations"
+                "path": "/hostels-allocations"
             },
             {
                 "title": "Applicants",
                 "module": "hostel",
-                "path": "/residence-applicants"
+                "path": "/hostels-applicants"
             },
             {
                 "title": "Reports",
@@ -758,24 +758,24 @@ export const adminNavData = [
                     {
                         "title": "Vacancy",
                         "module": "hostel",
-                        "path": "/residence-report-vacancy"
+                        "path": "/hostels-report-vacancy"
                     },
                     {
                         "title": "Fees",
                         "module": "hostel",
-                        "path": "/residence-report-fees"
+                        "path": "/hostels-report-fees"
                     },
                     {
                         "title": "Summary",
                         "module": "hostel",
-                        "path": "/residence-report"
+                        "path": "/hostels-report"
                     }
                 ]
             },
             {
-                "title": "Disallocate",
+                "title": "Unallocate",
                 "module": "hostel",
-                "path": "/residence-disallocations"
+                "path": "/hostels-unallocations"
             }
         ]
     },
@@ -979,9 +979,9 @@ export const adminNavData = [
                 "path": "/officer-payroll"
             },
             {
-                "title": "Hall",
+                "title": "Hostels",
                 "module": "officers",
-                "path": "/management-hall"
+                "path": "/management-hostels"
             },
             {
                 "title": "Library",
@@ -1106,9 +1106,9 @@ export const adminNavData = [
                         "path": "/fees-exam"
                     },
                     {
-                        "title": "Residence Fee",
+                        "title": "Hostel Fees",
                         "module": "fees",
-                        "path": "/fees-residence"
+                        "path": "/fees-hostels"
                     },
                     {
                         "title": "Other Fees",
@@ -1195,23 +1195,23 @@ export const adminNavData = [
                         ]
                     },
                     {
-                        "title": "Residence",
+                        "title": "Hostels",
                         "module": "fees",
                         "children": [
                             {
                                 "title": "List",
                                 "module": "fees",
-                                "path": "/payment-residence-list"
+                                "path": "/payment-hostels-list"
                             },
                             {
                                 "title": "Paid",
                                 "module": "fees",
-                                "path": "/payment-residence-paid"
+                                "path": "/payment-hostels-paid"
                             },
                             {
                                 "title": "Unpaid",
                                 "module": "fees",
-                                "path": "/payment-residence-unpaid"
+                                "path": "/payment-hostels-unpaid"
                             }
                         ]
                     },

@@ -946,7 +946,7 @@ export const ALL_HOME_PAGE_BLUEPRINTS: HomePageBlueprintSpec[] = [
                     alignment: 'justify-center',
                     content: [
                         { type: 'TailwindButton', props: { id: 'fac-btn-1', label: 'Classrooms & Lecture Halls', href: '/facilities/classrooms', variant: 'outline' } },
-                        { type: 'TailwindButton', props: { id: 'fac-btn-2', label: 'Residential Hostels', href: '/facilities/hostels', variant: 'primary' } },
+                        { type: 'TailwindButton', props: { id: 'fac-btn-2', label: 'Campus Hostels', href: '/facilities/hostels', variant: 'primary' } },
                     ],
                 },
             },
@@ -1132,7 +1132,7 @@ export const ALL_HOME_PAGE_BLUEPRINTS: HomePageBlueprintSpec[] = [
     makeModulePage({ idPrefix: 'pay-adm-id', title: 'Admission Fee Checkout', slug: 'pay/admission-fees/[id]', page_type: 'pay', moduleKey: 'pay/admission-fees/[id]' }),
     makeModulePage({ idPrefix: 'pay-edu', title: 'Pay Education / Tuition Fees', slug: 'pay/education-fees', page_type: 'pay', moduleKey: 'pay/education-fees' }),
     makeModulePage({ idPrefix: 'pay-exam', title: 'Pay Examination Fees', slug: 'pay/exam-fees', page_type: 'pay', moduleKey: 'pay/exam-fees' }),
-    makeModulePage({ idPrefix: 'pay-res', title: 'Pay Residential Hostel Fees', slug: 'pay/residential-fees', page_type: 'pay', moduleKey: 'pay/residential-fees' }),
+    makeModulePage({ idPrefix: 'pay-hostel', title: 'Pay Hostel Fees', slug: 'pay/hostel-fees', page_type: 'pay', moduleKey: 'pay/hostel-fees' }),
     makeModulePage({ idPrefix: 'stu-fees', title: 'Student Fee Schedule', slug: 'student-fees', page_type: 'fees', moduleKey: 'student-fees' }),
 
     // 11. Results & Document Verifications

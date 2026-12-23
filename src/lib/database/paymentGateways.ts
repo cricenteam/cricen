@@ -23,7 +23,7 @@ export const FEE_PURPOSES = [
   { code: 'admission_fees', label: 'Admission Circular & Applicant Fees', description: 'New student admission form purchase and circular registration' },
   { code: 'education_fees', label: 'Education / Academic Tuition Fees', description: 'Monthly school/college tuition, lab fees, session charges' },
   { code: 'exam_fees', label: 'Examination & Admit Card Fees', description: 'Midterm, semester final, practical and board registration' },
-  { code: 'residential_fees', label: 'Residential / Hall & Hostel Fees', description: 'Seat rent, dormitory maintenance, utility and hall fees' },
+  { code: 'hostel_fees', label: 'Hostel Seat & Admission Fees', description: 'Hostel seat admission fee, monthly/quarterly/yearly seat rent, and utility fees' },
   { code: 'course_fees', label: 'Course & LMS Enrollment Fees', description: 'Online course enrollment purchases and discount checkout' },
   { code: 'other_fees', label: 'Other & Miscellaneous Institution Fees', description: 'Library fines, ID card re-issue, certificates and extra charges' }
 ];
@@ -591,6 +591,7 @@ export async function testGatewayAccountConnection({
 }
 
 export async function resolveGatewayRouteForTask(websiteId: string | number, purpose: string, options: any = {}): Promise<any> {
+  const normalizedPurpose = purpose === 'residential_fees' ? 'hostel_fees' : purpose;
   const hostelId = typeof options === 'object' && options !== null ? options.hostelId : options;
   const isStudentPortal = typeof options === 'object' && options !== null ? Boolean(options.isStudentPortal) : false;
   const isPublicCheckout = typeof options === 'object' && options !== null ? Boolean(options.isPublicCheckout) : false;
@@ -613,21 +614,21 @@ export async function resolveGatewayRouteForTask(websiteId: string | number, pur
     JOIN website_payment_gateway_accounts ga ON ga.id = pa.gateway_account_id
     JOIN website_payment_gateways gw ON gw.code = ga.gateway_code
     LEFT JOIN website_payment_gateway_accounts fga ON fga.id = pa.fallback_gateway_account_id
-    LEFT JOIN website_halls h ON h.id = pa.hostel_id
+    LEFT JOIN website_hostels h ON h.id = pa.hostel_id
   `;
 
   let res: any;
   if (hostelId) {
     res = await queryDb(
       `${selectQuery} WHERE pa.website_id = $1 AND pa.purpose IN ($2, 'all_fees') AND pa.hostel_id = $3 AND pa.is_active = TRUE ${portalFilter} ORDER BY CASE WHEN pa.purpose = $2 THEN 1 ELSE 2 END LIMIT 1`,
-      [websiteId, purpose, hostelId]
+      [websiteId, normalizedPurpose, hostelId]
     );
   }
 
   if (!res || res.rows.length === 0) {
     res = await queryDb(
       `${selectQuery} WHERE pa.website_id = $1 AND pa.purpose IN ($2, 'all_fees') AND pa.hostel_id IS NULL AND pa.is_active = TRUE ${portalFilter} ORDER BY CASE WHEN pa.purpose = $2 THEN 1 ELSE 2 END LIMIT 1`,
-      [websiteId, purpose]
+      [websiteId, normalizedPurpose]
     );
   }
 
@@ -799,6 +800,7 @@ export async function fetchAssignedGatewaysForPurpose(websiteId: string | number
     return [];
   }
 
+  const normalizedPurpose = purpose === 'residential_fees' ? 'hostel_fees' : purpose;
   const hostelId = typeof options === 'object' && options !== null ? options.hostelId : options;
   const isStudentPortal = typeof options === 'object' && options !== null ? Boolean(options.isStudentPortal) : false;
   const isPublicCheckout = typeof options === 'object' && options !== null ? (options.isPublicCheckout !== false) : true;
@@ -825,13 +827,13 @@ export async function fetchAssignedGatewaysForPurpose(websiteId: string | number
       COALESCE(pa.is_primary, FALSE) DESC,
       COALESCE(pa.priority, 0) ASC,
       pa.id ASC
-  `, [websiteId, purpose, hostelId ? Number(hostelId) : null]);
+  `, [websiteId, normalizedPurpose, hostelId ? Number(hostelId) : null]);
 
   const orderedAccountIds: number[] = [];
   const metaByAccountId = new Map<number, { is_primary: boolean; is_fallback: boolean }>();
 
   // If purpose-specific assignments exist, prefer them; otherwise include 'all_fees'
-  const specificRows = assignRes.rows.filter((r: any) => r.matched_purpose === purpose);
+  const specificRows = assignRes.rows.filter((r: any) => r.matched_purpose === normalizedPurpose);
   const effectiveRows = specificRows.length > 0 ? specificRows : assignRes.rows;
 
   for (const r of effectiveRows) {

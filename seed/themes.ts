@@ -781,6 +781,7 @@ export async function seedThemes(): Promise<{
         name: 'Royal Heritage',
         slug: 'royal-heritage',
         category: 'official',
+        audience_scope: 'all',
         description: 'Formal circular and exam notice email theme with navy header and gold accent rule.',
         primary_color: '#101B3F',
         accent_color: '#D97706',
@@ -791,9 +792,38 @@ export async function seedThemes(): Promise<{
         text_template: 'OFFICIAL NOTIFICATION - {{institution_name}}\n{{title}}\n\nDear {{recipient_name}},\n\n{{body}}\n\n{{footer}}',
       },
       {
+        name: 'Creator Workspace Update',
+        slug: 'creator-workspace-update',
+        category: 'newsletter',
+        audience_scope: 'creators',
+        description: 'Tailored email broadcast layout for SaaS workspace owners and institution creators.',
+        primary_color: '#1E293B',
+        accent_color: '#2563EB',
+        header_logo_position: 'left',
+        footer_text: 'Sent by Cricen Platform Team to workspace creators.',
+        is_default: false,
+        html_template: `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /></head><body style="margin:0;padding:20px;background-color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#0f172a;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;"><tr><td style="padding:20px 28px;background-color:{{primary_color}};color:#ffffff;"><strong style="font-size:16px;">{{institution_name}} &mdash; Creator Dispatch</strong></td></tr><tr><td style="padding:26px 28px;font-size:14px;line-height:1.65;color:#1e293b;"><h2 style="margin:0 0 12px 0;font-size:18px;color:#0f172a;">{{title}}</h2><p style="margin:0 0 12px 0;">Hello {{recipient_name}},</p><div>{{body}}</div>{{action_button}}</td></tr><tr><td style="padding:14px 28px;background-color:#f1f5f9;border-top:1px solid #e2e8f0;font-size:12px;color:#64748b;">{{footer}}</td></tr></table></body></html>`,
+        text_template: '[CREATOR DISPATCH - {{institution_name}}] {{title}}\n\nHello {{recipient_name}},\n\n{{body}}\n\n{{footer}}',
+      },
+      {
+        name: 'Subscriber Digest Bulletin',
+        slug: 'subscriber-digest-bulletin',
+        category: 'newsletter',
+        audience_scope: 'subscribers',
+        description: 'Clean multi-section newsletter template for SaaS subscribers and community followers.',
+        primary_color: '#101B3F',
+        accent_color: '#16B9F5',
+        header_logo_position: 'center',
+        footer_text: 'You are receiving this bulletin as a subscribed member.',
+        is_default: false,
+        html_template: `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /></head><body style="margin:0;padding:24px;background-color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#0f172a;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #cbd5e1;border-top:4px solid {{accent_color}};border-radius:8px;overflow:hidden;"><tr><td style="padding:22px 28px;background-color:{{primary_color}};color:#ffffff;text-align:center;"><strong style="font-size:17px;">{{institution_name}} Digest</strong></td></tr><tr><td style="padding:26px 28px;font-size:14px;line-height:1.65;color:#334155;"><h2 style="margin:0 0 12px 0;font-size:18px;color:#0f172a;">{{title}}</h2><p style="margin:0 0 12px 0;">Hi {{recipient_name}},</p><div>{{body}}</div>{{action_button}}</td></tr><tr><td style="padding:14px 28px;background-color:#f8fafc;border-top:1px solid #e2e8f0;font-size:11px;color:#64748b;text-align:center;">{{footer}}</td></tr></table></body></html>`,
+        text_template: '[SUBSCRIBER DIGEST - {{institution_name}}] {{title}}\n\n{{body}}\n\n{{footer}}',
+      },
+      {
         name: 'Compact Alert Slate',
         slug: 'compact-alert-slate',
         category: 'alert',
+        audience_scope: 'all',
         description: 'High-contrast compact notification card for instant OTPs, admission confirmations, and fee receipts.',
         primary_color: '#0F172A',
         accent_color: '#10B981',
@@ -808,14 +838,15 @@ export async function seedThemes(): Promise<{
     for (const et of commEmailSeeds) {
       await client.query(
         `INSERT INTO platform_email_themes (
-           name, slug, category, description, html_template, text_template,
+           name, slug, category, audience_scope, description, html_template, text_template,
            primary_color, accent_color, header_logo_position, footer_text, is_default, is_active
-         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, TRUE)
+         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, TRUE)
          ON CONFLICT (slug) DO NOTHING`,
         [
           et.name,
           et.slug,
           et.category,
+          (et as any).audience_scope || 'all',
           et.description,
           et.html_template,
           et.text_template,
@@ -833,6 +864,7 @@ export async function seedThemes(): Promise<{
         name: 'Institution Standard Header',
         slug: 'sms-institution-standard',
         category: 'general',
+        audience_scope: 'all',
         description: 'Prefixes outgoing SMS with your institution short header cleanly for clear caller trust.',
         template_text: '[{{prefix}}] {{message}}',
         max_length: 160,
@@ -843,6 +875,7 @@ export async function seedThemes(): Promise<{
         name: 'Urgent Exam & Notice Format',
         slug: 'sms-urgent-notice',
         category: 'academic',
+        audience_scope: 'all',
         description: 'Highlights urgent academic notices and exam schedules with a formal institution sign-off.',
         template_text: 'NOTICE ({{prefix}}): {{message}} - {{institution_name}}',
         max_length: 160,
@@ -853,6 +886,7 @@ export async function seedThemes(): Promise<{
         name: 'Direct Personal Greeting',
         slug: 'sms-personal-greeting',
         category: 'student',
+        audience_scope: 'all',
         description: 'Addresses students or guardians directly before delivering the core alert.',
         template_text: 'Dear {{recipient_name}}, {{message}} [{{prefix}}]',
         max_length: 160,
@@ -864,10 +898,10 @@ export async function seedThemes(): Promise<{
     for (const st of commSmsSeeds) {
       await client.query(
         `INSERT INTO platform_sms_themes (
-           name, slug, category, description, template_text, max_length, sender_header, is_default, is_active
-         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, TRUE)
+           name, slug, category, audience_scope, description, template_text, max_length, sender_header, is_default, is_active
+         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, TRUE)
          ON CONFLICT (slug) DO NOTHING`,
-        [st.name, st.slug, st.category, st.description, st.template_text, st.max_length, st.sender_header, st.is_default]
+        [st.name, st.slug, st.category, (st as any).audience_scope || 'all', st.description, st.template_text, st.max_length, st.sender_header, st.is_default]
       );
     }
 

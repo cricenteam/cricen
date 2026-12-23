@@ -67,7 +67,7 @@ export async function POST(request: any, context: any) {
             const tableMap: Record<string, { table: string; unpaid: string }> = {
                 education_fees: { table: 'website_education_fee_payments', unpaid: `('unpaid', 'partially_paid', 'failed')` },
                 exam_fees: { table: 'website_exam_fee_payments', unpaid: `('pending', 'unpaid', 'partially_paid', 'failed')` },
-                residential_fees: { table: 'website_hall_fee_payments', unpaid: `('unpaid', 'partially_paid', 'failed')` },
+                hostel_fees: { table: 'website_hostel_fee_payments', unpaid: `('unpaid', 'partially_paid', 'failed')` },
                 other_fees: { table: 'website_other_fee_payments', unpaid: `('unpaid', 'partially_paid', 'failed')` },
             };
             if (tableMap[purpose]) {

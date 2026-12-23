@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import pool, { queryDb } from '@/lib/database/db';
 import { verifyCourseAdminAccess } from '@/lib/middleware/course_auth';
 import { invalidateCoursesCache } from '@/lib/redis/redisClient';
+import { dispatchCommunicationByPurpose } from '@/lib/communications/purposeDispatcher';
 import { getWebsiteMonthlyUsageAndLimits } from '@/lib/database/usageLimiter';
 import {
   finalizeCourseEnrollmentSettlement,
@@ -473,6 +474,36 @@ export async function POST(request: any, context: any) {
 
       await client.query('COMMIT');
       await invalidateCoursesCache(websiteId);
+      if (Boolean(is_published) && course?.id) {
+        queryDb(
+          `SELECT s.id, COALESCE(i.name, i.data->>'name', s.registration_no) AS name,
+                  COALESCE(i.email, i.data->>'email') AS email,
+                  COALESCE(i.phone, i.number, i.data->>'phone') AS phone
+           FROM website_students s
+           LEFT JOIN website_student_info i ON i.student_id = s.id
+           WHERE s.website_id = $1
+           LIMIT 250`,
+          [websiteId]
+        )
+          .then((stuRes) =>
+            Promise.all(
+              (stuRes.rows || []).map((stu: any) =>
+                dispatchCommunicationByPurpose({
+                  websiteId: Number(websiteId),
+                  purpose: 'new_course_launch',
+                  recipientType: 'student',
+                  recipientId: Number(stu.id),
+                  recipientName: stu.name || 'Student',
+                  email: stu.email || null,
+                  phone: stu.phone || null,
+                  subject: `New Course Launched: ${course.title}`,
+                  message: `A new course "${course.title}" is now open for enrollment.`,
+                }).catch(() => {})
+              )
+            )
+          )
+          .catch(() => {});
+      }
       return NextResponse.json({ success: true, course }, { status: 201 });
     }
 

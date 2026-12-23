@@ -562,11 +562,11 @@ export const TENANT_API_DATA_SOURCES: ApiDataSourceSpec[] = [
     },
     {
         key: 'hostels',
-        label: 'Residential Hostels & Halls',
+        label: 'Campus Hostels',
         category: 'Infrastructure',
         endpoint: 'home/hostels',
         responseKey: 'hostels',
-        description: 'Student residence halls, capacity, fees, and rooms from hostels table.',
+        description: 'Campus hostels, seat capacities, fees, and rooms from website_hostels.',
         defaultTitleField: 'name',
         defaultSubtitleField: 'type',
         defaultDescriptionField: 'description',

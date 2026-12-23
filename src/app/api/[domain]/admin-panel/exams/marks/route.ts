@@ -4,7 +4,7 @@ import { verifyExamAccess } from 'src/lib/middleware/exam_auth';
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
 import { loadWebsiteGrades, computeGradeFromScale, computeOverallResultFromGrades } from 'src/lib/exams/examHelpers';
 import { invalidateExamsCache } from 'src/lib/redis/redisClient';
-import { notifyRecipientWithSmsFallback } from 'src/lib/notifications/dispatchChannel';
+import { dispatchCommunicationByPurpose } from 'src/lib/communications/purposeDispatcher';
 
 async function notifyPublishedExamResults(website: any, examId: number | string, examName: string) {
   const res = await queryDb(
@@ -21,22 +21,22 @@ async function notifyPublishedExamResults(website: any, examId: number | string,
   const instName = website.name || 'Institution Portal';
   for (const r of res.rows || []) {
     if (!r.phone && !r.email) continue;
-    await notifyRecipientWithSmsFallback({
-      websiteId: website.id,
-      websiteName: instName,
+    await dispatchCommunicationByPurpose({
+      websiteId: Number(website.id),
+      purpose: 'result',
+      recipientType: 'student',
+      recipientId: Number(r.student_id),
+      recipientName: r.student_name || 'Student',
       phone: r.phone || null,
       email: r.email || null,
-      recipientName: r.student_name || 'Student',
-      smsMessage: `${instName}: Result published for ${examName}. Grade: ${r.total_grade} (GPA ${Number(r.total_gpa || 0).toFixed(2)}, Status: ${String(r.result_status || '').toUpperCase()}). Check portal for marksheet.`,
-      emailSubject: `Exam Result Published: ${examName} - ${instName}`,
-      emailParagraphs: [
-        `The official result for ${examName} has been published.`,
-        `Marks: ${r.total_obtained_marks} / ${r.total_full_marks} • Grade: ${r.total_grade} • GPA: ${Number(r.total_gpa || 0).toFixed(2)} • Status: ${String(r.result_status || '').toUpperCase()}`,
-        'Log in to your Student Portal to download your certified marksheet.',
-      ],
-      recipientType: 'student',
-      recipientId: r.student_id,
-      purpose: 'exam_result',
+      subject: `Exam Result Published: ${examName} - ${instName}`,
+      message: `Official result published for ${examName}. Marks: ${r.total_obtained_marks} / ${r.total_full_marks}, Grade: ${r.total_grade}, GPA: ${Number(r.total_gpa || 0).toFixed(2)}, Status: ${String(r.result_status || '').toUpperCase()}.`,
+      variables: {
+        exam_name: examName,
+        grade: String(r.total_grade || ''),
+        gpa: Number(r.total_gpa || 0).toFixed(2),
+      },
+      manualTrigger: true,
     }).catch(() => {});
   }
 }

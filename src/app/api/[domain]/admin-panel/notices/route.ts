@@ -7,6 +7,7 @@ import { getCreatorSession } from 'src/lib/middleware/creator';
 import { uploadPdf, deletePdf, CLOUDINARY_FOLDERS } from 'src/lib/database/cloudinary';
 import { getWebsiteAcademicConfig, getEnabledAcademicDimensions } from 'src/lib/modules/academicConfig';
 import { fetchNoticesCache, invalidateNoticesCache } from 'src/lib/redis/redisClient';
+import { dispatchCommunicationByPurpose } from 'src/lib/communications/purposeDispatcher';
 
 function parseNullableId(val: any): number | null {
   if (val === undefined || val === null || val === '' || val === 'all' || val === 'none' || val === 'null') {
@@ -384,10 +385,46 @@ export async function POST(request: any, context: any) {
     );
 
     await invalidateNoticesCache(websiteId);
+    const createdNotice = insertResult.rows[0];
+    if (createdNotice?.is_active) {
+      queryDb(
+        `SELECT s.id, COALESCE(i.name, i.data->>'name', s.registration_no) AS name,
+                COALESCE(i.email, i.data->>'email') AS email,
+                COALESCE(i.phone, i.number, i.data->>'phone') AS phone
+         FROM website_students s
+         LEFT JOIN website_student_info i ON i.student_id = s.id
+         WHERE s.website_id = $1
+           AND ($2::bigint IS NULL OR s.department_id = $2)
+           AND ($3::bigint IS NULL OR s.class_id = $3)
+           AND ($4::bigint IS NULL OR s.section_id = $4)
+           AND ($5::bigint IS NULL OR s.session_id = $5)
+           AND ($6::bigint IS NULL OR s.semester_id = $6)
+         LIMIT 250`,
+        [websiteId, departmentId, classId, sectionId, sessionId, semesterId]
+      )
+        .then((stuRes) =>
+          Promise.all(
+            (stuRes.rows || []).map((stu: any) =>
+              dispatchCommunicationByPurpose({
+                websiteId: Number(websiteId),
+                purpose: 'notice',
+                recipientType: 'student',
+                recipientId: Number(stu.id),
+                recipientName: stu.name || 'Student',
+                email: stu.email || null,
+                phone: stu.phone || null,
+                subject: `Notice: ${createdNotice.title}`,
+                message: `${createdNotice.title}${createdNotice.description ? ` — ${String(createdNotice.description).slice(0, 220)}` : ''}`,
+              }).catch(() => {})
+            )
+          )
+        )
+        .catch(() => {});
+    }
     return NextResponse.json({
       success: true,
       message: 'Notice published successfully.',
-      notice: insertResult.rows[0],
+      notice: createdNotice,
     });
   } catch (error: any) {
     console.error('[Control Notices POST Error]:', error);

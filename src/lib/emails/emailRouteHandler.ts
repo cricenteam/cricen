@@ -41,11 +41,20 @@ export async function handleAudienceEmailGet(request: any, rawAudience: string |
     const { searchParams } = new URL(request.url);
     const forceRefresh = searchParams.get('refresh') === 'true';
 
-    const [{ recipients, source }, logs, campaigns, monthly] = await Promise.all([
+    const [{ recipients, source }, logs, campaigns, monthly, themesRes] = await Promise.all([
       fetchAudienceRecipients(audience, forceRefresh),
       fetchAudienceEmailLogs(audience, 100),
       getRecentCampaigns(audience),
       getAudienceMonthlyStats(audience),
+      import('src/lib/database/db').then((m) =>
+        m.queryDb(
+          `SELECT id, name, slug, audience_scope, category, primary_color, accent_color, is_default
+           FROM platform_email_themes
+           WHERE is_active = TRUE AND audience_scope IN ($1, 'all')
+           ORDER BY CASE WHEN audience_scope = $1 THEN 0 ELSE 1 END, is_default DESC, id ASC`,
+          [audience]
+        ).catch(() => ({ rows: [] }))
+      ),
     ]);
 
     const activeCount = recipients.filter((r) => r.is_active).length;
@@ -57,6 +66,7 @@ export async function handleAudienceEmailGet(request: any, rawAudience: string |
       recipients,
       logs,
       campaigns,
+      emailThemes: themesRes.rows || [],
       stats: {
         totalRecipients: recipients.length,
         activeRecipients: activeCount,
@@ -152,6 +162,7 @@ export async function handleAudienceEmailPost(request: any, rawAudience: string 
       purpose,
       ctaLabel,
       ctaUrl,
+      emailThemeId: body.emailThemeId ? Number(body.emailThemeId) : null,
       createdBy: senderName,
       ip,
     });

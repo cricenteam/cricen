@@ -101,7 +101,7 @@ export async function GET(request: any, context: any) {
              FROM website_exam_fee_payments
              WHERE website_id = $1 AND student_id = $2`, [website.id, studentId]).catch(() => ({ rows: [{ unpaid_fees: 0 }] })),
                 queryDb(`SELECT COUNT(CASE WHEN LOWER(payment_status) NOT IN ('paid', 'waived') THEN 1 END)::int AS unpaid_fees
-             FROM website_hall_fee_payments
+             FROM website_hostel_fee_payments
              WHERE website_id = $1 AND student_id = $2`, [website.id, studentId]).catch(() => ({ rows: [{ unpaid_fees: 0 }] })),
             ]);
             unpaidFeesCount =

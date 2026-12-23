@@ -58,10 +58,10 @@ export default function PayHomePage() {
             description: 'Lookup application tracking number and settle intake circular fees to proceed to media upload.'
         },
         {
-            title: 'Hall & Residential Fees',
-            path: '/pay/residential-fees',
-            badge: 'Hostel & Dormitory',
-            description: 'Monthly seat rent, dormitory utilities, dining charges, and hall development dues.'
+            title: 'Hostel Admission & Seat Fees',
+            path: '/pay/hostel-fees',
+            badge: 'Hostels',
+            description: 'Hostel admission booking fees and recurring monthly, quarterly, or yearly seat charges.'
         }
     ];
     const handleSearch = async (e?: any) => {
@@ -156,7 +156,7 @@ export default function PayHomePage() {
             ...(lookupResult.dues?.education || []),
             ...(lookupResult.dues?.exam || []),
             ...(lookupResult.dues?.admission || []),
-            ...(lookupResult.dues?.residential || [])
+            ...(lookupResult.dues?.hostels || [])
         ]
         : [];
     return (<div className="w-full min-h-screen bg-bg-subtle bg-surface text-fg py-10 sm:py-16 px-4 sm:px-6 lg:px-8 transition-colors overflow-hidden">
@@ -206,7 +206,7 @@ export default function PayHomePage() {
               <option value="education">{t("Education & Tuition")}</option>
               <option value="exam">{t("Examination Fees")}</option>
               <option value="admission">{t("Admission Application")}</option>
-              <option value="residential">{t("Hall & Residential")}</option>
+              <option value="hostels">{t("Hostel Fees")}</option>
             </select>
 
             <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} type="submit" disabled={searching} className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-light font-medium text-sm transition-all cursor-pointer disabled:opacity-50 shrink-0">

@@ -37,13 +37,18 @@ export async function POST(request: any, context: any) {
       return NextResponse.json({ success: false, error: 'payment_id is required.' }, { status: 400 });
     }
 
-    const cleanPaymentId = String(payment_id).replace(/^(exam|hall)-/, '');
+    const cleanPaymentId = String(payment_id).replace(/^(exam|hall|hostel)-/, '');
     const isExamFee = fee_type === 'Exam Fee' || String(payment_id).startsWith('exam-');
-    const isHallFee = fee_type === 'Residential Fee' || String(payment_id).startsWith('hall-');
+    const isHostelFee =
+      fee_type === 'Hostel Fee' ||
+      fee_type === 'Hostel Admission Fee' ||
+      fee_type === 'Residential Fee' ||
+      String(payment_id).startsWith('hostel-') ||
+      String(payment_id).startsWith('hall-');
 
-    const purpose = isHallFee ? 'residential_fees' : isExamFee ? 'exam_fees' : 'education_fees';
-    const tableName = isHallFee
-      ? 'website_hall_fee_payments'
+    const purpose = isHostelFee ? 'hostel_fees' : isExamFee ? 'exam_fees' : 'education_fees';
+    const tableName = isHostelFee
+      ? 'website_hostel_fee_payments'
       : isExamFee
         ? 'website_exam_fee_payments'
         : 'website_education_fee_payments';
@@ -88,7 +93,7 @@ export async function POST(request: any, context: any) {
       payerName: session.name || 'Student',
       payerEmail: session.email || '',
       payerPhone: session.number || '',
-      hostelId: isHallFee ? inv.hall_id || null : null,
+      hostelId: isHostelFee ? inv.hostel_id || null : null,
       preferredGateway: payment_method || null,
       gatewayAccountId: gateway_account_id ? Number(gateway_account_id) : null,
       isStudentPortal: true,

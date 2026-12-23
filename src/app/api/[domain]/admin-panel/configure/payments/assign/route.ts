@@ -18,7 +18,7 @@ export async function GET(request: any, context: any) {
              fga.account_name AS fallback_account_name, fga.gateway_code AS fallback_gateway_code,
              fga.environment AS fallback_environment
       FROM website_payment_purpose_assignments pa
-      LEFT JOIN website_halls h ON h.id = pa.hostel_id
+      LEFT JOIN website_hostels h ON h.id = pa.hostel_id
       LEFT JOIN website_payment_gateway_accounts ga ON ga.id = pa.gateway_account_id
       LEFT JOIN website_payment_gateway_accounts fga ON fga.id = pa.fallback_gateway_account_id
       WHERE pa.website_id = $1
@@ -26,7 +26,7 @@ export async function GET(request: any, context: any) {
     `, [auth.website.id]);
         const hostelsRes = await queryDb(`
       SELECT id, name, code, gender AS type, CASE WHEN is_active THEN 'active' ELSE 'inactive' END AS status, capacity, monthly_fee
-      FROM website_halls
+      FROM website_hostels
       WHERE website_id = $1
       ORDER BY name ASC
     `, [auth.website.id]);
@@ -92,7 +92,8 @@ async function handleAssignRoute(request: any, context: any) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
         const body = await request.json().catch(() => ({}));
-        const { purpose, hostel_id = null, title, description, gateway_account_id, fallback_gateway_account_id = null, is_active = true, is_primary = false, priority = 0, allow_student_portal = true, allow_public_checkout = true } = body;
+        const { purpose: rawPurpose, hostel_id = null, title, description, gateway_account_id, fallback_gateway_account_id = null, is_active = true, is_primary = false, priority = 0, allow_student_portal = true, allow_public_checkout = true } = body;
+        const purpose = rawPurpose === 'residential_fees' ? 'hostel_fees' : rawPurpose;
         if (!purpose) {
             return NextResponse.json({ success: false, error: 'Fee task/purpose is required.' }, { status: 400 });
         }
@@ -101,13 +102,13 @@ async function handleAssignRoute(request: any, context: any) {
         }
         let hostelName = null;
         let finalHostelId = null;
-        if (purpose === 'residential_fees' && hostel_id) {
+        if (purpose === 'hostel_fees' && hostel_id) {
             const hostelCheck = await queryDb(`
-        SELECT id, name FROM website_halls
+        SELECT id, name FROM website_hostels
         WHERE id = $1 AND website_id = $2
       `, [hostel_id, auth.website.id]);
             if (hostelCheck.rows.length === 0) {
-                return NextResponse.json({ success: false, error: 'Specified residential hall was not found.' }, { status: 404 });
+                return NextResponse.json({ success: false, error: 'Specified hostel was not found.' }, { status: 404 });
             }
             finalHostelId = hostelCheck.rows[0].id;
             hostelName = hostelCheck.rows[0].name;

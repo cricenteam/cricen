@@ -74,6 +74,7 @@ export default function DeveloperEmailThemesPage() {
 
   const [formState, setFormState] = useState({
     name: '',
+    audience_scope: 'all' as 'all' | 'creators' | 'subscribers' | 'developers' | 'leads' | 'institutions',
     category: 'academic',
     description: '',
     primary_color: '#2457E8',
@@ -118,6 +119,7 @@ export default function DeveloperEmailThemesPage() {
     setEditingId(null);
     setFormState({
       name: '',
+      audience_scope: 'all',
       category: 'academic',
       description: '',
       primary_color: '#2457E8',
@@ -137,6 +139,7 @@ export default function DeveloperEmailThemesPage() {
     setEditingId(Number(item.id));
     setFormState({
       name: String(item.name || ''),
+      audience_scope: (item.audience_scope || 'all') as 'all' | 'creators' | 'subscribers' | 'developers' | 'leads' | 'institutions',
       category: String(item.category || 'general'),
       description: String(item.description || ''),
       primary_color: String(item.primary_color || '#2457E8'),
@@ -355,6 +358,21 @@ export default function DeveloperEmailThemesPage() {
                 placeholder="e.g. Academic Clean"
                 className="w-full px-3 py-2 rounded-lg border border-border bg-surface text-fg text-xs focus:outline-none focus:border-primary"
               />
+            </div>
+            <div>
+              <label className="block text-[11px] font-medium text-fg-muted mb-1">Audience Target</label>
+              <select
+                value={formState.audience_scope}
+                onChange={(e) => setFormState((s) => ({ ...s, audience_scope: e.target.value as any }))}
+                className="w-full px-3 py-2 rounded-lg border border-border bg-surface text-fg text-xs focus:outline-none focus:border-primary"
+              >
+                <option value="all">All Audiences</option>
+                <option value="creators">Creators (Onboarding / Invoices / Alerts)</option>
+                <option value="subscribers">Newsletter Subscribers</option>
+                <option value="institutions">Institutions (Portals)</option>
+                <option value="developers">Developers</option>
+                <option value="leads">Leads</option>
+              </select>
             </div>
             <div>
               <label className="block text-[11px] font-medium text-fg-muted mb-1">Category</label>

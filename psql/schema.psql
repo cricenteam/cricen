@@ -1823,6 +1823,7 @@ CREATE TABLE IF NOT EXISTS platform_email_themes (
     id BIGSERIAL PRIMARY KEY,
     name VARCHAR(150) NOT NULL,
     slug VARCHAR(150) UNIQUE NOT NULL,
+    audience_scope VARCHAR(40) NOT NULL DEFAULT 'all' CHECK (audience_scope IN ('all', 'creators', 'subscribers', 'developers', 'leads', 'institutions')),
     category VARCHAR(80) NOT NULL DEFAULT 'general',
     description TEXT,
     html_template TEXT NOT NULL,
@@ -1839,6 +1840,7 @@ CREATE TABLE IF NOT EXISTS platform_email_themes (
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS idx_platform_email_themes_active ON platform_email_themes(is_active, is_default);
+CREATE INDEX IF NOT EXISTS idx_platform_email_themes_audience ON platform_email_themes(audience_scope, is_active);
 CREATE OR REPLACE TRIGGER update_platform_email_themes_updated_at
     BEFORE UPDATE ON platform_email_themes
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -1847,6 +1849,7 @@ CREATE TABLE IF NOT EXISTS platform_sms_themes (
     id BIGSERIAL PRIMARY KEY,
     name VARCHAR(150) NOT NULL,
     slug VARCHAR(150) UNIQUE NOT NULL,
+    audience_scope VARCHAR(40) NOT NULL DEFAULT 'all' CHECK (audience_scope IN ('all', 'creators', 'subscribers', 'developers', 'leads', 'institutions')),
     category VARCHAR(80) NOT NULL DEFAULT 'general',
     description TEXT,
     template_text TEXT NOT NULL,
@@ -1859,6 +1862,7 @@ CREATE TABLE IF NOT EXISTS platform_sms_themes (
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS idx_platform_sms_themes_active ON platform_sms_themes(is_active, is_default);
+CREATE INDEX IF NOT EXISTS idx_platform_sms_themes_audience ON platform_sms_themes(audience_scope, is_active);
 CREATE OR REPLACE TRIGGER update_platform_sms_themes_updated_at
     BEFORE UPDATE ON platform_sms_themes
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();

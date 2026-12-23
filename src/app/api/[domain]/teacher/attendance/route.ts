@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
 import { getTeacherSession } from 'src/lib/middleware/teacher';
+import { dispatchCommunicationByPurpose } from 'src/lib/communications/purposeDispatcher';
 
 const VALID_STATUS = new Set(['present', 'absent', 'late', 'leave', 'holiday']);
 
@@ -247,6 +248,44 @@ export async function POST(request: any, context: any) {
         ]
       );
       successCount++;
+    }
+
+    const attendedIds = Array.from(
+      new Set(records.map((r: any) => Number(r.student_id)).filter((id: number) => Number.isFinite(id) && id > 0))
+    );
+    if (attendedIds.length > 0) {
+      queryDb(
+        `SELECT s.id, COALESCE(i.name, i.data->>'name', s.registration_no) AS name,
+                COALESCE(i.email, i.data->>'email') AS email,
+                COALESCE(i.phone, i.number, i.data->>'phone') AS phone
+         FROM website_students s
+         LEFT JOIN website_student_info i ON i.student_id = s.id
+         WHERE s.website_id = $1 AND s.id = ANY($2::bigint[])`,
+        [website.id, attendedIds]
+      )
+        .then((stuRes) => {
+          const byId = new Map((stuRes.rows || []).map((row: any) => [Number(row.id), row]));
+          return Promise.all(
+            records.map((rec: any) => {
+              const stu = byId.get(Number(rec.student_id));
+              if (!stu) return Promise.resolve();
+              const stStatus = normalizeStatus(rec.status);
+              const purpose = stStatus === 'absent' ? 'absent_report' : 'attendance_report';
+              return dispatchCommunicationByPurpose({
+                websiteId: Number(website.id),
+                purpose,
+                recipientType: 'student',
+                recipientId: Number(stu.id),
+                recipientName: stu.name || 'Student',
+                email: stu.email || null,
+                phone: stu.phone || null,
+                subject: stStatus === 'absent' ? `Absence Alert (${date})` : `Attendance Report (${date})`,
+                message: `Class attendance on ${date}: ${formatStatusLabel(stStatus)}${rec.remark ? ` (${rec.remark})` : ''}.`,
+              }).catch(() => {});
+            })
+          );
+        })
+        .catch(() => {});
     }
 
     return NextResponse.json({

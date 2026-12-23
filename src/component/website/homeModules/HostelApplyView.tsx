@@ -12,12 +12,12 @@ export default function HostelApplyRedirectPage() {
 
   useEffect(() => {
     const hallId = searchParams.get('hostel_id') || searchParams.get('hall_id') || '';
-    const target = hallId ? `/student/residence?hall_id=${encodeURIComponent(hallId)}` : '/student/residence';
+    const target = hallId ? `/student/hostels?hostel_id=${encodeURIComponent(hallId)}` : '/student/hostels';
     router.replace(tenantUrl(target));
   }, [router, searchParams, tenantUrl]);
 
   return (
     <div className="min-h-[50vh] flex items-center justify-center text-xs text-fg-subtle">
-      {t("Redirecting to Student Residence Application Desk...")}</div>
+      {t("Redirecting to Student Hostel Application Desk...")}</div>
   );
 }

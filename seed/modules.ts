@@ -140,7 +140,7 @@ export function resolveControlMetadata(slug: string, panelType = 'admin'): Contr
       'teacher-materials': 'Upload lecture slides, reading PDFs, and reference resources',
       'teacher-notices': 'View institutional faculty circulars and administrative notices',
       'teacher-profile': 'Personal faculty credentials, subject assignments, and bio',
-      'teacher-residence': 'Hall provost management of rooms, seats, allocations, and hostel applications',
+      'teacher-hostels': 'Hostel provost management of rooms, vacant/pending/allocated seats, admissions, and recurring fees',
       'teacher-salary': 'View monthly salary statements, allowances, and pay slips',
       'teacher-schedule': 'Weekly timetable matrix, periods, and room assignments',
       'teacher-subjects': 'Curriculum syllabus and enrolled student lists for taught subjects',
@@ -159,7 +159,7 @@ export function resolveControlMetadata(slug: string, panelType = 'admin'): Contr
       'student-dashboard': "Student personal portal overview, today's schedule, and announcements",
       'student-assignments': 'View assigned tasks, submit coursework, and check teacher feedback',
       'student-attendance': 'Personal daily presence, absence logs, and attendance percentages',
-      'student-cards': 'Download term exam admit cards, seat roll, and hall instructions',
+      'student-cards': 'Download term exam admit cards, seat roll, and exam hall instructions',
       'student-certificates': 'Digital academic achievement certificates and diplomas',
       'student-classrooms': 'Access subject classrooms, lesson notes, links, and Zoom sessions',
       'student-clubs': 'Explore and join institutional science, sports, and cultural clubs',
@@ -176,7 +176,7 @@ export function resolveControlMetadata(slug: string, panelType = 'admin'): Contr
       'student-notices': 'View published student notices and exam announcements',
       'student-profile': 'Personal bio, guardian contact details, and enrollment info',
       'student-receipts': 'Print money receipts and payment transaction records',
-      'student-residence': 'Dormitory room allocation, hostel dues, and dining details',
+      'student-hostels': 'Hostel seat allocation status, admission payment clearance, and seat applications',
       'student-results': 'View GPA, CGPA, subject-wise marks, and term grade sheets',
       'student-routine': 'Personal weekly class schedule, room numbers, and teachers',
       'student-subjects': 'List of compulsory and elective/4th subjects with syllabus',
@@ -198,14 +198,14 @@ export function resolveControlMetadata(slug: string, panelType = 'admin'): Contr
       'officer-club': 'Club approvals, event coordination, and officer supervision',
       'officer-configure-payments': 'Manage institutional payment gateway credentials and routing',
       'officer-events': 'Campus event scheduling, guest permits, and coordination',
-      'officer-finance-counter': 'Collect manual counter payments across education, exam, admission, residence, and course fees',
+      'officer-finance-counter': 'Collect manual counter payments across education, exam, admission, hostel, and course fees',
       'officer-finance-withdraw': 'View merchant gateway balances and request balance withdrawals',
       'officer-finance-withdraw-transactions': 'Audit and manage balance withdrawal transactions',
       'officer-id-card': 'Officer and admin institutional identity card printing',
       'officer-library': 'Library shelves, book catalog, and circulation ledger',
       'officer-notices': 'Publish and manage campus notices and circulars',
       'officer-profile': 'Designation credentials, department, and officer preferences',
-      'officer-residential': 'Admin and officer residential quarter allocations',
+      'officer-hostels': 'Hostel seat allocations, room vacancy matrix, and student hostel operations',
       'officer-settings': 'Administrative officer workstation preferences',
     };
     const cleanName = slug.replace(/^officer-?/, '').trim() || 'Dashboard';
@@ -298,8 +298,8 @@ export function resolveControlMetadata(slug: string, panelType = 'admin'): Contr
   } else if (s.includes('library') || s.includes('book')) {
     category = 'Library & Circulation';
     icon = 'BiBookBookmark';
-  } else if (s.includes('residence') || s.includes('hostel') || s.includes('dormitory') || s.includes('hall')) {
-    category = 'Hostel & Dormitory';
+  } else if (s.includes('hostel') || s.includes('dormitory')) {
+    category = 'Hostel & Accommodation';
     icon = 'BiBuilding';
   } else if (s.includes('club')) {
     category = 'Clubs & Activities';
@@ -352,7 +352,7 @@ export function resolveControlMetadata(slug: string, panelType = 'admin'): Contr
     'exam-result-publish': 'Publish processed exam results and digital mark sheets to students',
     'classrooms': 'Digital subject classrooms with topics, external links, assignments, and Zoom sessions',
     'courses': 'Create public/internal courses, set seat limits, assign teachers, and configure payment gateways',
-    'finance-counter': 'Collect manual counter payments across education, exam, admission, residence, course, and other fees',
+    'finance-counter': 'Collect manual counter payments across education, exam, admission, hostel, course, and other fees',
     'finance-withdraw': 'View merchant gateway balances and submit institutional withdrawal requests',
     'finance-withdraw-transactions': 'Audit and settle balance withdrawal transactions',
     'sms-balance': 'Monitor monthly SMS quota usage, delivery logs, and recipient analytics',

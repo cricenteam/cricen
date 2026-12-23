@@ -272,12 +272,12 @@ export async function GET(request: any, context: any) {
                 h.name AS hostel_name, h.gender AS hostel_type, provost.name AS warden_name, COALESCE(h.contact_number, provost.phone, provost.number) AS warden_phone,
                 r.room_number, r.floor_number,
                 s.seat_number, s.seat_number AS seat_code
-         FROM website_hall_seat_allocations a
-         JOIN website_halls h ON h.id = a.hall_id
+         FROM website_hostel_allocations a
+         JOIN website_hostels h ON h.id = a.hostel_id
          LEFT JOIN website_teachers provost ON provost.id = h.provost_teacher_id AND provost.website_id = h.website_id
-         JOIN website_hall_rooms r ON r.id = a.room_id
-         JOIN website_hall_room_seats s ON s.id = a.seat_id
-         WHERE a.website_id = $1 AND a.student_id = $2 AND a.status = 'active'
+         JOIN website_hostel_rooms r ON r.id = a.room_id
+         JOIN website_hostel_seats s ON s.id = a.seat_id
+         WHERE a.website_id = $1 AND a.student_id = $2 AND a.status IN ('pending', 'allocated')
          LIMIT 1`, [website.id, studentId]);
             if (allocRes.rows.length > 0) {
                 const row = allocRes.rows[0];

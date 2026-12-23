@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 
 const PayLookupQuerySchema = z.object({
     identifier: z.string().trim().max(150).optional().default(''),
-    type: z.enum(['all', 'admission', 'admission_fees', 'education', 'education_fees', 'exam', 'exam_fees', 'residential', 'residential_fees']).optional().default('all'),
+    type: z.enum(['all', 'admission', 'admission_fees', 'education', 'education_fees', 'exam', 'exam_fees', 'hostel', 'hostels', 'hostel_fees']).optional().default('all'),
 });
 
 export async function GET(request: any, context: any) {
@@ -36,17 +36,17 @@ export async function GET(request: any, context: any) {
             return NextResponse.json({ success: false, error: 'Invalid query parameters.' }, { status: 400 });
         }
         const { identifier, type } = parsedQuery.data;
-        const [eduGateways, examGateways, admGateways, resGateways] = await Promise.all([
+        const [eduGateways, examGateways, admGateways, hostelGateways] = await Promise.all([
             fetchAssignedGatewaysForPurpose(website.id, 'education_fees'),
             fetchAssignedGatewaysForPurpose(website.id, 'exam_fees'),
             fetchAssignedGatewaysForPurpose(website.id, 'admission_fees'),
-            fetchAssignedGatewaysForPurpose(website.id, 'residential_fees')
+            fetchAssignedGatewaysForPurpose(website.id, 'hostel_fees')
         ]);
         const gatewaysByPurpose = {
             education_fees: eduGateways,
             exam_fees: examGateways,
             admission_fees: admGateways,
-            residential_fees: resGateways
+            hostel_fees: hostelGateways
         };
         let sanitizedGateways;
         if (type === 'admission' || type === 'admission_fees') {
@@ -58,13 +58,13 @@ export async function GET(request: any, context: any) {
         else if (type === 'exam' || type === 'exam_fees') {
             sanitizedGateways = examGateways;
         }
-        else if (type === 'residential' || type === 'residential_fees') {
-            sanitizedGateways = resGateways;
+        else if (type === 'hostel' || type === 'hostels' || type === 'hostel_fees') {
+            sanitizedGateways = hostelGateways;
         }
         else {
             const seenCodes = new Set();
             sanitizedGateways = [];
-            [...eduGateways, ...examGateways, ...admGateways, ...resGateways].forEach((gw: any) => {
+            [...eduGateways, ...examGateways, ...admGateways, ...hostelGateways].forEach((gw: any) => {
                 if (!seenCodes.has(gw.code)) {
                     seenCodes.add(gw.code);
                     sanitizedGateways.push(gw);
@@ -81,7 +81,7 @@ export async function GET(request: any, context: any) {
                     { name: 'Education Fees', path: '/pay/education-fees' },
                     { name: 'Examination Fees', path: '/pay/exam-fees' },
                     { name: 'Admission Fees', path: '/pay/admission-fees' },
-                    { name: 'Residential Fees', path: '/pay/residential-fees' }
+                    { name: 'Hostel Fees', path: '/pay/hostel-fees' }
                 ]
             });
         }
@@ -181,7 +181,7 @@ export async function GET(request: any, context: any) {
                 available_gateways: sanitizedGateways
             }, { status: 404 });
         }
-        const dues: any = { education: [], exam: [], admission: [], residential: [] };
+        const dues: any = { education: [], exam: [], admission: [], hostels: [] };
         if (student && (type === 'all' || type === 'education')) {
             const eduRes = await queryDb(`
         SELECT id, invoice_no, title, month_name, amount, fine_amount, paid_amount,
@@ -245,63 +245,32 @@ export async function GET(request: any, context: any) {
                 assigned_gateways: admGateways
             }));
         }
-        if (student && (type === 'all' || type === 'residential')) {
-            const resFeeRes = await queryDb(`
-        SELECT p.id, p.invoice_no, p.title, p.month_name, p.amount, p.fine_amount,
-               p.paid_amount, p.currency, p.due_date, p.payment_status,
-               h.name AS hall_name, r.room_number, s.seat_number,
-               (p.amount + p.fine_amount - p.paid_amount) AS net_due
-        FROM website_hall_fee_payments p
-        LEFT JOIN website_halls h ON h.id = p.hall_id
-        LEFT JOIN website_hall_rooms r ON r.id = p.room_id
-        LEFT JOIN website_hall_room_seats s ON s.id = p.seat_id
+        if (student && (type === 'all' || type === 'hostel' || type === 'hostels' || type === 'hostel_fees')) {
+            const hostelFeeRes = await queryDb(`
+        SELECT p.id, p.invoice_no, p.title, p.month_name, p.fee_category, p.billing_cycle,
+               p.amount, p.fine_amount, p.paid_amount, p.currency, p.due_date, p.payment_status,
+               p.hostel_id, h.name AS hostel_name, r.room_number, s.seat_number,
+               GREATEST(p.amount + p.fine_amount - p.paid_amount, 0) AS net_due
+        FROM website_hostel_fee_payments p
+        LEFT JOIN website_hostels h ON h.id = p.hostel_id
+        LEFT JOIN website_hostel_rooms r ON r.id = p.room_id
+        LEFT JOIN website_hostel_seats s ON s.id = p.seat_id
         WHERE p.website_id = $1 AND p.student_id = $2
-          AND p.payment_status IN ('unpaid', 'partially_paid')
-        ORDER BY p.id ASC
+          AND p.payment_status IN ('unpaid', 'partially_paid', 'failed')
+        ORDER BY CASE WHEN p.fee_category = 'admission_fee' THEN 0 ELSE 1 END, p.id ASC
       `, [website.id, student.id]);
-            let resDues = resFeeRes.rows.map((r: any) => ({
+            dues.hostels = hostelFeeRes.rows.map((r: any) => ({
                 ...r,
-                category: 'residential_fees',
-                category_label: 'Hall & Residential Fee',
+                category: 'hostel_fees',
+                category_label: r.fee_category === 'admission_fee' ? 'Hostel Seat Admission Fee' : 'Hostel Fee',
                 amount: parseFloat(r.amount),
                 fine_amount: parseFloat(r.fine_amount || 0),
                 paid_amount: parseFloat(r.paid_amount || 0),
                 net_due: parseFloat(r.net_due),
-                assigned_gateways: resGateways
+                assigned_gateways: hostelGateways
             }));
-            if (resDues.length === 0) {
-                const allocRes = await queryDb(`
-          SELECT a.id, a.fee_monthly, h.name AS hall_name, r.room_number, s.seat_number
-          FROM website_hall_seat_allocations a
-          JOIN website_halls h ON h.id = a.hall_id
-          JOIN website_hall_rooms r ON r.id = a.room_id
-          JOIN website_hall_room_seats s ON s.id = a.seat_id
-          WHERE a.website_id = $1 AND a.student_id = $2 AND a.status = 'active'
-          LIMIT 1
-        `, [website.id, student.id]);
-                if (allocRes.rows.length > 0) {
-                    const alloc = allocRes.rows[0];
-                    const rent = parseFloat(alloc.fee_monthly) || 0;
-                    if (rent > 0) {
-                        resDues.push({
-                            id: `alloc-${alloc.id}`,
-                            allocation_id: alloc.id,
-                            category: 'residential_fees',
-                            category_label: 'Hall Seat Monthly Rent',
-                            invoice_no: `INV-HALL-${student.registration_no || student.id}-${Date.now().toString().slice(-4)}`,
-                            title: `${alloc.hall_name} — Room ${alloc.room_number} (Seat ${alloc.seat_number})`,
-                            amount: rent,
-                            net_due: rent,
-                            currency: 'BDT',
-                            payment_status: 'unpaid',
-                            assigned_gateways: resGateways
-                        });
-                    }
-                }
-            }
-            dues.residential = resDues;
         }
-        const allItems = [...dues.education, ...dues.exam, ...dues.admission, ...dues.residential];
+        const allItems = [...dues.education, ...dues.exam, ...dues.admission, ...dues.hostels];
         const totalDue = allItems.reduce((acc: any, curr: any) => acc + (curr.net_due || 0), 0);
         return NextResponse.json({
             success: true,

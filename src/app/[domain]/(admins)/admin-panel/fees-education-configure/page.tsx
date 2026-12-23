@@ -54,6 +54,7 @@ export default function FeesEducationConfigurePage() {
   const [loading, setLoading] = useState<boolean>(true);
   const [saving, setSaving] = useState<boolean>(false);
   const [syncingAuto, setSyncingAuto] = useState<boolean>(false);
+  const [triggerConfig, setTriggerConfig] = useState<any>({ trigger_mode: 'manual', auto_notify_email: true, auto_notify_sms: true });
   const [feedback, setFeedback] = useState<any>(null);
 
   const [searchTerm, setSearchTerm] = useState<string>('');
@@ -133,6 +134,7 @@ export default function FeesEducationConfigurePage() {
         const feesJson = await feesRes.json();
         if (feesJson.success) {
           setFees(feesJson.data || []);
+          if (feesJson.triggerConfig) setTriggerConfig(feesJson.triggerConfig);
         }
       }
     } catch (err) {
@@ -317,6 +319,35 @@ export default function FeesEducationConfigurePage() {
     }
   };
 
+  const handleToggleTriggerMode = async () => {
+    const nextMode = triggerConfig?.trigger_mode === 'auto' ? 'manual' : 'auto';
+    setSyncingAuto(true);
+    try {
+      const res = await fetch(`/api/${domain}/admin-panel/fees/education`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'toggle_trigger_mode',
+          trigger_mode: nextMode,
+          auto_notify_email: triggerConfig?.auto_notify_email !== false,
+          auto_notify_sms: triggerConfig?.auto_notify_sms !== false,
+        }),
+      });
+      const json = await res.json();
+      if (res.ok && json.success) {
+        if (json.triggerConfig) setTriggerConfig(json.triggerConfig);
+        showFeedback('success', json.message || `Trigger switched to ${nextMode.toUpperCase()}.`);
+        loadData();
+      } else {
+        showFeedback('error', json.error || 'Failed to update trigger mode.');
+      }
+    } catch {
+      showFeedback('error', 'Network error toggling fee trigger mode.');
+    } finally {
+      setSyncingAuto(false);
+    }
+  };
+
   const handleRunAutoTrigger = async () => {
     setSyncingAuto(true);
     try {
@@ -447,6 +478,20 @@ export default function FeesEducationConfigurePage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={handleToggleTriggerMode}
+            disabled={syncingAuto}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50 ${
+              triggerConfig?.trigger_mode === 'auto'
+                ? 'border-primary/40 bg-primary/10 text-primary'
+                : 'border-border bg-surface-muted text-fg-muted'
+            }`}
+          >
+            <FiZap className="text-sm" />
+            <span>
+              {__t('Global Trigger')}: {String(triggerConfig?.trigger_mode || 'manual').toUpperCase()}
+            </span>
+          </button>
           <button
             onClick={handleRunAutoTrigger}
             disabled={syncingAuto}

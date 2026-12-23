@@ -13,6 +13,7 @@ const EmailThemeSchema = z.object({
   id: z.coerce.number().int().positive().optional(),
   name: z.string().trim().min(2, 'Theme name must be at least 2 characters').max(150),
   slug: z.string().trim().max(150).optional(),
+  audience_scope: z.enum(['all', 'creators', 'subscribers', 'developers', 'leads', 'institutions']).default('all'),
   category: z.string().trim().min(2).max(80).default('general'),
   description: z.string().trim().max(1000).optional().nullable(),
   html_template: z.string().trim().min(20, 'HTML template must not be empty'),
@@ -44,6 +45,7 @@ export async function GET(request: any) {
     const { searchParams } = new URL(request.url);
     const search = (searchParams.get('search') || '').trim();
     const category = (searchParams.get('category') || '').trim();
+    const audienceScope = (searchParams.get('audience_scope') || '').trim();
 
     const where: string[] = [];
     const params: any[] = [];
@@ -55,9 +57,13 @@ export async function GET(request: any) {
       params.push(category);
       where.push(`LOWER(category) = LOWER($${params.length})`);
     }
+    if (audienceScope && audienceScope !== 'all_filter') {
+      params.push(audienceScope);
+      where.push(`audience_scope = $${params.length}`);
+    }
 
     const sql = `
-      SELECT id, name, slug, category, description, html_template, text_template,
+      SELECT id, name, slug, audience_scope, category, description, html_template, text_template,
              primary_color, accent_color, header_logo_position, footer_text, thumbnail_url,
              is_default, is_active, created_by_developer_id, created_at, updated_at
       FROM platform_email_themes
@@ -102,14 +108,15 @@ export async function POST(request: any) {
     const devId = auth.developer?.id ? Number(auth.developer.id) : null;
     const inserted = await queryDb(
       `INSERT INTO platform_email_themes (
-         name, slug, category, description, html_template, text_template,
+         name, slug, audience_scope, category, description, html_template, text_template,
          primary_color, accent_color, header_logo_position, footer_text,
          is_default, is_active, created_by_developer_id, created_at, updated_at
-       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
        RETURNING *`,
       [
         d.name,
         finalSlug,
+        d.audience_scope,
         d.category,
         d.description || null,
         d.html_template,
@@ -189,21 +196,23 @@ export async function PUT(request: any) {
     const updated = await queryDb(
       `UPDATE platform_email_themes
        SET name = $1,
-           category = $2,
-           description = $3,
-           html_template = $4,
-           text_template = $5,
-           primary_color = $6,
-           accent_color = $7,
-           header_logo_position = $8,
-           footer_text = $9,
-           is_default = $10,
-           is_active = $11,
+           audience_scope = $2,
+           category = $3,
+           description = $4,
+           html_template = $5,
+           text_template = $6,
+           primary_color = $7,
+           accent_color = $8,
+           header_logo_position = $9,
+           footer_text = $10,
+           is_default = $11,
+           is_active = $12,
            updated_at = CURRENT_TIMESTAMP
-       WHERE id = $12
+       WHERE id = $13
        RETURNING *`,
       [
         d.name,
+        d.audience_scope,
         d.category,
         d.description || null,
         d.html_template,

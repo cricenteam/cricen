@@ -40,7 +40,7 @@ const MODULE_LOADERS: Record<string, React.ComponentType<any>> = {
     'pay/admission-fees/[id]': dynamic(() => import('src/component/website/homeModules/PayAdmissionFeeDetailView')),
     'pay/education-fees': dynamic(() => import('src/component/website/homeModules/PayEducationFeesView')),
     'pay/exam-fees': dynamic(() => import('src/component/website/homeModules/PayExamFeesView')),
-    'pay/residential-fees': dynamic(() => import('src/component/website/homeModules/PayResidentialFeesView')),
+    'pay/hostel-fees': dynamic(() => import('src/component/website/homeModules/PayHostelFeesView')),
     'results': dynamic(() => import('src/component/website/homeModules/ResultsHubView')),
     'results/academic': dynamic(() => import('src/component/website/homeModules/ResultsAcademicView')),
     'results/admission': dynamic(() => import('src/component/website/homeModules/ResultsAdmissionView')),
@@ -76,7 +76,7 @@ export const CAMPUS_MODULE_OPTIONS = [
     { label: 'Admission Fee Checkout (/pay/admission-fees/[id])', value: 'pay/admission-fees/[id]' },
     { label: 'Pay Education / Tuition Fees (/pay/education-fees)', value: 'pay/education-fees' },
     { label: 'Pay Examination Fees (/pay/exam-fees)', value: 'pay/exam-fees' },
-    { label: 'Pay Residential / Hostel Fees (/pay/residential-fees)', value: 'pay/residential-fees' },
+    { label: 'Pay Hostel Fees (/pay/hostel-fees)', value: 'pay/hostel-fees' },
     { label: 'Results Portal Hub (/results)', value: 'results' },
     { label: 'Academic Exam Results Lookup (/results/academic)', value: 'results/academic' },
     { label: 'Admission Test Results Lookup (/results/admission)', value: 'results/admission' },
@@ -211,7 +211,7 @@ function ModuleThemePreviewFallback({
             { title: 'Education & Tuition Fees', desc: 'Monthly tuition, lab dues, and semester charges', href: '/pay/education-fees', badge: 'Monthly' },
             { title: 'Admission Fee Checkout', desc: 'Admission circular & enrollment confirmation fee', href: '/pay/admission-fees', badge: 'Admissions' },
             { title: 'Examination Fees', desc: 'Regular & improvement exam form fill-up fee', href: '/pay/exam-fees', badge: 'Exams' },
-            { title: 'Residential Hostel Fees', desc: 'Hall seat allocation and dining dues', href: '/pay/residential-fees', badge: 'Hostels' },
+            { title: 'Hostel Fees', desc: 'Hostel admission and seat recurring dues', href: '/pay/hostel-fees', badge: 'Hostels' },
         ];
         return (
             <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">

@@ -67,8 +67,8 @@ export async function GET(request: any, context: any) {
                  ORDER BY p.id DESC`, [student.id, website.id]).catch(() => ({ rows: [] })),
                 queryDb(`SELECT p.id,
                     p.invoice_no AS receipt_no,
-                    COALESCE(p.title, 'Residential Hall Fee') AS title,
-                    'residential_fees' AS fee_type,
+                    COALESCE(p.title, 'Hostel Fee') AS title,
+                    'hostel_fees' AS fee_type,
                     p.month_name AS fee_month,
                     p.amount AS total_amount,
                     p.paid_amount,
@@ -78,7 +78,7 @@ export async function GET(request: any, context: any) {
                     p.transaction_id,
                     COALESCE(p.paid_date, p.created_at) AS payment_date,
                     p.created_at
-                 FROM website_hall_fee_payments p
+                 FROM website_hostel_fee_payments p
                  WHERE p.student_id = $1 AND p.website_id = $2 AND (LOWER(p.payment_status) = 'paid' OR p.paid_amount > 0)
                  ORDER BY p.id DESC`, [student.id, website.id]).catch(() => ({ rows: [] })),
             ]);

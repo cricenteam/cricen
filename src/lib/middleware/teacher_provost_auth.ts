@@ -2,7 +2,7 @@ import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from './websiteResolver';
 import { getTeacherSession } from './teacher';
 
-export function normalizeResidenceGender(val: any): string | null {
+export function normalizeHostelGender(val: any): string | null {
   const s = String(val || '').toLowerCase().trim();
   if (!s) return null;
   if (['m', 'male', 'boy', 'boys'].includes(s)) return 'male';
@@ -14,7 +14,7 @@ export function normalizeResidenceGender(val: any): string | null {
 export async function verifyTeacherProvostAccess(
   request: any,
   context?: any,
-  requiredHallId: number | string | null = null,
+  requiredHostelId: number | string | null = null,
   allowNonProvostRead: boolean = false
 ): Promise<any> {
   const website = await resolveWebsiteFromRequest(request, context);
@@ -61,44 +61,52 @@ export async function verifyTeacherProvostAccess(
     return { error: 'Forbidden: Your teacher account is currently inactive.', status: 403, code: 'TEACHER_INACTIVE' };
   }
 
-  const hallsRes = await queryDb(
+  const hostelsRes = await queryDb(
     `SELECT h.*,
             COUNT(DISTINCT r.id)::int AS room_count,
             COUNT(DISTINCT s.id)::int AS total_seats,
-            COUNT(DISTINCT CASE WHEN s.status = 'allocated' THEN s.id END)::int AS occupied_seats,
-            COUNT(DISTINCT CASE WHEN s.status = 'available' AND s.is_active = TRUE THEN s.id END)::int AS available_seats,
+            COUNT(DISTINCT CASE WHEN s.status = 'allocated' THEN s.id END)::int AS allocated_seats,
+            COUNT(DISTINCT CASE WHEN s.status = 'pending' THEN s.id END)::int AS pending_seats,
+            COUNT(DISTINCT CASE WHEN s.status = 'vacant' AND s.is_active = TRUE THEN s.id END)::int AS vacant_seats,
             COUNT(DISTINCT CASE WHEN s.status = 'maintenance' THEN s.id END)::int AS maintenance_seats
-     FROM website_halls h
-     LEFT JOIN website_hall_rooms r ON r.hall_id = h.id AND r.website_id = h.website_id
-     LEFT JOIN website_hall_room_seats s ON s.hall_id = h.id AND s.website_id = h.website_id
+     FROM website_hostels h
+     LEFT JOIN website_hostel_rooms r ON r.hostel_id = h.id AND r.website_id = h.website_id
+     LEFT JOIN website_hostel_seats s ON s.hostel_id = h.id AND s.website_id = h.website_id
      WHERE h.website_id = $1 AND h.provost_teacher_id = $2
      GROUP BY h.id
      ORDER BY h.name ASC`,
     [website.id, teacher.id]
   );
 
-  const halls = hallsRes.rows || [];
-  const provostHallIds = halls.map((h: any) => Number(h.id));
+  const hostels = hostelsRes.rows || [];
+  const provostHostelIds = hostels.map((h: any) => Number(h.id));
 
-  if (provostHallIds.length === 0) {
+  if (provostHostelIds.length === 0) {
     if (allowNonProvostRead) {
-      return { website, teacher, halls: [], provostHallIds: [], isProvost: false, allowed: true };
+      return {
+        website,
+        teacher,
+        hostels: [],
+        provostHostelIds: [],
+        isProvost: false,
+        allowed: true,
+      };
     }
     return {
-      error: 'Forbidden: You are not assigned as Provost of any residence hall.',
+      error: 'Forbidden: You are not assigned as Provost of any hostel.',
       status: 403,
-      code: 'NOT_HALL_PROVOST',
+      code: 'NOT_HOSTEL_PROVOST',
       isProvost: false,
     };
   }
 
-  if (requiredHallId !== null && requiredHallId !== undefined && requiredHallId !== '') {
-    const parsedHallId = Number(requiredHallId);
-    if (!Number.isFinite(parsedHallId) || !provostHallIds.includes(parsedHallId)) {
+  if (requiredHostelId !== null && requiredHostelId !== undefined && requiredHostelId !== '') {
+    const parsedHostelId = Number(requiredHostelId);
+    if (!Number.isFinite(parsedHostelId) || !provostHostelIds.includes(parsedHostelId)) {
       return {
-        error: 'Forbidden: You can only manage residence halls where you are assigned as Provost.',
+        error: 'Forbidden: You can only manage hostels where you are assigned as Provost.',
         status: 403,
-        code: 'HALL_ACCESS_DENIED',
+        code: 'HOSTEL_ACCESS_DENIED',
       };
     }
   }
@@ -106,8 +114,8 @@ export async function verifyTeacherProvostAccess(
   return {
     website,
     teacher,
-    halls,
-    provostHallIds,
+    hostels,
+    provostHostelIds,
     isProvost: true,
     allowed: true,
   };

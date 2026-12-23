@@ -9,7 +9,7 @@ import { checkRateLimit } from '@/lib/redis/redisClient';
 export const dynamic = 'force-dynamic';
 
 const StudentCreatePaymentSchema = z.object({
-  purpose: z.enum(['education_fees', 'exam_fees', 'admission_fees', 'residential_fees', 'other_fees', 'course_fees']).default('education_fees'),
+  purpose: z.enum(['education_fees', 'exam_fees', 'admission_fees', 'hostel_fees', 'other_fees', 'course_fees']).default('education_fees'),
   invoiceRef: z.string().trim().min(1).max(160).nullable().optional(),
   payerName: z.string().trim().max(150).optional().default(''),
   payerEmail: z.string().trim().max(180).optional().default(''),
@@ -131,40 +131,24 @@ async function resolveAuthoritativeDueAmount(
     return { found: true, amount: totalDue, currency: res.rows[0]?.currency || 'BDT' };
   }
 
-  if (purpose === 'residential_fees') {
+  if (purpose === 'hostel_fees') {
     if (refs.length === 0) {
-      return { found: false, amount: 0, currency: 'BDT', error: 'Residential fee invoice reference is required.' };
+      return { found: false, amount: 0, currency: 'BDT', error: 'Hostel fee invoice reference is required.' };
     }
     const res = await pool.query(
       `SELECT COALESCE(SUM(GREATEST(0, COALESCE(amount, 0) + COALESCE(fine_amount, 0) - COALESCE(paid_amount, 0))), 0) AS total_due,
               MAX(currency) AS currency
-       FROM website_hall_fee_payments
+       FROM website_hostel_fee_payments
        WHERE website_id = $1
          AND ($2::bigint IS NULL OR student_id = $2)
          AND (invoice_no = ANY($3::text[]) OR id::text = ANY($3::text[]))
          AND payment_status IN ('unpaid', 'partially_paid', 'failed')`,
       [websiteId, studentId, refs]
     );
-    let totalDue = Number(res.rows[0]?.total_due || 0);
-    let currency = res.rows[0]?.currency || 'BDT';
+    const totalDue = Number(res.rows[0]?.total_due || 0);
+    const currency = res.rows[0]?.currency || 'BDT';
     if (totalDue <= 0) {
-      const allocIds = refs
-        .filter((r) => r.startsWith('alloc-'))
-        .map((r) => Number(r.replace('alloc-', '')))
-        .filter((n) => Number.isFinite(n) && n > 0);
-      if (allocIds.length > 0) {
-        const allocRes = await pool.query(
-          `SELECT COALESCE(SUM(COALESCE(fee_monthly, 0)), 0) AS total_due, MAX(currency) AS currency
-           FROM website_hall_seat_allocations
-           WHERE website_id = $1 AND id = ANY($2::bigint[]) AND status = 'active'`,
-          [websiteId, allocIds]
-        );
-        totalDue = Number(allocRes.rows[0]?.total_due || 0);
-        currency = allocRes.rows[0]?.currency || currency;
-      }
-    }
-    if (totalDue <= 0) {
-      return { found: false, amount: 0, currency, error: 'No unpaid residential fee due found.' };
+      return { found: false, amount: 0, currency, error: 'No unpaid hostel fee due found.' };
     }
     return { found: true, amount: totalDue, currency };
   }

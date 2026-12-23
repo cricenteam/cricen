@@ -18,6 +18,7 @@ import {
   finalizeCourseEnrollmentSettlement,
   dispatchCourseSettlementNotifications,
 } from '@/lib/courses/settlement';
+import { confirmPendingAllocationInTx } from '@/lib/hostels/hostelEngine';
 
 const CANCEL_HMAC_SECRET =
   process.env.GATEWAY_CANCEL_SECRET ||
@@ -79,6 +80,7 @@ export async function resolveTenantGatewayForTask(
   }
 ): Promise<any> {
   const db = client || pool;
+  const normalizedPurpose = purpose === 'residential_fees' ? 'hostel_fees' : purpose;
 
   const visibilityClause = isStudentPortal
     ? 'AND pa.allow_student_portal = TRUE'
@@ -117,7 +119,7 @@ export async function resolveTenantGatewayForTask(
            )
          )
        LIMIT 1`,
-      [websiteId, reqAccId, purpose, hostelId, purpose, Boolean(allowUnassignedDefault)]
+      [websiteId, reqAccId, normalizedPurpose, hostelId, normalizedPurpose, Boolean(allowUnassignedDefault)]
     );
     if (explicitRes.rows.length > 0) {
       const row = explicitRes.rows[0];
@@ -160,7 +162,7 @@ export async function resolveTenantGatewayForTask(
        COALESCE(pa.priority, 0) ASC,
        pa.id ASC
      LIMIT 1`,
-    [websiteId, purpose, hostelId, preferredGateway || null]
+    [websiteId, normalizedPurpose, hostelId, preferredGateway || null]
   );
 
   if (routeRes.rows.length > 0) {
@@ -771,21 +773,21 @@ async function settleDomainFeeLedgers(client: any, txRow: any, settledTxnId: str
     ).catch(() => {});
   }
 
-  if (txRow.purpose === 'residential_fees' && refs.length > 0) {
+  if ((txRow.purpose === 'hostel_fees' || txRow.purpose === 'residential_fees') && refs.length > 0) {
     const dueCheck = await client.query(
       `SELECT COALESCE(SUM(GREATEST(0, COALESCE(amount, 0) + COALESCE(fine_amount, 0) - COALESCE(paid_amount, 0))), 0) AS total_due
-       FROM website_hall_fee_payments
+       FROM website_hostel_fee_payments
        WHERE website_id = $1 AND (invoice_no = ANY($2::text[]) OR id::text = ANY($2::text[]))
          AND payment_status IN ('unpaid', 'partially_paid', 'failed')`,
       [txRow.website_id, refs]
     );
     const totalDue = Number(dueCheck.rows[0]?.total_due || 0);
     if (totalDue > 0 && settledAmount + 0.01 < totalDue) {
-      throw new Error(`Settled amount (${settledAmount}) is below residential fee due (${totalDue}).`);
+      throw new Error(`Settled amount (${settledAmount}) is below hostel fee due (${totalDue}).`);
     }
 
-    const hallUpd = await client.query(
-      `UPDATE website_hall_fee_payments
+    const hostelUpd = await client.query(
+      `UPDATE website_hostel_fee_payments
        SET payment_status = 'paid',
            paid_amount = COALESCE(amount, 0) + COALESCE(fine_amount, 0),
            payment_method = $1,
@@ -795,28 +797,43 @@ async function settleDomainFeeLedgers(client: any, txRow: any, settledTxnId: str
            transaction_id = $3,
            paid_date = NOW(),
            updated_at = NOW()
-       WHERE website_id = $4 AND (invoice_no = ANY($5::text[]) OR id::text = ANY($5::text[]))`,
+       WHERE website_id = $4 AND (invoice_no = ANY($5::text[]) OR id::text = ANY($5::text[]))
+       RETURNING id, allocation_id, fee_category`,
       [txRow.gateway_code, txRow.gateway_account_id, settledTxnId, txRow.website_id, refs]
-    ).catch(() => ({ rowCount: 0 }));
+    );
 
-    if ((hallUpd?.rowCount || 0) === 0) {
+    for (const settledRow of hostelUpd.rows || []) {
+      if (settledRow.allocation_id && settledRow.fee_category === 'admission_fee') {
+        await confirmPendingAllocationInTx(client, {
+          websiteId: Number(txRow.website_id),
+          allocationId: Number(settledRow.allocation_id),
+        });
+      }
+    }
+
+    if ((hostelUpd?.rowCount || 0) === 0) {
       for (const r of refs) {
         if (r.startsWith('alloc-')) {
           const allocId = Number(r.replace('alloc-', ''));
           if (Number.isFinite(allocId) && allocId > 0) {
             await client.query(
-              `INSERT INTO website_hall_fee_payments (
-                 website_id, allocation_id, student_id, hall_id, room_id, seat_id,
-                 invoice_no, title, amount, fine_amount, paid_amount, currency,
+              `INSERT INTO website_hostel_fee_payments (
+                 website_id, allocation_id, student_id, hostel_id, room_id, seat_id,
+                 fee_category, invoice_no, title, amount, fine_amount, paid_amount, currency,
                  payment_status, payment_method, collection_channel, gateway_account_id, gateway_code, transaction_id, paid_date
                )
-               SELECT website_id, id, student_id, hall_id, room_id, seat_id,
+               SELECT website_id, id, student_id, hostel_id, room_id, seat_id,
+                      CASE WHEN status = 'pending' THEN 'admission_fee' ELSE 'recurring' END,
                       $2, 'Hostel Seat Fee', COALESCE(fee_monthly, 0), 0, COALESCE(fee_monthly, 0), COALESCE(currency, 'BDT'),
                       'paid', $3, 'online_gateway', $4, $3, $5, NOW()
-               FROM website_hall_seat_allocations
+               FROM website_hostel_allocations
                WHERE id = $1 AND website_id = $6`,
               [allocId, r, txRow.gateway_code, txRow.gateway_account_id, settledTxnId, txRow.website_id]
             ).catch(() => {});
+            await confirmPendingAllocationInTx(client, {
+              websiteId: Number(txRow.website_id),
+              allocationId: allocId,
+            });
           }
         }
       }

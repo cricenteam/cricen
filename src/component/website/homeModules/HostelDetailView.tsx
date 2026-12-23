@@ -56,7 +56,7 @@ export default function HostelDetailPage() {
                 )}
               </div>
               <Link
-                href={tenantUrl(`/student/residence?hall_id=${hall.id}`)}
+                href={tenantUrl(`/student/hostels?hostel_id=${hall.id}`)}
                 className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-light text-xs font-semibold"
               >
                 {t("Apply via Student Portal")}{" →"}</Link>

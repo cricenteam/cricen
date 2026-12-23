@@ -18,7 +18,7 @@ export const WEBSITE_PATH_CATALOG: WebsitePathItem[] = [
     { label: 'Campus Overview', path: '/about/campus', category: 'About & Campus' },
     { label: 'Campus Facilities', path: '/facilities', category: 'About & Campus' },
     { label: 'Classrooms & Labs', path: '/facilities/classrooms', category: 'About & Campus' },
-    { label: 'Residential Hostels', path: '/facilities/hostels', category: 'About & Campus' },
+    { label: 'Campus Hostels', path: '/facilities/hostels', category: 'About & Campus' },
     { label: 'Apply for Hostel Seat', path: '/facilities/hostels/apply', category: 'About & Campus' },
 
     // Academics
@@ -52,7 +52,7 @@ export const WEBSITE_PATH_CATALOG: WebsitePathItem[] = [
     { label: 'Pay Education Fees', path: '/pay/education-fees', category: 'Finance' },
     { label: 'Pay Admission Fees', path: '/pay/admission-fees', category: 'Finance' },
     { label: 'Pay Exam Fees', path: '/pay/exam-fees', category: 'Finance' },
-    { label: 'Pay Residential Fees', path: '/pay/residential-fees', category: 'Finance' },
+    { label: 'Pay Hostel Fees', path: '/pay/hostel-fees', category: 'Finance' },
     { label: 'Fee Schedule & Dues', path: '/student-fees', category: 'Finance' },
 
     // Verification

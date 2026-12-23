@@ -1886,7 +1886,7 @@ export async function invalidateAdmissionResultsCache(websiteId?: number | strin
   await invalidateCache(`website:admission-results:${String(websiteId).trim()}:*`);
 }
 
-export async function fetchResidenceHallsCache<T = any>(
+export async function fetchHostelsCache<T = any>(
   websiteId: number | string,
   queryKey: string,
   fetcher: () => Promise<T>,
@@ -1894,10 +1894,10 @@ export async function fetchResidenceHallsCache<T = any>(
 ): Promise<T> {
   const cleanId = String(websiteId || '').trim();
   if (!cleanId) return fetcher();
-  return fetchWithCache(`website:residence-halls:${cleanId}:${normalizeCacheSubKey(queryKey)}`, fetcher, ttlSeconds);
+  return fetchWithCache(`website:hostels:${cleanId}:${normalizeCacheSubKey(queryKey)}`, fetcher, ttlSeconds);
 }
 
-export async function fetchResidenceRoomsCache<T = any>(
+export async function fetchHostelRoomsCache<T = any>(
   websiteId: number | string,
   queryKey: string,
   fetcher: () => Promise<T>,
@@ -1905,43 +1905,10 @@ export async function fetchResidenceRoomsCache<T = any>(
 ): Promise<T> {
   const cleanId = String(websiteId || '').trim();
   if (!cleanId) return fetcher();
-  return fetchWithCache(`website:residence-rooms:${cleanId}:${normalizeCacheSubKey(queryKey)}`, fetcher, ttlSeconds);
+  return fetchWithCache(`website:hostel-rooms:${cleanId}:${normalizeCacheSubKey(queryKey)}`, fetcher, ttlSeconds);
 }
 
-export async function fetchResidenceSeatsCache<T = any>(
-  websiteId: number | string,
-  queryKey: string,
-  fetcher: () => Promise<T>,
-  ttlSeconds: number = 90
-): Promise<T> {
-  const cleanId = String(websiteId || '').trim();
-  if (!cleanId) return fetcher();
-  return fetchWithCache(`website:residence-seats:${cleanId}:${normalizeCacheSubKey(queryKey)}`, fetcher, ttlSeconds);
-}
-
-export async function fetchResidenceAllocationsCache<T = any>(
-  websiteId: number | string,
-  queryKey: string,
-  fetcher: () => Promise<T>,
-  ttlSeconds: number = 90
-): Promise<T> {
-  const cleanId = String(websiteId || '').trim();
-  if (!cleanId) return fetcher();
-  return fetchWithCache(`website:residence-allocations:${cleanId}:${normalizeCacheSubKey(queryKey)}`, fetcher, ttlSeconds);
-}
-
-export async function fetchResidenceApplicationsCache<T = any>(
-  websiteId: number | string,
-  queryKey: string,
-  fetcher: () => Promise<T>,
-  ttlSeconds: number = 90
-): Promise<T> {
-  const cleanId = String(websiteId || '').trim();
-  if (!cleanId) return fetcher();
-  return fetchWithCache(`website:residence-applications:${cleanId}:${normalizeCacheSubKey(queryKey)}`, fetcher, ttlSeconds);
-}
-
-export async function fetchResidenceReportsCache<T = any>(
+export async function fetchHostelReportsCache<T = any>(
   websiteId: number | string,
   queryKey: string,
   fetcher: () => Promise<T>,
@@ -1949,28 +1916,15 @@ export async function fetchResidenceReportsCache<T = any>(
 ): Promise<T> {
   const cleanId = String(websiteId || '').trim();
   if (!cleanId) return fetcher();
-  return fetchWithCache(`website:residence-reports:${cleanId}:${normalizeCacheSubKey(queryKey)}`, fetcher, ttlSeconds);
+  return fetchWithCache(`website:hostel-reports:${cleanId}:${normalizeCacheSubKey(queryKey)}`, fetcher, ttlSeconds);
 }
 
-export async function fetchResidenceFeesCache<T = any>(
-  _websiteId: number | string,
-  _queryKey: string,
-  fetcher: () => Promise<T>,
-  _ttlSeconds: number = 90
-): Promise<T> {
-  // Fee/payment records are excluded from Redis caching.
-  return fetcher();
-}
-
-export async function invalidateResidenceCache(websiteId?: number | string): Promise<void> {
+export async function invalidateHostelsCache(websiteId?: number | string): Promise<void> {
   const prefixes = [
-    'website:residence-halls',
-    'website:residence-rooms',
-    'website:residence-seats',
-    'website:residence-allocations',
-    'website:residence-applications',
-    'website:residence-reports',
-    'website:residence-fees',
+    'website:hostels',
+    'website:hostel-rooms',
+    'website:hostel-reports',
+    'website:public',
   ];
   if (!websiteId) {
     await Promise.all(prefixes.map((p) => invalidateCache(`${p}:*`)));

@@ -45,6 +45,7 @@ export default function DeveloperSmsThemesPage() {
 
   const [formState, setFormState] = useState({
     name: '',
+    audience_scope: 'all' as 'all' | 'creators' | 'subscribers' | 'developers' | 'leads' | 'institutions',
     category: 'general',
     description: '',
     sender_header: 'CAMPUS',
@@ -86,6 +87,7 @@ export default function DeveloperSmsThemesPage() {
     setEditingId(null);
     setFormState({
       name: '',
+      audience_scope: 'all',
       category: 'general',
       description: '',
       sender_header: 'CAMPUS',
@@ -102,6 +104,7 @@ export default function DeveloperSmsThemesPage() {
     setEditingId(Number(item.id));
     setFormState({
       name: String(item.name || ''),
+      audience_scope: (item.audience_scope || 'all') as 'all' | 'creators' | 'subscribers' | 'developers' | 'leads' | 'institutions',
       category: String(item.category || 'general'),
       description: String(item.description || ''),
       sender_header: String(item.sender_header || 'CAMPUS'),
@@ -307,6 +310,21 @@ export default function DeveloperSmsThemesPage() {
                 placeholder="e.g. Institution Standard"
                 className="w-full px-3 py-2 rounded-lg border border-border bg-surface text-fg text-xs"
               />
+            </div>
+            <div>
+              <label className="block text-[11px] font-medium text-fg-muted mb-1">Audience Target</label>
+              <select
+                value={formState.audience_scope}
+                onChange={(e) => setFormState((s) => ({ ...s, audience_scope: e.target.value as any }))}
+                className="w-full px-3 py-2 rounded-lg border border-border bg-surface text-fg text-xs"
+              >
+                <option value="all">All Audiences</option>
+                <option value="creators">Creators (Onboarding / Alerts)</option>
+                <option value="subscribers">Newsletter Subscribers</option>
+                <option value="institutions">Institutions (Portals)</option>
+                <option value="developers">Developers</option>
+                <option value="leads">Leads</option>
+              </select>
             </div>
             <div>
               <label className="block text-[11px] font-medium text-fg-muted mb-1">Category</label>

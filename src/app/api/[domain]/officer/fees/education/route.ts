@@ -174,7 +174,10 @@ export async function GET(request: any, context: any) {
     }
 
     queryText += ` ORDER BY f.id DESC`;
-    const res = await queryDb(queryText, params);
+    const [res, triggerRes] = await Promise.all([
+      queryDb(queryText, params),
+      queryDb(`SELECT * FROM website_fee_trigger_configs WHERE website_id = $1 AND fee_domain = 'education_fees' LIMIT 1`, [website.id]).catch(() => ({ rows: [] })),
+    ]);
 
     return NextResponse.json({
       success: true,
@@ -183,6 +186,14 @@ export async function GET(request: any, context: any) {
       academicConfig,
       enabledDimensions: getEnabledAcademicDimensions(academicConfig),
       autoSyncSummary,
+      triggerConfig: triggerRes.rows[0] || {
+        website_id: Number(website.id),
+        fee_domain: 'education_fees',
+        trigger_mode: 'manual',
+        auto_notify_email: true,
+        auto_notify_sms: true,
+        default_due_day: 10,
+      },
     });
   } catch (error: any) {
     console.error('Error fetching education fee configurations:', error);
@@ -201,6 +212,34 @@ export async function POST(request: any, context: any) {
     }
     const { website, actor } = auth;
     const body = await request.json().catch(() => ({}));
+
+    if (body.action === 'toggle_trigger_mode') {
+      const nextMode = body.trigger_mode === 'auto' ? 'auto' : 'manual';
+      const up = await queryDb(
+        `INSERT INTO website_fee_trigger_configs (
+           website_id, fee_domain, trigger_mode, auto_notify_email, auto_notify_sms, default_due_day
+         ) VALUES ($1, 'education_fees', $2, $3, $4, $5)
+         ON CONFLICT (website_id, fee_domain) DO UPDATE SET
+           trigger_mode = EXCLUDED.trigger_mode,
+           auto_notify_email = EXCLUDED.auto_notify_email,
+           auto_notify_sms = EXCLUDED.auto_notify_sms,
+           default_due_day = EXCLUDED.default_due_day,
+           updated_at = CURRENT_TIMESTAMP
+         RETURNING *`,
+        [
+          website.id,
+          nextMode,
+          body.auto_notify_email !== undefined ? Boolean(body.auto_notify_email) : true,
+          body.auto_notify_sms !== undefined ? Boolean(body.auto_notify_sms) : true,
+          Math.min(Math.max(parseInt(String(body.default_due_day || 10), 10) || 10, 1), 31),
+        ]
+      );
+      return NextResponse.json({
+        success: true,
+        message: `Education fee trigger mode set to ${nextMode.toUpperCase()}.`,
+        triggerConfig: up.rows[0],
+      });
+    }
 
     if (body.resource === 'fee_type') {
       const name = String(body.name || '').trim();
@@ -375,6 +414,34 @@ export async function PUT(request: any, context: any) {
     }
     const { website, actor } = auth;
     const body = await request.json().catch(() => ({}));
+
+    if (body.action === 'toggle_trigger_mode') {
+      const nextMode = body.trigger_mode === 'auto' ? 'auto' : 'manual';
+      const up = await queryDb(
+        `INSERT INTO website_fee_trigger_configs (
+           website_id, fee_domain, trigger_mode, auto_notify_email, auto_notify_sms, default_due_day
+         ) VALUES ($1, 'education_fees', $2, $3, $4, $5)
+         ON CONFLICT (website_id, fee_domain) DO UPDATE SET
+           trigger_mode = EXCLUDED.trigger_mode,
+           auto_notify_email = EXCLUDED.auto_notify_email,
+           auto_notify_sms = EXCLUDED.auto_notify_sms,
+           default_due_day = EXCLUDED.default_due_day,
+           updated_at = CURRENT_TIMESTAMP
+         RETURNING *`,
+        [
+          website.id,
+          nextMode,
+          body.auto_notify_email !== undefined ? Boolean(body.auto_notify_email) : true,
+          body.auto_notify_sms !== undefined ? Boolean(body.auto_notify_sms) : true,
+          Math.min(Math.max(parseInt(String(body.default_due_day || 10), 10) || 10, 1), 31),
+        ]
+      );
+      return NextResponse.json({
+        success: true,
+        message: `Education fee trigger mode set to ${nextMode.toUpperCase()}.`,
+        triggerConfig: up.rows[0],
+      });
+    }
 
     if (body.resource === 'fee_type') {
       const id = parseNullableScopeId(body.id);

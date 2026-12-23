@@ -311,10 +311,10 @@ export const MODULAR_API_CATALOG: ApiCatalogEndpointSpec[] = [
     },
     {
         api: 'home/hostels',
-        label: 'Residential Hostels',
+        label: 'Campus Hostels',
         category: 'Campus Life & Profile',
         supportedFilters: ['limit', 'id'],
-        description: 'Residential halls and seat capacities.',
+        description: 'Hostels and vacant/pending/allocated seat capacities.',
         samplePayload: { data: [{ id: 1, name: 'Scholars Hall', capacity: 240 }] },
     },
     {

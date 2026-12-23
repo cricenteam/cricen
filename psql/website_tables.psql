@@ -709,6 +709,108 @@ CREATE OR REPLACE TRIGGER update_website_comm_theme_settings_updated_at
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ----------------------------------------------------------------------------
+-- 20D. WEBSITE MAILER & SMS PROVIDER ACCOUNTS (AES-256-GCM Encrypted Credentials)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_mailer_accounts (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    provider_code VARCHAR(50) NOT NULL DEFAULT 'platform_brevo' CHECK (provider_code IN ('platform_brevo', 'brevo', 'smtp', 'resend', 'sendgrid', 'mailgun')),
+    account_name VARCHAR(150) NOT NULL,
+    sender_email VARCHAR(255) NOT NULL,
+    sender_name VARCHAR(150) NOT NULL,
+    credentials JSONB NOT NULL DEFAULT '{}'::jsonb,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    is_default BOOLEAN NOT NULL DEFAULT FALSE,
+    notes TEXT,
+    created_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_ws_mailer_acc_web ON website_mailer_accounts(website_id, is_active);
+CREATE OR REPLACE TRIGGER update_website_mailer_accounts_updated_at
+    BEFORE UPDATE ON website_mailer_accounts
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE TABLE IF NOT EXISTS website_sms_accounts (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    provider_code VARCHAR(50) NOT NULL DEFAULT 'platform_zendsms' CHECK (provider_code IN ('platform_zendsms', 'zendsms', 'bulksmsbd', 'sslwireless', 'twilio', 'custom_http')),
+    account_name VARCHAR(150) NOT NULL,
+    sender_id VARCHAR(100),
+    credentials JSONB NOT NULL DEFAULT '{}'::jsonb,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    is_default BOOLEAN NOT NULL DEFAULT FALSE,
+    notes TEXT,
+    created_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_ws_sms_acc_web ON website_sms_accounts(website_id, is_active);
+CREATE OR REPLACE TRIGGER update_website_sms_accounts_updated_at
+    BEFORE UPDATE ON website_sms_accounts
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- ----------------------------------------------------------------------------
+-- 20E. WEBSITE COMMUNICATION PURPOSE ASSIGNMENTS (Per-Event Mailer/SMS/Theme + Auto/Manual)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_communication_purpose_assignments (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    purpose VARCHAR(60) NOT NULL CHECK (purpose IN (
+        'education_fee_due',
+        'attendance_report',
+        'hostel_fee',
+        'new_course_launch',
+        'absent_report',
+        'result',
+        'notice',
+        'exam'
+    )),
+    dispatch_mode VARCHAR(20) NOT NULL DEFAULT 'auto' CHECK (dispatch_mode IN ('auto', 'manual')),
+    send_email BOOLEAN NOT NULL DEFAULT TRUE,
+    send_sms BOOLEAN NOT NULL DEFAULT FALSE,
+    mailer_account_id BIGINT REFERENCES website_mailer_accounts(id) ON DELETE SET NULL,
+    sms_account_id BIGINT REFERENCES website_sms_accounts(id) ON DELETE SET NULL,
+    email_theme_id BIGINT REFERENCES platform_email_themes(id) ON DELETE SET NULL,
+    sms_theme_id BIGINT REFERENCES platform_sms_themes(id) ON DELETE SET NULL,
+    custom_email_subject VARCHAR(255),
+    custom_email_body TEXT,
+    custom_sms_template TEXT,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    updated_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(website_id, purpose)
+);
+CREATE INDEX IF NOT EXISTS idx_ws_comm_purpose_web ON website_communication_purpose_assignments(website_id, purpose);
+CREATE OR REPLACE TRIGGER update_website_comm_purpose_assignments_updated_at
+    BEFORE UPDATE ON website_communication_purpose_assignments
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- ----------------------------------------------------------------------------
+-- 20F. WEBSITE FEE TRIGGER CONFIGS (Auto vs Manual Trigger Mode for Academic & Hostel Fees)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_fee_trigger_configs (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    fee_domain VARCHAR(30) NOT NULL CHECK (fee_domain IN ('education_fees', 'hostel_fees')),
+    trigger_mode VARCHAR(20) NOT NULL DEFAULT 'manual' CHECK (trigger_mode IN ('auto', 'manual')),
+    auto_notify_email BOOLEAN NOT NULL DEFAULT TRUE,
+    auto_notify_sms BOOLEAN NOT NULL DEFAULT TRUE,
+    default_due_day INT NOT NULL DEFAULT 10 CHECK (default_due_day BETWEEN 1 AND 31),
+    last_triggered_at TIMESTAMPTZ,
+    last_triggered_cycle VARCHAR(60),
+    updated_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(website_id, fee_domain)
+);
+CREATE INDEX IF NOT EXISTS idx_ws_fee_trigger_web ON website_fee_trigger_configs(website_id, fee_domain);
+CREATE OR REPLACE TRIGGER update_website_fee_trigger_configs_updated_at
+    BEFORE UPDATE ON website_fee_trigger_configs
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- ----------------------------------------------------------------------------
 -- 21. WEBSITE META TABLE (Facebook, Instagram & WhatsApp Integration Keys)
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS website_meta (
@@ -1083,7 +1185,7 @@ CREATE TABLE IF NOT EXISTS website_officers (
     name VARCHAR(255) NOT NULL,
     email VARCHAR(255) NOT NULL,
     phone VARCHAR(50) NOT NULL,
-    department VARCHAR(100) DEFAULT 'General' CHECK (department IN ('Hall', 'Library', 'Club', 'Accounts', 'Administration', 'General', 'Hostel', 'Inventory')),
+    department VARCHAR(100) DEFAULT 'General' CHECK (department IN ('Hostel', 'Library', 'Club', 'Accounts', 'Administration', 'General', 'Inventory')),
     designation VARCHAR(100) DEFAULT 'Officer',
     nid_number VARCHAR(100),
     gender VARCHAR(20) DEFAULT 'male' CHECK (gender IN ('male', 'female', 'other')),
@@ -1210,13 +1312,13 @@ CREATE OR REPLACE TRIGGER update_website_officer_login_sessions_updated_at
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ============================================================================
--- SECTION 6: RESIDENCE & HALL MANAGEMENT TABLES
+-- SECTION 6: UNIFIED HOSTEL MANAGEMENT TABLES
 -- ============================================================================
 
 -- ----------------------------------------------------------------------------
--- 45. WEBSITE HALLS TABLE
+-- 45. WEBSITE HOSTELS TABLE
 -- ----------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS website_halls (
+CREATE TABLE IF NOT EXISTS website_hostels (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     name VARCHAR(255) NOT NULL,
@@ -1236,20 +1338,20 @@ CREATE TABLE IF NOT EXISTS website_halls (
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     UNIQUE(website_id, name)
 );
-CREATE INDEX IF NOT EXISTS idx_ws_halls_website ON website_halls(website_id);
-CREATE INDEX IF NOT EXISTS idx_ws_halls_active ON website_halls(website_id, is_active);
-CREATE INDEX IF NOT EXISTS idx_ws_halls_provost_teacher ON website_halls(provost_teacher_id);
-CREATE OR REPLACE TRIGGER update_website_halls_updated_at
-    BEFORE UPDATE ON website_halls
+CREATE INDEX IF NOT EXISTS idx_ws_hostels_website ON website_hostels(website_id);
+CREATE INDEX IF NOT EXISTS idx_ws_hostels_active ON website_hostels(website_id, is_active);
+CREATE INDEX IF NOT EXISTS idx_ws_hostels_provost_teacher ON website_hostels(provost_teacher_id);
+CREATE OR REPLACE TRIGGER update_website_hostels_updated_at
+    BEFORE UPDATE ON website_hostels
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ----------------------------------------------------------------------------
--- 46. WEBSITE HALL ROOMS TABLE
+-- 46. WEBSITE HOSTEL ROOMS TABLE
 -- ----------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS website_hall_rooms (
+CREATE TABLE IF NOT EXISTS website_hostel_rooms (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
-    hall_id BIGINT NOT NULL REFERENCES website_halls(id) ON DELETE CASCADE,
+    hostel_id BIGINT NOT NULL REFERENCES website_hostels(id) ON DELETE CASCADE,
     room_number VARCHAR(50) NOT NULL,
     floor_number INT DEFAULT 1,
     room_type VARCHAR(50) DEFAULT 'standard' CHECK (room_type IN ('single', 'double', 'triple', 'quad', 'dormitory', 'standard')),
@@ -1259,34 +1361,34 @@ CREATE TABLE IF NOT EXISTS website_hall_rooms (
     description TEXT,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE(hall_id, room_number)
+    UNIQUE(hostel_id, room_number)
 );
-CREATE INDEX IF NOT EXISTS idx_ws_hall_rooms_hall ON website_hall_rooms(hall_id);
-CREATE INDEX IF NOT EXISTS idx_ws_hall_rooms_website ON website_hall_rooms(website_id);
-CREATE OR REPLACE TRIGGER update_website_hall_rooms_updated_at
-    BEFORE UPDATE ON website_hall_rooms
+CREATE INDEX IF NOT EXISTS idx_ws_hostel_rooms_hostel ON website_hostel_rooms(hostel_id);
+CREATE INDEX IF NOT EXISTS idx_ws_hostel_rooms_website ON website_hostel_rooms(website_id);
+CREATE OR REPLACE TRIGGER update_website_hostel_rooms_updated_at
+    BEFORE UPDATE ON website_hostel_rooms
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ----------------------------------------------------------------------------
--- 47. WEBSITE HALL ROOM SEATS TABLE
+-- 47. WEBSITE HOSTEL SEATS TABLE
 -- ----------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS website_hall_room_seats (
+CREATE TABLE IF NOT EXISTS website_hostel_seats (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
-    hall_id BIGINT NOT NULL REFERENCES website_halls(id) ON DELETE CASCADE,
-    room_id BIGINT NOT NULL REFERENCES website_hall_rooms(id) ON DELETE CASCADE,
+    hostel_id BIGINT NOT NULL REFERENCES website_hostels(id) ON DELETE CASCADE,
+    room_id BIGINT NOT NULL REFERENCES website_hostel_rooms(id) ON DELETE CASCADE,
     seat_number VARCHAR(50) NOT NULL,
-    status VARCHAR(50) DEFAULT 'available' CHECK (status IN ('available', 'allocated', 'maintenance', 'reserved')),
+    status VARCHAR(50) NOT NULL DEFAULT 'vacant' CHECK (status IN ('vacant', 'pending', 'allocated', 'maintenance', 'reserved')),
     is_active BOOLEAN DEFAULT TRUE,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     UNIQUE(room_id, seat_number)
 );
-CREATE INDEX IF NOT EXISTS idx_ws_hall_seats_room ON website_hall_room_seats(room_id);
-CREATE INDEX IF NOT EXISTS idx_ws_hall_seats_hall ON website_hall_room_seats(hall_id);
-CREATE INDEX IF NOT EXISTS idx_ws_hall_seats_status ON website_hall_room_seats(website_id, status);
-CREATE OR REPLACE TRIGGER update_website_hall_room_seats_updated_at
-    BEFORE UPDATE ON website_hall_room_seats
+CREATE INDEX IF NOT EXISTS idx_ws_hostel_seats_room ON website_hostel_seats(room_id);
+CREATE INDEX IF NOT EXISTS idx_ws_hostel_seats_hostel ON website_hostel_seats(hostel_id);
+CREATE INDEX IF NOT EXISTS idx_ws_hostel_seats_status ON website_hostel_seats(website_id, status);
+CREATE OR REPLACE TRIGGER update_website_hostel_seats_updated_at
+    BEFORE UPDATE ON website_hostel_seats
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ============================================================================
@@ -1742,13 +1844,13 @@ CREATE OR REPLACE TRIGGER update_website_payment_gateway_accounts_updated_at
 -- ----------------------------------------------------------------------------
 -- 61. WEBSITE PAYMENT PURPOSE ASSIGNMENTS (Task & Fee Type to Gateway Account Routing)
 -- Allows allowed admins to assign a specific gateway account to a specific task
--- (e.g., residential_fees, education_fees, exam_fees, admission_fees, other_fees)
+-- (e.g., hostel_fees, education_fees, exam_fees, admission_fees, course_fees, other_fees)
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS website_payment_purpose_assignments (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
-    purpose VARCHAR(100) NOT NULL CHECK (purpose IN ('all_fees', 'residential_fees', 'education_fees', 'exam_fees', 'admission_fees', 'course_fees', 'other_fees')),
-    hostel_id BIGINT REFERENCES website_halls(id) ON DELETE CASCADE DEFAULT NULL,
+    purpose VARCHAR(100) NOT NULL CHECK (purpose IN ('all_fees', 'hostel_fees', 'education_fees', 'exam_fees', 'admission_fees', 'course_fees', 'other_fees')),
+    hostel_id BIGINT REFERENCES website_hostels(id) ON DELETE CASCADE DEFAULT NULL,
     title VARCHAR(150) NOT NULL,
     description TEXT,
     gateway_account_id BIGINT NOT NULL REFERENCES website_payment_gateway_accounts(id) ON DELETE CASCADE,
@@ -1889,9 +1991,9 @@ CREATE TABLE IF NOT EXISTS website_club_chat_messages (
 );
 CREATE INDEX IF NOT EXISTS idx_ws_club_chat_msg ON website_club_chat_messages(website_id, club_id, created_at);
 
--- Residence & Hall tables are unified under website_halls, website_hall_rooms,
--- website_hall_room_seats, website_hall_seat_allocations, website_hall_applications,
--- and website_hall_fee_payments (Sections 45 - 49).
+-- Hostel tables are unified under website_hostels, website_hostel_rooms,
+-- website_hostel_seats, website_hostel_admission_fees, website_hostel_fees,
+-- website_hostel_allocations, website_hostel_applications, and website_hostel_fee_payments.
 
 -- ============================================================================
 -- SECTION: DOCUMENT & VISUAL TEMPLATES (FABRIC.JS ENGINE - SEPARATE TABLES PER TASK)
@@ -3893,19 +3995,74 @@ CREATE TABLE IF NOT EXISTS website_student_login_sessions (
 CREATE INDEX IF NOT EXISTS idx_ws_student_sessions_token ON website_student_login_sessions(token);
 
 -- ----------------------------------------------------------------------------
--- 48. WEBSITE HALL SEAT ALLOCATIONS TABLE
+-- 47B. WEBSITE HOSTEL ADMISSION FEES (One-Time Seat Booking Fee)
 -- ----------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS website_hall_seat_allocations (
+CREATE TABLE IF NOT EXISTS website_hostel_admission_fees (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
-    hall_id BIGINT NOT NULL REFERENCES website_halls(id) ON DELETE CASCADE,
-    room_id BIGINT NOT NULL REFERENCES website_hall_rooms(id) ON DELETE CASCADE,
-    seat_id BIGINT NOT NULL REFERENCES website_hall_room_seats(id) ON DELETE CASCADE,
+    hostel_id BIGINT NOT NULL REFERENCES website_hostels(id) ON DELETE CASCADE,
+    room_type VARCHAR(50) NOT NULL DEFAULT 'all' CHECK (room_type IN ('all', 'single', 'double', 'triple', 'quad', 'dormitory', 'standard')),
+    title VARCHAR(255) NOT NULL DEFAULT 'Hostel Seat Admission Fee',
+    amount NUMERIC(10, 2) NOT NULL DEFAULT 0.00 CHECK (amount >= 0),
+    currency VARCHAR(10) NOT NULL DEFAULT 'BDT',
+    description TEXT,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(website_id, hostel_id, room_type)
+);
+CREATE INDEX IF NOT EXISTS idx_ws_hostel_adm_fee_web ON website_hostel_admission_fees(website_id, hostel_id, is_active);
+CREATE OR REPLACE TRIGGER update_website_hostel_admission_fees_updated_at
+    BEFORE UPDATE ON website_hostel_admission_fees
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- ----------------------------------------------------------------------------
+-- 47C. WEBSITE HOSTEL FEES (Recurring Monthly / Quarterly / Yearly Seat Fees)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_hostel_fees (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    hostel_id BIGINT NOT NULL REFERENCES website_hostels(id) ON DELETE CASCADE,
+    room_type VARCHAR(50) NOT NULL DEFAULT 'all' CHECK (room_type IN ('all', 'single', 'double', 'triple', 'quad', 'dormitory', 'standard')),
+    title VARCHAR(255) NOT NULL DEFAULT 'Hostel Recurring Fee',
+    billing_cycle VARCHAR(30) NOT NULL DEFAULT 'monthly' CHECK (billing_cycle IN ('monthly', 'quarterly', 'yearly')),
+    amount NUMERIC(10, 2) NOT NULL DEFAULT 0.00 CHECK (amount >= 0),
+    currency VARCHAR(10) NOT NULL DEFAULT 'BDT',
+    due_day INT NOT NULL DEFAULT 10 CHECK (due_day BETWEEN 1 AND 31),
+    apply_mode VARCHAR(20) NOT NULL DEFAULT 'manual' CHECK (apply_mode IN ('manual', 'auto')),
+    apply_from DATE,
+    last_day DATE,
+    last_applied_at TIMESTAMPTZ,
+    last_applied_cycle VARCHAR(60),
+    description TEXT,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_ws_hostel_fees_web ON website_hostel_fees(website_id, hostel_id, is_active);
+CREATE INDEX IF NOT EXISTS idx_ws_hostel_fees_apply ON website_hostel_fees(website_id, apply_mode, is_active);
+CREATE OR REPLACE TRIGGER update_website_hostel_fees_updated_at
+    BEFORE UPDATE ON website_hostel_fees
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- ----------------------------------------------------------------------------
+-- 48. WEBSITE HOSTEL ALLOCATIONS TABLE (State Machine: pending -> allocated -> vacated)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_hostel_allocations (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    hostel_id BIGINT NOT NULL REFERENCES website_hostels(id) ON DELETE CASCADE,
+    room_id BIGINT NOT NULL REFERENCES website_hostel_rooms(id) ON DELETE CASCADE,
+    seat_id BIGINT NOT NULL REFERENCES website_hostel_seats(id) ON DELETE CASCADE,
     student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
     session_id BIGINT REFERENCES website_sessions(id) ON DELETE SET NULL,
+    admission_fee_id BIGINT REFERENCES website_hostel_admission_fees(id) ON DELETE SET NULL,
+    admission_fee_paid BOOLEAN NOT NULL DEFAULT FALSE,
+    hostel_fee_id BIGINT REFERENCES website_hostel_fees(id) ON DELETE SET NULL,
     allocated_date DATE DEFAULT CURRENT_DATE,
+    billing_started_at TIMESTAMPTZ,
     end_date DATE,
-    status VARCHAR(50) DEFAULT 'active' CHECK (status IN ('active', 'vacated', 'cancelled', 'suspended')),
+    status VARCHAR(50) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'allocated', 'vacated', 'cancelled', 'suspended')),
     fee_monthly NUMERIC(10, 2) DEFAULT 0.00,
     currency VARCHAR(10) NOT NULL DEFAULT 'BDT',
     remarks TEXT,
@@ -3918,22 +4075,23 @@ CREATE TABLE IF NOT EXISTS website_hall_seat_allocations (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-CREATE INDEX IF NOT EXISTS idx_ws_hall_alloc_student ON website_hall_seat_allocations(student_id);
-CREATE INDEX IF NOT EXISTS idx_ws_hall_alloc_seat ON website_hall_seat_allocations(seat_id);
-CREATE INDEX IF NOT EXISTS idx_ws_hall_alloc_status ON website_hall_seat_allocations(website_id, status);
-CREATE UNIQUE INDEX IF NOT EXISTS idx_ws_hall_alloc_active_stu ON website_hall_seat_allocations(website_id, student_id) WHERE status = 'active';
-CREATE OR REPLACE TRIGGER update_website_hall_seat_allocations_updated_at
-    BEFORE UPDATE ON website_hall_seat_allocations
+CREATE INDEX IF NOT EXISTS idx_ws_hostel_alloc_student ON website_hostel_allocations(student_id);
+CREATE INDEX IF NOT EXISTS idx_ws_hostel_alloc_seat ON website_hostel_allocations(seat_id);
+CREATE INDEX IF NOT EXISTS idx_ws_hostel_alloc_status ON website_hostel_allocations(website_id, status);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_ws_hostel_alloc_active_stu ON website_hostel_allocations(website_id, student_id) WHERE status IN ('pending', 'allocated');
+CREATE UNIQUE INDEX IF NOT EXISTS idx_ws_hostel_alloc_active_seat ON website_hostel_allocations(seat_id) WHERE status IN ('pending', 'allocated');
+CREATE OR REPLACE TRIGGER update_website_hostel_allocations_updated_at
+    BEFORE UPDATE ON website_hostel_allocations
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ----------------------------------------------------------------------------
--- 48B. WEBSITE HALL APPLICATIONS TABLE
+-- 48B. WEBSITE HOSTEL APPLICATIONS TABLE
 -- ----------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS website_hall_applications (
+CREATE TABLE IF NOT EXISTS website_hostel_applications (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
-    preferred_hall_id BIGINT REFERENCES website_halls(id) ON DELETE SET NULL,
+    preferred_hostel_id BIGINT REFERENCES website_hostels(id) ON DELETE SET NULL,
     reason TEXT,
     status VARCHAR(50) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected', 'allocated')),
     admin_remarks TEXT,
@@ -3944,31 +4102,38 @@ CREATE TABLE IF NOT EXISTS website_hall_applications (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-CREATE INDEX IF NOT EXISTS idx_ws_hall_app_web_stu ON website_hall_applications(website_id, student_id);
-CREATE INDEX IF NOT EXISTS idx_ws_hall_app_status ON website_hall_applications(website_id, status);
-CREATE OR REPLACE TRIGGER update_website_hall_applications_updated_at
-    BEFORE UPDATE ON website_hall_applications
+CREATE INDEX IF NOT EXISTS idx_ws_hostel_app_web_stu ON website_hostel_applications(website_id, student_id);
+CREATE INDEX IF NOT EXISTS idx_ws_hostel_app_status ON website_hostel_applications(website_id, status);
+CREATE OR REPLACE TRIGGER update_website_hostel_applications_updated_at
+    BEFORE UPDATE ON website_hostel_applications
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ----------------------------------------------------------------------------
--- 49. WEBSITE HALL FEE PAYMENTS TABLE
+-- 49. WEBSITE HOSTEL FEE PAYMENTS TABLE
 -- ----------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS website_hall_fee_payments (
+CREATE TABLE IF NOT EXISTS website_hostel_fee_payments (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
-    allocation_id BIGINT REFERENCES website_hall_seat_allocations(id) ON DELETE SET NULL,
+    allocation_id BIGINT REFERENCES website_hostel_allocations(id) ON DELETE SET NULL,
     student_id BIGINT NOT NULL REFERENCES website_students(id) ON DELETE CASCADE,
-    hall_id BIGINT REFERENCES website_halls(id) ON DELETE SET NULL,
-    room_id BIGINT REFERENCES website_hall_rooms(id) ON DELETE SET NULL,
-    seat_id BIGINT REFERENCES website_hall_room_seats(id) ON DELETE SET NULL,
+    hostel_id BIGINT REFERENCES website_hostels(id) ON DELETE SET NULL,
+    room_id BIGINT REFERENCES website_hostel_rooms(id) ON DELETE SET NULL,
+    seat_id BIGINT REFERENCES website_hostel_seats(id) ON DELETE SET NULL,
+    hostel_admission_fee_id BIGINT REFERENCES website_hostel_admission_fees(id) ON DELETE SET NULL,
+    hostel_fee_id BIGINT REFERENCES website_hostel_fees(id) ON DELETE SET NULL,
+    fee_category VARCHAR(30) NOT NULL DEFAULT 'recurring' CHECK (fee_category IN ('admission_fee', 'recurring')),
+    billing_cycle VARCHAR(30),
+    billing_period VARCHAR(60),
     invoice_no VARCHAR(100) NOT NULL,
-    title VARCHAR(255) NOT NULL DEFAULT 'Monthly Hall / Residential Fee',
+    title VARCHAR(255) NOT NULL DEFAULT 'Hostel Seat Fee',
     month_name VARCHAR(50),
     amount NUMERIC(10, 2) NOT NULL DEFAULT 0.00 CHECK (amount >= 0),
     fine_amount NUMERIC(10, 2) NOT NULL DEFAULT 0.00 CHECK (fine_amount >= 0),
     paid_amount NUMERIC(10, 2) NOT NULL DEFAULT 0.00 CHECK (paid_amount >= 0),
     currency VARCHAR(10) NOT NULL DEFAULT 'BDT',
     due_date DATE,
+    apply_from DATE,
+    last_day DATE,
     payment_status VARCHAR(50) NOT NULL DEFAULT 'unpaid' CHECK (payment_status IN ('unpaid', 'paid', 'partially_paid', 'waived', 'failed')),
     payment_method VARCHAR(50) DEFAULT 'online',
     gateway_account_id BIGINT REFERENCES website_payment_gateway_accounts(id) ON DELETE SET NULL,
@@ -3985,12 +4150,14 @@ CREATE TABLE IF NOT EXISTS website_hall_fee_payments (
     collection_channel VARCHAR(40) DEFAULT 'online_gateway',
     counter_receipt_no VARCHAR(100)
 );
-CREATE INDEX IF NOT EXISTS idx_ws_hall_fee_web ON website_hall_fee_payments(website_id);
-CREATE INDEX IF NOT EXISTS idx_ws_hall_fee_stu ON website_hall_fee_payments(website_id, student_id);
-CREATE INDEX IF NOT EXISTS idx_ws_hall_fee_status ON website_hall_fee_payments(website_id, payment_status);
-CREATE INDEX IF NOT EXISTS idx_ws_hall_fee_inv ON website_hall_fee_payments(website_id, invoice_no);
-CREATE OR REPLACE TRIGGER update_website_hall_fee_payments_updated_at
-    BEFORE UPDATE ON website_hall_fee_payments
+CREATE INDEX IF NOT EXISTS idx_ws_hostel_fee_web ON website_hostel_fee_payments(website_id);
+CREATE INDEX IF NOT EXISTS idx_ws_hostel_fee_stu ON website_hostel_fee_payments(website_id, student_id);
+CREATE INDEX IF NOT EXISTS idx_ws_hostel_fee_status ON website_hostel_fee_payments(website_id, payment_status);
+CREATE INDEX IF NOT EXISTS idx_ws_hostel_fee_inv ON website_hostel_fee_payments(website_id, invoice_no);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_ws_hostel_fee_uniq_due ON website_hostel_fee_payments(website_id, student_id, hostel_fee_id, billing_period) WHERE hostel_fee_id IS NOT NULL AND billing_period IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_ws_hostel_fee_uniq_adm ON website_hostel_fee_payments(website_id, allocation_id) WHERE fee_category = 'admission_fee' AND allocation_id IS NOT NULL;
+CREATE OR REPLACE TRIGGER update_website_hostel_fee_payments_updated_at
+    BEFORE UPDATE ON website_hostel_fee_payments
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- 5. Student Book Issues
@@ -5196,7 +5363,7 @@ CREATE TABLE IF NOT EXISTS website_student_exits (
     login_limit_label VARCHAR(100) DEFAULT '1 Year',
     financial_clearance BOOLEAN DEFAULT TRUE,
     library_clearance BOOLEAN DEFAULT TRUE,
-    hall_clearance BOOLEAN DEFAULT TRUE,
+    hostel_clearance BOOLEAN DEFAULT TRUE,
     clearance_notes TEXT,
     remarks TEXT,
     recorded_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
@@ -6787,10 +6954,6 @@ CREATE OR REPLACE VIEW website_designations AS SELECT * FROM website_teacher_des
 -- View for singular reference
 CREATE OR REPLACE VIEW website_student AS SELECT * FROM website_students;
 
--- Compatibility views
-CREATE OR REPLACE VIEW websites_hall_fee_payments AS SELECT * FROM website_hall_fee_payments;
-CREATE OR REPLACE VIEW website_residential_fee_payments AS SELECT * FROM website_hall_fee_payments;
-
 -- Views for backward compatibility
 CREATE OR REPLACE VIEW events AS SELECT * FROM website_events;
 CREATE OR REPLACE VIEW events_applicants AS SELECT * FROM website_events_applicants;
@@ -6926,7 +7089,7 @@ INSERT INTO website_control_modules (name, slug, path, category, description, ic
 VALUES
     ('Course Fees & Discounts', 'fees-courses', '/admin-panel/fees-courses', 'Finance', 'Adjust course pricing, seat caps, allocated gateways, and promo discount rules', 'BiDollar', TRUE, 258),
     ('Fee Heads & Waivers', 'fee-accounting', '/admin-panel/fee-accounting', 'Finance', 'Configure institutional fee heads, structures, student waivers, and wallets', 'BiSpreadsheet', TRUE, 259),
-    ('Counter Payment Desk', 'finance-counter', '/admin-panel/finance-counter', 'Finance', 'Collect manual counter payments across education, exam, admission, residence, course, and other fees', 'BiReceipt', TRUE, 260),
+    ('Counter Payment Desk', 'finance-counter', '/admin-panel/finance-counter', 'Finance', 'Collect manual counter payments across education, exam, admission, hostel, course, and other fees', 'BiReceipt', TRUE, 260),
     ('Admission Payments (All)', 'payment-admission-list', '/admin-panel/payment-admission-list', 'Finance', 'View and collect all admission applicant fee invoices', 'BiListCheck', TRUE, 261),
     ('Admission Payments (Paid)', 'payment-admission-paid', '/admin-panel/payment-admission-paid', 'Finance', 'Audit settled admission fee payments and receipts', 'BiCheckCircle', TRUE, 262),
     ('Admission Payments (Unpaid)', 'payment-admission-unpaid', '/admin-panel/payment-admission-unpaid', 'Finance', 'Collect unpaid or pending admission fee dues', 'BiTimeFive', TRUE, 263),

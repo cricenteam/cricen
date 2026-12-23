@@ -30,7 +30,7 @@ const FEE_PURPOSES = [
   { code: "education_fees", label: "Education / Tuition Fees", description: "Monthly school and college tuition, session charges, laboratory fees" },
   { code: "exam_fees", label: "Examination & Admit Card Fees", description: "Term exams, semester finals, practical assessments, board registration" },
   { code: "admission_fees", label: "Admission Circular & Application Fees", description: "Online admission form purchase, applicant registration, entrance tests" },
-  { code: "residential_fees", label: "Residential Hall & Hostel Fees", description: "Dormitory rent, dining charges, utility fees, seat allocations" },
+  { code: "hostel_fees", label: "Hostel & Seat Allocation Fees", description: "Hostel seat admission fees, monthly/quarterly/yearly seat rent, and utility fees" },
   { code: "course_fees", label: "Course & LMS Enrollment Fees", description: "Public and student course purchases, discounts and enrollments" },
   { code: "other_fees", label: "Other & Miscellaneous Dues", description: "Library dues, ID card reissuance, certificates, extracurricular activities" },
 ];
@@ -73,12 +73,13 @@ async function upsertAccountPurposeRoute(
     allowPublicCheckout?: boolean;
   }
 ) {
+  const cleanPurpose = purpose === "residential_fees" ? "hostel_fees" : purpose;
   if (isPrimary) {
     await client.query(
       `UPDATE website_payment_purpose_assignments
        SET is_primary = FALSE, updated_at = NOW()
        WHERE website_id = $1 AND purpose = $2 AND COALESCE(hostel_id, 0) = COALESCE($3::bigint, 0)`,
-      [websiteId, purpose, hostelId]
+      [websiteId, cleanPurpose, hostelId]
     );
   }
 
@@ -102,7 +103,7 @@ async function upsertAccountPurposeRoute(
      RETURNING *`,
     [
       websiteId,
-      purpose,
+      cleanPurpose,
       hostelId,
       title || `${String(purpose).replace(/_/g, " ").toUpperCase()} Route`,
       description,
@@ -193,7 +194,7 @@ export async function GET(request: any, context: any) {
         [website.id]
       ),
       client
-        .query(`SELECT id, name, code, gender AS type, capacity, monthly_fee FROM website_halls WHERE website_id = $1 ORDER BY name ASC`, [website.id])
+        .query(`SELECT id, name, code, gender AS type, capacity, monthly_fee FROM website_hostels WHERE website_id = $1 ORDER BY name ASC`, [website.id])
         .catch(() => ({ rows: [] })),
     ]);
 
@@ -573,11 +574,11 @@ export async function POST(request: any, context: any) {
         }
       }
       if (hostelId) {
-        const hallCheck = await client.query(
-          `SELECT id FROM website_halls WHERE id = $1 AND website_id = $2 LIMIT 1`,
+        const hostelCheck = await client.query(
+          `SELECT id FROM website_hostels WHERE id = $1 AND website_id = $2 LIMIT 1`,
           [Number(hostelId), website.id]
         );
-        if (hallCheck.rows.length === 0) {
+        if (hostelCheck.rows.length === 0) {
           throw new Error("Selected hostel does not belong to this institution.");
         }
       }

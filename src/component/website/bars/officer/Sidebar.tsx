@@ -16,7 +16,7 @@ const FINANCE_CATEGORIES = [
       { label: 'Admission Fee', href: '/officer/fees-admissions', slugs: ['fees-admissions', 'fees'] },
       { label: 'Course Fee', href: '/officer/fees-courses', slugs: ['fees-courses', 'courses', 'fees'] },
       { label: 'Exam Fee', href: '/officer/fees-exam', slugs: ['fees-exam', 'fees'] },
-      { label: 'Residence Fee', href: '/officer/fees-residence', slugs: ['fees-residence', 'fees'] },
+      { label: 'Hostel Fees', href: '/officer/fees-hostels', slugs: ['fees-hostels', 'fees'] },
       { label: 'Other Fees', href: '/officer/fees-others', slugs: ['fees-others', 'fees'] },
       { label: 'Fee Heads & Waivers', href: '/officer/fee-accounting', slugs: ['fee-accounting', 'fees'] },
     ],
@@ -35,9 +35,9 @@ const FINANCE_CATEGORIES = [
       { label: 'Exam (All)', href: '/officer/payment-exam-list', slugs: ['payment-exam-list', 'fees'] },
       { label: 'Exam (Paid)', href: '/officer/payment-exam-paid', slugs: ['payment-exam-paid', 'fees'] },
       { label: 'Exam (Unpaid)', href: '/officer/payment-exam-unpaid', slugs: ['payment-exam-unpaid', 'fees'] },
-      { label: 'Residence (All)', href: '/officer/payment-residence-list', slugs: ['payment-residence-list', 'fees'] },
-      { label: 'Residence (Paid)', href: '/officer/payment-residence-paid', slugs: ['payment-residence-paid', 'fees'] },
-      { label: 'Residence (Unpaid)', href: '/officer/payment-residence-unpaid', slugs: ['payment-residence-unpaid', 'fees'] },
+      { label: 'Hostels (All)', href: '/officer/payment-hostels-list', slugs: ['payment-hostels-list', 'fees'] },
+      { label: 'Hostels (Paid)', href: '/officer/payment-hostels-paid', slugs: ['payment-hostels-paid', 'fees'] },
+      { label: 'Hostels (Unpaid)', href: '/officer/payment-hostels-unpaid', slugs: ['payment-hostels-unpaid', 'fees'] },
       { label: 'Course Payments', href: '/officer/course-payments', slugs: ['course-payments', 'courses', 'fees'] },
       { label: 'Other (All)', href: '/officer/payment-other-list', slugs: ['payment-other-list', 'fees-others', 'fees'] },
       { label: 'Other (Paid)', href: '/officer/payment-other-paid', slugs: ['payment-other-paid', 'fees-others', 'fees'] },
@@ -99,9 +99,9 @@ export default function OfficerSidebar({ isOpen, onClose }: any) {
   const moduleLinks: any[] = [];
   const deptLower = String(officer?.department || '').toLowerCase();
 
-  const hallSlugs = ['hostel', 'residence', 'hall', 'management-hall', 'management_hall'];
-  if (isPkgAllowed(hallSlugs) && (hasPerm(hallSlugs) || ['hall', 'hostel', 'residence'].includes(deptLower))) {
-    moduleLinks.push({ label: 'Residence', href: '/officer/residential' });
+  const hostelSlugs = ['hostel', 'hostels', 'management-hostels'];
+  if (isPkgAllowed(hostelSlugs) && (hasPerm(hostelSlugs) || ['hostel', 'hostels'].includes(deptLower))) {
+    moduleLinks.push({ label: 'Hostels', href: '/officer/hostels' });
   }
   const libSlugs = ['library', 'management-library', 'management_library'];
   if (isPkgAllowed(libSlugs) && (hasPerm(libSlugs) || deptLower === 'library')) {

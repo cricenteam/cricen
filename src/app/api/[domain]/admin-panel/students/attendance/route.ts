@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { verifyStudentAdminAccess } from 'src/lib/middleware/student-auth';
+import { dispatchCommunicationByPurpose } from 'src/lib/communications/purposeDispatcher';
 export async function GET(request: any, context: any) {
     try {
         const auth = await verifyStudentAdminAccess(request, context, 'view');
@@ -191,6 +192,41 @@ export async function POST(request: any, context: any) {
                 rec.remark || null,
             ]);
             savedCount++;
+        }
+        const stuIds = Array.from(new Set(records.map((r: any) => Number(r.student_id)).filter((id: number) => Number.isFinite(id) && id > 0)));
+        if (stuIds.length > 0) {
+            queryDb(
+                `SELECT s.id, COALESCE(i.name, i.data->>'name', s.registration_no) AS name,
+                        COALESCE(i.email, i.data->>'email') AS email,
+                        COALESCE(i.phone, i.number, i.data->>'phone') AS phone
+                 FROM website_students s
+                 LEFT JOIN website_student_info i ON i.student_id = s.id
+                 WHERE s.website_id = $1 AND s.id = ANY($2::bigint[])`,
+                [website.id, stuIds]
+            )
+                .then((stuRes) => {
+                    const byId = new Map((stuRes.rows || []).map((row: any) => [Number(row.id), row]));
+                    return Promise.all(
+                        records.map((rec: any) => {
+                            const stu = byId.get(Number(rec.student_id));
+                            if (!stu) return Promise.resolve();
+                            const stStatus = String(rec.status || 'present').toLowerCase();
+                            const purpose = stStatus === 'absent' ? 'absent_report' : 'attendance_report';
+                            return dispatchCommunicationByPurpose({
+                                websiteId: Number(website.id),
+                                purpose,
+                                recipientType: 'student',
+                                recipientId: Number(stu.id),
+                                recipientName: stu.name || 'Student',
+                                email: stu.email || null,
+                                phone: stu.phone || null,
+                                subject: stStatus === 'absent' ? `Absence Alert (${date})` : `Attendance Report (${date})`,
+                                message: `Attendance recorded on ${date}: ${stStatus.toUpperCase()}${rec.remark ? ` (${rec.remark})` : ''}.`,
+                            }).catch(() => {});
+                        })
+                    );
+                })
+                .catch(() => {});
         }
         return NextResponse.json({
             success: true,

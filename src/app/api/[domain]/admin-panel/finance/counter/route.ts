@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 import pool, { queryDb } from 'src/lib/database/db';
 import { verifyAdminPaymentAccess, resolveCashCounterAccount, getWebsiteFinanceBalances } from 'src/lib/database/paymentGateways';
 import { finalizeCourseEnrollmentSettlement, dispatchCourseSettlementNotifications } from 'src/lib/courses/settlement';
-import { invalidateAdmissionsCache, invalidateResidenceCache, invalidateExamsCache } from 'src/lib/redis/redisClient';
+import { invalidateAdmissionsCache, invalidateHostelsCache, invalidateExamsCache } from 'src/lib/redis/redisClient';
+import { confirmPendingAllocationInTx } from 'src/lib/hostels/hostelEngine';
 
 export const dynamic = 'force-dynamic';
 
@@ -78,16 +79,16 @@ export async function GET(request: any, context: any) {
               [websiteId, like]
             )
           : Promise.resolve({ rows: [] }),
-        categoryFilter === 'all' || categoryFilter === 'residential_fees'
+        categoryFilter === 'all' || categoryFilter === 'hostel_fees' || categoryFilter === 'residential_fees'
           ? queryDb(
-              `SELECT p.id, 'residential_fees' AS category, 'Residence Fee' AS category_label,
+              `SELECT p.id, 'hostel_fees' AS category, 'Hostel Fee' AS category_label,
                       p.invoice_no, p.title, (p.amount + COALESCE(p.fine_amount, 0) - COALESCE(p.paid_amount, 0)) AS net_due,
                       p.currency, p.payment_status, p.student_id,
                       COALESCE(i.name, i.data->>'name', 'Student') AS payer_name,
                       COALESCE(i.email, i.data->>'email') AS payer_email,
                       COALESCE(i.phone, i.number, i.data->>'phone') AS payer_phone,
                       s.registration_no, s.roll_no
-               FROM website_hall_fee_payments p
+               FROM website_hostel_fee_payments p
                JOIN website_students s ON s.id = p.student_id AND s.website_id = p.website_id
                LEFT JOIN website_student_info i ON i.student_id = s.id
                WHERE p.website_id = $1 AND p.payment_status IN ('unpaid', 'partially_paid')
@@ -347,20 +348,20 @@ export async function POST(request: any, context: any) {
       }
       await client.query(`UPDATE website_admission_applicants SET status = 'paid', updated_at = NOW() WHERE id = $1`, [app.id]);
       await invalidateAdmissionsCache(websiteId).catch(() => {});
-    } else if (category === 'residential_fees') {
+    } else if (category === 'hostel_fees' || category === 'residential_fees') {
       const r = await client.query(
         `SELECT p.*, COALESCE(i.name, i.data->>'name', 'Student') AS payer_name,
                 COALESCE(i.email, i.data->>'email') AS payer_email,
                 COALESCE(i.phone, i.number, i.data->>'phone') AS payer_phone
-         FROM website_hall_fee_payments p
+         FROM website_hostel_fee_payments p
          JOIN website_students s ON s.id = p.student_id
          LEFT JOIN website_student_info i ON i.student_id = s.id
          WHERE p.id = $1 AND p.website_id = $2 FOR UPDATE OF p`,
         [Number(invoice_id), websiteId]
       );
-      if (r.rows.length === 0) throw new Error('Residence fee invoice not found.');
+      if (r.rows.length === 0) throw new Error('Hostel fee invoice not found.');
       const inv = r.rows[0];
-      if (inv.payment_status === 'paid') throw new Error('Residence fee already paid.');
+      if (inv.payment_status === 'paid') throw new Error('Hostel fee already paid.');
       settledAmount = Math.max(0, Number(inv.amount || 0) + Number(inv.fine_amount || 0) - Number(inv.paid_amount || 0));
       currency = inv.currency || currency;
       invoiceRef = inv.invoice_no;
@@ -370,7 +371,7 @@ export async function POST(request: any, context: any) {
       payerPhone = inv.payer_phone;
 
       await client.query(
-        `UPDATE website_hall_fee_payments
+        `UPDATE website_hostel_fee_payments
          SET payment_status = 'paid', paid_amount = COALESCE(amount, 0) + COALESCE(fine_amount, 0),
              payment_method = $1, gateway_code = $1, collection_channel = $2, transaction_id = $3, paid_date = NOW(),
              collected_by_type = $4, collected_by_id = $5, collected_by_name = $6,
@@ -378,7 +379,10 @@ export async function POST(request: any, context: any) {
          WHERE id = $9`,
         [method, channel, txnId, actor.type, actor.id, actor.name, receiptNo, notes || `Collected by ${actor.name}`, inv.id]
       );
-      await invalidateResidenceCache(websiteId).catch(() => {});
+      if (inv.allocation_id && inv.fee_category === 'admission_fee') {
+        await confirmPendingAllocationInTx(client, { websiteId, allocationId: Number(inv.allocation_id) });
+      }
+      await invalidateHostelsCache(websiteId).catch(() => {});
     } else if (category === 'course_fees') {
       const r = await client.query(
         `SELECT cp.*, l.name AS payer_name, l.email AS payer_email, l.phone AS payer_phone

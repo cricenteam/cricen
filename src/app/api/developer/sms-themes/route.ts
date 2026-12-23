@@ -13,6 +13,7 @@ const SmsThemeSchema = z.object({
   id: z.coerce.number().int().positive().optional(),
   name: z.string().trim().min(2, 'Theme name must be at least 2 characters').max(150),
   slug: z.string().trim().max(150).optional(),
+  audience_scope: z.enum(['all', 'creators', 'subscribers', 'developers', 'leads', 'institutions']).default('all'),
   category: z.string().trim().min(2).max(80).default('general'),
   description: z.string().trim().max(1000).optional().nullable(),
   template_text: z.string().trim().min(5, 'SMS template pattern is required').max(640),
@@ -41,6 +42,7 @@ export async function GET(request: any) {
     const { searchParams } = new URL(request.url);
     const search = (searchParams.get('search') || '').trim();
     const category = (searchParams.get('category') || '').trim();
+    const audienceScope = (searchParams.get('audience_scope') || '').trim();
 
     const where: string[] = [];
     const params: any[] = [];
@@ -52,9 +54,13 @@ export async function GET(request: any) {
       params.push(category);
       where.push(`LOWER(category) = LOWER($${params.length})`);
     }
+    if (audienceScope && audienceScope !== 'all_filter') {
+      params.push(audienceScope);
+      where.push(`audience_scope = $${params.length}`);
+    }
 
     const sql = `
-      SELECT id, name, slug, category, description, template_text, max_length,
+      SELECT id, name, slug, audience_scope, category, description, template_text, max_length,
              sender_header, is_default, is_active, created_by_developer_id, created_at, updated_at
       FROM platform_sms_themes
       ${where.length > 0 ? `WHERE ${where.join(' AND ')}` : ''}
@@ -98,13 +104,14 @@ export async function POST(request: any) {
     const devId = auth.developer?.id ? Number(auth.developer.id) : null;
     const inserted = await queryDb(
       `INSERT INTO platform_sms_themes (
-         name, slug, category, description, template_text, max_length, sender_header,
+         name, slug, audience_scope, category, description, template_text, max_length, sender_header,
          is_default, is_active, created_by_developer_id, created_at, updated_at
-       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
        RETURNING *`,
       [
         d.name,
         finalSlug,
+        d.audience_scope,
         d.category,
         d.description || null,
         d.template_text,
@@ -181,18 +188,20 @@ export async function PUT(request: any) {
     const updated = await queryDb(
       `UPDATE platform_sms_themes
        SET name = $1,
-           category = $2,
-           description = $3,
-           template_text = $4,
-           max_length = $5,
-           sender_header = $6,
-           is_default = $7,
-           is_active = $8,
+           audience_scope = $2,
+           category = $3,
+           description = $4,
+           template_text = $5,
+           max_length = $6,
+           sender_header = $7,
+           is_default = $8,
+           is_active = $9,
            updated_at = CURRENT_TIMESTAMP
-       WHERE id = $9
+       WHERE id = $10
        RETURNING *`,
       [
         d.name,
+        d.audience_scope,
         d.category,
         d.description || null,
         d.template_text,

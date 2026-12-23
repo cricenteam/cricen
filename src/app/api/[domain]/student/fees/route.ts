@@ -4,13 +4,17 @@ import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
 import { getStudentSession } from 'src/lib/middleware/students';
 import { fetchAssignedGatewaysForPurpose } from 'src/lib/database/paymentGateways';
 import { syncAutoEducationFees } from 'src/lib/fees/educationFeeEngine';
+import { generateHostelRecurringBills } from 'src/lib/hostels/hostelEngine';
 export async function GET(request: any, context: any) {
     try {
         const website = await resolveWebsiteFromRequest(request, context);
         if (!website) {
             return NextResponse.json({ success: false, error: 'Institution portal not found.' }, { status: 404 });
         }
-        await syncAutoEducationFees(website.id);
+        await Promise.all([
+            syncAutoEducationFees(website.id).catch(() => {}),
+            generateHostelRecurringBills({ websiteId: website.id }).catch(() => {}),
+        ]);
         const session = await getStudentSession(request);
         if (!session || !session.isActive || !session.isVerified) {
             return NextResponse.json({ success: false, error: 'Unauthorized: Active verified student session required.' }, { status: 401 });
@@ -30,7 +34,7 @@ export async function GET(request: any, context: any) {
             return NextResponse.json({ success: false, error: 'Student record not found.' }, { status: 404 });
         }
         const student = studentRes.rows[0];
-        const [eduFeesRes, examPaymentsRes, hallPaymentsRes] = await Promise.all([
+        const [eduFeesRes, examPaymentsRes, hostelPaymentsRes] = await Promise.all([
             queryDb(`SELECT p.id,
               p.website_id,
               p.education_fee_id,
@@ -84,7 +88,9 @@ export async function GET(request: any, context: any) {
        ORDER BY p.id DESC`, [student.id, website.id]),
             queryDb(`SELECT p.id,
               p.website_id,
-              p.hall_id,
+              p.hostel_id,
+              p.fee_category,
+              p.billing_cycle,
               p.invoice_no,
               p.title,
               p.month_name,
@@ -99,9 +105,9 @@ export async function GET(request: any, context: any) {
               p.transaction_id,
               p.paid_date,
               p.created_at,
-              h.name AS hall_name
-       FROM website_hall_fee_payments p
-       LEFT JOIN website_halls h ON h.id = p.hall_id AND h.website_id = p.website_id
+              h.name AS hostel_name
+       FROM website_hostel_fee_payments p
+       LEFT JOIN website_hostels h ON h.id = p.hostel_id AND h.website_id = p.website_id
        WHERE p.student_id = $1 AND p.website_id = $2
        ORDER BY p.id DESC`, [student.id, website.id])
         ]);
@@ -147,11 +153,12 @@ export async function GET(request: any, context: any) {
                 type: 'Exam Fee',
                 can_pay_online: item.status === 'pending' || item.status === 'unpaid',
             })),
-            ...hallPaymentsRes.rows.map((item: any) => ({
-                id: `hall-${item.id}`,
+            ...hostelPaymentsRes.rows.map((item: any) => ({
+                id: `hostel-${item.id}`,
                 payment_id: item.id,
                 title: item.title,
-                fee_type: 'residential',
+                fee_type: 'hostel',
+                fee_category: item.fee_category || 'recurring',
                 month_name: item.month_name,
                 amount: parseFloat(item.amount),
                 fine_amount: parseFloat(item.fine_amount || 0),
@@ -163,9 +170,10 @@ export async function GET(request: any, context: any) {
                 payment_method: item.payment_method,
                 paid_date: item.paid_date,
                 created_at: item.created_at,
-                hall_name: item.hall_name,
-                type: 'Residential Fee',
-                can_pay_online: item.status === 'unpaid' || item.status === 'partially_paid',
+                hostel_id: item.hostel_id,
+                hostel_name: item.hostel_name,
+                type: item.fee_category === 'admission_fee' ? 'Hostel Admission Fee' : 'Hostel Fee',
+                can_pay_online: item.status === 'unpaid' || item.status === 'partially_paid' || item.status === 'failed',
             })),
         ];
         const totalOutstanding = allFees
@@ -183,24 +191,24 @@ export async function GET(request: any, context: any) {
         let gatewaysByPurpose: Record<string, any[]> = {
             education_fees: [],
             exam_fees: [],
-            residential_fees: [],
+            hostel_fees: [],
             course_fees: [],
         };
         try {
-            const [eduGw, examGw, resGw, crsGw] = await Promise.all([
+            const [eduGw, examGw, hostelGw, crsGw] = await Promise.all([
                 fetchAssignedGatewaysForPurpose(website.id, 'education_fees', { isStudentPortal: true }),
                 fetchAssignedGatewaysForPurpose(website.id, 'exam_fees', { isStudentPortal: true }),
-                fetchAssignedGatewaysForPurpose(website.id, 'residential_fees', { isStudentPortal: true }),
+                fetchAssignedGatewaysForPurpose(website.id, 'hostel_fees', { isStudentPortal: true }),
                 fetchAssignedGatewaysForPurpose(website.id, 'course_fees', { isStudentPortal: true }),
             ]);
             gatewaysByPurpose = {
                 education_fees: eduGw,
                 exam_fees: examGw,
-                residential_fees: resGw,
+                hostel_fees: hostelGw,
                 course_fees: crsGw,
             };
             const merged = new Map<any, any>();
-            for (const g of [...eduGw, ...examGw, ...resGw, ...crsGw]) {
+            for (const g of [...eduGw, ...examGw, ...hostelGw, ...crsGw]) {
                 const key = g.gateway_account_id || g.id;
                 if (key && !merged.has(key)) merged.set(key, g);
             }

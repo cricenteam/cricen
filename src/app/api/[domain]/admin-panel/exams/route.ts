@@ -3,7 +3,7 @@ import { queryDb } from 'src/lib/database/db';
 import { verifyExamAccess } from 'src/lib/middleware/exam_auth';
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
 import { invalidateExamsCache } from 'src/lib/redis/redisClient';
-import { notifyRecipientWithSmsFallback } from 'src/lib/notifications/dispatchChannel';
+import { dispatchCommunicationByPurpose } from 'src/lib/communications/purposeDispatcher';
 
 async function notifyExamStudents(website: any, exam: any, academicConfig: any, titlePrefix: string) {
     const conds = ['s.website_id = $1', "COALESCE(i.is_active, TRUE) = TRUE"];
@@ -46,22 +46,22 @@ async function notifyExamStudents(website: any, exam: any, academicConfig: any, 
     const dateRange = [exam.start_date, exam.end_date].filter(Boolean).map((d: any) => String(d).slice(0, 10)).join(' to ');
     for (const stu of stuRes.rows || []) {
         if (!stu.phone && !stu.email) continue;
-        await notifyRecipientWithSmsFallback({
-            websiteId: website.id,
-            websiteName: instName,
+        await dispatchCommunicationByPurpose({
+            websiteId: Number(website.id),
+            purpose: 'exam',
+            recipientType: 'student',
+            recipientId: Number(stu.id),
+            recipientName: stu.name || 'Student',
             phone: stu.phone || null,
             email: stu.email || null,
-            recipientName: stu.name || 'Student',
-            smsMessage: `${instName}: ${titlePrefix} - ${exam.name} (${exam.exam_type || 'regular'}). Schedule: ${dateRange || 'Check Student Portal'}.`,
-            emailSubject: `${titlePrefix}: ${exam.name} - ${instName}`,
-            emailParagraphs: [
-                `${titlePrefix}: ${exam.name} (${exam.term || ''}, Type: ${exam.exam_type || 'regular'})`,
-                `Exam Schedule: ${dateRange || 'See Student Portal'}`,
-                'Log in to your Student Portal to register, view fees, and attend.',
-            ],
-            recipientType: 'student',
-            recipientId: stu.id,
-            purpose: 'exam_schedule',
+            subject: `${titlePrefix}: ${exam.name} - ${instName}`,
+            message: `${titlePrefix}: ${exam.name} (${exam.term || ''}, Type: ${exam.exam_type || 'regular'}). Schedule: ${dateRange || 'Check Student Portal'}. Log in to your Student Portal to register and attend.`,
+            variables: {
+                exam_name: exam.name || '',
+                exam_type: exam.exam_type || 'regular',
+                schedule: dateRange || 'See Student Portal',
+            },
+            manualTrigger: true,
         }).catch(() => {});
     }
 }

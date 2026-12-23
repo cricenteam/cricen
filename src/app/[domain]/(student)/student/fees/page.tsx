@@ -144,7 +144,7 @@ const FeesPage = () => {
 
   const educationFees = fees.filter((f: any) => f.type === 'Education Fee');
   const examFees = fees.filter((f: any) => f.type === 'Exam Fee');
-  const residentialFees = fees.filter((f: any) => f.type === 'Residential Fee');
+  const hostelFees = fees.filter((f: any) => f.type === 'Hostel Fee' || f.type === 'Residential Fee');
 
   const totalUnpaid = fees
     .filter((f: any) => !['paid', 'waived'].includes((f.status || '').toLowerCase()))
@@ -213,7 +213,7 @@ const FeesPage = () => {
                     </td>
                     <td className="py-2.5 px-3 font-medium text-fg">
                       {fee.title || fee.exam_name || title}
-                      {fee.hall_name && <span className="block text-[10px] text-fg-muted">{fee.hall_name}</span>}
+                      {(fee.hostel_name || fee.hall_name) && <span className="block text-[10px] text-fg-muted">{fee.hostel_name || fee.hall_name}</span>}
                     </td>
                     <td className="py-2.5 px-3 text-fg-muted">
                       {fee.month_name || fee.exam_term || '—'}
@@ -282,7 +282,7 @@ const FeesPage = () => {
         <div>
           <h1 className="text-base font-semibold text-fg tracking-tight">{t("Fees, Dues & Online Payments")}</h1>
           <p className="text-xs text-fg-muted mt-0.5">
-            {t("Pay tuition, examination, and residential hall fees securely through institution-assigned payment gateways.")}</p>
+            {t("Pay tuition, examination, and hostel fees securely through institution-assigned payment gateways.")}</p>
         </div>
         <span className="magic-pill font-mono tabular-nums text-xs">
           {t("Reg")}{":"}{' '}{student.registration_no || student.registration_number || 'N/A'}
@@ -323,7 +323,7 @@ const FeesPage = () => {
 
       {renderSection('Class Tuition & Monthly Fees', 'Regular academic session tuition installments.', educationFees, 'education_fees')}
       {renderSection('Examination Registration Fees', 'Required registration fees for published examination permits.', examFees, 'exam_fees')}
-      {renderSection('Residential Hall & Hostel Dues', 'Monthly dormitory seat rent and utility charges.', residentialFees, 'residential_fees')}
+      {renderSection('Hostel Admission & Seat Fees', 'Hostel admission booking fees and recurring monthly, quarterly, or yearly seat charges.', hostelFees, 'hostel_fees')}
 
       {checkoutOpen && activeInvoice && (
         <div className="w-full magic-card border-primary-border p-4 sm:p-5 space-y-4 shadow-xs">

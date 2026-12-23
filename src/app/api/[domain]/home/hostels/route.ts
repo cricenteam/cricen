@@ -30,6 +30,7 @@ export async function GET(request: any, context: any) {
     const { searchParams } = new URL(request.url);
     const type = (searchParams.get('type') || filters.category || '').trim().toLowerCase();
 
+    // Public home route exposes ONLY non-PII aggregate capacity & hostel metadata.
     const cached = await fetchInstitutionCache(
       website.id,
       `public:hostels:tp=${type || 'all'}:${filters.cacheKeySuffix}`,
@@ -50,7 +51,7 @@ export async function GET(request: any, context: any) {
           whereSql += ` AND (h.name ILIKE $${params.length} OR COALESCE(h.code, '') ILIKE $${params.length} OR COALESCE(h.location, '') ILIKE $${params.length} OR COALESCE(h.description, '') ILIKE $${params.length})`;
         }
 
-        const countRes = await queryDb(`SELECT COUNT(*)::int AS total FROM website_halls h ${whereSql}`, params);
+        const countRes = await queryDb(`SELECT COUNT(*)::int AS total FROM website_hostels h ${whereSql}`, params);
         const total = Number(countRes.rows[0]?.total || 0);
 
         const listParams = [...params, filters.limit, filters.offset];
@@ -80,12 +81,12 @@ export async function GET(request: any, context: any) {
             COUNT(DISTINCT r.id)::int AS total_rooms,
             GREATEST(COUNT(DISTINCT s.id)::int, h.capacity)::int AS capacity,
             GREATEST(COUNT(DISTINCT s.id)::int, h.capacity)::int AS total_seats,
-            COUNT(DISTINCT CASE WHEN s.status = 'allocated' THEN s.id END)::int AS allocated_seats,
-            COUNT(DISTINCT CASE WHEN s.status = 'available' THEN s.id END)::int AS available_seats
-          FROM website_halls h
+            COUNT(DISTINCT CASE WHEN s.status = 'vacant' AND s.is_active = TRUE THEN s.id END)::int AS vacant_seats,
+            COUNT(DISTINCT CASE WHEN s.status = 'vacant' AND s.is_active = TRUE THEN s.id END)::int AS available_seats
+          FROM website_hostels h
           LEFT JOIN website_teachers provost ON provost.id = h.provost_teacher_id AND provost.website_id = h.website_id
-          LEFT JOIN website_hall_rooms r ON r.hall_id = h.id AND r.website_id = h.website_id AND r.is_active = TRUE
-          LEFT JOIN website_hall_room_seats s ON s.hall_id = h.id AND s.website_id = h.website_id AND s.is_active = TRUE
+          LEFT JOIN website_hostel_rooms r ON r.hostel_id = h.id AND r.website_id = h.website_id AND r.is_active = TRUE
+          LEFT JOIN website_hostel_seats s ON s.hostel_id = h.id AND s.website_id = h.website_id AND s.is_active = TRUE
           ${whereSql}
           GROUP BY h.id, provost.name, provost.phone, provost.number, provost.email
           ORDER BY ${filters.orderColSql} ${filters.orderDir}, h.id ${filters.orderDir}
@@ -103,8 +104,7 @@ export async function GET(request: any, context: any) {
     return NextResponse.json(
       buildHomeListResponse(rows, total, filters, {
         hostels: rows,
-        halls: rows,
-        payload: { hostels: rows, halls: rows },
+        payload: { hostels: rows },
       })
     );
   } catch (error) {

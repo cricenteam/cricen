@@ -19,7 +19,7 @@ const Sidebar = () => {
             try {
                 const [clubRes, provostRes, headRes] = await Promise.all([
                     fetch(getApiEndpoint('teacher/clubs')).catch(() => null),
-                    fetch(getApiEndpoint('teacher/residence?check=1')).catch(() => null),
+                    fetch(getApiEndpoint('teacher/hostels?check=1')).catch(() => null),
                     fetch(getApiEndpoint('teacher/me')).catch(() => null),
                 ]);
                 if (clubRes && clubRes.ok) {
@@ -69,7 +69,7 @@ const Sidebar = () => {
         { label: 'Discussions', href: '/teacher/course-chat' },
         { label: 'Leaves', href: '/teacher/leaves' },
         { label: 'Library', href: '/teacher/library' },
-        ...(isHallProvost ? [{ label: 'Hall Provost', href: '/teacher/residence' }] : []),
+        ...(isHallProvost ? [{ label: 'Hostels (Provost)', href: '/teacher/hostels' }] : []),
         { label: 'Salary', href: '/teacher/salary' },
         { label: 'Notices', href: '/teacher/notices' },
         { label: 'IDCard', href: '/teacher/id-card' },

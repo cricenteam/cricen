@@ -11,13 +11,13 @@ function resolveOfficerDestination(slug: string): string {
   if (s.includes('hostel') || s.includes('residence') || s.includes('hall')) {
     return s.includes('payment')
       ? s.includes('paid') && !s.includes('unpaid')
-        ? '/officer/payment-residence-paid'
+        ? '/officer/payment-hostels-paid'
         : s.includes('unpaid')
-          ? '/officer/payment-residence-unpaid'
-          : '/officer/payment-residence-list'
+          ? '/officer/payment-hostels-unpaid'
+          : '/officer/payment-hostels-list'
       : s.includes('fee')
-        ? '/officer/fees-residence'
-        : '/officer/residential';
+        ? '/officer/fees-hostels'
+        : '/officer/hostels';
   }
   if (s.includes('library')) return '/officer/library';
   if (s.includes('club')) return '/officer/club';
@@ -41,7 +41,7 @@ function resolveOfficerDestination(slug: string): string {
     s.startsWith('payment-education-') ||
     s.startsWith('payment-admission-') ||
     s.startsWith('payment-exam-') ||
-    s.startsWith('payment-residence-') ||
+    s.startsWith('payment-hostels-') ||
     s.startsWith('payment-other-')
   ) {
     return `/officer/${s}`;
