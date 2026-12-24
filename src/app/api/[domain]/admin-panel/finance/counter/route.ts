@@ -473,15 +473,6 @@ export async function POST(request: any, context: any) {
       creditedBalanceAfter = Number(balUpd.rows[0]?.available_balance || 0);
     }
 
-    const creditedFund = await creditWebsiteFundTx(client, {
-      websiteId,
-      fundId: fund_id ? Number(fund_id) : null,
-      gatewayAccountId: targetFund ? targetFund.id : null,
-      purpose: category,
-      amount: settledAmount,
-      currency,
-    }).catch(() => null);
-
     const txIns = await client.query(
       `INSERT INTO website_payment_transactions (
          website_id, gateway_account_id, fund_id, gateway_code, purpose, invoice_ref, student_id,
@@ -494,7 +485,7 @@ export async function POST(request: any, context: any) {
       [
         websiteId,
         targetFund ? targetFund.id : null,
-        creditedFund?.id || (fund_id ? Number(fund_id) : null),
+        fund_id ? Number(fund_id) : null,
         targetFund?.gateway_code === 'cash_counter' && method === 'cash' ? 'cash_counter' : method,
         category,
         invoiceRef,
@@ -514,19 +505,41 @@ export async function POST(request: any, context: any) {
       ]
     );
 
+    const txId = txIns.rows[0]?.id || null;
+    const creditedFund = await creditWebsiteFundTx(client, {
+      websiteId,
+      fundId: fund_id ? Number(fund_id) : null,
+      gatewayAccountId: targetFund ? targetFund.id : null,
+      purpose: category,
+      amount: settledAmount,
+      currency,
+      idempotencyKey: txId ? `pay_tx:${txId}` : `counter:${receiptNo}`,
+      paymentTransactionId: txId,
+      title: `Counter Collection — ${category} (${invoiceRef || receiptNo})`,
+      vendorOrPayer: payerName,
+      referenceNo: receiptNo,
+      notes: notes || `Collected via counter by ${actor.name}`,
+      createdByAdminId: actor.type === 'admin' ? actor.id : null,
+      createdByName: actor.name,
+    });
+    if (creditedFund?.id && txId && !fund_id) {
+      await client.query(`UPDATE website_payment_transactions SET fund_id = $1 WHERE id = $2`, [creditedFund.id, txId]);
+    }
+
     if (targetFund && settledAmount > 0 && creditedBalanceAfter !== null) {
       await client.query(
         `INSERT INTO website_merchant_payout_ledger (
-           website_id, gateway_account_id, entry_type, category, amount, balance_after,
+           website_id, gateway_account_id, fund_id, entry_type, category, amount, balance_after,
            currency, reference_type, reference_id, description, created_by_type, created_by_id
-         ) VALUES ($1,$2,'credit','student_fee_collection',$3,$4,$5,'website_payment_transaction',$6,$7,$8,$9)`,
+         ) VALUES ($1,$2,$3,'credit','student_fee_collection',$4,$5,$6,'website_payment_transaction',$7,$8,$9,$10)`,
         [
           websiteId,
           targetFund.id,
+          creditedFund?.id || (fund_id ? Number(fund_id) : null),
           settledAmount,
           creditedBalanceAfter,
           currency,
-          txIns.rows[0]?.id || null,
+          txId,
           `Counter collection (${category}) ${invoiceRef} [${receiptNo}] by ${actor.name}`,
           actor.type,
           actor.id,

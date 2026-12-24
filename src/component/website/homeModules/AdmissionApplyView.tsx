@@ -377,13 +377,13 @@ const ApplyFlowContent = () => {
                 </div>
                 <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                   <Link
-                    href={tenantUrl ? tenantUrl('/auth/applicant?mode=register') : '/auth/applicant?mode=register'}
+                    href={tenantUrl ? tenantUrl('/auth/applicant/register') : '/auth/applicant/register'}
                     className="px-5 py-2.5 rounded-lg bg-primary text-light text-xs font-semibold hover:opacity-90"
                   >
                     {t('Register Applicant Account')}
                   </Link>
                   <Link
-                    href={tenantUrl ? tenantUrl('/auth/applicant') : '/auth/applicant'}
+                    href={tenantUrl ? tenantUrl('/auth/applicant/login') : '/auth/applicant/login'}
                     className="px-5 py-2.5 rounded-lg border border-border bg-surface text-fg text-xs font-semibold hover:bg-surface-hover"
                   >
                     {t('Sign In & Apply in Applicant Panel')}

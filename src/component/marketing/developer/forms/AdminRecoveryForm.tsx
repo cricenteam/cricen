@@ -1,10 +1,12 @@
 'use client';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { SITE_NAME } from 'src/lib/database/secret';
 import useTranslation from 'next-translate/useTranslation';
 export default function AdminRecoveryForm() {
   const { t } = useTranslation('common');
+    const searchParams = useSearchParams();
     const [step, setStep] = useState<any>('request');
     const [identifier, setIdentifier] = useState<any>('');
     const [channel, setChannel] = useState<any>('email');
@@ -16,6 +18,19 @@ export default function AdminRecoveryForm() {
     const [error, setError] = useState<any>('');
     const [successMessage, setSuccessMessage] = useState<any>('');
     const [cooldown, setCooldown] = useState<any>(0);
+    useEffect(() => {
+        const paramToken = searchParams.get('token');
+        const paramEmail = searchParams.get('email');
+        if (paramEmail && !identifier) {
+            setIdentifier(paramEmail);
+        }
+        if (paramToken) {
+            setToken(paramToken);
+            setStep('reset');
+            setReadOnly(false);
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [searchParams]);
     useEffect(() => {
         if (cooldown <= 0)
             return;

@@ -270,7 +270,7 @@ export async function POST(request: any, context: any) {
     await invalidateStudentsCache(website.id).catch(() => {});
 
     if (cleanEmail && verificationToken) {
-      const setupUrl = buildStudentSetupUrl(website, request, verificationToken);
+      const setupUrl = buildStudentSetupUrl(website, verificationToken, request, cleanEmail || undefined);
       await notifyRecipientWithSmsFallback({
         websiteId: website.id,
         websiteName: website.name || 'Campus Portal',
@@ -283,9 +283,14 @@ export async function POST(request: any, context: any) {
         smsMessage: `${website.name || 'Campus'}: Your student account (${cleanReg}) has been registered. Complete setup: ${setupUrl}`,
         emailSubject: `Complete Your Student Portal Account - ${website.name || 'Campus'}`,
         emailParagraphs: [
-          `You have been registered under ${scope.primaryLabel} (${cleanReg}).`,
-          'Click the button below to set your password and activate your student portal account.',
+          `You have been registered under ${scope.primaryLabel} (Registration No: ${cleanReg}).`,
         ],
+        steps: [
+          'Click the "Complete Student Setup" button below or open the setup link in your browser.',
+          `Confirm your registration details (${cleanReg}) and choose a secure password.`,
+          'Sign in at the Student Portal once setup is finished.',
+        ],
+        expiryText: 'Valid for 7 days',
         actionText: 'Complete Student Setup',
         actionUrl: setupUrl,
       }).catch(() => {});

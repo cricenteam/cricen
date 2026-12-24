@@ -175,10 +175,15 @@ export async function POST(request: any, context: any) {
         recipientName: name,
         bodyParagraphs: [
           `Welcome to the ${website.name || 'Campus'} Admission Portal.`,
-          'Use the 6-digit verification code below to verify your email address and unlock admission applications, fee payments, and admit cards.',
         ],
         code: otp,
-        codeLabel: 'Email Verification Code (Expires in 30 minutes)',
+        codeLabel: '6-Digit Email Verification Code',
+        steps: [
+          'Click "Verify Email Address" below OR open the Applicant Verification page.',
+          'Confirm the 6-digit code shown above to verify your email address.',
+          'Once verified, sign in to apply for open admission circulars and download admit cards.',
+        ],
+        expiryText: 'Valid for 30 minutes',
         actionUrl: verifyUrl,
         actionText: 'Verify Email Address',
         footerNote: 'If you did not create this applicant account, you can safely ignore this email.',
@@ -299,9 +304,14 @@ export async function POST(request: any, context: any) {
         institutionName: website.name || 'Campus Admissions',
         title: 'New Email Verification Code',
         recipientName: acc.name,
-        bodyParagraphs: ['Use this new 6-digit code to verify your applicant portal account.'],
+        bodyParagraphs: ['Use this new 6-digit code to activate your Applicant Portal account.'],
         code: otp,
-        codeLabel: 'Verification Code (Expires in 30 minutes)',
+        codeLabel: '6-Digit Verification Code',
+        steps: [
+          'Click "Verify Email" below or enter the 6-digit code on the Applicant Verification page.',
+          'Submit before expiry to unlock your applicant dashboard.',
+        ],
+        expiryText: 'Valid for 30 minutes',
         actionUrl: verifyUrl,
         actionText: 'Verify Email',
       });
@@ -344,13 +354,24 @@ export async function POST(request: any, context: any) {
           [otp, expiresAt, acc.id]
         );
         await recordOtpDispatch({ email, ip });
+        const baseUrl = getWebsiteUrl(website, request);
+        const recoveryUrl = `${baseUrl}/auth/applicant/recovery?email=${encodeURIComponent(email)}&code=${otp}`;
         const html = buildStyledEmail({
           institutionName: website.name || 'Campus Admissions',
-          title: 'Applicant Password Reset Code',
+          title: 'Reset Applicant Portal Password',
           recipientName: acc.name,
-          bodyParagraphs: ['Use the recovery code below to set a new password for your Applicant Portal account.'],
+          bodyParagraphs: ['We received a request to reset the password for your Applicant Portal account.'],
           code: otp,
-          codeLabel: 'Recovery Code (Expires in 20 minutes)',
+          codeLabel: '6-Digit Recovery Code',
+          steps: [
+            'Click "Reset Applicant Password" below OR open the Applicant Recovery page and enter the 6-digit code.',
+            'Choose and confirm your new account password.',
+            'Sign in to continue tracking your applications.',
+          ],
+          expiryText: 'Valid for 20 minutes',
+          actionUrl: recoveryUrl,
+          actionText: 'Reset Applicant Password',
+          footerNote: 'If you did not request a password reset, you can safely ignore this message.',
         });
         await sendEmail({
           to: email,

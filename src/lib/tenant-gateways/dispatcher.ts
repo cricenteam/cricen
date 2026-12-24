@@ -1172,14 +1172,27 @@ export async function verifyAndSettleTransaction({
     }
 
     if (txRow.split_status !== 'settled' && netAmt > 0) {
-      await creditWebsiteFundTx(client, {
+      const creditedFund = await creditWebsiteFundTx(client, {
         websiteId: updatedTx.website_id,
         fundId: updatedTx.fund_id || null,
         gatewayAccountId: updatedTx.gateway_account_id || null,
         purpose: updatedTx.purpose || null,
         amount: netAmt,
         currency: updatedTx.currency || 'BDT',
-      }).catch(() => {});
+        idempotencyKey: `pay_tx:${updatedTx.id}`,
+        paymentTransactionId: updatedTx.id,
+        title: `Online Settlement — ${updatedTx.purpose || 'Institutional Fee'}`,
+        vendorOrPayer: updatedTx.payer_name || updatedTx.payer_email || 'Student / Applicant',
+        referenceNo: updatedTx.invoice_ref || settledTxnId,
+        notes: `Settled via ${updatedTx.gateway_code}`,
+      });
+      if (creditedFund?.id && !updatedTx.fund_id) {
+        await client.query(
+          `UPDATE website_payment_transactions SET fund_id = $1 WHERE id = $2 AND website_id = $3`,
+          [creditedFund.id, updatedTx.id, updatedTx.website_id]
+        );
+        updatedTx.fund_id = creditedFund.id;
+      }
     }
 
     const courseSettlement = await settleDomainFeeLedgers(client, updatedTx, settledTxnId);

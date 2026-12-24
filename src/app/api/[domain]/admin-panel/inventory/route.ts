@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import pool, { queryDb } from 'src/lib/database/db';
 import { verifyAdminPaymentAccess, getWebsiteFinanceBalances } from 'src/lib/database/paymentGateways';
+import { debitWebsiteFundTx, resolveFundForSourceTx } from 'src/lib/database/funds';
 
 export const dynamic = 'force-dynamic';
 
@@ -195,17 +196,23 @@ export async function POST(request: any, context: any) {
 
         const expNo = `EXP-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 5).toUpperCase()}`;
         const finalStatus = paidNow >= totalCost ? 'paid' : paidNow > 0 ? 'partially_paid' : 'unpaid';
+        const resolvedFund = await resolveFundForSourceTx(client, {
+          websiteId,
+          fundId: body.fund_id ? Number(body.fund_id) : null,
+          gatewayAccountId: fund.id,
+          currency: fund.currency || auth.website.currency || 'BDT',
+        });
         const expIns = await client.query(
           `INSERT INTO website_purchase_expenses (
              website_id, expense_no, title, category, supplier_id, item_id,
              quantity, unit_cost, total_amount, paid_amount, currency, payment_status,
-             gateway_account_id, fund_name, reference_no, expense_date, paid_at,
+             gateway_account_id, fund_id, fund_name, reference_no, expense_date, paid_at,
              notes, created_by_admin_id, paid_by_admin_id
            ) VALUES (
              $1, $2, $3, 'inventory_purchase', $4, $5,
              $6, $7, $8, $9, $10, $11,
-             $12, $13, $14, CURRENT_DATE, $15,
-             $16, $17, $18
+             $12, $13, $14, $15, CURRENT_DATE, $16,
+             $17, $18, $19
            )
            RETURNING id`,
           [
@@ -221,7 +228,8 @@ export async function POST(request: any, context: any) {
             fund.currency || auth.website.currency || 'BDT',
             finalStatus,
             fund.id,
-            fund.account_name,
+            resolvedFund?.id || null,
+            resolvedFund?.name || fund.account_name,
             body.reference_no || null,
             paidNow > 0 ? new Date() : null,
             body.notes || null,
@@ -232,19 +240,36 @@ export async function POST(request: any, context: any) {
         expenseId = expIns.rows[0].id;
 
         if (paidNow > 0) {
+          if (resolvedFund?.id) {
+            await debitWebsiteFundTx(client, {
+              websiteId,
+              fundId: resolvedFund.id,
+              amount: paidNow,
+              category: 'purchase_expense',
+              purchaseExpenseId: expenseId,
+              gatewayAccountId: fund.id,
+              idempotencyKey: `purchase_exp:${expenseId}:stock_adj`,
+              title: `${expNo} — ${body.expense_title || `Stock Purchase: ${item.name}`}`,
+              referenceNo: body.reference_no || expNo,
+              notes: body.notes || null,
+              createdByAdminId: adminId,
+              createdByName: actor.name,
+            });
+          }
           await client.query(
             `INSERT INTO website_merchant_payout_ledger (
-               website_id, gateway_account_id, entry_type, category, amount, balance_after,
+               website_id, gateway_account_id, fund_id, entry_type, category, amount, balance_after,
                currency, reference_type, reference_id, description, created_by_type, created_by_id
-             ) VALUES ($1,$2,'debit','purchase_expense',$3,$4,$5,'website_purchase_expense',$6,$7,$8,$9)`,
+             ) VALUES ($1,$2,$3,'debit','purchase_expense',$4,$5,$6,'website_purchase_expense',$7,$8,$9,$10)`,
             [
               websiteId,
               fund.id,
+              resolvedFund?.id || null,
               paidNow,
               nextBal,
               fund.currency || 'BDT',
               expenseId,
-              `Purchase ${expNo} for ${item.name} paid from ${fund.account_name}`,
+              `Purchase ${expNo} for ${item.name} paid from ${resolvedFund?.name || fund.account_name}`,
               actor.type,
               actor.id,
             ]
@@ -347,17 +372,23 @@ export async function POST(request: any, context: any) {
 
         const expNo = `EXP-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 5).toUpperCase()}`;
         const finalStatus = paidNow >= totalCost ? 'paid' : paidNow > 0 ? 'partially_paid' : 'unpaid';
+        const resolvedFund = await resolveFundForSourceTx(client, {
+          websiteId,
+          fundId: body.fund_id ? Number(body.fund_id) : null,
+          gatewayAccountId: fund.id,
+          currency: fund.currency || auth.website.currency || 'BDT',
+        });
         const expIns = await client.query(
           `INSERT INTO website_purchase_expenses (
              website_id, expense_no, title, category, supplier_id, item_id,
              quantity, unit_cost, total_amount, paid_amount, currency, payment_status,
-             gateway_account_id, fund_name, reference_no, expense_date, paid_at,
+             gateway_account_id, fund_id, fund_name, reference_no, expense_date, paid_at,
              notes, created_by_admin_id, paid_by_admin_id
            ) VALUES (
              $1, $2, $3, 'inventory_purchase', $4, $5,
              $6, $7, $8, $9, $10, $11,
-             $12, $13, $14, CURRENT_DATE, $15,
-             $16, $17, $18
+             $12, $13, $14, $15, CURRENT_DATE, $16,
+             $17, $18, $19
            )
            RETURNING id`,
           [
@@ -373,7 +404,8 @@ export async function POST(request: any, context: any) {
             fund.currency || auth.website.currency || 'BDT',
             finalStatus,
             fund.id,
-            fund.account_name,
+            resolvedFund?.id || null,
+            resolvedFund?.name || fund.account_name,
             body.reference_no || null,
             paidNow > 0 ? new Date() : null,
             body.notes || null,
@@ -384,19 +416,36 @@ export async function POST(request: any, context: any) {
         expenseId = expIns.rows[0].id;
 
         if (paidNow > 0) {
+          if (resolvedFund?.id) {
+            await debitWebsiteFundTx(client, {
+              websiteId,
+              fundId: resolvedFund.id,
+              amount: paidNow,
+              category: 'purchase_expense',
+              purchaseExpenseId: expenseId,
+              gatewayAccountId: fund.id,
+              idempotencyKey: `purchase_exp:${expenseId}:initial`,
+              title: `${expNo} — Initial Purchase: ${name}`,
+              referenceNo: body.reference_no || expNo,
+              notes: body.notes || null,
+              createdByAdminId: adminId,
+              createdByName: actor.name,
+            });
+          }
           await client.query(
             `INSERT INTO website_merchant_payout_ledger (
-               website_id, gateway_account_id, entry_type, category, amount, balance_after,
+               website_id, gateway_account_id, fund_id, entry_type, category, amount, balance_after,
                currency, reference_type, reference_id, description, created_by_type, created_by_id
-             ) VALUES ($1,$2,'debit','purchase_expense',$3,$4,$5,'website_purchase_expense',$6,$7,$8,$9)`,
+             ) VALUES ($1,$2,$3,'debit','purchase_expense',$4,$5,$6,'website_purchase_expense',$7,$8,$9,$10)`,
             [
               websiteId,
               fund.id,
+              resolvedFund?.id || null,
               paidNow,
               nextBal,
               fund.currency || 'BDT',
               expenseId,
-              `Initial inventory purchase ${expNo} (${name}) from ${fund.account_name}`,
+              `Initial inventory purchase ${expNo} (${name}) from ${resolvedFund?.name || fund.account_name}`,
               actor.type,
               actor.id,
             ]

@@ -37,6 +37,7 @@ export default function AcademicExpensesPage() {
   const [sections, setSections] = useState<any[]>([]);
   const [sessions, setSessions] = useState<any[]>([]);
   const [semesters, setSemesters] = useState<any[]>([]);
+  const [funds, setFunds] = useState<any[]>([]);
   const [permissions, setPermissions] = useState<any>({ canCreate: true, canEdit: true, canDelete: true });
 
   const [hasFetched, setHasFetched] = useState(false);
@@ -69,6 +70,11 @@ export default function AcademicExpensesPage() {
     is_featured: false,
     status: 'active',
     description: '',
+    fund_id: '',
+    vendor_or_payee: '',
+    reference_no: '',
+    expense_date: new Date().toISOString().slice(0, 10),
+    disburse_now: false,
   });
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -92,6 +98,7 @@ export default function AcademicExpensesPage() {
         setSections(data.sections || []);
         setSessions(data.sessions || []);
         setSemesters(data.semesters || []);
+        setFunds(data.funds || []);
         if (data.permissions) setPermissions(data.permissions);
       } else {
         setErrorMsg(data.error || 'Failed to load academic expenses.');
@@ -173,6 +180,11 @@ export default function AcademicExpensesPage() {
       is_featured: false,
       status: 'active',
       description: '',
+      fund_id: '',
+      vendor_or_payee: '',
+      reference_no: '',
+      expense_date: new Date().toISOString().slice(0, 10),
+      disburse_now: false,
     });
     setErrorMsg('');
     setIsFormOpen(true);
@@ -197,6 +209,11 @@ export default function AcademicExpensesPage() {
       is_featured: Boolean(item.is_featured),
       status: item.status || 'active',
       description: item.description || '',
+      fund_id: item.fund_id ? String(item.fund_id) : '',
+      vendor_or_payee: item.vendor_or_payee || '',
+      reference_no: item.reference_no || '',
+      expense_date: item.expense_date ? String(item.expense_date).slice(0, 10) : new Date().toISOString().slice(0, 10),
+      disburse_now: false,
     });
     setErrorMsg('');
     setIsFormOpen(true);
@@ -615,6 +632,63 @@ export default function AcademicExpensesPage() {
                   </label>
                 </div>
               </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
+              <div>
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-fg-subtle mb-1">
+                  {t('Linked Fund')} ({t('Optional')})
+                </label>
+                <select
+                  value={formData.fund_id || ''}
+                  onChange={(e) => setFormData({ ...formData, fund_id: e.target.value })}
+                  className="w-full text-xs px-3 py-1.5 rounded-lg border border-border bg-surface text-fg"
+                >
+                  <option value="">{t('Unlinked / Fee Schedule Only')}</option>
+                  {funds.map((f: any) => (
+                    <option key={f.id} value={String(f.id)}>
+                      {f.name} ({f.currency} {Number(f.balance || 0).toFixed(2)})
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-fg-subtle mb-1">
+                  {t('Vendor / Payee')}
+                </label>
+                <input
+                  type="text"
+                  value={formData.vendor_or_payee || ''}
+                  onChange={(e) => setFormData({ ...formData, vendor_or_payee: e.target.value })}
+                  placeholder="Optional payee"
+                  className="w-full text-xs px-3 py-1.5 rounded-lg border border-border bg-surface text-fg"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-fg-subtle mb-1">
+                  {t('Reference No.')}
+                </label>
+                <input
+                  type="text"
+                  value={formData.reference_no || ''}
+                  onChange={(e) => setFormData({ ...formData, reference_no: e.target.value })}
+                  placeholder="Optional voucher ref"
+                  className="w-full text-xs px-3 py-1.5 rounded-lg border border-border bg-surface text-fg font-mono"
+                />
+              </div>
+              {!editingExpense && (
+                <div className="flex items-end pb-1">
+                  <label className="inline-flex items-center gap-2 text-xs text-fg-muted cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(formData.disburse_now)}
+                      onChange={(e) => setFormData({ ...formData, disburse_now: e.target.checked })}
+                      className="rounded border-border text-primary focus:ring-primary"
+                    />
+                    <span>{t('Deduct amount from selected Fund now')}</span>
+                  </label>
+                </div>
+              )}
             </div>
 
             <div className="flex justify-end gap-2 pt-2 border-t border-border">

@@ -3,6 +3,7 @@ import { pool, queryDb } from 'src/lib/database/db';
 import { verifyTeacherProvostAccess } from 'src/lib/middleware/teacher_provost_auth';
 import { invalidateHostelsCache } from 'src/lib/redis/redisClient';
 import { confirmPendingAllocationInTx, generateHostelRecurringBills } from 'src/lib/hostels/hostelEngine';
+import { creditWebsiteFundTx } from 'src/lib/database/funds';
 import { dispatchCommunicationByPurpose } from 'src/lib/communications/purposeDispatcher';
 
 export async function POST(request: any, context: any) {
@@ -215,6 +216,22 @@ export async function POST(request: any, context: any) {
          WHERE id = $6 AND website_id = $7 RETURNING *`,
         [newPaid, nextStatus, payment_method, `Provost ${teacher.name}`, notes?.trim() || '', invoice_id, website.id]
       );
+
+      if (collectNow > 0) {
+        await creditWebsiteFundTx(client, {
+          websiteId: Number(website.id),
+          fundId: body.fund_id ? Number(body.fund_id) : null,
+          purpose: 'hostel_fees',
+          amount: collectNow,
+          currency: inv.currency || currency,
+          idempotencyKey: `hostel_fee:${inv.id}:${newPaid.toFixed(2)}`,
+          title: `Hostel Fee (Provost) — ${inv.title || inv.invoice_no}`,
+          vendorOrPayer: inv.student_name || `Student #${inv.student_id}`,
+          referenceNo: inv.invoice_no,
+          notes: notes?.trim() || `Collected via ${payment_method}`,
+          createdByName: `Provost ${teacher.name}`,
+        });
+      }
 
       let allocationConfirmed = false;
       if (nextStatus === 'paid' && inv.allocation_id && inv.fee_category === 'admission_fee') {

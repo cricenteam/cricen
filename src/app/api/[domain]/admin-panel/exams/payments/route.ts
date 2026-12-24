@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import pool, { queryDb } from 'src/lib/database/db';
 import { verifyExamAccess } from 'src/lib/middleware/exam_auth';
+import { creditWebsiteFundTx } from 'src/lib/database/funds';
 export async function GET(request: any, context: any) {
     try {
         const auth = await verifyExamAccess(request, context, 'view');
@@ -203,6 +204,23 @@ export async function PUT(request: any, context: any) {
             receivedBy,
             notes !== undefined ? notes?.trim() : null
         ]);
+        const deltaPaid = Number((newPaid - Number(curr.paid_amount || 0)).toFixed(2));
+        if (deltaPaid > 0 && (newStatus === 'paid' || newStatus === 'partially_paid')) {
+            await creditWebsiteFundTx(client, {
+                websiteId: auth.website.id,
+                fundId: body.fund_id ? Number(body.fund_id) : null,
+                purpose: 'exam_fees',
+                amount: deltaPaid,
+                currency: curr.currency || auth.website.currency || 'BDT',
+                idempotencyKey: `exam_fee:${curr.id}:${newPaid.toFixed(2)}`,
+                title: `Exam Fee — ${curr.invoice_no || `Exam #${curr.exam_id}`}`,
+                vendorOrPayer: curr.student_id ? `Student #${curr.student_id}` : 'Exam Candidate',
+                referenceNo: transaction_id || curr.invoice_no || null,
+                notes: notes?.trim() || `Collected via ${payment_method || curr.payment_method || 'counter'}`,
+                createdByAdminId: auth.actor?.type === 'admin' ? auth.actor?.id : null,
+                createdByName: receivedBy,
+            });
+        }
         await client.query('COMMIT');
         return NextResponse.json({
             success: true,

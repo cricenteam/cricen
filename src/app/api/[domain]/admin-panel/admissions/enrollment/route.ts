@@ -393,7 +393,7 @@ export async function POST(request: any, context: any) {
             );
 
             const instName = auth.website.name || 'Campus Student Portal';
-            const setupUrl = candidateEmail ? buildStudentSetupUrl(auth.website, null, request, candidateEmail) : '';
+            const setupUrl = candidateEmail ? buildStudentSetupUrl(auth.website, setupToken, request, candidateEmail) : '';
             lastSetupUrl = setupUrl;
 
             const smsText = feeRequired
@@ -402,16 +402,28 @@ export async function POST(request: any, context: any) {
 
             const emailParagraphs = [
                 `Congratulations! Your admission application (<strong>#${candidate.application_no}</strong>) has been finalized and you have been admitted to <strong>${instName}</strong>.`,
-                `<div style="margin: 12px 0; padding: 14px 18px; background-color: #f1f5f9; border-left: 4px solid #4f46e5; border-radius: 4px; font-size: 13px; color: #1e293b;">
+                `<div style="margin: 12px 0; padding: 14px 18px; background-color: #f1f5f9; border-left: 4px solid #2457E8; border-radius: 4px; font-size: 13px; color: #1e293b;">
                   <div style="margin-bottom: 6px;"><strong>Registration No:</strong> <code style="font-family: monospace; font-size: 14px; font-weight: 700;">${finalRegNo}</code></div>
                   <div style="margin-bottom: 6px;"><strong>Student Unique ID:</strong> <code style="font-family: monospace; font-size: 13px;">${studentUniqueId}</code></div>
                   ${finalRoll ? `<div style="margin-bottom: 6px;"><strong>Roll No:</strong> ${finalRoll}</div>` : ''}
                   <div><strong>Student Category:</strong> ${normalizedStudentType.toUpperCase()}</div>
                 </div>`,
                 feeRequired
-                    ? `<strong>Admission Fee Required:</strong> An admission fee of <strong>${currencyCode} ${parsedAdmFee}</strong> (Invoice: <code>${invoiceNo}</code>) has been appointed. Your student account setup and login will automatically unlock immediately after settling this fee.`
-                    : `No post-enrollment admission fee is pending. You can proceed directly to setup your password and sign in to your Student Portal.`,
+                    ? `<strong>Admission Fee Required:</strong> An admission fee of <strong>${currencyCode} ${parsedAdmFee}</strong> (Invoice: <code>${invoiceNo}</code>) has been appointed. Your student account setup will unlock immediately after settling this fee.`
+                    : `No post-enrollment admission fee is pending. You can proceed directly to set up your password and sign in to your Student Portal.`,
             ];
+
+            const enrollmentSteps = feeRequired
+                ? [
+                    `Pay your Admission Fee (${currencyCode} ${parsedAdmFee}, Invoice: ${invoiceNo}) via the Payment Page or Campus Counter.`,
+                    `Open the Student Account Setup page with your Registration No (${finalRegNo}) to choose your password.`,
+                    'Log in to the Student Portal once setup is complete.',
+                ]
+                : [
+                    `Open the Student Account Setup page using the button below with your Registration No (${finalRegNo}).`,
+                    'Create your password to verify your email and activate your Student Portal account.',
+                    'Log in to access your class schedule, notices, and digital ID card.',
+                ];
 
             await notifyRecipientWithSmsFallback({
                 websiteId: auth.website.id,
@@ -425,8 +437,10 @@ export async function POST(request: any, context: any) {
                 smsMessage: smsText,
                 emailSubject: `Admission Confirmed & Portal Instructions - ${instName}`,
                 emailParagraphs,
+                steps: enrollmentSteps,
+                expiryText: 'Setup token valid for 7 days',
                 actionUrl: setupUrl || undefined,
-                actionText: feeRequired ? 'Open Student Portal / Pay Fee' : 'Complete Student Account Setup',
+                actionText: feeRequired ? 'Open Student Setup' : 'Complete Student Account Setup',
             }).catch((e: any) => console.warn('Enrollment notify warning:', e?.message));
 
             enrolledStudents.push({

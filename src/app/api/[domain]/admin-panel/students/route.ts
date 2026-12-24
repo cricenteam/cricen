@@ -589,19 +589,34 @@ export async function POST(request: any, context: any) {
           updated_at = CURRENT_TIMESTAMP
       `, [website.id, newStudent.id, JSON.stringify(addrData)]);
         }
-        let setupUrl = `/auth/student/setup?${cleanEmail ? `email=${encodeURIComponent(cleanEmail)}` : `registration_no=${encodeURIComponent(newStudent.registration_no)}`}`;
+        let setupUrl = '';
         let notificationChannel: string = 'none';
         if (cleanEmail || cleanPhone) {
             try {
-                setupUrl = buildStudentSetupUrl(website, null, request, cleanEmail || undefined);
+                const baseSetup = buildStudentSetupUrl(website, null, request, cleanEmail || undefined);
+                setupUrl = cleanEmail
+                    ? baseSetup
+                    : `${baseSetup}${baseSetup.includes('?') ? '&' : '?'}registration_no=${encodeURIComponent(newStudent.registration_no)}`;
                 const recipientName = body.name?.trim() || 'Student';
                 const instName = website.name || 'Campus Student Portal';
-                const feeNoteHtml = assignAdmissionFee && parsedAdmissionFeeAmount > 0
+                const requiresAdmFee = Boolean(assignAdmissionFee && parsedAdmissionFeeAmount > 0);
+                const feeNoteHtml = requiresAdmFee
                     ? `<div style="margin: 12px 0; padding: 12px 16px; background-color: #fefce8; border-left: 4px solid #ca8a04; border-radius: 4px; font-size: 13px; color: #1e293b;"><strong>Action Required — Admission Fee:</strong> Please pay your ${feeTitle} of <strong>${feeCurrency} ${parsedAdmissionFeeAmount.toFixed(2)}</strong> (Invoice: <code>${admissionFeeInvoiceNo}</code>) before activating your portal account.</div>`
                     : '';
-                const smsText = assignAdmissionFee && parsedAdmissionFeeAmount > 0
+                const smsText = requiresAdmFee
                     ? `${instName}: Registration confirmed (Reg: ${newStudent.registration_no}). Pay Admission Fee ${feeCurrency} ${parsedAdmissionFeeAmount.toFixed(2)} (Inv: ${admissionFeeInvoiceNo}) then complete setup.`
                     : `${instName}: Registration confirmed (Reg: ${newStudent.registration_no}). Complete your student account setup online.`;
+                const setupSteps = requiresAdmFee
+                    ? [
+                        `Settle the Admission Fee of ${feeCurrency} ${parsedAdmissionFeeAmount.toFixed(2)} (Invoice: ${admissionFeeInvoiceNo}) online or at the campus counter.`,
+                        `Open the Student Account Setup page (${setupUrl}) using your Registration No (${newStudent.registration_no}).`,
+                        'Create your portal password and sign in to access your Student Dashboard.',
+                    ]
+                    : [
+                        `Open the Student Account Setup page using the button below with your Registration No (${newStudent.registration_no}).`,
+                        'Set your portal password to verify and activate your student account.',
+                        'Sign in to view your class routine, ID card, notices, and exam results.',
+                    ];
                 const emailHtml = buildStyledEmail({
                     title: `Welcome to ${instName}`,
                     subtitle: 'Official Student Identity & Portal Account Setup',
@@ -609,19 +624,19 @@ export async function POST(request: any, context: any) {
                     recipientName,
                     bodyParagraphs: [
                         `Congratulations! You have been registered into the official academic database at <strong>${instName}</strong>.`,
-                        `Please keep your institutional credentials safe:`,
-                        `<div style="margin: 12px 0; padding: 14px 18px; background-color: #f1f5f9; border-left: 4px solid #4f46e5; border-radius: 4px; font-size: 13px; color: #1e293b;">
-              <div style="margin-bottom: 6px;"><strong>Registration No:</strong> <code style="font-family: monospace; font-size: 14px; font-weight: 700; color: #4338ca;">${newStudent.registration_no}</code></div>
+                        `<div style="margin: 12px 0; padding: 14px 18px; background-color: #f1f5f9; border-left: 4px solid #2457E8; border-radius: 4px; font-size: 13px; color: #1e293b;">
+              <div style="margin-bottom: 6px;"><strong>Registration No:</strong> <code style="font-family: monospace; font-size: 14px; font-weight: 700; color: #101B3F;">${newStudent.registration_no}</code></div>
               ${studentUniqueId ? `<div style="margin-bottom: 6px;"><strong>Student ID:</strong> <code style="font-family: monospace; font-size: 13px; color: #0f172a;">${studentUniqueId}</code></div>` : ''}
               ${newStudent.roll_no ? `<div style="margin-bottom: 6px;"><strong>Roll No:</strong> ${newStudent.roll_no}</div>` : ''}
               ${cleanEmail ? `<div><strong>Registered Email:</strong> <code style="font-family: monospace; font-size: 13px; color: #0f172a;">${cleanEmail}</code></div>` : ''}
             </div>`,
                         feeNoteHtml,
-                        `To activate your portal account, access online gradesheets, ID cards, exam results, and notice boards, click the button below to complete your student account setup.`,
                     ].filter(Boolean),
+                    steps: setupSteps,
+                    expiryText: 'Setup token valid for 7 days',
                     actionUrl: setupUrl,
-                    actionText: assignAdmissionFee && parsedAdmissionFeeAmount > 0 ? 'Pay Admission Fee & Setup Account' : 'Complete Student Account Setup',
-                    footerNote: `If you did not expect this enrollment notification or have questions, please reach out to the ${instName} administrative office.`
+                    actionText: requiresAdmFee ? 'Open Student Setup & Pay Fee' : 'Complete Student Account Setup',
+                    footerNote: `If you did not expect this enrollment notification or have questions, please contact the ${instName} administrative office.`
                 });
                 const notifyRes = await notifyRecipientWithSmsFallback({
                     websiteId: website.id,
@@ -630,17 +645,17 @@ export async function POST(request: any, context: any) {
                     email: cleanEmail,
                     recipientName,
                     smsMessage: smsText,
-                    emailSubject: assignAdmissionFee && parsedAdmissionFeeAmount > 0
+                    emailSubject: requiresAdmFee
                         ? `Admission Fee & Student Account Setup - ${instName}`
                         : `Student Account Setup & Registration - ${instName}`,
                     emailParagraphs: [
                         `Welcome to ${instName}. Your Registration No is ${newStudent.registration_no}${studentUniqueId ? `, Student ID: ${studentUniqueId}` : ''}.`,
-                        ...(assignAdmissionFee && parsedAdmissionFeeAmount > 0
-                            ? [`Admission Fee Required: ${feeCurrency} ${parsedAdmissionFeeAmount.toFixed(2)} (Invoice: ${admissionFeeInvoiceNo}). Pay via the portal or campus counter before completing account setup.`]
-                            : ['Please complete your student portal account setup using the button below.']),
                     ],
+                    emailHtml,
+                    steps: setupSteps,
+                    expiryText: 'Setup token valid for 7 days',
                     actionUrl: setupUrl,
-                    actionText: assignAdmissionFee && parsedAdmissionFeeAmount > 0 ? 'Pay Admission Fee & Setup Account' : 'Complete Student Account Setup',
+                    actionText: requiresAdmFee ? 'Open Student Setup & Pay Fee' : 'Complete Student Account Setup',
                     recipientType: 'student',
                     recipientId: newStudent.id,
                     purpose: 'student_setup',

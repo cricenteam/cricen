@@ -4,6 +4,7 @@ import { getHostelActionPermissions, resolveHostelAdminActorId, verifyHostelAdmi
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
 import { invalidateHostelsCache } from 'src/lib/redis/redisClient';
 import { confirmPendingAllocationInTx, generateHostelRecurringBills } from 'src/lib/hostels/hostelEngine';
+import { creditWebsiteFundTx } from 'src/lib/database/funds';
 import { dispatchCommunicationByPurpose } from 'src/lib/communications/purposeDispatcher';
 
 export async function GET(request: any, context: any) {
@@ -392,6 +393,23 @@ export async function POST(request: any, context: any) {
          RETURNING *`,
         [newPaidTotal, nextStatus, payment_method, actor?.name || 'Admin', notes?.trim() || '', invoice_id, website.id]
       );
+
+      if (collectNow > 0) {
+        await creditWebsiteFundTx(client, {
+          websiteId: Number(website.id),
+          fundId: body.fund_id ? Number(body.fund_id) : null,
+          purpose: 'hostel_fees',
+          amount: collectNow,
+          currency: inv.currency || currency,
+          idempotencyKey: `hostel_fee:${inv.id}:${newPaidTotal.toFixed(2)}`,
+          title: `Hostel Fee — ${inv.title || inv.invoice_no}`,
+          vendorOrPayer: inv.student_name || `Student #${inv.student_id}`,
+          referenceNo: inv.invoice_no,
+          notes: notes?.trim() || `Collected via ${payment_method}`,
+          createdByAdminId: actor?.type === 'admin' ? actor?.id : null,
+          createdByName: actor?.name || 'Admin',
+        });
+      }
 
       let allocationConfirmed = false;
       if (nextStatus === 'paid' && inv.allocation_id && inv.fee_category === 'admission_fee') {

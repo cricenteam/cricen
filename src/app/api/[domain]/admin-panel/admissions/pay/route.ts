@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import pool from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
 import { verifyAdminPaymentAccess, resolveCashCounterAccount } from 'src/lib/database/paymentGateways';
+import { creditWebsiteFundTx } from 'src/lib/database/funds';
 import { notifyAdminAllowed } from 'src/lib/notifications/service';
 import { invalidateAdmissionsCache } from 'src/lib/redis/redisClient';
 
@@ -182,19 +183,41 @@ export async function POST(request: any, context: any) {
             ]
         );
 
+        const txId = txRow.rows[0]?.id || null;
+        const creditedFund = await creditWebsiteFundTx(client, {
+            websiteId: website.id,
+            fundId: body.fund_id ? Number(body.fund_id) : null,
+            gatewayAccountId: cashAcc?.id || null,
+            purpose: 'admission_fees',
+            amount: dueAmount,
+            currency: feeCurrency,
+            idempotencyKey: txId ? `pay_tx:${txId}` : `adm_ctr:${receiptNo}`,
+            paymentTransactionId: txId,
+            title: `Admission Fee Counter — ${applicant.applicant_name} (${applicant.application_no})`,
+            vendorOrPayer: applicant.applicant_name,
+            referenceNo: receiptNo,
+            notes: `Counter settlement by ${collector.name}`,
+            createdByAdminId: collector.type === 'admin' ? collector.id : null,
+            createdByName: collector.name,
+        });
+        if (creditedFund?.id && txId) {
+            await client.query(`UPDATE website_payment_transactions SET fund_id = $1 WHERE id = $2`, [creditedFund.id, txId]);
+        }
+
         if (cashAcc && dueAmount > 0 && cashBalAfter !== null) {
             await client.query(
                 `INSERT INTO website_merchant_payout_ledger (
-                    website_id, gateway_account_id, entry_type, category, amount, balance_after,
+                    website_id, gateway_account_id, fund_id, entry_type, category, amount, balance_after,
                     currency, reference_type, reference_id, description, created_by_type, created_by_id
-                 ) VALUES ($1,$2,'credit','counter_collection',$3,$4,$5,'website_payment_transaction',$6,$7,$8,$9)`,
+                 ) VALUES ($1,$2,$3,'credit','counter_collection',$4,$5,$6,'website_payment_transaction',$7,$8,$9,$10)`,
                 [
                     website.id,
                     cashAcc.id,
+                    creditedFund?.id || null,
                     dueAmount,
                     cashBalAfter,
                     feeCurrency,
-                    txRow.rows[0]?.id || null,
+                    txId,
                     `Admission counter payment ${applicant.application_no} [${receiptNo}] by ${collector.name}`,
                     collector.type,
                     collector.id,

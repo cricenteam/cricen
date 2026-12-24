@@ -422,10 +422,11 @@ export function renderEmailWithTheme(params: RenderEmailWithThemeParams): {
     ? `<img src="${escapeHtml(safeLogo)}" alt="${safeInst}" style="height:38px;width:auto;max-width:140px;object-fit:contain;border-radius:6px;background:#ffffff;padding:2px;" />`
     : '';
 
-  const safeActionUrl = actionUrl ? sanitizeSafeUrl(actionUrl, '') : '';
+  const cleanedActionUrl = actionUrl ? sanitizeSafeUrl(String(actionUrl).trim(), '') : '';
+  const safeActionUrl = /^https?:\/\/[^/\s]+/i.test(cleanedActionUrl) ? cleanedActionUrl : '';
   const actionButton =
     safeActionUrl && actionText
-      ? `<div style="margin:22px 0 6px 0;"><a href="${escapeHtml(safeActionUrl)}" target="_blank" style="display:inline-block;background-color:${primaryColor};color:#ffffff;text-decoration:none;padding:11px 22px;border-radius:8px;font-weight:600;font-size:13px;">${escapeHtml(actionText)}</a></div>`
+      ? `<div style="margin:22px 0 6px 0;"><a href="${escapeHtml(safeActionUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;background-color:${primaryColor};color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:600;font-size:13px;">${escapeHtml(actionText)}</a><div style="margin-top:8px;font-size:11px;color:#64748b;word-break:break-all;">Direct link: ${escapeHtml(safeActionUrl)}</div></div>`
       : '';
 
   const renderedBodyHtml = bodyHtml

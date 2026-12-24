@@ -3,6 +3,7 @@ import { pool, queryDb } from 'src/lib/database/db';
 import { getHostelActionPermissions, verifyHostelAdminAccess } from 'src/lib/middleware/hostel-auth';
 import { invalidateHostelsCache } from 'src/lib/redis/redisClient';
 import { confirmPendingAllocationInTx, generateHostelRecurringBills } from 'src/lib/hostels/hostelEngine';
+import { creditWebsiteFundTx } from 'src/lib/database/funds';
 
 export async function GET(request: any, context: any) {
   try {
@@ -127,6 +128,21 @@ export async function POST(request: any, context: any) {
          WHERE id = $6 AND website_id = $7 RETURNING *`,
         [newPaid, nextStatus, payment_method, actor?.name || 'Officer', notes?.trim() || '', invoice_id, website.id]
       );
+      if (collectNow > 0) {
+        await creditWebsiteFundTx(client, {
+          websiteId: Number(website.id),
+          fundId: body.fund_id ? Number(body.fund_id) : null,
+          purpose: 'hostel_fees',
+          amount: collectNow,
+          currency: inv.currency || 'BDT',
+          idempotencyKey: `hostel_fee:${inv.id}:${newPaid.toFixed(2)}`,
+          title: `Hostel Fee — ${inv.title || inv.invoice_no}`,
+          vendorOrPayer: inv.student_id ? `Student #${inv.student_id}` : 'Student',
+          referenceNo: inv.invoice_no,
+          notes: notes?.trim() || `Collected via ${payment_method}`,
+          createdByName: actor?.name || 'Officer',
+        });
+      }
       if (nextStatus === 'paid' && inv.allocation_id && inv.fee_category === 'admission_fee') {
         await confirmPendingAllocationInTx(client, { websiteId: Number(website.id), allocationId: Number(inv.allocation_id) });
       }

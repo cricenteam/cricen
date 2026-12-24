@@ -54,16 +54,24 @@ async function sendAdminVerificationEmail({
         ? 'Click the button below to access your admin portal login.'
         : 'Click the verification button below to confirm your admin identity and configure your portal password.';
     const html = buildStyledEmail({
-        title: isResend ? 'Admin Account Verification' : `${website.name} Admin Verification`,
+        title: isRegistered ? `${website.name} Admin Access Ready` : (isResend ? 'Verify Your Admin Account' : `${website.name} Admin Account Verification`),
+        subtitle: 'Institutional Administration Portal',
         institutionName: website.name,
-        bodyHtml: `
-          <p style="margin: 0 0 14px 0;">Dear ${admin.name},</p>
-          <p style="margin: 0 0 14px 0;">${messageLine}</p>
-          <p style="margin: 0;">${instructionLine}</p>
-        `,
+        recipientName: admin.name,
+        bodyParagraphs: [messageLine, instructionLine],
+        steps: isRegistered
+            ? [
+                'Click "Open Admin Portal Login" below.',
+                `Sign in using your email (${admin.email}) and password.`,
+            ]
+            : [
+                'Click "Verify Your Account" below to open the Admin Verification page.',
+                'Set your password and activate your Admin Portal access.',
+            ],
+        expiryText: isRegistered ? undefined : 'Verification link valid for 7 days',
         actionUrl: primaryUrl,
         actionText: primaryLabel,
-        footerNote: isRegistered ? '' : 'This verification link is valid for 7 days.',
+        footerNote: `Sent on behalf of ${website.name}.`,
     });
     const text = isRegistered
         ? `Dear ${admin.name},\n\n${messageLine}\n\n${instructionLine}\n${loginUrl}`

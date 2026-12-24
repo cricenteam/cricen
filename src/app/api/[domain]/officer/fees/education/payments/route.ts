@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
-import { queryDb } from 'src/lib/database/db';
+import pool, { queryDb } from 'src/lib/database/db';
 import { verifyEducationFeeAccess } from 'src/lib/middleware/education_fee_auth';
+import { creditWebsiteFundTx } from 'src/lib/database/funds';
 import { syncAutoEducationFees } from 'src/lib/fees/educationFeeEngine';
 
 export async function GET(request: any, context: any) {
@@ -178,7 +179,11 @@ export async function POST(request: any, context: any) {
         const newStatus = newPaidAmount >= totalRequired ? 'paid' : 'partially_paid';
         const txnId = transaction_id ? String(transaction_id).trim() : `REC-${Date.now().toString().slice(-6)}`;
         const receiptNo = counter_receipt_no ? String(counter_receipt_no).trim() : `CNT-${Date.now().toString().slice(-6)}`;
-        const updateRes = await queryDb(`UPDATE website_education_fee_payments
+        const client = await pool.connect();
+        let updateRes: any;
+        try {
+            await client.query('BEGIN');
+            updateRes = await client.query(`UPDATE website_education_fee_payments
        SET paid_amount = $1,
            payment_status = $2,
            payment_method = $3,
@@ -194,26 +199,46 @@ export async function POST(request: any, context: any) {
            updated_at = CURRENT_TIMESTAMP
        WHERE id = $11 AND website_id = $12
        RETURNING *`, [
-            newPaidAmount,
-            newStatus,
-            payment_method,
-            txnId,
-            actor?.name || 'Admin Desk',
-            notes ? String(notes).trim() : null,
-            collection_channel || 'counter_cash',
-            actor?.type || 'admin',
-            actor?.id || null,
-            receiptNo,
-            payment_id,
-            website.id,
-        ]);
-        if (newStatus === 'paid' && (String(record.fee_type || '').toLowerCase() === 'admission' || record.student_id)) {
-            await queryDb(
-                `UPDATE website_students
-                 SET admission_fee_paid = TRUE, updated_at = NOW()
-                 WHERE website_id = $1 AND (admission_fee_payment_id = $2 OR (id = $3 AND LOWER(COALESCE($4, '')) = 'admission'))`,
-                [website.id, record.id, record.student_id || null, record.fee_type || '']
-            ).catch(() => {});
+                newPaidAmount,
+                newStatus,
+                payment_method,
+                txnId,
+                actor?.name || 'Officer Desk',
+                notes ? String(notes).trim() : null,
+                collection_channel || 'counter_cash',
+                actor?.type || 'officer',
+                actor?.id || null,
+                receiptNo,
+                payment_id,
+                website.id,
+            ]);
+            if (newStatus === 'paid' && (String(record.fee_type || '').toLowerCase() === 'admission' || record.student_id)) {
+                await client.query(
+                    `UPDATE website_students
+                     SET admission_fee_paid = TRUE, updated_at = NOW()
+                     WHERE website_id = $1 AND (admission_fee_payment_id = $2 OR (id = $3 AND LOWER(COALESCE($4, '')) = 'admission'))`,
+                    [website.id, record.id, record.student_id || null, record.fee_type || '']
+                ).catch(() => {});
+            }
+            await creditWebsiteFundTx(client, {
+                websiteId: website.id,
+                fundId: body.fund_id ? Number(body.fund_id) : null,
+                purpose: 'education_fees',
+                amount: payingAmount,
+                currency: record.currency || website.default_currency || 'BDT',
+                idempotencyKey: `edu_fee:${record.id}:${receiptNo}`,
+                title: `Education Fee — ${record.title || record.invoice_no || `#${record.id}`}`,
+                vendorOrPayer: record.student_id ? `Student #${record.student_id}` : 'Student',
+                referenceNo: receiptNo,
+                notes: notes ? String(notes).trim() : `Collected via ${payment_method}`,
+                createdByName: actor?.name || 'Officer Desk',
+            });
+            await client.query('COMMIT');
+        } catch (txErr) {
+            await client.query('ROLLBACK').catch(() => {});
+            throw txErr;
+        } finally {
+            client.release();
         }
         return NextResponse.json({
             success: true,

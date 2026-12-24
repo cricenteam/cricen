@@ -130,25 +130,23 @@ export async function POST(request: any, context: any) {
         try {
             const emailHtml = buildStyledEmail({
                 title: 'Student Account Setup Verification',
+                subtitle: `${website.name || 'Student Portal'} — Identity Verification`,
                 previewText: `Your verification code is ${verificationOtp}`,
-                websiteName: website.name || 'Student Portal',
-                bodyHtml: `
-          <p>Dear <strong>${student.name || 'Student'}</strong>,</p>
-          <p>Welcome to <strong>${website.name || 'the Institution'}</strong>! We received a request to initialize and setup your student portal account.</p>
-          <p>To ensure security, please verify your registered institutional email address using the one-time code below:</p>
-          <div style="background-color: #f8fafc; border: 2px dashed #0284c7; border-radius: 8px; padding: 20px; text-align: center; margin: 24px 0;">
-            <span style="font-size: 32px; font-weight: 800; font-family: monospace; letter-spacing: 8px; color: #0284c7;">
-              ${verificationOtp}
-            </span>
-            <p style="font-size: 11px; color: #64748b; margin-top: 10px; margin-bottom: 0;">This code is valid for 15 minutes.</p>
-          </div>
-          <p style="font-size: 13px; color: #475569;">
-            <strong>Student Details:</strong><br/>
-            Registration No: <code>${student.registration_no}</code><br/>
-            Class: ${student.class_name || 'N/A'} | Session: ${student.session_name || 'N/A'}
-          </p>
-          <p style="font-size: 12px; color: #94a3b8; margin-top: 20px;">If you did not request this setup code, please contact your school administrator immediately.</p>
-        `
+                institutionName: website.name || 'Student Portal',
+                recipientName: student.name || 'Student',
+                bodyParagraphs: [
+                    `We received a request to initialize your student portal account at <strong>${website.name || 'our institution'}</strong>.`,
+                    `<strong>Registration No:</strong> <code>${student.registration_no}</code> &bull; <strong>Class:</strong> ${student.class_name || 'N/A'} &bull; <strong>Session:</strong> ${student.session_name || 'N/A'}`,
+                ],
+                code: verificationOtp,
+                codeLabel: '6-Digit Student Setup Code',
+                steps: [
+                    'Return to the Student Account Setup page.',
+                    'Enter the 6-digit verification code above to confirm your email address.',
+                    'Choose your account password to finish activating your Student Portal.',
+                ],
+                expiryText: 'Valid for 15 minutes',
+                footerNote: 'If you did not request this setup code, please contact your campus administrator immediately.',
             });
             await sendEmail({
                 to: cleanEmail,

@@ -768,11 +768,16 @@ export async function authenticateAdmin({
           institutionName,
           recipientName: admin.name,
           bodyParagraphs: [
-            'A login request to your admin portal was detected. Please use the verification code below to complete your authentication.',
-            'This security code will expire in 10 minutes. If you did not initiate this request, please contact your systems administrator immediately.',
+            'A sign-in attempt was detected for your institutional Admin Portal account.',
           ],
           code: secureOtp,
-          codeLabel: 'Two-Factor Authentication Code',
+          codeLabel: '6-Digit Two-Factor Code',
+          steps: [
+            'Enter the 6-digit code above into the Admin Portal two-factor verification prompt.',
+            'Never share this security code with anyone.',
+          ],
+          expiryText: 'Valid for 10 minutes',
+          footerNote: 'If you did not request this login, reset your password and inform your institution administrator.',
         });
 
         await sendEmail({

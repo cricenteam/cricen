@@ -4,6 +4,7 @@ import { verifyCourseAdminAccess } from '@/lib/middleware/course_auth';
 import { invalidateCoursesCache } from '@/lib/redis/redisClient';
 import { dispatchCommunicationByPurpose } from '@/lib/communications/purposeDispatcher';
 import { getWebsiteMonthlyUsageAndLimits } from '@/lib/database/usageLimiter';
+import { creditWebsiteFundTx } from '@/lib/database/funds';
 import {
   finalizeCourseEnrollmentSettlement,
   dispatchCourseSettlementNotifications,
@@ -617,6 +618,21 @@ export async function POST(request: any, context: any) {
       if (!settlement) {
         await client.query('ROLLBACK');
         return NextResponse.json({ error: 'Course payment record not found.' }, { status: 404 });
+      }
+      if (amountToPay > 0) {
+        await creditWebsiteFundTx(client, {
+          websiteId,
+          fundId: body.fund_id ? Number(body.fund_id) : null,
+          purpose: 'course_fees',
+          amount: amountToPay,
+          currency: 'BDT',
+          idempotencyKey: `course_fee:${payId}`,
+          title: `Course Enrollment — ${settlement.course?.title || `Course #${cpRow.course_id}`}`,
+          vendorOrPayer: settlement.learner?.name || 'Course Learner',
+          referenceNo: settlement.invoiceNo || `CRS-${payId}`,
+          notes: notes || `Collected via ${payment_method}`,
+          createdByName: 'Admin Desk',
+        });
       }
       await client.query('COMMIT');
       await dispatchCourseSettlementNotifications(websiteId, settlement, request);

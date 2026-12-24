@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
 import pool, { queryDb } from 'src/lib/database/db';
 import { verifyAdminPaymentAccess, getWebsiteFinanceBalances } from 'src/lib/database/paymentGateways';
-import { debitWebsiteFundTx, listWebsiteFunds } from 'src/lib/database/funds';
+import { debitWebsiteFundTx, listWebsiteFunds, resolveFundForSourceTx } from 'src/lib/database/funds';
 import { notifyAdminAllowed } from 'src/lib/notifications/service';
+import { sanitizeSafeUrl } from 'src/lib/themes/validation';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,7 +16,8 @@ export async function GET(request: any, context: any) {
     const websiteId = auth.website.id;
     const { searchParams } = new URL(request.url);
     const status = (searchParams.get('status') || 'all').trim();
-    const fundId = (searchParams.get('fund_id') || searchParams.get('gateway_account_id') || '').trim();
+    const institutionalFundFilter = (searchParams.get('fund_id') || '').trim();
+    const gatewayFundFilter = (searchParams.get('gateway_account_id') || '').trim();
     const supplierId = (searchParams.get('supplier_id') || '').trim();
     const category = (searchParams.get('category') || 'all').trim();
     const search = (searchParams.get('search') || '').trim();
@@ -30,9 +32,13 @@ export async function GET(request: any, context: any) {
       conds.push(`e.payment_status = $${idx++}`);
       params.push(status);
     }
-    if (fundId && fundId !== 'all') {
+    if (institutionalFundFilter && institutionalFundFilter !== 'all') {
+      conds.push(`(e.fund_id = $${idx} OR e.gateway_account_id = $${idx})`);
+      params.push(Number(institutionalFundFilter));
+      idx++;
+    } else if (gatewayFundFilter && gatewayFundFilter !== 'all') {
       conds.push(`e.gateway_account_id = $${idx++}`);
-      params.push(Number(fundId));
+      params.push(Number(gatewayFundFilter));
     }
     if (supplierId && supplierId !== 'all') {
       conds.push(`e.supplier_id = $${idx++}`);
@@ -150,38 +156,51 @@ export async function POST(request: any, context: any) {
     const computedTotal = quantity > 0 && unitCost > 0 ? Number((quantity * unitCost).toFixed(2)) : 0;
     const totalAmount = Number(Number(body.total_amount ?? computedTotal).toFixed(2));
     let gatewayAccountId = Number(body.gateway_account_id || 0);
-    const ledgerFundId = body.fund_id ? Number(body.fund_id) : null;
+    const requestedFundId = body.fund_id ? Number(body.fund_id) : null;
+    const vendorName = body.vendor_name ? String(body.vendor_name).trim() : (body.vendor_or_payee ? String(body.vendor_or_payee).trim() : null);
+    const receiptUrl = body.receipt_url ? sanitizeSafeUrl(String(body.receipt_url), '') : null;
     const reqStatus = String(body.payment_status || 'paid').toLowerCase();
 
     if (!title) throw new Error('Expense title is required.');
     if (!Number.isFinite(totalAmount) || totalAmount <= 0) {
       throw new Error('Total purchase/expense amount must be greater than 0.');
     }
-    if (!gatewayAccountId && ledgerFundId) {
-      const fLookup = await queryDb(`SELECT gateway_account_id FROM website_funds WHERE id = $1 AND website_id = $2 LIMIT 1`, [ledgerFundId, websiteId]);
+    if (!gatewayAccountId && requestedFundId) {
+      const fLookup = await queryDb(`SELECT gateway_account_id FROM website_funds WHERE id = $1 AND website_id = $2 LIMIT 1`, [requestedFundId, websiteId]);
       gatewayAccountId = Number(fLookup.rows[0]?.gateway_account_id || 0);
       if (!gatewayAccountId) {
         const defGa = await queryDb(`SELECT id FROM website_payment_gateway_accounts WHERE website_id = $1 AND is_active = TRUE ORDER BY is_default DESC, id ASC LIMIT 1`, [websiteId]);
         gatewayAccountId = Number(defGa.rows[0]?.id || 0);
       }
     }
-    if (!gatewayAccountId) {
-      throw new Error('You must select a Fund (Cash Counter or Payment Gateway account) for purchase expenses.');
+    if (!gatewayAccountId && !requestedFundId) {
+      throw new Error('You must select an institutional Fund or Payment account for purchase expenses.');
     }
 
     await client.query('BEGIN');
 
-    const fundRes = await client.query(
-      `SELECT * FROM website_payment_gateway_accounts WHERE id = $1 AND website_id = $2 FOR UPDATE`,
-      [gatewayAccountId, websiteId]
-    );
-    if (fundRes.rows.length === 0) {
-      throw new Error('Selected payment fund account not found.');
+    let fund: any = null;
+    if (gatewayAccountId) {
+      const fundRes = await client.query(
+        `SELECT * FROM website_payment_gateway_accounts WHERE id = $1 AND website_id = $2 FOR UPDATE`,
+        [gatewayAccountId, websiteId]
+      );
+      if (fundRes.rows.length === 0) {
+        throw new Error('Selected payment fund account not found.');
+      }
+      fund = fundRes.rows[0];
+      if (!fund.is_active) {
+        throw new Error(`Selected fund "${fund.account_name}" is currently inactive.`);
+      }
     }
-    const fund = fundRes.rows[0];
-    if (!fund.is_active) {
-      throw new Error(`Selected fund "${fund.account_name}" is currently inactive.`);
-    }
+
+    const resolvedLedgerFund = await resolveFundForSourceTx(client, {
+      websiteId,
+      fundId: requestedFundId,
+      gatewayAccountId: fund?.id || null,
+      currency: fund?.currency || auth.website.currency || 'BDT',
+    });
+    const effectiveLedgerFundId = resolvedLedgerFund ? Number(resolvedLedgerFund.id) : null;
 
     let paidNow = 0;
     if (reqStatus === 'paid') {
@@ -193,15 +212,14 @@ export async function POST(request: any, context: any) {
       }
     }
 
-    const currentBal = Number(fund.available_balance || 0);
-    if (paidNow > currentBal) {
-      throw new Error(
-        `Insufficient balance in ${fund.account_name}: available ${fund.currency} ${currentBal.toFixed(2)}, required ${fund.currency} ${paidNow.toFixed(2)}.`
-      );
-    }
-
-    let balanceAfter = currentBal;
-    if (paidNow > 0) {
+    let balanceAfter = Number(fund?.available_balance || 0);
+    if (paidNow > 0 && fund) {
+      const currentBal = Number(fund.available_balance || 0);
+      if (paidNow > currentBal) {
+        throw new Error(
+          `Insufficient balance in ${fund.account_name}: available ${fund.currency} ${currentBal.toFixed(2)}, required ${fund.currency} ${paidNow.toFixed(2)}.`
+        );
+      }
       balanceAfter = Number((currentBal - paidNow).toFixed(2));
       await client.query(
         `UPDATE website_payment_gateway_accounts
@@ -209,29 +227,30 @@ export async function POST(request: any, context: any) {
          WHERE id = $2`,
         [balanceAfter, fund.id]
       );
-      if (ledgerFundId) {
-        await debitWebsiteFundTx(client, {
-          websiteId,
-          fundId: ledgerFundId,
-          amount: paidNow,
-        });
-      }
     }
 
     const finalStatus = paidNow >= totalAmount ? 'paid' : paidNow > 0 ? 'partially_paid' : 'unpaid';
     const expNo = `EXP-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 5).toUpperCase()}`;
 
+    let resolvedVendor = vendorName;
+    if (!resolvedVendor && supplierId) {
+      const sRes = await client.query(`SELECT name FROM website_inventory_suppliers WHERE id = $1 AND website_id = $2 LIMIT 1`, [supplierId, websiteId]);
+      resolvedVendor = sRes.rows[0]?.name || null;
+    }
+
     const insRes = await client.query(
       `INSERT INTO website_purchase_expenses (
          website_id, expense_no, title, category, supplier_id, item_id,
          quantity, unit_cost, total_amount, paid_amount, currency, payment_status,
-         gateway_account_id, fund_id, fund_name, reference_no, expense_date, due_date, paid_at,
+         gateway_account_id, fund_id, fund_name, vendor_name, reference_no, receipt_url,
+         expense_date, due_date, paid_at,
          notes, created_by_admin_id, paid_by_admin_id
        ) VALUES (
          $1, $2, $3, $4, $5, $6,
          $7, $8, $9, $10, $11, $12,
-         $13, $14, $15, $16, COALESCE($17::date, CURRENT_DATE), $18::date, $19,
-         $20, $21, $22
+         $13, $14, $15, $16, $17, $18,
+         COALESCE($19::date, CURRENT_DATE), $20::date, $21,
+         $22, $23, $24
        )
        RETURNING *`,
       [
@@ -245,12 +264,14 @@ export async function POST(request: any, context: any) {
         unitCost,
         totalAmount,
         paidNow,
-        fund.currency || auth.website.currency || 'BDT',
+        resolvedLedgerFund?.currency || fund?.currency || auth.website.currency || 'BDT',
         finalStatus,
-        fund.id,
-        ledgerFundId,
-        fund.account_name,
+        fund?.id || null,
+        effectiveLedgerFundId,
+        resolvedLedgerFund?.name || fund?.account_name || null,
+        resolvedVendor,
         body.reference_no ? String(body.reference_no).trim() : null,
+        receiptUrl || null,
         body.expense_date || null,
         body.due_date || null,
         paidNow > 0 ? new Date() : null,
@@ -282,33 +303,55 @@ export async function POST(request: any, context: any) {
     }
 
     if (paidNow > 0) {
-      await client.query(
-        `INSERT INTO website_merchant_payout_ledger (
-           website_id, gateway_account_id, entry_type, category, amount, balance_after,
-           currency, reference_type, reference_id, description, created_by_type, created_by_id
-         ) VALUES ($1,$2,'debit','purchase_expense',$3,$4,$5,'website_purchase_expense',$6,$7,$8,$9)`,
-        [
+      if (effectiveLedgerFundId) {
+        await debitWebsiteFundTx(client, {
           websiteId,
-          fund.id,
-          paidNow,
-          balanceAfter,
-          fund.currency || 'BDT',
-          createdExpense.id,
-          `Purchase expense ${expNo} (${title}) paid from ${fund.account_name} by ${actor.name}`,
-          actor.type,
-          actor.id,
-        ]
-      );
+          fundId: effectiveLedgerFundId,
+          amount: paidNow,
+          category: 'purchase_expense',
+          purchaseExpenseId: createdExpense.id,
+          gatewayAccountId: fund?.id || null,
+          idempotencyKey: `purchase_exp:${createdExpense.id}:initial`,
+          title: `${expNo} — ${title}`,
+          vendorOrPayer: resolvedVendor,
+          referenceNo: body.reference_no ? String(body.reference_no).trim() : expNo,
+          receiptUrl: receiptUrl || null,
+          notes: body.notes ? String(body.notes).trim() : null,
+          transactionDate: body.expense_date || null,
+          createdByAdminId: adminId,
+          createdByName: actor.name,
+        });
+      }
+      if (fund) {
+        await client.query(
+          `INSERT INTO website_merchant_payout_ledger (
+             website_id, gateway_account_id, fund_id, entry_type, category, amount, balance_after,
+             currency, reference_type, reference_id, description, created_by_type, created_by_id
+           ) VALUES ($1,$2,$3,'debit','purchase_expense',$4,$5,$6,'website_purchase_expense',$7,$8,$9,$10)`,
+          [
+            websiteId,
+            fund.id,
+            effectiveLedgerFundId,
+            paidNow,
+            balanceAfter,
+            fund.currency || 'BDT',
+            createdExpense.id,
+            `Purchase expense ${expNo} (${title}) paid from ${resolvedLedgerFund?.name || fund.account_name} by ${actor.name}`,
+            actor.type,
+            actor.id,
+          ]
+        );
+      }
     }
 
     await client.query('COMMIT');
 
     await notifyAdminAllowed({
       websiteId,
-      moduleSlugs: ['inventory-expenses', 'inventory-transactions', 'transactions', 'fees'],
+      moduleSlugs: ['inventory-expenses', 'inventory-transactions', 'transactions', 'fees', 'finance-funds'],
       type: 'purchase_expense',
       title: `Purchase Expense Recorded (${expNo})`,
-      message: `${title} — ${fund.currency} ${paidNow.toFixed(2)} paid out of ${totalAmount.toFixed(2)} from ${fund.account_name}.`,
+      message: `${title} — ${(resolvedLedgerFund?.currency || fund?.currency || 'BDT')} ${paidNow.toFixed(2)} paid out of ${totalAmount.toFixed(2)} from ${resolvedLedgerFund?.name || fund?.account_name || 'Fund'}.`,
       link: '/admin-panel/inventory-expenses',
       referenceType: 'website_purchase_expense',
       referenceId: createdExpense.id,
@@ -316,7 +359,7 @@ export async function POST(request: any, context: any) {
 
     return NextResponse.json({
       success: true,
-      message: `Expense ${expNo} saved${paidNow > 0 ? ` and ${fund.currency} ${paidNow.toFixed(2)} deducted from ${fund.account_name}` : ''}.`,
+      message: `Expense ${expNo} saved${paidNow > 0 ? ` and ${paidNow.toFixed(2)} deducted from ${resolvedLedgerFund?.name || fund?.account_name || 'Fund'}` : ''}.`,
       expense: createdExpense,
       fund_balance_after: balanceAfter,
     }, { status: 201 });
@@ -383,14 +426,36 @@ export async function PUT(request: any, context: any) {
         throw new Error(`Insufficient balance in ${fund.account_name} (${fund.currency} ${currBal.toFixed(2)} available).`);
       }
 
+      const resolvedLedgerFund = await resolveFundForSourceTx(client, {
+        websiteId,
+        fundId: body.fund_id ? Number(body.fund_id) : (exp.fund_id ? Number(exp.fund_id) : null),
+        gatewayAccountId: fund.id,
+        currency: fund.currency || 'BDT',
+      });
+      const effectiveFundId = resolvedLedgerFund ? Number(resolvedLedgerFund.id) : null;
+
       const balanceAfter = Number((currBal - payAmount).toFixed(2));
       await client.query(
         `UPDATE website_payment_gateway_accounts SET available_balance = $1, updated_at = NOW() WHERE id = $2`,
         [balanceAfter, fund.id]
       );
-      const effectiveFundId = body.fund_id ? Number(body.fund_id) : (exp.fund_id ? Number(exp.fund_id) : null);
       if (effectiveFundId) {
-        await debitWebsiteFundTx(client, { websiteId, fundId: effectiveFundId, amount: payAmount });
+        await debitWebsiteFundTx(client, {
+          websiteId,
+          fundId: effectiveFundId,
+          amount: payAmount,
+          category: 'purchase_expense',
+          purchaseExpenseId: exp.id,
+          gatewayAccountId: fund.id,
+          idempotencyKey: `purchase_exp:${exp.id}:settle:${Date.now()}`,
+          title: `Due Settlement — ${exp.expense_no} (${exp.title})`,
+          vendorOrPayer: exp.vendor_name || null,
+          referenceNo: body.reference_no ? String(body.reference_no).trim() : exp.reference_no || exp.expense_no,
+          receiptUrl: body.receipt_url ? sanitizeSafeUrl(String(body.receipt_url), '') : exp.receipt_url || null,
+          notes: body.notes ? String(body.notes).trim() : exp.notes || null,
+          createdByAdminId: adminId,
+          createdByName: actor.name,
+        });
       }
 
       const newPaidTotal = Number((Number(exp.paid_amount || 0) + payAmount).toFixed(2));
@@ -415,7 +480,7 @@ export async function PUT(request: any, context: any) {
           newStatus,
           fund.id,
           effectiveFundId,
-          fund.account_name,
+          resolvedLedgerFund?.name || fund.account_name,
           body.reference_no ? String(body.reference_no).trim() : '',
           adminId,
           body.notes ? String(body.notes).trim() : '',
@@ -425,17 +490,18 @@ export async function PUT(request: any, context: any) {
 
       await client.query(
         `INSERT INTO website_merchant_payout_ledger (
-           website_id, gateway_account_id, entry_type, category, amount, balance_after,
+           website_id, gateway_account_id, fund_id, entry_type, category, amount, balance_after,
            currency, reference_type, reference_id, description, created_by_type, created_by_id
-         ) VALUES ($1,$2,'debit','purchase_expense',$3,$4,$5,'website_purchase_expense',$6,$7,$8,$9)`,
+         ) VALUES ($1,$2,$3,'debit','purchase_expense',$4,$5,$6,'website_purchase_expense',$7,$8,$9,$10)`,
         [
           websiteId,
           fund.id,
+          effectiveFundId,
           payAmount,
           balanceAfter,
           fund.currency || 'BDT',
           exp.id,
-          `Settled bill ${exp.expense_no} (${exp.title}) from ${fund.account_name} by ${actor.name}`,
+          `Settled bill ${exp.expense_no} (${exp.title}) from ${resolvedLedgerFund?.name || fund.account_name} by ${actor.name}`,
           actor.type,
           actor.id,
         ]

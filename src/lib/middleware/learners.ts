@@ -373,6 +373,18 @@ export async function sendLearnerCredentialsEmail({
     );
   }
 
+  const enrollmentSteps = learner.student_id
+    ? [
+        'Click "Open Student Courses" below to go straight to your enrolled courses inside the Student Portal.',
+        'Watch lessons, join live Zoom classes, and download study materials.',
+      ]
+    : [
+        'Click "Login to Learner Portal" below and sign in with your registered email or Learner Account ID.',
+        plainPassword && isNewAccount
+          ? 'Use the temporary password listed above on first sign-in, then update it in your profile.'
+          : 'Enter your existing Learner Portal password (or use Account Recovery if you forgot it).',
+      ];
+
   const html = buildStyledEmail({
     title: `Course Enrollment Confirmed — ${course.title}`,
     subtitle: `${institutionName} • Course Learning Portal`,
@@ -381,9 +393,10 @@ export async function sendLearnerCredentialsEmail({
     bodyParagraphs,
     code: enrollment.enrollment_code,
     codeLabel: 'Enrollment ID',
+    steps: enrollmentSteps,
     actionUrl: loginUrl,
     actionText: learner.student_id ? 'Open Student Courses' : 'Login to Learner Portal',
-    footerNote: `If you forgot your password, you can reset it anytime at ${base}/auth/learner/recovery.`,
+    footerNote: `Need a password reset? Visit ${base}/auth/learner/recovery anytime.`,
   });
 
   try {
@@ -397,7 +410,7 @@ export async function sendLearnerCredentialsEmail({
         plainPassword && isNewAccount ? `Password: ${plainPassword}\n` : ''
       }Access URL: ${loginUrl}`,
       websiteId: website.id,
-      recipientType: 'student',
+      recipientType: learner.student_id ? 'student' : 'learner',
       recipientId: learner.id,
       purpose: 'course_enrollment_credentials',
     });

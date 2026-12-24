@@ -29,6 +29,7 @@ export default function InventoryExpensesPage() {
   const [suppliers, setSuppliers] = useState<any[]>([]);
   const [items, setItems] = useState<any[]>([]);
   const [funds, setFunds] = useState<any[]>([]);
+  const [institutionalFunds, setInstitutionalFunds] = useState<any[]>([]);
   const [balancesByCurrency, setBalancesByCurrency] = useState<Record<string, any>>({});
   const [currency, setCurrency] = useState('BDT');
   const [summary, setSummary] = useState<any>({
@@ -54,17 +55,21 @@ export default function InventoryExpensesPage() {
     unit_cost: '',
     total_amount: '',
     gateway_account_id: '',
+    fund_id: '',
+    vendor_name: '',
     payment_status: 'paid',
     paid_amount: '',
     expense_date: new Date().toISOString().slice(0, 10),
     due_date: '',
     reference_no: '',
+    receipt_url: '',
     notes: '',
   });
 
   const [settlingExpense, setSettlingExpense] = useState<any | null>(null);
   const [settleForm, setSettleForm] = useState({
     gateway_account_id: '',
+    fund_id: '',
     pay_amount: '',
     reference_no: '',
     notes: '',
@@ -86,10 +91,12 @@ export default function InventoryExpensesPage() {
       const data = await res.json();
       if (res.ok && data.success) {
         const fundList = data.funds || [];
+        const instFunds = data.institutional_funds || [];
         setExpenses(data.expenses || []);
         setSuppliers(data.suppliers || []);
         setItems(data.items || []);
         setFunds(fundList);
+        setInstitutionalFunds(instFunds);
         setBalancesByCurrency(data.balancesByCurrency || {});
         setCurrency(data.websiteCurrency || 'BDT');
         setSummary(
@@ -169,6 +176,8 @@ export default function InventoryExpensesPage() {
           unit_cost: createForm.unit_cost ? Number(createForm.unit_cost) : totalAmt,
           total_amount: totalAmt,
           gateway_account_id: Number(createForm.gateway_account_id),
+          fund_id: createForm.fund_id ? Number(createForm.fund_id) : null,
+          vendor_name: createForm.vendor_name || null,
           payment_status: createForm.payment_status,
           paid_amount:
             createForm.payment_status === 'partially_paid'
@@ -179,6 +188,7 @@ export default function InventoryExpensesPage() {
           expense_date: createForm.expense_date || null,
           due_date: createForm.due_date || null,
           reference_no: createForm.reference_no || null,
+          receipt_url: createForm.receipt_url || null,
           notes: createForm.notes || null,
         }),
       });
@@ -216,6 +226,7 @@ export default function InventoryExpensesPage() {
     setSettlingExpense(exp);
     setSettleForm({
       gateway_account_id: defaultFund ? String(defaultFund.id) : '',
+      fund_id: exp.fund_id ? String(exp.fund_id) : '',
       pay_amount: due.toFixed(2),
       reference_no: '',
       notes: '',
@@ -239,6 +250,7 @@ export default function InventoryExpensesPage() {
           id: settlingExpense.id,
           action: 'pay_due',
           gateway_account_id: Number(settleForm.gateway_account_id),
+          fund_id: settleForm.fund_id ? Number(settleForm.fund_id) : null,
           pay_amount: Number(settleForm.pay_amount || 0),
           reference_no: settleForm.reference_no || null,
           notes: settleForm.notes || null,
@@ -429,8 +441,25 @@ export default function InventoryExpensesPage() {
                 <option value="">{t('-- Mandatory Fund --')}</option>
                 {funds.map((f: any) => (
                   <option key={f.id} value={f.id}>
-                    {f.account_label} ({f.currency}{' '}
+                    {f.account_label || f.account_name} ({f.currency}{' '}
                     {Number(f.available_balance || 0).toFixed(2)})
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-fg-muted mb-1">
+                {t('Institutional Ledger Fund')}
+              </label>
+              <select
+                value={createForm.fund_id}
+                onChange={(e) => setCreateForm({ ...createForm, fund_id: e.target.value })}
+                className="w-full px-3 py-2 text-sm border border-border rounded-md bg-surface text-fg"
+              >
+                <option value="">{t('Auto-Match Linked / Default Fund')}</option>
+                {institutionalFunds.map((wf: any) => (
+                  <option key={wf.id} value={wf.id}>
+                    {wf.name} ({wf.currency} {Number(wf.balance || 0).toFixed(2)})
                   </option>
                 ))}
               </select>
@@ -642,8 +671,25 @@ export default function InventoryExpensesPage() {
                 <option value="">{t('-- Select Fund --')}</option>
                 {funds.map((f: any) => (
                   <option key={f.id} value={f.id}>
-                    {f.account_label} ({f.currency}{' '}
+                    {f.account_label || f.account_name} ({f.currency}{' '}
                     {Number(f.available_balance || 0).toFixed(2)})
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-fg-muted mb-1">
+                {t('Institutional Ledger Fund')}
+              </label>
+              <select
+                value={createForm.fund_id}
+                onChange={(e) => setCreateForm({ ...createForm, fund_id: e.target.value })}
+                className="w-full px-3 py-2 text-sm border border-border rounded-md bg-surface text-fg"
+              >
+                <option value="">{t('Auto-Match Linked / Default Fund')}</option>
+                {institutionalFunds.map((wf: any) => (
+                  <option key={wf.id} value={wf.id}>
+                    {wf.name} ({wf.currency} {Number(wf.balance || 0).toFixed(2)})
                   </option>
                 ))}
               </select>
@@ -721,7 +767,7 @@ export default function InventoryExpensesPage() {
           <option value="">{t('All Funds')}</option>
           {funds.map((f: any) => (
             <option key={f.id} value={f.id}>
-              {f.account_label}
+              {f.account_label || f.account_name}
             </option>
           ))}
         </select>
@@ -776,7 +822,7 @@ export default function InventoryExpensesPage() {
                         {exp.supplier_name || t('Direct')}
                       </td>
                       <td className="px-4 py-3 text-xs text-fg-muted">
-                        <div>{exp.fund_label || '-'}</div>
+                        <div>{exp.fund_label || exp.resolved_fund_name || exp.fund_name || '-'}</div>
                         {exp.fund_gateway_code && (
                           <span className="font-mono text-[10px] text-fg-subtle uppercase">
                             {exp.fund_gateway_code}

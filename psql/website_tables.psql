@@ -1873,6 +1873,37 @@ CREATE OR REPLACE TRIGGER update_website_funds_updated_at
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ----------------------------------------------------------------------------
+-- 60C. WEBSITE FUND SOURCE ASSIGNMENTS (Revenue Source -> Institutional Fund Routing)
+-- Supports single fund for all revenue sources ('all_fees') OR separate funds per source
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_fund_source_assignments (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    source_key VARCHAR(60) NOT NULL CHECK (source_key IN (
+        'all_fees',
+        'admission_fees',
+        'education_fees',
+        'exam_fees',
+        'hostel_fees',
+        'course_fees',
+        'other_fees',
+        'manual_income'
+    )),
+    fund_id BIGINT NOT NULL REFERENCES website_funds(id) ON DELETE CASCADE,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    notes TEXT,
+    assigned_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_ws_fund_source_assignment UNIQUE (website_id, source_key)
+);
+CREATE INDEX IF NOT EXISTS idx_ws_fund_src_assign_web ON website_fund_source_assignments(website_id, is_active);
+CREATE INDEX IF NOT EXISTS idx_ws_fund_src_assign_fund ON website_fund_source_assignments(fund_id);
+CREATE OR REPLACE TRIGGER update_website_fund_source_assignments_updated_at
+    BEFORE UPDATE ON website_fund_source_assignments
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- ----------------------------------------------------------------------------
 -- 61. WEBSITE PAYMENT PURPOSE ASSIGNMENTS (Granular Task & Scope to Gateway Account Routing)
 -- Supports purpose-level defaults plus per-hostel, per-department, and academic_config scope overrides
 -- ----------------------------------------------------------------------------
@@ -3235,7 +3266,9 @@ CREATE TABLE IF NOT EXISTS website_purchase_expenses (
     gateway_account_id BIGINT REFERENCES website_payment_gateway_accounts(id) ON DELETE SET NULL,
     fund_id BIGINT REFERENCES website_funds(id) ON DELETE SET NULL,
     fund_name VARCHAR(150),
+    vendor_name VARCHAR(180),
     reference_no VARCHAR(150),
+    receipt_url TEXT,
     expense_date DATE NOT NULL DEFAULT CURRENT_DATE,
     due_date DATE,
     paid_at TIMESTAMPTZ,
@@ -3680,14 +3713,17 @@ CREATE TABLE IF NOT EXISTS website_merchant_payout_ledger (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     gateway_account_id BIGINT REFERENCES website_payment_gateway_accounts(id) ON DELETE SET NULL,
+    fund_id BIGINT REFERENCES website_funds(id) ON DELETE SET NULL,
     payment_transaction_id BIGINT,
     deduction_id BIGINT,
     entry_type VARCHAR(20) NOT NULL CHECK (entry_type IN ('credit', 'debit')),
     category VARCHAR(60) NOT NULL DEFAULT 'fee_settlement' CHECK (category IN (
         'student_fee_collection',
+        'counter_collection',
         'fee_settlement',
         'platform_tx_commission',
         'platform_student_headcount_fee',
+        'purchase_expense',
         'merchant_withdrawal',
         'balance_withdraw_hold',
         'balance_withdraw_reversal',
@@ -4721,6 +4757,60 @@ CREATE INDEX IF NOT EXISTS idx_ws_pay_tx_student ON website_payment_transactions
 CREATE OR REPLACE TRIGGER update_website_payment_transactions_updated_at
     BEFORE UPDATE ON website_payment_transactions
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- ----------------------------------------------------------------------------
+-- 62B. WEBSITE FUND TRANSACTIONS TABLE (Idempotent Institutional Fund Ledger)
+-- Tracks every credit (payments, manual/donation income) and debit (purchases, expenses)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_fund_transactions (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    fund_id BIGINT NOT NULL REFERENCES website_funds(id) ON DELETE RESTRICT,
+    entry_type VARCHAR(20) NOT NULL CHECK (entry_type IN ('credit', 'debit')),
+    category VARCHAR(60) NOT NULL CHECK (category IN (
+        'admission_fees',
+        'education_fees',
+        'exam_fees',
+        'hostel_fees',
+        'course_fees',
+        'other_fees',
+        'manual_income',
+        'donation',
+        'purchase_expense',
+        'institutional_expense',
+        'salary_disbursement',
+        'fund_transfer_in',
+        'fund_transfer_out',
+        'opening_balance',
+        'manual_adjustment',
+        'refund_reversal'
+    )),
+    source_key VARCHAR(60),
+    idempotency_key VARCHAR(200),
+    payment_transaction_id BIGINT REFERENCES website_payment_transactions(id) ON DELETE SET NULL,
+    purchase_expense_id BIGINT REFERENCES website_purchase_expenses(id) ON DELETE SET NULL,
+    gateway_account_id BIGINT REFERENCES website_payment_gateway_accounts(id) ON DELETE SET NULL,
+    amount NUMERIC(14, 2) NOT NULL CHECK (amount > 0),
+    currency VARCHAR(10) NOT NULL DEFAULT 'BDT',
+    balance_before NUMERIC(14, 2) NOT NULL DEFAULT 0.00,
+    balance_after NUMERIC(14, 2) NOT NULL DEFAULT 0.00,
+    title VARCHAR(200) NOT NULL,
+    vendor_or_payer VARCHAR(180),
+    reference_no VARCHAR(150),
+    receipt_url TEXT,
+    notes TEXT,
+    transaction_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    created_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
+    created_by_name VARCHAR(150),
+    metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_ws_fund_tx_idempotency
+    ON website_fund_transactions(website_id, idempotency_key)
+    WHERE idempotency_key IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_ws_fund_tx_web_fund ON website_fund_transactions(website_id, fund_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_ws_fund_tx_type ON website_fund_transactions(website_id, entry_type, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_ws_fund_tx_cat ON website_fund_transactions(website_id, category);
 
 -- ============================================================================
 -- SECTION 16: ADMISSION SUBSYSTEM & APPLICANT MANAGEMENT TABLES
@@ -7235,6 +7325,11 @@ CREATE TABLE IF NOT EXISTS website_academic_expenses (
     display_order INT NOT NULL DEFAULT 0,
     is_featured BOOLEAN NOT NULL DEFAULT FALSE,
     status VARCHAR(30) NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'inactive')),
+    fund_id BIGINT REFERENCES website_funds(id) ON DELETE SET NULL,
+    vendor_or_payee VARCHAR(180),
+    reference_no VARCHAR(150),
+    expense_date DATE DEFAULT CURRENT_DATE,
+    created_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
@@ -7267,6 +7362,11 @@ CREATE TABLE IF NOT EXISTS website_educational_expenses (
     display_order INT NOT NULL DEFAULT 0,
     is_featured BOOLEAN NOT NULL DEFAULT FALSE,
     status VARCHAR(30) NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'inactive')),
+    fund_id BIGINT REFERENCES website_funds(id) ON DELETE SET NULL,
+    vendor_or_payee VARCHAR(180),
+    reference_no VARCHAR(150),
+    expense_date DATE DEFAULT CURRENT_DATE,
+    created_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );

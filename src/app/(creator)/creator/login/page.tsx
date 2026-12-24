@@ -212,16 +212,16 @@ function CreatorLoginForm() {
           <div>{error}</div>
           {(error.toLowerCase().includes('register') ||
             error.toLowerCase().includes('no creator account')) && (
-            <div className="pt-0.5">
-              <Link
-                href="/creator/register"
-                className="font-semibold text-primary underline hover:opacity-80 text-xs"
-              >
-                {t('Create a new Creator account')}
-                {' →'}
-              </Link>
-            </div>
-          )}
+              <div className="pt-0.5">
+                <Link
+                  href="/creator/register"
+                  className="font-semibold text-primary underline hover:opacity-80 text-xs"
+                >
+                  {t('Create a new Creator account')}
+                  {' →'}
+                </Link>
+              </div>
+            )}
         </div>
       )}
 
@@ -414,7 +414,6 @@ function CreatorLoginForm() {
 export default function CreatorLoginPage() {
   return (
     <CreatorAuthLayout
-      headline="Creator Login"
       description="Access your school, university, and educational website deployments."
     >
       <Suspense

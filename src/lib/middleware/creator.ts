@@ -323,12 +323,16 @@ export async function authenticateCreator(identifier: string, password: string, 
           subtitle: 'Creator Two-Factor Authentication',
           recipientName: creator.name || 'Creator',
           bodyParagraphs: [
-            'A login request was initiated for your creator studio account.',
-            'Enter the 6-digit verification code below to authorize your session.'
+            'A login attempt was initiated for your Cricen Creator Studio account.',
           ],
           code: secureOtp,
-          codeLabel: 'Security Code',
-          footerNote: 'This code is valid for 10 minutes. If you did not initiate this login, please secure your password immediately.'
+          codeLabel: '6-Digit Two-Factor Code',
+          steps: [
+            'Return to the Creator login verification prompt in your browser.',
+            'Enter the 6-digit code shown above to complete sign-in.',
+          ],
+          expiryText: 'Valid for 10 minutes',
+          footerNote: 'If you did not initiate this sign-in, please change your Creator password immediately.',
         });
 
         await sendEmail({

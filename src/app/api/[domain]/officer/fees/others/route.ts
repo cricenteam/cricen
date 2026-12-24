@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import pool, { queryDb } from 'src/lib/database/db';
 import { verifyAdminPaymentAccess } from 'src/lib/database/paymentGateways';
+import { creditWebsiteFundTx } from 'src/lib/database/funds';
 
 export const dynamic = 'force-dynamic';
 
@@ -287,13 +288,14 @@ export async function POST(request: any, context: any) {
           [total, payment_method, channel, txnId, collector.type, collector.id, collector.name, receiptNo, notes || `Collected by ${collector.name}`, inv.id]
         );
 
-        await client.query(
+        const txRow = await client.query(
           `INSERT INTO website_payment_transactions (
              website_id, gateway_code, purpose, invoice_ref, student_id, payer_name, payer_email, payer_phone,
              gross_amount, amount, merchant_net_amount, currency, environment, transaction_id, gateway_reference,
              status, validation_status, collected_by_type, collected_by_id, collected_by_name,
              collection_channel, counter_receipt_no, paid_at, verified_at, validated_at, notes
-           ) VALUES ($1,$2,'other_fees',$3,$4,$5,$6,$7,$8,$8,$8,$9,'live',$10,'COUNTER-DESK','completed','valid',$11,$12,$13,$14,$15,NOW(),NOW(),NOW(),$16)`,
+           ) VALUES ($1,$2,'other_fees',$3,$4,$5,$6,$7,$8,$8,$8,$9,'live',$10,'COUNTER-DESK','completed','valid',$11,$12,$13,$14,$15,NOW(),NOW(),NOW(),$16)
+           RETURNING id`,
           [
             websiteId, payment_method, inv.invoice_no, inv.student_id, inv.payer_name || 'Payer',
             inv.payer_email, inv.payer_phone, total, inv.currency || 'BDT', txnId,
@@ -301,6 +303,23 @@ export async function POST(request: any, context: any) {
             notes || `Manual ${inv.title} collected by ${collector.name} (${collector.type})`,
           ]
         );
+        const creditedFund = await creditWebsiteFundTx(client, {
+          websiteId,
+          fundId: body.fund_id ? Number(body.fund_id) : null,
+          purpose: 'other_fees',
+          amount: total,
+          currency: inv.currency || 'BDT',
+          idempotencyKey: txRow.rows[0]?.id ? `pay_tx:${txRow.rows[0].id}` : `other_fee:${inv.id}:${receiptNo}`,
+          paymentTransactionId: txRow.rows[0]?.id || null,
+          title: `Other Fee — ${inv.title || inv.invoice_no}`,
+          vendorOrPayer: inv.payer_name || 'Payer',
+          referenceNo: receiptNo,
+          notes: notes || `Collected by ${collector.name}`,
+          createdByName: collector.name,
+        });
+        if (creditedFund?.id && txRow.rows[0]?.id) {
+          await client.query(`UPDATE website_payment_transactions SET fund_id = $1 WHERE id = $2`, [creditedFund.id, txRow.rows[0].id]);
+        }
         await client.query('COMMIT');
         return NextResponse.json({ success: true, message: 'Other fee collected at counter.', transaction_id: txnId, receipt_no: receiptNo });
       } catch (err) {

@@ -137,7 +137,7 @@ export default function InventoryTransactionsPage() {
           <option value="">{t('All Fund Accounts')}</option>
           {funds.map((f: any) => (
             <option key={f.id} value={f.id}>
-              {f.account_label} ({f.currency} {Number(f.available_balance || 0).toFixed(2)})
+              {f.account_label || f.account_name} ({f.currency} {Number(f.available_balance || 0).toFixed(2)})
             </option>
           ))}
         </select>
@@ -177,19 +177,19 @@ export default function InventoryTransactionsPage() {
                       {tx.created_at ? new Date(tx.created_at).toLocaleString() : '-'}
                     </td>
                     <td className="px-4 py-3">
-                      <div className="font-semibold text-fg">{tx.expense_title || tx.notes || '-'}</div>
+                      <div className="font-semibold text-fg">{tx.expense_title || tx.description || tx.notes || '-'}</div>
                       <div className="text-xs text-fg-subtle">
                         {tx.supplier_name ? `${t('Vendor')}: ${tx.supplier_name}` : t('Direct Purchase')}
                       </div>
                     </td>
                     <td className="px-4 py-3 text-xs text-fg-muted">
-                      <div className="font-medium text-fg">{tx.fund_label || '-'}</div>
+                      <div className="font-medium text-fg">{tx.fund_label || tx.fund_name || '-'}</div>
                       <span className="font-mono text-[10px] uppercase text-fg-subtle">
-                        {tx.gateway_code}
+                        {tx.fund_gateway_code || tx.gateway_code || ''}
                       </span>
                     </td>
                     <td className="px-4 py-3 text-xs font-mono text-fg-muted">
-                      {tx.reference_no || '-'}
+                      {tx.reference_no || tx.expense_no || '-'}
                     </td>
                     <td className="px-4 py-3 text-right font-mono tabular-nums font-bold text-secondary">
                       - {tx.currency || currency} {Math.abs(Number(tx.amount || 0)).toFixed(2)}

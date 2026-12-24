@@ -91,20 +91,24 @@ export async function POST(request: any, context: any) {
         const recoveryUrl = buildAdminRecoveryUrl(website, generatedToken, request);
         try {
             const html = buildStyledEmail({
-                title: 'Admin Password Recovery',
+                title: 'Reset Admin Portal Password',
                 subtitle: `${website.name} — Admin Operations Portal`,
                 institutionName: website.name,
                 recipientName: admin.name,
                 bodyParagraphs: [
-                    'We received a request to reset the password for your admin account.',
-                    'Click the link below or enter the 6-digit recovery code on the reset screen to set your new password. This code is active for 1 hour.',
-                    'If you did not make this request, you can safely ignore this email; your existing credentials remain secure.',
+                    'We received a request to reset the password for your institutional admin account.',
                 ],
+                code: generatedToken,
+                codeLabel: '6-Digit Password Recovery Code',
+                steps: [
+                    'Click "Reset Admin Password" below to open the reset form, OR enter the 6-digit recovery code on the Admin Recovery page.',
+                    'Choose a strong new password and save your changes.',
+                    'Sign in again using your updated credentials.',
+                ],
+                expiryText: 'Valid for 1 hour',
                 actionUrl: recoveryUrl,
                 actionText: 'Reset Admin Password',
-                code: generatedToken,
-                codeLabel: 'Password Recovery Code',
-                footerNote: 'This security code is active for 1 hour. Do not share it with anyone.',
+                footerNote: 'If you did not request this reset, you can safely ignore this email; your current password remains secure.',
             });
             await sendEmail({
                 to: admin.email,

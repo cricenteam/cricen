@@ -119,18 +119,23 @@ export async function POST(request: any) {
         const recoveryUrl = `${getBaseUrl(request)}/developer-auth/recovery?token=${encodeURIComponent(generatedToken)}&email=${encodeURIComponent(targetEmail)}`;
         try {
             const emailHtml = buildStyledEmail({
-                title: 'Developer Security Recovery Token',
-                subtitle: 'Password reset authorization',
+                title: 'Reset Developer Password',
+                subtitle: `${SITE_NAME} — Developer Security Recovery`,
                 recipientName: admin.name || 'Developer',
                 bodyParagraphs: [
-                    'You requested a security recovery token for your administrator account.',
-                    'Click the link below or enter the 6-digit recovery token on the recovery page to set your new password.'
+                    'We received a password recovery request for your platform developer account.',
                 ],
+                code: generatedToken,
+                codeLabel: '6-Digit Recovery Token',
+                steps: [
+                    'Click "Reset Developer Password" below to open the recovery screen with your email and token pre-filled, OR enter the 6-digit token manually.',
+                    'Set your new password (at least 6 characters).',
+                    'Keep this token private and never share it with anyone.',
+                ],
+                expiryText: 'Valid for 60 minutes',
                 actionUrl: recoveryUrl,
                 actionText: 'Reset Developer Password',
-                code: generatedToken,
-                codeLabel: 'Recovery Token',
-                footerNote: 'This token is valid for 60 minutes. Keep it confidential and do not share it with anyone.'
+                footerNote: 'If you did not request this recovery token, your current password remains unchanged.',
             });
             await sendEmail({
                 to: targetEmail,

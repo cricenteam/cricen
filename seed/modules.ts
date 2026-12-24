@@ -93,6 +93,7 @@ export const PLATFORM_MODULES: PlatformModule[] = [
 
   // System
   { name: 'Database & Modules', slug: 'modules', page_path: '/developer/modules', api_path: '/api/developer/modules', icon: 'BiData', description: 'PostgreSQL catalog introspection, home/control modules, and system setup' },
+  { name: 'Database Backup', slug: 'database-backup', page_path: '/developer/database-backup', api_path: '/api/developer/database-backup', icon: 'BiCloudDownload', description: 'Generate and download full FK-ordered SQL or JSON seed-compatible PostgreSQL database backups' },
   { name: 'Platform Apps', slug: 'apps', page_path: '/developer/apps', api_path: '/api/developer/settings', icon: 'BiCategory', description: 'Third-party integrations, OAuth providers, and ecosystem developer apps' },
   { name: 'Projects & Boards', slug: 'projects', page_path: '/developer/projects', api_path: '/api/developer/tasks', icon: 'BiTrello', description: 'Developer project management, sprint backlogs, and milestone tracking' },
   { name: 'System Settings', slug: 'settings', page_path: '/developer/settings', api_path: '/api/developer/settings', icon: 'BiCog', description: 'Global SaaS branding, environment variables, and master configuration' },

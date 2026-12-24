@@ -132,6 +132,7 @@ export const DEVELOPER_NAV_SECTIONS_DATA: DeveloperNavSection[] = [
         title: 'System',
         links: [
             { href: '/developer/modules', label: 'Modules', iconKey: 'database', keywords: 'tables schema system database' },
+            { href: '/developer/database-backup', label: 'DB Backup', iconKey: 'database', keywords: 'backup export sql json seed dump postgres database' },
             { href: '/developer/spams', label: 'Spams', iconKey: 'alert-octagon', keywords: 'security blocklist rate limit defense' },
             { href: '/developer/settings', label: 'Settings', iconKey: 'settings', keywords: 'account password preferences' },
             { href: '/developer/profile', label: 'Profile', iconKey: 'user', keywords: 'account credentials bio my profile' },
@@ -202,6 +203,8 @@ export const DEVELOPER_MODULE_ALIAS_MAP: Record<string, string[]> = {
     'admins': ['add_admin', 'manage_admins', 'admins'],
     'add_admin': ['add_admin'],
     'manage_admins': ['manage_admins'],
+    'database-backup': ['database-backup', 'db-backup'],
+    'db-backup': ['database-backup', 'db-backup'],
 };
 
 export function isDeveloperLinkAllowed(link: { href: string }, currentUser: any = null): boolean {

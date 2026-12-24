@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { queryDb } from 'src/lib/database/db';
+import { queryDb, withTransaction } from 'src/lib/database/db';
+import { debitWebsiteFundTx, listWebsiteFunds } from 'src/lib/database/funds';
 import { getAdminModuleActionPermissions, verifyAdminModuleAccess } from 'src/lib/middleware/admin';
 import { getEnabledAcademicDimensions, getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
 import { fetchWithCache, invalidatePrefix } from 'src/lib/redis/redisClient';
@@ -47,6 +48,8 @@ async function verifyDimensionOwnership(
 
 const EXPENSE_SELECT_SQL = `
   SELECT e.*,
+         f.name AS fund_name,
+         f.code AS fund_code,
          d.name AS department_name,
          d.code AS department_code,
          c.name AS class_name,
@@ -56,6 +59,7 @@ const EXPENSE_SELECT_SQL = `
          sem.name AS semester_name,
          sem.code AS semester_code
   FROM website_academic_expenses e
+  LEFT JOIN website_funds f ON f.id = e.fund_id AND f.website_id = e.website_id
   LEFT JOIN website_departments d ON d.id = e.department_id AND d.website_id = e.website_id
   LEFT JOIN website_classes c ON c.id = e.class_id AND c.website_id = e.website_id
   LEFT JOIN website_sections sec ON sec.id = e.section_id AND sec.website_id = e.website_id
@@ -191,9 +195,12 @@ export async function GET(request: any, context: any) {
       };
     }, 120);
 
+    const funds = await listWebsiteFunds(website.id, true).catch(() => []);
+
     return NextResponse.json({
       success: true,
       ...data,
+      funds,
       permissions: getAdminModuleActionPermissions(auth, EXPENSE_MODULES),
     });
   } catch (error: any) {
@@ -243,42 +250,83 @@ export async function POST(request: any, context: any) {
     const isFeatured = Boolean(body.is_featured);
     const rawStatus = String(body.status || 'active').trim().toLowerCase();
     const status = VALID_STATUSES.includes(rawStatus as any) ? rawStatus : 'active';
+    const fundId = parseOptionalPositiveId(body.fund_id);
+    const vendorOrPayee = body.vendor_or_payee ? String(body.vendor_or_payee).trim().slice(0, 180) : null;
+    const referenceNo = body.reference_no ? String(body.reference_no).trim().slice(0, 150) : null;
+    const expenseDate = body.expense_date ? String(body.expense_date).trim() : null;
+    const disburseNow = Boolean(body.disburse_now);
+    const adminId = auth.admin?.id || null;
+    const adminName = auth.admin?.name || 'Authorized Admin';
 
-    const insertRes = await queryDb(
-      `INSERT INTO website_academic_expenses (
-         website_id, department_id, class_id, section_id, session_id, semester_id,
-         title, expense_type, frequency, amount, currency, description,
-         display_order, is_featured, status
-       )
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
-       RETURNING id`,
-      [
-        website.id,
-        dims.department_id,
-        dims.class_id,
-        dims.section_id,
-        dims.session_id,
-        dims.semester_id,
-        title.slice(0, 255),
-        expenseType,
-        frequency,
-        amountNum.toFixed(2),
-        currency,
-        description,
-        displayOrder,
-        isFeatured,
-        status,
-      ]
-    );
+    if (disburseNow && !fundId) {
+      return NextResponse.json({ success: false, error: 'Select a fund to disburse this expense.' }, { status: 400 });
+    }
 
-    const createdId = Number(insertRes.rows[0].id);
+    const createdId = await withTransaction(async (txQuery) => {
+      const insertRes = await txQuery(
+        `INSERT INTO website_academic_expenses (
+           website_id, department_id, class_id, section_id, session_id, semester_id,
+           title, expense_type, frequency, amount, currency, description,
+           display_order, is_featured, status, fund_id, vendor_or_payee, reference_no,
+           expense_date, created_by_admin_id
+         )
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, COALESCE($19::date, CURRENT_DATE), $20)
+         RETURNING id`,
+        [
+          website.id,
+          dims.department_id,
+          dims.class_id,
+          dims.section_id,
+          dims.session_id,
+          dims.semester_id,
+          title.slice(0, 255),
+          expenseType,
+          frequency,
+          amountNum.toFixed(2),
+          currency,
+          description,
+          displayOrder,
+          isFeatured,
+          status,
+          fundId,
+          vendorOrPayee,
+          referenceNo,
+          expenseDate,
+          adminId,
+        ]
+      );
+      const newId = Number(insertRes.rows[0].id);
+
+      if (disburseNow && fundId && amountNum > 0) {
+        await debitWebsiteFundTx(txQuery, {
+          websiteId: website.id,
+          fundId,
+          amount: amountNum,
+          category: 'institutional_expense',
+          idempotencyKey: `acad_exp:${newId}`,
+          title: `Academic Expense — ${title}`,
+          vendorOrPayer: vendorOrPayee,
+          referenceNo: referenceNo || `ACAD-EXP-${newId}`,
+          notes: description,
+          transactionDate: expenseDate,
+          createdByAdminId: adminId,
+          createdByName: adminName,
+          metadata: { academic_expense_id: newId, expense_type: expenseType },
+        });
+      }
+
+      return newId;
+    });
+
     await invalidatePrefix(`website:${website.id}:academic_expenses`).catch(() => {});
     const expense = await fetchHydratedExpenseById(website.id, createdId);
 
     return NextResponse.json({
       success: true,
       expense,
-      message: 'Academic expense created successfully.',
+      message: disburseNow
+        ? 'Academic expense created and deducted from institutional fund.'
+        : 'Academic expense created successfully.',
     });
   } catch (error: any) {
     console.error('POST /admin-panel/academic-expenses error:', error);
@@ -332,6 +380,10 @@ export async function PUT(request: any, context: any) {
     const isFeatured = Boolean(body.is_featured);
     const rawStatus = String(body.status || 'active').trim().toLowerCase();
     const status = VALID_STATUSES.includes(rawStatus as any) ? rawStatus : 'active';
+    const fundId = parseOptionalPositiveId(body.fund_id);
+    const vendorOrPayee = body.vendor_or_payee ? String(body.vendor_or_payee).trim().slice(0, 180) : null;
+    const referenceNo = body.reference_no ? String(body.reference_no).trim().slice(0, 150) : null;
+    const expenseDate = body.expense_date ? String(body.expense_date).trim() : null;
 
     const updateRes = await queryDb(
       `UPDATE website_academic_expenses
@@ -349,8 +401,12 @@ export async function PUT(request: any, context: any) {
            display_order = $12,
            is_featured = $13,
            status = $14,
+           fund_id = $15,
+           vendor_or_payee = $16,
+           reference_no = $17,
+           expense_date = COALESCE($18::date, expense_date),
            updated_at = CURRENT_TIMESTAMP
-       WHERE id = $15 AND website_id = $16
+       WHERE id = $19 AND website_id = $20
        RETURNING id`,
       [
         dims.department_id,
@@ -367,6 +423,10 @@ export async function PUT(request: any, context: any) {
         displayOrder,
         isFeatured,
         status,
+        fundId,
+        vendorOrPayee,
+        referenceNo,
+        expenseDate,
         id,
         website.id,
       ]

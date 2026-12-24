@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import pool, { queryDb } from 'src/lib/database/db';
 import { verifyAdminPaymentAccess } from 'src/lib/database/paymentGateways';
+import { creditWebsiteFundTx } from 'src/lib/database/funds';
 import { invalidateAdmissionsCache } from 'src/lib/redis/redisClient';
 
 export const dynamic = 'force-dynamic';
@@ -225,20 +226,39 @@ export async function POST(request: any, context: any) {
           [app.id]
         );
 
-        await client.query(
+        const txRow = await client.query(
           `INSERT INTO website_payment_transactions (
              website_id, gateway_code, purpose, invoice_ref, payer_name, payer_email, payer_phone,
              gross_amount, amount, merchant_net_amount, currency, environment, transaction_id,
              gateway_reference, status, validation_status,
              collected_by_type, collected_by_id, collected_by_name, collection_channel, counter_receipt_no,
              paid_at, verified_at, validated_at, notes
-           ) VALUES ($1,$2,'admission_fees',$3,$4,$5,$6,$7,$7,$7,$8,'live',$9,'COUNTER-DESK','completed','valid',$10,$11,$12,$13,$14,NOW(),NOW(),NOW(),$15)`,
+           ) VALUES ($1,$2,'admission_fees',$3,$4,$5,$6,$7,$7,$7,$8,'live',$9,'COUNTER-DESK','completed','valid',$10,$11,$12,$13,$14,NOW(),NOW(),NOW(),$15)
+           RETURNING id`,
           [
             websiteId, payment_method, invNo, app.applicant_name, app.email, app.phone,
             dueAmount, currency, txnId, actor.type, actor.id, actor.name, channel, receiptNo,
             notes || `Manual admission fee collected by ${actor.name} (${actor.type})`,
           ]
         );
+        const creditedFund = await creditWebsiteFundTx(client, {
+          websiteId,
+          fundId: body.fund_id ? Number(body.fund_id) : null,
+          purpose: 'admission_fees',
+          amount: dueAmount,
+          currency,
+          idempotencyKey: txRow.rows[0]?.id ? `pay_tx:${txRow.rows[0].id}` : `adm_fee:${app.id}:${receiptNo}`,
+          paymentTransactionId: txRow.rows[0]?.id || null,
+          title: `Admission Fee — ${app.applicant_name} (${app.application_no})`,
+          vendorOrPayer: app.applicant_name,
+          referenceNo: receiptNo,
+          notes: notes || `Collected at counter by ${actor.name}`,
+          createdByAdminId: actor.type === 'admin' ? actor.id : null,
+          createdByName: actor.name,
+        });
+        if (creditedFund?.id && txRow.rows[0]?.id) {
+          await client.query(`UPDATE website_payment_transactions SET fund_id = $1 WHERE id = $2`, [creditedFund.id, txRow.rows[0].id]);
+        }
         await client.query('COMMIT');
         await invalidateAdmissionsCache(websiteId);
         return NextResponse.json({ success: true, message: 'Admission fee collected at counter.', receipt_no: receiptNo, transaction_id: txnId });

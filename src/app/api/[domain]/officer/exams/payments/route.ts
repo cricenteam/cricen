@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
-import { queryDb } from 'src/lib/database/db';
+import pool, { queryDb } from 'src/lib/database/db';
 import { verifyExamAccess } from 'src/lib/middleware/exam_auth';
+import { creditWebsiteFundTx } from 'src/lib/database/funds';
 export async function GET(request: any, context: any) {
     try {
         const auth = await verifyExamAccess(request, context, 'view');
@@ -194,8 +195,12 @@ export async function PUT(request: any, context: any) {
         else if (newPaid > 0 && newPaid < parseFloat(curr.amount) + newFine) {
             newStatus = 'partially_paid';
         }
-        const receivedBy = auth.actor?.name || curr.received_by || 'Admin Member';
-        const updateRes = await queryDb(`UPDATE website_exam_fee_payments
+        const receivedBy = auth.actor?.name || curr.received_by || 'Officer Member';
+        const client = await pool.connect();
+        let updateRes: any;
+        try {
+            await client.query('BEGIN');
+            updateRes = await client.query(`UPDATE website_exam_fee_payments
        SET paid_amount = $3,
            fine_amount = $4,
            payment_status = $5,
@@ -207,16 +212,39 @@ export async function PUT(request: any, context: any) {
            updated_at = CURRENT_TIMESTAMP
        WHERE id = $1 AND website_id = $2
        RETURNING *`, [
-            id,
-            auth.website.id,
-            newPaid,
-            newFine,
-            newStatus,
-            payment_method || null,
-            transaction_id || null,
-            receivedBy,
-            notes !== undefined ? notes?.trim() : null
-        ]);
+                id,
+                auth.website.id,
+                newPaid,
+                newFine,
+                newStatus,
+                payment_method || null,
+                transaction_id || null,
+                receivedBy,
+                notes !== undefined ? notes?.trim() : null
+            ]);
+            const deltaPaid = Number((newPaid - Number(curr.paid_amount || 0)).toFixed(2));
+            if (deltaPaid > 0 && (newStatus === 'paid' || newStatus === 'partially_paid')) {
+                await creditWebsiteFundTx(client, {
+                    websiteId: auth.website.id,
+                    fundId: body.fund_id ? Number(body.fund_id) : null,
+                    purpose: 'exam_fees',
+                    amount: deltaPaid,
+                    currency: curr.currency || auth.website.currency || 'BDT',
+                    idempotencyKey: `exam_fee:${curr.id}:${newPaid.toFixed(2)}`,
+                    title: `Exam Fee — ${curr.invoice_no || `Exam #${curr.exam_id}`}`,
+                    vendorOrPayer: curr.student_id ? `Student #${curr.student_id}` : 'Exam Candidate',
+                    referenceNo: transaction_id || curr.invoice_no || null,
+                    notes: notes?.trim() || `Collected via ${payment_method || curr.payment_method || 'counter'}`,
+                    createdByName: receivedBy,
+                });
+            }
+            await client.query('COMMIT');
+        } catch (txErr) {
+            await client.query('ROLLBACK').catch(() => {});
+            throw txErr;
+        } finally {
+            client.release();
+        }
         return NextResponse.json({
             success: true,
             message: 'Payment updated successfully.',

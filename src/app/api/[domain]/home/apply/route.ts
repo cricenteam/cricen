@@ -126,8 +126,8 @@ export async function POST(request: any, context: any) {
           success: false,
           auth_required: true,
           error: 'Applicant registration and sign-in are required before submitting an admission application.',
-          login_url: '/auth/applicant',
-          register_url: '/auth/applicant?mode=register',
+          login_url: '/auth/applicant/login',
+          register_url: '/auth/applicant/register',
         },
         { status: 401 }
       );

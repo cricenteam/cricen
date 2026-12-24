@@ -8,6 +8,26 @@ import {
 import { checkMailQuota } from './usageLimiter';
 import { recordSentMail } from '../redis/redisClient';
 import { getActiveWebsiteCommunicationThemes, renderEmailWithTheme } from '../communications/themeRenderer';
+import { sanitizeSafeUrl } from '../themes/validation';
+
+function escapeEmailHtml(val: string): string {
+  return String(val || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function isValidHttpUrl(url: string | null | undefined): string {
+  if (!url) return '';
+  const cleaned = sanitizeSafeUrl(String(url).trim(), '');
+  if (!cleaned) return '';
+  if (/^https?:\/\/[^/\s]+/i.test(cleaned)) {
+    return cleaned;
+  }
+  return '';
+}
 
 export function maskApiKey(key: string | null | undefined): string {
   if (!key) return '';
@@ -21,6 +41,8 @@ export interface BuildStyledEmailParams {
   subtitle?: string;
   recipientName?: string;
   bodyParagraphs?: string[];
+  steps?: string[];
+  expiryText?: string;
   code?: string;
   codeLabel?: string;
   previewText?: string;
@@ -41,6 +63,8 @@ export function buildStyledEmail({
   subtitle,
   recipientName,
   bodyParagraphs,
+  steps,
+  expiryText,
   code,
   codeLabel,
   previewText = '',
@@ -55,40 +79,84 @@ export function buildStyledEmail({
   senderName = null,
   websiteName = null
 }: BuildStyledEmailParams): string {
-  const brandName = institutionName || senderName || websiteName || BREVO_SENDER_NAME || 'Disibin';
+  const rawBrand = institutionName || senderName || websiteName || BREVO_SENDER_NAME || 'Cricen Ltd';
+  const brandName = escapeEmailHtml(rawBrand);
+  const safeTitle = title ? escapeEmailHtml(title) : '';
+  const safeSubtitle = subtitle ? escapeEmailHtml(subtitle) : '';
+  const safeRecipient = recipientName ? escapeEmailHtml(recipientName) : '';
+  const safeCode = code ? escapeEmailHtml(code) : '';
+  const safeCodeLabel = escapeEmailHtml(codeLabel || 'Security Verification Code');
+  const safeExpiry = expiryText ? escapeEmailHtml(expiryText) : '';
+  const safeFooterNote = footerNote ? escapeEmailHtml(footerNote) : '';
+
+  const stepsHtml = Array.isArray(steps) && steps.length > 0
+    ? `
+      <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="margin: 20px 0; background-color: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px;">
+        <tr>
+          <td style="padding: 16px 20px;">
+            <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #2457E8; margin-bottom: 10px;">Step-by-Step Instructions</div>
+            <ol style="margin: 0; padding-left: 18px; color: #1e293b; font-size: 13px; line-height: 1.65;">
+              ${steps.filter((s) => String(s || '').trim().length > 0).map((s) => `<li style="margin-bottom: 6px;">${escapeEmailHtml(s)}</li>`).join('')}
+            </ol>
+          </td>
+        </tr>
+      </table>
+    `
+    : '';
+
+  const expiryBadgeHtml = safeExpiry
+    ? `
+      <div style="margin: 14px 0; padding: 10px 14px; background-color: #eff6ff; border-left: 4px solid #2457E8; border-radius: 4px; font-size: 12px; font-weight: 600; color: #101B3F;">
+        Time Limit: ${safeExpiry}
+      </div>
+    `
+    : '';
+
+  const codeBoxHtml = safeCode
+    ? `
+      <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="margin: 22px 0; background-color: #f1f5f9; border: 1px solid #94a3b8; border-radius: 10px;">
+        <tr>
+          <td align="center" style="padding: 20px 16px;">
+            <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #334155; margin-bottom: 8px;">${safeCodeLabel}</div>
+            <div style="font-family: 'Courier New', Courier, monospace; font-size: 30px; font-weight: 700; letter-spacing: 0.24em; color: #101B3F; background-color: #ffffff; display: inline-block; padding: 10px 18px; border: 1px solid #cbd5e1; border-radius: 6px;">${safeCode}</div>
+          </td>
+        </tr>
+      </table>
+    `
+    : '';
+
   let computedHtml = bodyHtml || bodyContent;
   if (!computedHtml) {
     const parts: string[] = [];
-    if (recipientName) {
-      parts.push(`<p style="margin: 0 0 16px 0;">Hello ${recipientName},</p>`);
+    if (safeRecipient) {
+      parts.push(`<p style="margin: 0 0 14px 0; color: #0f172a; font-weight: 600;">Hello ${safeRecipient},</p>`);
     }
-    if (subtitle) {
-      parts.push(`<p style="margin: 0 0 16px 0; font-weight: 600; color: #475569;">${subtitle}</p>`);
+    if (safeSubtitle) {
+      parts.push(`<p style="margin: 0 0 14px 0; font-size: 13px; font-weight: 600; color: #475569;">${safeSubtitle}</p>`);
     }
     if (bodyParagraphs && bodyParagraphs.length > 0) {
       for (const p of bodyParagraphs) {
-        parts.push(`<p style="margin: 0 0 16px 0;">${p}</p>`);
+        parts.push(`<p style="margin: 0 0 14px 0; color: #1e293b;">${p}</p>`);
       }
-    }
-    if (code) {
-      parts.push(`
-        <div style="background-color: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; padding: 20px; text-align: center; margin: 24px 0;">
-          <div style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; margin-bottom: 8px;">${codeLabel || 'Verification Code'}</div>
-          <div style="font-size: 32px; font-weight: 700; letter-spacing: 0.2em; color: #0f172a;">${code}</div>
-        </div>
-      `);
     }
     computedHtml = parts.join('');
   }
-  const finalActionUrl = actionUrl || ctaButton?.url || null;
-  const finalActionText = actionText || ctaButton?.label || null;
+
+  const finalActionUrl = isValidHttpUrl(actionUrl || ctaButton?.url || null);
+  const finalActionText = actionText || ctaButton?.label || '';
   const actionButton = finalActionUrl && finalActionText ? `
-    <table role="presentation" border="0" cellpadding="0" cellspacing="0" style="margin: 28px 0;">
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="margin: 24px 0 16px 0;">
       <tr>
-        <td align="center">
-          <a href="${finalActionUrl}" target="_blank" style="display: inline-block; background-color: #0f172a; color: #ffffff; text-decoration: none; padding: 14px 28px; border-radius: 8px; font-weight: 600; font-size: 14px; letter-spacing: 0.02em;">
-            ${finalActionText}
+        <td align="left">
+          <a href="${escapeEmailHtml(finalActionUrl)}" target="_blank" rel="noopener noreferrer" style="display: inline-block; background-color: #2457E8; color: #ffffff; text-decoration: none; padding: 13px 24px; border-radius: 8px; font-weight: 600; font-size: 14px; letter-spacing: 0.01em;">
+            ${escapeEmailHtml(finalActionText)}
           </a>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding-top: 10px; font-size: 11px; color: #475569; word-break: break-all;">
+          If the button does not open, copy and paste this verified link into your browser:<br />
+          <a href="${escapeEmailHtml(finalActionUrl)}" target="_blank" rel="noopener noreferrer" style="color: #2457E8; text-decoration: underline;">${escapeEmailHtml(finalActionUrl)}</a>
         </td>
       </tr>
     </table>
@@ -96,13 +164,13 @@ export function buildStyledEmail({
 
   const preheader = previewText ? `
     <div style="display: none; max-height: 0px; overflow: hidden;">
-      ${previewText}
+      ${escapeEmailHtml(previewText)}
     </div>
   ` : '';
 
-  const footer = footerNote ? `
-    <p style="margin: 24px 0 0 0; font-size: 12px; color: #64748b; line-height: 1.6; border-top: 1px solid #e2e8f0; padding-top: 16px;">
-      ${footerNote}
+  const footer = safeFooterNote ? `
+    <p style="margin: 22px 0 0 0; font-size: 12px; color: #475569; line-height: 1.6; border-top: 1px solid #e2e8f0; padding-top: 16px;">
+      ${safeFooterNote}
     </p>
   ` : '';
 
@@ -112,26 +180,30 @@ export function buildStyledEmail({
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${title || brandName}</title>
+  <title>${safeTitle || brandName}</title>
 </head>
 <body style="margin: 0; padding: 0; background-color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #0f172a;">
   ${preheader}
-  <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #f8fafc; padding: 32px 16px;">
+  <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #f8fafc; padding: 28px 14px;">
     <tr>
       <td align="center">
-        <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 580px; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);">
+        <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px; background-color: #ffffff; border: 1px solid #cbd5e1; border-top: 4px solid #2457E8; border-radius: 10px; overflow: hidden;">
           <tr>
-            <td style="padding: 28px 32px; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+            <td style="padding: 22px 28px; background-color: #101B3F;">
+              <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #16B9F5; margin-bottom: 4px;">Official Notification</div>
               <h2 style="margin: 0; color: #ffffff; font-size: 18px; font-weight: 700; letter-spacing: -0.01em;">
                 ${brandName}
               </h2>
             </td>
           </tr>
           <tr>
-            <td style="padding: 32px;">
-              ${title ? `<h1 style="margin: 0 0 20px 0; font-size: 20px; font-weight: 700; color: #0f172a; line-height: 1.3;">${title}</h1>` : ''}
-              <div style="font-size: 14px; line-height: 1.65; color: #334155;">
+            <td style="padding: 28px;">
+              ${safeTitle ? `<h1 style="margin: 0 0 18px 0; font-size: 20px; font-weight: 700; color: #101B3F; line-height: 1.3;">${safeTitle}</h1>` : ''}
+              <div style="font-size: 14px; line-height: 1.65; color: #1e293b;">
                 ${computedHtml}
+                ${codeBoxHtml}
+                ${stepsHtml}
+                ${expiryBadgeHtml}
                 ${extraHtml}
               </div>
               ${actionButton}

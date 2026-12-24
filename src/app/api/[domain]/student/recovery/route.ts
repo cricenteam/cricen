@@ -95,20 +95,24 @@ export async function POST(request: any, context: any) {
         const recoveryUrl = buildStudentRecoveryUrl(website, sixDigitCode, request);
         try {
             const emailHtml = buildStyledEmail({
-                title: 'Student Password Reset Request',
+                title: 'Reset Student Portal Password',
                 subtitle: `${institutionName} — Student Services Desk`,
                 institutionName,
                 recipientName: student.name || 'Student',
                 bodyParagraphs: [
-                    'We received a request to reset your student portal account password.',
-                    'Click the link below or enter the 6-digit verification code on the recovery screen to complete your password update. This security code is valid for 60 minutes.',
-                    'If you did not request a password reset, you can safely disregard this message.',
+                    'We received a request to reset the password for your Student Portal account.',
                 ],
+                code: sixDigitCode,
+                codeLabel: '6-Digit Recovery Passcode',
+                steps: [
+                    'Click "Reset Student Password" below OR open the Student Recovery page and enter the 6-digit passcode above.',
+                    'Set your new Student Portal password.',
+                    'Sign in with your Registration No or email and new password.',
+                ],
+                expiryText: 'Valid for 60 minutes',
                 actionUrl: recoveryUrl,
                 actionText: 'Reset Student Password',
-                code: sixDigitCode,
-                codeLabel: 'Recovery Passcode',
-                footerNote: 'This security code is valid for 60 minutes. Keep it confidential.',
+                footerNote: 'If you did not request a password reset, you can safely ignore this message.',
             });
             await sendEmail({
                 to: student.email,

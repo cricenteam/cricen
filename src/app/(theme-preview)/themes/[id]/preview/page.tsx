@@ -1,7 +1,6 @@
 'use client';
 import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
-import { FiAlertCircle, FiArrowLeft, FiX } from 'react-icons/fi';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import { TenantThemeProvider } from 'src/component/themes/TenantThemeContext';
 import {
@@ -31,7 +30,6 @@ function ThemeIsolatedPreviewContent() {
     const [selectedSlug, setSelectedSlug] = useState(initialPageParam || 'home');
     const [routeParams, setRouteParams] = useState<Record<string, string>>({});
     const [sidebarOpen, setSidebarOpen] = useState(false);
-    const [previewNotice, setPreviewNotice] = useState('');
 
     useEffect(() => {
         if (darkPreview) {
@@ -98,7 +96,6 @@ function ThemeIsolatedPreviewContent() {
             setSidebarOpen(false);
 
             if (matched) {
-                setPreviewNotice('');
                 setSelectedSlug(matched.page.slug);
                 setRouteParams(matched.routeParams || {});
                 window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -114,23 +111,6 @@ function ThemeIsolatedPreviewContent() {
                     );
                 }
                 return true;
-            }
-
-            const noticeMsg = `Preview mode: "/${target}" is ${
-                target.startsWith('auth/') || target.includes('panel')
-                    ? 'a live institution portal login route'
-                    : 'not configured as a separate theme page'
-            }.`;
-            setPreviewNotice(noticeMsg);
-            if (window.parent && window.parent !== window) {
-                window.parent.postMessage(
-                    {
-                        type: 'THEME_PREVIEW_BLOCKED_LINK',
-                        path: `/${target}`,
-                        message: noticeMsg,
-                    },
-                    window.location.origin
-                );
             }
             return false;
         },
@@ -345,35 +325,6 @@ function ThemeIsolatedPreviewContent() {
                         isOpen={sidebarOpen}
                         onClose={() => setSidebarOpen(false)}
                     />
-
-                    {previewNotice && (
-                        <div className="w-full bg-secondary/10 border-b border-secondary/25 px-4 py-2 text-xs text-fg flex items-center justify-between gap-3">
-                            <div className="flex items-center gap-2 min-w-0">
-                                <FiAlertCircle className="w-4 h-4 text-secondary shrink-0" />
-                                <span className="truncate">{previewNotice}</span>
-                            </div>
-                            <div className="flex items-center gap-2 shrink-0">
-                                {activePage?.slug !== 'home' && (
-                                    <button
-                                        type="button"
-                                        onClick={() => navigateInPreview('home')}
-                                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-primary text-light font-semibold cursor-pointer"
-                                    >
-                                        <FiArrowLeft className="w-3 h-3" />
-                                        <span>{t('Home')}</span>
-                                    </button>
-                                )}
-                                <button
-                                    type="button"
-                                    onClick={() => setPreviewNotice('')}
-                                    className="p-1 rounded hover:bg-dark/60 cursor-pointer"
-                                    aria-label={t('Dismiss')}
-                                >
-                                    <FiX className="w-3.5 h-3.5" />
-                                </button>
-                            </div>
-                        </div>
-                    )}
 
                     <main className="w-full flex-1 flex flex-col">
                         {activePage ? (

@@ -240,12 +240,30 @@ export async function POST(request: any, context: any) {
 
     const origin = getWebsiteUrl(website, request);
     const setupUrl = `${origin}/auth/access/admin/verify?token=${encodeURIComponent(verificationToken)}`;
+    const loginUrl = `${origin}/auth/access/admin/login`;
     const html = buildStyledEmail({
-      title: `${website.name} Admin Verification`,
+      title: isRegistered ? `${website.name} Admin Access Ready` : `${website.name} Admin Verification`,
+      subtitle: 'Institutional Administration Portal',
       institutionName: website.name,
-      bodyHtml: `<p>Dear ${cleanName},</p><p>You have been added as an administrator for ${website.name}.</p>`,
-      actionUrl: isRegistered ? `${origin}/auth/access/admin/login` : setupUrl,
+      recipientName: cleanName,
+      bodyParagraphs: [
+        isRegistered
+          ? `Your administrator account at ${website.name} is active and ready for sign-in.`
+          : `You have been added as an administrator for ${website.name}.`,
+      ],
+      steps: isRegistered
+        ? [
+            'Click "Open Admin Login" below to sign in.',
+            `Log in using your email (${cleanEmail}) and password.`,
+          ]
+        : [
+            'Click "Verify Your Admin Account" below to confirm your email and set your password.',
+            'Sign in via the Admin Portal after verification completes.',
+          ],
+      expiryText: isRegistered ? undefined : 'Verification link valid for 7 days',
+      actionUrl: isRegistered ? loginUrl : setupUrl,
       actionText: isRegistered ? 'Open Admin Login' : 'Verify Your Admin Account',
+      footerNote: `Sent on behalf of ${website.name}.`,
     });
     await sendEmail({
       to: cleanEmail,

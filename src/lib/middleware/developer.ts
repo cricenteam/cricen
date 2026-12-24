@@ -452,6 +452,9 @@ export function expandModuleAliases(slugs: string[]): string[] {
       result.add('add_admin');
       result.add('manage_admins');
       result.add('admins');
+    } else if (clean === 'database-backup' || clean === 'db-backup' || clean === 'backup') {
+      result.add('database-backup');
+      result.add('db-backup');
     }
   }
   return Array.from(result);

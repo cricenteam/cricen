@@ -181,7 +181,7 @@ export async function POST(request: any) {
     }
 
     const siteRes = await queryDb(
-      `SELECT id, name, slug, primary_color, contact_email,
+      `SELECT id, name, slug, custom_domain, custom_domain_verified, primary_color, contact_email,
               COALESCE((SELECT wd.domain FROM website_domains wd WHERE wd.website_id = websites.id AND wd.is_primary = TRUE LIMIT 1), slug) AS subdomain
        FROM websites WHERE id = $1 LIMIT 1`,
       [websiteId]
@@ -265,12 +265,31 @@ export async function POST(request: any) {
 
     const origin = getWebsiteUrl(website, request);
     const setupUrl = `${origin}/auth/access/admin/verify?token=${encodeURIComponent(verificationToken)}`;
+    const loginUrl = `${origin}/auth/access/admin/login`;
     const html = buildStyledEmail({
-      title: `${website.name} Admin Verification`,
+      title: isRegistered ? `${website.name} Admin Portal Ready` : `${website.name} — Verify Admin Account`,
+      subtitle: 'Institutional Administration Access',
       institutionName: website.name,
-      bodyHtml: `<p>Dear ${cleanName},</p><p>You have been provisioned as an institutional administrator at ${website.name}.</p>`,
-      actionUrl: isRegistered ? `${origin}/auth/access/admin/login` : setupUrl,
+      recipientName: cleanName,
+      bodyParagraphs: [
+        isRegistered
+          ? `Your administrator account at ${website.name} is active and ready to sign in.`
+          : `You have been added as an institutional administrator at ${website.name}. Complete verification before signing in.`,
+      ],
+      steps: isRegistered
+        ? [
+            'Click "Open Admin Login" below to open your institution Admin Portal.',
+            `Sign in using your registered email (${cleanEmail}) and password.`,
+          ]
+        : [
+            'Click "Verify Your Admin Account" below to confirm your identity.',
+            'Choose your Admin Portal password on the verification page.',
+            'After verification, sign in through the Admin Access page.',
+          ],
+      expiryText: isRegistered ? undefined : 'Verification link valid for 7 days',
+      actionUrl: isRegistered ? loginUrl : setupUrl,
       actionText: isRegistered ? 'Open Admin Login' : 'Verify Your Admin Account',
+      footerNote: `Sent on behalf of ${website.name}.`,
     });
     await sendEmail({
       to: cleanEmail,

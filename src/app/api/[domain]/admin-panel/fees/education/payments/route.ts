@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import pool, { queryDb } from 'src/lib/database/db';
 import { verifyEducationFeeAccess } from 'src/lib/middleware/education_fee_auth';
+import { creditWebsiteFundTx } from 'src/lib/database/funds';
 import { syncAutoEducationFees } from 'src/lib/fees/educationFeeEngine';
 
 export async function GET(request: any, context: any) {
@@ -222,6 +223,20 @@ export async function POST(request: any, context: any) {
                 [website.id, record.id, record.student_id || null, record.fee_type || '']
             ).catch(() => {});
         }
+        await creditWebsiteFundTx(client, {
+            websiteId: website.id,
+            fundId: body.fund_id ? Number(body.fund_id) : null,
+            purpose: 'education_fees',
+            amount: payingAmount,
+            currency: record.currency || website.default_currency || 'BDT',
+            idempotencyKey: `edu_fee:${record.id}:${receiptNo}`,
+            title: `Education Fee — ${record.title || record.invoice_no || `#${record.id}`}`,
+            vendorOrPayer: record.student_id ? `Student #${record.student_id}` : 'Student',
+            referenceNo: receiptNo,
+            notes: notes ? String(notes).trim() : `Collected via ${payment_method}`,
+            createdByAdminId: actor?.type === 'admin' ? actor?.id : null,
+            createdByName: actor?.name || 'Admin Desk',
+        });
         await client.query('COMMIT');
         return NextResponse.json({
             success: true,
