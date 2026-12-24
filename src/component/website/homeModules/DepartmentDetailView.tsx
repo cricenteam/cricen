@@ -232,6 +232,33 @@ const DepartmentDetailPage = () => {
                 </div>
               </div>)}
 
+            {Array.isArray(department.academic_expenses) && department.academic_expenses.length > 0 && (
+              <div className="bg-surface/80 bg-surface border border-border rounded-3xl p-6 sm:p-8 space-y-4">
+                <div className="flex items-center justify-between border-b border-border pb-3">
+                  <h2 className="text-sm sm:text-base font-semibold text-fg uppercase tracking-wider">
+                    {t("Academic Expenses & Fee Schedule")}
+                  </h2>
+                  <span className="text-xs text-fg-subtle">{department.academic_expenses.length} {t("Items")}</span>
+                </div>
+                <div className="divide-y divide-border">
+                  {department.academic_expenses.map((exp: any) => (
+                    <div key={exp.id} className="py-3 flex items-center justify-between gap-4 text-xs sm:text-sm">
+                      <div>
+                        <p className="font-semibold text-fg">{exp.title}</p>
+                        <p className="text-[11px] text-fg-subtle capitalize">
+                          {exp.expense_type} · {exp.frequency}
+                          {exp.description ? ` — ${exp.description}` : ''}
+                        </p>
+                      </div>
+                      <span className="font-mono font-bold text-primary whitespace-nowrap">
+                        {exp.currency || 'BDT'} {Number(exp.amount || 0).toLocaleString()}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div className="bg-linear-to-br from-primary via-secondary to-primary border border-border rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
               <div className="space-y-1.5 text-center md:text-left">
                 <h3 className="text-base sm:text-lg font-serif font-medium text-fg">

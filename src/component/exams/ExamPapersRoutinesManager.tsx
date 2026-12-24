@@ -869,6 +869,7 @@ export default function ExamPapersRoutinesManager({
                   <th className="px-4 py-2.5">{t("Subject")}</th>
                   <th className="px-4 py-2.5">{t("Time")}</th>
                   <th className="px-4 py-2.5">{t("Room / Hall")}</th>
+                  <th className="px-4 py-2.5">{t("Invigilator")}</th>
                   <th className="px-4 py-2.5">{t("Full / Pass Marks")}</th>
                   {mode === 'admin' && <th className="px-4 py-2.5 text-right">{t("Action")}</th>}
                 </tr>
@@ -876,7 +877,7 @@ export default function ExamPapersRoutinesManager({
               <tbody className="divide-y divide-border">
                 {filteredRoutines.length === 0 ? (
                   <tr>
-                    <td colSpan={mode === 'admin' ? 7 : 6} className="px-4 py-10 text-center text-fg-subtle">
+                    <td colSpan={mode === 'admin' ? 8 : 7} className="px-4 py-10 text-center text-fg-subtle">
                       {t("No exam routine schedules found.")}</td>
                   </tr>
                 ) : (
@@ -896,6 +897,14 @@ export default function ExamPapersRoutinesManager({
                       </td>
                       <td className="px-4 py-2.5 font-mono">{rt.start_time} – {rt.end_time}</td>
                       <td className="px-4 py-2.5">{rt.room_number || 'Exam Hall'}</td>
+                      <td className="px-4 py-2.5 text-fg-muted">
+                        {rt.invigilator_name || 'TBA'}
+                        {rt.is_invigilator && (
+                          <span className="ml-1.5 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-primary/10 text-primary border border-primary/25">
+                            You
+                          </span>
+                        )}
+                      </td>
                       <td className="px-4 py-2.5 font-mono">{rt.full_marks} / {rt.pass_marks}</td>
                       {mode === 'admin' && (
                         <td className="px-4 py-2.5 text-right">

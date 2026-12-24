@@ -1,6 +1,15 @@
 import { NextResponse } from 'next/server';
-import { queryDb } from 'src/lib/database/db';
+import { queryDb, withTransaction } from 'src/lib/database/db';
 import { verifyExamAccess } from 'src/lib/middleware/exam_auth';
+import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
+import { invalidateExamsCache } from 'src/lib/redis/redisClient';
+import {
+    bulkRegisterEligibleStudentsForExam,
+    dispatchExamNotification,
+    loadExamScopesMap,
+    parseIdArray,
+    registerStudentForExamTx,
+} from 'src/lib/exams/examEngine';
 export async function GET(request: any, context: any) {
     try {
         const auth = await verifyExamAccess(request, context, 'view');
@@ -81,9 +90,31 @@ export async function GET(request: any, context: any) {
       LIMIT $${params.length + 1} OFFSET $${params.length + 2}
     `;
         const dataRes = await queryDb(dataQuery, [...params, limit, offset]);
+        const candidates = dataRes.rows || [];
+        const candIds = candidates.map((c: any) => c.id);
+        const subjByCand: Record<string, any[]> = {};
+        if (candIds.length > 0) {
+            const subjRes = await queryDb(
+                `SELECT cs.candidate_id, cs.academic_subject_id, cs.subject_id, cs.subject_fee,
+                        ws.name AS subject_name, ws.code AS subject_code
+                 FROM website_exam_candidate_subjects cs
+                 JOIN website_subjects ws ON ws.id = cs.subject_id AND ws.website_id = cs.website_id
+                 WHERE cs.website_id = $1 AND cs.candidate_id = ANY($2::bigint[])
+                 ORDER BY ws.name ASC`,
+                [auth.website.id, candIds]
+            );
+            for (const row of subjRes.rows || []) {
+                const k = String(row.candidate_id);
+                if (!subjByCand[k]) subjByCand[k] = [];
+                subjByCand[k].push(row);
+            }
+        }
         return NextResponse.json({
             success: true,
-            candidates: dataRes.rows,
+            candidates: candidates.map((c: any) => ({
+                ...c,
+                registered_subjects: subjByCand[String(c.id)] || [],
+            })),
             pagination: {
                 page,
                 limit,
@@ -104,73 +135,129 @@ export async function POST(request: any, context: any) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
         const body = await request.json();
-        const { exam_id, student_id, candidate_status = 'pending', admit_card_number, remarks = '' } = body;
-        if (!exam_id || !student_id) {
+        const {
+            exam_id,
+            student_id,
+            student_ids,
+            mode = 'single',
+            academic_subject_ids,
+            subject_ids,
+            candidate_status = 'approved',
+            remarks = '',
+            notify_students = true,
+        } = body;
+        if (!exam_id) {
+            return NextResponse.json({ success: false, error: 'Exam ID is required.' }, { status: 400 });
+        }
+
+        const academicConfig = await getWebsiteAcademicConfig(auth.website);
+        const requestedSubjectIds =
+            parseIdArray(academic_subject_ids).length > 0
+                ? parseIdArray(academic_subject_ids)
+                : parseIdArray(subject_ids);
+        const approverAdminId = auth.actor?.type === 'admin' ? Number(auth.actor.id) || null : null;
+        const safeStatus = (['pending', 'approved', 'admit_issued'].includes(String(candidate_status))
+            ? candidate_status
+            : 'approved') as 'pending' | 'approved' | 'admit_issued';
+
+        if (mode === 'bulk_eligible' || mode === 'selected' || Array.isArray(student_ids)) {
+            const parsedStudentIds = mode === 'bulk_eligible' ? [] : parseIdArray(student_ids);
+            if (mode !== 'bulk_eligible' && parsedStudentIds.length === 0) {
+                return NextResponse.json(
+                    { success: false, error: 'Select at least one student or choose Register All Eligible Students.' },
+                    { status: 400 }
+                );
+            }
+            const bulkRes = await bulkRegisterEligibleStudentsForExam({
+                website: auth.website,
+                examId: Number(exam_id),
+                academicConfig,
+                studentIds: parsedStudentIds,
+                requestedSubjectIds,
+                candidateStatus: safeStatus,
+                approverAdminId,
+                remarks: remarks || null,
+                notifyStudents: notify_students !== false,
+            });
+            await invalidateExamsCache(auth.website.id);
+            return NextResponse.json({
+                success: true,
+                message: `Registered ${bulkRes.registered_count} student(s) (${bulkRes.skipped_count} already registered).`,
+                ...bulkRes,
+            });
+        }
+
+        if (!student_id) {
             return NextResponse.json({ success: false, error: 'Exam ID and Student ID are required.' }, { status: 400 });
         }
-        const studentRes = await queryDb(`SELECT s.id, s.class_id, s.session_id, s.roll_no, s.registration_no 
-       FROM website_students s 
-       WHERE s.id = $1 AND s.website_id = $2`, [student_id, auth.website.id]);
+
+        const [examRes, studentRes] = await Promise.all([
+            queryDb(`SELECT * FROM website_exams WHERE id = $1 AND website_id = $2 LIMIT 1`, [exam_id, auth.website.id]),
+            queryDb(
+                `SELECT s.id, s.website_id, s.class_id, s.section_id, s.department_id, s.session_id, s.semester_id,
+                        s.roll_no, s.registration_no, COALESCE(s.student_type, 'regular') AS student_type,
+                        COALESCE(i.name, i.data->>'name', s.registration_no) AS name,
+                        COALESCE(i.email, i.data->>'email') AS email,
+                        COALESCE(i.phone, i.number, i.data->>'phone') AS phone
+                 FROM website_students s
+                 LEFT JOIN website_student_info i ON i.student_id = s.id AND i.website_id = s.website_id
+                 WHERE s.id = $1 AND s.website_id = $2
+                 LIMIT 1`,
+                [student_id, auth.website.id]
+            ),
+        ]);
+        if (examRes.rows.length === 0) {
+            return NextResponse.json({ success: false, error: 'Examination not found.' }, { status: 404 });
+        }
         if (studentRes.rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Student not found.' }, { status: 404 });
         }
+
+        const exam = examRes.rows[0];
         const student = studentRes.rows[0];
-        const existing = await queryDb(`SELECT id FROM website_exam_candidates WHERE website_id = $1 AND exam_id = $2 AND student_id = $3`, [auth.website.id, exam_id, student_id]);
-        if (existing.rows.length > 0) {
-            return NextResponse.json({ success: false, error: 'Student is already registered as candidate for this exam.' }, { status: 409 });
+        const scopesMap = await loadExamScopesMap(auth.website.id, [exam.id]);
+        const scopes = scopesMap[String(exam.id)] || [];
+
+        const regResult = await withTransaction((tx) =>
+            registerStudentForExamTx(tx, {
+                website: auth.website,
+                exam,
+                student,
+                scopes,
+                academicConfig,
+                requestedSubjectIds,
+                candidateStatus: safeStatus,
+                approverAdminId,
+                remarks: remarks || null,
+            })
+        );
+
+        if (regResult.alreadyRegistered) {
+            return NextResponse.json(
+                { success: false, error: 'Student is already registered as candidate for this exam.' },
+                { status: 409 }
+            );
         }
-        const resolvedAdmitCard = admit_card_number?.trim() ||
-            (candidate_status === 'admit_issued'
-                ? `ADM-${exam_id}-${student.roll_no || student.id}-${Date.now().toString().slice(-4)}`
-                : null);
-        const approverAdminId = auth.actor?.type === 'admin' ? auth.actor.id : null;
-        const candRes = await queryDb(`INSERT INTO website_exam_candidates (
-        website_id, exam_id, student_id,
-        roll_no, registration_no, candidate_status, admit_card_number,
-        applied_date, approved_by, approved_at, remarks
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, CURRENT_TIMESTAMP, $8, 
-        CASE WHEN $6 IN ('approved', 'admit_issued') THEN CURRENT_TIMESTAMP ELSE NULL END, $9)
-      RETURNING *`, [
-            auth.website.id,
-            exam_id,
-            student.id,
-            student.roll_no,
-            student.registration_no,
-            candidate_status,
-            resolvedAdmitCard,
-            approverAdminId,
-            remarks?.trim() || null
-        ]);
-        const candidate = candRes.rows[0];
-        const feesRes = await queryDb(`SELECT id, amount FROM website_exam_fees WHERE website_id = $1 AND exam_id = $2 AND status = 'active'`, [auth.website.id, exam_id]);
-        if (feesRes.rows.length > 0) {
-            for (const fee of feesRes.rows) {
-                const invoiceNo = `INV-EXM-${exam_id}-${student.id}-${Date.now().toString().slice(-4)}`;
-                await queryDb(`INSERT INTO website_exam_fee_payments (
-            website_id, exam_id, fee_id, student_id, candidate_id,
-            amount, paid_amount, payment_status, invoice_no
-          ) VALUES ($1, $2, $3, $4, $5, $6, 0.00, 'pending', $7)`, [
-                    auth.website.id,
-                    exam_id,
-                    fee.id,
-                    student.id,
-                    candidate.id,
-                    fee.amount,
-                    invoiceNo
-                ]);
-            }
+
+        if (notify_students !== false) {
+            await dispatchExamNotification({
+                website: auth.website,
+                student,
+                exam,
+                breakdown: regResult.breakdown,
+                invoiceNo: regResult.payment?.invoice_no || null,
+                titlePrefix: 'Exam Registration & Fee Invoice',
+            });
         }
-        else {
-            const invoiceNo = `INV-EXM-${exam_id}-${student.id}-${Date.now().toString().slice(-4)}`;
-            await queryDb(`INSERT INTO website_exam_fee_payments (
-          website_id, exam_id, student_id, candidate_id,
-          amount, paid_amount, payment_status, invoice_no, notes
-        ) VALUES ($1, $2, $3, $4, 0.00, 0.00, 'pending', $5, 'Standard Candidate Registration')`, [auth.website.id, exam_id, student.id, candidate.id, invoiceNo]);
-        }
+        await invalidateExamsCache(auth.website.id);
+
         return NextResponse.json({
             success: true,
-            message: 'Exam candidate added successfully with pending fee ledger.',
-            candidate
+            message: 'Exam candidate registered successfully with calculated fee invoice.',
+            candidate: regResult.candidate,
+            payment: regResult.payment,
+            breakdown: regResult.breakdown,
+            subjects: regResult.subjects,
         });
     }
     catch (error: any) {

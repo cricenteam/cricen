@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import pool, { queryDb } from 'src/lib/database/db';
 import { verifyAdminPaymentAccess, resolveCashCounterAccount, getWebsiteFinanceBalances } from 'src/lib/database/paymentGateways';
+import { creditWebsiteFundTx } from 'src/lib/database/funds';
 import { finalizeCourseEnrollmentSettlement, dispatchCourseSettlementNotifications } from 'src/lib/courses/settlement';
 import { invalidateAdmissionsCache, invalidateHostelsCache, invalidateExamsCache } from 'src/lib/redis/redisClient';
 import { confirmPendingAllocationInTx } from 'src/lib/hostels/hostelEngine';
@@ -194,6 +195,7 @@ export async function POST(request: any, context: any) {
       invoice_id,
       applicant_id,
       gateway_account_id = null,
+      fund_id = null,
       payment_method = 'cash',
       reference_no = '',
       notes = '',
@@ -471,18 +473,28 @@ export async function POST(request: any, context: any) {
       creditedBalanceAfter = Number(balUpd.rows[0]?.available_balance || 0);
     }
 
+    const creditedFund = await creditWebsiteFundTx(client, {
+      websiteId,
+      fundId: fund_id ? Number(fund_id) : null,
+      gatewayAccountId: targetFund ? targetFund.id : null,
+      purpose: category,
+      amount: settledAmount,
+      currency,
+    }).catch(() => null);
+
     const txIns = await client.query(
       `INSERT INTO website_payment_transactions (
-         website_id, gateway_account_id, gateway_code, purpose, invoice_ref, student_id,
+         website_id, gateway_account_id, fund_id, gateway_code, purpose, invoice_ref, student_id,
          payer_name, payer_email, payer_phone, gross_amount, amount, merchant_net_amount,
          currency, environment, transaction_id, gateway_reference, status, validation_status,
          collected_by_type, collected_by_id, collected_by_name, collection_channel, counter_receipt_no,
          paid_at, verified_at, validated_at, notes
-       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$10,$10,$11,'live',$12,'COUNTER-DESK','completed','valid',$13,$14,$15,$16,$17,NOW(),NOW(),NOW(),$18)
+       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$11,$11,$12,'live',$13,'COUNTER-DESK','completed','valid',$14,$15,$16,$17,$18,NOW(),NOW(),NOW(),$19)
        RETURNING id`,
       [
         websiteId,
         targetFund ? targetFund.id : null,
+        creditedFund?.id || (fund_id ? Number(fund_id) : null),
         targetFund?.gateway_code === 'cash_counter' && method === 'cash' ? 'cash_counter' : method,
         category,
         invoiceRef,

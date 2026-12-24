@@ -23,7 +23,7 @@ export async function GET(request: any, context: any) {
         const cached = await fetchDocumentsCache(website.id, `student:cards:${session.id}`, async () => {
         const studentId = session.id;
         const studentRes = await queryDb(`SELECT s.id, s.website_id, s.registration_no, s.roll_no, i.student_unique_id,
-              s.class_id, s.section_id, s.session_id, s.department_id,
+              s.class_id, s.section_id, s.session_id, s.semester_id, s.department_id,
               COALESCE(i.name, i.data->>'name') AS name,
               COALESCE(i.email, i.data->>'email') AS email,
               COALESCE(i.number, i.phone, i.data->>'number') AS number,
@@ -208,37 +208,23 @@ export async function GET(request: any, context: any) {
                     Boolean(exam.admit_card_number);
                 const realRoutines = routinesByExam.get(Number(exam.id)) || [];
                 const examStart = exam.start_date ? new Date(exam.start_date) : new Date();
-                const schedules = realRoutines.length > 0
-                    ? realRoutines.map((rt: any) => ({
-                        id: rt.id,
-                        subject_name: rt.subject_name,
-                        subject_code: rt.subject_code,
-                        exam_date: rt.exam_date ? new Date(rt.exam_date).toISOString().split('T')[0] : examStart.toISOString().split('T')[0],
-                        start_time: rt.start_time,
-                        end_time: rt.end_time,
-                        room_number: rt.room_number || 'Exam Hall'
-                    }))
-                    : classSubjects.map((sub: any, idx: any) => {
-                        const subjectExamDate = new Date(examStart);
-                        subjectExamDate.setDate(subjectExamDate.getDate() + (idx * 2));
-                        return {
-                            id: sub.id,
-                            subject_name: sub.name,
-                            subject_code: sub.code,
-                            exam_date: subjectExamDate.toISOString().split('T')[0],
-                            start_time: '10:00 AM',
-                            end_time: '01:00 PM',
-                            room_number: `Hall ${101 + (idx % 3)}`
-                        };
-                    });
+                const schedules = realRoutines.map((rt: any) => ({
+                    id: rt.id,
+                    subject_name: rt.subject_name,
+                    subject_code: rt.subject_code,
+                    exam_date: rt.exam_date ? new Date(rt.exam_date).toISOString().split('T')[0] : examStart.toISOString().split('T')[0],
+                    start_time: rt.start_time,
+                    end_time: rt.end_time,
+                    room_number: rt.room_number || 'Exam Hall'
+                }));
                 return {
                     id: exam.id,
                     name: exam.name,
                     term: exam.term,
                     start_date: exam.start_date,
                     end_date: exam.end_date,
-                    candidate_status: exam.candidate_status || 'approved',
-                    admit_card_number: exam.admit_card_number || `AC-${exam.id}-${formattedStudent.registration_number}`,
+                    candidate_status: exam.candidate_status || 'not_applied',
+                    admit_card_number: exam.admit_card_number || null,
                     isProvided,
                     schedules
                 };

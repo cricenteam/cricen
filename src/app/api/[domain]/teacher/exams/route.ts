@@ -127,18 +127,22 @@ export async function GET(request: any, context: any) {
       ),
       queryDb(
         `SELECT r.*,
-                e.name AS exam_name, e.term AS exam_term, e.exam_category,
+                e.name AS exam_name, e.term AS exam_term, e.exam_category, e.exam_type,
                 sub.name AS subject_name, sub.code AS subject_code,
                 c.name AS class_name, d.name AS department_name,
-                ses.name AS session_name, sec.name AS section_name
+                ses.name AS session_name, sec.name AS section_name,
+                sem.name AS semester_name,
+                COALESCE(wt_inv.name, r.invigilator_name) AS resolved_invigilator_name
          FROM website_exam_routines r
          JOIN website_exams e ON e.id = r.exam_id
          JOIN website_subjects sub ON sub.id = r.subject_id
+         LEFT JOIN website_teachers wt_inv ON wt_inv.id = r.invigilator_teacher_id AND wt_inv.website_id = r.website_id
          LEFT JOIN website_classes c ON c.id = e.class_id
          LEFT JOIN website_departments d ON d.id = e.department_id
          LEFT JOIN website_sessions ses ON ses.id = e.session_id
          LEFT JOIN website_sections sec ON sec.id = e.section_id
-         WHERE r.website_id = $1
+         LEFT JOIN website_semesters sem ON sem.id = e.semester_id
+         WHERE r.website_id = $1 AND COALESCE(e.is_published, TRUE) = TRUE
          ORDER BY r.exam_date ASC, r.start_time ASC`,
         [websiteId]
       ),
@@ -172,19 +176,31 @@ export async function GET(request: any, context: any) {
 
     const assignments = assignmentsRes.rows || [];
     const assignedClassIds = new Set(assignments.map((a: any) => a.class_id).filter(Boolean).map(String));
+    const assignedDeptIds = new Set(assignments.map((a: any) => a.department_id).filter(Boolean).map(String));
     const assignedSubjectIds = new Set(assignments.map((a: any) => a.subject_id).filter(Boolean).map(String));
     const assignedAcadSubjIds = new Set(assignments.map((a: any) => a.academic_subject_id).filter(Boolean).map(String));
 
-    const exams = assignedClassIds.size > 0
-      ? examsRes.rows.filter((e: any) => !e.class_id || assignedClassIds.has(String(e.class_id)))
+    const exams = assignedClassIds.size > 0 || assignedDeptIds.size > 0
+      ? examsRes.rows.filter((e: any) =>
+          (!e.class_id && !e.department_id) ||
+          (e.class_id && assignedClassIds.has(String(e.class_id))) ||
+          (e.department_id && assignedDeptIds.has(String(e.department_id)))
+        )
       : examsRes.rows;
     const examIdSet = new Set(exams.map((e: any) => String(e.id)));
-    const schedules = routinesRes.rows.filter(
-      (r: any) =>
-        examIdSet.has(String(r.exam_id)) ||
-        assignedSubjectIds.has(String(r.subject_id)) ||
-        (r.academic_subject_id && assignedAcadSubjIds.has(String(r.academic_subject_id)))
-    );
+    const schedules = (routinesRes.rows || [])
+      .filter(
+        (r: any) =>
+          Number(r.invigilator_teacher_id || 0) === Number(session.id) ||
+          examIdSet.has(String(r.exam_id)) ||
+          assignedSubjectIds.has(String(r.subject_id)) ||
+          (r.academic_subject_id && assignedAcadSubjIds.has(String(r.academic_subject_id)))
+      )
+      .map((r: any) => ({
+        ...r,
+        invigilator_name: r.resolved_invigilator_name || r.invigilator_name || null,
+        is_invigilator: Number(r.invigilator_teacher_id || 0) === Number(session.id),
+      }));
 
     const payload = {
       academic_config: academicConfig,

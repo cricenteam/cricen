@@ -32,6 +32,7 @@ export const DEVELOPER_NAV_SECTIONS_DATA: DeveloperNavSection[] = [
         title: 'Audience',
         links: [
             { href: '/developer/websites', label: 'Websites', iconKey: 'globe', keywords: 'tenants subdomains sites' },
+            { href: '/developer/admins', label: 'Tenant Admins', iconKey: 'shield', keywords: 'tenant admins permissions add_admin manage_admins' },
             { href: '/developer/creators', label: 'Creators', iconKey: 'users', keywords: 'clients owners users' },
             { href: '/developer/leads', label: 'Leads', iconKey: 'user-plus', keywords: 'prospects inquiries sales' },
             { href: '/developer/subscribers', label: 'Subscribers', iconKey: 'mail', keywords: 'newsletter email list' },
@@ -198,6 +199,9 @@ export const DEVELOPER_MODULE_ALIAS_MAP: Record<string, string[]> = {
     'theme': ['themes', 'theme', 'custom-themes'],
     'templates': ['templates', 'developer-id', 'developer-ids'],
     'developer-id': ['developer-id', 'developer-ids', 'templates'],
+    'admins': ['add_admin', 'manage_admins', 'admins'],
+    'add_admin': ['add_admin'],
+    'manage_admins': ['manage_admins'],
 };
 
 export function isDeveloperLinkAllowed(link: { href: string }, currentUser: any = null): boolean {

@@ -19,6 +19,7 @@ import {
   dispatchCourseSettlementNotifications,
 } from '@/lib/courses/settlement';
 import { confirmPendingAllocationInTx } from '@/lib/hostels/hostelEngine';
+import { creditWebsiteFundTx } from '@/lib/database/funds';
 
 const CANCEL_HMAC_SECRET =
   process.env.GATEWAY_CANCEL_SECRET ||
@@ -63,6 +64,11 @@ export async function resolveTenantGatewayForTask(
     websiteId,
     purpose = 'education_fees',
     hostelId = null,
+    departmentId = null,
+    classId = null,
+    sessionId = null,
+    semesterId = null,
+    sectionId = null,
     preferredGateway = null,
     gatewayAccountId = null,
     isStudentPortal = false,
@@ -72,6 +78,11 @@ export async function resolveTenantGatewayForTask(
     websiteId: any;
     purpose?: string;
     hostelId?: any;
+    departmentId?: any;
+    classId?: any;
+    sessionId?: any;
+    semesterId?: any;
+    sectionId?: any;
     preferredGateway?: any;
     gatewayAccountId?: any;
     isStudentPortal?: boolean;
@@ -81,6 +92,12 @@ export async function resolveTenantGatewayForTask(
 ): Promise<any> {
   const db = client || pool;
   const normalizedPurpose = purpose === 'residential_fees' ? 'hostel_fees' : purpose;
+  const scopeHostelId = hostelId ? Number(hostelId) : null;
+  const scopeDeptId = departmentId ? Number(departmentId) : null;
+  const scopeClassId = classId ? Number(classId) : null;
+  const scopeSessionId = sessionId ? Number(sessionId) : null;
+  const scopeSemesterId = semesterId ? Number(semesterId) : null;
+  const scopeSectionId = sectionId ? Number(sectionId) : null;
 
   const visibilityClause = isStudentPortal
     ? 'AND pa.allow_student_portal = TRUE'
@@ -91,7 +108,14 @@ export async function resolveTenantGatewayForTask(
     const explicitRes = await db.query(
       `SELECT ga.id AS gateway_account_id, ga.id AS account_id, ga.gateway_code, ga.account_name,
               ga.account_number, ga.environment, ga.currency AS account_currency,
-              ga.credentials, ga.payout_details, ga.is_active
+              ga.credentials, ga.payout_details, ga.is_active,
+              (
+                SELECT pa.fund_id FROM website_payment_purpose_assignments pa
+                WHERE pa.website_id = $1 AND pa.is_active = TRUE
+                  AND pa.purpose IN ($3, 'all_fees')
+                  AND (pa.gateway_account_id = ga.id OR pa.fallback_gateway_account_id = ga.id)
+                ORDER BY CASE WHEN pa.purpose = $3 THEN 1 ELSE 2 END, pa.id ASC LIMIT 1
+              ) AS fund_id
        FROM website_payment_gateway_accounts ga
        WHERE ga.website_id = $1
          AND ga.id = $2
@@ -105,6 +129,11 @@ export async function resolveTenantGatewayForTask(
                AND pa.is_active = TRUE
                AND pa.purpose IN ($3, 'all_fees')
                AND ($4::bigint IS NULL OR pa.hostel_id = $4 OR pa.hostel_id IS NULL)
+               AND ($7::bigint IS NULL OR pa.department_id = $7 OR pa.department_id IS NULL)
+               AND ($8::bigint IS NULL OR pa.class_id = $8 OR pa.class_id IS NULL)
+               AND ($9::bigint IS NULL OR pa.session_id = $9 OR pa.session_id IS NULL)
+               AND ($10::bigint IS NULL OR pa.semester_id = $10 OR pa.semester_id IS NULL)
+               AND ($11::bigint IS NULL OR pa.section_id = $11 OR pa.section_id IS NULL)
                ${visibilityClause}
                AND (pa.gateway_account_id = ga.id OR pa.fallback_gateway_account_id = ga.id)
            )
@@ -119,7 +148,19 @@ export async function resolveTenantGatewayForTask(
            )
          )
        LIMIT 1`,
-      [websiteId, reqAccId, normalizedPurpose, hostelId, normalizedPurpose, Boolean(allowUnassignedDefault)]
+      [
+        websiteId,
+        reqAccId,
+        normalizedPurpose,
+        scopeHostelId,
+        normalizedPurpose,
+        Boolean(allowUnassignedDefault),
+        scopeDeptId,
+        scopeClassId,
+        scopeSessionId,
+        scopeSemesterId,
+        scopeSectionId,
+      ]
     );
     if (explicitRes.rows.length > 0) {
       const row = explicitRes.rows[0];
@@ -132,6 +173,7 @@ export async function resolveTenantGatewayForTask(
     `SELECT
        pa.id AS assignment_id,
        pa.purpose,
+       pa.fund_id,
        CASE WHEN ga.is_active = TRUE THEN ga.id ELSE fga.id END AS gateway_account_id,
        CASE WHEN ga.is_active = TRUE THEN ga.id ELSE fga.id END AS account_id,
        CASE WHEN ga.is_active = TRUE THEN ga.gateway_code ELSE fga.gateway_code END AS gateway_code,
@@ -150,19 +192,41 @@ export async function resolveTenantGatewayForTask(
        AND (ga.is_active = TRUE OR fga.is_active = TRUE)
        AND pa.purpose IN ($2, 'all_fees')
        AND ($3::bigint IS NULL OR pa.hostel_id = $3 OR pa.hostel_id IS NULL)
+       AND ($5::bigint IS NULL OR pa.department_id = $5 OR pa.department_id IS NULL)
+       AND ($6::bigint IS NULL OR pa.class_id = $6 OR pa.class_id IS NULL)
+       AND ($7::bigint IS NULL OR pa.session_id = $7 OR pa.session_id IS NULL)
+       AND ($8::bigint IS NULL OR pa.semester_id = $8 OR pa.semester_id IS NULL)
+       AND ($9::bigint IS NULL OR pa.section_id = $9 OR pa.section_id IS NULL)
        ${visibilityClause}
        AND (
          $4::varchar IS NULL
          OR (CASE WHEN ga.is_active = TRUE THEN ga.gateway_code ELSE fga.gateway_code END) = $4
        )
      ORDER BY
+       (
+         (CASE WHEN pa.hostel_id = $3 THEN 32 ELSE 0 END) +
+         (CASE WHEN pa.department_id = $5 THEN 16 ELSE 0 END) +
+         (CASE WHEN pa.class_id = $6 THEN 8 ELSE 0 END) +
+         (CASE WHEN pa.session_id = $7 THEN 4 ELSE 0 END) +
+         (CASE WHEN pa.semester_id = $8 THEN 2 ELSE 0 END) +
+         (CASE WHEN pa.section_id = $9 THEN 1 ELSE 0 END)
+       ) DESC,
        CASE WHEN pa.purpose = $2 THEN 1 ELSE 2 END,
-       CASE WHEN pa.hostel_id = $3 THEN 1 ELSE 2 END,
        COALESCE(pa.is_primary, FALSE) DESC,
        COALESCE(pa.priority, 0) ASC,
        pa.id ASC
      LIMIT 1`,
-    [websiteId, normalizedPurpose, hostelId, preferredGateway || null]
+    [
+      websiteId,
+      normalizedPurpose,
+      scopeHostelId,
+      preferredGateway || null,
+      scopeDeptId,
+      scopeClassId,
+      scopeSessionId,
+      scopeSemesterId,
+      scopeSectionId,
+    ]
   );
 
   if (routeRes.rows.length > 0) {
@@ -235,6 +299,12 @@ export async function initiatePayment({
   payerEmail,
   payerPhone,
   hostelId = null,
+  departmentId = null,
+  classId = null,
+  sessionId = null,
+  semesterId = null,
+  sectionId = null,
+  fundId = null,
   preferredGateway = null,
   gatewayAccountId = null,
   isStudentPortal = false,
@@ -263,6 +333,11 @@ export async function initiatePayment({
     websiteId,
     purpose,
     hostelId,
+    departmentId,
+    classId,
+    sessionId,
+    semesterId,
+    sectionId,
     preferredGateway,
     gatewayAccountId,
     isStudentPortal,
@@ -309,17 +384,20 @@ export async function initiatePayment({
   }
   const effectiveCurrency = accountCurrency || requestedCurrency || 'BDT';
 
+  const resolvedFundId = fundId || account.fund_id || null;
+
   // Insert transaction row first so callback URL carries internal tx ID reliably
   const txInsert = await db.query(
     `INSERT INTO website_payment_transactions (
-       website_id, gateway_account_id, gateway_code, purpose, invoice_ref,
+       website_id, gateway_account_id, fund_id, gateway_code, purpose, invoice_ref,
        student_id, payer_name, payer_email, payer_phone,
        gross_amount, amount, currency, environment, status, raw_request
-     ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,'initiated',$14::jsonb)
+     ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,'initiated',$15::jsonb)
      RETURNING id`,
     [
       websiteId,
       account.account_id,
+      resolvedFundId,
       account.gateway_code,
       purpose,
       orderRef,
@@ -339,6 +417,7 @@ export async function initiatePayment({
         hiddenTransactionFee,
         currency: effectiveCurrency,
         gatewayAccountId: account.account_id,
+        fundId: resolvedFundId,
       }),
     ]
   );
@@ -1090,6 +1169,17 @@ export async function verifyAndSettleTransaction({
           ]
         ).catch(() => {});
       }
+    }
+
+    if (txRow.split_status !== 'settled' && netAmt > 0) {
+      await creditWebsiteFundTx(client, {
+        websiteId: updatedTx.website_id,
+        fundId: updatedTx.fund_id || null,
+        gatewayAccountId: updatedTx.gateway_account_id || null,
+        purpose: updatedTx.purpose || null,
+        amount: netAmt,
+        currency: updatedTx.currency || 'BDT',
+      }).catch(() => {});
     }
 
     const courseSettlement = await settleDomainFeeLedgers(client, updatedTx, settledTxnId);

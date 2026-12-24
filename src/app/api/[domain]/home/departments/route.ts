@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/websiteResolver';
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
+import { getResolvedPrimaryCol } from 'src/lib/modules/academicNavbarHelper';
 import { fetchWithCache } from 'src/lib/redis/redisClient';
 import { PaginatedQuerySchema } from 'src/lib/themes/validation';
 
@@ -26,7 +27,7 @@ export async function GET(request: any, context: any) {
     const orderDir = sort === 'desc' ? 'DESC' : 'ASC';
 
     const academicConfig = await getWebsiteAcademicConfig(website);
-    const deptEnabled = Boolean(academicConfig.use_department || academicConfig.primary_col === 'department');
+    const deptEnabled = getResolvedPrimaryCol(academicConfig) === 'department';
     if (!deptEnabled) {
       return NextResponse.json({
         success: true,

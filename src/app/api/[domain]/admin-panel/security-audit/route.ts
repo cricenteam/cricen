@@ -42,7 +42,7 @@ export async function GET(request: any, context: any) {
 }
 export async function POST(request: any, context: any) {
     try {
-        const auth = await verifyAdminAccess(request, context);
+        const auth = await verifyAdminModuleAccess(request, context, ['system', 'settings', 'security-audit'], 'edit');
         if (auth.error)
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         const body = await request.json();
@@ -82,7 +82,7 @@ export async function POST(request: any, context: any) {
 }
 export async function DELETE(request: any, context: any) {
     try {
-        const auth = await verifyAdminAccess(request, context);
+        const auth = await verifyAdminModuleAccess(request, context, ['system', 'settings', 'security-audit'], 'delete');
         if (auth.error)
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         const { searchParams } = new URL(request.url);

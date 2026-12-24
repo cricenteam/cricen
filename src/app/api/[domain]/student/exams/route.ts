@@ -4,6 +4,7 @@ import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
 import { getStudentSession } from 'src/lib/middleware/students';
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
 import { buildStudentScopeSql } from 'src/lib/exams/examHelpers';
+import { loadExamScopesMap, isStudentEligibleForExam, computeExamFeeBreakdown } from 'src/lib/exams/examEngine';
 
 export async function GET(request: any, context: any) {
   try {
@@ -44,35 +45,6 @@ export async function GET(request: any, context: any) {
     }
     const student = studentRes.rows[0];
 
-    const examParams: any[] = [student.id, website.id];
-    const regularConds: string[] = [];
-    if (academicConfig.use_department) {
-      examParams.push(student.department_id || null);
-      regularConds.push(`(e.department_id IS NULL OR e.department_id = $${examParams.length})`);
-    }
-    if (academicConfig.use_session) {
-      examParams.push(student.session_id || null);
-      regularConds.push(`(e.session_id IS NULL OR e.session_id = $${examParams.length})`);
-    }
-    if (academicConfig.use_semester) {
-      examParams.push(student.semester_id || null);
-      regularConds.push(`(e.semester_id IS NULL OR e.semester_id = $${examParams.length})`);
-    }
-    if (academicConfig.use_class) {
-      examParams.push(student.class_id || null);
-      regularConds.push(`(e.class_id IS NULL OR e.class_id = $${examParams.length})`);
-    }
-    if (academicConfig.use_section) {
-      examParams.push(student.section_id || null);
-      regularConds.push(`(e.section_id IS NULL OR e.section_id = $${examParams.length})`);
-    }
-    const regularScopeSql = regularConds.length > 0 ? `(${regularConds.join(' AND ')})` : 'TRUE';
-    let retakeDeptSql = 'TRUE';
-    if (academicConfig.use_department) {
-      examParams.push(student.department_id || null);
-      retakeDeptSql = `(e.department_id IS NULL OR e.department_id = $${examParams.length})`;
-    }
-
     const examsRes = await queryDb(
       `SELECT e.*,
               d.name AS department_name,
@@ -86,9 +58,7 @@ export async function GET(request: any, context: any) {
               cand.applied_date,
               cand.remarks AS candidate_remarks,
               cand.fee_breakdown,
-              COALESCE(fee.base_fee_amount, 0)::numeric AS base_fee_amount,
-              COALESCE(fee.per_subject_fee_amount, 0)::numeric AS per_subject_fee_amount,
-              COALESCE(pay.billed_amount, fee.base_fee_amount, 0)::numeric AS exam_fee_amount,
+              COALESCE(pay.billed_amount, NULL)::numeric AS billed_amount,
               COALESCE(pay.paid_amount, 0)::numeric AS fee_paid_amount,
               COALESCE(pay.payment_status, 'unpaid') AS payment_status,
               pay.invoice_no,
@@ -101,18 +71,6 @@ export async function GET(request: any, context: any) {
        LEFT JOIN website_classes c ON c.id = e.class_id AND c.website_id = e.website_id
        LEFT JOIN website_sections sec ON sec.id = e.section_id AND sec.website_id = e.website_id
        LEFT JOIN website_exam_candidates cand ON cand.exam_id = e.id AND cand.student_id = $1 AND cand.website_id = e.website_id
-       LEFT JOIN (
-         SELECT exam_id,
-                SUM(CASE WHEN COALESCE(fee_kind, 'base') = 'per_subject' THEN 0 ELSE COALESCE(amount, 0) END)::numeric AS base_fee_amount,
-                SUM(CASE WHEN COALESCE(fee_kind, 'base') = 'per_subject'
-                         THEN COALESCE(NULLIF(per_subject_amount, 0), amount, 0)
-                         WHEN COALESCE(fee_kind, 'base') = 'combined'
-                         THEN COALESCE(per_subject_amount, 0)
-                         ELSE 0 END)::numeric AS per_subject_fee_amount
-         FROM website_exam_fees
-         WHERE website_id = $2 AND status = 'active'
-         GROUP BY exam_id
-       ) fee ON fee.exam_id = e.id
        LEFT JOIN LATERAL (
          SELECT id, amount AS billed_amount, paid_amount, payment_status, invoice_no, transaction_id
          FROM website_exam_fee_payments
@@ -122,12 +80,15 @@ export async function GET(request: any, context: any) {
        ) pay ON TRUE
        WHERE e.website_id = $2
          AND e.is_published = TRUE
-         AND (${regularScopeSql} OR ((COALESCE(e.allow_irregular, FALSE) = TRUE OR COALESCE(e.exam_type, 'regular') IN ('improvement', 'retake')) AND ${retakeDeptSql}))
        ORDER BY e.start_date ASC, e.id DESC`,
-      examParams
+      [student.id, website.id]
     );
 
-    const rawExams = examsRes.rows || [];
+    const allPublishedExams = examsRes.rows || [];
+    const scopesMap = await loadExamScopesMap(website.id, allPublishedExams.map((r: any) => r.id));
+    const rawExams = allPublishedExams.filter((e: any) =>
+      Boolean(e.candidate_id) || isStudentEligibleForExam(e, scopesMap[String(e.id)] || [], student, academicConfig)
+    );
     const examIds = rawExams.map((e: any) => e.id);
     let routines: any[] = [];
     const subjectsByExam: Record<string, any[]> = {};
@@ -136,10 +97,12 @@ export async function GET(request: any, context: any) {
       const [rtRes, exSubRes, candSubRes] = await Promise.all([
         queryDb(
           `SELECT r.*, e.name AS exam_name, e.term AS exam_term, e.exam_category,
-                  sub.name AS subject_name, sub.code AS subject_code
+                  sub.name AS subject_name, sub.code AS subject_code,
+                  COALESCE(wt_inv.name, r.invigilator_name) AS invigilator_name
            FROM website_exam_routines r
            JOIN website_exams e ON e.id = r.exam_id
            JOIN website_subjects sub ON sub.id = r.subject_id
+           LEFT JOIN website_teachers wt_inv ON wt_inv.id = r.invigilator_teacher_id AND wt_inv.website_id = r.website_id
            WHERE r.website_id = $1 AND r.exam_id = ANY($2::bigint[])
            ORDER BY r.exam_date ASC, r.start_time ASC`,
           [website.id, examIds]
@@ -155,7 +118,7 @@ export async function GET(request: any, context: any) {
           [website.id, examIds]
         ),
         queryDb(
-          `SELECT exam_id, academic_subject_id
+          `SELECT exam_id, academic_subject_id, subject_id
            FROM website_exam_candidate_subjects
            WHERE website_id = $1 AND student_id = $2 AND exam_id = ANY($3::bigint[])`,
           [website.id, student.id, examIds]
@@ -170,14 +133,26 @@ export async function GET(request: any, context: any) {
       for (const row of candSubRes.rows || []) {
         const key = String(row.exam_id);
         if (!selectedSubjectsByExam[key]) selectedSubjectsByExam[key] = [];
-        selectedSubjectsByExam[key].push(Number(row.academic_subject_id));
+        selectedSubjectsByExam[key].push(Number(row.academic_subject_id || row.subject_id));
       }
     }
-    const exams = rawExams.map((e: any) => ({
-      ...e,
-      exam_subjects: subjectsByExam[String(e.id)] || [],
-      selected_subject_ids: selectedSubjectsByExam[String(e.id)] || [],
-    }));
+    const exams = await Promise.all(
+      rawExams.map(async (e: any) => {
+        const exSubs = subjectsByExam[String(e.id)] || [];
+        const selIds = selectedSubjectsByExam[String(e.id)] || [];
+        const feeRule = await computeExamFeeBreakdown(website.id, e, selIds.length || exSubs.length);
+        return {
+          ...e,
+          scopes: scopesMap[String(e.id)] || [],
+          base_fee_amount: feeRule.base_fee_amount,
+          per_subject_fee_amount: feeRule.per_subject_fee_amount,
+          currency: feeRule.currency,
+          exam_fee_amount: e.billed_amount !== null && e.billed_amount !== undefined ? Number(e.billed_amount) : feeRule.base_fee_amount,
+          exam_subjects: exSubs,
+          selected_subject_ids: selIds,
+        };
+      })
+    );
 
     // Only PUBLIC online exam papers are visible on Student Portal
     const paperParams: any[] = [student.id, website.id];

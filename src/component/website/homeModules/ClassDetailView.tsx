@@ -12,15 +12,38 @@ const ClassDetailsPage = () => {
   const { t: __t } = useTranslation('common');
     const params: any = useParams();
     const router = useRouter();
-    const { id } = params;
+    const rawSlug = params?.slug || params?.id;
     const { getApiEndpoint, tenantUrl, website } = useContext<any>(TenantWebsiteContext);
     const [teachers, setTeachers] = useState<any>([]);
     const [selectedClass, setSelectedClass] = useState<any>(null);
     const [classSubjects, setClassSubjects] = useState<any>([]);
+    const [academicExpenses, setAcademicExpenses] = useState<any[]>([]);
     const [loading, setLoading] = useState<any>(true);
     useEffect(() => {
         const fetchData = async () => {
+            if (!rawSlug) {
+                setLoading(false);
+                return;
+            }
             try {
+                const detailRes = await fetch(getApiEndpoint(`home/classes/${encodeURIComponent(rawSlug)}`)).catch(() => null);
+                if (detailRes && detailRes.ok) {
+                    const detailData = await detailRes.json();
+                    const found = detailData.class || detailData.payload?.class || null;
+                    if (found) {
+                        setSelectedClass(found);
+                        setClassSubjects(
+                            (found.subjects || []).map((s: any) => ({
+                                id: s.subject_id || s.id,
+                                name: s.subject_name || s.name,
+                                code: s.subject_code || s.code,
+                            }))
+                        );
+                        setTeachers(found.teachers || []);
+                        setAcademicExpenses(found.academic_expenses || []);
+                        return;
+                    }
+                }
                 const [classesRes, teachersRes, classSubjectsRes, classSubjectTeachersRes] = await Promise.all([
                     fetch(getApiEndpoint('home/classes')).catch(() => null),
                     fetch(getApiEndpoint('home/teachers')).catch(() => null),
@@ -30,8 +53,12 @@ const ClassDetailsPage = () => {
                 let resolvedClass = null;
                 if (classesRes && classesRes.ok) {
                     const classesData = await classesRes.json();
-                    const list = classesData.paylod?.classes || classesData.payload?.classes || [];
-                    const found = list.find((c: any) => String(c.code).toLowerCase() === String(id).toLowerCase() || String(c.id) === String(id));
+                    const list = classesData.classes || classesData.paylod?.classes || classesData.payload?.classes || [];
+                    const found = list.find((c: any) =>
+                        String(c.slug || '').toLowerCase() === String(rawSlug).toLowerCase() ||
+                        String(c.code || '').toLowerCase() === String(rawSlug).toLowerCase() ||
+                        String(c.id) === String(rawSlug)
+                    );
                     setSelectedClass(found || null);
                     resolvedClass = found;
                 }
@@ -79,7 +106,7 @@ const ClassDetailsPage = () => {
             }
         };
         fetchData();
-    }, [id, getApiEndpoint]);
+    }, [rawSlug, getApiEndpoint]);
     return (<div className="w-full min-h-[calc(100vh-120px)] bg-bg-subtle bg-surface py-10 px-4 sm:px-6 lg:px-8 overflow-hidden">
       <div className="w-full max-w-6xl mx-auto space-y-8">
 
@@ -172,10 +199,37 @@ const ClassDetailsPage = () => {
                 </div>)}
             </div>
 
+            {academicExpenses.length > 0 && (
+              <div className="bg-surface border border-border rounded-2xl p-6 space-y-4">
+                <div className="flex items-center justify-between border-b border-border pb-3">
+                  <h2 className="font-serif text-xl sm:text-2xl font-normal text-fg tracking-tight">
+                    {__t("Academic Expenses & Fee Schedule")}
+                  </h2>
+                  <span className="text-xs text-fg-subtle">{academicExpenses.length} {__t("Items")}</span>
+                </div>
+                <div className="divide-y divide-border">
+                  {academicExpenses.map((exp: any) => (
+                    <div key={exp.id} className="py-3 flex items-center justify-between gap-4 text-xs sm:text-sm">
+                      <div>
+                        <p className="font-semibold text-fg">{exp.title}</p>
+                        <p className="text-[11px] text-fg-subtle capitalize">
+                          {exp.expense_type} · {exp.frequency}
+                          {exp.description ? ` — ${exp.description}` : ''}
+                        </p>
+                      </div>
+                      <span className="font-mono font-bold text-primary whitespace-nowrap">
+                        {exp.currency || 'BDT'} {Number(exp.amount || 0).toLocaleString()}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
           </motion.div>) : (<div className="bg-surface rounded-2xl border border-border p-12 text-center max-w-md mx-auto space-y-3">
             <h3 className="font-serif text-base font-semibold text-fg">{__t("Class Record Not Found")}</h3>
             <p className="text-xs sm:text-sm text-fg-subtle">
-              {__t("The class identifier &ldquo")}{";"}{id}{__t("&rdquo; does not match any active curriculum on")}{' '}{website?.name || 'our platform'}.
+              {__t("The class identifier")} &ldquo;{rawSlug}&rdquo; {__t("does not match any active curriculum on")} {website?.name || 'our platform'}.
             </p>
           </div>)}
 

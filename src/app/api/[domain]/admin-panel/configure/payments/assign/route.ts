@@ -8,21 +8,32 @@ export async function GET(request: any, context: any) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
         const assignmentsRes = await queryDb(`
-      SELECT pa.id, pa.website_id, pa.purpose, pa.hostel_id, pa.title, pa.description,
+      SELECT pa.id, pa.website_id, pa.purpose, pa.hostel_id,
+             pa.department_id, pa.class_id, pa.session_id, pa.semester_id, pa.section_id, pa.fund_id,
+             pa.title, pa.description,
              pa.gateway_account_id, pa.fallback_gateway_account_id,
              pa.is_primary, pa.priority,
              pa.is_active, pa.allow_student_portal, pa.allow_public_checkout,
              pa.created_at, pa.updated_at,
              h.name AS hostel_name, h.gender AS hostel_type,
+             d.name AS department_name, c.name AS class_name,
+             ses.name AS session_name, sem.name AS semester_name, sec.name AS section_name,
+             wf.name AS fund_name,
              ga.account_name, ga.gateway_code, ga.environment, ga.currency, ga.is_active AS account_is_active,
              fga.account_name AS fallback_account_name, fga.gateway_code AS fallback_gateway_code,
              fga.environment AS fallback_environment
       FROM website_payment_purpose_assignments pa
       LEFT JOIN website_hostels h ON h.id = pa.hostel_id
+      LEFT JOIN website_departments d ON d.id = pa.department_id
+      LEFT JOIN website_classes c ON c.id = pa.class_id
+      LEFT JOIN website_sessions ses ON ses.id = pa.session_id
+      LEFT JOIN website_semesters sem ON sem.id = pa.semester_id
+      LEFT JOIN website_sections sec ON sec.id = pa.section_id
+      LEFT JOIN website_funds wf ON wf.id = pa.fund_id
       LEFT JOIN website_payment_gateway_accounts ga ON ga.id = pa.gateway_account_id
       LEFT JOIN website_payment_gateway_accounts fga ON fga.id = pa.fallback_gateway_account_id
       WHERE pa.website_id = $1
-      ORDER BY pa.purpose ASC, pa.hostel_id ASC NULLS FIRST, pa.id ASC
+      ORDER BY pa.purpose ASC, pa.hostel_id ASC NULLS FIRST, pa.department_id ASC NULLS FIRST, pa.id ASC
     `, [auth.website.id]);
         const hostelsRes = await queryDb(`
       SELECT id, name, code, gender AS type, CASE WHEN is_active THEN 'active' ELSE 'inactive' END AS status, capacity, monthly_fee
@@ -92,7 +103,25 @@ async function handleAssignRoute(request: any, context: any) {
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         }
         const body = await request.json().catch(() => ({}));
-        const { purpose: rawPurpose, hostel_id = null, title, description, gateway_account_id, fallback_gateway_account_id = null, is_active = true, is_primary = false, priority = 0, allow_student_portal = true, allow_public_checkout = true } = body;
+        const {
+            purpose: rawPurpose,
+            hostel_id = null,
+            department_id = null,
+            class_id = null,
+            session_id = null,
+            semester_id = null,
+            section_id = null,
+            fund_id = null,
+            title,
+            description,
+            gateway_account_id,
+            fallback_gateway_account_id = null,
+            is_active = true,
+            is_primary = false,
+            priority = 0,
+            allow_student_portal = true,
+            allow_public_checkout = true
+        } = body;
         const purpose = rawPurpose === 'residential_fees' ? 'hostel_fees' : rawPurpose;
         if (!purpose) {
             return NextResponse.json({ success: false, error: 'Fee task/purpose is required.' }, { status: 400 });
@@ -161,28 +190,57 @@ async function handleAssignRoute(request: any, context: any) {
         const adminId = auth.role === 'admin'
             ? (auth.adminSession?.admin_id || auth.adminSession?.id || auth.user?.id || null)
             : null;
+        const cleanDeptId = department_id ? Number(department_id) : null;
+        const cleanClassId = class_id ? Number(class_id) : null;
+        const cleanSessionId = session_id ? Number(session_id) : null;
+        const cleanSemesterId = semester_id ? Number(semester_id) : null;
+        const cleanSectionId = section_id ? Number(section_id) : null;
+        const cleanFundId = fund_id ? Number(fund_id) : null;
+
         if (Boolean(is_primary)) {
             await queryDb(`UPDATE website_payment_purpose_assignments
        SET is_primary = FALSE, updated_at = CURRENT_TIMESTAMP
-       WHERE website_id = $1 AND purpose = $2 AND COALESCE(hostel_id, 0) = COALESCE($3::bigint, 0)`, [auth.website.id, purpose, finalHostelId]);
+       WHERE website_id = $1 AND purpose = $2
+         AND COALESCE(hostel_id, 0) = COALESCE($3::bigint, 0)
+         AND COALESCE(department_id, 0) = COALESCE($4::bigint, 0)
+         AND COALESCE(class_id, 0) = COALESCE($5::bigint, 0)
+         AND COALESCE(session_id, 0) = COALESCE($6::bigint, 0)
+         AND COALESCE(semester_id, 0) = COALESCE($7::bigint, 0)
+         AND COALESCE(section_id, 0) = COALESCE($8::bigint, 0)`, [
+                auth.website.id, purpose, finalHostelId, cleanDeptId, cleanClassId, cleanSessionId, cleanSemesterId, cleanSectionId
+            ]);
         }
         const upsertRes = await queryDb(`
       INSERT INTO website_payment_purpose_assignments (
-        website_id, purpose, hostel_id, title, description,
+        website_id, purpose, hostel_id,
+        department_id, class_id, session_id, semester_id, section_id, fund_id,
+        title, description,
         gateway_account_id, fallback_gateway_account_id,
         is_primary, priority,
         is_active, allow_student_portal, allow_public_checkout,
         assigned_by_admin_id, updated_at
       ) VALUES (
-        $1, $2, $3, $4, $5,
-        $6, $7,
-        $8, $9,
-        $10, $11, $12,
-        $13, CURRENT_TIMESTAMP
+        $1, $2, $3,
+        $4, $5, $6, $7, $8, $9,
+        $10, $11,
+        $12, $13,
+        $14, $15,
+        $16, $17, $18,
+        $19, CURRENT_TIMESTAMP
       )
-      ON CONFLICT (website_id, purpose, COALESCE(hostel_id, 0), gateway_account_id) DO UPDATE
+      ON CONFLICT (
+        website_id, purpose,
+        COALESCE(hostel_id, 0),
+        COALESCE(department_id, 0),
+        COALESCE(class_id, 0),
+        COALESCE(session_id, 0),
+        COALESCE(semester_id, 0),
+        COALESCE(section_id, 0),
+        gateway_account_id
+      ) DO UPDATE
       SET title = EXCLUDED.title,
           description = EXCLUDED.description,
+          fund_id = COALESCE(EXCLUDED.fund_id, website_payment_purpose_assignments.fund_id),
           fallback_gateway_account_id = EXCLUDED.fallback_gateway_account_id,
           is_primary = EXCLUDED.is_primary,
           priority = EXCLUDED.priority,
@@ -196,6 +254,12 @@ async function handleAssignRoute(request: any, context: any) {
             auth.website.id,
             purpose,
             finalHostelId,
+            cleanDeptId,
+            cleanClassId,
+            cleanSessionId,
+            cleanSemesterId,
+            cleanSectionId,
+            cleanFundId,
             finalTitle,
             finalDesc,
             gateway_account_id,

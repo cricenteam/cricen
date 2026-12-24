@@ -32,6 +32,23 @@ async function authorizeSettingsAccess(request: any, website: any, action: any =
                     status: 403
                 };
             }
+        } else {
+            const isSuper = Boolean(adminSession.is_superadmin ||
+                adminSession.is_admin ||
+                adminSession.admin?.is_superadmin ||
+                adminSession.admin?.is_admin);
+            const hasView = isSuper ||
+                hasAdminModulePermission(adminSession, 'settings', 'view') ||
+                hasAdminModulePermission(adminSession, 'system', 'view') ||
+                hasAdminModulePermission(adminSession, 'fees', 'view') ||
+                hasAdminModulePermission(adminSession, 'accounting', 'view');
+            if (!hasView) {
+                return {
+                    authorized: false,
+                    error: 'Forbidden: You do not have view permission for institutional settings.',
+                    status: 403
+                };
+            }
         }
         return { authorized: true, user: adminSession, role: 'admin' };
     }

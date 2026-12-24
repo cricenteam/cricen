@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/websiteResolver';
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
+import { getResolvedPrimaryCol } from 'src/lib/modules/academicNavbarHelper';
 import { fetchWithCache } from 'src/lib/redis/redisClient';
 
 export async function GET(request: any, context: any) {
@@ -12,7 +13,7 @@ export async function GET(request: any, context: any) {
     }
 
     const academicConfig = await getWebsiteAcademicConfig(website);
-    if (!academicConfig.use_department && academicConfig.primary_col !== 'department') {
+    if (getResolvedPrimaryCol(academicConfig) !== 'department') {
       return NextResponse.json({ success: false, error: 'Departments are not enabled for this institution.' }, { status: 404 });
     }
 
@@ -53,7 +54,7 @@ export async function GET(request: any, context: any) {
         if (deptRes.rows.length === 0) return null;
         const dept = deptRes.rows[0];
 
-        const [headRes, teachersRes] = await Promise.all([
+        const [headRes, teachersRes, expensesRes] = await Promise.all([
           queryDb(
             `SELECT ah.id, ah.website_id, ah.teacher_id, ah.department_id, ah.session_id, ah.class_id, ah.section_id,
                     COALESCE(ah.role, 'Head of Department') AS role,
@@ -84,12 +85,20 @@ export async function GET(request: any, context: any) {
              ORDER BY des.display_order ASC NULLS LAST, t.name ASC`,
             [website.id, dept.id]
           ),
+          queryDb(
+            `SELECT id, title, expense_type, frequency, amount, currency, description, is_featured, display_order
+             FROM website_academic_expenses
+             WHERE website_id = $1 AND status = 'active' AND (department_id = $2 OR department_id IS NULL)
+             ORDER BY is_featured DESC, display_order ASC, id ASC`,
+            [website.id, dept.id]
+          ).catch(() => ({ rows: [] })),
         ]);
 
         return {
           ...dept,
           dept_head: headRes.rows[0] || null,
           teachers: teachersRes.rows || [],
+          academic_expenses: expensesRes.rows || [],
         };
       },
       120

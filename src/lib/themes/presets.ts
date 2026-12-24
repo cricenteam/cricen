@@ -86,7 +86,6 @@ export const DEFAULT_STARTER_NAVBAR_DATA: PuckDataShape = {
                     { type: 'NavbarLinkItemElement', props: { id: 'nav-link-home', label: 'Home', href: '/', group: 'none' } },
                     { type: 'NavbarLinkItemElement', props: { id: 'nav-link-about', label: 'About', href: '/about', group: 'about' } },
                     { type: 'NavbarLinkItemElement', props: { id: 'nav-link-acad', label: 'Academics', href: '/departments', group: 'academic_primary' } },
-                    { type: 'NavbarLinkItemElement', props: { id: 'nav-link-classes', label: 'Classes', href: '/classes', group: 'none' } },
                     { type: 'NavbarLinkItemElement', props: { id: 'nav-link-courses', label: 'Courses', href: '/courses', group: 'none' } },
                     { type: 'NavbarLinkItemElement', props: { id: 'nav-link-teachers', label: 'Teachers', href: '/teachers', group: 'none' } },
                     { type: 'NavbarLinkItemElement', props: { id: 'nav-link-adm', label: 'Admission', href: '/admission', group: 'none' } },
@@ -144,7 +143,7 @@ export const DEFAULT_STARTER_FOOTER_DATA: PuckDataShape = {
                         props: {
                             id: 'ft-col-acad',
                             heading: 'Academics',
-                            linksText: 'About Campus|/about\nMission & Vision|/about/mission\nDepartments|/departments\nClasses|/classes\nCourses|/courses\nFaculty Directory|/teachers\nCollaborations|/collaborations\nAlumni|/alumni',
+                            linksText: 'About Campus|/about\nMission & Vision|/about/mission\nDepartments|/departments\nCourses|/courses\nFaculty Directory|/teachers\nCollaborations|/collaborations\nAlumni|/alumni',
                         },
                     },
                     {
@@ -233,7 +232,7 @@ export const DEFAULT_STARTER_SIDEBAR_DATA: PuckDataShape = {
                         props: {
                             id: 'def-sb-grp-1',
                             title: 'Academics & About',
-                            linksText: 'Home|/\nAbout Us|/about\nMission|/about/mission\nVision|/about/vision\nHistory|/about/history\nGoverning Board|/about/board\nCampus Grounds|/about/campus\nDepartments|/departments\nClasses|/classes\nCourses|/courses\nTeachers|/teachers\nCollaborations|/collaborations\nAlumni|/alumni',
+                            linksText: 'Home|/\nAbout Us|/about\nMission|/about/mission\nVision|/about/vision\nHistory|/about/history\nGoverning Board|/about/board\nCampus Grounds|/about/campus\nDepartments|/departments\nCourses|/courses\nTeachers|/teachers\nCollaborations|/collaborations\nAlumni|/alumni',
                         },
                     },
                     {

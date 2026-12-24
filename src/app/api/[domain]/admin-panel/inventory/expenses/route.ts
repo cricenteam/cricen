@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import pool, { queryDb } from 'src/lib/database/db';
 import { verifyAdminPaymentAccess, getWebsiteFinanceBalances } from 'src/lib/database/paymentGateways';
+import { debitWebsiteFundTx, listWebsiteFunds } from 'src/lib/database/funds';
 import { notifyAdminAllowed } from 'src/lib/notifications/service';
 
 export const dynamic = 'force-dynamic';
@@ -53,17 +54,18 @@ export async function GET(request: any, context: any) {
       idx++;
     }
 
-    const [expensesRes, ledgerRes, suppliersRes, itemsRes, balanceOverview] = await Promise.all([
+    const [expensesRes, ledgerRes, suppliersRes, itemsRes, balanceOverview, institutionalFunds] = await Promise.all([
       queryDb(
         `SELECT e.*,
                 GREATEST(0, e.total_amount - e.paid_amount)::numeric(14,2) AS remaining_due,
                 sup.name AS supplier_name, sup.company_name AS supplier_company,
                 it.name AS item_name, it.unit AS item_unit,
-                COALESCE(ga.account_name, e.fund_name) AS resolved_fund_name,
+                COALESCE(wf.name, ga.account_name, e.fund_name) AS resolved_fund_name,
                 ga.gateway_code AS fund_gateway_code
          FROM website_purchase_expenses e
          LEFT JOIN website_inventory_suppliers sup ON sup.id = e.supplier_id
          LEFT JOIN website_inventory_items it ON it.id = e.item_id
+         LEFT JOIN website_funds wf ON wf.id = e.fund_id
          LEFT JOIN website_payment_gateway_accounts ga ON ga.id = e.gateway_account_id
          WHERE ${conds.join(' AND ')}
          ORDER BY e.expense_date DESC, e.id DESC
@@ -94,6 +96,7 @@ export async function GET(request: any, context: any) {
         [websiteId]
       ).catch(() => ({ rows: [] })),
       getWebsiteFinanceBalances(websiteId, null, auth.website.currency || 'BDT'),
+      listWebsiteFunds(websiteId, true).catch(() => []),
     ]);
 
     const expenses = expensesRes.rows;
@@ -108,6 +111,7 @@ export async function GET(request: any, context: any) {
       suppliers: suppliersRes.rows,
       items: itemsRes.rows,
       funds: balanceOverview.accounts,
+      institutional_funds: institutionalFunds,
       accounts: balanceOverview.accounts,
       balancesByCurrency: balanceOverview.balancesByCurrency,
       websiteCurrency: balanceOverview.websiteCurrency,
@@ -145,12 +149,21 @@ export async function POST(request: any, context: any) {
     const unitCost = Math.max(0, Number(body.unit_cost || 0));
     const computedTotal = quantity > 0 && unitCost > 0 ? Number((quantity * unitCost).toFixed(2)) : 0;
     const totalAmount = Number(Number(body.total_amount ?? computedTotal).toFixed(2));
-    const gatewayAccountId = Number(body.gateway_account_id || 0);
+    let gatewayAccountId = Number(body.gateway_account_id || 0);
+    const ledgerFundId = body.fund_id ? Number(body.fund_id) : null;
     const reqStatus = String(body.payment_status || 'paid').toLowerCase();
 
     if (!title) throw new Error('Expense title is required.');
     if (!Number.isFinite(totalAmount) || totalAmount <= 0) {
       throw new Error('Total purchase/expense amount must be greater than 0.');
+    }
+    if (!gatewayAccountId && ledgerFundId) {
+      const fLookup = await queryDb(`SELECT gateway_account_id FROM website_funds WHERE id = $1 AND website_id = $2 LIMIT 1`, [ledgerFundId, websiteId]);
+      gatewayAccountId = Number(fLookup.rows[0]?.gateway_account_id || 0);
+      if (!gatewayAccountId) {
+        const defGa = await queryDb(`SELECT id FROM website_payment_gateway_accounts WHERE website_id = $1 AND is_active = TRUE ORDER BY is_default DESC, id ASC LIMIT 1`, [websiteId]);
+        gatewayAccountId = Number(defGa.rows[0]?.id || 0);
+      }
     }
     if (!gatewayAccountId) {
       throw new Error('You must select a Fund (Cash Counter or Payment Gateway account) for purchase expenses.');
@@ -196,6 +209,13 @@ export async function POST(request: any, context: any) {
          WHERE id = $2`,
         [balanceAfter, fund.id]
       );
+      if (ledgerFundId) {
+        await debitWebsiteFundTx(client, {
+          websiteId,
+          fundId: ledgerFundId,
+          amount: paidNow,
+        });
+      }
     }
 
     const finalStatus = paidNow >= totalAmount ? 'paid' : paidNow > 0 ? 'partially_paid' : 'unpaid';
@@ -205,13 +225,13 @@ export async function POST(request: any, context: any) {
       `INSERT INTO website_purchase_expenses (
          website_id, expense_no, title, category, supplier_id, item_id,
          quantity, unit_cost, total_amount, paid_amount, currency, payment_status,
-         gateway_account_id, fund_name, reference_no, expense_date, due_date, paid_at,
+         gateway_account_id, fund_id, fund_name, reference_no, expense_date, due_date, paid_at,
          notes, created_by_admin_id, paid_by_admin_id
        ) VALUES (
          $1, $2, $3, $4, $5, $6,
          $7, $8, $9, $10, $11, $12,
-         $13, $14, $15, COALESCE($16::date, CURRENT_DATE), $17::date, $18,
-         $19, $20, $21
+         $13, $14, $15, $16, COALESCE($17::date, CURRENT_DATE), $18::date, $19,
+         $20, $21, $22
        )
        RETURNING *`,
       [
@@ -228,6 +248,7 @@ export async function POST(request: any, context: any) {
         fund.currency || auth.website.currency || 'BDT',
         finalStatus,
         fund.id,
+        ledgerFundId,
         fund.account_name,
         body.reference_no ? String(body.reference_no).trim() : null,
         body.expense_date || null,
@@ -367,6 +388,10 @@ export async function PUT(request: any, context: any) {
         `UPDATE website_payment_gateway_accounts SET available_balance = $1, updated_at = NOW() WHERE id = $2`,
         [balanceAfter, fund.id]
       );
+      const effectiveFundId = body.fund_id ? Number(body.fund_id) : (exp.fund_id ? Number(exp.fund_id) : null);
+      if (effectiveFundId) {
+        await debitWebsiteFundTx(client, { websiteId, fundId: effectiveFundId, amount: payAmount });
+      }
 
       const newPaidTotal = Number((Number(exp.paid_amount || 0) + payAmount).toFixed(2));
       const newStatus = newPaidTotal >= Number(exp.total_amount || 0) ? 'paid' : 'partially_paid';
@@ -376,18 +401,20 @@ export async function PUT(request: any, context: any) {
          SET paid_amount = $1,
              payment_status = $2,
              gateway_account_id = $3,
-             fund_name = $4,
-             reference_no = COALESCE(NULLIF($5, ''), reference_no),
+             fund_id = COALESCE($4, fund_id),
+             fund_name = $5,
+             reference_no = COALESCE(NULLIF($6, ''), reference_no),
              paid_at = NOW(),
-             paid_by_admin_id = $6,
-             notes = COALESCE(NULLIF($7, ''), notes),
+             paid_by_admin_id = $7,
+             notes = COALESCE(NULLIF($8, ''), notes),
              updated_at = NOW()
-         WHERE id = $8
+         WHERE id = $9
          RETURNING *`,
         [
           newPaidTotal,
           newStatus,
           fund.id,
+          effectiveFundId,
           fund.account_name,
           body.reference_no ? String(body.reference_no).trim() : '',
           adminId,

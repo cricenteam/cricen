@@ -348,6 +348,11 @@ async function resolveDbBinding(
     }
 
     if (clean === 'departments' || clean === 'department-info') {
+        const cfg = website?.academic_config || website?.academicConfig || {};
+        const primaryCol = cfg.primary_col || (cfg.use_department ? 'department' : 'class');
+        if (primaryCol !== 'department') {
+            return single ? null : [];
+        }
         const res = await queryDb(
             `SELECT d.id, d.name, d.code, d.slug, d.short_name, COALESCE(di.description, d.description) AS description, di.motto, di.summary
              FROM website_departments d
@@ -359,6 +364,11 @@ async function resolveDbBinding(
     }
 
     if (clean === 'classes' || clean === 'class-info') {
+        const cfg = website?.academic_config || website?.academicConfig || {};
+        const primaryCol = cfg.primary_col || (cfg.use_department ? 'department' : 'class');
+        if (primaryCol !== 'class') {
+            return single ? null : [];
+        }
         const res = await queryDb(
             `SELECT c.id, c.name, c.code, c.slug, c.short_name, COALESCE(ci.description, c.description) AS description, ci.motto, ci.summary
              FROM website_classes c
@@ -469,17 +479,19 @@ async function resolveDbBinding(
     }
 
     if (clean === 'stats') {
+        const cfg = website?.academic_config || website?.academicConfig || {};
+        const primaryCol = cfg.primary_col || (cfg.use_department ? 'department' : 'class');
         const [stu, tch, cls, dep] = await Promise.all([
             queryDb(`SELECT COUNT(*)::int AS c FROM website_students WHERE website_id = $1`, [websiteId]),
             queryDb(`SELECT COUNT(*)::int AS c FROM website_teachers WHERE website_id = $1 AND is_active = TRUE`, [websiteId]),
-            queryDb(`SELECT COUNT(*)::int AS c FROM website_classes WHERE website_id = $1`, [websiteId]),
-            queryDb(`SELECT COUNT(*)::int AS c FROM website_departments WHERE website_id = $1 AND is_active = TRUE`, [websiteId]),
+            primaryCol === 'class' ? queryDb(`SELECT COUNT(*)::int AS c FROM website_classes WHERE website_id = $1`, [websiteId]) : Promise.resolve({ rows: [{ c: 0 }] }),
+            primaryCol === 'department' ? queryDb(`SELECT COUNT(*)::int AS c FROM website_departments WHERE website_id = $1 AND is_active = TRUE`, [websiteId]) : Promise.resolve({ rows: [{ c: 0 }] }),
         ]);
         return {
             totalStudents: Number(stu.rows[0]?.c || 0),
             totalTeachers: Number(tch.rows[0]?.c || 0),
-            totalClasses: Number(cls.rows[0]?.c || 0),
-            totalDepartments: Number(dep.rows[0]?.c || 0),
+            totalClasses: primaryCol === 'class' ? Number(cls.rows[0]?.c || 0) : 0,
+            totalDepartments: primaryCol === 'department' ? Number(dep.rows[0]?.c || 0) : 0,
         };
     }
 

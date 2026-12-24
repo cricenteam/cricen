@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useContext, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
+import { getResolvedPrimaryCol } from 'src/lib/modules/academicNavbarHelper';
 import useTranslation from 'next-translate/useTranslation';
 
 const PublicMonthlyFeesPage = () => {
@@ -125,16 +126,17 @@ const PublicMonthlyFeesPage = () => {
                 </thead>
                 <tbody className="divide-y divide-border font-normal text-fg-muted">
                   {filteredExpenses.map((fee: any) => {
+                    const primaryCol = getResolvedPrimaryCol(academicConfig);
                     const tags = [
-                      (enabledDimensions.includes('department') || academicConfig?.use_department) && fee.department_name
+                      primaryCol === 'department' && fee.department_name
                         ? `${dimLabels.department}: ${fee.department_name}`
-                        : fee.department_name || null,
-                      (enabledDimensions.includes('class') || academicConfig?.use_class !== false) && fee.class_name
+                        : null,
+                      primaryCol === 'class' && fee.class_name
                         ? `${dimLabels.class}: ${fee.class_name}`
-                        : fee.class_name || null,
-                      fee.section_name ? `${dimLabels.section}: ${fee.section_name}` : null,
-                      fee.session_name ? `${dimLabels.session}: ${fee.session_name}` : null,
-                      fee.semester_name ? `${dimLabels.semester}: ${fee.semester_name}` : null,
+                        : null,
+                      fee.section_name && (academicConfig?.use_section || primaryCol === 'section') ? `${dimLabels.section}: ${fee.section_name}` : null,
+                      fee.session_name && (academicConfig?.use_session || primaryCol === 'session') ? `${dimLabels.session}: ${fee.session_name}` : null,
+                      fee.semester_name && (academicConfig?.use_semester || primaryCol === 'semester') ? `${dimLabels.semester}: ${fee.semester_name}` : null,
                     ].filter(Boolean) as string[];
 
                     return (

@@ -51,6 +51,12 @@ async function upsertAccountPurposeRoute(
     gatewayAccountId,
     fallbackGatewayAccountId = null,
     hostelId = null,
+    departmentId = null,
+    classId = null,
+    sessionId = null,
+    semesterId = null,
+    sectionId = null,
+    fundId = null,
     title = null,
     description = null,
     isActive = true,
@@ -64,6 +70,12 @@ async function upsertAccountPurposeRoute(
     gatewayAccountId: number;
     fallbackGatewayAccountId?: number | null;
     hostelId?: number | null;
+    departmentId?: number | null;
+    classId?: number | null;
+    sessionId?: number | null;
+    semesterId?: number | null;
+    sectionId?: number | null;
+    fundId?: number | null;
     title?: string | null;
     description?: string | null;
     isActive?: boolean;
@@ -78,21 +90,39 @@ async function upsertAccountPurposeRoute(
     await client.query(
       `UPDATE website_payment_purpose_assignments
        SET is_primary = FALSE, updated_at = NOW()
-       WHERE website_id = $1 AND purpose = $2 AND COALESCE(hostel_id, 0) = COALESCE($3::bigint, 0)`,
-      [websiteId, cleanPurpose, hostelId]
+       WHERE website_id = $1 AND purpose = $2
+         AND COALESCE(hostel_id, 0) = COALESCE($3::bigint, 0)
+         AND COALESCE(department_id, 0) = COALESCE($4::bigint, 0)
+         AND COALESCE(class_id, 0) = COALESCE($5::bigint, 0)
+         AND COALESCE(session_id, 0) = COALESCE($6::bigint, 0)
+         AND COALESCE(semester_id, 0) = COALESCE($7::bigint, 0)
+         AND COALESCE(section_id, 0) = COALESCE($8::bigint, 0)`,
+      [websiteId, cleanPurpose, hostelId, departmentId, classId, sessionId, semesterId, sectionId]
     );
   }
 
   return await client.query(
     `INSERT INTO website_payment_purpose_assignments (
-       website_id, purpose, hostel_id, title, description,
+       website_id, purpose, hostel_id,
+       department_id, class_id, session_id, semester_id, section_id, fund_id,
+       title, description,
        gateway_account_id, fallback_gateway_account_id,
        is_active, is_primary, priority, allow_student_portal, allow_public_checkout
-     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
-     ON CONFLICT (website_id, purpose, COALESCE(hostel_id, 0), gateway_account_id)
+     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
+     ON CONFLICT (
+       website_id, purpose,
+       COALESCE(hostel_id, 0),
+       COALESCE(department_id, 0),
+       COALESCE(class_id, 0),
+       COALESCE(session_id, 0),
+       COALESCE(semester_id, 0),
+       COALESCE(section_id, 0),
+       gateway_account_id
+     )
      DO UPDATE SET
        title = EXCLUDED.title,
        description = COALESCE(EXCLUDED.description, website_payment_purpose_assignments.description),
+       fund_id = COALESCE(EXCLUDED.fund_id, website_payment_purpose_assignments.fund_id),
        fallback_gateway_account_id = EXCLUDED.fallback_gateway_account_id,
        is_active = EXCLUDED.is_active,
        is_primary = EXCLUDED.is_primary,

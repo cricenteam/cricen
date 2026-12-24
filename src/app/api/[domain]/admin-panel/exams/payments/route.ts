@@ -35,8 +35,12 @@ export async function GET(request: any, context: any) {
             whereClause += ` AND p.student_id = $${params.length}`;
         }
         if (paymentStatus && paymentStatus !== 'all') {
-            params.push(paymentStatus);
-            whereClause += ` AND p.payment_status = $${params.length}`;
+            if (paymentStatus === 'unpaid_all' || paymentStatus === 'unpaid') {
+                whereClause += ` AND p.payment_status IN ('pending', 'partially_paid', 'failed')`;
+            } else {
+                params.push(paymentStatus);
+                whereClause += ` AND p.payment_status = $${params.length}`;
+            }
         }
         const countRes = await queryDb(`SELECT COUNT(*)::int AS total 
        FROM website_exam_fee_payments p

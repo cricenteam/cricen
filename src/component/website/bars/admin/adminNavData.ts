@@ -59,6 +59,11 @@ export const adminNavData = [
                 "path": "/educational-expenses"
             },
             {
+                "title": "Academic Expenses",
+                "module": "routine",
+                "path": "/academic-expenses"
+            },
+            {
                 "title": "Routine",
                 "module": "routine",
                 "path": "/class-routine"
@@ -1273,6 +1278,11 @@ export const adminNavData = [
                         "path": "/finance-withdraw"
                     },
                     {
+                        "title": "Funds & Ledgers",
+                        "module": "fees",
+                        "path": "/finance-funds"
+                    },
+                    {
                         "title": "Withdraw Transactions",
                         "module": "fees",
                         "path": "/finance-withdraw-transactions"
@@ -1321,6 +1331,11 @@ export const adminNavData = [
         "title": "Config",
         "module": "settings",
         "children": [
+            {
+                "title": "Admin Management",
+                "module": "admins",
+                "path": "/admins"
+            },
             {
                 "title": "Architecture",
                 "module": "system",

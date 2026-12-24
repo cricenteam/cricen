@@ -40,13 +40,15 @@ export async function GET(request: any, context: any) {
       whereClause += ` AND r.academic_subject_id = $${params.length}`;
     }
 
-    const res = await queryDb(
+    const [res, teachersRes] = await Promise.all([
+      queryDb(
       `SELECT r.*,
               e.name AS exam_name,
               e.term AS exam_term,
               e.exam_category,
               sub.name AS subject_name,
               sub.code AS subject_code,
+              COALESCE(wt.name, r.invigilator_name) AS resolved_invigilator_name,
               COALESCE(wd2.name, d.name) AS department_name,
               COALESCE(wses2.name, ses.name) AS session_name,
               COALESCE(wsem2.name, sem.name) AS semester_name,
@@ -55,6 +57,7 @@ export async function GET(request: any, context: any) {
        FROM website_exam_routines r
        JOIN website_exams e ON e.id = r.exam_id AND e.website_id = r.website_id
        JOIN website_subjects sub ON sub.id = r.subject_id AND sub.website_id = r.website_id
+       LEFT JOIN website_teachers wt ON wt.id = r.invigilator_teacher_id AND wt.website_id = r.website_id
        LEFT JOIN website_academic_subject was ON was.id = r.academic_subject_id AND was.website_id = r.website_id
        LEFT JOIN website_departments d ON d.id = e.department_id AND d.website_id = e.website_id
        LEFT JOIN website_sessions ses ON ses.id = e.session_id AND ses.website_id = e.website_id
@@ -69,12 +72,21 @@ export async function GET(request: any, context: any) {
        ${whereClause}
        ORDER BY r.exam_date ASC, r.start_time ASC, sub.name ASC`,
       params
-    );
+      ),
+      queryDb(
+        `SELECT id, name, email FROM website_teachers WHERE website_id = $1 AND is_active = TRUE ORDER BY name ASC`,
+        [websiteId]
+      ),
+    ]);
 
     return NextResponse.json({
       success: true,
       academic_config: academicConfig,
-      routines: res.rows || [],
+      routines: (res.rows || []).map((row: any) => ({
+        ...row,
+        invigilator_name: row.resolved_invigilator_name || row.invigilator_name || null,
+      })),
+      teachers: teachersRes.rows || [],
     });
   } catch (error: any) {
     console.error('Error fetching exam routines:', error);
@@ -103,6 +115,8 @@ export async function POST(request: any, context: any) {
             start_time: body.start_time,
             end_time: body.end_time,
             room_number: body.room_number,
+            invigilator_teacher_id: body.invigilator_teacher_id,
+            invigilator_name: body.invigilator_name,
             full_marks: body.full_marks,
             pass_marks: body.pass_marks,
             instructions: body.instructions,
@@ -178,18 +192,34 @@ export async function POST(request: any, context: any) {
         return NextResponse.json({ success: false, error: 'Pass marks cannot exceed full marks.' }, { status: 400 });
       }
 
+      const invigilatorTeacherId = parseNullableId(item.invigilator_teacher_id);
+      let invigilatorName = item.invigilator_name ? String(item.invigilator_name).trim() : null;
+      if (invigilatorTeacherId && !invigilatorName) {
+        const tRes = await queryDb(
+          `SELECT name FROM website_teachers WHERE id = $1 AND website_id = $2 LIMIT 1`,
+          [invigilatorTeacherId, websiteId]
+        );
+        invigilatorName = tRes.rows[0]?.name || null;
+      }
+
+      const conflictClause = academicSubjectId
+        ? `ON CONFLICT (website_id, exam_id, academic_subject_id) WHERE academic_subject_id IS NOT NULL DO UPDATE`
+        : `ON CONFLICT (website_id, exam_id, subject_id) WHERE academic_subject_id IS NULL DO UPDATE`;
+
       const res = await queryDb(
         `INSERT INTO website_exam_routines (
            website_id, exam_id, exam_subject_id, academic_subject_id, subject_id, exam_date, start_time, end_time,
-           room_number, full_marks, pass_marks, instructions
-         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
-         ON CONFLICT (website_id, exam_id, subject_id) DO UPDATE
+           room_number, invigilator_teacher_id, invigilator_name, full_marks, pass_marks, instructions
+         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
+         ${conflictClause}
            SET exam_subject_id = COALESCE(EXCLUDED.exam_subject_id, website_exam_routines.exam_subject_id),
-               academic_subject_id = COALESCE(EXCLUDED.academic_subject_id, website_exam_routines.academic_subject_id),
+               subject_id = EXCLUDED.subject_id,
                exam_date = EXCLUDED.exam_date,
                start_time = EXCLUDED.start_time,
                end_time = EXCLUDED.end_time,
                room_number = EXCLUDED.room_number,
+               invigilator_teacher_id = COALESCE(EXCLUDED.invigilator_teacher_id, website_exam_routines.invigilator_teacher_id),
+               invigilator_name = COALESCE(EXCLUDED.invigilator_name, website_exam_routines.invigilator_name),
                full_marks = EXCLUDED.full_marks,
                pass_marks = EXCLUDED.pass_marks,
                instructions = EXCLUDED.instructions,
@@ -205,6 +235,8 @@ export async function POST(request: any, context: any) {
           String(item.start_time).trim(),
           String(item.end_time).trim(),
           item.room_number?.trim() || null,
+          invigilatorTeacherId,
+          invigilatorName,
           fullMarks,
           passMarks,
           item.instructions?.trim() || null,
@@ -234,7 +266,7 @@ export async function PUT(request: any, context: any) {
       return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
     }
     const body = await request.json();
-    const { id, academic_subject_id, subject_id, exam_date, start_time, end_time, room_number, full_marks, pass_marks, instructions } = body;
+    const { id, academic_subject_id, subject_id, exam_date, start_time, end_time, room_number, invigilator_teacher_id, invigilator_name, full_marks, pass_marks, instructions } = body;
     if (!id) {
       return NextResponse.json({ success: false, error: 'Routine ID is required.' }, { status: 400 });
     }
@@ -247,6 +279,16 @@ export async function PUT(request: any, context: any) {
         [resolvedAcadSubjId, auth.website.id]
       );
       resolvedSubjectId = wasRes.rows[0]?.subject_id || null;
+    }
+
+    const invigilatorTeacherId = invigilator_teacher_id !== undefined ? parseNullableId(invigilator_teacher_id) : undefined;
+    let resolvedInvigName = invigilator_name !== undefined ? (invigilator_name?.trim() || null) : undefined;
+    if (invigilatorTeacherId && resolvedInvigName === undefined) {
+      const tRes = await queryDb(
+        `SELECT name FROM website_teachers WHERE id = $1 AND website_id = $2 LIMIT 1`,
+        [invigilatorTeacherId, auth.website.id]
+      );
+      resolvedInvigName = tRes.rows[0]?.name || null;
     }
 
     if (full_marks !== undefined && pass_marks !== undefined && parseFloat(pass_marks) > parseFloat(full_marks)) {
@@ -264,6 +306,8 @@ export async function PUT(request: any, context: any) {
            full_marks = COALESCE($9, full_marks),
            pass_marks = COALESCE($10, pass_marks),
            instructions = $11,
+           invigilator_teacher_id = COALESCE($12, invigilator_teacher_id),
+           invigilator_name = COALESCE($13, invigilator_name),
            updated_at = CURRENT_TIMESTAMP
        WHERE id = $1 AND website_id = $2
        RETURNING *`,
@@ -279,6 +323,8 @@ export async function PUT(request: any, context: any) {
         full_marks !== undefined ? parseFloat(full_marks) : null,
         pass_marks !== undefined ? parseFloat(pass_marks) : null,
         instructions !== undefined ? instructions?.trim() || null : null,
+        invigilatorTeacherId === undefined ? null : invigilatorTeacherId,
+        resolvedInvigName === undefined ? null : resolvedInvigName,
       ]
     );
     if (res.rows.length === 0) {

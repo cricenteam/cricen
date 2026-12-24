@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { getCreatorSession, hashPassword } from 'src/lib/middleware/creator';
+import { hasModulePermission } from 'src/lib/middleware/developer';
 import { revokeAllAdminSessions } from 'src/lib/middleware/admin';
 import { invalidatePanelSessionsByTag, invalidateAdminModulesCache } from 'src/lib/redis/redisClient';
 import { sendEmail, buildStyledEmail } from 'src/lib/database/mailer';
@@ -85,13 +86,23 @@ async function sendAdminVerificationEmail({
 export async function GET(request: any) {
     try {
         const sessionCreator = await getCreatorSession(request);
+        const devAuth = await hasModulePermission(request, ['manage_admins', 'add_admin'], 'view');
         const { searchParams } = new URL(request.url);
         const websiteId = searchParams.get('websiteId') || searchParams.get('id');
         const creatorId = searchParams.get('creatorId') || sessionCreator?.id;
         if (!websiteId) {
             return NextResponse.json({ success: false, error: 'websiteId is required.' }, { status: 400 });
         }
-        const website: any = await verifyWebsiteOwnership(websiteId, sessionCreator, creatorId);
+        let website: any = null;
+        if (devAuth.success) {
+            const devSiteRes = await queryDb(
+                `SELECT id, creator_id, name, slug, primary_color, contact_email FROM websites WHERE id = $1 LIMIT 1`,
+                [websiteId]
+            );
+            website = devSiteRes.rows[0] || null;
+        } else {
+            website = await verifyWebsiteOwnership(websiteId, sessionCreator, creatorId);
+        }
         if (!website) {
             return NextResponse.json({ success: false, error: 'Unauthorized or website not found.' }, { status: 403 });
         }
@@ -170,13 +181,22 @@ export async function GET(request: any) {
 }
 export async function POST(request: any) {
     try {
-        const sessionCreator = await getCreatorSession(request);
+        const devAuth = await hasModulePermission(request, ['add_admin'], 'create');
+        if (!devAuth.success) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    error: 'Forbidden: Adding new Admin accounts is restricted exclusively to authorized Developers with "add_admin" permission.',
+                },
+                { status: 403 }
+            );
+        }
         const body = await request.json();
         const attackInspection = await inspectMalwareAndAttacks(request, body);
         if (attackInspection.isBlocked) {
             return NextResponse.json({ success: false, error: attackInspection.error }, { status: attackInspection.status || 403 });
         }
-        const { websiteId, creatorId, name, email, number, address, password, gradeId, bio, permissions, sendInvite, } = body;
+        const { websiteId, name, email, number, address, password, gradeId, bio, permissions, sendInvite, } = body;
         const cleanName = (name || '').trim();
         const cleanEmail = (email || '').trim().toLowerCase();
         const cleanNumber = (number || body.phone || '').trim();
@@ -192,9 +212,18 @@ export async function POST(request: any) {
         if (!cleanNumber) {
             return NextResponse.json({ success: false, error: 'Admin member contact phone number is required.' }, { status: 400 });
         }
-        const website: any = await verifyWebsiteOwnership(websiteId, sessionCreator, creatorId);
-        if (!website && !sessionCreator?.isDeveloper) {
-            return NextResponse.json({ success: false, error: 'Unauthorized or website not found.' }, { status: 403 });
+        const siteRes = await queryDb(
+            `SELECT id, creator_id, name, slug,
+                    COALESCE((SELECT wd.domain FROM website_domains wd WHERE wd.website_id = websites.id AND wd.is_primary = TRUE LIMIT 1), slug) AS subdomain,
+                    (SELECT wd.domain FROM website_domains wd WHERE wd.website_id = websites.id AND wd.domain_type = 'custom_domain' LIMIT 1) AS custom_domain,
+                    (SELECT COALESCE(wd.is_verified, FALSE) FROM website_domains wd WHERE wd.website_id = websites.id AND wd.domain_type = 'custom_domain' LIMIT 1) AS custom_domain_verified,
+                    primary_color, contact_email
+             FROM websites WHERE id = $1 LIMIT 1`,
+            [websiteId]
+        );
+        const website: any = siteRes.rows[0] || null;
+        if (!website) {
+            return NextResponse.json({ success: false, error: 'Website not found.' }, { status: 404 });
         }
         const emailAvail = await checkInstitutionEmailAvailability(websiteId, cleanEmail);
         if (!emailAvail.available) {
@@ -335,19 +364,37 @@ export async function POST(request: any) {
 }
 export async function PUT(request: any) {
     try {
-        const sessionCreator = await getCreatorSession(request);
+        const devAuth = await hasModulePermission(request, ['manage_admins'], 'edit');
+        if (!devAuth.success) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    error: 'Forbidden: Modifying admin accounts or module permissions is restricted exclusively to authorized Developers with "manage_admins" permission.',
+                },
+                { status: 403 }
+            );
+        }
         const body = await request.json();
         const attackInspection = await inspectMalwareAndAttacks(request, body);
         if (attackInspection.isBlocked) {
             return NextResponse.json({ success: false, error: attackInspection.error }, { status: attackInspection.status || 403 });
         }
-        const { action = 'update_profile', adminId, websiteId, creatorId } = body;
+        const { action = 'update_profile', adminId, websiteId } = body;
         if (!adminId || !websiteId) {
             return NextResponse.json({ success: false, error: 'adminId and websiteId are required.' }, { status: 400 });
         }
-        const website: any = await verifyWebsiteOwnership(websiteId, sessionCreator, creatorId);
-        if (!website && !sessionCreator?.isDeveloper) {
-            return NextResponse.json({ success: false, error: 'Unauthorized or website not found.' }, { status: 403 });
+        const siteRes = await queryDb(
+            `SELECT id, creator_id, name, slug,
+                    COALESCE((SELECT wd.domain FROM website_domains wd WHERE wd.website_id = websites.id AND wd.is_primary = TRUE LIMIT 1), slug) AS subdomain,
+                    (SELECT wd.domain FROM website_domains wd WHERE wd.website_id = websites.id AND wd.domain_type = 'custom_domain' LIMIT 1) AS custom_domain,
+                    (SELECT COALESCE(wd.is_verified, FALSE) FROM website_domains wd WHERE wd.website_id = websites.id AND wd.domain_type = 'custom_domain' LIMIT 1) AS custom_domain_verified,
+                    primary_color, contact_email
+             FROM websites WHERE id = $1 LIMIT 1`,
+            [websiteId]
+        );
+        const website: any = siteRes.rows[0] || null;
+        if (!website) {
+            return NextResponse.json({ success: false, error: 'Website not found.' }, { status: 404 });
         }
         if (action === 'resend_verification') {
             const newToken = generateToken(32);
@@ -556,17 +603,21 @@ export async function PUT(request: any) {
 }
 export async function DELETE(request: any) {
     try {
-        const sessionCreator = await getCreatorSession(request);
+        const devAuth = await hasModulePermission(request, ['manage_admins'], 'delete');
+        if (!devAuth.success) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    error: 'Forbidden: Removing admin accounts is restricted exclusively to authorized Developers with "manage_admins" permission.',
+                },
+                { status: 403 }
+            );
+        }
         const { searchParams } = new URL(request.url);
         const adminId = searchParams.get('adminId') || searchParams.get('id');
         const websiteId = searchParams.get('websiteId');
-        const creatorId = searchParams.get('creatorId') || sessionCreator?.id;
         if (!adminId || !websiteId) {
             return NextResponse.json({ success: false, error: 'adminId and websiteId are required.' }, { status: 400 });
-        }
-        const website: any = await verifyWebsiteOwnership(websiteId, sessionCreator, creatorId);
-        if (!website && !sessionCreator?.isDeveloper) {
-            return NextResponse.json({ success: false, error: 'Unauthorized or website not found.' }, { status: 403 });
         }
         await queryDb(`DELETE FROM website_admins WHERE id = $1 AND website_id = $2`, [adminId, websiteId]);
         await Promise.all([

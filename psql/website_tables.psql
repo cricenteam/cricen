@@ -82,6 +82,9 @@ CREATE TABLE IF NOT EXISTS website_admins (
     nid_number VARCHAR(100),
     bio TEXT,
     username VARCHAR(255),
+    is_super_admin BOOLEAN NOT NULL DEFAULT FALSE,
+    created_by_developer_id BIGINT,
+    permissions_updated_by_developer_id BIGINT,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     UNIQUE(website_id, email),
@@ -1842,15 +1845,48 @@ CREATE OR REPLACE TRIGGER update_website_payment_gateway_accounts_updated_at
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ----------------------------------------------------------------------------
--- 61. WEBSITE PAYMENT PURPOSE ASSIGNMENTS (Task & Fee Type to Gateway Account Routing)
--- Allows allowed admins to assign a specific gateway account to a specific task
--- (e.g., hostel_fees, education_fees, exam_fees, admission_fees, course_fees, other_fees)
+-- 60B. WEBSITE FUNDS TABLE (Institutional Ledger Funds per Website)
+-- Tracks institution funds (general, tuition, exam, hostel, admission, course, etc.)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_funds (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    name VARCHAR(150) NOT NULL,
+    code VARCHAR(60) NOT NULL,
+    fund_type VARCHAR(50) NOT NULL DEFAULT 'general'
+        CHECK (fund_type IN ('general', 'tuition', 'exam', 'hostel', 'admission', 'course', 'development', 'salary', 'other')),
+    balance NUMERIC(14, 2) NOT NULL DEFAULT 0.00 CHECK (balance >= 0),
+    currency VARCHAR(10) NOT NULL DEFAULT 'BDT',
+    gateway_account_id BIGINT REFERENCES website_payment_gateway_accounts(id) ON DELETE SET NULL,
+    description TEXT,
+    is_default BOOLEAN NOT NULL DEFAULT FALSE,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(website_id, code)
+);
+CREATE INDEX IF NOT EXISTS idx_ws_funds_web ON website_funds(website_id, is_active);
+CREATE INDEX IF NOT EXISTS idx_ws_funds_type ON website_funds(website_id, fund_type);
+CREATE OR REPLACE TRIGGER update_website_funds_updated_at
+    BEFORE UPDATE ON website_funds
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- ----------------------------------------------------------------------------
+-- 61. WEBSITE PAYMENT PURPOSE ASSIGNMENTS (Granular Task & Scope to Gateway Account Routing)
+-- Supports purpose-level defaults plus per-hostel, per-department, and academic_config scope overrides
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS website_payment_purpose_assignments (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     purpose VARCHAR(100) NOT NULL CHECK (purpose IN ('all_fees', 'hostel_fees', 'education_fees', 'exam_fees', 'admission_fees', 'course_fees', 'other_fees')),
     hostel_id BIGINT REFERENCES website_hostels(id) ON DELETE CASCADE DEFAULT NULL,
+    department_id BIGINT REFERENCES website_departments(id) ON DELETE CASCADE DEFAULT NULL,
+    class_id BIGINT REFERENCES website_classes(id) ON DELETE CASCADE DEFAULT NULL,
+    session_id BIGINT REFERENCES website_sessions(id) ON DELETE CASCADE DEFAULT NULL,
+    semester_id BIGINT REFERENCES website_semesters(id) ON DELETE CASCADE DEFAULT NULL,
+    section_id BIGINT REFERENCES website_sections(id) ON DELETE CASCADE DEFAULT NULL,
+    fund_id BIGINT REFERENCES website_funds(id) ON DELETE SET NULL DEFAULT NULL,
     title VARCHAR(150) NOT NULL,
     description TEXT,
     gateway_account_id BIGINT NOT NULL REFERENCES website_payment_gateway_accounts(id) ON DELETE CASCADE,
@@ -1865,9 +1901,20 @@ CREATE TABLE IF NOT EXISTS website_payment_purpose_assignments (
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS idx_ws_pay_assign_web ON website_payment_purpose_assignments(website_id);
-CREATE UNIQUE INDEX IF NOT EXISTS idx_ws_pay_assign_purpose_hostel_acc ON website_payment_purpose_assignments (website_id, purpose, COALESCE(hostel_id, 0), gateway_account_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_ws_pay_assign_purpose_hostel_acc ON website_payment_purpose_assignments (
+    website_id,
+    purpose,
+    COALESCE(hostel_id, 0),
+    COALESCE(department_id, 0),
+    COALESCE(class_id, 0),
+    COALESCE(session_id, 0),
+    COALESCE(semester_id, 0),
+    COALESCE(section_id, 0),
+    gateway_account_id
+);
 CREATE INDEX IF NOT EXISTS idx_ws_pay_assign_acc ON website_payment_purpose_assignments(gateway_account_id);
 CREATE INDEX IF NOT EXISTS idx_ws_pay_assign_purp ON website_payment_purpose_assignments(website_id, purpose);
+CREATE INDEX IF NOT EXISTS idx_ws_pay_assign_scope ON website_payment_purpose_assignments(website_id, purpose, department_id, class_id, session_id, semester_id, section_id);
 CREATE OR REPLACE TRIGGER update_website_payment_purpose_assignments_updated_at
     BEFORE UPDATE ON website_payment_purpose_assignments
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -3186,6 +3233,7 @@ CREATE TABLE IF NOT EXISTS website_purchase_expenses (
     currency VARCHAR(10) NOT NULL DEFAULT 'BDT',
     payment_status VARCHAR(30) NOT NULL DEFAULT 'unpaid' CHECK (payment_status IN ('unpaid', 'partially_paid', 'paid')),
     gateway_account_id BIGINT REFERENCES website_payment_gateway_accounts(id) ON DELETE SET NULL,
+    fund_id BIGINT REFERENCES website_funds(id) ON DELETE SET NULL,
     fund_name VARCHAR(150),
     reference_no VARCHAR(150),
     expense_date DATE NOT NULL DEFAULT CURRENT_DATE,
@@ -3711,14 +3759,7 @@ CREATE TABLE IF NOT EXISTS website_academic_subject (
     is_optional BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    semester_id BIGINT REFERENCES website_semesters(id) ON DELETE SET NULL,
-    CONSTRAINT chk_website_academic_head_single_scope CHECK (
-        (CASE WHEN department_id IS NOT NULL THEN 1 ELSE 0 END) +
-        (CASE WHEN session_id IS NOT NULL THEN 1 ELSE 0 END) +
-        (CASE WHEN class_id IS NOT NULL THEN 1 ELSE 0 END) +
-        (CASE WHEN section_id IS NOT NULL THEN 1 ELSE 0 END) +
-        (CASE WHEN semester_id IS NOT NULL THEN 1 ELSE 0 END) = 1
-    )
+    semester_id BIGINT REFERENCES website_semesters(id) ON DELETE SET NULL
 );
 CREATE INDEX IF NOT EXISTS idx_ws_academic_subject_web ON website_academic_subject(website_id);
 CREATE INDEX IF NOT EXISTS idx_ws_academic_subject_subject ON website_academic_subject(website_id, subject_id);
@@ -4232,6 +4273,11 @@ CREATE TABLE IF NOT EXISTS website_exams (
     application_end_date DATE,
     status VARCHAR(50) NOT NULL DEFAULT 'upcoming' CHECK (status IN ('upcoming', 'current', 'completed', 'published', 'cancelled')),
     is_published BOOLEAN NOT NULL DEFAULT TRUE,
+    base_fee NUMERIC(10, 2) NOT NULL DEFAULT 0.00 CHECK (base_fee >= 0),
+    per_subject_fee NUMERIC(10, 2) NOT NULL DEFAULT 0.00 CHECK (per_subject_fee >= 0),
+    registration_mode VARCHAR(20) NOT NULL DEFAULT 'both' CHECK (registration_mode IN ('manual', 'auto', 'both')),
+    created_by_role VARCHAR(30) DEFAULT 'admin',
+    created_by_id BIGINT,
     description TEXT,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
@@ -4248,6 +4294,30 @@ CREATE INDEX IF NOT EXISTS idx_ws_exams_semester ON website_exams(website_id, se
 CREATE OR REPLACE TRIGGER update_website_exams_updated_at
     BEFORE UPDATE ON website_exams
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- 1S. Exam Multi-Scope Eligibility Table (Supports multiple departments, classes, sessions, semesters, sections per exam)
+CREATE TABLE IF NOT EXISTS website_exam_scopes (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    exam_id BIGINT NOT NULL REFERENCES website_exams(id) ON DELETE CASCADE,
+    department_id BIGINT REFERENCES website_departments(id) ON DELETE CASCADE,
+    session_id BIGINT REFERENCES website_sessions(id) ON DELETE CASCADE,
+    semester_id BIGINT REFERENCES website_semesters(id) ON DELETE CASCADE,
+    class_id BIGINT REFERENCES website_classes(id) ON DELETE CASCADE,
+    section_id BIGINT REFERENCES website_sections(id) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_ws_exam_scopes_web_exam ON website_exam_scopes(website_id, exam_id);
+CREATE INDEX IF NOT EXISTS idx_ws_exam_scopes_dims ON website_exam_scopes(website_id, department_id, session_id, semester_id, class_id, section_id);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_ws_exam_scopes_combo ON website_exam_scopes (
+    website_id,
+    exam_id,
+    COALESCE(department_id, 0::bigint),
+    COALESCE(session_id, 0::bigint),
+    COALESCE(semester_id, 0::bigint),
+    COALESCE(class_id, 0::bigint),
+    COALESCE(section_id, 0::bigint)
+);
 
 -- 1A. Exam Subjects Table (Connects Exam with website_academic_subject)
 CREATE TABLE IF NOT EXISTS website_exam_subjects (
@@ -4282,6 +4352,8 @@ CREATE TABLE IF NOT EXISTS website_exam_routines (
     start_time VARCHAR(50) NOT NULL,
     end_time VARCHAR(50) NOT NULL,
     room_number VARCHAR(100),
+    invigilator_teacher_id BIGINT REFERENCES website_teachers(id) ON DELETE SET NULL,
+    invigilator_name VARCHAR(255),
     full_marks NUMERIC(6, 2) NOT NULL DEFAULT 100.00 CHECK (full_marks >= 0.00),
     pass_marks NUMERIC(6, 2) NOT NULL DEFAULT 33.00 CHECK (pass_marks >= 0.00),
     instructions TEXT,
@@ -4381,6 +4453,10 @@ CREATE TABLE IF NOT EXISTS website_exam_fee_payments (
     amount NUMERIC(10, 2) NOT NULL DEFAULT 0.00 CHECK (amount >= 0),
     paid_amount NUMERIC(10, 2) NOT NULL DEFAULT 0.00 CHECK (paid_amount >= 0),
     fine_amount NUMERIC(10, 2) NOT NULL DEFAULT 0.00 CHECK (fine_amount >= 0),
+    base_fee_amount NUMERIC(10, 2) NOT NULL DEFAULT 0.00 CHECK (base_fee_amount >= 0),
+    per_subject_fee_amount NUMERIC(10, 2) NOT NULL DEFAULT 0.00 CHECK (per_subject_fee_amount >= 0),
+    subject_count INT NOT NULL DEFAULT 0,
+    fee_breakdown JSONB NOT NULL DEFAULT '{}'::jsonb,
     currency VARCHAR(10) NOT NULL DEFAULT 'BDT',
     payment_status VARCHAR(50) NOT NULL DEFAULT 'pending' CHECK (payment_status IN ('pending', 'paid', 'partially_paid', 'waived', 'failed')),
     payment_method VARCHAR(50) DEFAULT 'cash',
@@ -4598,6 +4674,7 @@ CREATE TABLE IF NOT EXISTS website_payment_transactions (
     id BIGSERIAL PRIMARY KEY,
     website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
     gateway_account_id BIGINT REFERENCES website_payment_gateway_accounts(id) ON DELETE SET NULL,
+    fund_id BIGINT REFERENCES website_funds(id) ON DELETE SET NULL,
     gateway_code VARCHAR(50) NOT NULL,
     purpose VARCHAR(100) NOT NULL,
     invoice_ref VARCHAR(150),

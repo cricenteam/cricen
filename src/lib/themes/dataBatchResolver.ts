@@ -563,7 +563,7 @@ async function queryBatchSpec(websiteId: number, spec: BatchSpec): Promise<any> 
             const academicConfig = await getWebsiteAcademicConfig(websiteId);
             const primaryCol = academicConfig.primary_col || 'class';
             const [deptRes, classRes] = await Promise.all([
-                academicConfig.use_department || primaryCol === 'department'
+                primaryCol === 'department'
                     ? queryDb(
                         `SELECT id, name, COALESCE(NULLIF(slug, ''), NULLIF(short_name, ''), NULLIF(code, ''), id::text) AS slug,
                                 COALESCE(NULLIF(short_name, ''), code) AS short_name, code, description
@@ -573,7 +573,7 @@ async function queryBatchSpec(websiteId: number, spec: BatchSpec): Promise<any> 
                         [websiteId, spec.limit]
                     )
                     : Promise.resolve({ rows: [] }),
-                academicConfig.use_class || primaryCol === 'class'
+                primaryCol === 'class'
                     ? queryDb(
                         `SELECT id, name, COALESCE(NULLIF(slug, ''), NULLIF(short_name, ''), NULLIF(code, ''), id::text) AS slug,
                                 COALESCE(NULLIF(short_name, ''), code) AS short_name, code, max_seats, description
@@ -594,9 +594,15 @@ async function queryBatchSpec(websiteId: number, spec: BatchSpec): Promise<any> 
                 academic_config: academicConfig,
                 primary_col: primaryCol,
                 primary_items: primaryItems,
-                departments,
-                classes,
-                payload: { academic_config: academicConfig, primary_col: primaryCol, primary_items: primaryItems, departments, classes },
+                departments: primaryCol === 'department' ? departments : [],
+                classes: primaryCol === 'class' ? classes : [],
+                payload: {
+                    academic_config: academicConfig,
+                    primary_col: primaryCol,
+                    primary_items: primaryItems,
+                    departments: primaryCol === 'department' ? departments : [],
+                    classes: primaryCol === 'class' ? classes : [],
+                },
             };
         }
     }

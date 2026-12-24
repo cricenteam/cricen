@@ -109,6 +109,31 @@ export default function ConfigurePaymentsPage() {
   const [pendingRouteAccountByPurpose, setPendingRouteAccountByPurpose] = useState<Record<string, string>>({});
   const [savingRoute, setSavingRoute] = useState<string | null>(null);
 
+  // Granular scope & fund routing builder state
+  const [scopeOptions, setScopeOptions] = useState<any>({
+    hostels: [],
+    departments: [],
+    classes: [],
+    sessions: [],
+    semesters: [],
+    sections: [],
+    funds: [],
+    academic_config: {},
+  });
+  const [scopedRouteForm, setScopedRouteForm] = useState({
+    purpose: 'education_fees',
+    gatewayAccountId: '',
+    fallbackGatewayAccountId: '',
+    fundId: '',
+    hostelId: '',
+    departmentId: '',
+    classId: '',
+    sessionId: '',
+    semesterId: '',
+    sectionId: '',
+    isPrimary: true,
+  });
+
   // Checkout lifecycle simulator (Create -> Check -> Verify)
   const [simTask, setSimTask] = useState('education_fees');
   const [simGatewayAccountId, setSimGatewayAccountId] = useState('');
@@ -137,6 +162,16 @@ export default function ConfigurePaymentsPage() {
     setFeePurposes(data.feePurposes || data.fee_purposes || []);
     setPortalCurrencies(data.currencies || []);
     setMetrics(data.metrics || {});
+    setScopeOptions({
+      hostels: data.hostels || [],
+      departments: data.departments || [],
+      classes: data.classes || [],
+      sessions: data.sessions || [],
+      semesters: data.semesters || [],
+      sections: data.sections || [],
+      funds: data.funds || [],
+      academic_config: data.academic_config || {},
+    });
 
     const universalMatch = allAssignments.find((a: any) => a.purpose === 'all_fees' && a.is_primary) ||
       allAssignments.find((a: any) => a.purpose === 'all_fees');
@@ -448,6 +483,58 @@ export default function ConfigurePaymentsPage() {
       }
     } catch {
       setToast({ type: 'error', text: 'Error removing route.' });
+    } finally {
+      setSavingRoute(null);
+    }
+  };
+
+  const handleAddScopedRoute = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!scopedRouteForm.purpose || !scopedRouteForm.gatewayAccountId) {
+      setToast({ type: 'error', text: 'Select fee purpose and gateway account.' });
+      return;
+    }
+    setSavingRoute('scoped');
+    try {
+      const res = await fetch(`/api/${domain}/admin-panel/configure/payments`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'ADD_PURPOSE_ASSIGNMENT',
+          purpose: scopedRouteForm.purpose,
+          gatewayAccountId: Number(scopedRouteForm.gatewayAccountId),
+          fallbackGatewayAccountId: scopedRouteForm.fallbackGatewayAccountId ? Number(scopedRouteForm.fallbackGatewayAccountId) : null,
+          fundId: scopedRouteForm.fundId ? Number(scopedRouteForm.fundId) : null,
+          hostelId: scopedRouteForm.hostelId ? Number(scopedRouteForm.hostelId) : null,
+          departmentId: scopedRouteForm.departmentId ? Number(scopedRouteForm.departmentId) : null,
+          classId: scopedRouteForm.classId ? Number(scopedRouteForm.classId) : null,
+          sessionId: scopedRouteForm.sessionId ? Number(scopedRouteForm.sessionId) : null,
+          semesterId: scopedRouteForm.semesterId ? Number(scopedRouteForm.semesterId) : null,
+          sectionId: scopedRouteForm.sectionId ? Number(scopedRouteForm.sectionId) : null,
+          isPrimary: scopedRouteForm.isPrimary,
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setToast({ type: 'success', text: 'Granular scope gateway route saved.' });
+        setScopedRouteForm((p) => ({
+          ...p,
+          gatewayAccountId: '',
+          fallbackGatewayAccountId: '',
+          fundId: '',
+          hostelId: '',
+          departmentId: '',
+          classId: '',
+          sessionId: '',
+          semesterId: '',
+          sectionId: '',
+        }));
+        await loadData();
+      } else {
+        setToast({ type: 'error', text: data.error || 'Failed to save granular route.' });
+      }
+    } catch {
+      setToast({ type: 'error', text: 'Network error saving granular route.' });
     } finally {
       setSavingRoute(null);
     }
@@ -1267,7 +1354,17 @@ export default function ConfigurePaymentsPage() {
             {feePurposes
               .filter((fp) => fp.code !== 'all_fees')
               .map((fp) => {
-                const purposeRoutes = assignments.filter((a) => a.purpose === fp.code && !a.hostel_id && a.gateway_account_id);
+                const purposeRoutes = assignments.filter(
+                  (a) =>
+                    a.purpose === fp.code &&
+                    !a.hostel_id &&
+                    !a.department_id &&
+                    !a.class_id &&
+                    !a.session_id &&
+                    !a.semester_id &&
+                    !a.section_id &&
+                    a.gateway_account_id
+                );
                 const assignedIds = new Set(purposeRoutes.map((r) => Number(r.gateway_account_id)));
                 const availableToAdd = accounts.filter((a) => a.is_active && !assignedIds.has(Number(a.id)));
                 const isSaving = savingRoute === fp.code;
@@ -1359,6 +1456,196 @@ export default function ConfigurePaymentsPage() {
                   </div>
                 );
               })}
+          </div>
+
+          {/* Granular Scope Overrides (Hostel / Department / Academic Config / Fund) */}
+          <div className="bg-surface rounded-xl border border-border p-5 space-y-4">
+            <div>
+              <h4 className="font-bold text-sm text-fg">{__t("Granular Scope & Fund Gateway Overrides")}</h4>
+              <p className="text-xs text-fg-subtle mt-0.5">
+                {__t("Override payment gateways and institutional funds per Hostel, Department, Class, Session, Semester, or Section. Most specific scope wins at checkout.")}
+              </p>
+            </div>
+
+            <form onSubmit={handleAddScopedRoute} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 p-4 rounded-xl bg-bg-subtle border border-border">
+              <select
+                value={scopedRouteForm.purpose}
+                onChange={(e) => setScopedRouteForm({ ...scopedRouteForm, purpose: e.target.value })}
+                className="text-xs px-2.5 py-2 rounded-lg border border-border bg-surface text-fg"
+              >
+                {feePurposes.map((fp) => (
+                  <option key={fp.code} value={fp.code}>{fp.label}</option>
+                ))}
+              </select>
+
+              <select
+                required
+                value={scopedRouteForm.gatewayAccountId}
+                onChange={(e) => setScopedRouteForm({ ...scopedRouteForm, gatewayAccountId: e.target.value })}
+                className="text-xs px-2.5 py-2 rounded-lg border border-border bg-surface text-fg"
+              >
+                <option value="">{__t("Primary Gateway Account")} *</option>
+                {accounts.filter((a) => a.is_active).map((a) => (
+                  <option key={a.id} value={a.id}>{a.account_name} ({a.gateway_code})</option>
+                ))}
+              </select>
+
+              <select
+                value={scopedRouteForm.fallbackGatewayAccountId}
+                onChange={(e) => setScopedRouteForm({ ...scopedRouteForm, fallbackGatewayAccountId: e.target.value })}
+                className="text-xs px-2.5 py-2 rounded-lg border border-border bg-surface text-fg"
+              >
+                <option value="">{__t("Optional Fallback Gateway")}</option>
+                {accounts.filter((a) => a.is_active).map((a) => (
+                  <option key={a.id} value={a.id}>{a.account_name} ({a.gateway_code})</option>
+                ))}
+              </select>
+
+              <select
+                value={scopedRouteForm.fundId}
+                onChange={(e) => setScopedRouteForm({ ...scopedRouteForm, fundId: e.target.value })}
+                className="text-xs px-2.5 py-2 rounded-lg border border-border bg-surface text-fg"
+              >
+                <option value="">{__t("Auto-Match Institutional Fund")}</option>
+                {(scopeOptions.funds || []).map((f: any) => (
+                  <option key={f.id} value={f.id}>{f.name} ({f.code})</option>
+                ))}
+              </select>
+
+              {(scopeOptions.hostels || []).length > 0 && (
+                <select
+                  value={scopedRouteForm.hostelId}
+                  onChange={(e) => setScopedRouteForm({ ...scopedRouteForm, hostelId: e.target.value })}
+                  className="text-xs px-2.5 py-2 rounded-lg border border-border bg-surface text-fg"
+                >
+                  <option value="">{__t("Any Hostel (Optional)")}</option>
+                  {(scopeOptions.hostels || []).map((h: any) => <option key={h.id} value={h.id}>{h.name}</option>)}
+                </select>
+              )}
+
+              {scopeOptions.academic_config?.use_department && (
+                <select
+                  value={scopedRouteForm.departmentId}
+                  onChange={(e) => setScopedRouteForm({ ...scopedRouteForm, departmentId: e.target.value })}
+                  className="text-xs px-2.5 py-2 rounded-lg border border-border bg-surface text-fg"
+                >
+                  <option value="">{__t("Any Department")}</option>
+                  {(scopeOptions.departments || []).map((d: any) => <option key={d.id} value={d.id}>{d.name}</option>)}
+                </select>
+              )}
+
+              {scopeOptions.academic_config?.use_class && (
+                <select
+                  value={scopedRouteForm.classId}
+                  onChange={(e) => setScopedRouteForm({ ...scopedRouteForm, classId: e.target.value })}
+                  className="text-xs px-2.5 py-2 rounded-lg border border-border bg-surface text-fg"
+                >
+                  <option value="">{__t("Any Class")}</option>
+                  {(scopeOptions.classes || []).map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </select>
+              )}
+
+              {scopeOptions.academic_config?.use_session && (
+                <select
+                  value={scopedRouteForm.sessionId}
+                  onChange={(e) => setScopedRouteForm({ ...scopedRouteForm, sessionId: e.target.value })}
+                  className="text-xs px-2.5 py-2 rounded-lg border border-border bg-surface text-fg"
+                >
+                  <option value="">{__t("Any Session")}</option>
+                  {(scopeOptions.sessions || []).map((s: any) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                </select>
+              )}
+
+              {scopeOptions.academic_config?.use_semester && (
+                <select
+                  value={scopedRouteForm.semesterId}
+                  onChange={(e) => setScopedRouteForm({ ...scopedRouteForm, semesterId: e.target.value })}
+                  className="text-xs px-2.5 py-2 rounded-lg border border-border bg-surface text-fg"
+                >
+                  <option value="">{__t("Any Semester")}</option>
+                  {(scopeOptions.semesters || []).map((sem: any) => <option key={sem.id} value={sem.id}>{sem.name}</option>)}
+                </select>
+              )}
+
+              {scopeOptions.academic_config?.use_section && (
+                <select
+                  value={scopedRouteForm.sectionId}
+                  onChange={(e) => setScopedRouteForm({ ...scopedRouteForm, sectionId: e.target.value })}
+                  className="text-xs px-2.5 py-2 rounded-lg border border-border bg-surface text-fg"
+                >
+                  <option value="">{__t("Any Section")}</option>
+                  {(scopeOptions.sections || []).map((sec: any) => <option key={sec.id} value={sec.id}>{sec.name}</option>)}
+                </select>
+              )}
+
+              <div className="sm:col-span-2 lg:col-span-4 flex items-center justify-end gap-2 pt-1">
+                <button
+                  type="submit"
+                  disabled={savingRoute === 'scoped'}
+                  className="px-4 py-1.5 bg-primary hover:bg-primary-dark text-light font-semibold text-xs rounded-lg cursor-pointer disabled:opacity-50"
+                >
+                  {savingRoute === 'scoped' ? 'Saving...' : '+ Assign Scoped / Fund Route'}
+                </button>
+              </div>
+            </form>
+
+            {(() => {
+              const scopedRows = assignments.filter(
+                (a) =>
+                  a.hostel_id ||
+                  a.department_id ||
+                  a.class_id ||
+                  a.session_id ||
+                  a.semester_id ||
+                  a.section_id ||
+                  a.fund_id
+              );
+              if (scopedRows.length === 0) {
+                return (
+                  <p className="text-xs text-fg-subtle">
+                    {__t("No granular scope or fund overrides configured yet.")}
+                  </p>
+                );
+              }
+              return (
+                <div className="overflow-x-auto border border-border rounded-lg">
+                  <table className="w-full text-left text-xs divide-y divide-border">
+                    <thead className="bg-bg-subtle text-[10px] uppercase font-bold text-fg-subtle">
+                      <tr>
+                        <th className="px-3 py-2">{__t("Purpose")}</th>
+                        <th className="px-3 py-2">{__t("Scope Filters")}</th>
+                        <th className="px-3 py-2">{__t("Fund")}</th>
+                        <th className="px-3 py-2">{__t("Gateway Account")}</th>
+                        <th className="px-3 py-2 text-right">{__t("Action")}</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border">
+                      {scopedRows.map((sr: any) => (
+                        <tr key={sr.id}>
+                          <td className="px-3 py-2 font-mono">{sr.purpose}</td>
+                          <td className="px-3 py-2 text-fg">
+                            {[sr.hostel_name && `Hostel: ${sr.hostel_name}`, sr.department_name, sr.class_name, sr.session_name, sr.semester_name, sr.section_name]
+                              .filter(Boolean)
+                              .join(' · ') || 'All Scopes'}
+                          </td>
+                          <td className="px-3 py-2 text-fg-muted">{sr.fund_name || 'Auto'}</td>
+                          <td className="px-3 py-2 font-semibold">{sr.primary_account_name || sr.account_name}</td>
+                          <td className="px-3 py-2 text-right">
+                            <button
+                              type="button"
+                              onClick={() => handleRemovePurposeRoute(sr.id, sr.purpose)}
+                              className="px-2.5 py-1 rounded bg-secondary/10 border border-secondary/30 hover:bg-secondary/20 font-semibold text-secondary cursor-pointer"
+                            >
+                              {__t("Remove")}
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              );
+            })()}
           </div>
         </div>
       )}

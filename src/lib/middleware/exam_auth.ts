@@ -2,6 +2,8 @@ import { resolveWebsiteFromRequest, hasTenantModuleAllowance } from './websiteRe
 import { getCreatorSession } from './creator';
 import { getAdminSession, hasAdminModulePermission } from './admin';
 import { getOfficerSession, hasOfficerModulePermission } from './officer';
+import { getTeacherSession } from './teacher';
+import { getAcademicHeadScope } from 'src/lib/academic/academicHeadScope';
 
 export async function verifyExamAccess(request: any, context?: any, action = 'view'): Promise<any> {
   const website = await resolveWebsiteFromRequest(request, context);
@@ -135,6 +137,47 @@ export async function verifyExamAccess(request: any, context?: any, action = 'vi
     error: 'Unauthorized: Admin or Officer examination credentials required.',
     status: 401,
   };
+}
+
+/**
+ * Exam authority verification for Admin Panel / Academic Head shared workflows:
+ * Allows Creator, permitted Admin, or an active Teacher assigned as Academic Head
+ * (returning `academicHeadScope` so callers strictly scope to `primaryScopeIds`).
+ */
+export async function verifyExamAuthorityAccess(request: any, context?: any, action = 'view'): Promise<any> {
+  const base = await verifyExamAccess(request, context, action);
+  if (base?.allowed) return base;
+  if (base?.status === 404 || base?.code === 'MODULE_NOT_SUBSCRIBED') return base;
+
+  const website = await resolveWebsiteFromRequest(request, context);
+  if (!website) {
+    return { error: 'Educational institution portal not found.', status: 404 };
+  }
+
+  const teacherSession = await getTeacherSession(request);
+  if (teacherSession && teacherSession.id) {
+    const teacherWebsiteId = teacherSession?.website_id || teacherSession?.websiteId;
+    if (teacherWebsiteId && String(teacherWebsiteId) !== String(website.id)) {
+      return { error: 'Forbidden: Cross-tenant access denied.', status: 403 };
+    }
+    const scope = await getAcademicHeadScope(website.id, teacherSession.id);
+    if (scope.isAcademicHead) {
+      return {
+        website,
+        actor: {
+          type: 'academic_head',
+          id: Number(teacherSession.id),
+          name: teacherSession.name || 'Academic Head',
+          email: teacherSession.email || null,
+          role: 'academic_head',
+        },
+        academicHeadScope: scope,
+        allowed: true,
+      };
+    }
+  }
+
+  return base;
 }
 
 export default verifyExamAccess;

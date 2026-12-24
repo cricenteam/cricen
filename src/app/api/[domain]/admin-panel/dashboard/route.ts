@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
-import { getAdminSession } from 'src/lib/middleware/admin';
+import { getAdminSession, hasAdminModulePermission } from 'src/lib/middleware/admin';
 export const dynamic = 'force-dynamic';
 export async function GET(request: any, context: any) {
     try {
@@ -176,18 +176,20 @@ export async function GET(request: any, context: any) {
             currency: website.currency || 'BDT',
         };
 
+        const canViewFinance = hasAdminModulePermission(adminSession, ['fees', 'transactions', 'accounting', 'finance-funds'], 'view');
+        const canViewAdmissions = hasAdminModulePermission(adminSession, ['admissions', 'admission-applicants', 'admission-circulars'], 'view');
         const stats = {
             totalStudents,
             totalTeachers,
             totalAdmin,
             totalClasses,
-            admissions,
-            finance: {
+            admissions: canViewAdmissions ? admissions : null,
+            finance: canViewFinance ? {
                 totalIncome,
                 totalExpenses,
                 netBalance,
-            },
-            recentAdmissions,
+            } : null,
+            recentAdmissions: canViewAdmissions ? recentAdmissions : [],
             loginLogs,
             instituteInfo,
             calendarEvents,

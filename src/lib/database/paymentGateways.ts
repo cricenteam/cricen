@@ -802,6 +802,11 @@ export async function fetchAssignedGatewaysForPurpose(websiteId: string | number
 
   const normalizedPurpose = purpose === 'residential_fees' ? 'hostel_fees' : purpose;
   const hostelId = typeof options === 'object' && options !== null ? options.hostelId : options;
+  const departmentId = typeof options === 'object' && options !== null ? options.departmentId : null;
+  const classId = typeof options === 'object' && options !== null ? options.classId : null;
+  const sessionId = typeof options === 'object' && options !== null ? options.sessionId : null;
+  const semesterId = typeof options === 'object' && options !== null ? options.semesterId : null;
+  const sectionId = typeof options === 'object' && options !== null ? options.sectionId : null;
   const isStudentPortal = typeof options === 'object' && options !== null ? Boolean(options.isStudentPortal) : false;
   const isPublicCheckout = typeof options === 'object' && options !== null ? (options.isPublicCheckout !== false) : true;
 
@@ -809,8 +814,9 @@ export async function fetchAssignedGatewaysForPurpose(websiteId: string | number
     ? 'AND pa.allow_student_portal = TRUE'
     : (isPublicCheckout ? 'AND pa.allow_public_checkout = TRUE' : '');
 
-    const assignRes = await queryDb(`
+  const assignRes = await queryDb(`
     SELECT pa.gateway_account_id, pa.fallback_gateway_account_id,
+           pa.fund_id,
            pa.purpose AS matched_purpose,
            COALESCE(pa.is_primary, FALSE) AS is_primary,
            COALESCE(pa.priority, 0) AS priority
@@ -820,14 +826,35 @@ export async function fetchAssignedGatewaysForPurpose(websiteId: string | number
       AND pa.purpose IN ($2, 'all_fees')
       AND pa.is_active = TRUE
       AND ($3::bigint IS NULL OR pa.hostel_id = $3 OR pa.hostel_id IS NULL)
+      AND ($4::bigint IS NULL OR pa.department_id = $4 OR pa.department_id IS NULL)
+      AND ($5::bigint IS NULL OR pa.class_id = $5 OR pa.class_id IS NULL)
+      AND ($6::bigint IS NULL OR pa.session_id = $6 OR pa.session_id IS NULL)
+      AND ($7::bigint IS NULL OR pa.semester_id = $7 OR pa.semester_id IS NULL)
+      AND ($8::bigint IS NULL OR pa.section_id = $8 OR pa.section_id IS NULL)
       ${visibilityClause}
     ORDER BY
+      (
+        (CASE WHEN pa.hostel_id = $3 THEN 32 ELSE 0 END) +
+        (CASE WHEN pa.department_id = $4 THEN 16 ELSE 0 END) +
+        (CASE WHEN pa.class_id = $5 THEN 8 ELSE 0 END) +
+        (CASE WHEN pa.session_id = $6 THEN 4 ELSE 0 END) +
+        (CASE WHEN pa.semester_id = $7 THEN 2 ELSE 0 END) +
+        (CASE WHEN pa.section_id = $8 THEN 1 ELSE 0 END)
+      ) DESC,
       CASE WHEN pa.purpose = $2 THEN 1 ELSE 2 END,
-      CASE WHEN pa.hostel_id = $3 THEN 1 ELSE 2 END,
       COALESCE(pa.is_primary, FALSE) DESC,
       COALESCE(pa.priority, 0) ASC,
       pa.id ASC
-  `, [websiteId, normalizedPurpose, hostelId ? Number(hostelId) : null]);
+  `, [
+    websiteId,
+    normalizedPurpose,
+    hostelId ? Number(hostelId) : null,
+    departmentId ? Number(departmentId) : null,
+    classId ? Number(classId) : null,
+    sessionId ? Number(sessionId) : null,
+    semesterId ? Number(semesterId) : null,
+    sectionId ? Number(sectionId) : null,
+  ]);
 
   const orderedAccountIds: number[] = [];
   const metaByAccountId = new Map<number, { is_primary: boolean; is_fallback: boolean }>();

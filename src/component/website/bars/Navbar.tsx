@@ -7,12 +7,14 @@ import LanguageSwitcher from 'src/component/common/LanguageSwitcher';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import { useTenantTheme } from 'src/component/themes/TenantThemeContext';
 import { ThemedNavbarRenderer } from 'src/component/themes/ThemeRenderer';
-import { resolvePrimaryNavbarPoint } from 'src/lib/modules/academicNavbarHelper';
+import { resolvePrimaryNavbarPoint, isHomeAcademicPathAllowed } from 'src/lib/modules/academicNavbarHelper';
 import { SCHOOL_NAME } from 'src/lib/database/secret';
 const Navbar = () => {
-    const { website, departments, classes, sessions, sections, academicConfig, clubs, sidebar, setSidebar, websiteSettings, tenantUrl, isDark, toggleTheme, primaryColor, } = useContext<any>(TenantWebsiteContext);
+    const { website, departments, classes, sessions, sections, semesters, academicConfig, clubs, sidebar, setSidebar, websiteSettings, tenantUrl, isDark, toggleTheme, primaryColor, } = useContext<any>(TenantWebsiteContext);
     const { t } = useTranslation('common');
+    const resolvedAcademicCfg = academicConfig || website?.academic_config || website?.academicConfig;
     const checkAllowed = (path: string) => {
+        if (!isHomeAcademicPathAllowed(path, resolvedAcademicCfg)) return false;
         if (!website) return true;
         if (path === '/courses' || path.startsWith('/courses/')) return website.is_course_allowed !== false;
         if (path === '/auth/student') return website.is_available_student_panel !== false;
@@ -36,11 +38,12 @@ const Navbar = () => {
         { label: 'Collaborations', href: '/collaborations' },
     ].filter((item) => checkAllowed(item.href));
     const primaryNav = resolvePrimaryNavbarPoint({
-        academicConfig: academicConfig || website?.academic_config || website?.academicConfig,
+        academicConfig: resolvedAcademicCfg,
         departments,
         classes,
         sessions,
         sections,
+        semesters,
     });
     const { hasCustomTheme, activeTheme } = useTenantTheme();
     const pathname = usePathname();
@@ -268,9 +271,6 @@ const Navbar = () => {
               </div>
             )}
 
-            {checkAllowed('/classes') && (<Link href={tenantUrl('/classes')} className={navLinkClass('/classes')}>
-                {t('Classes')}
-              </Link>)}
             {checkAllowed('/teachers') && (<Link href={tenantUrl('/teachers')} className={navLinkClass('/teachers')}>
                 {t('nav.faculty')}
               </Link>)}

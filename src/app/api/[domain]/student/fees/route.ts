@@ -19,7 +19,8 @@ export async function GET(request: any, context: any) {
         if (!session || !session.isActive || !session.isVerified) {
             return NextResponse.json({ success: false, error: 'Unauthorized: Active verified student session required.' }, { status: 401 });
         }
-        const studentRes = await queryDb(`SELECT s.id, s.website_id, s.registration_no, s.roll_no, s.class_id, s.section_id,
+        const studentRes = await queryDb(`SELECT s.id, s.website_id, s.registration_no, s.roll_no,
+              s.department_id, s.session_id, s.semester_id, s.class_id, s.section_id,
               COALESCE(i.name, i.data->>'name') AS name,
               COALESCE(i.email, i.data->>'email') AS email,
               COALESCE(i.number, i.phone, i.data->>'number') AS number,
@@ -130,7 +131,7 @@ export async function GET(request: any, context: any) {
                 created_at: item.created_at,
                 class_name: item.class_name,
                 type: 'Education Fee',
-                can_pay_online: item.status === 'unpaid' || item.status === 'partially_paid',
+                can_pay_online: item.status === 'unpaid' || item.status === 'partially_paid' || item.status === 'failed',
             })),
             ...examPaymentsRes.rows.map((item: any) => ({
                 id: `exam-${item.id}`,
@@ -151,7 +152,7 @@ export async function GET(request: any, context: any) {
                 exam_name: item.exam_name,
                 exam_term: item.exam_term,
                 type: 'Exam Fee',
-                can_pay_online: item.status === 'pending' || item.status === 'unpaid',
+                can_pay_online: item.status === 'pending' || item.status === 'unpaid' || item.status === 'partially_paid' || item.status === 'failed',
             })),
             ...hostelPaymentsRes.rows.map((item: any) => ({
                 id: `hostel-${item.id}`,
@@ -195,11 +196,19 @@ export async function GET(request: any, context: any) {
             course_fees: [],
         };
         try {
+            const scopeOpts = {
+                isStudentPortal: true,
+                departmentId: student.department_id || null,
+                classId: student.class_id || null,
+                sessionId: student.session_id || null,
+                semesterId: student.semester_id || null,
+                sectionId: student.section_id || null,
+            };
             const [eduGw, examGw, hostelGw, crsGw] = await Promise.all([
-                fetchAssignedGatewaysForPurpose(website.id, 'education_fees', { isStudentPortal: true }),
-                fetchAssignedGatewaysForPurpose(website.id, 'exam_fees', { isStudentPortal: true }),
-                fetchAssignedGatewaysForPurpose(website.id, 'hostel_fees', { isStudentPortal: true }),
-                fetchAssignedGatewaysForPurpose(website.id, 'course_fees', { isStudentPortal: true }),
+                fetchAssignedGatewaysForPurpose(website.id, 'education_fees', scopeOpts),
+                fetchAssignedGatewaysForPurpose(website.id, 'exam_fees', scopeOpts),
+                fetchAssignedGatewaysForPurpose(website.id, 'hostel_fees', scopeOpts),
+                fetchAssignedGatewaysForPurpose(website.id, 'course_fees', scopeOpts),
             ]);
             gatewaysByPurpose = {
                 education_fees: eduGw,

@@ -599,7 +599,7 @@ export function checkAdminContactsPermission(adminSession: any, action = 'view')
 
   const perms = admin.permissions || adminSession.permissions || {};
   if (Object.keys(perms).length === 0) {
-    return true;
+    return false;
   }
 
   if (hasAdminModulePermission(adminSession, 'communications', action)) {

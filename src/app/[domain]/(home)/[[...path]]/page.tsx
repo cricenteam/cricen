@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation';
 import TenantThemedHomePage from 'src/component/themes/TenantThemedHomePage';
 import { PuckPageRenderer } from 'src/component/themes/ThemeRenderer';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/websiteResolver';
+import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
+import { isHomeAcademicPathAllowed } from 'src/lib/modules/academicNavbarHelper';
 import { getActiveTenantFrontendTheme } from 'src/lib/themes/themeService';
 import { matchThemePageByPath } from 'src/lib/themes/homePagesPreset';
 import { resolvePageBatchData } from 'src/lib/themes/dataBatchResolver';
@@ -31,6 +33,11 @@ async function resolveStorefrontContext(paramsInput: any) {
 
     const website = await resolveWebsiteFromRequest(null, { params: resolvedParams }).catch(() => null);
     if (!website?.id || website.is_active === false) {
+        return null;
+    }
+
+    const academicConfig = await getWebsiteAcademicConfig(website);
+    if (!isHomeAcademicPathAllowed(requestPath, academicConfig)) {
         return null;
     }
 

@@ -257,6 +257,15 @@ export async function POST(request: any, context: any) {
       invoiceRef ? String(invoiceRef) : null,
       studentId ? Number(studentId) : null
     );
+    let studentScope: any = {};
+    if (studentId) {
+      const stuScopeRes = await pool.query(
+        `SELECT department_id, class_id, session_id, semester_id, section_id
+         FROM website_students WHERE id = $1 AND website_id = $2 LIMIT 1`,
+        [Number(studentId), website.id]
+      );
+      studentScope = stuScopeRes.rows[0] || {};
+    }
 
     if (!resolvedDue.found || resolvedDue.amount <= 0) {
       return NextResponse.json(
@@ -294,6 +303,11 @@ export async function POST(request: any, context: any) {
       payerEmail,
       payerPhone,
       hostelId: hostelId ? Number(hostelId) : null,
+      departmentId: studentScope.department_id || null,
+      classId: studentScope.class_id || null,
+      sessionId: studentScope.session_id || null,
+      semesterId: studentScope.semester_id || null,
+      sectionId: studentScope.section_id || null,
       preferredGateway: preferredGateway || gateway || null,
       gatewayAccountId: gatewayAccountId ? Number(gatewayAccountId) : null,
       isPublicCheckout: true,

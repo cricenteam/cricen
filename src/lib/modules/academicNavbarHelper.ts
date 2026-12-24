@@ -69,10 +69,10 @@ export function resolvePrimaryNavbarPoint(params: {
             items: list.map((d: any) => ({
                 id: d.id,
                 title: d.name,
-                code: d.code || null,
+                code: d.short_name || d.code || null,
                 meta: d.class_count ? `${d.class_count} classes` : 'View Details',
                 summary: d.motto ? `“${d.motto}”` : d.summary || d.description || null,
-                href: `/departments/${d.slug || d.id}`,
+                href: `/departments/${d.slug || d.short_name || d.code || d.id}`,
             })),
         };
     }
@@ -82,8 +82,8 @@ export function resolvePrimaryNavbarPoint(params: {
         return {
             primaryCol,
             triggerLabel,
-            directoryHref: '/classes',
-            directoryLabel: `View Programs (${triggerLabel})`,
+            directoryHref: '/student-fees',
+            directoryLabel: `View ${triggerLabel} Schedule`,
             emptyText: `No active ${triggerLabel.toLowerCase()} records configured yet.`,
             items: list.map((s: any) => ({
                 id: s.id,
@@ -91,7 +91,7 @@ export function resolvePrimaryNavbarPoint(params: {
                 code: s.status ? String(s.status).toUpperCase() : 'ACTIVE',
                 meta: 'Academic Intake',
                 summary: null,
-                href: '/classes',
+                href: '/student-fees',
             })),
         };
     }
@@ -101,8 +101,8 @@ export function resolvePrimaryNavbarPoint(params: {
         return {
             primaryCol,
             triggerLabel,
-            directoryHref: '/classes',
-            directoryLabel: `View Programs (${triggerLabel})`,
+            directoryHref: '/student-fees',
+            directoryLabel: `View ${triggerLabel} Schedule`,
             emptyText: `No active ${triggerLabel.toLowerCase()} records configured yet.`,
             items: list.map((sem: any) => ({
                 id: sem.id,
@@ -110,7 +110,7 @@ export function resolvePrimaryNavbarPoint(params: {
                 code: sem.code || (sem.status ? String(sem.status).toUpperCase() : 'ACTIVE'),
                 meta: 'Semester Term',
                 summary: sem.description || null,
-                href: '/classes',
+                href: '/student-fees',
             })),
         };
     }
@@ -120,7 +120,7 @@ export function resolvePrimaryNavbarPoint(params: {
         return {
             primaryCol,
             triggerLabel,
-            directoryHref: '/classes',
+            directoryHref: '/student-fees',
             directoryLabel: `View All ${triggerLabel}s`,
             emptyText: `No ${triggerLabel.toLowerCase()} records configured yet.`,
             items: list.map((sec: any) => ({
@@ -129,7 +129,7 @@ export function resolvePrimaryNavbarPoint(params: {
                 code: sec.room_number ? `Room ${sec.room_number}` : null,
                 meta: sec.capacity ? `${sec.capacity} seats` : 'Section',
                 summary: null,
-                href: '/classes',
+                href: '/student-fees',
             })),
         };
     }
@@ -145,10 +145,36 @@ export function resolvePrimaryNavbarPoint(params: {
         items: list.map((c: any) => ({
             id: c.id,
             title: c.name,
-            code: c.code || null,
+            code: c.short_name || c.code || null,
             meta: c.subject_count ? `${c.subject_count} subjects` : c.max_seats ? `${c.max_seats} seats` : 'Program',
             summary: c.motto ? `“${c.motto}”` : c.summary || c.description || null,
-            href: `/classes/${c.id}`,
+            href: `/classes/${c.slug || c.short_name || c.code || c.id}`,
         })),
     };
+}
+
+export function getResolvedPrimaryCol(academicConfig?: any): AcademicPointKey {
+    const cfg = academicConfig || {};
+    const rawPrimary = String(cfg.primary_col || '').toLowerCase().trim();
+    if (['department', 'class', 'session', 'semester', 'section'].includes(rawPrimary)) {
+        return rawPrimary as AcademicPointKey;
+    }
+    if (cfg.use_department && !cfg.use_class) return 'department';
+    return 'class';
+}
+
+export function isHomeAcademicPathAllowed(path: string, academicConfig?: any): boolean {
+    const clean = String(path || '')
+        .split('?')[0]
+        .split('#')[0]
+        .trim()
+        .toLowerCase();
+    const primaryCol = getResolvedPrimaryCol(academicConfig);
+    if (clean === '/departments' || clean.startsWith('/departments/') || clean === '/department-info') {
+        return primaryCol === 'department';
+    }
+    if (clean === '/classes' || clean.startsWith('/classes/') || clean === '/class-info') {
+        return primaryCol === 'class';
+    }
+    return true;
 }

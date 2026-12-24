@@ -6,7 +6,7 @@ import { ComponentConfig } from '@puckeditor/core';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import { useThemeCardStyle, useTenantTheme } from 'src/component/themes/TenantThemeContext';
 import LanguageSwitcher from 'src/component/common/LanguageSwitcher';
-import { resolvePrimaryNavbarPoint } from 'src/lib/modules/academicNavbarHelper';
+import { resolvePrimaryNavbarPoint, isHomeAcademicPathAllowed, getResolvedPrimaryCol } from 'src/lib/modules/academicNavbarHelper';
 import { sanitizeSafeUrl } from 'src/lib/themes/validation';
 import {
     resolveItemWrapperClasses,
@@ -62,7 +62,7 @@ function useSafeTenantNav() {
         return clean;
     };
     const cfg = ctx?.academicConfig || ctx?.website?.academic_config || ctx?.website?.academicConfig || {};
-    const usesDepartments = Boolean(cfg.use_department || cfg.primary_col === 'department');
+    const usesDepartments = getResolvedPrimaryCol(cfg) === 'department';
     const primaryNav = resolvePrimaryNavbarPoint({
         academicConfig: cfg,
         departments: ctx?.departments || [
@@ -75,15 +75,14 @@ function useSafeTenantNav() {
             { id: 2, name: 'Grade 11 — Higher Secondary', code: 'G11' },
         ],
         sessions: ctx?.sessions || [],
+        semesters: ctx?.semesters || [],
         sections: ctx?.sections || [],
     });
 
     const isPathAllowed = (path: string) => {
         const clean = String(path || '').split('?')[0].split('#')[0].trim().toLowerCase();
-        if (clean === '/departments' || clean.startsWith('/departments/')) {
-            if (ctx?.academicConfig || ctx?.website?.academic_config || ctx?.website?.academicConfig) {
-                if (!usesDepartments) return false;
-            }
+        if (ctx?.academicConfig || ctx?.website?.academic_config || ctx?.website?.academicConfig) {
+            if (!isHomeAcademicPathAllowed(clean, cfg)) return false;
         }
         if (!ctx?.website) return true;
         if (clean === '/courses' || clean.startsWith('/courses/')) {
@@ -1800,7 +1799,7 @@ export const FooterLayoutBlock: ComponentConfig<any> = {
                     widthSpanClass: 'lg:col-span-2',
                 },
             },
-            { type: 'FooterLinkColumnElement', props: { heading: 'Academics', linksText: 'About Campus|/about\nDepartments|/departments\nClasses|/classes\nCourses|/courses\nFaculty|/teachers\nCollaborations|/collaborations\nAlumni|/alumni' } },
+            { type: 'FooterLinkColumnElement', props: { heading: 'Academics', linksText: 'About Campus|/about\nDepartments|/departments\nCourses|/courses\nFaculty|/teachers\nCollaborations|/collaborations\nAlumni|/alumni' } },
             { type: 'FooterLinkColumnElement', props: { heading: 'Admissions & Fees', linksText: 'Admissions|/admission\nApply Online|/admission/apply\nAdmit Card|/admission/admit-card\nExam Results|/results\nFee Schedule|/student-fees\nPay Fees|/pay' } },
             { type: 'FooterLinkColumnElement', props: { heading: 'Campus & Verify', linksText: 'Notices|/notices\nEvents|/events\nNews|/news\nAwards|/awards\nClubs|/clubs\nClub News|/club-news\nFacilities|/facilities\nGallery|/gallery\nVerify Student|/verify-student\nVerify ID Card|/verify-id-card\nVerify TC|/verify-tc\nVerify Testimonial|/verify-testimonial' } },
         ],
@@ -2281,7 +2280,7 @@ export const SidebarDrawerBlock: ComponentConfig<any> = {
                     ],
                 },
             },
-            { type: 'SidebarLinkGroupElement', props: { title: 'Academics & Campus', linksText: 'Home|/\nAbout Us|/about\nMission|/about/mission\nVision|/about/vision\nHistory|/about/history\nDepartments|/departments\nClasses|/classes\nCourses|/courses\nTeachers|/teachers\nFacilities|/facilities\nHostels|/facilities/hostels\nClassrooms|/facilities/classrooms\nCollaborations|/collaborations\nAlumni|/alumni' } },
+            { type: 'SidebarLinkGroupElement', props: { title: 'Academics & Campus', linksText: 'Home|/\nAbout Us|/about\nMission|/about/mission\nVision|/about/vision\nHistory|/about/history\nDepartments|/departments\nCourses|/courses\nTeachers|/teachers\nFacilities|/facilities\nHostels|/facilities/hostels\nClassrooms|/facilities/classrooms\nCollaborations|/collaborations\nAlumni|/alumni' } },
             { type: 'SidebarLinkGroupElement', props: { title: 'Media & Bulletins', linksText: 'Notices|/notices\nEvents|/events\nNews|/news\nAwards|/awards\nClubs|/clubs\nClub Announcements|/club-news\nGallery|/gallery' } },
             { type: 'SidebarLinkGroupElement', props: { title: 'Admissions & Results', linksText: 'Admissions|/admission\nApply Online|/admission/apply\nAdmit Card|/admission/admit-card\nFee Schedule|/student-fees\nPay Fees|/pay\nResults|/results' } },
             { type: 'SidebarLinkGroupElement', props: { title: 'Verification & Support', linksText: 'Verify Student|/verify-student\nVerify ID Card|/verify-id-card\nVerify TC|/verify-tc\nVerify Testimonial|/verify-testimonial\nPolicies|/policies\nFAQs|/faqs\nContact|/contact' } },

@@ -77,6 +77,8 @@ export const PLATFORM_MODULES: PlatformModule[] = [
   // Developers & Team
   { name: 'Developers Team', slug: 'developers', page_path: '/developer/developers', api_path: '/api/developer/devs', icon: 'BiUser', description: 'Developer user accounts, authentication profiles, and team management' },
   { name: 'Roles & Permissions', slug: 'roles', page_path: '/developer/roles', api_path: '/api/developer/roles', icon: 'BiShieldQuarter', description: 'Developer access levels, module authorization, and role configuration' },
+  { name: 'Add Institutional Admin', slug: 'add_admin', page_path: '/developer/admins', api_path: '/api/developer/admins', icon: 'BiUserPlus', description: 'Authorize creating new institutional admin accounts across tenant portals' },
+  { name: 'Manage Institutional Admins', slug: 'manage_admins', page_path: '/developer/admins', api_path: '/api/developer/admins', icon: 'BiShield', description: 'Modify admin module permissions, super-admin flags, and portal admin accounts' },
   { name: 'Engineering Team', slug: 'team', page_path: '/developer/team', api_path: '/api/developer/devs', icon: 'BiGroup', description: 'Internal platform engineering staff, contributors, and designations' },
   { name: 'Staff Payroll', slug: 'payroll', page_path: '/developer/payroll', api_path: '/api/developer/payroll', icon: 'BiMoney', description: 'Employee salary allocations, payroll generation, and salary disbursements' },
   { name: 'My Developer Salaries', slug: 'my-salaries', page_path: '/developer/my-salaries', api_path: '/api/developer/my-salaries', icon: 'BiWallet', description: 'Individual developer pay-stubs, salary vouchers, and compensation history' },
@@ -353,6 +355,8 @@ export function resolveControlMetadata(slug: string, panelType = 'admin'): Contr
     'classrooms': 'Digital subject classrooms with topics, external links, assignments, and Zoom sessions',
     'courses': 'Create public/internal courses, set seat limits, assign teachers, and configure payment gateways',
     'finance-counter': 'Collect manual counter payments across education, exam, admission, hostel, course, and other fees',
+    'finance-funds': 'Create and manage institutional funds, ledgers, and linked gateway/cash accounts',
+    'admins': 'View institutional admin accounts and developer-guarded module permission matrices',
     'finance-withdraw': 'View merchant gateway balances and submit institutional withdrawal requests',
     'finance-withdraw-transactions': 'Audit and settle balance withdrawal transactions',
     'sms-balance': 'Monitor monthly SMS quota usage, delivery logs, and recipient analytics',

@@ -3,7 +3,7 @@ import { queryDb } from 'src/lib/database/db';
 import { verifyExamAccess } from 'src/lib/middleware/exam_auth';
 import { invalidateExamsCache } from 'src/lib/redis/redisClient';
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
-import { notifyRecipientWithSmsFallback } from 'src/lib/notifications/dispatchChannel';
+import { dispatchCommunicationByPurpose } from 'src/lib/communications/purposeDispatcher';
 export async function GET(request: any, context: any) {
     try {
         const auth = await verifyExamAccess(request, context, 'view');
@@ -109,7 +109,7 @@ export async function POST(request: any, context: any) {
         }
         const ex = examCheck.rows[0];
         const validKind = ['base', 'per_subject', 'combined'].includes(String(fee_kind).toLowerCase()) ? String(fee_kind).toLowerCase() : 'base';
-        const validType = ['regular', 'improvement', 'retake', 'all'].includes(String(exam_type).toLowerCase()) ? String(exam_type).toLowerCase() : 'all';
+        const validType = ['regular', 'improvement', 'retake', 'supplementary', 'all'].includes(String(exam_type).toLowerCase()) ? String(exam_type).toLowerCase() : 'all';
         const insertRes = await queryDb(`INSERT INTO website_exam_fees (
         website_id, exam_id, fee_title, amount, per_subject_amount, fee_kind, exam_type, currency, late_fee, due_date, description, status
       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
@@ -153,21 +153,22 @@ export async function POST(request: any, context: any) {
                 : `${currency} ${Number(amount).toFixed(2)}`;
             for (const stu of stuRes.rows || []) {
                 if (!stu.phone && !stu.email) continue;
-                await notifyRecipientWithSmsFallback({
-                    websiteId: auth.website.id,
-                    websiteName: instName,
+                await dispatchCommunicationByPurpose({
+                    websiteId: Number(auth.website.id),
+                    purpose: 'exam',
+                    recipientType: 'student',
+                    recipientId: Number(stu.id),
+                    recipientName: stu.name || 'Student',
                     phone: stu.phone || null,
                     email: stu.email || null,
-                    recipientName: stu.name || 'Student',
-                    smsMessage: `${instName}: Exam Fee for ${ex.name} (${amtDesc}) is active. Due: ${due_date || 'Check portal'}. Please pay & attend.`,
-                    emailSubject: `Exam Fee & Schedule Notice: ${ex.name} - ${instName}`,
-                    emailParagraphs: [
-                        `The examination fee (${fee_title.trim()}: ${amtDesc}) for ${ex.name} is open for payment.`,
-                        `Due Date: ${due_date || 'See Student Portal'}`,
-                    ],
-                    recipientType: 'student',
-                    recipientId: stu.id,
-                    purpose: 'exam_fee',
+                    subject: `Exam Fee & Schedule Notice: ${ex.name} - ${instName}`,
+                    message: `${instName}: Exam Fee for ${ex.name} (${amtDesc}) is active. Due: ${due_date || 'Check portal'}. Please pay & attend.`,
+                    variables: {
+                        exam_name: ex.name || '',
+                        amount: amtDesc,
+                        due_date: due_date ? String(due_date).slice(0, 10) : 'See Student Portal',
+                    },
+                    manualTrigger: true,
                 }).catch(() => {});
             }
         }
@@ -216,7 +217,7 @@ export async function PUT(request: any, context: any) {
             amount !== undefined ? parseFloat(amount) : null,
             per_subject_amount !== undefined ? parseFloat(per_subject_amount) : null,
             fee_kind && ['base', 'per_subject', 'combined'].includes(String(fee_kind).toLowerCase()) ? String(fee_kind).toLowerCase() : null,
-            exam_type && ['regular', 'improvement', 'retake', 'all'].includes(String(exam_type).toLowerCase()) ? String(exam_type).toLowerCase() : null,
+            exam_type && ['regular', 'improvement', 'retake', 'supplementary', 'all'].includes(String(exam_type).toLowerCase()) ? String(exam_type).toLowerCase() : null,
             currency ? String(currency).trim().toUpperCase() : null,
             late_fee !== undefined ? parseFloat(late_fee) : null,
             due_date || null,

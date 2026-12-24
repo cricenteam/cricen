@@ -25,6 +25,7 @@ export default function ExamListPage() {
     const [selectedSemester, setSelectedSemester] = useState<any>('all');
     const [selectedSection, setSelectedSection] = useState<any>('all');
     const [selectedCategory, setSelectedCategory] = useState<any>('all');
+    const [selectedTypeFilter, setSelectedTypeFilter] = useState<any>('all');
     const [selectedStatus, setSelectedStatus] = useState<any>('all');
     const [pagination, setPagination] = useState<any>({ page: 1, limit: 10, total: 0, totalPages: 1 });
     const [isModalOpen, setIsModalOpen] = useState<any>(false);
@@ -48,6 +49,7 @@ export default function ExamListPage() {
     // Routine Modal (connected to academic_subject_id)
     const [routineExam, setRoutineExam] = useState<any>(null);
     const [routines, setRoutines] = useState<any>([]);
+    const [routineTeachers, setRoutineTeachers] = useState<any[]>([]);
     const [loadingRoutines, setLoadingRoutines] = useState<any>(false);
     const [routineForm, setRoutineForm] = useState<any>({
         academic_subject_id: '',
@@ -56,6 +58,7 @@ export default function ExamListPage() {
         start_time: '10:00 AM',
         end_time: '01:00 PM',
         room_number: 'Hall 101',
+        invigilator_teacher_id: '',
         full_marks: '100',
         pass_marks: '33',
         instructions: ''
@@ -71,6 +74,14 @@ export default function ExamListPage() {
         semester_id: '',
         class_id: '',
         section_id: '',
+        department_ids: [] as string[],
+        session_ids: [] as string[],
+        semester_ids: [] as string[],
+        class_ids: [] as string[],
+        section_ids: [] as string[],
+        base_fee: '0',
+        per_subject_fee: '0',
+        registration_mode: 'both',
         start_date: '',
         end_date: '',
         application_start_date: '',
@@ -135,6 +146,8 @@ export default function ExamListPage() {
                 qParams.append('section_id', selectedSection as any);
             if (selectedCategory !== 'all')
                 qParams.append('exam_category', selectedCategory as any);
+            if (selectedTypeFilter !== 'all')
+                qParams.append('exam_type', selectedTypeFilter as any);
             if (selectedStatus !== 'all')
                 qParams.append('status', selectedStatus as any);
             const res = await fetch(`/api/${domain}/admin-panel/exams?${qParams.toString()}`);
@@ -155,7 +168,7 @@ export default function ExamListPage() {
         finally {
             setLoading(false);
         }
-    }, [domain, searchTerm, selectedDepartment, selectedClass, selectedSession, selectedSemester, selectedSection, selectedCategory, selectedStatus]);
+    }, [domain, searchTerm, selectedDepartment, selectedClass, selectedSession, selectedSemester, selectedSection, selectedCategory, selectedTypeFilter, selectedStatus]);
     useEffect(() => {
         const timer = setTimeout(() => {
             fetchExams(1);
@@ -175,6 +188,14 @@ export default function ExamListPage() {
             semester_id: meta.semesters?.[0]?.id || '',
             class_id: meta.classes[0]?.id || '',
             section_id: '',
+            department_ids: meta.departments[0]?.id ? [String(meta.departments[0].id)] : [],
+            session_ids: meta.sessions[0]?.id ? [String(meta.sessions[0].id)] : [],
+            semester_ids: meta.semesters?.[0]?.id ? [String(meta.semesters[0].id)] : [],
+            class_ids: meta.classes[0]?.id ? [String(meta.classes[0].id)] : [],
+            section_ids: [],
+            base_fee: '0',
+            per_subject_fee: '0',
+            registration_mode: 'both',
             start_date: new Date().toISOString().split('T')[0],
             end_date: new Date(Date.now() + 14 * 86400000).toISOString().split('T')[0],
             application_start_date: new Date().toISOString().split('T')[0],
@@ -188,6 +209,11 @@ export default function ExamListPage() {
     };
     const handleOpenEdit = (exam: any) => {
         setEditingExam(exam);
+        const scList = Array.isArray(exam.scopes) ? exam.scopes : [];
+        const extractScope = (key: string, fallback: any) => {
+            const vals = Array.from(new Set(scList.map((s: any) => s?.[key]).filter(Boolean).map(String)));
+            return vals.length > 0 ? vals : (fallback ? [String(fallback)] : []);
+        };
         setFormData({
             name: exam.name || '',
             term: exam.term || '',
@@ -199,6 +225,14 @@ export default function ExamListPage() {
             semester_id: exam.semester_id || '',
             class_id: exam.class_id || '',
             section_id: exam.section_id || '',
+            department_ids: extractScope('department_id', exam.department_id),
+            session_ids: extractScope('session_id', exam.session_id),
+            semester_ids: extractScope('semester_id', exam.semester_id),
+            class_ids: extractScope('class_id', exam.class_id),
+            section_ids: extractScope('section_id', exam.section_id),
+            base_fee: exam.base_fee !== undefined ? String(exam.base_fee) : '0',
+            per_subject_fee: exam.per_subject_fee !== undefined ? String(exam.per_subject_fee) : '0',
+            registration_mode: exam.registration_mode || 'both',
             start_date: exam.start_date ? exam.start_date.split('T')[0] : '',
             end_date: exam.end_date ? exam.end_date.split('T')[0] : '',
             application_start_date: exam.application_start_date ? exam.application_start_date.split('T')[0] : '',
@@ -271,6 +305,7 @@ export default function ExamListPage() {
             start_time: '10:00 AM',
             end_time: '01:00 PM',
             room_number: 'Hall 101',
+            invigilator_teacher_id: '',
             full_marks: '100',
             pass_marks: '33',
             instructions: ''
@@ -284,6 +319,7 @@ export default function ExamListPage() {
             if (rtRes.ok) {
                 const data = await rtRes.json();
                 setRoutines(data.routines || []);
+                if (data.teachers) setRoutineTeachers(data.teachers || []);
             }
             if (subRes.ok) {
                 const subData = await subRes.json();
@@ -368,15 +404,26 @@ export default function ExamListPage() {
             setDeleting(false);
         }
     };
+    const toggleScopeId = (key: 'department_ids' | 'session_ids' | 'semester_ids' | 'class_ids' | 'section_ids', idVal: any) => {
+        const strId = String(idVal);
+        setFormData((prev: any) => {
+            const curr: string[] = Array.isArray(prev[key]) ? prev[key] : [];
+            const next = curr.includes(strId) ? curr.filter((x) => x !== strId) : [...curr, strId];
+            return { ...prev, [key]: next };
+        });
+    };
     const getScopedAcademicSubjects = (targetExam: any) => {
         const list = meta.academic_subjects || [];
         if (!targetExam) return list;
+        const scList = Array.isArray(targetExam.scopes) && targetExam.scopes.length > 0 ? targetExam.scopes : [targetExam];
         return list.filter((was: any) =>
-            (!targetExam.department_id || !was.department_id || String(targetExam.department_id) === String(was.department_id)) &&
-            (!targetExam.session_id || !was.session_id || String(targetExam.session_id) === String(was.session_id)) &&
-            (!targetExam.semester_id || !was.semester_id || String(targetExam.semester_id) === String(was.semester_id)) &&
-            (!targetExam.class_id || !was.class_id || String(targetExam.class_id) === String(was.class_id)) &&
-            (!targetExam.section_id || !was.section_id || String(targetExam.section_id) === String(was.section_id))
+            scList.some((sc: any) =>
+                (!sc.department_id || !was.department_id || String(sc.department_id) === String(was.department_id)) &&
+                (!sc.session_id || !was.session_id || String(sc.session_id) === String(was.session_id)) &&
+                (!sc.semester_id || !was.semester_id || String(sc.semester_id) === String(was.semester_id)) &&
+                (!sc.class_id || !was.class_id || String(sc.class_id) === String(was.class_id)) &&
+                (!sc.section_id || !was.section_id || String(sc.section_id) === String(was.section_id))
+            )
         );
     };
     const activeCount = exams.filter((e: any) => e.status === 'current').length;
@@ -466,6 +513,14 @@ export default function ExamListPage() {
               <option value="online">{t("Online")}</option>
             </select>
 
+            <select value={selectedTypeFilter} onChange={(e: any) => setSelectedTypeFilter(e.target.value)} className="text-xs px-2.5 py-1.5 rounded-lg border border-border bg-surface bg-surface-hover text-fg-muted text-fg focus:outline-hidden cursor-pointer">
+              <option value="all">{t("All Exam Types")}</option>
+              <option value="regular">{t("Regular")}</option>
+              <option value="improvement">{t("Improvement")}</option>
+              <option value="retake">{t("Retake")}</option>
+              <option value="supplementary">{t("Supplementary")}</option>
+            </select>
+
             <select value={selectedStatus} onChange={(e: any) => setSelectedStatus(e.target.value)} className="text-xs px-2.5 py-1.5 rounded-lg border border-border bg-surface bg-surface-hover text-fg-muted text-fg focus:outline-hidden cursor-pointer">
               <option value="all">{t("All Status")}</option>
               <option value="upcoming">{t("Upcoming")}</option>
@@ -528,9 +583,18 @@ export default function ExamListPage() {
                     </td>
                     <td className="px-3 py-2.5">
                       <div className="font-medium text-fg">
-                        {[row.department_name, row.class_name, row.semester_name, row.section_name].filter(Boolean).join(' • ') || 'All Scope'}
+                        {Array.isArray(row.scopes) && row.scopes.length > 1
+                          ? `${row.scopes.length} Scopes Configured`
+                          : [row.department_name, row.class_name, row.semester_name, row.section_name].filter(Boolean).join(' • ') || 'All Scope'}
                       </div>
-                      <div className="text-[10px] text-fg-subtle">{row.session_name || 'All Sessions'}</div>
+                      <div className="text-[10px] text-fg-subtle">
+                        {row.session_name || 'All Sessions'}
+                        {(Number(row.base_fee || 0) > 0 || Number(row.per_subject_fee || 0) > 0) && (
+                          <span className="ml-1.5 font-mono text-primary">
+                            · Base {Number(row.base_fee || 0)} + {Number(row.per_subject_fee || 0)}/subj
+                          </span>
+                        )}
+                      </div>
                     </td>
                     <td className="px-3 py-2.5 whitespace-nowrap text-[11px] font-mono">
                       <div>{row.start_date ? new Date(row.start_date).toLocaleDateString() : 'TBA'}</div>
@@ -637,61 +701,114 @@ export default function ExamListPage() {
                     <option value="regular">{t("Regular")}</option>
                     <option value="improvement">{t("Improvement")}</option>
                     <option value="retake">{t("Retake")}</option>
+                    <option value="supplementary">{t("Supplementary")}</option>
                   </select>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-fg-muted mb-1">
+                    {t("Registration Mode")}</label>
+                  <select value={formData.registration_mode || 'both'} onChange={(e: any) => setFormData({ ...formData, registration_mode: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover text-fg">
+                    <option value="both">{t("Manual (Student) & Automatic (Admin/Head)")}</option>
+                    <option value="manual">{t("Manual (Student Self-Registration Only)")}</option>
+                    <option value="auto">{t("Automatic (Admin / Academic Head Only)")}</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-fg-muted mb-1">
+                    {t("Base Exam Fee")}</label>
+                  <input type="number" step="0.01" min="0" value={formData.base_fee} onChange={(e: any) => setFormData({ ...formData, base_fee: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover text-fg font-mono"/>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-fg-muted mb-1">
+                    {t("Per-Subject Fee")}</label>
+                  <input type="number" step="0.01" min="0" value={formData.per_subject_fee} onChange={(e: any) => setFormData({ ...formData, per_subject_fee: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover text-fg font-mono"/>
                 </div>
 
                 {academicConfig.use_department && (
                   <div>
                     <label className="block text-[11px] font-semibold text-fg-muted mb-1">
-                      {t("Department")}</label>
-                    <select value={formData.department_id} onChange={(e: any) => setFormData({ ...formData, department_id: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover text-fg">
-                      <option value="">{t("All Departments")}</option>
-                      {meta.departments.map((d: any) => (<option key={d.id} value={d.id}>{d.name}</option>))}
-                    </select>
+                      {t("Departments (Multi-Scope)")}</label>
+                    <div className="flex flex-wrap gap-1.5 p-2 rounded-lg border border-border bg-surface-muted max-h-24 overflow-y-auto">
+                      {meta.departments.map((d: any) => {
+                        const active = (formData.department_ids || []).includes(String(d.id));
+                        return (
+                          <button key={d.id} type="button" onClick={() => toggleScopeId('department_ids', d.id)} className={`px-2 py-0.5 rounded text-[11px] border cursor-pointer ${active ? 'bg-primary text-light border-primary' : 'bg-surface text-fg border-border'}`}>
+                            {d.name}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 )}
 
                 {academicConfig.use_session && (
                   <div>
                     <label className="block text-[11px] font-semibold text-fg-muted mb-1">
-                      {t("Academic Session")}</label>
-                    <select value={formData.session_id} onChange={(e: any) => setFormData({ ...formData, session_id: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover text-fg">
-                      <option value="">{t("All Sessions")}</option>
-                      {meta.sessions.map((s: any) => (<option key={s.id} value={s.id}>{s.name}</option>))}
-                    </select>
+                      {t("Sessions (Multi-Scope)")}</label>
+                    <div className="flex flex-wrap gap-1.5 p-2 rounded-lg border border-border bg-surface-muted max-h-24 overflow-y-auto">
+                      {meta.sessions.map((s: any) => {
+                        const active = (formData.session_ids || []).includes(String(s.id));
+                        return (
+                          <button key={s.id} type="button" onClick={() => toggleScopeId('session_ids', s.id)} className={`px-2 py-0.5 rounded text-[11px] border cursor-pointer ${active ? 'bg-primary text-light border-primary' : 'bg-surface text-fg border-border'}`}>
+                            {s.name}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 )}
 
                 {academicConfig.use_semester && (
                   <div>
                     <label className="block text-[11px] font-semibold text-fg-muted mb-1">
-                      {t("Semester")}</label>
-                    <select value={formData.semester_id} onChange={(e: any) => setFormData({ ...formData, semester_id: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover text-fg">
-                      <option value="">{t("All Semesters")}</option>
-                      {(meta.semesters || []).map((sem: any) => (<option key={sem.id} value={sem.id}>{sem.name}</option>))}
-                    </select>
+                      {t("Semesters (Multi-Scope)")}</label>
+                    <div className="flex flex-wrap gap-1.5 p-2 rounded-lg border border-border bg-surface-muted max-h-24 overflow-y-auto">
+                      {(meta.semesters || []).map((sem: any) => {
+                        const active = (formData.semester_ids || []).includes(String(sem.id));
+                        return (
+                          <button key={sem.id} type="button" onClick={() => toggleScopeId('semester_ids', sem.id)} className={`px-2 py-0.5 rounded text-[11px] border cursor-pointer ${active ? 'bg-primary text-light border-primary' : 'bg-surface text-fg border-border'}`}>
+                            {sem.name}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 )}
 
                 {academicConfig.use_class && (
                   <div>
                     <label className="block text-[11px] font-semibold text-fg-muted mb-1">
-                      {t("Target Class")}</label>
-                    <select value={formData.class_id} onChange={(e: any) => setFormData({ ...formData, class_id: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover text-fg">
-                      <option value="">{t("All Classes")}</option>
-                      {meta.classes.map((c: any) => (<option key={c.id} value={c.id}>{c.name}</option>))}
-                    </select>
+                      {t("Classes (Multi-Scope)")}</label>
+                    <div className="flex flex-wrap gap-1.5 p-2 rounded-lg border border-border bg-surface-muted max-h-24 overflow-y-auto">
+                      {meta.classes.map((c: any) => {
+                        const active = (formData.class_ids || []).includes(String(c.id));
+                        return (
+                          <button key={c.id} type="button" onClick={() => toggleScopeId('class_ids', c.id)} className={`px-2 py-0.5 rounded text-[11px] border cursor-pointer ${active ? 'bg-primary text-light border-primary' : 'bg-surface text-fg border-border'}`}>
+                            {c.name}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 )}
 
                 {academicConfig.use_section && (
                   <div>
                     <label className="block text-[11px] font-semibold text-fg-muted mb-1">
-                      {t("Target Section")}</label>
-                    <select value={formData.section_id} onChange={(e: any) => setFormData({ ...formData, section_id: e.target.value })} className="w-full text-xs px-3 py-2 rounded-lg border border-border bg-surface bg-surface-hover text-fg">
-                      <option value="">{t("All Sections")}</option>
-                      {meta.sections.map((sec: any) => (<option key={sec.id} value={sec.id}>{sec.name}</option>))}
-                    </select>
+                      {t("Sections (Multi-Scope)")}</label>
+                    <div className="flex flex-wrap gap-1.5 p-2 rounded-lg border border-border bg-surface-muted max-h-24 overflow-y-auto">
+                      {meta.sections.map((sec: any) => {
+                        const active = (formData.section_ids || []).includes(String(sec.id));
+                        return (
+                          <button key={sec.id} type="button" onClick={() => toggleScopeId('section_ids', sec.id)} className={`px-2 py-0.5 rounded text-[11px] border cursor-pointer ${active ? 'bg-primary text-light border-primary' : 'bg-surface text-fg border-border'}`}>
+                            {sec.name}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 )}
 
@@ -908,6 +1025,12 @@ export default function ExamListPage() {
                 <input type="text" required placeholder={t("Start (10:00 AM)")} value={routineForm.start_time} onChange={(e: any) => setRoutineForm({ ...routineForm, start_time: e.target.value })} className="text-xs px-2.5 py-1.5 rounded-lg border border-border bg-surface bg-surface-hover"/>
                 <input type="text" required placeholder={t("End (01:00 PM)")} value={routineForm.end_time} onChange={(e: any) => setRoutineForm({ ...routineForm, end_time: e.target.value })} className="text-xs px-2.5 py-1.5 rounded-lg border border-border bg-surface bg-surface-hover"/>
                 <input type="number" step="0.5" placeholder={t("Full Marks")} value={routineForm.full_marks} onChange={(e: any) => setRoutineForm({ ...routineForm, full_marks: e.target.value })} className="text-xs px-2.5 py-1.5 rounded-lg border border-border bg-surface bg-surface-hover"/>
+                <select value={routineForm.invigilator_teacher_id} onChange={(e: any) => setRoutineForm({ ...routineForm, invigilator_teacher_id: e.target.value })} className="col-span-2 text-xs px-2.5 py-1.5 rounded-lg border border-border bg-surface bg-surface-hover">
+                  <option value="">{t("Select Invigilator (Optional)")}</option>
+                  {routineTeachers.map((tr: any) => (
+                    <option key={tr.id} value={tr.id}>{tr.name}</option>
+                  ))}
+                </select>
                 <button type="submit" className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-light cursor-pointer">
                   {"+ "}{t("Save Routine")}</button>
               </form>
@@ -920,15 +1043,16 @@ export default function ExamListPage() {
                       <th className="px-3 py-2">{t("Date")}</th>
                       <th className="px-3 py-2">{t("Time")}</th>
                       <th className="px-3 py-2">{t("Room")}</th>
+                      <th className="px-3 py-2">{t("Invigilator")}</th>
                       <th className="px-3 py-2">{t("Marks")}</th>
                       <th className="px-3 py-2 text-right">{t("Remove")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
                     {loadingRoutines ? (
-                      <tr><td colSpan={6} className="px-3 py-6 text-center text-fg-subtle">{t("Loading routine...")}</td></tr>
+                      <tr><td colSpan={7} className="px-3 py-6 text-center text-fg-subtle">{t("Loading routine...")}</td></tr>
                     ) : routines.length === 0 ? (
-                      <tr><td colSpan={6} className="px-3 py-6 text-center text-fg-subtle">{t("No subject routines added yet.")}</td></tr>
+                      <tr><td colSpan={7} className="px-3 py-6 text-center text-fg-subtle">{t("No subject routines added yet.")}</td></tr>
                     ) : (
                       routines.map((rt: any) => (
                         <tr key={rt.id}>
@@ -936,6 +1060,7 @@ export default function ExamListPage() {
                           <td className="px-3 py-2 font-mono">{rt.exam_date ? new Date(rt.exam_date).toLocaleDateString() : ''}</td>
                           <td className="px-3 py-2 font-mono">{rt.start_time} – {rt.end_time}</td>
                           <td className="px-3 py-2">{rt.room_number || 'N/A'}</td>
+                          <td className="px-3 py-2 text-fg-muted">{rt.invigilator_name || 'TBA'}</td>
                           <td className="px-3 py-2 font-mono">{rt.full_marks} {"("}{t("Pass")}{' '}{rt.pass_marks})</td>
                           <td className="px-3 py-2 text-right">
                             <button onClick={() => handleDeleteRoutine(rt.id)} className="text-fg-subtle hover:text-primary-dark p-1 cursor-pointer">

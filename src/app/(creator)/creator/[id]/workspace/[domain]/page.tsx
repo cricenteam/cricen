@@ -2667,8 +2667,9 @@ export default function WebsiteManagePage() {
               <button type="button" onClick={() => fetchAdmins(website?.id)} disabled={loadingAdmins} className="px-3 py-1.5 rounded border border-border bg-surface hover:bg-surface-hover text-fg-muted font-medium text-xs cursor-pointer disabled:opacity-50">
                 {loadingAdmins ? 'Refreshing...' : 'Refresh'}
               </button>
-              <button type="button" onClick={() => setShowAddAdminModal(true)} className="px-3 py-1.5 rounded bg-primary hover:bg-primary-dark text-light font-medium text-xs cursor-pointer">
-                {"+ "}{__t("Add Admin Member")}</button>
+              <span className="text-[11px] px-2.5 py-1 rounded border border-border bg-surface-muted text-fg-muted">
+                {__t("Developer Guarded: Admin provisioning & permission changes require an authorized Developer")}
+              </span>
             </div>
           </div>
 

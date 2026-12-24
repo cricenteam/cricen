@@ -444,6 +444,14 @@ export function expandModuleAliases(slugs: string[]): string[] {
       result.add('themes');
       result.add('theme');
       result.add('custom-themes');
+    } else if (clean === 'add_admin') {
+      result.add('add_admin');
+    } else if (clean === 'manage_admins') {
+      result.add('manage_admins');
+    } else if (clean === 'admins') {
+      result.add('add_admin');
+      result.add('manage_admins');
+      result.add('admins');
     }
   }
   return Array.from(result);

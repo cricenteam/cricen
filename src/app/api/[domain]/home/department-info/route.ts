@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/websiteResolver';
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
+import { getResolvedPrimaryCol } from 'src/lib/modules/academicNavbarHelper';
 import { fetchWithCache } from 'src/lib/redis/redisClient';
 import { buildHomeListResponse, parseHomeFilters } from 'src/lib/themes/homeApiUtils';
 
@@ -30,7 +31,7 @@ export async function GET(request: any, context: any) {
     const f = parsed.data;
 
     const academicConfig = await getWebsiteAcademicConfig(website);
-    const deptEnabled = Boolean(academicConfig.use_department || academicConfig.primary_col === 'department');
+    const deptEnabled = getResolvedPrimaryCol(academicConfig) === 'department';
     if (!deptEnabled) {
       return NextResponse.json({
         success: true,
@@ -38,6 +39,7 @@ export async function GET(request: any, context: any) {
         data: [],
         meta: { total: 0, limit: f.limit, offset: f.offset, hasMore: false },
         department_info: [],
+        academic_expenses: [],
       });
     }
 
@@ -87,7 +89,15 @@ export async function GET(request: any, context: any) {
            LIMIT $${listParams.length - 1} OFFSET $${listParams.length}`,
           listParams
         );
-        return { rows: rowsRes.rows || [], total };
+        const expRes = await queryDb(
+          `SELECT e.id, e.department_id, e.title, e.expense_type, e.frequency, e.amount, e.currency, e.description, e.is_featured, e.display_order
+           FROM website_academic_expenses e
+           WHERE e.website_id = $1 AND e.status = 'active' AND e.department_id IS NOT NULL
+           ORDER BY e.is_featured DESC, e.display_order ASC, e.id ASC
+           LIMIT 200`,
+          [website.id]
+        ).catch(() => ({ rows: [] }));
+        return { rows: rowsRes.rows || [], total, academic_expenses: expRes.rows || [] };
       },
       120
     );
@@ -96,6 +106,7 @@ export async function GET(request: any, context: any) {
       buildHomeListResponse(cached.rows || [], Number(cached.total || 0), f, {
         enabled: true,
         department_info: cached.rows || [],
+        academic_expenses: cached.academic_expenses || [],
       })
     );
   } catch (err) {

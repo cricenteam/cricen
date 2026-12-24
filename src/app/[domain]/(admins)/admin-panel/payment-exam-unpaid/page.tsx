@@ -33,7 +33,7 @@ export default function PaymentExamUnpaidPage() {
             const qParams = new URLSearchParams({
                 page: page.toString(),
                 limit: '10',
-                payment_status: 'pending'
+                payment_status: 'unpaid_all'
             });
             if (searchTerm)
                 qParams.append('search', searchTerm as any);
@@ -52,7 +52,7 @@ export default function PaymentExamUnpaidPage() {
         finally {
             setLoading(false);
         }
-    }, [searchTerm]);
+    }, [domain, searchTerm]);
     useEffect(() => {
         const timer = setTimeout(() => {
             fetchPayments(1);

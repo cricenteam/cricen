@@ -10,7 +10,8 @@ function ExamAdmitCardsContent() {
     const domain = params?.domain || '';
     const initialExam = searchParams.get('exam_id') || 'all';
     const [candidates, setCandidates] = useState<any>([]);
-    const [meta, setMeta] = useState<any>({ classes: [], exams: [] });
+    const [meta, setMeta] = useState<any>({ classes: [], exams: [], exam_subjects: [] });
+    const [studentsList, setStudentsList] = useState<any[]>([]);
     const [loading, setLoading] = useState<any>(true);
     const [searchTerm, setSearchTerm] = useState<any>('');
     const [selectedExam, setSelectedExam] = useState<any>(initialExam);
@@ -23,6 +24,17 @@ function ExamAdmitCardsContent() {
     const [deleting, setDeleting] = useState<boolean>(false);
     const [submitting, setSubmitting] = useState<any>(false);
     const [feedback, setFeedback] = useState<any>(null);
+
+    // Inline registration panel (Individual or Auto-Bulk Eligible)
+    const [regPanelOpen, setRegPanelOpen] = useState(false);
+    const [regMode, setRegMode] = useState<'single' | 'bulk_eligible'>('single');
+    const [regExamId, setRegExamId] = useState(initialExam !== 'all' ? initialExam : '');
+    const [regStudentId, setRegStudentId] = useState('');
+    const [regSubjectIds, setRegSubjectIds] = useState<number[]>([]);
+    const [regStatus, setRegStatus] = useState<'approved' | 'admit_issued' | 'pending'>('approved');
+    const [regNotify, setRegNotify] = useState(true);
+    const [regSubmitting, setRegSubmitting] = useState(false);
+    const [regFeedback, setRegFeedback] = useState<any>(null);
     const [formData, setFormData] = useState<any>({
         id: '',
         candidate_status: 'approved',
@@ -34,13 +46,24 @@ function ExamAdmitCardsContent() {
         if (!domain) return;
         async function loadMeta() {
             try {
-                const res = await fetch(`/api/${domain}/admin-panel/exams/meta`);
+                const [res, stuRes] = await Promise.all([
+                    fetch(`/api/${domain}/admin-panel/exams/meta`),
+                    fetch(`/api/${domain}/admin-panel/students?limit=200`).catch(() => null),
+                ]);
                 if (res.ok) {
                     const data = await res.json();
                     setMeta({
                         classes: data.classes || [],
-                        exams: data.exams || []
+                        exams: data.exams || [],
+                        exam_subjects: data.exam_subjects || [],
                     });
+                    if (!regExamId && data.exams?.[0]?.id) {
+                        setRegExamId(String(data.exams[0].id));
+                    }
+                }
+                if (stuRes && stuRes.ok) {
+                    const stuData = await stuRes.json();
+                    setStudentsList(stuData.students || stuData.data || []);
                 }
             }
             catch (err: any) {
@@ -49,6 +72,51 @@ function ExamAdmitCardsContent() {
         }
         loadMeta();
     }, [domain]);
+
+    useEffect(() => {
+        if (!regExamId) {
+            setRegSubjectIds([]);
+            return;
+        }
+        const matched = (meta.exam_subjects || [])
+            .filter((s: any) => String(s.exam_id) === String(regExamId))
+            .map((s: any) => Number(s.academic_subject_id))
+            .filter(Boolean);
+        setRegSubjectIds(matched);
+    }, [regExamId, meta.exam_subjects]);
+
+    const handleRegisterCandidates = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!regExamId) return;
+        setRegSubmitting(true);
+        setRegFeedback(null);
+        try {
+            const res = await fetch(`/api/${domain}/admin-panel/exams/candidates`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    exam_id: Number(regExamId),
+                    mode: regMode,
+                    student_id: regMode === 'single' ? Number(regStudentId) : undefined,
+                    academic_subject_ids: regSubjectIds,
+                    candidate_status: regStatus,
+                    notify_students: regNotify,
+                }),
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                setRegFeedback({ type: 'error', text: data.error || 'Registration failed.' });
+            } else {
+                setRegFeedback({ type: 'success', text: data.message || 'Candidate(s) registered successfully.' });
+                setRegStudentId('');
+                fetchCandidates(1);
+            }
+        } catch {
+            setRegFeedback({ type: 'error', text: 'Network error during registration.' });
+        } finally {
+            setRegSubmitting(false);
+        }
+    };
     const fetchCandidates = useCallback(async (page: any = 1) => {
         if (!domain) return;
         setLoading(true);
@@ -230,7 +298,103 @@ function ExamAdmitCardsContent() {
               <option value="rejected">{t("Rejected")}</option>
             </select>
           </div>
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => setRegPanelOpen((p) => !p)} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-light transition-colors cursor-pointer">
+              <FiPlus className="text-sm" /> {t("Register Candidates")}
+            </button>
+          </div>
         </div>
+
+        {regPanelOpen && (() => {
+          const activeRegExam = (meta.exams || []).find((ex: any) => String(ex.id) === String(regExamId));
+          const activeExamSubjects = (meta.exam_subjects || []).filter((s: any) => String(s.exam_id) === String(regExamId));
+          const estFee = Number(activeRegExam?.base_fee || 0) + regSubjectIds.length * Number(activeRegExam?.per_subject_fee || 0);
+          return (
+            <form onSubmit={handleRegisterCandidates} className="p-4 rounded-xl border border-primary/30 bg-bg-subtle space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-border">
+                <div>
+                  <h3 className="text-xs font-bold text-fg">{t("Register Exam Candidates (Individual or All Eligible)")}</h3>
+                  <p className="text-[11px] text-fg-subtle">
+                    Automatically computes Base Fee ({Number(activeRegExam?.base_fee || 0)}) + {regSubjectIds.length} × Per-Subject ({Number(activeRegExam?.per_subject_fee || 0)}) = <strong className="font-mono text-fg">{estFee.toFixed(2)}</strong>
+                  </p>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <button type="button" onClick={() => setRegMode('single')} className={`px-2.5 py-1 rounded text-[11px] border cursor-pointer ${regMode === 'single' ? 'bg-primary text-light border-primary' : 'bg-surface border-border'}`}>
+                    {t("Individual Student")}
+                  </button>
+                  <button type="button" onClick={() => setRegMode('bulk_eligible')} className={`px-2.5 py-1 rounded text-[11px] border cursor-pointer ${regMode === 'bulk_eligible' ? 'bg-primary text-light border-primary' : 'bg-surface border-border'}`}>
+                    {t("Auto-Register All Eligible")}
+                  </button>
+                  <button type="button" onClick={() => setRegPanelOpen(false)} className="p-1 text-fg-subtle hover:text-fg cursor-pointer"><FiX /></button>
+                </div>
+              </div>
+
+              {regFeedback && (
+                <div className={`p-2.5 rounded-lg text-xs font-medium flex items-center gap-2 ${regFeedback.type === 'error' ? 'bg-primary/10 text-primary border border-primary/25' : 'bg-secondary/10 text-secondary-dark border border-secondary/30 dark:text-secondary-light'}`}>
+                  {regFeedback.type === 'error' ? <FiAlertCircle /> : <FiCheckCircle />}
+                  <span>{regFeedback.text}</span>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                <select required value={regExamId} onChange={(e) => setRegExamId(e.target.value)} className="text-xs px-2.5 py-1.5 rounded-lg border border-border bg-surface text-fg">
+                  <option value="">{t("Select Examination")} *</option>
+                  {(meta.exams || []).map((ex: any) => (
+                    <option key={ex.id} value={ex.id}>{ex.name} ({ex.term})</option>
+                  ))}
+                </select>
+
+                {regMode === 'single' && (
+                  <select required value={regStudentId} onChange={(e) => setRegStudentId(e.target.value)} className="text-xs px-2.5 py-1.5 rounded-lg border border-border bg-surface text-fg">
+                    <option value="">{t("Select Student")} *</option>
+                    {studentsList.map((st: any) => (
+                      <option key={st.id} value={st.id}>{st.name || st.student_name || `Student #${st.id}`} ({st.roll_no || st.registration_no || st.id})</option>
+                    ))}
+                  </select>
+                )}
+
+                <select value={regStatus} onChange={(e: any) => setRegStatus(e.target.value)} className="text-xs px-2.5 py-1.5 rounded-lg border border-border bg-surface text-fg">
+                  <option value="approved">{t("Approved")}</option>
+                  <option value="admit_issued">{t("Issue Admit Immediately")}</option>
+                  <option value="pending">{t("Pending Review")}</option>
+                </select>
+
+                <label className="inline-flex items-center gap-1.5 text-xs px-2 cursor-pointer">
+                  <input type="checkbox" checked={regNotify} onChange={(e) => setRegNotify(e.target.checked)} className="rounded accent-primary" />
+                  <span>{t("Notify Student via SMS/Email")}</span>
+                </label>
+              </div>
+
+              {activeExamSubjects.length > 0 && (
+                <div>
+                  <p className="text-[10px] font-semibold uppercase text-fg-subtle mb-1">{t("Subjects to Register")} ({regSubjectIds.length})</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {activeExamSubjects.map((s: any) => {
+                      const idNum = Number(s.academic_subject_id);
+                      const checked = regSubjectIds.includes(idNum);
+                      return (
+                        <button
+                          key={s.id}
+                          type="button"
+                          onClick={() => setRegSubjectIds((prev) => checked ? prev.filter((x) => x !== idNum) : [...prev, idNum])}
+                          className={`px-2 py-0.5 rounded text-[11px] border cursor-pointer ${checked ? 'bg-primary text-light border-primary' : 'bg-surface border-border'}`}
+                        >
+                          {s.subject_name} ({s.subject_code})
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              <div className="flex justify-end">
+                <button type="submit" disabled={regSubmitting} className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-dark text-light cursor-pointer disabled:opacity-50">
+                  {regSubmitting ? 'Processing...' : regMode === 'bulk_eligible' ? 'Auto-Register All Eligible & Bill' : 'Register Student & Bill'}
+                </button>
+              </div>
+            </form>
+          );
+        })()}
 
         <div className="overflow-x-auto border border-border rounded-lg">
           <table className="w-full text-left text-xs text-fg-muted divide-y divide-border">

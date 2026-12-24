@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/websiteResolver';
+import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
+import { getResolvedPrimaryCol } from 'src/lib/modules/academicNavbarHelper';
 import { fetchWithCache } from 'src/lib/redis/redisClient';
 
 export async function GET(request: any, context: any) {
@@ -8,6 +10,10 @@ export async function GET(request: any, context: any) {
     const website = await resolveWebsiteFromRequest(request, context);
     if (!website) {
       return NextResponse.json({ success: false, error: 'Educational institution portal not found.' }, { status: 404 });
+    }
+    const academicConfig = await getWebsiteAcademicConfig(website);
+    if (getResolvedPrimaryCol(academicConfig) !== 'class') {
+      return NextResponse.json({ success: false, error: 'Classes are not the primary academic level for this institution.' }, { status: 404 });
     }
     const params = await context.params;
     const rawSlug = params?.slug ? decodeURIComponent(String(params.slug)).trim() : '';
@@ -50,7 +56,7 @@ export async function GET(request: any, context: any) {
         if (classRes.rows.length === 0) return null;
         const classData = classRes.rows[0];
 
-        const [sectionsRes, subjectsRes, teachersRes, headRes] = await Promise.all([
+        const [sectionsRes, subjectsRes, teachersRes, headRes, expensesRes] = await Promise.all([
           queryDb(`SELECT id, name, capacity, room_number FROM website_sections WHERE website_id = $1 ORDER BY name ASC`, [website.id]),
           queryDb(
             `SELECT was.id AS assignment_id, s.id AS subject_id, s.name AS subject_name, s.code AS subject_code, s.description AS subject_description
@@ -84,6 +90,13 @@ export async function GET(request: any, context: any) {
              LIMIT 1`,
             [website.id, classData.id]
           ),
+          queryDb(
+            `SELECT id, title, expense_type, frequency, amount, currency, description, is_featured, display_order
+             FROM website_academic_expenses
+             WHERE website_id = $1 AND status = 'active' AND (class_id = $2 OR class_id IS NULL)
+             ORDER BY is_featured DESC, display_order ASC, id ASC`,
+            [website.id, classData.id]
+          ).catch(() => ({ rows: [] })),
         ]);
 
         return {
@@ -92,6 +105,7 @@ export async function GET(request: any, context: any) {
           sections: sectionsRes.rows || [],
           subjects: subjectsRes.rows || [],
           teachers: teachersRes.rows || [],
+          academic_expenses: expensesRes.rows || [],
         };
       },
       120

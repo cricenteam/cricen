@@ -110,7 +110,7 @@ export async function GET(request: any, context: any) {
              COALESCE(i.name, i.data->>'name', 'Student') AS name,
              COALESCE(i.email, i.data->>'email') AS raw_email,
              COALESCE(i.number, i.phone, i.data->>'phone', i.data->>'number') AS raw_phone,
-             c.name AS class_name, c.id AS class_id
+             c.name AS class_name, s.class_id, s.department_id, s.session_id, s.semester_id, s.section_id
       FROM website_students s
       LEFT JOIN website_student_info i ON i.student_id = s.id
       LEFT JOIN website_classes c ON c.id = s.class_id
@@ -128,7 +128,7 @@ export async function GET(request: any, context: any) {
         )
       LIMIT 1
     `, [website.id, identifier]);
-        let student = null;
+        let student: any = null;
         if (studentRes.rows.length > 0) {
             const row = studentRes.rows[0];
             student = {
@@ -138,6 +138,11 @@ export async function GET(request: any, context: any) {
                 roll_no: row.roll_no,
                 registration_no: row.registration_no,
                 class_name: row.class_name,
+                department_id: row.department_id || null,
+                class_id: row.class_id || null,
+                session_id: row.session_id || null,
+                semester_id: row.semester_id || null,
+                section_id: row.section_id || null,
                 masked_email: maskEmail(row.raw_email),
                 masked_phone: maskPhone(row.raw_phone)
             };
@@ -182,6 +187,29 @@ export async function GET(request: any, context: any) {
             }, { status: 404 });
         }
         const dues: any = { education: [], exam: [], admission: [], hostels: [] };
+        const studentScopeGateways = student
+            ? await Promise.all([
+                fetchAssignedGatewaysForPurpose(website.id, 'education_fees', {
+                    departmentId: student.department_id,
+                    classId: student.class_id,
+                    sessionId: student.session_id,
+                    semesterId: student.semester_id,
+                    sectionId: student.section_id,
+                }),
+                fetchAssignedGatewaysForPurpose(website.id, 'exam_fees', {
+                    departmentId: student.department_id,
+                    classId: student.class_id,
+                    sessionId: student.session_id,
+                    semesterId: student.semester_id,
+                    sectionId: student.section_id,
+                }),
+                fetchAssignedGatewaysForPurpose(website.id, 'hostel_fees', {
+                    departmentId: student.department_id,
+                    classId: student.class_id,
+                }),
+            ])
+            : [eduGateways, examGateways, hostelGateways];
+        const [scopedEduGw, scopedExamGw, scopedHostelGw] = studentScopeGateways;
         if (student && (type === 'all' || type === 'education')) {
             const eduRes = await queryDb(`
         SELECT id, invoice_no, title, month_name, amount, fine_amount, paid_amount,
@@ -200,7 +228,7 @@ export async function GET(request: any, context: any) {
                 fine_amount: parseFloat(r.fine_amount || 0),
                 paid_amount: parseFloat(r.paid_amount || 0),
                 net_due: parseFloat(r.net_due),
-                assigned_gateways: eduGateways
+                assigned_gateways: scopedEduGw
             }));
         }
         if (student && (type === 'all' || type === 'exam')) {
@@ -220,7 +248,7 @@ export async function GET(request: any, context: any) {
                 category_label: 'Examination Fee',
                 amount: parseFloat(r.amount),
                 net_due: parseFloat(r.net_due),
-                assigned_gateways: examGateways
+                assigned_gateways: scopedExamGw
             }));
         }
         if (applicant && (type === 'all' || type === 'admission')) {
@@ -267,7 +295,7 @@ export async function GET(request: any, context: any) {
                 fine_amount: parseFloat(r.fine_amount || 0),
                 paid_amount: parseFloat(r.paid_amount || 0),
                 net_due: parseFloat(r.net_due),
-                assigned_gateways: hostelGateways
+                assigned_gateways: scopedHostelGw
             }));
         }
         const allItems = [...dues.education, ...dues.exam, ...dues.admission, ...dues.hostels];

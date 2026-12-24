@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import pool from "@/lib/database/db";
 import { verifyAdminPaymentAccess, ensureDefaultCashCounterAccount } from "@/lib/database/paymentGateways";
+import { listWebsiteFunds } from "@/lib/database/funds";
+import { getWebsiteAcademicConfig } from "@/lib/modules/academicConfig";
 import { encryptCredentials, decryptCredentials, maskCredentials, mergeCredentials } from "@/lib/tenant-gateways/crypto";
 import { testGatewayAccount } from "@/lib/tenant-gateways/dispatcher";
 import { invalidateWebsiteCache } from "@/lib/middleware/creator";
@@ -51,6 +53,12 @@ async function upsertAccountPurposeRoute(
     gatewayAccountId,
     fallbackGatewayAccountId = null,
     hostelId = null,
+    departmentId = null,
+    classId = null,
+    sessionId = null,
+    semesterId = null,
+    sectionId = null,
+    fundId = null,
     title = null,
     description = null,
     isActive = true,
@@ -64,6 +72,12 @@ async function upsertAccountPurposeRoute(
     gatewayAccountId: number;
     fallbackGatewayAccountId?: number | null;
     hostelId?: number | null;
+    departmentId?: number | null;
+    classId?: number | null;
+    sessionId?: number | null;
+    semesterId?: number | null;
+    sectionId?: number | null;
+    fundId?: number | null;
     title?: string | null;
     description?: string | null;
     isActive?: boolean;
@@ -78,21 +92,39 @@ async function upsertAccountPurposeRoute(
     await client.query(
       `UPDATE website_payment_purpose_assignments
        SET is_primary = FALSE, updated_at = NOW()
-       WHERE website_id = $1 AND purpose = $2 AND COALESCE(hostel_id, 0) = COALESCE($3::bigint, 0)`,
-      [websiteId, cleanPurpose, hostelId]
+       WHERE website_id = $1 AND purpose = $2
+         AND COALESCE(hostel_id, 0) = COALESCE($3::bigint, 0)
+         AND COALESCE(department_id, 0) = COALESCE($4::bigint, 0)
+         AND COALESCE(class_id, 0) = COALESCE($5::bigint, 0)
+         AND COALESCE(session_id, 0) = COALESCE($6::bigint, 0)
+         AND COALESCE(semester_id, 0) = COALESCE($7::bigint, 0)
+         AND COALESCE(section_id, 0) = COALESCE($8::bigint, 0)`,
+      [websiteId, cleanPurpose, hostelId, departmentId, classId, sessionId, semesterId, sectionId]
     );
   }
 
   return await client.query(
     `INSERT INTO website_payment_purpose_assignments (
-       website_id, purpose, hostel_id, title, description,
+       website_id, purpose, hostel_id,
+       department_id, class_id, session_id, semester_id, section_id, fund_id,
+       title, description,
        gateway_account_id, fallback_gateway_account_id,
        is_active, is_primary, priority, allow_student_portal, allow_public_checkout
-     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
-     ON CONFLICT (website_id, purpose, COALESCE(hostel_id, 0), gateway_account_id)
+     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
+     ON CONFLICT (
+       website_id, purpose,
+       COALESCE(hostel_id, 0),
+       COALESCE(department_id, 0),
+       COALESCE(class_id, 0),
+       COALESCE(session_id, 0),
+       COALESCE(semester_id, 0),
+       COALESCE(section_id, 0),
+       gateway_account_id
+     )
      DO UPDATE SET
        title = EXCLUDED.title,
        description = COALESCE(EXCLUDED.description, website_payment_purpose_assignments.description),
+       fund_id = COALESCE(EXCLUDED.fund_id, website_payment_purpose_assignments.fund_id),
        fallback_gateway_account_id = EXCLUDED.fallback_gateway_account_id,
        is_active = EXCLUDED.is_active,
        is_primary = EXCLUDED.is_primary,
@@ -105,6 +137,12 @@ async function upsertAccountPurposeRoute(
       websiteId,
       cleanPurpose,
       hostelId,
+      departmentId,
+      classId,
+      sessionId,
+      semesterId,
+      sectionId,
+      fundId,
       title || `${String(purpose).replace(/_/g, " ").toUpperCase()} Route`,
       description,
       gatewayAccountId,
@@ -156,7 +194,7 @@ export async function GET(request: any, context: any) {
 
     await ensureDefaultCashCounterAccount(website.id, client, website.currency || "BDT");
 
-    const [gatewaysRes, accountsRes, purposesRes, currenciesRes, hostelsRes] = await Promise.all([
+    const [gatewaysRes, accountsRes, purposesRes, currenciesRes, hostelsRes, deptsRes, classesRes, sessionsRes, semestersRes, sectionsRes, fundsList, academicConfig] = await Promise.all([
       client.query(
         `SELECT code, name, category, description, supported_currencies, credential_schema, logo_icon, website_url
          FROM website_payment_gateways
@@ -173,13 +211,29 @@ export async function GET(request: any, context: any) {
         [website.id]
       ),
       client.query(
-        `SELECT pa.id, pa.purpose, pa.hostel_id, pa.title, pa.description, pa.gateway_account_id,
+        `SELECT pa.id, pa.purpose, pa.hostel_id,
+                pa.department_id, pa.class_id, pa.session_id, pa.semester_id, pa.section_id, pa.fund_id,
+                pa.title, pa.description, pa.gateway_account_id,
                 pa.fallback_gateway_account_id, pa.is_active, pa.is_primary, pa.priority,
                 pa.allow_student_portal, pa.allow_public_checkout,
+                h.name AS hostel_name,
+                d.name AS department_name,
+                c.name AS class_name,
+                ses.name AS session_name,
+                sem.name AS semester_name,
+                sec.name AS section_name,
+                wf.name AS fund_name,
                 ga.account_name AS primary_account_name, ga.gateway_code AS primary_gateway_code,
                 ga.environment AS primary_environment, ga.currency AS primary_currency,
                 fga.account_name AS fallback_account_name, fga.gateway_code AS fallback_gateway_code
          FROM website_payment_purpose_assignments pa
+         LEFT JOIN website_hostels h ON h.id = pa.hostel_id
+         LEFT JOIN website_departments d ON d.id = pa.department_id
+         LEFT JOIN website_classes c ON c.id = pa.class_id
+         LEFT JOIN website_sessions ses ON ses.id = pa.session_id
+         LEFT JOIN website_semesters sem ON sem.id = pa.semester_id
+         LEFT JOIN website_sections sec ON sec.id = pa.section_id
+         LEFT JOIN website_funds wf ON wf.id = pa.fund_id
          LEFT JOIN website_payment_gateway_accounts ga ON ga.id = pa.gateway_account_id
          LEFT JOIN website_payment_gateway_accounts fga ON fga.id = pa.fallback_gateway_account_id
          WHERE pa.website_id = $1
@@ -196,6 +250,13 @@ export async function GET(request: any, context: any) {
       client
         .query(`SELECT id, name, code, gender AS type, capacity, monthly_fee FROM website_hostels WHERE website_id = $1 ORDER BY name ASC`, [website.id])
         .catch(() => ({ rows: [] })),
+      client.query(`SELECT id, name FROM website_departments WHERE website_id = $1 ORDER BY name ASC`, [website.id]).catch(() => ({ rows: [] })),
+      client.query(`SELECT id, name FROM website_classes WHERE website_id = $1 ORDER BY name ASC`, [website.id]).catch(() => ({ rows: [] })),
+      client.query(`SELECT id, name FROM website_sessions WHERE website_id = $1 ORDER BY id DESC`, [website.id]).catch(() => ({ rows: [] })),
+      client.query(`SELECT id, name FROM website_semesters WHERE website_id = $1 ORDER BY id DESC`, [website.id]).catch(() => ({ rows: [] })),
+      client.query(`SELECT id, name FROM website_sections WHERE website_id = $1 ORDER BY name ASC`, [website.id]).catch(() => ({ rows: [] })),
+      listWebsiteFunds(website.id, true).catch(() => []),
+      getWebsiteAcademicConfig(website),
     ]);
 
     const gatewayMap = new Map();
@@ -239,6 +300,13 @@ export async function GET(request: any, context: any) {
       feePurposes: FEE_PURPOSES,
       fee_purposes: FEE_PURPOSES,
       hostels: hostelsRes.rows,
+      departments: deptsRes.rows,
+      classes: classesRes.rows,
+      sessions: sessionsRes.rows,
+      semesters: semestersRes.rows,
+      sections: sectionsRes.rows,
+      funds: fundsList,
+      academic_config: academicConfig,
       metrics: {
         totalAccounts,
         activeAccounts,
@@ -545,6 +613,12 @@ export async function POST(request: any, context: any) {
         gatewayAccountId,
         fallbackGatewayAccountId = null,
         hostelId = null,
+        departmentId = null,
+        classId = null,
+        sessionId = null,
+        semesterId = null,
+        sectionId = null,
+        fundId = null,
         title = null,
         description = null,
         isPrimary = false,
@@ -589,6 +663,12 @@ export async function POST(request: any, context: any) {
         gatewayAccountId: Number(gatewayAccountId),
         fallbackGatewayAccountId: fallbackGatewayAccountId ? Number(fallbackGatewayAccountId) : null,
         hostelId: hostelId ? Number(hostelId) : null,
+        departmentId: departmentId ? Number(departmentId) : null,
+        classId: classId ? Number(classId) : null,
+        sessionId: sessionId ? Number(sessionId) : null,
+        semesterId: semesterId ? Number(semesterId) : null,
+        sectionId: sectionId ? Number(sectionId) : null,
+        fundId: fundId ? Number(fundId) : null,
         title,
         description,
         isActive: true,
@@ -628,7 +708,8 @@ export async function POST(request: any, context: any) {
       if (!assignmentId) throw new Error("assignmentId is required.");
 
       const targetRes = await client.query(
-        `SELECT id, purpose, hostel_id FROM website_payment_purpose_assignments WHERE id = $1 AND website_id = $2 LIMIT 1`,
+        `SELECT id, purpose, hostel_id, department_id, class_id, session_id, semester_id, section_id
+         FROM website_payment_purpose_assignments WHERE id = $1 AND website_id = $2 LIMIT 1`,
         [Number(assignmentId), website.id]
       );
       if (targetRes.rows.length === 0) throw new Error("Assignment not found.");
@@ -637,8 +718,23 @@ export async function POST(request: any, context: any) {
       await client.query(
         `UPDATE website_payment_purpose_assignments
          SET is_primary = FALSE, updated_at = NOW()
-         WHERE website_id = $1 AND purpose = $2 AND COALESCE(hostel_id, 0) = COALESCE($3::bigint, 0)`,
-        [website.id, target.purpose, target.hostel_id]
+         WHERE website_id = $1 AND purpose = $2
+           AND COALESCE(hostel_id, 0) = COALESCE($3::bigint, 0)
+           AND COALESCE(department_id, 0) = COALESCE($4::bigint, 0)
+           AND COALESCE(class_id, 0) = COALESCE($5::bigint, 0)
+           AND COALESCE(session_id, 0) = COALESCE($6::bigint, 0)
+           AND COALESCE(semester_id, 0) = COALESCE($7::bigint, 0)
+           AND COALESCE(section_id, 0) = COALESCE($8::bigint, 0)`,
+        [
+          website.id,
+          target.purpose,
+          target.hostel_id,
+          target.department_id,
+          target.class_id,
+          target.session_id,
+          target.semester_id,
+          target.section_id,
+        ]
       );
       await client.query(
         `UPDATE website_payment_purpose_assignments
@@ -655,6 +751,12 @@ export async function POST(request: any, context: any) {
       const { assignments = [] } = body;
       for (const item of assignments) {
         const hostelId = item.hostelId || item.hostel_id ? Number(item.hostelId || item.hostel_id) : null;
+        const departmentId = item.departmentId || item.department_id ? Number(item.departmentId || item.department_id) : null;
+        const classId = item.classId || item.class_id ? Number(item.classId || item.class_id) : null;
+        const sessionId = item.sessionId || item.session_id ? Number(item.sessionId || item.session_id) : null;
+        const semesterId = item.semesterId || item.semester_id ? Number(item.semesterId || item.semester_id) : null;
+        const sectionId = item.sectionId || item.section_id ? Number(item.sectionId || item.section_id) : null;
+        const fundId = item.fundId || item.fund_id ? Number(item.fundId || item.fund_id) : null;
         const accountIds: number[] = Array.isArray(item.gatewayAccountIds)
           ? item.gatewayAccountIds.map(Number).filter(Boolean)
           : item.gatewayAccountId || item.gateway_account_id
@@ -669,8 +771,14 @@ export async function POST(request: any, context: any) {
         if (accountIds.length === 0) {
           await client.query(
             `DELETE FROM website_payment_purpose_assignments
-             WHERE website_id = $1 AND purpose = $2 AND COALESCE(hostel_id, 0) = COALESCE($3::bigint, 0)`,
-            [website.id, item.purpose, hostelId]
+             WHERE website_id = $1 AND purpose = $2
+               AND COALESCE(hostel_id, 0) = COALESCE($3::bigint, 0)
+               AND COALESCE(department_id, 0) = COALESCE($4::bigint, 0)
+               AND COALESCE(class_id, 0) = COALESCE($5::bigint, 0)
+               AND COALESCE(session_id, 0) = COALESCE($6::bigint, 0)
+               AND COALESCE(semester_id, 0) = COALESCE($7::bigint, 0)
+               AND COALESCE(section_id, 0) = COALESCE($8::bigint, 0)`,
+            [website.id, item.purpose, hostelId, departmentId, classId, sessionId, semesterId, sectionId]
           );
           continue;
         }
@@ -678,8 +786,14 @@ export async function POST(request: any, context: any) {
         if (Array.isArray(item.gatewayAccountIds)) {
           await client.query(
             `DELETE FROM website_payment_purpose_assignments
-             WHERE website_id = $1 AND purpose = $2 AND COALESCE(hostel_id, 0) = COALESCE($3::bigint, 0)`,
-            [website.id, item.purpose, hostelId]
+             WHERE website_id = $1 AND purpose = $2
+               AND COALESCE(hostel_id, 0) = COALESCE($3::bigint, 0)
+               AND COALESCE(department_id, 0) = COALESCE($4::bigint, 0)
+               AND COALESCE(class_id, 0) = COALESCE($5::bigint, 0)
+               AND COALESCE(session_id, 0) = COALESCE($6::bigint, 0)
+               AND COALESCE(semester_id, 0) = COALESCE($7::bigint, 0)
+               AND COALESCE(section_id, 0) = COALESCE($8::bigint, 0)`,
+            [website.id, item.purpose, hostelId, departmentId, classId, sessionId, semesterId, sectionId]
           );
         }
 
@@ -688,6 +802,12 @@ export async function POST(request: any, context: any) {
             websiteId: website.id,
             purpose: String(item.purpose),
             hostelId,
+            departmentId,
+            classId,
+            sessionId,
+            semesterId,
+            sectionId,
+            fundId,
             title: item.title || `${item.purpose} Route`,
             description: item.description || null,
             gatewayAccountId: accountIds[idx],

@@ -424,8 +424,9 @@ export default function StudentExamsPage() {
                   const baseFee = parseFloat(exam.base_fee_amount || 0);
                   const perSubFee = parseFloat(exam.per_subject_fee_amount || 0);
                   const feeAmount = parseFloat(exam.exam_fee_amount || 0);
-                  const isRetakeOrIrregular = Boolean(exam.allow_irregular) || ['improvement', 'retake'].includes(exam.exam_type || '');
-                  const hasSubjectsToChoose = isRetakeOrIrregular && Array.isArray(exam.exam_subjects) && exam.exam_subjects.length > 0;
+                  const isRetakeOrIrregular = Boolean(exam.allow_irregular) || ['improvement', 'retake', 'supplementary'].includes(exam.exam_type || '');
+                  const hasSubjectsToChoose = exam.registration_mode !== 'auto' && Array.isArray(exam.exam_subjects) && exam.exam_subjects.length > 0;
+                  const canSelfRegister = exam.registration_mode !== 'auto';
                   return (
                     <tr key={exam.id} className="hover:bg-surface-hover">
                       <td className="py-2.5 px-3 font-medium text-fg">
@@ -470,14 +471,20 @@ export default function StudentExamsPage() {
                       <td className="py-2.5 px-3 text-right">
                         <div className="flex items-center justify-end gap-2">
                           {!isRegistered ? (
-                            <button
-                              type="button"
-                              disabled={applyingExamId === exam.id}
-                              onClick={() => hasSubjectsToChoose ? openRetakeSelector(exam) : handleApply(exam.id)}
-                              className="px-3 py-1 rounded-md bg-secondary hover:bg-secondary-dark text-light text-xs font-medium cursor-pointer shadow-xs transition disabled:opacity-50"
-                            >
-                              {applyingExamId === exam.id ? 'Registering...' : hasSubjectsToChoose ? 'Select Subjects' : 'Register'}
-                            </button>
+                            canSelfRegister ? (
+                              <button
+                                type="button"
+                                disabled={applyingExamId === exam.id}
+                                onClick={() => hasSubjectsToChoose ? openRetakeSelector(exam) : handleApply(exam.id)}
+                                className="px-3 py-1 rounded-md bg-secondary hover:bg-secondary-dark text-light text-xs font-medium cursor-pointer shadow-xs transition disabled:opacity-50"
+                              >
+                                {applyingExamId === exam.id ? 'Registering...' : hasSubjectsToChoose ? 'Select Subjects & Register' : 'Register'}
+                              </button>
+                            ) : (
+                              <span className="text-[10px] font-medium text-fg-subtle">
+                                {__t("Admin / Head Auto-Assigned")}
+                              </span>
+                            )
                           ) : !isFeePaid && feeAmount > 0 ? (
                             <Link
                               href={tenantUrl('/student/fees')}
@@ -579,6 +586,7 @@ export default function StudentExamsPage() {
                   <th className="py-2 px-3">{__t("Subject")}</th>
                   <th className="py-2 px-3">{__t("Time")}</th>
                   <th className="py-2 px-3">{__t("Room / Hall")}</th>
+                  <th className="py-2 px-3">{__t("Invigilator")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -596,6 +604,7 @@ export default function StudentExamsPage() {
                       <span className="inline-flex items-center gap-1"><FiClock className="text-[10px] text-fg-subtle" /> {rt.start_time} – {rt.end_time}</span>
                     </td>
                     <td className="py-2 px-3 text-fg-muted">{rt.room_number || 'Exam Hall'}</td>
+                    <td className="py-2 px-3 text-fg-muted">{rt.invigilator_name || 'TBA'}</td>
                   </tr>
                 ))}
               </tbody>

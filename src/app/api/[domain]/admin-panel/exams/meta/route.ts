@@ -119,6 +119,7 @@ export async function GET(request: Request, context: any) {
                 ),
                 queryDb(
                     `SELECT e.id, e.name, e.term, e.exam_category, e.exam_type, e.allow_irregular, e.department_id, e.session_id, e.semester_id, e.class_id, e.section_id,
+                            e.base_fee, e.per_subject_fee, e.registration_mode,
                             e.start_date, e.end_date, e.status, e.is_published,
                             d.name AS department_name, ses.name AS session_name, sem.name AS semester_name, c.name AS class_name, sec.name AS section_name
                      FROM website_exams e

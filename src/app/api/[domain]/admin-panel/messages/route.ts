@@ -1,23 +1,16 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/creator';
-import { getAdminSession } from 'src/lib/middleware/admin';
+import { verifyAdminModuleAccess } from 'src/lib/middleware/admin';
 import { sendWebsiteMetaMessage, getWebsiteMetaConfig } from 'src/lib/meta/graph';
 import { emitWebsiteMetaMessage, emitWebsiteMetaConversationUpdated } from 'src/lib/realtime/socketServer';
-async function verifyAdminAccess(request: any, context: any) {
-    const website = await resolveWebsiteFromRequest(request, context);
-    if (!website) {
-        return { error: 'Educational institution portal not found.', status: 404 };
-    }
-    const adminSession = await getAdminSession(request);
-    if (!adminSession) {
-        return { error: 'Unauthorized: Admin access required.', status: 401 };
-    }
-    const adminWebsiteId = adminSession?.website_id || adminSession?.websiteId || adminSession?.admin?.websiteId || adminSession?.admin?.website_id;
-    if (adminSession && adminWebsiteId && String(adminWebsiteId) !== String(website.id)) {
-        return { error: 'Forbidden: Cross-tenant access denied.', status: 403 };
-    }
-    return { website, adminSession };
+async function verifyAdminAccess(request: any, context: any, action: 'view' | 'create' | 'edit' | 'delete' = 'view') {
+    return verifyAdminModuleAccess(
+        request,
+        context,
+        ['communications', 'facebook-messages', 'instagram-messages', 'whatsapp-messages', 'contacts'],
+        action
+    );
 }
 export async function GET(request: any, context: any) {
     try {
@@ -168,7 +161,7 @@ export async function POST(request: any, context: any) {
 }
 export async function PUT(request: any, context: any) {
     try {
-        const auth = await verifyAdminAccess(request, context);
+        const auth = await verifyAdminAccess(request, context, 'edit');
         if (auth.error)
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         const body = await request.json().catch(() => ({}));
@@ -207,7 +200,7 @@ export async function PUT(request: any, context: any) {
 }
 export async function DELETE(request: any, context: any) {
     try {
-        const auth = await verifyAdminAccess(request, context);
+        const auth = await verifyAdminAccess(request, context, 'delete');
         if (auth.error)
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
         const { searchParams } = new URL(request.url);

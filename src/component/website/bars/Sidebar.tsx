@@ -8,7 +8,7 @@ import LanguageSwitcher from 'src/component/common/LanguageSwitcher';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import { useTenantTheme } from 'src/component/themes/TenantThemeContext';
 import { ThemedSidebarRenderer } from 'src/component/themes/ThemeRenderer';
-import { resolvePrimaryNavbarPoint } from 'src/lib/modules/academicNavbarHelper';
+import { resolvePrimaryNavbarPoint, isHomeAcademicPathAllowed } from 'src/lib/modules/academicNavbarHelper';
 import { SCHOOL_NAME } from 'src/lib/database/secret';
 const linkGroups = [
     {
@@ -22,7 +22,6 @@ const linkGroups = [
             { label: 'Governing Board', path: '/about/board' },
             { label: 'Campus Grounds', path: '/about/campus' },
             { label: 'Departments', path: '/departments' },
-            { label: 'Classes', path: '/classes' },
             { label: 'Courses', path: '/courses' },
             { label: 'Clubs', path: '/clubs' },
             { label: 'Faculty', path: '/teachers' },
@@ -75,8 +74,10 @@ const linkGroups = [
 ];
 const Sidebar = () => {
     const { t } = useTranslation('common');
-    const { sidebar, setSidebar, website, websiteSettings, departments, classes, sessions, sections, academicConfig, tenantUrl, primaryColor, } = useContext<any>(TenantWebsiteContext);
+    const { sidebar, setSidebar, website, websiteSettings, departments, classes, sessions, sections, semesters, academicConfig, tenantUrl, primaryColor, } = useContext<any>(TenantWebsiteContext);
+    const resolvedAcademicCfg = academicConfig || website?.academic_config || website?.academicConfig;
     const checkAllowed = (path: string) => {
+        if (!isHomeAcademicPathAllowed(path, resolvedAcademicCfg)) return false;
         if (!website) return true;
         if (path === '/courses' || path.startsWith('/courses/')) return website.is_course_allowed !== false;
         if (path === '/auth/student') return website.is_available_student_panel !== false;
@@ -88,11 +89,12 @@ const Sidebar = () => {
         return true;
     };
     const primaryNav = resolvePrimaryNavbarPoint({
-        academicConfig: academicConfig || website?.academic_config || website?.academicConfig,
+        academicConfig: resolvedAcademicCfg,
         departments,
         classes,
         sessions,
         sections,
+        semesters,
     });
     const resolvedLinkGroups = linkGroups.map((group) => ({
         ...group,

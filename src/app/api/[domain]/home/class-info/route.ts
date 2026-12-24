@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/websiteResolver';
+import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
+import { getResolvedPrimaryCol } from 'src/lib/modules/academicNavbarHelper';
 import { fetchWithCache } from 'src/lib/redis/redisClient';
 import { buildHomeListResponse, parseHomeFilters } from 'src/lib/themes/homeApiUtils';
 
@@ -27,6 +29,18 @@ export async function GET(request: any, context: any) {
       return NextResponse.json({ success: false, error: parsed.error }, { status: 400 });
     }
     const f = parsed.data;
+
+    const academicConfig = await getWebsiteAcademicConfig(website);
+    if (getResolvedPrimaryCol(academicConfig) !== 'class') {
+      return NextResponse.json({
+        success: true,
+        enabled: false,
+        data: [],
+        meta: { total: 0, limit: f.limit, offset: f.offset, hasMore: false },
+        class_info: [],
+        academic_expenses: [],
+      });
+    }
 
     const cached = await fetchWithCache(
       `website:${website.id}:class-info:${f.cacheKeySuffix}`,
@@ -80,14 +94,24 @@ export async function GET(request: any, context: any) {
            LIMIT $${listParams.length - 1} OFFSET $${listParams.length}`,
           listParams
         );
-        return { rows: rowsRes.rows || [], total };
+        const expRes = await queryDb(
+          `SELECT e.id, e.class_id, e.title, e.expense_type, e.frequency, e.amount, e.currency, e.description, e.is_featured, e.display_order
+           FROM website_academic_expenses e
+           WHERE e.website_id = $1 AND e.status = 'active' AND e.class_id IS NOT NULL
+           ORDER BY e.is_featured DESC, e.display_order ASC, e.id ASC
+           LIMIT 200`,
+          [website.id]
+        ).catch(() => ({ rows: [] }));
+        return { rows: rowsRes.rows || [], total, academic_expenses: expRes.rows || [] };
       },
       120
     );
 
     return NextResponse.json(
       buildHomeListResponse(cached.rows || [], Number(cached.total || 0), f, {
+        enabled: true,
         class_info: cached.rows || [],
+        academic_expenses: cached.academic_expenses || [],
       })
     );
   } catch (err) {
