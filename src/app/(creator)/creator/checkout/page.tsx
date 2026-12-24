@@ -13,6 +13,7 @@ import {
   normalizePaystationCurrency,
 } from 'src/lib/paystation/currencies';
 import { getAddonPackageRate } from 'src/lib/packages/packageSnapshot';
+import { formatPackageLimitCount, formatPackageStorage, isUnlimitedLimit } from 'src/lib/packages/formatPackage';
 import { creatorFetch } from 'src/app/(creator)/creator/api';
 
 function formatStorageLimit(mb: number) {
@@ -580,37 +581,71 @@ function CheckoutContent() {
                               </div>
                             </div>
 
-                            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-3 mt-3 border-t border-border text-[11px]">
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 mt-3 border-t border-border text-[11px]">
+                              <div>
+                                <span className="text-[10px] uppercase font-semibold text-fg-subtle block">{t('SMS Credits')}</span>
+                                <span className="font-mono font-medium text-fg tabular-nums">
+                                  {pkg.is_sms_allowed === false
+                                    ? t('Not Included')
+                                    : `${formatPackageLimitCount(pkg.sms_credits_per_month ?? pkg.monthly_sms_limit ?? 200, 'SMS')} / mo`}
+                                </span>
+                              </div>
+                              <div>
+                                <span className="text-[10px] uppercase font-semibold text-fg-subtle block">{t('Email Credits')}</span>
+                                <span className="font-mono font-medium text-fg tabular-nums">
+                                  {`${formatPackageLimitCount(pkg.email_credits_per_month ?? pkg.monthly_mail_limit ?? 1000, 'Emails')} / mo`}
+                                </span>
+                              </div>
                               <div>
                                 <span className="text-[10px] uppercase font-semibold text-fg-subtle block">{t('Students')}</span>
                                 <span className="font-mono font-medium text-fg tabular-nums">
-                                  {Number(pkg.max_students ?? 0).toLocaleString()} {t('Max')}
+                                  {formatPackageLimitCount(pkg.max_students)}
                                 </span>
                               </div>
                               <div>
                                 <span className="text-[10px] uppercase font-semibold text-fg-subtle block">{t('Teachers')}</span>
                                 <span className="font-mono font-medium text-fg tabular-nums">
-                                  {Number(pkg.max_teachers ?? 0).toLocaleString()} {t('Max')}
+                                  {formatPackageLimitCount(pkg.max_teachers)}
                                 </span>
                               </div>
                               <div>
-                                <span className="text-[10px] uppercase font-semibold text-fg-subtle block">{t('Admins')}</span>
+                                <span className="text-[10px] uppercase font-semibold text-fg-subtle block">{t('Admins / Staff')}</span>
                                 <span className="font-mono font-medium text-fg tabular-nums">
-                                  {Number(pkg.max_admins ?? pkg.max_admins ?? 0).toLocaleString()} {t('Max')}
-                                </span>
-                              </div>
-                              <div>
-                                <span className="text-[10px] uppercase font-semibold text-fg-subtle block">{t('Officers')}</span>
-                                <span className="font-mono font-medium text-fg tabular-nums">
-                                  {Number(pkg.max_officers ?? 10).toLocaleString()} {t('Max')}
+                                  {formatPackageLimitCount(pkg.max_admins)} / {formatPackageLimitCount(pkg.max_officers ?? 10)}
                                 </span>
                               </div>
                               <div>
                                 <span className="text-[10px] uppercase font-semibold text-fg-subtle block">{t('Storage')}</span>
                                 <span className="font-mono font-medium text-fg tabular-nums">
-                                  {formatStorageLimit(Number(pkg.max_storage_mb ?? 5120))}
+                                  {formatPackageStorage(pkg.max_storage_mb ?? 5120)}
                                 </span>
                               </div>
+                              <div>
+                                <span className="text-[10px] uppercase font-semibold text-fg-subtle block">{t('Courses')}</span>
+                                <span className="font-mono font-medium text-fg tabular-nums">
+                                  {pkg.is_course_allowed ? formatPackageLimitCount(pkg.max_courses ?? 0, 'Courses') : t('Disabled')}
+                                </span>
+                              </div>
+                              <div>
+                                <span className="text-[10px] uppercase font-semibold text-fg-subtle block">{t('Websites')}</span>
+                                <span className="font-mono font-medium text-fg tabular-nums">
+                                  {isUnlimitedLimit(pkg.max_websites ?? 1) ? t('Unlimited') : Number(pkg.max_websites ?? 1)}
+                                </span>
+                              </div>
+                            </div>
+                            <div className="flex flex-wrap gap-1.5 pt-2.5 text-[10px]">
+                              <span className="magic-pill">
+                                {pkg.is_available_custom_domain ? '✓ Custom Domain' : '✕ Custom Domain'}
+                              </span>
+                              <span className="magic-pill">
+                                {pkg.is_payment_gateway_allowed !== false ? '✓ Payment Gateways' : '✕ Payment Gateways'}
+                              </span>
+                              <span className="magic-pill">
+                                {pkg.is_course_allowed ? '✓ Course / LMS' : '✕ Course / LMS'}
+                              </span>
+                              <span className="magic-pill">
+                                {pkg.is_sms_allowed !== false ? '✓ SMS Alerts' : '✕ SMS Alerts'}
+                              </span>
                             </div>
                           </label>
                         );

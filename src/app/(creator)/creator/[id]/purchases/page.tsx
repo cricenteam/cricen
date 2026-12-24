@@ -11,6 +11,7 @@ import {
   getPackageMonthlyRate,
   normalizePaystationCurrency,
 } from 'src/lib/paystation/currencies';
+import Package from 'src/component/marketing/home/cards/Package';
 import { creatorFetch } from 'src/app/(creator)/creator/api';
 
 export default function CreatorPurchasesPage() {
@@ -593,7 +594,7 @@ export default function CreatorPurchasesPage() {
                   <label className="block text-[11px] font-medium text-fg-muted mb-1.5">
                     {t('Select New Package')}
                   </label>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 md:grid-cols-2 items-stretch gap-4">
                     {upgradeCandidates.map((pkg: any) => {
                       const isPicked =
                         Number(effectiveTargetPackage?.id) === Number(pkg.id);
@@ -602,30 +603,17 @@ export default function CreatorPurchasesPage() {
                         ? Number((pkgRate * 12).toFixed(2))
                         : pkgRate;
                       return (
-                        <button
+                        <Package
                           key={pkg.id}
-                          type="button"
-                          onClick={() => setSelectedPackageId(Number(pkg.id))}
-                          className={`p-3 rounded-lg border text-left cursor-pointer transition-colors ${
-                            isPicked
-                              ? 'border-primary bg-primary-soft text-fg font-semibold'
-                              : 'border-border bg-surface text-fg-muted hover:bg-surface-hover'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-semibold text-fg">
-                              {pkg.name}
-                            </span>
-                            <span className="font-mono text-xs text-fg tabular-nums">
-                              {renewalCurrencySymbol}
-                              {rate.toLocaleString()} {renewalCurrency}
-                            </span>
-                          </div>
-                          <span className="block text-[10px] text-fg-muted mt-0.5 truncate">
-                            {pkg.max_students} {t('students ·')} {pkg.max_teachers}{' '}
-                            {t('teachers ·')} {pkg.max_admins} {t('admin')}
-                          </span>
-                        </button>
+                          pkg={pkg}
+                          price={rate}
+                          billingCycle={isYearly ? 'YEARLY' : 'MONTHLY'}
+                          currency={renewalCurrency}
+                          mode="select"
+                          isSelected={isPicked}
+                          selectLabel={isPicked ? t('Selected Plan') : t('Select Plan')}
+                          onSelect={(chosen: any) => setSelectedPackageId(Number(chosen.id))}
+                        />
                       );
                     })}
                   </div>

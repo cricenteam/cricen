@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { fetchPackagesList } from 'src/lib/redis/redisClient';
+import { formatPackageRecord } from 'src/lib/packages/formatPackage';
 
 export async function GET() {
     try {
@@ -8,6 +9,7 @@ export async function GET() {
             const res = await queryDb(`
                 SELECT p.*,
                        (COALESCE(p.usd_per_month, 0) * 100)::int AS price_in_cents,
+                       1 AS max_websites,
                        COALESCE(
                          (
                            SELECT json_agg(
@@ -46,7 +48,7 @@ export async function GET() {
                 WHERE p.is_active = TRUE AND p.is_public = TRUE
                 ORDER BY p.sort_order ASC, p.bdt_per_month ASC, p.id ASC
             `);
-            return res.rows || [];
+            return (res.rows || []).map(formatPackageRecord).filter(Boolean);
         });
         return NextResponse.json({ success: true, packages });
     }

@@ -98,16 +98,20 @@ function buildRedisClientOptions(): { uri?: string; options: Record<string, any>
   const isRemoteHost = Boolean(
     host && host !== 'localhost' && host !== '127.0.0.1' && host !== '::1'
   );
+  const rawCa = (process.env.REDIS_CA_CERT || '').trim();
+  const caCert = rawCa ? rawCa.replace(/\\n/g, '\n') : '';
+
   const forceTls =
     isTlsUri ||
     process.env.REDIS_TLS === 'true' ||
+    Boolean(caCert) ||
     (Boolean(rawUri) && /aivencloud\.com/i.test(rawUri)) ||
     (isRemoteHost && port !== 6379);
 
   const tlsConfig = forceTls
-    ? {
-        rejectUnauthorized: false,
-      }
+    ? caCert
+      ? { ca: caCert, rejectUnauthorized: true }
+      : { rejectUnauthorized: false }
     : undefined;
 
   const baseOptions: Record<string, any> = {

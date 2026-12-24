@@ -157,7 +157,7 @@ export default function PackagesPage() {
         </div>
       )}
 
-      <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 items-stretch">
         {sortedPackages.map((pkg: any, idx: any) => {
           const isTrial = Boolean(pkg.is_trial) || Number(pkg.bdt_per_month ?? 0) === 0;
           const monthlyRate = isTrial ? 0 : getPackageMonthlyRate(pkg, currency);

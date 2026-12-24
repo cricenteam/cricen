@@ -16,13 +16,15 @@ export async function GET(request: any) {
                 `SELECT w.id AS wishlist_id,
                         w.package_id,
                         w.created_at AS wishlisted_at,
-                        p.name, p.slug, p.tagline, p.description,
-                        p.bdt_per_month, p.usd_per_month, p.eur_per_month,
-                        p.gbp_per_month, p.aud_per_month, p.cad_per_month,
-                        p.max_students, p.max_teachers, p.max_admins,
-                        COALESCE(p.max_officers, 10) AS max_officers,
-                        p.max_storage_mb, 1 AS max_websites,
-                        p.is_popular, p.is_trial, p.trial_days, p.is_active, p.features
+                        p.*,
+                        COALESCE(p.monthly_sms_limit, 200) AS sms_credits_per_month,
+                        COALESCE(p.monthly_mail_limit, 1000) AS email_credits_per_month,
+                        1 AS max_websites,
+                        COALESCE(
+                          (SELECT json_agg(json_build_object('id', pf.id, 'title', pf.title, 'slug', pf.slug) ORDER BY pf.display_order ASC, pf.id ASC)
+                           FROM package_features pf WHERE pf.package_id = p.id AND pf.is_active = TRUE),
+                          '[]'::json
+                        ) AS package_features
                  FROM wishlists w
                  JOIN packages p ON w.package_id = p.id
                  WHERE w.creator_id = $1

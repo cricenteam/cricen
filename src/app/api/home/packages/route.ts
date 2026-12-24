@@ -1,68 +1,7 @@
 import { NextResponse } from 'next/server';
 import { queryDb } from 'src/lib/database/db';
 import { fetchPackagesList, fetchPackageByIdOrSlug } from 'src/lib/redis/redisClient';
-
-function formatPackageRecord(p: any) {
-    let features: any[] = [];
-    if (Array.isArray(p.features)) {
-        features = p.features;
-    } else if (typeof p.features === 'string') {
-        try {
-            features = JSON.parse(p.features);
-        } catch {
-            features = [];
-        }
-    }
-    const bdtPerMonth = Number(p.bdt_per_month ?? 0);
-    const usdPerMonth = Number(p.usd_per_month ?? 0);
-    const eurPerMonth = Number(p.eur_per_month ?? 0);
-    const gbpPerMonth = Number(p.gbp_per_month ?? 0);
-    const audPerMonth = Number(p.aud_per_month ?? 0);
-    const cadPerMonth = Number(p.cad_per_month ?? 0);
-    const maxStorageMb = Number(p.max_storage_mb ?? 5120);
-    const maxStorage = p.max_storage || (maxStorageMb >= 1024
-        ? (maxStorageMb % 1024 === 0 ? `${maxStorageMb / 1024} GB` : `${(maxStorageMb / 1024).toFixed(1)} GB`)
-        : `${maxStorageMb} MB`);
-    return {
-        ...p,
-        id: Number(p.id),
-        name: p.name || '',
-        slug: p.slug || `package-${p.id}`,
-        short_description: p.short_description || '',
-        tagline: p.tagline || '',
-        description: p.description || '',
-        bdt_per_month: bdtPerMonth,
-        usd_per_month: usdPerMonth,
-        eur_per_month: eurPerMonth,
-        gbp_per_month: gbpPerMonth,
-        aud_per_month: audPerMonth,
-        cad_per_month: cadPerMonth,
-        discount_percentage: Number(p.discount_percentage || 0),
-        max_students: Number(p.max_students ?? 0),
-        max_teachers: Number(p.max_teachers ?? 0),
-        max_admins: Number(p.max_admins ?? 0),
-        max_officers: Number(p.max_officers ?? 10),
-        max_storage: maxStorage,
-        max_storage_mb: maxStorageMb,
-        is_available_student_panel: p.is_available_student_panel !== false,
-        is_available_teacher_panel: p.is_available_teacher_panel !== false,
-        is_available_admin_panel: p.is_available_admin_panel !== false,
-        is_available_officer_panel: p.is_available_officer_panel !== false,
-        is_available_applicant_panel: p.is_available_applicant_panel !== false,
-        is_available_learner_panel: p.is_available_learner_panel !== false,
-        is_available_custom_domain: Boolean(p.is_available_custom_domain),
-        is_payment_gateway_allowed: p.is_payment_gateway_allowed !== false,
-        is_popular: Boolean(p.is_popular),
-        is_public: p.is_public !== false,
-        is_active: Boolean(p.is_active),
-        grace_period: Number(p.grace_period ?? 0),
-        sort_order: Number(p.sort_order ?? 0),
-        features,
-        package_features: Array.isArray(p.package_features) ? p.package_features : [],
-        control_modules: Array.isArray(p.control_modules) ? p.control_modules : [],
-        control_module_ids: Array.isArray(p.control_module_ids) ? p.control_module_ids : [],
-    };
-}
+import { formatPackageRecord } from 'src/lib/packages/formatPackage';
 
 export async function GET(request: any) {
     try {

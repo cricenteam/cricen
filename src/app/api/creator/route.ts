@@ -231,14 +231,12 @@ export async function GET(request: any) {
          LEFT JOIN packages p ON COALESCE(pay.package_id, pu.package_id) = p.id
          WHERE pay.creator_id = $1
          ORDER BY pay.id DESC LIMIT 50`, [creatorId]).catch(() => ({ rows: [] })),
-            queryDb(`SELECT p.id, p.name, p.slug, p.short_description, p.tagline, p.description,
-                p.bdt_per_month, p.usd_per_month, p.eur_per_month, p.gbp_per_month, p.aud_per_month, p.cad_per_month,
+            queryDb(`SELECT p.*,
                 COALESCE(p.usd_per_month, 0) AS monthly_price,
                 (COALESCE(p.usd_per_month, 0) * 100)::bigint AS price_in_cents,
-                p.discount_percentage, p.max_students, p.max_teachers, p.max_admins, COALESCE(p.max_officers, 10) AS max_officers, p.max_storage_mb,
-                p.is_available_student_panel, p.is_available_teacher_panel, p.is_available_custom_domain,
                 1 AS max_websites,
-                p.features,
+                COALESCE(p.monthly_sms_limit, 200) AS sms_credits_per_month,
+                COALESCE(p.monthly_mail_limit, 1000) AS email_credits_per_month,
                 COALESCE(
                   (
                     SELECT json_agg(
@@ -254,8 +252,22 @@ export async function GET(request: any) {
                   ),
                   '[]'::json
                 ) AS package_features,
-                COALESCE(p.is_payment_gateway_allowed, TRUE) AS is_payment_gateway_allowed,
-                p.is_popular, p.is_trial, p.trial_days, p.is_active, p.grace_period, p.sort_order
+                COALESCE(
+                  (
+                    SELECT json_agg(
+                      json_build_object(
+                        'id', cm.id,
+                        'name', cm.name,
+                        'slug', cm.slug,
+                        'category', cm.category
+                      ) ORDER BY cm.category ASC, cm.display_order ASC, cm.id ASC
+                    )
+                    FROM package_control_modules pcm
+                    JOIN website_control_modules cm ON pcm.control_module_id = cm.id
+                    WHERE pcm.package_id = p.id
+                  ),
+                  '[]'::json
+                ) AS control_modules
          FROM packages p
          WHERE p.is_active = TRUE AND p.is_public = TRUE
          ORDER BY p.sort_order ASC, p.bdt_per_month ASC, p.id ASC`).catch(() => ({ rows: [] })),

@@ -11,6 +11,7 @@ import {
   getPackageMonthlyRate,
   normalizePaystationCurrency,
 } from 'src/lib/paystation/currencies';
+import Package from 'src/component/marketing/home/cards/Package';
 import { creatorFetch } from 'src/app/(creator)/creator/api';
 
 function SubscriptionContent() {
@@ -642,42 +643,32 @@ function SubscriptionContent() {
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 items-stretch gap-5 pt-2">
               {(packages || [])
                 .filter(
                   (p: any) =>
-                    Number(p.id) !== Number(upgradeSub.package_id) &&
                     !p.is_trial &&
                     Number(p.bdt_per_month ?? 0) > 0
                 )
                 .map((pkg: any) => {
+                  const isCurrent = Number(pkg.id) === Number(upgradeSub.package_id);
                   const isPicked = Number(upgradeTargetId) === Number(pkg.id);
                   const pkgRate = getPackageMonthlyRate(pkg, selectedCurrency);
                   const rate =
                     upgradeCycle === 'yearly' ? Number((pkgRate * 12).toFixed(2)) : pkgRate;
                   return (
-                    <button
+                    <Package
                       key={pkg.id}
-                      type="button"
-                      onClick={() => setUpgradeTargetId(Number(pkg.id))}
-                      className={`p-3 rounded-lg border text-left cursor-pointer transition-colors ${
-                        isPicked
-                          ? 'border-primary bg-primary-soft font-semibold text-fg'
-                          : 'border-border bg-surface text-fg-muted hover:bg-surface-hover'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-semibold text-fg">{pkg.name}</span>
-                        <span className="font-mono font-semibold text-fg tabular-nums">
-                          {getCurrencySymbol(selectedCurrency)}
-                          {rate.toLocaleString()} {selectedCurrency}
-                        </span>
-                      </div>
-                      <span className="block text-[10px] text-fg-muted mt-1">
-                        {pkg.max_students} {t('students ·')} {pkg.max_teachers}{' '}
-                        {t('teachers ·')} {pkg.max_admins} {t('admin')}
-                      </span>
-                    </button>
+                      pkg={pkg}
+                      price={rate}
+                      billingCycle={upgradeCycle === 'yearly' ? 'YEARLY' : 'MONTHLY'}
+                      currency={selectedCurrency}
+                      mode="select"
+                      isCurrentPlan={isCurrent}
+                      isSelected={isPicked}
+                      selectLabel={isPicked ? t('Selected for Upgrade') : t('Upgrade to Plan')}
+                      onSelect={(chosen: any) => setUpgradeTargetId(Number(chosen.id))}
+                    />
                   );
                 })}
             </div>
