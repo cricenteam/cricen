@@ -2,7 +2,7 @@ import React from 'react';
 import { SITE_NAME } from 'src/lib/database/secret';
 
 export const metadata: any = {
-  title: `Academic Management System | ${SITE_NAME}`,
+  title: 'Academic Management System',
   description: `Complete tenant academic architecture, modular hierarchy presets, schema tables, frontend portals, and REST API documentation for ${SITE_NAME}.`,
 };
 

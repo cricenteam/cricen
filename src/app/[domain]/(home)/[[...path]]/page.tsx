@@ -126,7 +126,24 @@ export async function generateMetadata({ params }: any) {
             : baseUrl
         : undefined;
 
-    let title = `${siteName} - Official Campus Portal`;
+    const formatSlugLabel = (rawSlug: string) =>
+        String(rawSlug || '')
+            .replace(/\.tpl$/i, '')
+            .replace(/^\/+|\/+$/g, '')
+            .split(/[-_/]+/)
+            .filter(Boolean)
+            .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+            .join(' ');
+
+    const escapedSiteName = siteName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const stripTrailingBrand = (rawTitle: string) =>
+        String(rawTitle || '')
+            .trim()
+            .replace(new RegExp(`\\s*[|\\-—–:]\\s*${escapedSiteName}$`, 'i'), '')
+            .trim();
+
+    let rawPageTitle = '';
+    let isHomeRoute = false;
     let description =
         website?.settings?.motto ||
         website?.description ||
@@ -134,35 +151,58 @@ export async function generateMetadata({ params }: any) {
 
     if (resolved.mode === 'modular') {
         const mf = resolved.modularMatch.file;
-        title = mf.meta_title || (mf.is_homepage ? title : `${mf.file_name.replace(/\.tpl$/i, '')} | ${siteName}`);
+        isHomeRoute = Boolean(mf.is_homepage);
+        rawPageTitle =
+            mf.meta_title ||
+            (mf.is_homepage ? 'Official Campus Portal' : formatSlugLabel(mf.file_name));
         if (mf.meta_description) description = mf.meta_description;
     } else if (resolved.mode === 'legacy-home' && resolved.homepage) {
-        title = resolved.homepage.meta_title || resolved.homepage.title || title;
+        isHomeRoute = true;
+        rawPageTitle = resolved.homepage.meta_title || resolved.homepage.title || 'Official Campus Portal';
         if (resolved.homepage.meta_description) description = resolved.homepage.meta_description;
     } else if (resolved.mode === 'legacy-page') {
         const lp = resolved.legacyMatch.page;
-        title = lp.meta_title || lp.title || siteName;
+        isHomeRoute = Boolean(lp.is_homepage);
+        rawPageTitle = lp.meta_title || lp.title || formatSlugLabel(pageSlug) || 'Campus Page';
         if (lp.meta_description) description = lp.meta_description;
     }
+
+    const cleanedTitle = stripTrailingBrand(rawPageTitle);
+    const alreadyContainsSiteName =
+        Boolean(cleanedTitle) && cleanedTitle.toLowerCase().includes(siteName.toLowerCase());
+
+    const metadataTitle =
+        !cleanedTitle || cleanedTitle.toLowerCase() === siteName.toLowerCase()
+            ? { absolute: `${siteName} - Official Campus Portal` }
+            : isHomeRoute && cleanedTitle === 'Official Campus Portal'
+                ? { absolute: `${siteName} - Official Campus Portal` }
+                : alreadyContainsSiteName
+                    ? { absolute: cleanedTitle }
+                    : cleanedTitle;
+
+    const ogTitle =
+        typeof metadataTitle === 'string'
+            ? `${metadataTitle} | ${siteName}`
+            : metadataTitle.absolute;
 
     const rawImg = activeTheme?.cover_image || website?.logo || '';
     const ogImage = rawImg ? sanitizeSafeUrl(rawImg, '', { allowDataImage: false }) : '';
 
     return {
-        title,
+        title: metadataTitle,
         description,
         alternates: pageUrl ? { canonical: pageUrl } : undefined,
         openGraph: {
-            title,
+            title: ogTitle,
             description,
             url: pageUrl,
             siteName,
             type: 'website',
-            images: ogImage ? [{ url: ogImage, alt: title }] : undefined,
+            images: ogImage ? [{ url: ogImage, alt: ogTitle }] : undefined,
         },
         twitter: {
             card: ogImage ? 'summary_large_image' : 'summary',
-            title,
+            title: ogTitle,
             description,
             images: ogImage ? [ogImage] : undefined,
         },

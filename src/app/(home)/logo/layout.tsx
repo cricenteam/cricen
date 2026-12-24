@@ -7,7 +7,7 @@ const baseUrl = domain.startsWith('localhost') || domain.startsWith('127.') ? `h
 
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
-  title: `Official Logo | ${SITE_NAME}`,
+  title: 'Official Logo',
   description: `Official brand logo of ${SITE_NAME}.`,
   alternates: {
     canonical: `${baseUrl}/logo`,

@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
-import { SITE_NAME } from 'src/lib/database/secret';
 
 export const metadata: Metadata = {
-  title: `Role Portals & Panels | ${SITE_NAME}`,
+  title: 'Role Portals & Panels',
   description:
     'Explore dedicated Admin, Teacher, Officer, Student, Learner, and Institutional Creator portals built into every workspace.',
 };
