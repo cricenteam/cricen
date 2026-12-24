@@ -311,28 +311,6 @@ CREATE OR REPLACE TRIGGER update_website_department_information_updated_at
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ----------------------------------------------------------------------------
--- 12B2. WEBSITE CLASS INFORMATION TABLE (Class Profiles, Motto, Expected Cost)
--- ----------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS website_class_information (
-    id BIGSERIAL PRIMARY KEY,
-    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
-    class_id BIGINT NOT NULL REFERENCES website_classes(id) ON DELETE CASCADE,
-    motto VARCHAR(255),
-    summary TEXT,
-    description TEXT,
-    expected_cost NUMERIC(12, 2) DEFAULT 0.00,
-    created_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
-    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE(website_id, class_id)
-);
-CREATE INDEX IF NOT EXISTS idx_website_class_info_web ON website_class_information(website_id);
-CREATE INDEX IF NOT EXISTS idx_website_class_info_class ON website_class_information(class_id);
-CREATE OR REPLACE TRIGGER update_website_class_information_updated_at
-    BEFORE UPDATE ON website_class_information
-    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
--- ----------------------------------------------------------------------------
 -- 12C. WEBSITE SESSIONS TABLE (Academic Sessions / Years - Independent Entity)
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS website_sessions (
@@ -405,6 +383,28 @@ CREATE TABLE IF NOT EXISTS website_classes (
 CREATE INDEX IF NOT EXISTS idx_ws_classes_website ON website_classes(website_id);
 CREATE OR REPLACE TRIGGER update_website_classes_updated_at
     BEFORE UPDATE ON website_classes
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- ----------------------------------------------------------------------------
+-- 13B. WEBSITE CLASS INFORMATION TABLE (Class Profiles, Motto, Expected Cost)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS website_class_information (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    class_id BIGINT NOT NULL REFERENCES website_classes(id) ON DELETE CASCADE,
+    motto VARCHAR(255),
+    summary TEXT,
+    description TEXT,
+    expected_cost NUMERIC(12, 2) DEFAULT 0.00,
+    created_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(website_id, class_id)
+);
+CREATE INDEX IF NOT EXISTS idx_website_class_info_web ON website_class_information(website_id);
+CREATE INDEX IF NOT EXISTS idx_website_class_info_class ON website_class_information(class_id);
+CREATE OR REPLACE TRIGGER update_website_class_information_updated_at
+    BEFORE UPDATE ON website_class_information
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ----------------------------------------------------------------------------
@@ -5524,56 +5524,6 @@ CREATE OR REPLACE TRIGGER update_website_club_member_ids_updated_at
     BEFORE UPDATE ON website_club_member_ids
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
-CREATE TABLE IF NOT EXISTS website_learner_card_templates (
-    id BIGSERIAL PRIMARY KEY,
-    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
-    name VARCHAR(255) NOT NULL,
-    template_type VARCHAR(100) NOT NULL DEFAULT 'learner_card',
-    description TEXT,
-    thumbnail_url TEXT,
-    thumbnail_id VARCHAR(255),
-    design_config JSONB NOT NULL DEFAULT '{}',
-    elements JSONB NOT NULL DEFAULT '[]',
-    canvas_width INT NOT NULL DEFAULT 323,
-    canvas_height INT NOT NULL DEFAULT 512,
-    orientation VARCHAR(30) NOT NULL DEFAULT 'portrait',
-    is_default BOOLEAN NOT NULL DEFAULT FALSE,
-    is_active BOOLEAN NOT NULL DEFAULT TRUE,
-    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
-);
-CREATE INDEX IF NOT EXISTS idx_ws_learner_card_tpl_web ON website_learner_card_templates(website_id);
-CREATE OR REPLACE TRIGGER update_website_learner_card_templates_updated_at
-    BEFORE UPDATE ON website_learner_card_templates
-    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
-CREATE TABLE IF NOT EXISTS website_learner_cards (
-    id BIGSERIAL PRIMARY KEY,
-    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
-    learner_id BIGINT NOT NULL REFERENCES website_course_learners(id) ON DELETE CASCADE,
-    enrollment_id BIGINT REFERENCES website_course_enrollments(id) ON DELETE SET NULL,
-    course_id BIGINT REFERENCES website_courses(id) ON DELETE SET NULL,
-    card_number VARCHAR(100) NOT NULL,
-    template_id BIGINT REFERENCES website_learner_card_templates(id) ON DELETE SET NULL,
-    issue_date DATE NOT NULL DEFAULT CURRENT_DATE,
-    expiry_date DATE,
-    valid_upto VARCHAR(50),
-    barcode_data VARCHAR(255),
-    card_status VARCHAR(50) NOT NULL DEFAULT 'active' CHECK (card_status IN ('active', 'expired', 'lost', 'revoked', 'reissued')),
-    issued_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
-    custom_data JSONB DEFAULT '{}',
-    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE(website_id, card_number)
-);
-CREATE INDEX IF NOT EXISTS idx_ws_learner_cards_web ON website_learner_cards(website_id);
-CREATE INDEX IF NOT EXISTS idx_ws_learner_cards_learner ON website_learner_cards(website_id, learner_id);
-CREATE INDEX IF NOT EXISTS idx_ws_learner_cards_enrollment ON website_learner_cards(website_id, enrollment_id);
-CREATE INDEX IF NOT EXISTS idx_ws_learner_cards_status ON website_learner_cards(website_id, card_status);
-CREATE OR REPLACE TRIGGER update_website_learner_cards_updated_at
-    BEFORE UPDATE ON website_learner_cards
-    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
 -- ============================================================================
 -- SUBSECTION 13.3: ONLINE EXAM (CBT) & PROCTORING
 -- Question banks, LaTeX formulas, exam papers, attempts, tab/camera violations
@@ -6233,6 +6183,56 @@ CREATE INDEX IF NOT EXISTS idx_ws_course_enr_web ON website_course_enrollments(w
 CREATE INDEX IF NOT EXISTS idx_ws_course_enr_stu ON website_course_enrollments(website_id, student_id);
 CREATE OR REPLACE TRIGGER update_website_course_enrollments_updated_at
     BEFORE UPDATE ON website_course_enrollments
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE TABLE IF NOT EXISTS website_learner_card_templates (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    name VARCHAR(255) NOT NULL,
+    template_type VARCHAR(100) NOT NULL DEFAULT 'learner_card',
+    description TEXT,
+    thumbnail_url TEXT,
+    thumbnail_id VARCHAR(255),
+    design_config JSONB NOT NULL DEFAULT '{}',
+    elements JSONB NOT NULL DEFAULT '[]',
+    canvas_width INT NOT NULL DEFAULT 323,
+    canvas_height INT NOT NULL DEFAULT 512,
+    orientation VARCHAR(30) NOT NULL DEFAULT 'portrait',
+    is_default BOOLEAN NOT NULL DEFAULT FALSE,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_ws_learner_card_tpl_web ON website_learner_card_templates(website_id);
+CREATE OR REPLACE TRIGGER update_website_learner_card_templates_updated_at
+    BEFORE UPDATE ON website_learner_card_templates
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE TABLE IF NOT EXISTS website_learner_cards (
+    id BIGSERIAL PRIMARY KEY,
+    website_id BIGINT NOT NULL REFERENCES websites(id) ON DELETE CASCADE,
+    learner_id BIGINT NOT NULL REFERENCES website_course_learners(id) ON DELETE CASCADE,
+    enrollment_id BIGINT REFERENCES website_course_enrollments(id) ON DELETE SET NULL,
+    course_id BIGINT REFERENCES website_courses(id) ON DELETE SET NULL,
+    card_number VARCHAR(100) NOT NULL,
+    template_id BIGINT REFERENCES website_learner_card_templates(id) ON DELETE SET NULL,
+    issue_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    expiry_date DATE,
+    valid_upto VARCHAR(50),
+    barcode_data VARCHAR(255),
+    card_status VARCHAR(50) NOT NULL DEFAULT 'active' CHECK (card_status IN ('active', 'expired', 'lost', 'revoked', 'reissued')),
+    issued_by_admin_id BIGINT REFERENCES website_admins(id) ON DELETE SET NULL,
+    custom_data JSONB DEFAULT '{}',
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(website_id, card_number)
+);
+CREATE INDEX IF NOT EXISTS idx_ws_learner_cards_web ON website_learner_cards(website_id);
+CREATE INDEX IF NOT EXISTS idx_ws_learner_cards_learner ON website_learner_cards(website_id, learner_id);
+CREATE INDEX IF NOT EXISTS idx_ws_learner_cards_enrollment ON website_learner_cards(website_id, enrollment_id);
+CREATE INDEX IF NOT EXISTS idx_ws_learner_cards_status ON website_learner_cards(website_id, card_status);
+CREATE OR REPLACE TRIGGER update_website_learner_cards_updated_at
+    BEFORE UPDATE ON website_learner_cards
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 CREATE TABLE IF NOT EXISTS website_course_payments (
