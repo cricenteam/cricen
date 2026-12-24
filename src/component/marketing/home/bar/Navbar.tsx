@@ -18,7 +18,7 @@ export default function HomeNavbar() {
     <nav className="fixed top-0 left-0 right-0 h-16 w-full flex items-center justify-between glass border-b border-border px-4 sm:px-6 lg:px-8 z-50 transition-colors">
       <div className="flex items-center gap-6 xl:gap-8 justify-center">
         <Link href="/" className="text-lg sm:text-xl font-semibold tracking-tight text-fg flex items-center hover:opacity-85 transition-opacity shrink-0">
-          <Image src="/icon.png" alt={SITE_NAME} width={24} height={24} className="mr-2" />
+          <Image src="/icon.png" alt={SITE_NAME} width={24} height={24} priority className="mr-2" />
           <span>{SITE_NAME}</span>
         </Link>
 

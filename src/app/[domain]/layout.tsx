@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: any) {
         };
     }
     const cleanName = website.name || resolvedParams?.domain || 'Academic Portal';
-    const faviconUrl = website.favicon || website.logo || '/favicon.ico';
+    const faviconUrl = website.favicon || website.logo || '/icon.png';
     const logoUrl = website.logo || faviconUrl;
     return {
         title: {
