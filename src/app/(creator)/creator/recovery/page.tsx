@@ -39,7 +39,7 @@ function CreatorRecoveryForm() {
         if (!ignore && data?.success && data.creator?.id) {
           router.replace(`/creator/${data.creator.id}`);
         }
-      } catch {}
+      } catch { }
     }
     checkLoggedIn();
     return () => {
@@ -173,13 +173,13 @@ function CreatorRecoveryForm() {
           {t('Recover You Account')}
         </h1>
         <p className="text-fg-muted text-xs mt-1 leading-relaxed">
-          {t('Step')} {step} {t('of 3 &middot')}
+          {t('Step')} {step} {t('of 3 ')}
           {';'}{' '}
           {step === 1
             ? 'Enter Email or Phone'
             : step === 2
-            ? 'Verify & Reset'
-            : 'Completed'}
+              ? 'Verify & Reset'
+              : 'Completed'}
         </p>
       </div>
 
@@ -225,8 +225,8 @@ function CreatorRecoveryForm() {
             {loading
               ? 'Sending code...'
               : cooldown > 0
-              ? `Please wait ${cooldown}s`
-              : 'Send Recovery Code'}
+                ? `Please wait ${cooldown}s`
+                : 'Send Recovery Code'}
           </button>
         </form>
       )}
@@ -311,8 +311,8 @@ function CreatorRecoveryForm() {
               {resending
                 ? 'Sending...'
                 : cooldown > 0
-                ? `Resend code (${cooldown}s)`
-                : 'Resend code to email'}
+                  ? `Resend code (${cooldown}s)`
+                  : 'Resend code to email'}
             </button>
           </div>
 

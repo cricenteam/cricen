@@ -39,9 +39,7 @@ export default function CreatorAuthLayout({
 
         <div className="space-y-5 my-auto max-w-sm relative z-10">
           <div className="space-y-2.5">
-            <span className="magic-pill-primary">
-              {badge || headline}
-            </span>
+
             <h2 className="text-2xl font-semibold tracking-tight text-fg">
               {headline}
             </h2>
