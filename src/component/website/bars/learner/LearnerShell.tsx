@@ -125,10 +125,10 @@ export default function LearnerShell({ children }: { children: React.ReactNode }
           />
         )}
         <aside
-          className={`fixed md:sticky top-14 z-30 h-[calc(100vh-3.5rem)] w-60 bg-surface border-r border-border flex flex-col justify-between transition-transform duration-200 md:translate-x-0 overflow-y-auto ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+          className={`fixed md:sticky top-14 left-0 z-30 h-[calc(100dvh-3.5rem)] max-h-[calc(100dvh-3.5rem)] w-60 shrink-0 bg-surface border-r border-border flex flex-col justify-between overflow-hidden transition-transform duration-200 md:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'
             }`}
         >
-          <div className="p-3 space-y-1">
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 space-y-1">
             <p className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider px-2.5 pt-2 pb-1">
               {t("Course Learner")}</p>
             <nav className="flex flex-col space-y-0.5">

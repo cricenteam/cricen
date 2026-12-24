@@ -136,8 +136,8 @@ const Sidebar = () => {
       {sidebar && (<div className="fixed inset-0 z-50 md:hidden flex justify-end">
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} className="fixed inset-0 bg-dark/60 backdrop-blur-xs" onClick={closeSidebar} aria-hidden="true"/>
 
-          <motion.aside initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', damping: 26, stiffness: 260 }} className="relative w-76 max-w-[85vw] h-full bg-surface text-fg flex flex-col justify-between shadow-2xl border-l border-border z-10" aria-label={t("Mobile Navigation")}>
-            <div className="px-5 py-4 text-light flex items-center justify-between" style={{ backgroundColor: navBg }}>
+          <motion.aside initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', damping: 26, stiffness: 260 }} className="relative w-76 max-w-[85vw] h-dvh max-h-dvh bg-surface text-fg flex flex-col justify-between overflow-hidden shadow-2xl border-l border-border z-10" aria-label={t("Mobile Navigation")}>
+            <div className="px-5 py-4 text-light flex items-center justify-between shrink-0" style={{ backgroundColor: navBg }}>
               <div className="min-w-0 pr-2">
                 <h2 className="text-sm font-sans font-medium tracking-tight truncate text-light">
                   {schoolName}
@@ -151,7 +151,7 @@ const Sidebar = () => {
               </button>
             </div>
 
-            {(canPay || canApply) && (<div className="p-3 bg-bg-subtle bg-bg-subtle border-b border-border grid grid-cols-2 gap-2">
+            {(canPay || canApply) && (<div className="p-3 bg-bg-subtle border-b border-border grid grid-cols-2 gap-2 shrink-0">
               {canPay && (<Link href={tenantUrl('/pay')} onClick={closeSidebar} className="px-3 py-2 rounded-xl bg-surface bg-surface-hover border border-border text-xs font-semibold text-fg hover:border-primary hover:text-primary transition-all text-center">
                   {t('Pay')}
                 </Link>)}
@@ -160,7 +160,7 @@ const Sidebar = () => {
                 </Link>)}
             </div>)}
 
-            <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-4">
+            <nav className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 py-3 space-y-4">
               {resolvedLinkGroups.map((group: any) => (<div key={group.title} className="space-y-1">
                   <span className="text-[10px] uppercase font-bold text-fg-subtle tracking-wider px-3 block">
                     {t(group.title)}
@@ -178,7 +178,7 @@ const Sidebar = () => {
                 </div>))}
             </nav>
 
-            <div className="p-3 border-t border-border bg-bg-subtle bg-bg-subtle space-y-2">
+            <div className="p-3 border-t border-border bg-bg-subtle space-y-2 shrink-0">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-medium text-fg-subtle">{t('controls.language')}</span>
                 <LanguageSwitcher variant="compact" scope="website" />

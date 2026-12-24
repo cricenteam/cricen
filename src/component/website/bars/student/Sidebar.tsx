@@ -70,8 +70,8 @@ const Sidebar = () => {
     return (<>
       {studentSidebar && (<div className="fixed inset-0 top-14 bg-dark/50 backdrop-blur-xs z-30 md:hidden transition-opacity" onClick={() => setStudentSidebar(false)}/>)}
 
-      <aside className={`fixed md:sticky top-14 z-30 h-[calc(100vh-3.5rem)] w-60 bg-surface border-r border-border flex flex-col justify-between transition-transform duration-200 ease-in-out md:translate-x-0 overflow-y-auto ${studentSidebar ? 'translate-x-0' : '-translate-x-full'}`}>
-        <div className="p-3 space-y-1">
+      <aside className={`fixed md:sticky top-14 left-0 z-30 h-[calc(100dvh-3.5rem)] max-h-[calc(100dvh-3.5rem)] w-60 shrink-0 bg-surface border-r border-border flex flex-col justify-between overflow-hidden transition-transform duration-200 ease-in-out md:translate-x-0 ${studentSidebar ? 'translate-x-0' : '-translate-x-full'}`}>
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 space-y-1">
           <p className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider px-2.5 pt-2 pb-1">
             {t('Student')}
           </p>
@@ -89,7 +89,7 @@ const Sidebar = () => {
           </nav>
         </div>
 
-        <div className="p-3 border-t border-border bg-bg-subtle">
+        <div className="p-3 border-t border-border bg-bg-subtle shrink-0">
           <Link href={tenantUrl('/')} className="inline-flex items-center justify-center w-full h-8 rounded-md border border-border bg-surface text-fg hover:bg-surface-hover text-xs font-medium transition-colors">
             {t('Portal')}
           </Link>

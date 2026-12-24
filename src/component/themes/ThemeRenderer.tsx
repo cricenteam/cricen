@@ -79,7 +79,6 @@ export function ThemedSidebarRenderer({
     const normalized = hasConfiguredContent
         ? rawNormalized
         : migrateLegacyZonesToSlots(DEFAULT_STARTER_SIDEBAR_DATA);
-    const hasDrawerBlock = (normalized.content || []).some((b: any) => b?.type === 'SidebarDrawerBlock');
     const drawerBlock = (normalized.content || []).find(
         (b: any) => b?.type === 'SidebarDrawerBlock' || b?.props?.position
     ) || normalized.content?.[0];
@@ -119,13 +118,9 @@ export function ThemedSidebarRenderer({
                     : 'border-l border-border'
                 }`}
             >
-                {hasDrawerBlock ? (
+                <div className="w-full flex-1 min-h-0 overflow-y-auto overscroll-contain flex flex-col [&>*]:min-h-full [&>*]:flex [&>*]:flex-col">
                     <Render config={getPuckConfigForSurface('sidebar')} data={injectedData} />
-                ) : (
-                    <aside className="w-full h-full min-h-0 flex flex-col justify-between overflow-y-auto overscroll-contain">
-                        <Render config={getPuckConfigForSurface('sidebar')} data={injectedData} />
-                    </aside>
-                )}
+                </div>
             </div>
         </div>
     );

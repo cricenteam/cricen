@@ -164,11 +164,11 @@ export default function OfficerSidebar({ isOpen, onClose }: any) {
       )}
 
       <aside
-        className={`fixed md:sticky top-14 z-30 h-[calc(100vh-3.5rem)] w-64 bg-surface border-r border-border flex flex-col justify-between transition-transform duration-200 ease-in-out md:translate-x-0 overflow-y-auto ${
+        className={`fixed md:sticky top-14 left-0 z-30 h-[calc(100dvh-3.5rem)] max-h-[calc(100dvh-3.5rem)] w-64 shrink-0 bg-surface border-r border-border flex flex-col justify-between overflow-hidden transition-transform duration-200 ease-in-out md:translate-x-0 ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="p-3 space-y-3">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 space-y-3">
           {officer && (
             <div className="px-2.5 py-2 bg-surface-muted border border-border rounded space-y-0.5">
               <div className="text-xs font-semibold text-fg truncate">{officer.name}</div>
@@ -325,7 +325,7 @@ export default function OfficerSidebar({ isOpen, onClose }: any) {
           </div>
         </div>
 
-        <div className="p-3 border-t border-border text-[10px] text-fg-subtle">
+        <div className="p-3 border-t border-border text-[10px] text-fg-subtle shrink-0">
           {t("Campus Officer Desk v2.5")}</div>
       </aside>
     </>

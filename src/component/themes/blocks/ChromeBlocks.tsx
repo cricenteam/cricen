@@ -1179,7 +1179,7 @@ function NavbarHeaderRenderer({
         <>
         <header
             ref={setHeaderNode}
-            className={`w-full z-40 transition-colors ${!isEditing && sticky ? 'fixed top-0 left-0 right-0' : 'relative'}${isMinimal
+            className={`w-full z-40 transition-colors ${!isEditing && sticky ? 'fixed top-0 left-0 right-0' : 'relative'} ${isMinimal
                     ? 'bg-surface text-fg border-b border-border'
                     : isGlass
                         ? 'text-light backdrop-blur-md border-b border-light/20'
@@ -1991,7 +1991,7 @@ export const SidebarHeaderElement: ComponentConfig<any> = {
         return (
             <div
                 ref={puck?.dragRef}
-                className="px-5 py-4 text-light flex items-center justify-between"
+                className="px-5 py-4 text-light flex items-center justify-between shrink-0"
                 style={{ backgroundColor: bgColor || nav.primaryColor, color: textColor || '#ffffff' }}
             >
                 <div className="min-w-0 pr-2">
@@ -2176,7 +2176,7 @@ export const SidebarPortalFooterElement: ComponentConfig<any> = {
         const allowStaff = isEditing || nav.isPathAllowed('/auth/access');
         if (!allowStudent && !allowStaff) return <></>;
         return (
-            <div ref={puck?.dragRef} className="p-3 border-t grid grid-cols-2 gap-2 border-border bg-bg-subtle bg-surface-hover">
+            <div ref={puck?.dragRef} className="p-3 border-t grid grid-cols-2 gap-2 border-border bg-bg-subtle bg-surface-hover shrink-0">
                 {allowStudent && (
                     <Link
                         draggable={false}
@@ -2347,20 +2347,22 @@ export const SidebarDrawerBlock: ComponentConfig<any> = {
             <aside
                 ref={puck?.dragRef}
                 style={drawerBox.style}
-                className={`${isEditing ? 'w-full max-w-xs mx-auto min-h-[520px] border' : 'w-full h-full flex-1'}flex flex-col justify-between overflow-hidden ${
+                className={`${isEditing ? 'w-full max-w-xs mx-auto min-h-[520px] max-h-[720px] border overflow-y-auto overscroll-contain' : 'w-full min-h-full flex-1'} flex flex-col justify-between ${
                     isDarkSurface
                         ? 'dark bg-primary text-fg-muted border-border'
                         : isTintedSurface
                             ? 'bg-primary/[0.03] bg-surface text-fg border-primary/20 border-border'
                             : 'bg-surface text-fg border-border'
-                }${drawerBox.className}`}
+                } ${drawerBox.className || ''}`}
             >
-                <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
+                <div className="flex flex-col flex-1 min-h-0">
                     {(!hasLegacySections || isEditing) && typeof HeaderSlot === 'function' ? (
-                        <HeaderSlot minEmptyHeight={isEditing ? 40 : 0} collisionAxis="y" className="w-full shrink-0" />
+                        <div className={isEditing ? 'w-full shrink-0' : 'w-full shrink-0 sticky top-0 z-10'}>
+                            <HeaderSlot minEmptyHeight={isEditing ? 40 : 0} collisionAxis="y" className="w-full shrink-0" />
+                        </div>
                     ) : (
                         <div
-                            className="px-5 py-4 text-light flex items-center justify-between shrink-0"
+                            className={`px-5 py-4 text-light flex items-center justify-between shrink-0 ${isEditing ? '' : 'sticky top-0 z-10'}`}
                             style={{ backgroundColor: nav.primaryColor }}
                         >
                             <div className="min-w-0 pr-2">
@@ -2401,7 +2403,7 @@ export const SidebarDrawerBlock: ComponentConfig<any> = {
                         </div>
                     )}
 
-                    <nav className="py-2 space-y-2 flex-1 min-h-0 overflow-y-auto overscroll-contain">
+                    <nav className="py-2 space-y-2 flex-1">
                         {(!hasLegacySections || isEditing) && typeof BodySlot === 'function' ? (
                             <BodySlot minEmptyHeight={isEditing ? 80 : 0} collisionAxis="y" className="flex flex-col gap-2" />
                         ) : null}

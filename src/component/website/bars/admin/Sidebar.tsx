@@ -522,8 +522,8 @@ const Sidebar = ({ allowedModules = null, allowedPaths = null, isDevAdmin = fals
     return (<>
       {isMobileOpen && (<div className="fixed inset-0 top-14 bg-dark/60 backdrop-blur-xs z-30 md:hidden transition-opacity" onClick={closeMobile}/>)}
 
-      <aside className={`fixed md:sticky top-14 left-0 z-30 h-[calc(100vh-3.5rem)] w-64 shrink-0 bg-surface border-r border-border flex flex-col justify-between transition-transform duration-200 ease-in-out md:translate-x-0 ${isMobileOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-        <div ref={scrollContainerRef} className="flex-1 overflow-y-auto p-3 space-y-1.5 scrollbar-thin">
+      <aside className={`fixed md:sticky top-14 left-0 z-30 h-[calc(100dvh-3.5rem)] max-h-[calc(100dvh-3.5rem)] w-64 shrink-0 bg-surface border-r border-border flex flex-col justify-between overflow-hidden transition-transform duration-200 ease-in-out md:translate-x-0 ${isMobileOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        <div ref={scrollContainerRef} className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 space-y-1.5 scrollbar-thin">
           <div className="pb-2 border-b border-border">
             <div className="relative flex items-center">
               <FiSearch className="w-3.5 h-3.5 text-fg-subtle absolute left-2.5 pointer-events-none"/>
