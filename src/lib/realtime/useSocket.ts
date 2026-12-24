@@ -20,7 +20,10 @@ export function useSocketRooms(
   const eventNamesKey = Object.keys(listeners).sort().join('|');
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || validRooms.length === 0) {
+      setConnected(false);
+      return;
+    }
     const socket = getSocket();
     setConnected(socket.connected);
 
@@ -72,7 +75,7 @@ export function useSocketRooms(
   }, [roomsKey]);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || validRooms.length === 0) return;
     const socket = getSocket();
     const names = eventNamesKey ? eventNamesKey.split('|') : [];
     const boundHandlers: Array<[string, (payload: any) => void]> = [];
@@ -93,7 +96,7 @@ export function useSocketRooms(
         socket.off(eventName, handler);
       }
     };
-  }, [eventNamesKey]);
+  }, [eventNamesKey, roomsKey]);
 
   const emitTyping = useCallback(
     (room: string, payload: { senderName?: string; senderType?: string; isTyping: boolean }) => {

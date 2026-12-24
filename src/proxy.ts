@@ -89,6 +89,7 @@ export function proxy(request: any) {
 
   if (
     pathname.startsWith('/_next') ||
+    pathname.startsWith('/api/socketio') ||
     pathname.startsWith('/icon.png') ||
     pathname.startsWith('/favicon.ico') ||
     pathname.match(/\.(png|jpe?g|gif|svg|ico|webp|woff2?|ttf|css|js|map)$/i)
@@ -395,6 +396,6 @@ export default proxy;
 
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|icon.png|robots.txt|sitemap.xml).*)',
+    '/((?!_next/static|_next/image|api/socketio|favicon.ico|icon.png|robots.txt|sitemap.xml).*)',
   ],
 };

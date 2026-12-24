@@ -296,17 +296,26 @@ export const ContextProvider = ({ children }: any) => {
         lastScopeRef.current = 'platform';
         const isDevRoute = currentPath === '/developer' || currentPath.startsWith('/developer/') || currentPath.startsWith('/developer-auth');
         const isCreatorRoute = currentPath === '/creator' || currentPath.startsWith('/creator/');
+        const isCreatorAuthRoute =
+            currentPath === '/creator/login' ||
+            currentPath === '/creator/register' ||
+            currentPath === '/creator/recovery' ||
+            currentPath === '/creator/verify';
         try {
-            const [devRes, creatorRes] = await Promise.all([
-                isCreatorRoute ? Promise.resolve(null) : fetch('/api/developer/me').catch(() => null),
-                isDevRoute
-                    ? Promise.resolve(null)
-                    : fetch('/api/creator/auth', {
-                          method: 'POST',
-                          headers: { 'Content-Type': 'application/json' },
-                          body: JSON.stringify({ action: 'me' }),
-                      }).catch(() => null),
-            ]);
+            const devPromise = isDevRoute
+                ? fetch('/api/developer/me').catch(() => null)
+                : Promise.resolve(null);
+            const creatorPromise = isDevRoute
+                ? Promise.resolve(null)
+                : isCreatorRoute && !isCreatorAuthRoute
+                  ? fetch('/api/creator/auth', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ action: 'me' }),
+                    }).catch(() => null)
+                  : fetch('/api/home/session').catch(() => null);
+
+            const [devRes, creatorRes] = await Promise.all([devPromise, creatorPromise]);
             if (devRes && devRes.ok) {
                 const devData = await devRes.json().catch(() => null);
                 if (devData && devData.success && devData.user) {
