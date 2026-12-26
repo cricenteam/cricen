@@ -1,7 +1,41 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { queryDb } from 'src/lib/database/db';
 import { verifyAdminModuleAccess } from 'src/lib/middleware/admin';
 import { invalidateWebsiteThemeAndPagesCache } from 'src/lib/redis/redisClient';
+import {
+    sanitizeCustomCss,
+    sanitizePuckDataUrls,
+} from 'src/lib/themes/validation';
+
+const PageBuilderSavePageSchema = z.object({
+    action: z.literal('save_page'),
+    id: z.coerce.number().int().positive().optional(),
+    title: z.string().trim().min(1, 'Page title is required').max(180),
+    slug: z.string().trim().max(160).optional(),
+    content: z.array(z.any()).optional(),
+    puck_data: z.record(z.string(), z.any()).optional().nullable(),
+    meta_title: z.string().trim().max(240).optional().nullable(),
+    meta_description: z.string().trim().max(1000).optional().nullable(),
+    is_published: z.boolean().optional().default(true),
+    is_homepage: z.boolean().optional().default(false),
+});
+
+const PageBuilderUpdateThemeSchema = z.object({
+    action: z.literal('update_theme'),
+    design_tokens: z.record(z.string(), z.any()).optional().nullable(),
+    navbar_data: z.record(z.string(), z.any()).optional().nullable(),
+    sidebar_data: z.record(z.string(), z.any()).optional().nullable(),
+    footer_data: z.record(z.string(), z.any()).optional().nullable(),
+    card_styles: z.record(z.string(), z.any()).optional().nullable(),
+    announcement_card: z.record(z.string(), z.any()).optional().nullable(),
+    custom_css: z.string().max(40_000).optional().nullable(),
+});
+
+const PageBuilderPostSchema = z.discriminatedUnion('action', [
+    PageBuilderSavePageSchema,
+    PageBuilderUpdateThemeSchema,
+]);
 
 async function verifyAdminAccess(request: any, context: any) {
     const method = String(request?.method || 'GET').toUpperCase();
@@ -76,21 +110,40 @@ export async function POST(request: any, context: any) {
         const auth = await verifyAdminAccess(request, context);
         if (auth.error)
             return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
-        const body = await request.json();
-        const { action } = body;
+        const rawBody = await request.json().catch(() => null);
+        const parsed = PageBuilderPostSchema.safeParse(rawBody);
+        if (!parsed.success) {
+            return NextResponse.json(
+                { success: false, error: parsed.error.issues[0]?.message || 'Invalid request payload' },
+                { status: 400 }
+            );
+        }
+        const body = parsed.data;
         const websiteId = auth.website.id;
-        if (action === 'save_page') {
+        if (body.action === 'save_page') {
             const { id, title, slug, content, puck_data, meta_title, meta_description, is_published, is_homepage } = body;
-            if (!title) {
-                return NextResponse.json({ success: false, error: 'Page title is required' }, { status: 400 });
-            }
             const pageSlug = slug ? slugify(slug) : slugify(title);
             const activeThemeRes = await queryDb(`SELECT id FROM custom_themes WHERE website_id = $1 AND is_active = TRUE ORDER BY id DESC LIMIT 1`, [websiteId]);
             const activeThemeId = activeThemeRes.rows[0]?.id;
             if (!activeThemeId) {
                 return NextResponse.json({ success: false, error: 'No custom theme extracted for this website yet' }, { status: 400 });
             }
-            const payloadJson = JSON.stringify(puck_data || { root: { props: { title } }, content: Array.isArray(content) ? content : [], zones: {} });
+            const rawLayout = puck_data || { root: { props: { title } }, content: Array.isArray(content) ? content : [], zones: {} };
+            const sanitizedLayout = sanitizePuckDataUrls(rawLayout);
+            const payloadJson = JSON.stringify(sanitizedLayout);
+            if (is_homepage) {
+                if (id) {
+                    await queryDb(
+                        `UPDATE custom_pages SET is_homepage = FALSE WHERE website_id = $1 AND custom_theme_id = $2 AND id <> $3`,
+                        [websiteId, activeThemeId, id]
+                    );
+                } else {
+                    await queryDb(
+                        `UPDATE custom_pages SET is_homepage = FALSE WHERE website_id = $1 AND custom_theme_id = $2`,
+                        [websiteId, activeThemeId]
+                    );
+                }
+            }
             if (id) {
                 const updateRes = await queryDb(
                     `UPDATE custom_pages
@@ -113,8 +166,16 @@ export async function POST(request: any, context: any) {
                 return NextResponse.json({ success: true, message: 'Page created successfully', page: insertRes.rows[0] });
             }
         }
-        if (action === 'update_theme') {
-            const { design_tokens, navbar_data, sidebar_data, footer_data, card_styles, announcement_card, custom_css } = body;
+        if (body.action === 'update_theme') {
+            const design_tokens = body.design_tokens ? sanitizePuckDataUrls(body.design_tokens) : null;
+            const navbar_data = body.navbar_data ? sanitizePuckDataUrls(body.navbar_data) : null;
+            const sidebar_data = body.sidebar_data ? sanitizePuckDataUrls(body.sidebar_data) : null;
+            const footer_data = body.footer_data ? sanitizePuckDataUrls(body.footer_data) : null;
+            const card_styles = body.card_styles ? sanitizePuckDataUrls(body.card_styles) : null;
+            const announcement_card = body.announcement_card ? sanitizePuckDataUrls(body.announcement_card) : null;
+            const custom_css = body.custom_css !== undefined && body.custom_css !== null
+                ? sanitizeCustomCss(body.custom_css)
+                : null;
             const res = await queryDb(
                 `UPDATE custom_themes
                  SET design_tokens = COALESCE($1::jsonb, design_tokens),
@@ -134,7 +195,7 @@ export async function POST(request: any, context: any) {
                     footer_data ? JSON.stringify(footer_data) : null,
                     card_styles ? JSON.stringify(card_styles) : null,
                     announcement_card ? JSON.stringify(announcement_card) : null,
-                    custom_css ?? null,
+                    custom_css,
                     websiteId,
                 ]
             );
@@ -211,7 +272,15 @@ export async function DELETE(request: any, context: any) {
         const pageId = searchParams.get('page_id');
         const websiteId = auth.website.id;
         if (pageId) {
-            await queryDb(`DELETE FROM custom_pages WHERE id = $1 AND website_id = $2`, [pageId, websiteId]);
+            const parsedId = Number(pageId);
+            if (!Number.isInteger(parsedId) || parsedId <= 0) {
+                return NextResponse.json({ success: false, error: 'Invalid page_id' }, { status: 400 });
+            }
+            const delRes = await queryDb(
+                `DELETE FROM custom_pages WHERE id = $1 AND website_id = $2 RETURNING slug`,
+                [parsedId, websiteId]
+            );
+            await invalidateWebsiteThemeAndPagesCache(websiteId, delRes.rows[0]?.slug || undefined).catch(() => {});
             return NextResponse.json({ success: true, message: 'Page deleted successfully' });
         }
         return NextResponse.json({ success: false, error: 'Target ID not provided' }, { status: 400 });

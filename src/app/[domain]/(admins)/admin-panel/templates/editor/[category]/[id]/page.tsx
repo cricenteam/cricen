@@ -26,19 +26,19 @@ export default function AdminTemplateEditorRestrictedPage() {
     const backHref = tenantUrl(CATEGORY_BACK_ROUTE[category] || '/admin-panel/student-id-card-templates');
 
     return (
-        <div className="min-h-screen w-full flex items-center justify-center p-6 bg-primary text-fg-muted">
-            <div className="max-w-md w-full bg-primary border border-border rounded-2xl p-6 text-center space-y-4">
-                <div className="w-12 h-12 mx-auto rounded-full bg-primary/15 text-primary-light flex items-center justify-center">
+        <div className="min-h-screen w-full flex items-center justify-center p-6 bg-bg text-fg">
+            <div className="max-w-md w-full bg-surface border border-border rounded-2xl p-6 text-center space-y-4 shadow-sm">
+                <div className="w-12 h-12 mx-auto rounded-full bg-primary-soft border border-primary-border text-primary flex items-center justify-center">
                     <FiLock className="w-5 h-5" />
                 </div>
-                <h1 className="text-base font-bold text-light">
+                <h1 className="text-base font-bold text-fg">
                     {t("Template Design Restricted to Developers")}</h1>
-                <p className="text-xs text-fg-subtle leading-relaxed">
+                <p className="text-xs text-fg-muted leading-relaxed">
                     {t("ID cards, admit cards, certificates, and document layouts can only be created or redesigned by authorized platform developers. Institution admin can select active templates and issue documents.")}</p>
                 <div className="pt-2">
                     <Link
                         href={backHref}
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-light text-xs font-semibold transition-colors"
+                        className="magic-btn-primary inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold"
                     >
                         <FiArrowLeft className="w-3.5 h-3.5" />
                         <span>{t("Back to Templates Selection")}</span>

@@ -99,6 +99,7 @@ export async function createDeveloperThemeFile(
         ]
     );
     await invalidateWebsiteCache().catch(() => {});
+    await invalidateWebsiteThemeAndPagesCache().catch(() => {});
     await invalidatePublicThemesShowcaseCache().catch(() => {});
     return hydrateThemeFileRow(res.rows[0]);
 }
@@ -160,6 +161,7 @@ export async function updateDeveloperThemeFile(
         ]
     );
     await invalidateWebsiteCache().catch(() => {});
+    await invalidateWebsiteThemeAndPagesCache().catch(() => {});
     await invalidatePublicThemesShowcaseCache().catch(() => {});
     return res.rows[0] ? hydrateThemeFileRow(res.rows[0]) : null;
 }
@@ -171,6 +173,7 @@ export async function deleteDeveloperThemeFile(themeId: number, fileId: number):
     );
     if (res.rows.length > 0) {
         await invalidateWebsiteCache().catch(() => {});
+        await invalidateWebsiteThemeAndPagesCache().catch(() => {});
         await invalidatePublicThemesShowcaseCache().catch(() => {});
     }
     return res.rows.length > 0;

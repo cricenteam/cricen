@@ -1,6 +1,7 @@
 'use client';
 import React from 'react';
-import { Render } from '@puckeditor/core';
+import { CraftRender } from 'src/lib/craft/craftAdapter';
+import { hasLayoutContent, interpolateCraftSerializedNodes, isCraftSerializedNodes } from 'src/lib/craft/converter';
 import { DOCUMENT_PUCK_CONFIG, interpolateDocumentText, interpolatePuckData } from './documentPuckConfig';
 import { ID_CARD_PUCK_CONFIG, interpolateIdCardPuckData } from './idCardPuckConfig';
 import { isIdCardPuckLayout, toCardPixels } from 'src/lib/templates/idCardPuckStarter';
@@ -14,8 +15,7 @@ export function hasDocumentPuckLayout(template: any, side: 'front' | 'back' = 'f
         ? (template.custom_puck_back_data || template.puck_back_data)
         : (template.custom_puck_data || template.puck_data);
     if (isLayeredCanvasData(raw)) return true;
-    const parsed = normalizePuckData(raw);
-    return Array.isArray(parsed.content) && parsed.content.length > 0;
+    return hasLayoutContent(raw);
 }
 
 interface DocumentTemplateRendererProps {
@@ -50,22 +50,23 @@ export default function DocumentTemplateRenderer({
         );
     }
 
-    const parsedPuck = normalizePuckData(rawPuck);
-
-    if (Array.isArray(parsedPuck.content) && parsedPuck.content.length > 0) {
+    if (hasLayoutContent(rawPuck)) {
+        const parsedPuck = normalizePuckData(rawPuck);
         if (isIdCardPuckLayout(parsedPuck)) {
             const dimW = Number(template.dimension_width) || 86;
             const dimH = Number(template.dimension_height) || 54;
             const dimUnit = template.dimension_unit || 'mm';
             const { pxW, pxH } = toCardPixels(dimW, dimH, dimUnit);
-            const interpolated = interpolateIdCardPuckData(parsedPuck, replacements);
+            const interpolated = isCraftSerializedNodes(rawPuck)
+                ? interpolateCraftSerializedNodes(rawPuck, replacements)
+                : interpolateIdCardPuckData(parsedPuck, replacements);
 
             return (
                 <div
                     className={`inline-block bg-surface text-fg ${className}`}
                     style={{ width: `${pxW}px`, height: `${pxH}px`, ...style }}
                 >
-                    <Render
+                    <CraftRender
                         config={ID_CARD_PUCK_CONFIG}
                         data={interpolated}
                         metadata={{
@@ -75,6 +76,7 @@ export default function DocumentTemplateRenderer({
                             cardWidthPx: pxW,
                             cardHeightPx: pxH,
                             showGrid: false,
+                            replacements,
                         }}
                     />
                 </div>
@@ -85,10 +87,12 @@ export default function DocumentTemplateRenderer({
         const dimH = Number(template.dimension_height) || 297;
         const dimUnit = template.dimension_unit || 'mm';
         const { pxW, pxH } = toCardPixels(dimW, dimH, dimUnit);
-        const interpolated = interpolatePuckData(parsedPuck, replacements);
+        const interpolated = isCraftSerializedNodes(rawPuck)
+            ? interpolateCraftSerializedNodes(rawPuck, replacements)
+            : interpolatePuckData(parsedPuck, replacements);
         return (
             <div className={`w-full h-full bg-surface text-fg ${className}`} style={style}>
-                <Render
+                <CraftRender
                     config={DOCUMENT_PUCK_CONFIG}
                     data={interpolated}
                     metadata={{
@@ -97,6 +101,7 @@ export default function DocumentTemplateRenderer({
                         dimensionUnit: dimUnit,
                         docWidthPx: pxW,
                         docHeightPx: pxH,
+                        replacements,
                     }}
                 />
             </div>

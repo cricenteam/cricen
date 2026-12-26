@@ -1,6 +1,6 @@
 'use client';
 import React from 'react';
-import { ComponentConfig, Config } from '@puckeditor/core';
+import { ComponentConfig, Config } from 'src/lib/craft/types';
 import { normalizePuckData, PuckDataShape } from 'src/lib/themes/types';
 import { toCardPixels } from 'src/lib/templates/idCardPuckStarter';
 import { generateQrMatrix } from 'src/lib/templates/qrGenerator';

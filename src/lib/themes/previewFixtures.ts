@@ -367,69 +367,53 @@ const PREVIEW_BLOCK_DEFAULTS: Record<string, { resource: string; baseEndpoint: s
     DynamicClubsBlock: { resource: 'clubs', baseEndpoint: 'home/clubs', defaultLimit: 3 },
 };
 
+import { extractAllLayoutNodes } from 'src/lib/craft/converter';
+
 /**
  * Generates an initialDataMap keyed for `/api/preview/...` so public theme previews
  * render realistic demo EdTech datasets with zero database leaks and zero client spinners.
  */
-export function buildPreviewInitialDataMap(puckData: any): Record<string, any> {
+export function buildPreviewInitialDataMap(layoutData: any): Record<string, any> {
     const out: Record<string, any> = {};
-    if (!puckData) return out;
+    if (!layoutData) return out;
 
-    const visit = (node: any, depth = 0) => {
-        if (depth > 20 || !node) return;
-        if (Array.isArray(node)) {
-            node.forEach((child) => visit(child, depth + 1));
-            return;
-        }
-        if (typeof node !== 'object') return;
+    const nodes = extractAllLayoutNodes(layoutData);
+    for (const node of nodes) {
+        const blockType = node.type;
+        const props = node.props;
+        if (!blockType || !props) continue;
 
-        const blockType = typeof node.type === 'string' ? node.type : '';
-        const props = node.props && typeof node.props === 'object' ? node.props : null;
-
-        if (blockType && props) {
-            if (blockType === 'AdmissionCtaBlock') {
-                out['/api/preview/home/admission-status'] = DEMO_ADMISSION_STATUS;
-                out['/api/preview/home/public/admission-status'] = DEMO_ADMISSION_STATUS;
-                out['/api/preview/public/admission-status'] = DEMO_ADMISSION_STATUS;
-            } else if (PREVIEW_BLOCK_DEFAULTS[blockType]) {
-                const def = PREVIEW_BLOCK_DEFAULTS[blockType];
-                const limit = Math.min(50, Math.max(1, Number(props.limit) || def.defaultLimit));
-                const sort: 'asc' | 'desc' = String(props.sort || '').toLowerCase() === 'asc' ? 'asc' : 'desc';
-                const endpoint = buildCanonicalFeedEndpoint(def.baseEndpoint, props.customEndpoint, {
-                    limit,
-                    sort,
-                    categoryId: def.resource === 'courses' ? props.categoryId : undefined,
-                });
-                const payload = getFixtureResponse(def.resource, limit, sort);
-                if (endpoint && payload) {
-                    out[`/api/preview/${endpoint}`] = payload;
-                }
-            } else if (blockType === 'DynamicApiCollectionBlock') {
-                const spec = getApiSourceSpec(props.sourceKey);
-                const rawEp = props.sourceKey === 'custom' ? String(props.customEndpoint || 'home/notices') : String(spec?.endpoint || 'home/notices');
-                const resource = rawEp.replace(/^\/+/, '').split('?')[0].toLowerCase().replace(/^home\//, '');
-                const limit = Math.min(50, Math.max(1, Number(props.limit) || 24));
-                const sort: 'asc' | 'desc' = String(props.sort || '').toLowerCase() === 'asc' ? 'asc' : 'desc';
-                const canonical = buildCanonicalFeedEndpoint(rawEp, null, { limit, sort });
-                const payload = getFixtureResponse(resource, limit, sort);
-                if (payload) {
-                    if (canonical) out[`/api/preview/${canonical}`] = payload;
-                    if (rawEp) out[`/api/preview/${rawEp.replace(/^\/+/, '')}`] = payload;
-                }
+        if (blockType === 'AdmissionCtaBlock') {
+            out['/api/preview/home/admission-status'] = DEMO_ADMISSION_STATUS;
+            out['/api/preview/home/public/admission-status'] = DEMO_ADMISSION_STATUS;
+            out['/api/preview/public/admission-status'] = DEMO_ADMISSION_STATUS;
+        } else if (PREVIEW_BLOCK_DEFAULTS[blockType]) {
+            const def = PREVIEW_BLOCK_DEFAULTS[blockType];
+            const limit = Math.min(50, Math.max(1, Number(props.limit) || def.defaultLimit));
+            const sort: 'asc' | 'desc' = String(props.sort || '').toLowerCase() === 'asc' ? 'asc' : 'desc';
+            const endpoint = buildCanonicalFeedEndpoint(def.baseEndpoint, props.customEndpoint, {
+                limit,
+                sort,
+                categoryId: def.resource === 'courses' ? props.categoryId : undefined,
+            });
+            const payload = getFixtureResponse(def.resource, limit, sort);
+            if (endpoint && payload) {
+                out[`/api/preview/${endpoint}`] = payload;
+            }
+        } else if (blockType === 'DynamicApiCollectionBlock') {
+            const spec = getApiSourceSpec(props.sourceKey);
+            const rawEp = props.sourceKey === 'custom' ? String(props.customEndpoint || 'home/notices') : String(spec?.endpoint || 'home/notices');
+            const resource = rawEp.replace(/^\/+/, '').split('?')[0].toLowerCase().replace(/^home\//, '');
+            const limit = Math.min(50, Math.max(1, Number(props.limit) || 24));
+            const sort: 'asc' | 'desc' = String(props.sort || '').toLowerCase() === 'asc' ? 'asc' : 'desc';
+            const canonical = buildCanonicalFeedEndpoint(rawEp, null, { limit, sort });
+            const payload = getFixtureResponse(resource, limit, sort);
+            if (payload) {
+                if (canonical) out[`/api/preview/${canonical}`] = payload;
+                if (rawEp) out[`/api/preview/${rawEp.replace(/^\/+/, '')}`] = payload;
             }
         }
+    }
 
-        if (props) {
-            for (const val of Object.values(props)) {
-                if (Array.isArray(val) || (val && typeof val === 'object')) visit(val, depth + 1);
-            }
-        }
-        if (Array.isArray(node.content)) visit(node.content, depth + 1);
-        if (node.zones && typeof node.zones === 'object') {
-            for (const z of Object.values(node.zones)) visit(z, depth + 1);
-        }
-    };
-
-    visit(puckData);
     return out;
 }

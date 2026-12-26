@@ -101,13 +101,14 @@ export default function ModularThemeStudio({
     const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
 
     // Quick API binding picker state
-    const [selectedCatalogApi, setSelectedCatalogApi] = useState<string>('notices');
+    const [selectedCatalogApi, setSelectedCatalogApi] = useState<string>('home/notices');
     const [newBindingAlias, setNewBindingAlias] = useState<string>('notices');
     const [newBindingSingle, setNewBindingSingle] = useState<boolean>(false);
     const [newBindingFiltersText, setNewBindingFiltersText] = useState<string>('limit=6&sort=desc');
 
     const previewTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const previewAbortRef = useRef<AbortController | null>(null);
+    const previewSeqRef = useRef<number>(0);
     const loadOnceKeyRef = useRef<string>('');
 
     const activeFile = useMemo(
@@ -280,8 +281,12 @@ export default function ModularThemeStudio({
                 setPreviewCss('');
                 return;
             }
-            const reqSeq = Date.now();
-            previewAbortRef.current = { seq: reqSeq } as any;
+            if (previewAbortRef.current) {
+                previewAbortRef.current.abort();
+            }
+            const controller = new AbortController();
+            previewAbortRef.current = controller;
+            const reqSeq = ++previewSeqRef.current;
             setPreviewLoading(true);
             try {
                 const previewTarget =
@@ -294,6 +299,7 @@ export default function ModularThemeStudio({
                 const res = await fetch(apiBase, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
+                    signal: controller.signal,
                     body: JSON.stringify({
                         action: 'preview',
                         file: previewTarget,
@@ -302,14 +308,16 @@ export default function ModularThemeStudio({
                     }),
                 });
                 const json = await res.json();
-                if ((previewAbortRef.current as any)?.seq === reqSeq && res.ok && json.success) {
+                if (previewSeqRef.current === reqSeq && res.ok && json.success) {
                     setPreviewHtml(String(json.html || ''));
                     setPreviewCss(String(json.css || ''));
                 }
-            } catch {
-                // Ignore transient preview errors while typing
+            } catch (err: any) {
+                if (err?.name !== 'AbortError') {
+                    // Ignore transient preview errors while typing
+                }
             } finally {
-                if ((previewAbortRef.current as any)?.seq === reqSeq) {
+                if (previewSeqRef.current === reqSeq) {
                     setPreviewLoading(false);
                 }
             }
@@ -474,7 +482,7 @@ export default function ModularThemeStudio({
             .replace(/^_+|_+$/g, '');
         setNewBindingAlias(spec.single ? safeAlias.replace(/s$/, '') || 'item' : safeAlias || 'items');
         setNewBindingSingle(Boolean(spec.single));
-        if (spec.api === 'notices/[slug]') {
+        if (spec.api === 'home/notices/[slug]') {
             setNewBindingFiltersText('slug={{ params.slug }}&limit=1');
         } else if (spec.supportedFilters.includes('limit')) {
             setNewBindingFiltersText('limit=6&sort=desc');
@@ -529,12 +537,18 @@ export default function ModularThemeStudio({
         setCenterTab('code');
     };
 
+    const safeHex = (val: string, fallback: string) =>
+        /^#[0-9a-fA-F]{3,8}$/.test(String(val || '').trim()) ? String(val).trim() : fallback;
+
     const srcDocHtml = useMemo(() => {
         const cleanBody = previewHtml || '<div style="padding:2rem;text-align:center;color:#64748b;">Select or edit a modular page file to preview live output.</div>';
+        const pCol = safeHex(metaPrimaryColor, '#1E3A8A');
+        const sCol = safeHex(metaSecondaryColor, '#0F172A');
+        const aCol = safeHex(metaAccentColor, '#0284C7');
         return `<!DOCTYPE html><html><head><meta charset="utf-8" /><style>
           *, *::before, *::after { box-sizing: border-box; }
           body { margin: 0; font-family: Inter, system-ui, sans-serif; background: #f8fafc; color: #0f172a; }
-          :root { --brand-primary: ${metaPrimaryColor || '#1E3A8A'}; --brand-secondary: ${metaSecondaryColor || '#0F172A'}; --brand-accent: ${metaAccentColor || '#0284C7'}; }
+          :root { --brand-primary: ${pCol}; --brand-secondary: ${sCol}; --brand-accent: ${aCol}; }
           ${previewCss}
         </style></head><body><div class="cricen-theme-root">${cleanBody}</div></body></html>`;
     }, [previewHtml, previewCss, metaPrimaryColor, metaSecondaryColor, metaAccentColor]);
@@ -1167,7 +1181,7 @@ export default function ModularThemeStudio({
                             <iframe
                                 title="Modular Theme Live Preview"
                                 srcDoc={srcDocHtml}
-                                sandbox="allow-same-origin"
+                                sandbox=""
                                 className="w-full h-full min-h-[440px] border-0 bg-surface"
                             />
                         </div>

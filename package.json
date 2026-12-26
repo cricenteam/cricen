@@ -11,6 +11,7 @@
     "seed": "node --experimental-strip-types seed/index.ts"
   },
   "dependencies": {
+    "@craftjs/core": "^0.2.12",
     "@puckeditor/core": "^0.24.2",
     "@socket.io/redis-adapter": "^8.3.0",
     "@tiptap/pm": "^3.27.4",

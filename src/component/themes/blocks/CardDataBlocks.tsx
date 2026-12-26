@@ -1,7 +1,7 @@
 'use client';
 import React, { useContext } from 'react';
 import Link from 'next/link';
-import { ComponentConfig } from '@puckeditor/core';
+import { ComponentConfig } from 'src/lib/craft/types';
 import { FiArrowRight, FiAward, FiCalendar, FiDownload, FiFileText, FiImage } from 'react-icons/fi';
 import { TenantWebsiteContext } from 'src/component/helper/WebsiteContext';
 import { useThemeCardStyle } from 'src/component/themes/TenantThemeContext';

@@ -196,14 +196,17 @@ async function resolveDbBinding(
     }
 
     if (clean.startsWith('notices/')) {
-        const slugOrId = decodeURIComponent(pathOnly.slice('notices/'.length));
+        const slugOrId = decodeURIComponent(clean.slice('notices/'.length));
         const isNum = /^\d+$/.test(slugOrId);
         const res = await queryDb(
             `SELECT id, website_id, title, slug, pdf_url, drive_url,
                     COALESCE(pdf_url, drive_url) AS file_url, file_name,
                     description, target_audience, is_pinned, published_date, expiry_date, views_count
              FROM website_notices
-             WHERE website_id = $1 AND is_active = TRUE
+             WHERE website_id = $1
+               AND is_active = TRUE
+               AND (expiry_date IS NULL OR expiry_date >= CURRENT_DATE)
+               AND LOWER(COALESCE(target_audience, 'all')) IN ('all', 'public', 'parents', 'students', 'student')
                AND (LOWER(slug) = LOWER($2) OR ($3 = TRUE AND id = $4::bigint))
              LIMIT 1`,
             [websiteId, slugOrId, isNum, isNum ? Number(slugOrId) : -1]
@@ -239,7 +242,7 @@ async function resolveDbBinding(
     }
 
     if (clean.startsWith('events/')) {
-        const slugOrId = decodeURIComponent(pathOnly.slice('events/'.length));
+        const slugOrId = decodeURIComponent(clean.slice('events/'.length));
         const isNum = /^\d+$/.test(slugOrId);
         const res = await queryDb(
             `SELECT id, title, slug, description, location, event_date, end_date, image, is_applicable
@@ -270,7 +273,7 @@ async function resolveDbBinding(
     }
 
     if (clean.startsWith('news/')) {
-        const slugOrId = decodeURIComponent(pathOnly.slice('news/'.length));
+        const slugOrId = decodeURIComponent(clean.slice('news/'.length));
         const isNum = /^\d+$/.test(slugOrId);
         const res = await queryDb(
             `SELECT n.id, n.title, n.slug, n.summary, n.content, n.category, n.published_date,

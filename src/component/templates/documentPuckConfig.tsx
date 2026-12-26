@@ -1,6 +1,6 @@
 'use client';
 import React from 'react';
-import { ComponentConfig, Config, Viewports } from '@puckeditor/core';
+import { ComponentConfig, Config, Viewports } from 'src/lib/craft/types';
 import { normalizePuckData, PuckDataShape } from 'src/lib/themes/types';
 import {
     FLEX_ALIGN_OPTIONS,

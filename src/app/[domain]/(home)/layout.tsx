@@ -4,10 +4,10 @@ import Sidebar from 'src/component/website/bars/Sidebar';
 import CampusHomeWrapper from 'src/component/website/CampusHomeWrapper';
 import CampusAnnouncementPopup from 'src/component/website/CampusAnnouncementPopup';
 import { TenantThemeProvider } from 'src/component/themes/TenantThemeContext';
+import TenantHomeChrome from 'src/component/themes/TenantHomeChrome';
 import { resolveWebsiteFromRequest } from 'src/lib/middleware/websiteResolver';
 import { getActiveTenantFrontendTheme } from 'src/lib/themes/themeService';
 import { getActiveTenantModularFiles } from 'src/lib/themes/engine/themeFilesService';
-import { hasPublishedModularHomepage } from 'src/lib/themes/engine/routeMatcher';
 import { calculateColorShades } from 'src/lib/utils/colors';
 import { getWebsiteFontStack, NORMAL_SYSTEM_SANS_STACK } from 'src/lib/themes/fonts';
 import { sanitizeCustomCss } from 'src/lib/themes/validation';
@@ -34,8 +34,6 @@ const HomeLayout = async ({ children, params }: any) => {
         ).catch(() => []),
       ])
     : [null, []];
-
-  const hasModularPages = hasPublishedModularHomepage(modularFiles);
 
   const tokens = (activeTheme?.design_tokens || {}) as Record<string, any>;
   const primaryShades = calculateColorShades(tokens.primaryColor || tokens.primary || website?.primary_color, '#1e40af');
@@ -71,18 +69,15 @@ const HomeLayout = async ({ children, params }: any) => {
           style={rootTokenStyles}
           className="cricen-theme-root tenant-home-theme-scope relative min-h-screen w-full flex flex-col justify-between overflow-x-clip bg-bg-subtle text-fg transition-colors"
         >
-          {hasModularPages ? (
-            <main className="w-full flex-1 flex flex-col">{children}</main>
-          ) : (
-            <>
-              <Navbar />
-              <Sidebar />
-              <main className="w-full flex-1 flex flex-col">
-                {children}
-              </main>
-              <Footer />
-            </>
-          )}
+          <TenantHomeChrome
+            domainSlug={resolvedParams?.domain || ''}
+            modularFiles={modularFiles}
+            navbar={<Navbar />}
+            sidebar={<Sidebar />}
+            footer={<Footer />}
+          >
+            {children}
+          </TenantHomeChrome>
           <CampusAnnouncementPopup />
         </div>
       </TenantThemeProvider>

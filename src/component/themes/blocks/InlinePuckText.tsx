@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useRef, useState } from 'react';
-import { useGetPuck } from '@puckeditor/core';
+import { useCraftNodeBridge } from 'src/lib/craft/craftAdapter';
 
 interface LocatedNode {
     zone: string;
@@ -62,7 +62,7 @@ function InlinePuckTextEditor({
     placeholder = 'Double-click to edit',
     className = '',
 }: Omit<InlinePuckTextProps, 'isEditing'>) {
-    const getPuck = useGetPuck();
+    const craftBridge = useCraftNodeBridge();
     const [active, setActive] = useState(false);
     const [draft, setDraft] = useState(rawValue || '');
     const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
@@ -84,22 +84,7 @@ function InlinePuckTextEditor({
         setActive(false);
         if (!nodeId || draft === (rawValue || '')) return;
         try {
-            const store = getPuck();
-            const loc = findNodeLocationById(store.appState.data, nodeId);
-            if (!loc) return;
-            store.dispatch({
-                type: 'replace',
-                destinationIndex: loc.index,
-                destinationZone: loc.zone,
-                data: {
-                    ...loc.item,
-                    props: {
-                        ...(loc.item.props || {}),
-                        [propKey]: draft,
-                        id: loc.item.props?.id || nodeId,
-                    },
-                },
-            });
+            craftBridge.updateNodeProp(nodeId, propKey, draft);
         } catch {
             // ignore outside store
         }

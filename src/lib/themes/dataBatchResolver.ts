@@ -1,5 +1,6 @@
 import { queryDb } from 'src/lib/database/db';
 import { getWebsiteAcademicConfig } from 'src/lib/modules/academicConfig';
+import { extractAllLayoutNodes } from 'src/lib/craft/converter';
 import { getApiSourceSpec } from './apiDataSources';
 import { buildCanonicalFeedEndpoint, normalizeHomeApiEndpoint } from './liveApiFetchCache';
 import { sanitizeSafeUrl } from './validation';
@@ -96,6 +97,51 @@ function resolveResourceFromEndpoint(endpoint: string): SupportedBatchResource |
 }
 
 function collectBatchSpecs(node: any, out: Map<string, BatchSpec>, depth = 0): void {
+    if (depth === 0 && node && typeof node === 'object') {
+        const flatNodes = extractAllLayoutNodes(node);
+        for (const fn of flatNodes) {
+            const blockType = fn.type;
+            const props = fn.props;
+            if (!blockType || !props) continue;
+            if (blockType === 'AdmissionCtaBlock') {
+                const endpointKey = 'home/admission-status';
+                if (!out.has(endpointKey)) {
+                    out.set(endpointKey, { resource: 'admission-status', endpointKey, limit: 5, sort: 'desc' });
+                }
+            } else if (FEED_BLOCK_DEFAULTS[blockType]) {
+                const def = FEED_BLOCK_DEFAULTS[blockType];
+                const maxCap = def.maxLimit || 100;
+                const limit = clampLimit(props.limit, def.defaultLimit, maxCap);
+                const sort = normalizeSort(props.sort);
+                const categoryId = def.resource === 'courses' ? parseCategoryId(props.categoryId) : null;
+                const endpointKey = buildCanonicalFeedEndpoint(def.baseEndpoint, props.customEndpoint, {
+                    limit, sort, categoryId, maxLimit: maxCap,
+                });
+                const resolvedResource = resolveResourceFromEndpoint(endpointKey) || def.resource;
+                if (endpointKey && !out.has(endpointKey)) {
+                    out.set(endpointKey, { resource: resolvedResource, endpointKey, limit, sort, categoryId });
+                }
+            } else if (blockType === 'DynamicApiCollectionBlock') {
+                const spec = getApiSourceSpec(props.sourceKey);
+                const rawEp = normalizeHomeApiEndpoint(
+                    props.sourceKey === 'custom'
+                        ? String(props.customEndpoint || 'home/notices')
+                        : String(spec?.endpoint || 'home/notices')
+                );
+                const limit = clampLimit(props.limit, 24);
+                const sort = normalizeSort(props.sort);
+                const endpointKey = buildCanonicalFeedEndpoint(rawEp, null, { limit, sort });
+                const resolvedResource = resolveResourceFromEndpoint(endpointKey);
+                if (resolvedResource && endpointKey && !out.has(endpointKey)) {
+                    out.set(endpointKey, { resource: resolvedResource, endpointKey, limit, sort });
+                }
+                if (resolvedResource && rawEp && !out.has(rawEp)) {
+                    out.set(rawEp, { resource: resolvedResource, endpointKey: rawEp, limit, sort });
+                }
+            }
+        }
+        return;
+    }
     if (depth > 20 || !node) return;
     if (Array.isArray(node)) {
         for (const item of node) collectBatchSpecs(item, out, depth + 1);

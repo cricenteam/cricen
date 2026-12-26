@@ -2,7 +2,7 @@
 import React, { Suspense, useContext } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { ComponentConfig } from '@puckeditor/core';
+import { ComponentConfig } from 'src/lib/craft/types';
 import {
     FiArrowRight,
     FiAward,

@@ -1,6 +1,7 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { CustomField, useGetPuck } from '@puckeditor/core';
+import { CustomField } from 'src/lib/craft/types';
+import { useCraftNodeBridge } from 'src/lib/craft/craftAdapter';
 import { useTenantTheme } from 'src/component/themes/TenantThemeContext';
 import { calculateColorShades } from 'src/lib/utils/colors';
 import { getApiSourceSpec, TENANT_API_DATA_SOURCES } from 'src/lib/themes/apiDataSources';
@@ -16,13 +17,8 @@ export const API_ROUTE_OPTIONS = [
 ];
 
 function useSafeSelectedItemProps(): Record<string, any> | null {
-    try {
-        const getPuck = useGetPuck();
-        const store = getPuck();
-        return store?.selectedItem?.props || null;
-    } catch {
-        return null;
-    }
+    const bridge = useCraftNodeBridge();
+    return bridge.getSelectedNodeProps();
 }
 
 function ColorPickerFieldInput({
